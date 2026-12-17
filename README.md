@@ -34,6 +34,7 @@ Este repositório opera como um **laboratório científico rigoroso, reprodutív
 | ID | Nome | Operador / Foco | Status | Conclusão Resumida |
 | --- | --- | --- | --- | --- |
 | `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `executado` | `run_01`: Critérios 1 e 2 refutados. `run_02`: `Hyp-T3-Shift d=32` atinge mAP 0.8864 vs. 0.8654 de `Euc-FP32 d=64` com 2,88% dos bits e `MUL=0` (Critério 1b confirmado via mAP; distorção ainda alta); CV de $\tilde{r}^*$ confirma para `Hyp-FP32` e `Hyp-T3-MaxBlock`, refuta para `Hyp-T3-Shift`. |
+| `EXP-002` | [`EXP-002-atrator-hiperbolico-laco`](experimentos/EXP-002-atrator-hiperbolico-laco/) | Atrator Hiperbólico Ternário em Laço (`Hyp-T3-Loop`) com parada adaptativa por delta | `executado` | `run_01`: 408 treinos + 24 pós-treinos, `0 NaN`; Critérios A, B e C refutados. `Hyp-T3-Loop-R8 d=32` atinge mAP 0.9690 com iso-memória (`0.7066 KB`, 2,88% dos bits) e `MUL=0`, mas piora a distorção (`0.3730` vs. `0.2469` do estático); limite de norma $\|h_{32}\|_\infty\le4$ confirmado em 24/24, zero-delta com `0` ops confirmado em 24/24 e economia adaptativa média máxima de `20,88%` ($\varepsilon=0.10$). |
 
 ---
 
@@ -52,5 +53,5 @@ Este repositório opera como um **laboratório científico rigoroso, reprodutív
 
 ## Status Atual da Pesquisa
 
-- **Fase Atual:** Fase 0 — Fundação do Laboratório Científico e Validação do Primeiro Operador Primitivo ($\mathbb{T}_3\text{-}\mathbb{H}^n$).
-- **Próximo Marco:** Formalização matemática e execução integral do `EXP-001` com auditoria de memória em bits efetivos, contagem explícita de `MULs` e investigação do candidato a invariante $\chi^*$.
+- **Fase Atual:** Fase 0 — Fundação do Laboratório Científico e Validação dos Operadores Primitivos (`Hyp-T3-Shift` na `EXP-001 run_02` e `Hyp-T3-Loop` na `EXP-002 run_01`).
+- **Próximo Marco:** Atacar a distorção geodésica residual do `Hyp-T3-Loop` com regularização geométrica explícita por passo e contração/amortecimento sem multiplicações, em nova rodada imutável (`EXP-002 run_02` ou `EXP-003`), sem tocar `resultados/run_01/`.
