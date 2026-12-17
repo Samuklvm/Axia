@@ -1,0 +1,29 @@
+# Protocolo de Experimentos — Laboratório Axia
+
+Cada experimento vive em sua própria pasta numerada (`EXP-XXX-nome-curto/`) e segue rigorosamente a estrutura abaixo:
+
+```text
+experimentos/
+└── EXP-XXX-nome-curto/
+    ├── hipotese.md          # O que estamos provando/refutando + critérios numéricos falsificáveis
+    ├── src/                 # Código limpo, modular, testável e determinístico (seeds fixas)
+    ├── resultados/
+    │   ├── run_01/          # Dados brutos (.json/.csv) + gráficos (.png) da rodada 1 (IMUTÁVEL)
+    │   └── run_02/          # Nova rodada se hiperparâmetros/escopo mudarem (nunca sobrescrever run_01)
+    └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
+```
+
+## Checklist Obrigatório de Todo Experimento
+
+1. **Hipótese pré-registrada:** critérios numéricos de sucesso e falha definidos em `hipotese.md` antes da execução.
+2. **Smoke tests & testes unitários:** verificação automática de estabilidade numérica (`NaN`-free), fluxo de gradiente e equivalência de limites antes do benchmark completo.
+3. **Metadados automáticos no `.json`:**
+   - `git_commit`
+   - `timestamp`
+   - `seeds`
+   - `hardware` (CPU, GPU, RAM)
+   - `versoes_bibliotecas`
+   - `hiperparametros`
+   - `tempo_execucao_segundos`
+4. **Avaliação em inferência dura real:** sempre reportar métricas do operador discreto real e o gap em relação à relaxação diferenciável usada no treinamento.
+5. **Preservação de resultados negativos:** falhas, divergências e derrotas para baselines são documentadas com diagnóstico causal completo.

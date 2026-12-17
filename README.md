@@ -1,0 +1,56 @@
+# Axia — Laboratório de Pesquisa Fundamental em IA e Linguagem de Programação (`.ax`)
+
+**Axia** é uma iniciativa de pesquisa fundamental voltada a construir, a partir de primeiros princípios matemáticos e computacionais, uma nova base para sistemas de Inteligência Artificial e uma nova linguagem de programação (extensão `.ax`) ancorada no **Cálculo Formal $\Delta\Phi$**.
+
+Este repositório opera como um **laboratório científico rigoroso, reprodutível e à prova de perda de conhecimento**: toda hipótese é formulada com critérios falsificáveis antes do código; todo experimento preserva resultados brutos e metadados de execução; e resultados negativos são documentados com o mesmo rigor de resultados positivos.
+
+---
+
+## Pilares Matemáticos e Computacionais
+
+1. **Computação Orientada a Deltas ($\Delta x = 0 \implies \text{custo zero}$):** propagação esparsa guiada por variação de estado, eliminando trabalho redundante em ativações estacionárias.
+2. **Geometria Não-Euclidiana ($\mathbb{H}^n$ e Álgebra de Clifford):** uso de espaços hiperbólicos (Bola de Poincaré $\mathbb{B}_c^d$) para acomodar crescimento exponencial de hierarquias em baixas dimensões e multivetores de Clifford para simetrias geométricas.
+3. **Aritmética Tropical-Ternária ($\mathbb{T}_3$):** pesos estritamente em $\{-1, 0, +1\}$ combinados a operadores tropicais ($\max, +, -$), reduzindo multiplicações matriciais (GEMM) a **zero** na inferência real.
+4. **Dinâmica de Atratores com Profundidade Adaptativa:** computação iterativa até convergência em pontos fixos sob demanda, em vez de pilhas rígidas de profundidade constante.
+5. **Complexidade Progressiva (Linguagem `.ax`):** ergonomia simples para humanos e IAs por padrão, com controle cirúrgico de layout de memória, precisão e operadores de hardware quando necessário.
+
+---
+
+## Arquitetura do Repositório
+
+| Caminho | Função |
+| --- | --- |
+| [`docs/manifesto.md`](docs/manifesto.md) | Princípios fundamentais e separação entre limites físico-matemáticos absolutos e gargalos de engenharia/abstração. |
+| [`docs/diario_pesquisa.md`](docs/diario_pesquisa.md) | Log cronológico imutável (`YYYY-MM-DD \| Sessão #N`) de hipóteses, decisões, execuções e lições aprendidas. |
+| [`docs/constantes_invariantes.md`](docs/constantes_invariantes.md) | Tabela viva de constantes críticas e invariantes empíricos (`hipótese`, `em_teste`, `validado`, `refutado`). |
+| [`docs/teoria/`](docs/teoria/README.md) | Formalizações matemáticas em Markdown + LaTeX para cada novo operador ou geometria proposta. |
+| [`docs/linguagem/`](docs/linguagem/00_visao_geral_axia.md) | Especificação evolutiva do Cálculo $\Delta\Phi$, sistema de tipos, semântica e sintaxe da linguagem `.ax`. |
+| [`experimentos/`](experimentos/README.md) | Experimentos numerados (`EXP-XXX-nome/`) com `hipotese.md`, `src/`, `resultados/run_XX/` e `conclusao.md`. |
+
+---
+
+## Índice Vivo de Experimentos
+
+| ID | Nome | Operador / Foco | Status | Conclusão Resumida |
+| --- | --- | --- | --- | --- |
+| `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `em_preparacao` | Aguardando formalização e execução da `run_01`. |
+
+---
+
+## Governança Científica (Regras Invioláveis)
+
+1. **Zero perda de histórico:** nunca sobrescrever ou apagar resultados anteriores; novas rodadas utilizam `run_02/`, `run_03/` ou novo ID `EXP-XXX`.
+2. **Resultados negativos são ouro:** divergências, colapsos de gradiente ou derrotas para baselines clássicos são registrados com o mesmo nível de detalhe e diagnóstico causal.
+3. **Reprodutibilidade completa:** todo `.json` de resultado grava `git_commit`, `timestamp`, `seeds`, `hardware` (CPU/GPU/RAM), `versoes_bibliotecas`, `hiperparametros` e `tempo_execucao_segundos`.
+4. **Commits semânticos e atômicos:**
+   - `chore(init): ...` / `chore(log): ...`
+   - `docs(theory): ...`
+   - `feat(exp-XXX): ...`
+   - `result(exp-XXX): ...`
+
+---
+
+## Status Atual da Pesquisa
+
+- **Fase Atual:** Fase 0 — Fundação do Laboratório Científico e Validação do Primeiro Operador Primitivo ($\mathbb{T}_3\text{-}\mathbb{H}^n$).
+- **Próximo Marco:** Formalização matemática e execução integral do `EXP-001` com auditoria de memória em bits efetivos, contagem explícita de `MULs` e investigação do candidato a invariante $\chi^*$.

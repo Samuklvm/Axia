@@ -1,0 +1,9 @@
+# Documentação Teórica — Projeto Axia
+
+Esta pasta reúne as formalizações matemáticas completas (equações em LaTeX, provas de limites assintóticos, análise de gradientes e garantias de estabilidade numérica) que sustentam os experimentos do laboratório.
+
+## Índice de Documentos Teóricos
+
+| # | Documento | Experimento Associado | Status |
+| --- | --- | --- | --- |
+| 01 | `01_camada_tropical_ternaria_hiperbolica.md` | `EXP-001` | Em elaboração |
