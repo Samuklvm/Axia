@@ -44,6 +44,31 @@ A linguagem **Axia** (extensão de arquivo `.ax`) é projetada para expressar na
 
 ---
 
+## 2.1 Primitiva #1 Validada — `Hyp-T3-Shift` (Bit-Shift Diádico Hiperbólico)
+
+A primeira primitiva empírica do Cálculo $\Delta\Phi$ foi validada no `EXP-001 run_02`:
+
+- **Definição operacional:** pesos ternários $\widehat{W}\in\{-1,0,+1\}^{m\times d}$ com STE monotônico sem zona morta; escala diádica aprendível por neurônio de saída $k_i=\operatorname{clip}(\operatorname{round}(s_i),-12,4)$ aplicada via bit-shift $2^{k_i}$ (`ldexp`), resultando em $u_i = 2^{k_i}(\sum_{j\in S_i^+} v_j - \sum_{j\in S_i^-} v_j) + b_i$ e projeção $y=\exp_0^c(u)$.
+- **Veredito:** `Hyp-T3-Shift` em $d=32$ atingiu mAP `0.8864` (vs. `0.8654` de `Euc-FP32 d=64`) usando **`2,88%` dos bits efetivos** e **`MUL = 0` exato**, com exatamente $m$ shifts por camada. Em $d=16$ superou o `Hyp-T3-Lin` anterior (mAP `0.7984` vs. `0.5393`).
+- **Regra geométrica descoberta (invariante de implementação):** **nunca aplicar RMS/LayerNorm que destrua a norma radial no espaço tangente hiperbólico**. A ablação `Hyp-T3-Shift-RMS` (normalização RMS por potência de 2 antes de $\exp_0^c$) colapsou para mAP $\le 0.116$, pois a distorção geodésica exige amplitude radial escalar; normalizar a norma apaga a codificação de distância. Da mesma forma, o candidato de invariante conformal $\tilde{r}^*=\sqrt{c^*}\,r_{\text{med}}$ permanece estável para `Hyp-FP32` ($\approx 0.95\text{–}0.97$, CV `2,5–7,2%`), reforçando que a norma radial deve ser preservada, não normalizada.
+
+---
+
+## 2.2 Visão Expandida do Ecossistema Axia
+
+### Núcleo matemático mínimo com pontes FFI nativas
+O núcleo da Axia permanece pequeno e auditável: tipos para geometria não-euclidiana (`PoincareBall<d,c>`, `Clifford<p,q>`), aritmética tropical-ternária (`trit`, `TritMat`, `@no_mul`), deltas explícitos e o primitivo de ponto fixo $\Phi^*$. A integração com o mundo externo se dá por **pontes FFI de custo zero** sobre uma ABI estável comum:
+- **C/Rust ABI custo-zero:** structs `#[repr(C)]` e funções sem alocação/GC no caminho crítico, permitindo embutir kernels Axia diretamente em bibliotecas C/Rust e sistemas operacionais.
+- **Python nativo:** módulo de extensão/`ctypes`/buffer protocol compartilhando os mesmos ponteiros de tensor empacotado, sem cópia no caminho de inferência.
+- **WASM/JS:** compilação do núcleo para WebAssembly linear-memory com bindings JS finos, viabilizando execução no navegador e na borda com o mesmo layout de trits e deltas.
+
+### Dialeto declarativo incremental de UI/Estilo sobre DBSP
+Sobre o núcleo, a Axia expõe um **dialeto declarativo incremental de UI e Estilo** que trata a interface como um fluxo de estados e deltas, não como uma árvore reconstruída a cada frame:
+- **Modelo de execução:** consultas diferenciais sobre fluxos de deltas segundo **DBSP** (*Database Stream Processor*): cada widget/regra de estilo é uma visão incremental que reage apenas a $\Delta x \ne 0$; quando $\Delta x = 0$, a atualização é estruturalmente omitida (custo zero, alinhado ao Fundamento 1).
+- **Alvos de compilação:** o mesmo grafo incremental compila para **GPU nativa** (kernels de layout/estilo em paralelo) ou para **HTML/CSS/WASM** (diffs mínimos de DOM e regras de estilo incrementais), preservando semântica idêntica entre alvos.
+
+---
+
 ## 3. Esboço Ilustrativo (Não-Normativo) de um Operador `.ax`
 
 ```axia
