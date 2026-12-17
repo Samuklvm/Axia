@@ -19,10 +19,11 @@ from .exp001_bridge import (
     compute_mean_relative_distortion,
     exp0,
 )
-from .layers_loop import (
-    HypT3LoopModel,
-    audit_competitor_ops_and_memory,
-    build_competitor,
+from .layers_loop import HypT3LoopModel, build_competitor
+from .layers_run02 import (
+    HypT3AttractorModel,
+    audit_competitor_ops_and_memory_run02,
+    build_competitor_run02,
 )
 
 LAMBDA_TANGENT = 4.0
@@ -197,7 +198,10 @@ def train_and_evaluate_single_exp002(
     is_hyp = model_name.startswith("Hyp-")
     # Para modelos euclidianos gravamos c=None (como no EXP-001); hiperbolicos usam c.
     c_model = float(c) if is_hyp else 0.0
-    model = build_competitor(model_name, hidden_dim, c_model, in_dim=in_dim)
+    if model_name in ("Hyp-T3-Banach-R4", "Hyp-T3-Banach-R8", "Hyp-T3-Eq-R4", "Hyp-T3-Eq-R8"):
+        model = build_competitor_run02(model_name, hidden_dim, c_model, in_dim=in_dim)
+    else:
+        model = build_competitor(model_name, hidden_dim, c_model, in_dim=in_dim)
 
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -272,7 +276,12 @@ def train_and_evaluate_single_exp002(
     metrics = evaluate_model_full(
         model, tree, splits, hard=True, tau=tau_end, compute_lca=True
     )
-    audit = audit_competitor_ops_and_memory(model)
+    if isinstance(model, HypT3AttractorModel):
+        audit = audit_competitor_ops_and_memory_run02(model)
+    else:
+        from .layers_loop import audit_competitor_ops_and_memory
+
+        audit = audit_competitor_ops_and_memory(model)
     audit["model"] = model_name
     eta_bit = metrics["mAP"] / max(audit["effective_kb"], 1e-12)
     elapsed = time.perf_counter() - t0

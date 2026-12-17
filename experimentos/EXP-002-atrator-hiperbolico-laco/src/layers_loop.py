@@ -363,6 +363,10 @@ def build_competitor(
         model = TwoLayerCompetitor("Euc-FP32", in_dim, hidden_dim, c=0.0)
         model.competitor_name = "Euc-FP32-Static"
         return model
+    if model_name in ("Hyp-T3-Banach-R4", "Hyp-T3-Banach-R8", "Hyp-T3-Eq-R4", "Hyp-T3-Eq-R8"):
+        from .layers_run02 import build_competitor_run02
+
+        return build_competitor_run02(model_name, hidden_dim, c, in_dim=in_dim)
     raise ValueError(f"Modelo desconhecido no EXP-002: {model_name}")
 
 
