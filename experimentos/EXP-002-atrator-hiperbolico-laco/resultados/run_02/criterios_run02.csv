@@ -1,0 +1,5 @@
+criterio,confirmado,regra
+A2,False,"Hyp-T3-Eq ou Hyp-T3-Banach em d=32 (<3% bits de Euc-FP32 d=64, MUL=0) com mAP >= 0.90, distorcao <= 0.22 (melhor que estatico 0.2469) e melhoria no MAE de LCA vs run_01 Loop-R8 d=32 (1.3572)."
+B2,True,"Em R=8->32 e R=8->128: 24/24 execucoes por modelo mantem ||h_t||_inf <= Lambda, lambda_hat < 0 e queda media de mAP <= 0.02."
+C2,True,"Com tau0=1.0, algum eps atinge economia media >= 30% e queda de mAP <= 0.015, com raiz (profundidade 0) convergindo em < 8 passos e 0 ops em zero-delta."
+D,False,Portao anti-alucinacao sobre modelos em laco R=8: AUROC OOD >= 0.85 e reducao do erro de ancestralidade >= 40% em 80% de cobertura seletiva.

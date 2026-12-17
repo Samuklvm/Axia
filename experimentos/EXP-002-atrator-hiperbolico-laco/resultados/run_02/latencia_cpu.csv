@@ -1,0 +1,9 @@
+model,mode,us_per_query
+Hyp-T3-Banach-R8,loop,59.566829430461134
+Hyp-T3-Banach-R8,adaptive,40.68917642996439
+Hyp-T3-Banach-R8,zero_delta,0.1717936205144118
+Hyp-T3-Eq-R8,loop,55.31944987069437
+Hyp-T3-Eq-R8,adaptive,42.0527506577173
+Hyp-T3-Eq-R8,zero_delta,0.1641601320064486
+Euc-FP32-Static,static,0.2476562031006324
+Hyp-T3-Shift-Static,static,17.28164056657988
