@@ -312,7 +312,10 @@ def _rows_for(
         if dim is not None and int(row["dim"]) != int(dim):
             continue
         if c is not None:
-            if row.get("c") is None or abs(float(row["c"]) - float(c)) > 1e-12:
+            row_c = row.get("c")
+            # Modelos euclidianos gravam c=None; para fins de filtragem equivalem a c=0.
+            row_c_val = 0.0 if row_c is None else float(row_c)
+            if abs(row_c_val - float(c)) > 1e-12:
                 continue
         out.append(row)
     return out
