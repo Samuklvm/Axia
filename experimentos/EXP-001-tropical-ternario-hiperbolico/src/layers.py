@@ -63,18 +63,28 @@ class SoftTropicalMaxFn(torch.autograd.Function):
     def forward(ctx, z: torch.Tensor, G: torch.Tensor, tau: float) -> torch.Tensor:
         z_max = torch.clamp(z.max(dim=-1, keepdim=True).values, min=0.0)
         z_min = z.min(dim=-1, keepdim=True).values
-        max_spread = float(((z_max - z_min).max().item()) / max(tau, 1e-8))
+        inv_tau = 1.0 / max(tau, 1e-8)
+        max_spread = float(((z_max - z_min).max().item()) * inv_tau)
+        # O shift usa exp(-M/tau) para representar o termo neutro ReLU(0).
+        # Se M/tau for grande e algum neuronio tiver suporte vazio, exp(-M/tau)
+        # pode underflowar para 0 e log(S) virar -inf (NaN/Inf no backward).
+        # Por isso o caminho rapido exige tambem M/tau <= 25; caso contrario o
+        # fallback por neuronio calcula o suporte vazio com M = 0 (valor exato 0).
+        max_scaled_zero = float((z_max * inv_tau).max().item())
 
-        # Caminho rapido 2D BLAS (FP64 suporta exp ate ~[-700, +700]; usamos margem segura <= 25)
-        if max_spread <= 25.0:
+        # Caminho rapido 2D BLAS (margem segura para todas as exponenciais em FP64)
+        if max_spread <= 25.0 and max_scaled_zero <= 25.0:
             z64 = z.double()
             G64 = G.double()
             M = torch.clamp(z64.max(dim=-1, keepdim=True).values, min=0.0)  # (B, 1)
-            inv_tau = 1.0 / tau
-            E = torch.exp((z64 - M) * inv_tau)  # (B, d) em (0, 1]
-            exp_zero = torch.exp(-M * inv_tau)  # (B, 1) em (0, 1]
-            S = exp_zero + E @ G64.T  # (B, m), sempre >= exp(-25) > 1e-11
-            g = (M + tau * torch.log(S)).to(z.dtype)
+            inv_tau64 = 1.0 / tau
+            E = torch.exp((z64 - M) * inv_tau64)  # (B, d) em (0, 1]
+            exp_zero = torch.exp(-M * inv_tau64)  # (B, 1) em [e^-25, 1]
+            S = exp_zero + E @ G64.T  # (B, m), sempre >= e^-25 > 0
+            g64 = M + tau * torch.log(S)
+            has_support = (G64.sum(dim=1) > 0.0).unsqueeze(0)
+            g64 = torch.where(has_support, g64, torch.zeros_like(g64))
+            g = g64.to(z.dtype)
             ctx.fast_path = True
             ctx.tau = tau
             ctx.save_for_backward(G64, E, S)

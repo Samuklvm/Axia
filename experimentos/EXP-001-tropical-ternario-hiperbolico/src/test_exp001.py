@@ -90,6 +90,58 @@ def test_zero_dead_zone_monotonic_ste_for_zero_weights():
     assert torch.all(zero_grads.abs() > 1e-6), f"Zona morta detectada: min |grad|={zero_grads.abs().min()}"
 
 
+def test_soft_tropical_large_offset_empty_support_nan_free_and_soft_hard_equality():
+    """
+    Regressao: deslocamentos positivos grandes (M/tau > 745 em FP64) faziam exp(-M/tau)
+    underflowar no caminho rapido 2D e produzir -inf/NaN em neuronios com suporte vazio.
+    O operador suave deve permanecer finito no forward/backward e igualar exatamente
+    a inferencia dura na fronteira tau -> 0, inclusive com S_i^+ ou S_i^- vazios.
+    """
+    z = torch.tensor(
+        [[80.0, 79.5, 78.0, -3.0, 2.0], [40.0, 20.0, 0.0, -5.0, 1.0]],
+        dtype=torch.float32,
+        requires_grad=True,
+    )
+    G = torch.tensor(
+        [
+            [0.0, 0.0, 0.0, 0.0, 0.0],  # suporte vazio
+            [1.0, 0.0, 0.0, 1.0, 0.0],  # suporte nao vazio
+            [0.0, 1.0, 1.0, 0.0, 0.0],
+        ],
+        dtype=torch.float32,
+        requires_grad=True,
+    )
+    G_bool = G.detach() > 0.5
+    g_hard = hard_tropical_max(z.detach(), G_bool)
+    assert torch.isfinite(g_hard).all()
+    # Suporte vazio do neuronio 0 deve ser exatamente 0 na inferencia dura
+    assert torch.all(g_hard[:, 0] == 0.0)
+
+    for tau in (1.0, 0.05, 1e-4):
+        z_try = z.detach().clone().requires_grad_(True)
+        G_try = G.detach().clone().requires_grad_(True)
+        g_soft = soft_tropical_max(z_try, G_try, tau)
+        assert torch.isfinite(g_soft).all(), f"soft nao finito em tau={tau}"
+        assert torch.all(g_soft[:, 0] == 0.0), "suporte vazio deve valer 0 identicamente"
+
+        # Limit upper bound: 0 <= soft - hard <= tau * ln(1 + |S_i|)
+        support_sizes = G_bool.sum(dim=1).float().unsqueeze(0)
+        upper = tau * torch.log1p(support_sizes)
+        diff = g_soft - g_hard
+        assert torch.all(diff >= -1e-5)
+        assert torch.all(diff <= upper + 1e-4)
+        if tau <= 1e-4:
+            assert (g_soft - g_hard).abs().max().item() < 1e-3
+
+        g_soft.sum().backward()
+        assert torch.isfinite(z_try.grad).all()
+        assert torch.isfinite(G_try.grad).all()
+        # Dimensao nunca ativa nao recebe gradiente em z, mas o suporte vazio
+        # do neuronio 0 ainda gera gradiente nao nulo nos seus portoes.
+        assert torch.all(z_try.grad[:, 4] == 0.0)
+        assert torch.all(G_try.grad[0].abs() > 0.0)
+
+
 def test_soft_to_hard_tropical_convergence_including_empty_sets():
     """
     (iii) Verifica igualdade assintotica entre inferencia dura (max/add/sub, zero MUL)
