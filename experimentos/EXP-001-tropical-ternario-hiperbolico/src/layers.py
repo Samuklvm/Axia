@@ -273,6 +273,219 @@ class TropicalTernaryHyperbolicLayer(nn.Module):
         return exp0(u, self.c)
 
 
+class DyadicShiftSTE(torch.autograd.Function):
+    """
+    Bit-shift exato 2^k * x com k = clip(round(s), k_min, k_max).
+    Forward usa torch.ldexp (ZERO multiplicacoes). Backward:
+      dL/dx = 2^k * dL/dout (via ldexp)
+      dL/ds = ln(2) * sum_b dL/dout_b * out_b  (STE continuo em s)
+    """
+
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, s: torch.Tensor, k_min: int, k_max: int) -> torch.Tensor:
+        k = torch.clamp(torch.round(s), k_min, k_max)
+        k_int = k.to(torch.int32)
+        out = torch.ldexp(x, k_int.unsqueeze(0))
+        ctx.save_for_backward(out)
+        ctx.k_int = k_int
+        return out
+
+    @staticmethod
+    def backward(ctx, grad_out: torch.Tensor):
+        (out,) = ctx.saved_tensors
+        k_int = ctx.k_int
+        grad_x = torch.ldexp(grad_out, k_int.unsqueeze(0))
+        grad_s = math.log(2.0) * (grad_out * out).sum(dim=0)
+        return grad_x, grad_s, None, None
+
+
+def _hard_dyadic_shift(x: torch.Tensor, s: torch.Tensor, k_min: int, k_max: int) -> torch.Tensor:
+    """Shift duro por 2^k usando ldexp (nenhuma multiplicacao por escala escalar)."""
+    k = torch.clamp(torch.round(s.detach()), k_min, k_max).to(torch.int32)
+    return torch.ldexp(x, k.unsqueeze(0))
+
+
+def power2_rms_normalize(u: torch.Tensor, norm_eps: float = 1e-7) -> torch.Tensor:
+    """
+    Normalizacao tangente por potencia de 2 baseada no log2 da norma RMS por amostra:
+        rms = sqrt(mean_j u_j^2),  e = round(log2(max(rms, eps))),
+        u_norm = ldexp(u, -e) = u / 2^e.
+    Usa apenas shift de expoente (sem multiplicacao por escala continua) na projecao.
+    """
+    rms = torch.sqrt((u * u).mean(dim=-1, keepdim=True).clamp(min=norm_eps * norm_eps))
+    e = torch.clamp(torch.round(torch.log2(rms.detach())), -60, 60).to(torch.int32)
+    return torch.ldexp(u, -e)
+
+
+class HyperbolicTernaryShiftLayer(nn.Module):
+    """
+    Camada Hiperbolica Ternaria com escala diadica aprendivel por neuronio (Hyp-T3-Shift):
+      k_i = clip(round(s_i), -12, 4),  s_i init = -0.5 * log2(in_features)
+      u_i = 2^{k_i} * (sum_{j in S_i^+} v_j - sum_{j in S_i^-} v_j) + b_i
+      y = exp_0^c(u)  [opcionalmente com ReLU e normalizacao RMS pot-de-2 antes de exp_0]
+    Inferencia dura: ZERO multiplicacoes; exatamente 1 shift por neuronio de saida.
+    Treinamento: portoes ternarios com STE monotonico sem zona morta + DyadicShiftSTE.
+    """
+
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int,
+        c: float,
+        apply_relu: bool = False,
+        rms_norm: bool = False,
+    ):
+        super().__init__()
+        self.in_features = in_features
+        self.out_features = out_features
+        self.c = c
+        self.apply_relu = apply_relu
+        self.rms_norm = rms_norm
+        self.k_min = -12
+        self.k_max = 4
+        self.weight = nn.Parameter(torch.empty(out_features, in_features))
+        self.bias = nn.Parameter(torch.zeros(out_features))
+        self.log2_scale = nn.Parameter(
+            torch.full((out_features,), -0.5 * math.log2(float(max(in_features, 1))))
+        )
+        nn.init.xavier_uniform_(self.weight)
+
+    def get_ternary_weights(self) -> torch.Tensor:
+        W_hat, _ = quantize_ternary(self.weight)
+        return W_hat
+
+    def get_quantized_exponents(self) -> torch.Tensor:
+        return torch.clamp(torch.round(self.log2_scale.detach()), self.k_min, self.k_max)
+
+    def forward(self, x: torch.Tensor, hard: bool = False, tau: float = 0.05) -> torch.Tensor:
+        v = log0(x, self.c)
+        if hard:
+            W_hat, _ = quantize_ternary(self.weight)
+            P_bool = W_hat == 1.0
+            N_bool = W_hat == -1.0
+            v_exp = v.unsqueeze(1)  # (B, 1, d)
+            pos_sum = torch.where(P_bool.unsqueeze(0), v_exp, torch.zeros_like(v_exp)).sum(dim=-1)
+            neg_sum = torch.where(N_bool.unsqueeze(0), v_exp, torch.zeros_like(v_exp)).sum(dim=-1)
+            signed = pos_sum - neg_sum
+            u = _hard_dyadic_shift(signed, self.log2_scale, self.k_min, self.k_max) + self.bias
+        else:
+            P, N = TernaryGatesMonotonicSTE.apply(self.weight)
+            signed = F.linear(v, P - N)  # soma sobre S^+ menos soma sobre S^- (modo treino)
+            u = DyadicShiftSTE.apply(signed, self.log2_scale, self.k_min, self.k_max) + self.bias
+
+        if self.apply_relu:
+            u = F.relu(u)
+        if self.rms_norm:
+            u = power2_rms_normalize(u)
+        return exp0(u, self.c)
+
+
+class HyperbolicTernaryShiftRMSLayer(HyperbolicTernaryShiftLayer):
+    """Hyp-T3-Shift com normalizacao tangente RMS por potencia de 2 antes de exp_0^c."""
+
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int,
+        c: float,
+        apply_relu: bool = False,
+    ):
+        super().__init__(
+            in_features, out_features, c, apply_relu=apply_relu, rms_norm=True
+        )
+
+
+def _soft_max_pool_2(u0: torch.Tensor, u1: torch.Tensor, tau: float) -> torch.Tensor:
+    """Max-pooling suave e estavel entre 2 blocos; converge para max quando tau -> 0."""
+    tau_eff = max(float(tau), 1e-8)
+    m = torch.maximum(u0, u1).detach()
+    return m + tau_eff * torch.log(
+        torch.exp((u0 - m) / tau_eff) + torch.exp((u1 - m) / tau_eff)
+    )
+
+
+class HyperbolicTernaryMaxBlockLayer(nn.Module):
+    """
+    Camada Hiperbolica Ternaria com 2 grupos/blocos ternarios escalados por bit-shift
+    e max-pooling entre blocos (Hyp-T3-MaxBlock):
+      z = v + theta
+      para g in {0,1}:
+        u_{i,g} = 2^{k_{i,g}} * [ReLU(max_{j in S_{i,g}^+} z_j)
+                                 - ReLU(max_{j in S_{i,g}^-} z_j)]
+      u_i = max_g u_{i,g} + b_i,  y = exp_0^c(u)
+    Inferencia dura: ZERO multiplicacoes (2 shifts por neuronio/camada + comparacoes).
+    """
+
+    def __init__(self, in_features: int, out_features: int, c: float):
+        super().__init__()
+        self.in_features = in_features
+        self.out_features = out_features
+        self.c = c
+        self.k_min = -12
+        self.k_max = 4
+        self.weight = nn.Parameter(torch.empty(out_features, in_features))
+        self.theta = nn.Parameter(torch.zeros(in_features))
+        self.bias = nn.Parameter(torch.zeros(out_features))
+        self.log2_scale = nn.Parameter(
+            torch.full(
+                (out_features, 2),
+                -0.5 * math.log2(float(max(in_features // 2, 1))),
+            )
+        )
+        nn.init.xavier_uniform_(self.weight)
+
+        half = (in_features + 1) // 2
+        g0 = torch.zeros(in_features, dtype=torch.bool)
+        g0[:half] = True
+        g1 = ~g0
+        self.register_buffer("group_masks", torch.stack([g0, g1]), persistent=False)
+
+    def get_ternary_weights(self) -> torch.Tensor:
+        W_hat, _ = quantize_ternary(self.weight)
+        return W_hat
+
+    def get_quantized_exponents(self) -> torch.Tensor:
+        return torch.clamp(torch.round(self.log2_scale.detach()), self.k_min, self.k_max)
+
+    def forward(self, x: torch.Tensor, hard: bool = False, tau: float = 0.05) -> torch.Tensor:
+        v = log0(x, self.c)
+        z = v + self.theta
+        if hard:
+            W_hat, _ = quantize_ternary(self.weight)
+            P_bool_all = W_hat == 1.0
+            N_bool_all = W_hat == -1.0
+            block_outputs = []
+            for g in range(2):
+                mask = self.group_masks[g].unsqueeze(0)
+                P_bool_g = P_bool_all & mask
+                N_bool_g = N_bool_all & mask
+                pos_g = hard_tropical_max(z, P_bool_g)
+                neg_g = hard_tropical_max(z, N_bool_g)
+                pre_g = pos_g - neg_g
+                k_int = (
+                    torch.clamp(torch.round(self.log2_scale[:, g].detach()), self.k_min, self.k_max)
+                    .to(torch.int32)
+                    .unsqueeze(0)
+                )
+                block_outputs.append(torch.ldexp(pre_g, k_int))
+            u = torch.maximum(block_outputs[0], block_outputs[1]) + self.bias
+        else:
+            P_all, N_all = TernaryGatesMonotonicSTE.apply(self.weight)
+            block_outputs = []
+            for g in range(2):
+                mask = self.group_masks[g].unsqueeze(0)
+                P_g = torch.where(mask, P_all, torch.zeros_like(P_all))
+                N_g = torch.where(mask, N_all, torch.zeros_like(N_all))
+                pos_g = soft_tropical_max(z, P_g, tau)
+                neg_g = soft_tropical_max(z, N_g, tau)
+                pre_g = pos_g - neg_g
+                block_outputs.append(
+                    DyadicShiftSTE.apply(pre_g, self.log2_scale[:, g], self.k_min, self.k_max)
+                )
+            u = _soft_max_pool_2(block_outputs[0], block_outputs[1], tau) + self.bias
+        return exp0(u, self.c)
+
+
 class TwoLayerCompetitor(nn.Module):
     """Arquitetura padronizada de 2 camadas (d_in -> d -> d) para todos os 5 competidores."""
 
@@ -299,6 +512,23 @@ class TwoLayerCompetitor(nn.Module):
         elif model_name == "Hyp-T3-Trop":
             self.layer1 = TropicalTernaryHyperbolicLayer(in_dim, hidden_dim, c=c)
             self.layer2 = TropicalTernaryHyperbolicLayer(hidden_dim, hidden_dim, c=c)
+        elif model_name == "Hyp-T3-Shift":
+            self.layer1 = HyperbolicTernaryShiftLayer(
+                in_dim, hidden_dim, c=c, apply_relu=True, rms_norm=False
+            )
+            self.layer2 = HyperbolicTernaryShiftLayer(
+                hidden_dim, hidden_dim, c=c, apply_relu=False, rms_norm=False
+            )
+        elif model_name == "Hyp-T3-Shift-RMS":
+            self.layer1 = HyperbolicTernaryShiftRMSLayer(
+                in_dim, hidden_dim, c=c, apply_relu=True
+            )
+            self.layer2 = HyperbolicTernaryShiftRMSLayer(
+                hidden_dim, hidden_dim, c=c, apply_relu=False
+            )
+        elif model_name == "Hyp-T3-MaxBlock":
+            self.layer1 = HyperbolicTernaryMaxBlockLayer(in_dim, hidden_dim, c=c)
+            self.layer2 = HyperbolicTernaryMaxBlockLayer(hidden_dim, hidden_dim, c=c)
         else:
             raise ValueError(f"Modelo desconhecido: {model_name}")
 
@@ -344,6 +574,9 @@ def audit_model_ops_and_memory(model: TwoLayerCompetitor) -> Dict[str, float]:
     d = model.hidden_dim
     n_weights = d_in * d + d * d
     name = model.model_name
+    shifts = 0
+    rms_shifts = 0
+    exponent_bits = 0.0
 
     if name in ("Euc-FP32", "Hyp-FP32"):
         theoretical_weight_bits = n_weights * FP32_BITS
@@ -409,6 +642,46 @@ def audit_model_ops_and_memory(model: TwoLayerCompetitor) -> Dict[str, float]:
         # Comparacoes sobre elementos ativos S_i^+ e S_i^- (incl. comparacao com 0/ReLU)
         max_cmps = nnz + 2 * (d + d)
 
+    elif name in ("Hyp-T3-Shift", "Hyp-T3-Shift-RMS"):
+        theoretical_weight_bits = n_weights * THEORETICAL_TRIT_BITS
+        packed_weight_bits = n_weights * PACKED_TRIT_BITS
+        bias_bits = (d + d) * FP32_BITS
+        # 5 bits por neuronio de saida para o expoente inteiro k_i em [-12, 4]
+        exponent_bits = (d + d) * 5.0
+        effective_bits = packed_weight_bits + bias_bits + exponent_bits
+
+        W1_hat = model.layer1.get_ternary_weights().detach()
+        W2_hat = model.layer2.get_ternary_weights().detach()
+        nnz = int((W1_hat != 0).sum().item() + (W2_hat != 0).sum().item())
+        sparsity_zero = 1.0 - (nnz / n_weights)
+
+        matrix_muls = 0
+        scalar_muls = 0
+        shifts = d + d  # exatamente m=d shifts por camada (2 camadas)
+        rms_shifts = 2 if name == "Hyp-T3-Shift-RMS" else 0  # 1 expoente RMS por camada/sample
+        adds_subs = nnz + (d + d)
+        max_cmps = d  # ReLU apos camada 1
+
+    elif name == "Hyp-T3-MaxBlock":
+        theoretical_weight_bits = n_weights * THEORETICAL_TRIT_BITS
+        packed_weight_bits = n_weights * PACKED_TRIT_BITS
+        theta_bits = (d_in + d) * FP32_BITS
+        bias_bits = (d + d) * FP32_BITS
+        # 2 grupos por neuronio de saida -> 2 expoentes de 5 bits por neuronio/camada
+        exponent_bits = 2.0 * (d + d) * 5.0
+        effective_bits = packed_weight_bits + theta_bits + bias_bits + exponent_bits
+
+        W1_hat = model.layer1.get_ternary_weights().detach()
+        W2_hat = model.layer2.get_ternary_weights().detach()
+        nnz = int((W1_hat != 0).sum().item() + (W2_hat != 0).sum().item())
+        sparsity_zero = 1.0 - (nnz / n_weights)
+
+        matrix_muls = 0
+        scalar_muls = 0
+        shifts = 2 * (d + d)  # 2 shifts (um por grupo) por neuronio/camada
+        adds_subs = (d_in + d) + 2 * (d + d) + (d + d)
+        max_cmps = nnz + 2 * (d + d) + (d + d)
+
     else:
         raise ValueError(f"Modelo desconhecido: {name}")
 
@@ -420,6 +693,10 @@ def audit_model_ops_and_memory(model: TwoLayerCompetitor) -> Dict[str, float]:
         "matrix_muls": int(matrix_muls),
         "scalar_muls": int(scalar_muls),
         "total_layer_muls": int(matrix_muls + scalar_muls),
+        "shifts": int(shifts),
+        "rms_shifts": int(rms_shifts),
+        "total_shifts": int(shifts + rms_shifts),
+        "exponent_bits": float(exponent_bits),
         "adds_subs": int(adds_subs),
         "max_cmps": int(max_cmps),
         "weight_zero_fraction": float(sparsity_zero),

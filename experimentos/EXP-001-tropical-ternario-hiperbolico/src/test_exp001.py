@@ -7,12 +7,16 @@ import torch
 import pytest
 
 from .layers import (
+    HyperbolicTernaryMaxBlockLayer,
+    HyperbolicTernaryShiftLayer,
+    HyperbolicTernaryShiftRMSLayer,
     SoftTropicalMaxFn,
     TernaryGatesMonotonicSTE,
     TropicalTernaryHyperbolicLayer,
     TwoLayerCompetitor,
     audit_model_ops_and_memory,
     hard_tropical_max,
+    power2_rms_normalize,
     soft_tropical_max,
 )
 from .poincare import exp0, hyperbolic_radius, log0, poincare_dist_matrix, poincare_dist_pairs, project_poincare
@@ -238,3 +242,101 @@ def test_trees_counts_and_zero_leakage_splits():
         for u, v in splits["anc_pos_val"]:
             assert (min(int(u), int(v)), max(int(u), int(v))) in val_set
             assert (min(int(u), int(v)), max(int(u), int(v))) not in train_set
+
+
+def test_hyp_t3_shift_zero_weight_and_scale_gradients_no_dead_zone():
+    """Hyp-T3-Shift: W_ij=0 e s_i recebem gradiente nao-nulo e finito (sem zona morta)."""
+    torch.manual_seed(42)
+    layer = HyperbolicTernaryShiftLayer(in_features=8, out_features=6, c=0.5)
+    expected_init = -0.5 * math.log2(8.0)
+    assert torch.allclose(
+        layer.log2_scale.detach(), torch.full((6,), expected_init), atol=1e-6
+    )
+    with torch.no_grad():
+        W = torch.zeros(6, 8)
+        W[:, 0] = 2.0
+        W[:, 1] = -2.0
+        W[:, 2:] = 0.0
+        layer.weight.copy_(W)
+    W_hat = layer.get_ternary_weights()
+    zero_mask = W_hat == 0.0
+    assert zero_mask.sum().item() == 6 * 6
+    k = layer.get_quantized_exponents()
+    assert torch.all(k >= -12) and torch.all(k <= 4)
+
+    x = torch.randn(16, 8) * 0.25
+    y = layer(x, hard=False)
+    assert torch.isfinite(y).all()
+    loss = -y.sum()
+    loss.backward()
+    assert layer.weight.grad is not None
+    assert torch.isfinite(layer.weight.grad).all()
+    zero_grads = layer.weight.grad[zero_mask]
+    assert torch.all(zero_grads.abs() > 1e-8), (
+        f"Zona morta em peso zero: min |grad|={zero_grads.abs().min()}"
+    )
+    assert layer.log2_scale.grad is not None
+    assert torch.isfinite(layer.log2_scale.grad).all()
+    assert torch.all(layer.log2_scale.grad.abs() > 1e-10), (
+        f"Gradiente nulo em s_i: {layer.log2_scale.grad}"
+    )
+    assert layer.bias.grad is not None and torch.isfinite(layer.bias.grad).all()
+
+
+def test_hyp_t3_shift_rms_and_maxblock_forward_backward_audit_and_norm():
+    """Novos modelos: 0 NaN, gradientes finitos, MUL=0 exato e norma tangente controlada."""
+    torch.manual_seed(2026)
+    x = torch.randn(20, 32) * 0.05
+    for name in ["Hyp-T3-Shift", "Hyp-T3-Shift-RMS", "Hyp-T3-MaxBlock"]:
+        for c in (0.5, 4.0):
+            model = TwoLayerCompetitor(name, in_dim=32, hidden_dim=64, c=c)
+            y_soft = model(x, hard=False, tau=0.2)
+            y_hard = model(x, hard=True, tau=0.05)
+            assert y_soft.shape == (20, 64)
+            assert y_hard.shape == (20, 64)
+            assert torch.isfinite(y_soft).all()
+            assert torch.isfinite(y_hard).all()
+
+            # A saida dura permanece na Bola de Poincare e o log0 (tangente) e finito/controlado
+            tangent = log0(y_hard, c)
+            assert torch.isfinite(tangent).all()
+            assert torch.linalg.norm(tangent, dim=-1).max().item() < 10.0
+            assert torch.all(math.sqrt(c) * torch.linalg.norm(y_hard, dim=-1) < 1.0)
+
+            loss = model.dist_pairs(y_soft[:10], y_soft[10:]).mean()
+            loss.backward()
+            for p in model.parameters():
+                assert p.grad is not None
+                assert torch.isfinite(p.grad).all()
+
+            audit = audit_model_ops_and_memory(model)
+            assert audit["matrix_muls"] == 0
+            assert audit["total_layer_muls"] == 0
+            if name == "Hyp-T3-Shift":
+                assert audit["shifts"] == 2 * 64  # exatamente m shifts por camada
+            elif name == "Hyp-T3-Shift-RMS":
+                assert audit["shifts"] == 2 * 64
+                assert audit["rms_shifts"] == 2
+            else:
+                assert audit["shifts"] == 4 * 64  # 2 grupos por neuronio
+            assert audit["effective_bits"] > 0.0
+
+    # Normalizacao RMS por potencia de 2 domina vetores enormes em d=64, c=4.0
+    u_big = torch.randn(8, 64) * 1e4
+    u_norm = power2_rms_normalize(u_big)
+    assert torch.isfinite(u_norm).all()
+    rms = torch.sqrt((u_norm * u_norm).mean(dim=-1))
+    assert torch.all(rms >= 0.5) and torch.all(rms <= 2.0)
+
+
+def test_hyp_t3_maxblock_soft_converges_to_hard():
+    """MaxBlock: max-pooling suave converge para a inferencia dura quando tau -> 0."""
+    torch.manual_seed(137)
+    layer = HyperbolicTernaryMaxBlockLayer(in_features=8, out_features=4, c=1.0)
+    x = torch.randn(16, 8) * 0.1
+    with torch.no_grad():
+        y_hard = layer(x, hard=True)
+        y_soft = layer(x, hard=False, tau=1e-4)
+    assert torch.isfinite(y_hard).all()
+    assert torch.isfinite(y_soft).all()
+    assert (y_hard - y_soft).abs().max().item() < 1e-2
