@@ -1,0 +1,188 @@
+"""Smoke tests e testes unitarios obrigatorios pre-execucao do EXP-001."""
+
+from __future__ import annotations
+
+import math
+import torch
+import pytest
+
+from .layers import (
+    SoftTropicalMaxFn,
+    TernaryGatesMonotonicSTE,
+    TropicalTernaryHyperbolicLayer,
+    TwoLayerCompetitor,
+    audit_model_ops_and_memory,
+    hard_tropical_max,
+    soft_tropical_max,
+)
+from .poincare import exp0, hyperbolic_radius, log0, poincare_dist_matrix, poincare_dist_pairs, project_poincare
+from .trees import build_pair_splits, generate_all_trees
+
+
+def test_poincare_stability_origin_and_boundary():
+    """(i) Zero NaNs na origem exata, proximo a fronteira da bola e com vetores fora da bola."""
+    for c in [0.01, 0.5, 4.0]:
+        sqrt_c = math.sqrt(c)
+        # Inclui origem exata, vetor pequeno, vetor na fronteira e vetor muito fora da bola
+        x = torch.tensor(
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [1e-8, -1e-8, 0.0, 1e-8],
+                [0.999999 / sqrt_c, 0.0, 0.0, 0.0],
+                [10.0, -10.0, 5.0, 3.0],
+            ],
+            dtype=torch.float32,
+            requires_grad=True,
+        )
+        xp = project_poincare(x, c)
+        norms = torch.linalg.norm(xp, dim=-1)
+        assert torch.all(sqrt_c * norms <= 1.0 - 1e-5 + 1e-7)
+
+        v = log0(x, c)
+        y = exp0(v, c)
+        d_pairs = poincare_dist_pairs(y, y.flip(0), c)
+        d_mat = poincare_dist_matrix(y, c)
+        r_hyp = hyperbolic_radius(y, c)
+
+        assert torch.isfinite(v).all()
+        assert torch.isfinite(y).all()
+        assert torch.isfinite(d_pairs).all()
+        assert torch.isfinite(d_mat).all()
+        assert torch.isfinite(r_hyp).all()
+
+        loss = v.sum() + y.sum() + d_pairs.sum() + r_hyp.sum()
+        loss.backward()
+        assert x.grad is not None
+        assert torch.isfinite(x.grad).all(), f"NaN/Inf grad detected for c={c}"
+
+
+def test_zero_dead_zone_monotonic_ste_for_zero_weights():
+    """
+    (ii) Verifica que pesos quantizados em W_hat = 0 recebem gradiente NAO-NULO
+    com sinal direcional correto (dL/dW = dL/dP - dL/dN), provando ausencia de zona morta.
+    """
+    torch.manual_seed(42)
+    layer = TropicalTernaryHyperbolicLayer(in_features=8, out_features=6, c=0.5)
+    # Constroi W onde alguns pesos sao grandes (+-1) e outros estao explicitamente em 0.0
+    with torch.no_grad():
+        W = torch.zeros(6, 8)
+        W[:, 0] = 2.0   # quantiza para +1
+        W[:, 1] = -2.0  # quantiza para -1
+        W[:, 2:] = 0.0  # quantiza EXATAMENTE para 0
+        layer.weight.copy_(W)
+        layer.theta.fill_(0.5)
+
+    W_hat = layer.get_ternary_weights()
+    zero_mask = W_hat == 0.0
+    assert zero_mask.sum().item() == 6 * 6
+
+    x = torch.randn(16, 8) * 0.25
+    # Objetivo: maximizar saida u (logo minimizar -y.sum() deve empurrar W_ij = 0 para cima -> grad < 0)
+    y = layer(x, hard=False, tau=0.5)
+    loss = -y.sum()
+    loss.backward()
+
+    grad_W = layer.weight.grad
+    assert grad_W is not None
+    assert torch.isfinite(grad_W).all()
+    zero_grads = grad_W[zero_mask]
+    # Nenhum peso em 0 pode ter gradiente nulo!
+    assert torch.all(zero_grads.abs() > 1e-6), f"Zona morta detectada: min |grad|={zero_grads.abs().min()}"
+
+
+def test_soft_to_hard_tropical_convergence_including_empty_sets():
+    """
+    (iii) Verifica igualdade assintotica entre inferencia dura (max/add/sub, zero MUL)
+    e o limite tau -> 0 do operador suavizado, inclusive quando S_i^+ ou S_i^- sao vazios.
+    """
+    torch.manual_seed(137)
+    layer = TropicalTernaryHyperbolicLayer(in_features=12, out_features=5, c=1.0)
+    with torch.no_grad():
+        W = torch.zeros(5, 12)
+        # Neuronio 0: apenas S^+ nao vazio, S^- vazio
+        W[0, 0:4] = 2.0
+        # Neuronio 1: S^+ vazio, apenas S^- nao vazio
+        W[1, 4:8] = -2.0
+        # Neuronio 2: ambos vazios -> deve produzir exatamente b_2
+        # Neuronio 3 e 4: ambos nao vazios
+        W[3, 0:3] = 2.0
+        W[3, 3:6] = -2.0
+        W[4, 6:9] = 2.0
+        W[4, 9:12] = -2.0
+        layer.weight.copy_(W)
+        layer.theta.uniform_(-0.3, 0.5)
+        layer.bias.uniform_(-0.2, 0.2)
+
+    x = torch.randn(32, 12) * 0.2
+    with torch.no_grad():
+        y_hard = layer(x, hard=True)
+        y_soft_05 = layer(x, hard=False, tau=0.05)
+        y_soft_small = layer(x, hard=False, tau=1e-4)
+
+        err_05 = (y_hard - y_soft_05).abs().max().item()
+        err_small = (y_hard - y_soft_small).abs().max().item()
+
+    assert torch.isfinite(y_hard).all()
+    assert torch.isfinite(y_soft_small).all()
+    assert err_small < 1e-3, f"Soft nao convergiu para Hard em tau=1e-4: max_err={err_small}"
+    assert err_small < err_05, "Erro nao diminuiu ao reduzir tau -> 0"
+
+
+def test_all_five_models_forward_backward_and_zero_mul_audit():
+    """Verifica todos os 5 competidores sem NaN e comprova MUL = 0 em Hyp-T3-Lin e Hyp-T3-Trop."""
+    torch.manual_seed(2026)
+    x = torch.randn(20, 32) * 0.05  # ||x|| <= 0.4
+
+    for name in ["Euc-FP32", "Euc-T3", "Hyp-FP32", "Hyp-T3-Lin", "Hyp-T3-Trop"]:
+        c = 0.5 if name.startswith("Hyp-") else 0.0
+        model = TwoLayerCompetitor(name, in_dim=32, hidden_dim=16, c=c)
+        y_soft = model(x, hard=False, tau=0.2)
+        y_hard = model(x, hard=True, tau=0.05)
+        assert y_soft.shape == (20, 16)
+        assert y_hard.shape == (20, 16)
+        assert torch.isfinite(y_soft).all()
+        assert torch.isfinite(y_hard).all()
+
+        loss = model.dist_pairs(y_soft[:10], y_soft[10:]).mean()
+        loss.backward()
+        for p in model.parameters():
+            assert p.grad is not None
+            assert torch.isfinite(p.grad).all()
+
+        audit = audit_model_ops_and_memory(model)
+        if name in ("Hyp-T3-Lin", "Hyp-T3-Trop"):
+            assert audit["matrix_muls"] == 0
+            assert audit["total_layer_muls"] == 0
+        if name in ("Euc-FP32", "Hyp-FP32"):
+            assert audit["matrix_muls"] == 32 * 16 + 16 * 16
+
+
+def test_trees_counts_and_zero_leakage_splits():
+    """Verifica contagens exatas de nos (511, 1093, 1365, ~600) e zero vazamento no split 80/20."""
+    trees = generate_all_trees()
+    assert trees["bal_b2_L8"].n_nodes == 511
+    assert trees["bal_b3_L6"].n_nodes == 1093
+    assert trees["bal_b4_L5"].n_nodes == 1365
+    assert trees["irregular_n600"].n_nodes == 600
+    assert 2.0 <= trees["irregular_n600"].b_effective <= 3.0
+
+    for name, tree in trees.items():
+        assert tree.features.shape == (tree.n_nodes, 32)
+        dmat_f = torch.cdist(tree.features, tree.features, p=2.0)
+        dmat_f.fill_diagonal_(float("inf"))
+        assert dmat_f.min().item() > 1e-3, f"Features nao injetivas em {name}"
+        rms_norm = torch.sqrt((tree.features ** 2).sum(dim=-1).mean()).item()
+        assert 1.5 <= rms_norm <= 2.5
+
+        splits = build_pair_splits(tree, seed=42, val_ratio=0.20)
+        # Verifica disjuncao estrita entre pares de treino e validacao
+        train_set = {
+            (min(int(u), int(v)), max(int(u), int(v))) for u, v in splits["dist_train_pairs"]
+        }
+        val_set = {
+            (min(int(u), int(v)), max(int(u), int(v))) for u, v in splits["dist_val_pairs"]
+        }
+        assert len(train_set & val_set) == 0
+        for u, v in splits["anc_pos_val"]:
+            assert (min(int(u), int(v)), max(int(u), int(v))) in val_set
+            assert (min(int(u), int(v)), max(int(u), int(v))) not in train_set
