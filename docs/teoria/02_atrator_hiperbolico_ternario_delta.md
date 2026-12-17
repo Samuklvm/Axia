@@ -153,3 +153,139 @@ Para $\varepsilon\in\{0{,}01,0{,}03,0{,}05,0{,}10\}$, mede-se a fração de pass
 - **Critério A (Profundidade sem RAM extra + Fim da Distorção):** algum `Hyp-T3-Loop` em $d=16$ ($<1{,}5\%$ dos bits de `Euc-FP32 d=64`) ou $d=32$ ($<3\%$), com `MUL=0`, supera `Hyp-T3-Shift-Static` ($R=1$) na mesma dimensão em mAP **e** reduz a distorção de validação em $\ge35\%$ (ou atinge distorção $\le0{,}22$ com mAP $\ge0{,}8654$).
 - **Critério B (Estabilidade de Atrator em Extrapolação 4×):** ao extrapolar $R=8\to32$, $\max\|h_{32}\|_\infty\le\Lambda$, queda de mAP $\le0{,}02$ e $\hat\lambda<0$.
 - **Critério C (Economia por $\Delta$):** existe $\varepsilon$ tal que a parada antecipada reduz as iterações médias em $\ge30\%$ com perda de mAP $\le0{,}015$, e $\Delta x=0$ executa exatamente $0$ operações de núcleo.
+
+---
+
+## Adendo v2 (`run_02`): Contração Diádica de Banach, Regularização de Ponto Fixo e Portão Epistêmico Anti-Alucinação
+
+- **Versão:** 2.0 (Adendo pré-registrado para a `EXP-002 run_02`)
+- **Escopo:** corrige a causa raiz identificada na `run_01` — deriva do estado até o teto $\Lambda=4$ por ausência de contração/equilíbrio e singularidade do denominador de $\delta_t$ na origem — e adiciona um Portão Epistêmico Anti-Alucinação.
+
+### 7. Diagnóstico Formal da `run_01`
+
+Na `run_01`, o mapa de atualização $T_x(h)=h+2^{-p}(\operatorname{clip}(\Phi_{\text{core}}(h)+h_0,-\Lambda,\Lambda)-h)$ com $p=2$ tem constante de Lipschitz
+$$\operatorname{Lip}(T_x)\le (1-2^{-p})+2^{-p}L_\Phi=\frac{3+L_\Phi}{4},$$
+onde $L_\Phi$ é a constante de Lipschitz do núcleo ternário. Sem uma trava sobre $L_\Phi$, nada garante $\operatorname{Lip}(T_x)<1$; na prática, a trajetória pode manter incrementos não desprezíveis e saturar coordenadas em $\Lambda$. Além disso, o critério de parada
+$$\delta_t^{\text{v1}}=\frac{\|h_t-h_{t-1}\|_1}{\|h_{t-1}\|_1+10^{-6}}$$
+tem denominador $\to10^{-6}$ quando $h_{t-1}\to0$ (por exemplo, nós próximos à raiz), fazendo $\delta_t$ explodir artificialmente e impedindo a parada antecipada na profundidade 0.
+
+### 8. `Hyp-T3-Banach`: Contração Certificada por `popcount` e Bit-Shift
+
+A formulação `Hyp-T3-Banach` mantém exatamente a arquitetura, os bits efetivos e o custo `MUL=0` da `Hyp-T3-Loop` (`run_01`), alterando apenas a escala diádica do núcleo compartilhado e o amortecimento ($p=1$).
+
+#### 8.1 Projeção de entrada
+
+$$h_0=\operatorname{clip}\!\big(\operatorname{HypT3Shift}_{\text{in}}(x),\,-\Lambda,\,+\Lambda\big),\qquad \Lambda=4.0.$$
+
+#### 8.2 Trava exata de Banach em norma $\ell_\infty$
+
+Seja $\widehat W\in\{-1,0,+1\}^{d\times d}$ a matriz ternária quantizada do núcleo compartilhado. Para cada linha $i\in\{1,\dots,d\}$:
+
+$$n_i=\sum_{j=1}^{d}|\widehat W_{ij}|=\operatorname{popcount}\big(|\widehat W_{i,\cdot}|\big),$$
+$$k_i^{\max}=-\Big(\big\lfloor\log_2(\max(n_i,1))\big\rfloor+1\Big),$$
+$$k_i^{\text{eff}}=\min\!\big(k_i,\,k_i^{\max}\big),\qquad k_i=\operatorname{clip}\big(\operatorname{round}(s_i),-12,4\big).$$
+
+**Lema 1 (Contração de linha).** Para toda linha $i$,
+$$2^{k_i^{\text{eff}}}n_i<1.$$
+De fato, se $n_i=0$ o produto é $0$; se $n_i\ge1$, escrevendo $2^{m}\le n_i<2^{m+1}$ com $m=\lfloor\log_2 n_i\rfloor$, temos $k_i^{\max}=-(m+1)$ e $2^{k_i^{\max}}n_i=n_i/2^{m+1}<1$. Como $k_i^{\text{eff}}\le k_i^{\max}$, o produto só pode diminuir.
+
+Definindo o escalonamento efetivo por linha $\alpha_i=2^{k_i^{\text{eff}}}$ e $L_{\max}=\max_i(\alpha_i n_i)<1$, o núcleo satisfaz, para quaisquer $u,v\in\mathbb{R}^d$,
+$$\big\|\operatorname{HypT3Shift}_{\text{core}}^{\text{Banach}}(u)-\operatorname{HypT3Shift}_{\text{core}}^{\text{Banach}}(v)\big\|_\infty
+=\max_i \alpha_i\Big|\sum_j\widehat W_{ij}(u_j-v_j)\Big|
+\le L_{\max}\|u-v\|_\infty<\|u-v\|_\infty.$$
+A contagem $n_i$ e o teto $k_i^{\max}$ usam apenas `abs`, somas inteiras e comparações — **zero multiplicações**.
+
+#### 8.3 Fluxo iterativo com amortecimento ágil $p=1$
+
+$$u_t=\operatorname{HypT3Shift}_{\text{core}}^{\text{Banach}}(h_{t-1})+h_0,$$
+$$h_t=h_{t-1}+2^{-1}\Big(\operatorname{clip}(u_t,-\Lambda,+\Lambda)-h_{t-1}\Big),\qquad y=\exp_0^c(h_R).$$
+
+**Teorema 1 (Contração de Banach do passo).** Para $x$ fixo (logo $h_0$ fixo), o mapa de passo
+$$T_x(h)=\frac{1}{2}h+\frac{1}{2}\operatorname{clip}\!\big(\Phi_{\text{core}}^{\text{Banach}}(h)+h_0,-\Lambda,\Lambda\big)$$
+tem constante de Lipschitz
+$$\operatorname{Lip}(T_x)\le \rho:=\frac{1+L_{\max}}{2}<1.$$
+Como $\operatorname{clip}(\cdot,-\Lambda,\Lambda)$ é $1$-Lipschitz e o núcleo tem Lipschitz $L_{\max}<1$ em $\ell_\infty$, o resultado segue por composição. O domínio $[-\Lambda,\Lambda]^d$ é invariante ($\|T_x(h)\|_\infty\le\Lambda$), logo pelo Teorema do Ponto Fixo de Banach existe um único ponto fixo $h^\star(x)\in[-\Lambda,\Lambda]^d$ e, para todo $t\ge0$,
+$$\|h_t-h^\star\|_\infty\le \rho^t\|h_0-h^\star\|_\infty,\qquad
+\|h_t-h_{t-1}\|_\infty\le 2\Lambda\,\rho^{t-1}.$$
+Em particular, o atrator é exponencialmente estável e a extrapolação para qualquer horizonte $R$ permanece limitada por $\Lambda$, sem explosão de norma.
+
+#### 8.4 Implementação treinável
+
+No treino, $k_i^{\text{eff}}$ é aplicado por `DyadicShiftCapSTE`: o forward usa exatamente $\operatorname{ldexp}(u,k_i^{\text{eff}})$ e o backward aplica STE sobre $s_i$ (e sobre $k_i^{\max}$ tratado como constante derivada de $\widehat W$), preservando fluxo de gradiente não nulo para `log2_scale` mesmo quando a trava está ativa. A inicialização do núcleo é $s_i^{(0)}=-\frac{1}{2}\log_2(d)-1$.
+
+### 9. `Hyp-T3-Eq`: Regularização de Ponto Fixo e Supervisão Multi-Passo
+
+`Hyp-T3-Eq` usa a mesma arquitetura e $p=1$, mas mantém $k_i$ livre (sem trava dura), inicializado em $s_i^{(0)}=-\frac{1}{2}\log_2(d)-1$, e busca o equilíbrio pela função de perda.
+
+#### 9.1 Perda geométrica balanceada
+
+Para um estado $h$ (com $y=\exp_0^c(h)$) e um lote $\mathcal{B}$ de pares de treino, define-se
+$$\mathcal{L}_{\text{geom}}(h)=
+\underbrace{\frac{1}{|\mathcal{B}|}\sum_{(u,v)\in\mathcal{B}}\Big(\frac{\hat d_y(u,v)-d_T(u,v)}{\max(d_T(u,v),1)}\Big)^2}_{\text{distorção relativa}}
++\lambda_{\text{anc}}\underbrace{\operatorname{BCE}\big(2(s_{\text{anc}}(u\to v)+1),y_{\text{anc}}\big)}_{\text{ancestralidade}}
++\lambda_{\text{root}}\underbrace{R(y_{\text{root}})^2}_{\text{raiz}}
++\lambda_{\text{sat}}\underbrace{\big[\max(0,\tilde r(y)-0{,}94)\big]^2}_{\text{saturação suave}},$$
+com $\lambda_{\text{anc}}=0{,}5$, $\lambda_{\text{root}}=0{,}1$, $\lambda_{\text{sat}}=0{,}1$ e $\tilde r(y)=\sqrt{c}\,\|y\|_2$. O limiar de saturação passa de $0{,}96$ (`run_01`) para $0{,}94$.
+
+#### 9.2 Supervisão multi-passo e velocidade zero
+
+A perda total combina dois instantes da trajetória ($h_{R/2}$ e $h_R$), a penalidade de velocidade zero no equilíbrio e uma barreira suave na parede do cubo:
+$$\mathcal{L}_{\text{total}}=
+0{,}35\,\mathcal{L}_{\text{geom}}(h_{R/2})
++0{,}65\,\mathcal{L}_{\text{geom}}(h_R)
++\lambda_{\text{eq}}\frac{1}{d}\|h_R-h_{R-1}\|_1
++\lambda_{\text{wall}}\operatorname{mean}\!\Big[\operatorname{ReLU}\big(|h_R|-3{,}0\big)^2\Big],$$
+com $\lambda_{\text{eq}}=0{,}25$ e $\lambda_{\text{wall}}=0{,}1$. O primeiro termo treina a representação intermediária; o segundo treina a representação final; a penalidade de velocidade zero força $\|h_R-h_{R-1}\|_1\to0$ (ponto fixo aprendido); a barreira $\lambda_{\text{wall}}$ desencoraja a saturação na parede $\pm\Lambda=\pm4$ antes do teto. A mesma perda é aplicada ao `Hyp-T3-Banach` para comparação justa.
+
+### 10. Critério de Parada Corrigido (Não-Singularidade na Origem)
+
+Substitui-se o denominador por
+$$\delta_t=\frac{\|h_t-h_{t-1}\|_1}{\max\big(\|h_{t-1}\|_1,\,\tau_0\big)},\qquad \tau_0=1{,}0,$$
+com limiares $\varepsilon\in\{0{,}01,0{,}03,0{,}05,0{,}10,0{,}15\}$.
+
+**Proposição 2 (Não-singularidade).** Para todo $h_{t-1}\in\mathbb{R}^d$,
+$$0\le\delta_t\le\|h_t-h_{t-1}\|_1\le 2\Lambda d,$$
+pois o denominador é $\ge\tau_0=1$. Em particular, se $\|h_{t-1}\|_1=10^{-5}$ e $\|h_t-h_{t-1}\|_1\le10^{-4}$, então $\delta_t\le10^{-4}$ (em vez de $\approx10^{1}$ na `run_01`). O cálculo continua `MUL=0`: `abs`, somas, um `max`/clamp com constante, uma divisão e uma comparação. A invariância Zero-Delta ($\Delta x=0\Rightarrow t^\star=0$, `0` operações de núcleo) permanece inalterada.
+
+### 11. Portão Epistêmico Anti-Alucinação
+
+Avalia-se um portão de abstenção seletiva sobre os modelos treinados em $R=8$, comparando modelos ternários com `Euc-FP32-Static d=64` e `Hyp-T3-Shift-Static`.
+
+#### 11.1 Conjuntos de consultas
+
+- **ID (válido):** pares held-out reais do split de validação (amostrados balanceadamente entre pares positivos e negativos de ancestralidade), com rótulo de ancestralidade e LCA verdadeiro.
+- **OOD/Alucinação:** três estresses:
+  1. `ood_noise`: $\tilde x=x+\sigma\xi$, com $\sigma$ uniforme em $[1{,}5,3{,}0]$ vezes o desvio-padrão global das entradas;
+  2. `ood_perm`: permutação aleatória das coordenadas de $x$ (mesma norma, semântica quebrada);
+  3. `ood_contradict`: interpolação convexa $x_{\text{mix}}=\lambda x_a+(1-\lambda)x_b$ de nós de ramos opostos (LCA = raiz), formando pares sintéticos contraditórios.
+
+#### 11.2 Escore de incerteza epistêmica
+
+Para cada consulta $(x_a,x_b)$:
+1. **Energia residual / convergência (modelos em laço):**
+   $$s_{\text{conv}}(x)=\log\!\Big(1+\frac{\delta_R(x)}{0{,}01}\Big)+\frac{t^\star(x)}{R},$$
+   com $\delta_R$ corrigido e $t^\star$ obtido com $\varepsilon_{\text{gate}}=0{,}05$; para o par usa-se $\max(s_{\text{conv}}(x_a),s_{\text{conv}}(x_b))$. Valores maiores indicam maior incerteza (resíduo grande e/ou convergência lenta; $t^\star=R$ quando não converge antes de $R$).
+2. **Distância mínima a protótipos de treino:** $d_{\min}(x)=\min_{p\in\mathcal{P}_{\text{train}}}d_c(y(x),y_p)$ (ou distância euclidiana no baseline FP32), com $\mathcal{P}_{\text{train}}$ o banco de embeddings dos nós do split de treino; para o par usa-se $\max(d_{\min}(x_a),d_{\min}(x_b))$.
+3. **Margem de decisão de ancestralidade (cone hiperbólico):** com $s_{\text{anc}}(a\to b)=R(y_b)-R(y_a)-d_c(y_a,y_b)$ e probabilidade $p_{\text{anc}}(a,b)=\sigma(a_{\text{cal}}\,s_{\text{anc}}+b_{\text{cal}})$ calibrada por regressão logística de Platt **no split de treino** (pares `anc_pos_train`/`anc_neg_train`; sem vazamento no ID held-out), define-se
+   $$s_{\text{margem}}(a,b)=4\,p_{\text{anc}}(a,b)\,\big(1-p_{\text{anc}}(a,b)\big)\in[0,1],$$
+   máxima na fronteira de decisão $p_{\text{anc}}=0{,}5$ e nula quando a decisão é confiante.
+
+Cada componente é padronizado por mediana e desvio-padrão do conjunto ID (calibração apenas em ID) e o escore final é a média dos componentes disponíveis (três para laços; dois para estáticos, sem $s_{\text{conv}}$). Reporta-se AUROC ID vs. OOD por tipo e combinado (positivo = OOD; escore de incerteza mais alto). O conjunto ID usa amostra balanceada de 256 pares held-out (128 positivos + 128 negativos) e cada estresse OOD usa 64 consultas.
+
+#### 11.3 Curva Risco-Cobertura e latência
+
+Ordenando as consultas ID por incerteza crescente, para cobertura $c\in\{1{,}0;0{,}9;0{,}8;0{,}7\}$ avaliam-se:
+$$\text{ErroAnc}(c)=\mathbb{P}\big[\mathbb{1}(p_{\text{anc}}(a,b)>0{,}5)\ne y_{\text{anc}}\mid \text{top-}c\text{ mais certos}\big],\qquad
+\text{MAE}_{\text{LCA}}(c)=\mathbb{E}\big[|\hat\ell(u,v)-\ell_T(u,v)|\mid \text{top-}c\big],$$
+com $\hat\ell=g(u,v)/\gamma$, $g(u,v)=\tfrac12\big(R(y_u)+R(y_v)-d_c(y_u,y_v)\big)$ e $\gamma=\sum g\,\ell_T/\sum \ell_T^2$ calibrado em todos os pares de treino. A redução de erro em 80% de cobertura é $1-\text{Erro}(0{,}8)/\text{Erro}(1{,}0)$. O portão é avaliado em todos os 48 modelos pós-treino selecionados (24 `Hyp-T3-Banach-R8` + 24 `Hyp-T3-Eq-R8`, $c^*_J$ por árvore/dimensão) e nos baselines estáticos `Euc-FP32-Static d=64` e `Hyp-T3-Shift-Static d=32` retreinados no mesmo código. Em latência, mede-se em CPU de 1 thread o tempo mediano por consulta ($\mu$s/query) para inferência estática, laço completo $R=8$, parada adaptativa ($\varepsilon=0{,}05$) e acerto de cache Zero-Delta ($\Delta x=0$).
+
+#### 11.4 Nota de ajuste de treino dos modelos novos
+
+O protocolo da `run_01` usava `Adam lr=0.02`, mas na `run_02` a inicialização prescrita do núcleo $s_i^{(0)}=-\tfrac12\log_2 d-1$ (e a trava de Banach, que limita $k_i^{\text{eff}}\approx-5$ em $d=32$) coloca o núcleo numa escala efectiva menor, na qual `lr=0.02` estagna em uma bacia de mAP baixo (verificado por varredura de lr no diário de pesquisa). Por isso os 384 modelos novos foram treinados com `Adam lr=0.05` (mesmos 300 passos, recozimento cosseno, lotes 2048/512, $\tau:1{,}0\to0{,}05$), enquanto os baselines foram retreinados com o `lr=0.02` original da `run_01` para reprodutibilidade.
+
+### 12. Critérios Falsificáveis da `run_02`
+
+- **Critério A2 (Precisão Total Iso-Memória):** `Hyp-T3-Eq` ou `Hyp-T3-Banach` em $d=32$ ($<3\%$ dos bits de `Euc-FP32 d=64`, `MUL=0`) atinge mAP $\ge0{,}90$ (superando `Euc-FP32 d=64`) **e** reduz a distorção de `run_01` (`0,3730`) para $\le0{,}22$ (melhor que o estático `0,2469`) com melhoria no MAE de LCA.
+- **Critério B2 (Atrator Inquebrável até $16\times$):** em extrapolação $R=8\to32$ **e** $R=8\to128$, 24/24 execuções mantêm $\|h_t\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0{,}02$.
+- **Critério C2 (Economia Real por $\Delta$):** com $\tau_0=1{,}0$, algum $\varepsilon$ atinge economia média $\ge30\%$ com queda de mAP $\le0{,}015$, eliminando o bug da raiz (profundidade 0 convergindo antes de 8 passos), com `0` operações de núcleo em $\Delta x=0$.
+- **Critério D (Portão Anti-Alucinação):** AUROC OOD $\ge0{,}85$ e redução de erro $\ge40\%$ em 80% de cobertura seletiva.
