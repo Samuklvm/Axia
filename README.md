@@ -33,7 +33,7 @@ Este repositório opera como um **laboratório científico rigoroso, reprodutív
 
 | ID | Nome | Operador / Foco | Status | Conclusão Resumida |
 | --- | --- | --- | --- | --- |
-| `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `em_preparacao` | Aguardando formalização e execução da `run_01`. |
+| `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `executado` | `run_01` (1.056 execuções): Critérios 1 e 2 refutados; `Hyp-T3-Lin d=16` atinge 1,15% dos bits e `MUL=0`, mas mAP 0.5393 vs. 0.8654 de `Euc-FP32 d=64`; CV de $\chi^*$ entre 26,5% e 69,7%. |
 
 ---
 
