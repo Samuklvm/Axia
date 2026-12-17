@@ -33,7 +33,7 @@ Este repositório opera como um **laboratório científico rigoroso, reprodutív
 
 | ID | Nome | Operador / Foco | Status | Conclusão Resumida |
 | --- | --- | --- | --- | --- |
-| `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `executado` | `run_01` (1.056 execuções): Critérios 1 e 2 refutados; `Hyp-T3-Lin d=16` atinge 1,15% dos bits e `MUL=0`, mas mAP 0.5393 vs. 0.8654 de `Euc-FP32 d=64`; CV de $\chi^*$ entre 26,5% e 69,7%. |
+| `EXP-001` | [`EXP-001-tropical-ternario-hiperbolico`](experimentos/EXP-001-tropical-ternario-hiperbolico/) | Camada $\mathbb{T}_3\text{-}\mathbb{H}^n$ (Bola de Poincaré + Tropical-Ternário Bipolar sem `MUL`) | `executado` | `run_01`: Critérios 1 e 2 refutados. `run_02`: `Hyp-T3-Shift d=32` atinge mAP 0.8864 vs. 0.8654 de `Euc-FP32 d=64` com 2,88% dos bits e `MUL=0` (Critério 1b confirmado via mAP; distorção ainda alta); CV de $\tilde{r}^*$ confirma para `Hyp-FP32` e `Hyp-T3-MaxBlock`, refuta para `Hyp-T3-Shift`. |
 
 ---
 
