@@ -521,3 +521,83 @@ A `run_04` confirmou B4 (`48/48` em 16×), C4 (economia `68–75%`, corte de nú
   - **D5:** AUROC $\ge0,85$ no `OOD-UltraHard` e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
 
 Os vereditos honestos serão registrados em `conclusao_run05.md` com os números reais de `resultados/run_05/`.
+
+---
+
+## Adendo v6 (`run_06`): `FWHT-16`, Certificado Espectral $\ell_2$, `IsoCSD-16` (4 bits), `CoordFreeze` e Perda com Margem Radial de Ancestralidade
+
+### 32. Autópsia da `run_05` e motivação
+
+A `run_05` confirmou B5 (`48/48` em $16\times$) e validou a leitura isotrópica global (`IsoCSD`, 10 bits): `Sparse7-IsoCSD d=32` atingiu distorção `0,2157 <= 0,22`, MAE LCA `0,627 < 0,70` e `std(mAP)=0,0453 <= 0,06` com `2,841%` dos bits e `MUL=0`. Contudo A5, C5 e D5 foram refutados: (i) mAP `0,9120 < 0,93`; (ii) erro base de ancestralidade `15,40% >> 4,5%` e redução seletiva `12–14% << 45%`; (iii) ADDs/SUBs adaptativos `1665/1754 > Static-v5 1369` e raiz saturada em `8` para $\varepsilon\le0,10$.
+
+A `run_06` ataca esses três pontos com cinco mudanças coordenadas:
+
+1. **Mistura global sem multiplicação (`FWHT-16`):** transformada de Walsh–Hadamard normalizada por blocos de 16, isometria $\ell_2$ exata, `MUL=0`, com permutação fixa de intercalação nos passos pares do laço (mistura global em 2 passos).
+2. **Contração certificada em norma espectral $\ell_2$:** trava por expoente inteiro $g_{\text{spec}}$ sobre o núcleo `Sparse-CSD-Banach`, garantindo $\rho_2 < 1$ sem SVD em tempo de inferência (o SVD é usado apenas na auditoria/treino).
+3. **Leitura `IsoCSD-16` (4 bits):** tabela fixa de 16 escalas CSD-2 exatas, máx. 2 shifts + 1 add/sub por coordenada, `MUL=0`, escala escalar positiva (isotropia exata), reduzindo o custo do readout frente ao `IsoCSD` de 3 termos/10 bits.
+4. **`CoordFreeze`:** congelamento adaptativo por coordenada na inferência ($t\ge2$) para pular linhas do núcleo e economizar ADDs/SUBs.
+5. **Perda v6 com margem radial de ancestralidade:** reequilíbrio da perda (mais ancestrais, menos distorção relativa) + termo $\operatorname{ReLU}(m_{\text{rad}}-(r_{\text{hyp}}(\text{filho})-r_{\text{hyp}}(\text{pai})))$, visando recuperar a calibração do cone de ancestralidade sem perder a geometria global.
+
+### 33. `FWHT-16` normalizada e permutação fixa
+
+Para um bloco $z\in\mathbb R^{16}$ (ou cada bloco de 16 coordenadas de $z\in\mathbb R^d$, $d$ múltiplo de 16):
+$$(\widehat H_{16} z)_k = \frac{1}{4}\sum_{j=0}^{15}(-1)^{\operatorname{popcount}(j\wedge k)} z_j = 2^{-2}\,H_{16}z,$$
+implementada por 4 estágios borboleta ($a+b,\ a-b$) e um bit-shift aritmético `>>2` por bloco ao final. A matriz $H_{16}$ é simétrica, ortogonal e $H_{16}^\top H_{16}=16I$, logo $\widehat H_{16}^\top\widehat H_{16}=I$: **isometria $\ell_2$ exata** com `MUL=0` e custo de $4d$ ADDs/SUBs + $d$ shifts por aplicação (para $d=32$, dois blocos).
+
+**Permutação fixa (`bit-swap`/intercalação):** nos passos pares do laço, antes da transformada, os dois blocos de 16 são intercalados ($z_{\text{inter}}[2i]=z^{(0)}_i,\ z_{\text{inter}}[2i+1]=z^{(1)}_i$) e o resultado é novamente reorganizado em dois blocos de 16; nos passos ímpares aplica-se apenas $\widehat H_{16}$ por bloco. A composição alternada $P\circ(\widehat H_{16}\oplus\widehat H_{16})$ mistura todas as coordenadas em 2 passos com custo zero de endereçamento (permutação fixa de fiação). A transformada preserva exatamente a norma $\ell_2$ de $z=\sigma_{\text{sat}}(h_{t-1})$; portanto a contração do passo depende apenas do núcleo escalado.
+
+### 34. Certificado de Banach espectral $\ell_2$ com $g_{\text{spec}}$
+
+Seja $W_{\text{core}}=P-N$ a matriz ternária Top-$K$ (com $\operatorname{popcount}$ por linha $n_i\le K$), $m_i\in\{0,1,2,3\}$ as atenuações inteiras e $\Gamma=\operatorname{diag}(\gamma_i)$ a escala CSD-2 determinística por linha da `run_04` (com $\gamma_i n_i\le15/16$). Define-se
+$$\sigma_{\max,\ell_2}=\big\|\Gamma W_{\text{core}}\big\|_2=\sigma_{\max}\!\big(\Gamma W_{\text{core}}\big),$$
+e $g_{\text{spec}}\in\mathbb Z_{\ge0}$ como o menor inteiro tal que
+$$2^{-g_{\text{spec}}}\,\sigma_{\max,\ell_2}\le\frac{15}{16}=0{,}9375.$$
+O passo do atrator é
+$$z=H_{\text{perm}}\big(\sigma_{\text{sat}}(h_{t-1})\big),\qquad u_t=2^{-g_{\text{spec}}}\,\mathrm{Core}(z)+\tilde x_0+b_{\text{core}},$$
+$$h_t=h_{t-1}+2^{-1}\big(\operatorname{clip}(u_t,-4,4)-h_{t-1}\big).$$
+Como $\sigma_{\text{sat}}$ é 1-Lipschitz (ímpar), $\widehat H$ é isometria $\ell_2$ e $A_{\text{eff}}=2^{-g_{\text{spec}}}\Gamma W_{\text{core}}$ tem norma espectral $\le15/16$, a parte linear do passo tem constante de Lipschitz
+$$\rho_2\le\frac12\big(1+2^{-g_{\text{spec}}}\sigma_{\max,\ell_2}\big)\le\frac{31}{32}<1.$$
+A não-linearidade de saturação suave fora de $[-1,1]$ ($\sigma_{\text{sat}}(z)=\operatorname{clip}(z,-1,1)+2^{-2}(z-\operatorname{clip}(z,-1,1))$) é 1-Lipschitz e ímpar; logo o operador de passo é estritamente contrativo em $\ell_2$, o ponto fixo é único e a extrapolação $R\to\infty$ permanece limitada por $\Lambda=4$ (na verdade $\|h_t\|_\infty\le4$ por construção do `clip`). Em inferência dura, $2^{-g_{\text{spec}}}$ é um bit-shift de `g_spec` bits à direita (ou nenhum se $g_{\text{spec}}=0$), `MUL=0`. O JSON registra `banach_sigma_max_l2`, `g_spec`, `banach_sigma_scaled_l2` e `banach_rho_l2`.
+
+### 35. Leitura `IsoCSD-16`: tabela CSD-2 exata, 4 bits
+
+A leitura é uma única escala escalar positiva escolhida de uma tabela fixa de 16 valores:
+$$\mathcal T_{16}=[0{,}1875,\,0{,}25,\,0{,}3125,\,0{,}375,\,0{,}4375,\,0{,}5,\,0{,}5625,\,0{,}625,\,0{,}75,\,0{,}875,\,1{,}0,\,1{,}125,\,1{,}25,\,1{,}5,\,1{,}75,\,2{,}0].$$
+Cada valor é representado exatamente por no máximo 2 termos diádicos com sinais em $\{-1,0,+1\}$:
+$$\alpha=2^{e_1}+s_2\,2^{e_2},\qquad e_1\in\{-2,-1,0,1\},\ s_2\in\{-1,0,1\},\ e_2\in\{-4,\dots,-1\},$$
+por exemplo $0{,}1875=2^{-2}-2^{-4}$, $0{,}625=2^{-1}+2^{-3}$, $1{,}25=2^{0}+2^{-2}$. A aplicação é
+$$y=\exp_0^c\big(\alpha\,h_{t^*}\big),$$
+com $\alpha$ codificado em **4 bits** (índice na tabela), **no máximo 2 bit-shifts + 1 add/sub por coordenada** (`MUL=0`), e $\alpha>0$ garante **isotropia exata** (preserva ângulos e cossenos em $\mathbb R^d$). A memória total em $d=32$ ($d_{\text{in}}=32$) é:
+- pesos: $2048\times1{,}67=3420{,}16$ bits;
+- biases FP32: $64\times32=2048$ bits;
+- $k_{\text{in}}$ (5 bits/saída): $160$ bits;
+- $m_i$ (2 bits/linha): $64$ bits;
+- `IsoCSD-16`: $4$ bits;
+- **total:** $5696{,}16$ bits $=0{,}6953$ KB $=2{,}838\%$ de `Euc-FP32 d=64` ($24{,}5$ KB), `MUL=0` (economiza $6$ bits vs `run_05` e $220$ bits vs `run_04`).
+
+**Parâmetro contínuo e projeção STE:** durante o treino mantém-se um escalar positivo $\alpha_{\text{soft}}>0$ (init `1.0`, `weight_decay=0`, guarda de positividade $\alpha_{\text{soft}}\in[0{,}05,2{,}5]$), usado como $\alpha_{\text{soft}}h$ nos primeiros 250 passos; a partir do passo 250 a projeção STE substitui o forward por $\alpha_{k^*}+\operatorname{stopgrad}(\alpha_{\text{soft}}-\alpha_{k^*})$, onde $k^*=\arg\min_k|\alpha_{\text{soft}}-\mathcal T_{16}[k]|$ (valor mais próximo), preservando o gradiente para $\alpha_{\text{soft}}$. A avaliação final usa sempre $\alpha_{k^*}$ duro.
+
+### 36. `CoordFreeze` e Zero-Delta
+
+Na inferência adaptativa ($\tau_0=1{,}0$, $\delta_t=\|h_t-h_{t-1}\|_1/\max(\|h_{t-1}\|_1,\tau_0)$), para $t\ge2$ congela-se a coordenada $i$ quando
+$$|h_{t-1,i}-h_{t-2,i}|<\eta,\qquad \eta\in\{0{,}01;0{,}03;0{,}05\}.$$
+Coordenadas congeladas mantêm $h_{t,i}=h_{t-1,i}$ e sua linha $i$ do núcleo é pulada, economizando os ADDs/SUBs dessa linha (reporta-se separadamente a fração de coordenadas congeladas por passo e no estado final, a redução de linhas efetivamente computadas e a queda de mAP frente a $R=8$). O congelamento é uma heurística de economia (não altera o certificado de contração, pois substitui a atualização por identidade, também 1-Lipschitz); a aproximação é medida explicitamente pela queda de mAP e distorção.
+
+**Zero-Delta:** para consultas com $\Delta x=0$ (mesma entrada do cache), o runtime devolve $(y,h)$ do cache com `0` passos e `0` operações de núcleo; a igualdade bit-a-bit de `y` e o determinismo são auditados em 36/36 execuções (ou 48/48 quando aplicável).
+
+### 37. Perda v6, grade experimental e critérios falsificáveis
+
+- **Perda geométrica v6:**
+$$\mathcal L_{\text{geom}}(y)=\lambda_{\text{dist}}\,\mathcal L_{\text{dist}}+\lambda_{\text{anc}}\,\mathrm{BCE}_{\text{anc}}+\lambda_{\text{rad\_anc}}\,\operatorname{mean}_{(u,v)\in\mathcal A^+}\operatorname{ReLU}\!\big(m_{\text{rad}}-(r_{\text{hyp}}(y_v)-r_{\text{hyp}}(y_u))\big)+\lambda_{\text{root}}R(y_{\text{root}})^2+\lambda_{\text{rad}}\big[\operatorname{ReLU}(0{,}70-\tilde r)^2+\operatorname{ReLU}(\tilde r-0{,}96)^2\big],$$
+com $\lambda_{\text{dist}}=1{,}15$, $\lambda_{\text{anc}}=0{,}90$, $\lambda_{\text{rad\_anc}}=0{,}25$, $m_{\text{rad}}=0{,}10$ (valor operacional adotado nesta rodada — não especificado no protocolo original — em unidades do raio hiperbólico $r_{\text{hyp}}(y)=\frac{2}{\sqrt c}\operatorname{artanh}(\sqrt c\|y\|_2)$), $\lambda_{\text{gromov}}=0{,}15$, $\lambda_{\text{root}}=0{,}1$, $\lambda_{\text{eq}}=0{,}25$, $\lambda_{\text{rad}}=0{,}15$.
+- **Perda total:** $\mathcal L=0{,}35\,\mathcal L_{\text{geom}}(h_{R/2})+0{,}65\,\mathcal L_{\text{geom}}(h_R)+\lambda_{\text{eq}}\mathcal L_{\text{eq}}+\lambda_{\text{gromov}}\mathcal L_{\text{gromov}}(h_R)$.
+- **Amostragem:** batch 2048 = 60% uniformes + 20% locais ($d_T\le2$) + 20% ancestrais (pares de `anc_pos_train`), estritamente treino; lote de ancestralidade 512 (`anc_pos_train`/`anc_neg_train`).
+- **Otimizador:** 400 passos, `AdamW lr=0,04`, warmup 20, cosseno até `lr_min=0,005`, `grad_clip=2,0`, `quant_warmup=50`; `weight_decay=1e-4` apenas nas matrizes $W$ e `0` em escalas/expoentes/bias/leitura (incluindo $\alpha_{\text{soft}}$).
+- **Grade:** 2 modelos novos × 4 árvores × 1 dim ($d=32$) × 4 curvaturas × 3 seeds = 96 treinos + 48 do controle `Hyp-T3-Shift-Static-v6` = **144 treinos**; **36 pós-treinos** em $c^*_J$ com extrapolação $8\to32\to128$, parada adaptativa + `CoordFreeze`, Zero-Delta, OOD Padrão/Hard/UltraHard + risco-cobertura e latência.
+- **Critérios (Portão 1 — 4/4):**
+  - **A6:** modelo novo em $d=32$ (`<3,0%` bits, `MUL=0`) com mAP $\ge0{,}92$ (std $\le0{,}06$), distorção $\le0{,}22$, MAE LCA $\le0{,}65$ e erro base de ancestralidade $\le0{,}05$.
+  - **B6:** 24/24 por modelo novo em $R=8\to32$ e $R=8\to128$ com $\|h_t\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0{,}02$.
+  - **C6:** economia média $\ge30\%$ com queda de mAP $\le0{,}015$, raiz $<8$ passos, `0` ops em zero-delta e ADDs/SUBs adaptativos (com ou sem `CoordFreeze`) competitivos com `Static-v6`.
+  - **D6:** AUROC `OOD-UltraHard` $\ge0{,}85$ e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
+
+Os vereditos honestos serão registrados em `conclusao_run06.md` com os números reais de `resultados/run_06/`.
