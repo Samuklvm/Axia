@@ -1,0 +1,13 @@
+regime,modelo,acuracia,alucinacao_silenciosa,fast_tasks,sys2_tasks
+R1_hierarquia_400,Axia-Seed,0.9975,0.0,333,67
+R1_hierarquia_400,Monolito-Sem-Freio,0.9675,NA,NA,NA
+R1_hierarquia_400,Neural-Solo-Limiar,0.9400,NA,NA,NA
+R2_estado_mutavel_200,Axia-Seed,1.0000,0.0,200,0
+R2_estado_mutavel_200,Monolito-Sem-Freio,0.3200,NA,NA,NA
+R2_estado_mutavel_200,Neural-Solo-Limiar,0.3200,NA,NA,NA
+R4_patch_simbolico_200,Axia-Seed,1.0000,0.0,186,14
+R4_patch_simbolico_200,Monolito-Sem-Freio,0.9450,NA,NA,NA
+R4_patch_simbolico_200,Neural-Solo-Limiar,0.9300,NA,NA,NA
+R3_ood_ultrahard_200,Axia-Seed,1.0000,0.0000,0,200
+R3_ood_ultrahard_200,Monolito-Sem-Freio,0.0000,1.0000,NA,NA
+R3_ood_ultrahard_200,Neural-Solo-Limiar,0.0000,0.4950,NA,NA

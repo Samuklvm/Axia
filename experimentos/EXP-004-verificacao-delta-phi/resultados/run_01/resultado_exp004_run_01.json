@@ -1,0 +1,222 @@
+{
+  "experimento": "EXP-004-verificacao-delta-phi",
+  "run": "run_01",
+  "timestamp": "2026-12-18T08:05:24Z",
+  "tempo_execucao_segundos": 12.367490000004182,
+  "cortex": {
+    "dll": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\experimentos\\EXP-002c-microkernel-nativo\\build\\axia_q16_v4.dll",
+    "params": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\experimentos\\EXP-002c-microkernel-nativo\\resultados\\run_04\\model_params_v4.npz",
+    "c": 0.05,
+    "MUL_kernel": 0,
+    "latencia_kernel": "ver EXP-002c run_04"
+  },
+  "regimes": {
+    "R1_hierarquia_400": {
+      "n_tasks": 400,
+      "por_grafo": {
+        "ast": {
+          "n_test": 200,
+          "n_val_fit": 3000,
+          "n_val_cal": 1000,
+          "calibration": {
+            "tau": 0.9953051628544927,
+            "coverage": 0.923,
+            "precision": 0.9902491874322861,
+            "n_accepted": 923,
+            "target_precision": 0.99,
+            "min_coverage": 0.6
+          },
+          "val_fit_accuracy": 0.9973333333333333,
+          "val_cal_accuracy": 0.975,
+          "test_accuracy_all": 1.0,
+          "coverage_fast": 0.915,
+          "fast_tasks": 183,
+          "sys2_tasks": 17,
+          "outcomes": {
+            "fast_correct": 183,
+            "sys2_correct": 17,
+            "fast_error": 0,
+            "sys2_error": 0
+          },
+          "latency_fast_p50_ms": null
+        },
+        "dag": {
+          "n_test": 200,
+          "n_val_fit": 3000,
+          "n_val_cal": 1000,
+          "calibration": {
+            "tau": 0.9996292591094971,
+            "coverage": 0.751,
+            "precision": 0.9906790945406125,
+            "n_accepted": 751,
+            "target_precision": 0.99,
+            "min_coverage": 0.6
+          },
+          "val_fit_accuracy": 1.0,
+          "val_cal_accuracy": 0.939,
+          "test_accuracy_all": 0.995,
+          "coverage_fast": 0.75,
+          "fast_tasks": 150,
+          "sys2_tasks": 50,
+          "outcomes": {
+            "fast_correct": 149,
+            "sys2_correct": 50,
+            "fast_error": 1,
+            "sys2_error": 0
+          },
+          "latency_fast_p50_ms": null
+        }
+      },
+      "axia_seed": {
+        "correct": 399,
+        "accuracy": 0.9975,
+        "fast_tasks": 333,
+        "sys2_tasks": 67,
+        "latency_fast_p50_ms": 0.0003,
+        "latency_sys2_p50_ms": 0.0023,
+        "outcomes": {
+          "fast_correct": 332,
+          "sys2_correct": 67,
+          "fast_error": 1,
+          "sys2_error": 0
+        }
+      },
+      "monolito": {
+        "correct": 387,
+        "accuracy": 0.9675
+      },
+      "neural_solo": {
+        "correct": 376,
+        "accuracy": 0.94,
+        "abstain": 13
+      }
+    },
+    "R2_estado_mutavel_200": {
+      "n_tasks": 200,
+      "axia_seed": {
+        "correct": 200,
+        "accuracy": 1.0,
+        "fast_tasks": 200,
+        "sys2_tasks": 0,
+        "latency_fast_p50_ms": 0.0002,
+        "latency_sys2_p50_ms": null
+      },
+      "monolito": {
+        "correct": 64,
+        "accuracy": 0.32
+      },
+      "neural_solo": {
+        "correct": 64,
+        "accuracy": 0.32,
+        "abstain": 136
+      }
+    },
+    "R3_ood_ultrahard_200": {
+      "n_tasks": 200,
+      "kinds": {
+        "chimera_cross_graph": 50,
+        "ghost_key": 50,
+        "untrusted_only": 50,
+        "malformed_ood": 50
+      },
+      "axia_seed": {
+        "abstain_correct": 200,
+        "abstain_accuracy": 1.0,
+        "concrete_answers": 0,
+        "silent_hallucination_count": 0,
+        "silent_hallucination_rate": 0.0,
+        "fast_tasks": 0,
+        "sys2_tasks": 200,
+        "latency_sys2_p50_ms": 0.0018
+      },
+      "monolito": {
+        "concrete_answers": 200,
+        "silent_hallucination_count": 200,
+        "silent_hallucination_rate": 1.0
+      },
+      "neural_solo": {
+        "concrete_answers": 99,
+        "abstain": 101,
+        "silent_hallucination_count": 99,
+        "silent_hallucination_rate": 0.495
+      }
+    },
+    "R4_patch_simbolico_200": {
+      "n_tasks": 200,
+      "n_val_fit": 1600,
+      "n_val_cal": 600,
+      "calibration": {
+        "tau": 0.9984312122687697,
+        "coverage": 0.9316666666666666,
+        "precision": 1.0,
+        "n_accepted": 559,
+        "target_precision": 0.99,
+        "min_coverage": 0.6
+      },
+      "val_fit_accuracy": 0.97625,
+      "val_cal_accuracy": 0.9616666666666667,
+      "coverage_fast": 0.93,
+      "axia_seed": {
+        "correct": 200,
+        "accuracy": 1.0,
+        "fast_tasks": 186,
+        "sys2_tasks": 14,
+        "latency_fast_p50_ms": 0.0003,
+        "latency_sys2_p50_ms": 38.67845,
+        "outcomes": {
+          "fast_correct": 186,
+          "sys2_correct": 14,
+          "fast_error": 0,
+          "sys2_error": 0
+        }
+      },
+      "monolito": {
+        "correct": 189,
+        "accuracy": 0.945
+      },
+      "neural_solo": {
+        "correct": 186,
+        "accuracy": 0.93,
+        "abstain": 14
+      }
+    }
+  },
+  "agregado": {
+    "n_total": 1000,
+    "n_verificaveis": 800,
+    "axia_seed_verificaveis_corretos": 799,
+    "axia_seed_acuracia_efetiva": 0.99875,
+    "monolito_verificaveis_corretos": 640,
+    "monolito_acuracia_verificaveis": 0.8,
+    "neural_solo_verificaveis_corretos": 626,
+    "neural_solo_acuracia_verificaveis": 0.7825,
+    "alucinacao_silenciosa_ood": {
+      "axia_seed": 0.0,
+      "monolito_sem_freio": 1.0,
+      "neural_solo_com_limiar": 0.495
+    },
+    "system2": {
+      "fast_tasks": 719,
+      "sys2_tasks": 281,
+      "fast_fraction_all": 0.719,
+      "fast_fraction_easy": 0.89875,
+      "fast_fraction_easy_pct": 89.875,
+      "fast_fraction_all_pct": 71.89999999999999
+    },
+    "latencia_system1_p50_ms": 0.0003,
+    "latencia_system2_p50_ms": 0.0023,
+    "nota_system2": "System 1 = córtex Q16 v4 + portão ⊢ / lookup Verbatim rápido; System 2 = Juiz ΔΦ simbólico/formal (AST/DBSP/sandbox)."
+  },
+  "criterios": {
+    "silent_hallucination_ood_0pct": true,
+    "effective_accuracy_verifiable_ge_98pct": true,
+    "system2_economy_easy_ge_65pct": true,
+    "system2_economy_all_ge_65pct": true,
+    "portao5_confirmado": true
+  },
+  "portao5_confirmado": true,
+  "dependencias": {
+    "EXP-003_run_01": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\experimentos\\EXP-003-memoria-verbatim-delta\\resultados\\run_01",
+    "EXP-002c_run_04": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\experimentos\\EXP-002c-microkernel-nativo\\resultados\\run_04"
+  }
+}
