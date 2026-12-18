@@ -1,0 +1,5 @@
+modo,us_per_query_mean,us_per_query_p50,us_per_query_p95,throughput_qps
+euc_fp32_d64_pytorch,0.197404,0.188275,0.294395,5065753.512
+axia_q16_fixed_r8,15.723813,15.433150,18.836067,63597.805
+axia_q16_adaptive,12.550522,12.506075,15.107030,79677.961
+axia_q16_zero_delta,3.640750,3.396650,5.231262,274668.681

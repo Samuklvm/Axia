@@ -1,0 +1,91 @@
+{
+  "experimento": "EXP-002c-microkernel-nativo",
+  "run": "run_01",
+  "timestamp": "2026-12-18T04:38:36Z",
+  "tempo_execucao_segundos": 27.461861699994188,
+  "compilador_detectado": null,
+  "compilador_path": null,
+  "c_compilado": false,
+  "fallback": "numpy_q16_exato_bit_a_bit",
+  "fallback_note": "Nenhum compilador C (gcc/clang/cl) encontrado no Windows; fontes .c, Makefile e build.ps1 entregues e auditados estaticamente; benchmark executado com o kernel Q16.16 NumPy bit-a-bit (mesmas operacoes add/sub/shift/cmp, zero multiplicacoes). Latencia nativa C nao comprovada.",
+  "kernel_q16": {
+    "ref_max_abs_err_h": 8.138269186019897e-05,
+    "ref_max_abs_err_tangent": 2.3215427063405514e-05,
+    "ref_tol": 0.001,
+    "ref_ok": true,
+    "source_c_path": "src/kernel_axia_q16.c",
+    "source_no_mul_region": true,
+    "n_star_in_region": 0,
+    "n_mul_tokens_in_region": 0,
+    "q16_scale": 65536,
+    "backend": "numpy_int64_emulacao_q16"
+  },
+  "modelo_referencia": {
+    "model": "Hyp-T3-FWHT-SparseBanach7-Iso16-R8",
+    "tree": "bal_b2_L8",
+    "seed": 42,
+    "c": 0.25,
+    "dim": 32,
+    "bits_pct_vs_euc64": 2.8380899234693877,
+    "effective_kb": 0.69533203125,
+    "bias_vs": "Euc-FP32 d=64 (24.5 KB, 100%)",
+    "g_spec": 1,
+    "iso_idx": 0
+  },
+  "benchmark_100k": {
+    "euc_fp32_d64_pytorch": {
+      "us_per_query_mean": 0.19740399875445291,
+      "us_per_query_p50": 0.18827500025508925,
+      "us_per_query_p95": 0.29439499630825583,
+      "throughput_qps": 5065753.512135694,
+      "n_queries": 100000,
+      "chunks": 50,
+      "chunk_size": 2000
+    },
+    "axia_q16_fixed_r8": {
+      "us_per_query_mean": 15.723813000950031,
+      "us_per_query_p50": 15.433150001626927,
+      "us_per_query_p95": 18.836067499796624,
+      "throughput_qps": 63597.80543940456,
+      "n_queries": 100000,
+      "chunks": 50,
+      "chunk_size": 2000
+    },
+    "axia_q16_adaptive": {
+      "us_per_query_mean": 12.550521998782642,
+      "us_per_query_p50": 12.506074999691918,
+      "us_per_query_p95": 15.107029996579513,
+      "throughput_qps": 79677.96081286472,
+      "n_queries": 100000,
+      "chunks": 50,
+      "chunk_size": 2000
+    },
+    "axia_q16_zero_delta": {
+      "us_per_query_mean": 3.6407499999040738,
+      "us_per_query_p50": 3.3966500050155446,
+      "us_per_query_p95": 5.231262499000877,
+      "throughput_qps": 274668.6809108969,
+      "n_queries": 100000,
+      "chunks": 50,
+      "chunk_size": 2000
+    }
+  },
+  "adaptive_2048": {
+    "mean_steps": 3.14111328125,
+    "steps_sum": 6433,
+    "frozen_fraction_final": 0.31982421875,
+    "frozen_fraction_steps": 0.1452180164775377,
+    "core_rows_saved_fraction": 0.14521801647753774
+  },
+  "criterio_portao3": {
+    "regra": "Axia Q16 (MUL=0) bate Euc-FP32 d=64 em latencia real em modo adaptativo e zero-delta.",
+    "euc_mean_us": 0.19740399875445291,
+    "axia_adaptive_mean_us": 12.550521998782642,
+    "axia_zero_mean_us": 3.6407499999040738,
+    "mais_rapido_adaptativo": false,
+    "mais_rapido_zero_delta": false,
+    "confirmado_latencia_fallback": false,
+    "confirmado_metal_nativo": false,
+    "nota": "Portao 3 nao comprovado em binario nativo C (sem compilador); fallback NumPy Q16 exato."
+  }
+}
