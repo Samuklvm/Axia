@@ -659,3 +659,77 @@ com $\lambda_{\text{dist}}=1{,}35$, $\lambda_{\text{anc}}=0{,}85$, $\lambda_{\te
   - **D7:** AUROC `OOD-UltraHard` $\ge0{,}85$ e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
 
 Os vereditos honestos serão registrados em `conclusao_run07.md` com os números reais de `resultados/run_07/`.
+
+---
+
+## Adendo v8 (`run_08`): `DualSparse`, `IsoCSD-16` v8 Unimodular, Amortecimento Diádico `p_i` e `tau0=4.0`
+
+### 44. Autópsia da `run_07`: três gargalos entre B7 e o Portão 1
+
+A `run_07` fechou **B7 (24/24)** e confirmou o Teorema da Invariância Temporal, mas refutou **A7, C7 e D7**. O diagnóstico isolou três causas operacionais:
+
+1. **Colapso de `alpha` abaixo do piso da tabela:** a parametrização CSD-3 positiva com guarda `[0.05, 1.6]` deixou `alpha_soft` cair para `0.08–0.11` em vários selecionados; a projeção STE para $\mathcal T_{16}^{v7}$ (mínimo `0.25`) produzia então um choque de até ~3× entre o treino suave e a leitura dura, comprimindo o raio ($\tilde r\approx0.66$–$0.69$), elevando a distorção (`0.42–0.47`) e o MAE de LCA (`0.745–0.797`).
+2. **Raiz travada em `root_max = 8`:** com $\tau_0=1{,}0$, o denominador $\max(\|h_{t-1}\|_1,\tau_0)$ da parada $\Delta$ ficava dominado por $\|h\|_1$ nas folhas (`~40–60` em norma $\ell_1$), mantendo $\delta_t$ acima de qualquer $\varepsilon\in\{0.01,\dots,0.15\}$ na raiz até o teto de 8 passos; nenhum $\varepsilon$ era elegível em C7.
+3. **ADDs/SUBs adaptativos acima do controle estático:** a projeção de entrada densa (`W_in` ternária com ~624 não-zeros em `d=32`) somava ~`624` ADDs/SUBs fixos por consulta, de modo que mesmo a economia adaptativa deixava `1632/1814` ADDs/SUBs efetivos contra `~1354` do `Static-v7`.
+
+Correções de implementação registradas nesta rodada: (i) o STE de `p_i` usa valor forward `p_hard` e gradiente via `p_soft` — `p_used = p_soft + stopgrad(p_hard - p_soft)`; (ii) o critério C8 lê a referência do controle diretamente de `pos_treino.agregado_por_modelo[STATIC]["ops_agregado"]["adds_subs_R8_mean"]`; (iii) o kernel Q16.16 v7 (`run_02`) é preservado em `kernel_axia_q16_v7_legacy.c` para reprodutibilidade bit-a-bit do build anterior.
+
+### 45. `IsoCSD-16` v8 unimodular (4 bits, `MUL=0`)
+
+A nova tabela cobre `[0.25, 1.5]` com 16 escalas e **gap máximo `0.125`**:
+$$\mathcal T_{16}^{v8}=[0.25,\,0.3125,\,0.34375,\,0.375,\,0.40625,\,0.4375,\,0.5,\,0.5625,\,0.625,\,0.75,\,0.875,\,1.0,\,1.125,\,1.25,\,1.375,\,1.5].$$
+Todas as 16 escalas são representáveis exatamente em CSD-2/3 (1 a 3 termos; pior caso 3 bit-shifts + 2 add/sub por coordenada, `MUL=0`) e a leitura continua estritamente isotrópica. O escalar único é parametrizado por
+$$\alpha_{\text{soft}}(u)=0.25+1.25\,\sigma(u)\in(0.25,\,1.5),\qquad \alpha_{\text{soft}}(u_0)=0.50\ \ (u_0=\log\tfrac{0.2}{0.8}),$$
+com `wd=0`, e a partir do passo **80** a leitura entra em modo quantizado por STE:
+$$\alpha_{\text{STE}}=\alpha_{\text{soft}}(u)+\operatorname{stopgrad}\!\big(\alpha_{k^*}-\alpha_{\text{soft}}(u)\big),\qquad k^*=\arg\min_k|\alpha_{\text{soft}}(u)-\mathcal T_{16}^{v8}[k]|.$$
+Como o maior gap da tabela é $0.125$, vale por construção
+$$|\alpha_{k^*}-\alpha_{\text{soft}}(u)|\le \frac{0.125}{2}=0.0625,$$
+eliminando o choque de projeção que existia na `run_07`. A memória em $d=32$ ($d_{\text{in}}=32$) passa a ser:
+- pesos empacotados: $2048\times1.67=3420.16$ bits;
+- biases FP32: $64\times32=2048$ bits;
+- $k_{\text{in}}$ (5 bits/saída): $160$ bits;
+- $m_i$ (2 bits/linha): $64$ bits;
+- `IsoCSD-16` v8: $4$ bits;
+- $\{p_i\}$ (1 bit/coordenada): $32$ bits;
+- **total:** $5728.16$ bits $=0.69923828125$ KB $=2.854\%$ de `Euc-FP32 d=64` ($24.5$ KB), ainda `<3%`, `MUL=0`.
+
+### 46. `DualSparse` e amortecimento diádico por coordenada `p_i`
+
+**Projeção de entrada esparsa (`W_in`):** mantém-se o bit-shift diádico por linha $k_i\in\mathbb Z$ e o `Shift-Sat`, mas a matriz ternária é agora **Top-$K_{\text{in}}$ exata por linha** via STE (`K_in=10` em `SB5-Dual10`; `K_in=12` em `SB5-Dual12` e `SB7-Dual12`), de modo que cada linha tem exatamente $K_{\text{in}}$ entradas $\pm1$ e o núcleo mantém `W_core` Top-$K_{\text{core}}$ (`K_core=5/7`). A contagem auditada cai para:
+- `fixed_adds` $=(K_{\text{in}}\cdot32+32)+64+2\cdot32=480$ (`K_in=10`) ou $544$ (`K_in=12`);
+- `per_step_adds` $=(K_{\text{core}}\cdot32)+7\cdot32=384$ (`K_core=5`) ou $448$ (`K_core=7`);
+- `adds_subs_R8` $=3552$ (`5/Dual10`), $3616$ (`5/Dual12`) e $4128$ (`7/Dual12`) — contra `3914/4407` da `run_07` e `1311` do controle `Static-v8` (referência de C8).
+
+**Amortecimento diádico por coordenada:** cada passo do atrator autônomo usa
+$$p_i\in\{1,2\},\qquad h_{t,i}=h_{t-1,i}+2^{-p_i}\big(\operatorname{clip}(\phi_i(z_{t-1})+\tilde x_i,-4,4)-h_{t-1,i}\big),$$
+onde $\phi_i$ é a linha CSD esparsa do núcleo e $z=\sigma_{\text{sat}}(h)$. O parâmetro contínuo $p_{\text{soft},i}=1+\sigma(p_{\text{logits},i})$ é inicializado em `p_logits=-0.5` (logo $p_{\text{soft}}\approx1.378$, $p_{\text{hard}}=1$), com decisão dura $p_{\text{hard},i}=2$ se $p_{\text{soft},i}\ge1.5$ e $1$ caso contrário; o STE usa valor forward $p_{\text{hard}}$ e gradiente via $p_{\text{soft}}$:
+$$p_{\text{used}}=p_{\text{soft}}+\operatorname{stopgrad}(p_{\text{hard}}-p_{\text{soft}}).$$
+A aplicação usa `ldexp(diff,-p_i)` (treino) ou shift aritmético `>>p_i` (Q16.16), `MUL=0`, custo de armazenamento de $d=32$ bits (1 bit/coordenada). Como $2^{-p_i}\le\frac12$, o passo permanece uma combinação convexa estrita com o `clip`; se $L_i\le15/16$ é a constante de Lipschitz esparsa da linha $i$, o fator de contração por coordenada é $\le1-2^{-p_i}(1-L_i)\le1-2^{-2}(1/16)=63/64<1$ (para $p_i=1$ ou $2$), preservando o certificado de Banach, a unicidade do ponto fixo e $\|h_t\|_\infty\le\Lambda=4$.
+
+### 47. Parada com `tau0=4.0`, equilíbrio extra na raiz e perda v8
+
+- **Parada $\Delta$ corrigida:** $\delta_t=\|h_t-h_{t-1}\|_1/\max(\|h_{t-1}\|_1,\tau_0)$ com $\tau_0=4.0$ (potência de 2 exata; em Q16.16 `4<<16`). O piso maior evita que a raiz ($\|h\|_1$ pequeno) fique presa até 8 passos, sem alterar o critério nas folhas onde $\|h\|_1>4$.
+- **Equilíbrio extra na raiz:** soma-se à perda $\mathcal L_{\text{eq}}$ normalizada (`stopgrad` no denominador) o termo $0.05\,\|h_1(\text{raiz})-h_0(\text{raiz})\|_1$, forçando o nó raiz a permanecer próximo do ponto fixo já no primeiro passo.
+- **Perda v8:** `450` passos, `AdamW lr=0.04`, warmup `25`, cosseno até `lr_min=0.004`, `grad_clip=2.0`, `quant_warmup_steps=80`, `readout_quant_start=80`; `weight_decay=1e-4` apenas em $W$ (`0` em escalas, $u$, $p_{\text{logits}}$, biases); batch `2048` = **65% uniformes + 15% locais ($d_T\le2$) + 20% ancestrais** (lote anc 512, arestas diretas 256). Pesos:
+$$\lambda_{\text{dist}}=1.50,\quad \lambda_{\text{anc}}=0.90,\quad \lambda_{\text{rad\_anc}}=0.15\ (m_{\text{rad}}=0.08),\quad \lambda_{\text{gromov}}=0.18,\quad \lambda_{\text{root}}=0.12,\quad \lambda_{\text{rad}}=0.15,$$
+com casca radial $[0.74,\,0.96]$, $\lambda_{\text{eq}}=0.25$ (`stopgrad`) e multi-passo `0.35` ($R/2$) + `0.65` ($R$).
+- **Controle justo:** `Hyp-T3-Shift-Static-v8` em $d=32$ sob a mesma perda/cronograma/amostragem aplicável (sem laço, `L_eq` ou warmup de esparsidade).
+
+### 48. Grade experimental e critérios falsificáveis da `run_08`
+
+- **Grade:** 3 modelos novos — `Hyp-T3-SB5-Dual10-Iso16-R8`, `Hyp-T3-SB5-Dual12-Iso16-R8`, `Hyp-T3-SB7-Dual12-Iso16-R8` — + controle `Hyp-T3-Shift-Static-v8` × 4 árvores (`bal_b2_L8`, `bal_b3_L6`, `bal_b4_L5`, `irregular_n600`) × 1 dim ($d=32$) × 4 curvaturas (`0.05, 0.1, 0.25, 0.5`) × 3 seeds `[42,137,2026]` = **192 treinos** + **48 pós-treinos** em $c^*_J$ (extrapolação `16×` $R=8\to128$, parada $\Delta$ + `CoordFreeze`, Zero-Delta, `OOD-UltraHard` + risco-cobertura relacional, latência CPU 1 thread).
+- **Critérios (Portão 1 — 4/4):**
+  - **A8:** ao menos um modelo novo em $d=32$ (`<3%` bits, `MUL=0`) com mAP $\ge0.91$ (std $\le0.06$), distorção $\le0.23$, MAE LCA $\le0.65$ e erro base de ancestralidade $\le0.05$.
+  - **B8:** 100% de convergência por modelo novo (16×, $R=8\to32$ e $R=8\to128$) com $\|h_t\|_\infty\le\Lambda$, $\hat\lambda<0$, queda de mAP $\le0.02$ e $\|\Delta h_{128}\|_1<10^{-6}$.
+  - **C8:** economia $\ge30\%$ com queda de mAP $\le0.015$, `0` ops em zero-delta, raiz $<8$ passos e ADDs/SUBs adaptativos + `CoordFreeze` $\le$ `Static-v8`.
+  - **D8:** AUROC `OOD-UltraHard` $\ge0.85$ e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
+
+### 49. Resultados da `run_08` e veredito
+
+- **Execução:** 192 treinos + 48 pós-treinos, `1104.8s` (`805.8s` treino + `298.6s` pós), `0 NaN`, `MUL=0` em `192/192`, `144/144` certificados de Banach em laço, reprodutibilidade pós-treino `0.0` em 48/48, snapshot externo `180/180` arquivos anteriores inalterado.
+- **Selecionados ($d=32$, $c^*_J$):** `SB5-Dual10`: mAP `0.9521±0.0346`, dist `0.3189`, LCA `0.975`, AUC `0.9509`, $\tilde r=0.717$; `SB5-Dual12`: `0.9499±0.0392`, `0.3151`, `0.853`, `0.9354`, `0.692`; `SB7-Dual12`: `0.9344±0.0274`, `0.3283`, `0.920`, `0.9393`, `0.701`; controle `Static-v8`: `0.7909±0.0578`, `0.2392`, `0.682`, `0.9896`, `0.905`. Memória `5728.16 bits = 0.6992 KB = 2.854%` (`35.04×` menos bits que `Euc-FP32 d=64`), `MUL=0`.
+- **A8 — refutado:** os 3 modelos novos fecham `mAP≥0.91` e `std≤0.06` (avanço sobre a `run_07`), e a distorção cai de `0.42–0.47` para `0.315–0.328`; porém `dist>0.23`, `LCA>0.65` e erro base de ancestralidade `11.3–13.1% >5%` persistem. O `Static-v8` atinge `dist 0.2392`, `LCA 0.682`, erro base `5.18%`, indicando que o limite é a leitura isotrópica global.
+- **B8 — confirmado (36/36):** $\hat\lambda=-0.16272\pm0.00835$ (`Dual10`), $-0.16779\pm0.00541$ (`Dual12`), $-0.16658\pm0.00585$ (`S7-Dual12`), `36/36` negativos, `36/36` com $\|\Delta h_{128}\|_1<10^{-6}$ (médias `8.08e-9 / 2.76e-9 / 2.67e-9`), norma máxima `≤4.0` e queda de mAP `≤0.0019` em $16\times$.
+- **C8 — refutado por margem estreita:** a raiz destravou (`root_max` `1–3` em $\varepsilon=0.10$, `1` em $\varepsilon=0.15$; `eps_elegiveis=[0.10,0.15]` nos `SB5` e `[0.05,0.10,0.15]` no `SB7-Dual12`), economia `69.3–74.4%` com queda de mAP `≤0` e Zero-Delta `36/36`. Contudo os ADDs/SUBs efetivos mínimos (`1333.83 / 1354.04 / 1394.08`) ficam acima de `Static-v8` `1332.67` — o `SB5-Dual10` perde por apenas `+1.16` (~0,09%).
+- **D8 — refutado:** AUROC `OOD-UltraHard=1.0000` saturada, mas redução de erro de ancestralidade a 80% de cobertura `18.93% / 14.95% / 22.00%` (`<45%`), com erro base `11.3–13.1%`; o controle `Static-v8` atinge `58.07%`.
+- **Champion e legado:** `Hyp-T3-SB5-Dual10-Iso16-R8` é o campeão (maior mAP e melhor `J`) e segue para `EXP-002b run_03` e `EXP-002c run_03`; o kernel Q16.16 v7 da `run_02` é preservado em `kernel_axia_q16_v7_legacy.c`. Vereditos completos em `experimentos/EXP-002-atrator-hiperbolico-laco/conclusao_run08.md`. Caminho aberto: leitura híbrida isotrópica + escala radial por profundidade dentro do orçamento `<3%`, rebalanceamento de `λ_anc`/margem radial e corte de `per_step_adds` para fechar C8.
