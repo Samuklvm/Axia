@@ -601,3 +601,61 @@ com $\lambda_{\text{dist}}=1{,}15$, $\lambda_{\text{anc}}=0{,}90$, $\lambda_{\te
   - **D6:** AUROC `OOD-UltraHard` $\ge0{,}85$ e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
 
 Os vereditos honestos serão registrados em `conclusao_run06.md` com os números reais de `resultados/run_06/`.
+
+---
+
+## Adendo v7 (`run_07`): Teorema da Invariância Temporal do Atrator, `IsoCSD-16` Calibrado e `CoordFreeze` no Ponto Fixo Real
+
+### 38. Autópsia da `run_06`: o ciclo limite de período 2
+
+A `run_06` propôs `FWHT-16` por blocos de 16 com permutação fixa de intercalação aplicada apenas nos passos **pares** do laço. Como a permutação $P$ não comuta com a transformada em bloco $\widehat H_{16}\oplus\widehat H_{16}$ e a composição resultante não é idempotente, o operador de passo passou a depender da paridade de $t$:
+$$z_t = \begin{cases}(\widehat H_{16}\oplus\widehat H_{16})\,\sigma_{\text{sat}}(h_{t-1}), & t\ \text{ímpar},\\ P\,(\widehat H_{16}\oplus\widehat H_{16})\,\sigma_{\text{sat}}(h_{t-1}), & t\ \text{par}.\end{cases}$$
+Na prática, isso transformou o atrator em um **ciclo limite de período 2**: $\|\Delta h_t\|_1$ estagnou em `~1.0` até $t=128$ (em vez de decair para `10^{-8}` como na `run_05`), como registrado no `grafico_02` da `run_06`. A perda de equilíbrio $\lambda_{\text{eq}}\|\Delta h_R\|_1$, que pressupõe um ponto fixo estacionário, reagiu esmagando `alpha` para `0.1875–0.25` e comprimindo o raio ($\tilde r\approx0.49$–$0.52$), com `dist=0.45–0.46` e `mAP=0.85–0.86`; além disso, a `FWHT-16` aumentou a norma espectral do núcleo de modo a forçar `g_spec=1` (corte de 50% do núcleo) em 56/96 treinos e somou `+1.024` ADDs/SUBs em $R=8$ (`4828/5340` vs. `4004/4521`).
+
+O que a `run_06` confirmou e deve ser preservado: `IsoCSD-16` (4 bits, `0.6953 KB = 2.838%`, `MUL=0`), `CoordFreeze` (congelou até `31%` das coordenadas sem perda relevante de mAP), `OOD-UltraHard=1.0000`, o certificado de Banach $\ell_2$ (`96/96`, B6) e a **margem radial de ancestralidade** (`lambda_rad_anc`), que levou o controle `Static-v6` a erro base de ancestralidade `2,99%` e redução seletiva `76,46%`.
+
+### 39. Teorema da Invariância Temporal do Atrator
+
+**Definição.** Um operador de passo é *autônomo no tempo* se $h_t = F(h_{t-1})$ com um único mapa $F$ independente de $t$. É *não autônomo* se $h_t = F_t(h_{t-1})$ com $F_t$ variando com $t$ (por exemplo, periodicamente: $F_{t+2}=F_t$ com $F_{\text{par}}\ne F_{\text{ímpar}}$).
+
+**Teorema (Invariância Temporal).** Seja $F$ um mapa $\rho$-contrativo em um espaço métrico completo $(X,d)$ ($\rho<1$). Então:
+1. $F$ tem um único ponto fixo $h^*$ e, para toda órbita $h_t=F(h_{t-1})$,
+   $$\|h_t-h^*\|\le\rho^t\|h_0-h^*\|,\qquad \|\Delta h_t\|=\|h_t-h_{t-1}\|\le\rho^{t-1}\|\Delta h_1\|\to0.$$
+2. A parada $\Delta$ baseada em $\|\Delta h_t\|<\varepsilon$ e a perda de equilíbrio $\mathcal L_{\text{eq}}(h_R,h_{R-1})$ são monótonas e convergem para zero, independentemente de $R$.
+3. Em contraste, se $F_{\text{par}}\ne F_{\text{ímpar}}$ são ambos $\rho$-contrativos, a órbita de período 2 satisfaz $h_{2k}=G^k(h_0)$ com $G=F_{\text{ímpar}}\circ F_{\text{par}}$; o ponto fixo do sistema aumentado $(h_t,t\bmod2)$ é o par $(h_{\text{par}}^*,h_{\text{ímpar}}^*)$ com $h_{\text{ímpar}}^*=F_{\text{par}}(h_{\text{par}}^*)$, $h_{\text{par}}^*=F_{\text{ímpar}}(h_{\text{ímpar}}^*)$. Se $h_{\text{par}}^*\ne h_{\text{ímpar}}^*$, então $\|\Delta h_t\|$ não converge para zero: $\|\Delta h_{2k}\|\to\|h_{\text{par}}^*-h_{\text{ímpar}}^*\|>0$ e $\|\Delta h_{2k+1}\|\to\|h_{\text{ímpar}}^*-h_{\text{par}}^*\|>0$. O limite é um **ciclo limite de período 2**.
+
+**Prova.** (1) e (2) são o Teorema do Ponto Fixo de Banach e a desigualdade telescópica $\|h_t-h_{t-1}\|\le\rho^{t-1}\|h_1-h_0\|$. (3) O operador composto $G$ é $\rho^2$-contrativo e tem ponto fixo único $h_{\text{par}}^*$; definindo $h_{\text{ímpar}}^*=F_{\text{par}}(h_{\text{par}}^*)$, a órbita alterna entre os dois. Se coincidissem, teriam de ser o único ponto fixo de ambos, contrariando $F_{\text{par}}\ne F_{\text{ímpar}}$ em geral. $\square$
+
+**Corolário (proibição de operadores alternados em laço com parada $\Delta$).** Um atrator Axia com parada $\Delta$ e perda de equilíbrio $\mathcal L_{\text{eq}}$ **não pode** usar operadores que dependam da paridade de $t$ (como a permutação alternada da `FWHT-16` da `run_06`), sob pena de violar a convergência a ponto fixo e induzir o colapso da escala radial. Qualquer mistura linear ortogonal deve ser absorvida em um único operador autônomo $H_{\text{perm}}=(\widehat H_{16}\oplus\widehat H_{16})$ ou aplicada de forma idempotente/comutante.
+
+**Decisão para a `run_07`:** remover completamente a `FWHT-16` e o `g_spec`, retornando ao motor autônomo em $\ell_\infty$ da `run_05`, onde $h_t=F(h_{t-1})$ é estritamente invariante no tempo e a contração é certificada por `popcount + CSD` ($L_i\le15/16<1$, $\rho\le31/32$), com decaimento real até $\|\Delta h_{128}\|_1<10^{-6}$ (fim definitivo do ciclo de período 2) e `~1.024` somas a menos em $R=8$.
+
+### 40. `IsoCSD-16` v7 calibrado (4 bits, `MUL=0`)
+
+Tabela fixa de 16 escalas com passo fino na faixa ótima `[0.25, 0.625]`:
+$$\mathcal T_{16}^{v7}=[0.25,\,0.28125,\,0.3125,\,0.34375,\,0.375,\,0.40625,\,0.4375,\,0.5,\,0.5625,\,0.625,\,0.75,\,0.875,\,1.0,\,1.125,\,1.25,\,1.5].$$
+Todos os valores são representáveis exatamente em CSD-2/3 (`MUL=0`): 3/16 exigem 1 termo, 11/16 exigem 2 termos e 2/16 (`0.34375`, `0.40625`) exigem 3 termos; pior caso **3 bit-shifts + 2 add/sub por coordenada**, 4 bits totais (índice na tabela), leitura escalar positiva (isotropia exata). O parâmetro contínuo positivo $\alpha_{\text{soft}}>0$ é inicializado em `0.50` (`wd=0`), parametrizado suavemente como escala CSD-3 positiva $2^{k_1}+s_1 2^{k_1-d_1}+s_2 2^{k_1-d_1-2}$ com guarda $[0.05,1.6]$ e projeção STE para o valor mais próximo de $\mathcal T_{16}^{v7}$ após o passo 250; a avaliação final é sempre dura. A memória total em $d=32$ permanece $5696{,}16$ bits $=0{,}6953$ KB $=2{,}838\%$ de `Euc-FP32 d=64`, `MUL=0`.
+
+### 41. `CoordFreeze` no ponto fixo real e Zero-Delta
+
+Sem o ciclo de período 2, as coordenadas de $h_t$ convergem monotonicamente; na inferência adaptativa ($\tau_0=1{,}0$, $\delta_t=\|h_t-h_{t-1}\|_1/\max(\|h_{t-1}\|_1,\tau_0)$), para $t\ge2$ congela-se a coordenada $i$ quando $|h_{t-1,i}-h_{t-2,i}|<\eta$, $\eta\in\{0{,}01;0{,}03;0{,}05\}$, mantendo $h_{t,i}=h_{t-1,i}$ e pulando a linha $i$ do núcleo. Reportam-se a fração congelada final, a fração por passo, as linhas efetivamente computadas, os ADDs/SUBs efetivos estimados e a queda de mAP frente a $R=8$. Zero-Delta devolve $(y,h)$ do cache com `0` passos e `0` operações de núcleo quando $\Delta x=0$.
+
+### 42. Perda v7 e otimizador
+
+- **Otimizador:** 400 passos, `AdamW lr=0,04`, warmup 20, cosseno até `lr_min=0,005`, `grad_clip=2.0`, `quant_warmup=50`, `readout_quant_start=250`; `weight_decay=1e-4` apenas nas matrizes $W$ e `0` em escalas/expoentes/bias/leitura.
+- **Batch:** 2048 = **65% uniformes + 15% locais ($d_T\le2$) + 20% ancestrais**, estritamente treino; lote de ancestralidade 512; lote de arestas pai-filho diretas 256 para a margem radial.
+- **Perda geométrica v7:**
+$$\mathcal L_{\text{geom}}(y)=\lambda_{\text{dist}}\mathcal L_{\text{dist}}+\lambda_{\text{anc}}\mathrm{BCE}_{\text{anc}}+\lambda_{\text{rad\_anc}}\operatorname{mean}_{(p,c)\in\mathcal E_{\text{train}}}\operatorname{ReLU}\!\big(m_{\text{rad}}-(r_{\text{hyp}}(y_c)-r_{\text{hyp}}(y_p))\big)+\lambda_{\text{root}}R(y_{\text{root}})^2+\lambda_{\text{rad}}\big[\operatorname{ReLU}(0{,}72-\tilde r)^2+\operatorname{ReLU}(\tilde r-0{,}96)^2\big],$$
+com $\lambda_{\text{dist}}=1{,}35$, $\lambda_{\text{anc}}=0{,}85$, $\lambda_{\text{rad\_anc}}=0{,}25$, $m_{\text{rad}}=0{,}12$, $\lambda_{\text{gromov}}=0{,}12$, $\lambda_{\text{root}}=0{,}1$, $\lambda_{\text{eq}}=0{,}25$ (`stopgrad`), $\lambda_{\text{rad}}=0{,}15$; multi-passo `0,35` ($R/2$) + `0,65` ($R$). $\mathcal E_{\text{train}}$ restringe a margem radial às arestas diretas pai-filho presentes no split de treino.
+- **Controle justo:** `Hyp-T3-Shift-Static-v7` em $d=32$ sob a mesma perda/cronograma/amostragem aplicável (sem laço/`L_eq`/warmup de esparsidade/projeção de leitura).
+
+### 43. Grade experimental e critérios falsificáveis da `run_07`
+
+- **Grade:** `Hyp-T3-SparseBanach5-Iso16-R8`, `Hyp-T3-SparseBanach7-Iso16-R8` e `Hyp-T3-Shift-Static-v7` × 4 árvores (`bal_b2_L8`, `bal_b3_L6`, `bal_b4_L5`, `irregular_n600`) × 1 dim ($d=32$) × 4 curvaturas (`0.05, 0.1, 0.25, 0.5`) × 3 seeds `[42,137,2026]` = **144 treinos** + **36 pós-treinos** em $c^*_J$ (extrapolação `16×` $R=8\to128$, parada $\Delta$ + `CoordFreeze`, Zero-Delta, `OOD-UltraHard` + risco-cobertura relacional, latência CPU 1 thread).
+- **Critérios (Portão 1 — 4/4):**
+  - **A7:** modelo novo $d=32$ (`<3%` bits, `MUL=0`) com mAP $\ge0{,}91$ (std $\le0{,}06$), distorção $\le0{,}23$, MAE LCA $\le0{,}65$ e erro base de ancestralidade $\le0{,}05$.
+  - **B7:** 12/12 por modelo novo (24/24 total) em $R=8\to32$ e $R=8\to128$ com $\|h_t\|_\infty\le\Lambda$, $\hat\lambda<0$, queda média de mAP $\le0{,}02$ e $\|\Delta h_{128}\|_1<10^{-6}$.
+  - **C7:** economia média $\ge30\%$ com queda de mAP $\le0{,}015$, raiz $<8$ passos, `0` ops em zero-delta e ADDs/SUBs adaptativos + `CoordFreeze` competitivos ou menores que `Static-v7`.
+  - **D7:** AUROC `OOD-UltraHard` $\ge0{,}85$ e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
+
+Os vereditos honestos serão registrados em `conclusao_run07.md` com os números reais de `resultados/run_07/`.
