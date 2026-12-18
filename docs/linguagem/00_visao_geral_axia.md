@@ -1,4 +1,8 @@
-# Visão Geral da Linguagem Axia (`.ax`) e do Cálculo Formal $\Delta\Phi$
+> **⚠️ Aviso de redirecionamento (2026-12-18):** este documento foi **substituído como referência canônica** pelo [`00_documento_mestre_axia.md`](00_documento_mestre_axia.md) (Documento Mestre da Axia, v1.0 consolidado — 4 Horizontes H1–H4, 6 Leis do Cálculo $\Delta\Phi$, pilha Camada $-4\to+6$, gramática bilíngue, ecossistema Axia-Net/Coletivo/Portal/ZK-Mesh/Imunologia/Landauer/`@qpu`/`@fotonico` e tabela mestra de resultados `EXP-001` → `EXP-002 run_06/002b/002c`). O conteúdo abaixo é preservado integralmente como **registro histórico v0.1** (não normativo); em caso de divergência, prevalece o documento mestre.
+
+---
+
+# Visão Geral da Linguagem Axia (`.ax`) e do Cálculo Formal $\Delta\Phi$ *(rascunho histórico v0.1 — preservado)*
 
 > **Status:** Rascunho Arquitetural v0.1 — *A sintaxe, o sistema de tipos e o compilador da Axia só serão congelados após validação empírica dos operadores matemáticos fundamentais na série `EXP-001+`.*
 

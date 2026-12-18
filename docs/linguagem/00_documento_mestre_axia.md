@@ -1,0 +1,342 @@
+# Documento Mestre da Axia — Cálculo Formal $\Delta\Phi$, Linguagem `.ax` e Ecossistema
+
+> **Status:** Documento canônico consolidado v1.0 (2026-12-18) — funde a visão geral anterior (`00_visao_geral_axia.md`) com as formalizações, invariantes e resultados empíricos de `EXP-001`, `EXP-002` (`run_01`–`run_06`), `EXP-002b` e `EXP-002c`.
+>
+> **Regra de precedência:** este arquivo é a referência única para a visão arquitetural da linguagem e do ecossistema. Documentos históricos de `docs/linguagem/` permanecem preservados e apontam para cá. A sintaxe, o sistema de tipos e o compilador da Axia só serão congelados após validação empírica continuada dos operadores do Cálculo $\Delta\Phi$ na série `EXP-001+` e nos micro-kernels nativos (`EXP-002c`).
+
+---
+
+## 1. Sumário Executivo
+
+A **Axia** (`.ax`) nasce de uma pergunta de primeiros princípios: *qual fração do custo energético, de memória e de dimensão dos modelos atuais decorre de limites físicos e da teoria da informação, e qual fração decorre apenas da escolha inadequada de geometria, aritmética e abstração de linguagem?*
+
+A resposta da Axia é uma pilha unificada — o **Cálculo Formal $\Delta\Phi$** — na qual:
+
+- a **geometria** é um tipo nativo (`PoincareBall<d,c>`, `Clifford<p,q>`), não um vetor `float32[d]` sem semântica;
+- a **aritmética** é ternária esparsa (`trit` $\in\{-1,0,+1\}$, `TritMat`, `@no_mul`) com **zero multiplicações** no caminho de inferência;
+- o **estado** evolui por diferenciais explícitos ($\Delta x = 0 \Rightarrow$ custo zero) e por um **atrator contrativo** com profundidade adaptativa;
+- a **auditoria** de memória, operações e energia é parte do contrato da linguagem (bits efetivos reais, empacotamento físico, limite de Landauer);
+- a **epistemologia** é operacionalizada por um portão relacional de incerteza/abstenção (`OOD-UltraHard`, risco-cobertura), tratado como parte do ecossistema (Imunologia).
+
+Este documento consolida **4 Horizontes** (H1–H4), as **6 Leis do Cálculo $\Delta\Phi$**, a **pilha de Camada $-4$ a $+6$**, a **gramática bilíngue** (português/inglês) e a tabela mestra de resultados experimentais reais.
+
+---
+
+## 2. Os 4 Horizontes da Axia (H1–H4)
+
+| Horizonte | Nome | Escopo | Estado em 2026-12-18 |
+| --- | --- | --- | --- |
+| **H1** | **Operadores Primitivos** | Validação empírica da aritmética ternária, geometria hiperbólica, bit-shift diádico, escala e invariantes adimensionais. | Executado (`EXP-001 run_01/run_02`); operadores `Hyp-T3-Shift` validados como primitiva `MUL=0` com `2,88%` dos bits. |
+| **H2** | **Atratores e Arquiteturas Incrementais** | Atrator contrativo em laço, Banach certificado, esparsidade Top-$K$ (`Sparse-CSD-Banach`), leitura isotrópica (`IsoCSD`/`IsoCSD-16`), `FWHT-16`, `CoordFreeze`, Zero-Delta, micro-kernel nativo Q16.16. | Executado até `EXP-002 run_06` + `EXP-002b` + `EXP-002c` (ver §8); lacunas e critérios refutados registrados honestamente. |
+| **H3** | **Rede, Coletivo, Portal, ZK-Mesh e Imunologia** | Escala de sistema: **Axia-Net** (malha de modelos/atratores), **Coletivo** (orquestração multiagente), **Portal** (dialeto declarativo incremental sobre DBSP para UI/estilo), **ZK-Mesh** (provas de execução/auditoria), **Imunologia** (portão epistêmico, memória de incerteza e abstenção). | Horizonte arquitetural; componentes do Portão Epistêmico (OOD/risco-cobertura) já prototipados em `EXP-002 run_02–run_06`; integração de sistema ainda não implementada. |
+| **H4** | **Fronteira Física** | Limites termodinâmicos e de comunicação (**Landauer**, *memory wall*), anotações de alvo de compilação **`@qpu`** (aceleradores quânticos/integrados) e **`@fotonico`** (transporte/interconexão fotônica), empacotamento físico auditável. | Horizonte de especificação; anotações reservadas na gramática; `EXP-002c` iniciou a prova no metal (`int32 Q16.16`, `MUL=0`), ainda sem binário nativo compilado neste ambiente. |
+
+**Leitura dos horizontes:** H1 e H2 são cumulativos e falsificáveis por experimentos numerados; H3 e H4 são horizontes de engenharia e especificação que só podem ser reivindicados após os horizontes anteriores fecharem seus portões. Nenhum horizonte pode violar os limites absolutos do Manifesto (§10).
+
+---
+
+## 3. As 6 Leis do Cálculo $\Delta\Phi$
+
+As seis leis abaixo são o núcleo normativo da linguagem e dos compiladores Axia. Cada lei tem (i) formulação matemática, (ii) consequência operacional e (iii) evidência empírica/estado atual.
+
+### Lei 1 — Lei do Delta Zero ($\Delta x = 0 \Rightarrow$ custo zero)
+- **Formulação:** um programa Axia evolui por diferenciais explícitos $\Delta x$; se $\Delta x = 0$ (ou $\|\Delta x\| \le \varepsilon$), a atualização é estruturalmente omitida e o runtime devolve o estado em cache com `0` operações de núcleo.
+- **Consequência:** `@zero_delta` é verificável pelo compilador; `DeltaSet`/`Stream` carregam máscara de suporte ativo (*dirty mask*).
+- **Evidência:** Zero-Delta confirmado em `100%` das execuções pós-treino das `run_01`–`run_05` e `EXP-002c` (`0` passos, `0` ops de núcleo, `y` idêntico); a parada adaptativa por $\delta_t$ economiza passos (ver §8).
+
+### Lei 2 — Lei da Geometria Nativa (preservação radial)
+- **Formulação:** variedades não-euclidianas são tipos nativos; a norma radial no espaço tangente é a codificação de distância e **não pode ser normalizada** por RMS/LayerNorm. Todo vetor do espaço tangente é projetado explicitamente via $\exp_0^c$ para a bola de Poincaré $\mathbb{B}_c^d$, e o invariante de domínio $\sqrt{c}\|x\|_2<1$ é garantido em tipo/execução.
+- **Consequência:** `PoincareBall<d,c>`, `Tangent<M>`, `log0`, `exp0`, `dist_c` são primitivas; `Hyp-T3-Shift-RMS` é o contraexemplo empírico (colapso para mAP $\le0,116$).
+- **Evidência:** `$\tilde r^* = \sqrt{c^*}\,r_{\text{med}}$` permanece o candidato a invariante adimensional (`em_teste`); a geometria hiperbólica com leitura isotrópica (`IsoCSD`) reduziu a distorção para `0,2157` na `run_05`.
+
+### Lei 3 — Lei da Aritmética Ternária sem Multiplicação (`@no_mul`)
+- **Formulação:** pesos em $\{-1,0,+1\}$, tensores `TritMat<m,d>` empacotados (5 trits/byte: $3^5=243\le256$, $\rho_{\text{pack}}=1{,}60$ bits/peso físico / $1{,}67$ bpw conservador), operações de inferência apenas `add/sub/shift/cmp/max`; **nenhuma instrução de multiplicação (`*`/`mul`)** no caminho de inferência dura. Todo custo auxiliar (biases, expoentes, atenuações, leitura) entra na auditoria de bits efetivos.
+- **Consequência:** `@no_mul` é garantido em tempo de compilação; a aritmética tropical-ternária $(+,\pm)$ e a tropical bipolar $(\max,+,-)$ são semianéis de primeira classe.
+- **Evidência:** 240/240 treinos da `run_04`, 240/240 da `run_05`, 18/18 da `EXP-002b` e auditoria estática do C da `EXP-002c` com `0` multiplicações e `MUL=0` na inferência dura; memória da `run_05`/`run_06` $\approx0,695$–$0,696$ KB (`2,84%` de `Euc-FP32 d=64`).
+
+### Lei 4 — Lei da Contração e Estabilidade (Banach)
+- **Formulação:** o operador de passo do atrator é estritamente contrativo: `Sparse-CSD-Banach` garante $L_{\max}=\max_i 2^{k_i^{\text{eff}}}n_i\le15/16<1$ em $\ell_\infty$ e/ou $\rho_2\le\frac12(1+2^{-g_{\text{spec}}}\sigma_{\max,\ell_2})\le31/32<1$ em $\ell_2$ via `FWHT-16` + expoente inteiro $g_{\text{spec}}$; o estado permanece limitado ($\|h_t\|_\infty\le\Lambda=4$) e a extrapolação $R\to16\times$ não degrada (Lyapunov $\hat\lambda<0$, queda de mAP $\le0,02$).
+- **Consequência:** `@banach` exige certificado de contração auditável (`banach_sigma_max_l2`, `g_spec`, `banach_rho_l2`, `L_max`, `rho_banach`); o compilador rejeita laços sem certificado.
+- **Evidência:** B2/B3/B4/B5 confirmados (48/48 por rodada, $\hat\lambda\approx-0,15$ a $-0,16$, `0 NaN`); **B6 confirmado** na `run_06` (`24/24`, $\hat\lambda=-0,0133/-0,0149$, $\rho_2\le0,9642$, `g_spec` 0/1 em 40/56, norma máx. `4,0000/3,4643`, mAP $t8\to128$ plano).
+
+### Lei 5 — Lei da Leitura Isotrópica (escala positiva, `MUL=0`)
+- **Formulação:** a leitura radial final é uma escala escalar **positiva** $\alpha>0$ aplicada uniformemente a todas as coordenadas antes de $\exp_0^c$: preserva exatamente ângulos/cossenos (isotropia), é implementada por no máximo 2–3 bit-shifts e 1–2 add/sub por coordenada (`CSD-2`/`IsoCSD`/`IsoCSD-16`) e nunca usa multiplicação. A escala global deve ser calibrada para ancorar a casca radial $\tilde r\in[0,70;0,96]$ e a distorção geodésica.
+- **Consequência:** `IsoCSD` (10 bits, 3 termos) ou `IsoCSD-16` (4 bits, tabela fixa de 16 escalas CSD-2 exatas, máx. 2 shifts + 1 add/sub) são cidadãos de tipo; escalas anisotrópicas por coordenada sem controle de ângulo são desencorajadas (contraexemplo `run_04 CSD-2`).
+- **Evidência:** `IsoCSD` global reduziu a distorção da `run_04` de `0,3353` para `0,2157` na `run_05`; `IsoCSD-16` da `run_06` mantém `MUL=0`, `4 bits` e auditoria de ops; porém a perda v6 induziu colapso radial em parte da grade (ver §8).
+
+### Lei 6 — Lei do Portão Epistêmico e da Complexidade Progressiva
+- **Formulação:** a linguagem expõe **complexidade progressiva** em camadas (Camada 0 expressiva → Camada 1 estrutural → Camada 2 cirúrgica/hardware, ver §5) e todo modelo/sistema deve prestar contas epistemicamente: portão relacional anti-alucinação com AUROC OOD $\ge0,85$ (incluindo `OOD-UltraHard`) e abstenção seletiva que reduza o erro de ancestralidade em $\ge45\%$ a 80% de cobertura. O custo físico (bits, operações, energia) é auditado frente ao limite de Landauer.
+- **Consequência:** `@epistemic`/portão relacional, risco-cobertura, $\delta_R$, novidade relacional e limites de energia fazem parte do contrato de avaliação; resultados negativos são preservados.
+- **Evidência:** AUROC `OOD-UltraHard` saturado em `1,0000` para todos os modelos ternários (Euc `0,9624`); a redução seletiva falhou em `run_02/03/05` (`7–31%`), foi confirmada em `run_04` por `Sparse7` (`49,83%`) e refutada de novo na `run_06` (`22,75%`/`26,56%` com erro base `10,16%`/`8,14%`; `Static-v6` `76,46%`/`2,99%`), dependendo do erro base de ancestralidade (ver §8).
+
+---
+
+## 4. Pilha Axia: da Camada $-4$ à Camada $+6$
+
+A pilha organiza a linguagem e o runtime em 11 camadas: quatro camadas de substrato físico/matemático ($-4$ a $-1$), a camada zero de tipos/geometria, e seis camadas de linguagem/compilador/sistema ($+1$ a $+6$).
+
+| Camada | Nome | Responsabilidade | Artefatos/Validado em |
+| ---: | --- | --- | --- |
+| **-4** | **Física e Termodinâmica** | Limites absolutos: Landauer ($k_BT\ln2$ por bit apagado), *memory wall* (energia de transporte), precisão finita, opções `@qpu` e `@fotonico` como alvos físicos. | `docs/manifesto.md`; anotações reservadas na gramática. |
+| **-3** | **Representação e Aritmética** | `trit` $\{-1,0,+1\}$, empacotamento 5 trits/byte, ponto fixo `int32 Q16.16`, bit-shifts `ldexp`/`>>`, saturação. | `EXP-001`, `EXP-002 run_01–06`; `EXP-002c` (`int32 Q16.16`, `MUL=0`, erro `8,1e-5`). |
+| **-2** | **Álgebra de Operadores** | `FWHT-16` normalizada, `Shift-Sat`, `Sparse-CSD-Banach` (Top-$K$, tabela CSD), `IsoCSD-16`, `Shift-LeakyReLU`, `CSD-2`, `Delta`/`Stream`. | `src/layers_run04.py`, `layers_run05.py`, `layers_run06.py`; auditorias de ops/memória. |
+| **-1** | **Dinâmica** | Atrator $\Phi^*$, contração de Banach, parada adaptativa $\delta_t$, `CoordFreeze`, Zero-Delta, extrapolação $R\to128$. | `EXP-002 run_01–06` pós-treinos; `run_06` `CoordFreeze`; `EXP-002c` kernel Q16.16. |
+| **0** | **Tipos e Geometria** | `PoincareBall<dim, c>`, `Tangent<M>`, `Clifford<p,q>`, `trit`, `TritMat<m,n>`, `Q16`, `DeltaStream<T>`, `Attractor<T>`, `Proof`; invariante $\sqrt{c}\|x\|_2<1$. | Teoria `01`/`02`, `docs/linguagem`; testes `pytest` de isometria/isotropia/contração. |
+| **+1** | **Linguagem e Operadores `.ax`** | Operadores declarativos, atributos (`@no_mul`, `@zero_delta`, `@banach`, `@quant`, `@coord_freeze`, `@epistemic`, `@qpu`, `@fotonico`), gramática bilíngue PT/EN. | Este documento (§6); exemplos ilustrativos. |
+| **+2** | **Compilador e Layout** | Inferência de tipos geométricos, escolha de layout (bits empacotados, `int32` Q16.16), geração para GPU/HTML+WASM (Portal/DBSP), ABI C/Rust/Python custo-zero. | Dialeto DBSP descrito em §7; `EXP-002c` fontes C + fallback. |
+| **+3** | **Modelos (Axia-Net)** | Malha de modelos/atratores hiperbólicos ternários especializados, com roteamento por incerteza e profundidade adaptativa; `Axia-Net` como grafo de operadores validados. | `EXP-002b` (ASTs reais + DAG ruidoso) como primeiro teste de mundo real. |
+| **+4** | **Coletivo** | Orquestração de múltiplos agentes/modelos Axia: contratos de delta, consenso, memória compartilhada, composição de atratores e propagação de abstenções. | Horizonte H3 (especificação). |
+| **+5** | **Portal** | Dialeto declarativo incremental de UI/estilo sobre DBSP: cada widget/regra é uma visão incremental que reage a $\Delta x\ne0$; compila para GPU nativa ou HTML/CSS/WASM com diffs mínimos de DOM. | Horizonte H3; visão original preservada (§7). |
+| **+6** | **Ecossistema e Verificação** | **ZK-Mesh** (provas de execução/auditoria criptográfica), **Imunologia** (anticorpos de incerteza, portão epistêmico, memória de OOD), governança científica e imutabilidade de resultados. | Portão relacional `OOD-UltraHard` (`EXP-002 run_04–06`); governança em §10. |
+
+---
+
+## 5. Os 5 Fundamentos do Cálculo $\Delta\Phi$ (síntese histórica)
+
+> Preservado da visão geral original v0.1 e reinterpretado pelas 6 Leis.
+
+1. **Computação Orientada a Deltas ($\Delta x=0\Rightarrow$ custo zero):** estado evolui por diferenciais explícitos; `zero-cost quiescence`; máscara de suporte ativo.
+2. **Geometria Não-Euclidiana de Primeira Classe ($\mathbb{H}^n$ e $\mathcal{C}\ell_{p,q}$):** `PoincareBall<d,c>` e `Clifford<p,q>` como tipos nativos com invariante de domínio; separação tangente × variedade.
+3. **Aritmética Tropical-Ternária ($\mathbb{T}_3$):** `trit`, `TritMat`, semianéis $(+,\times)$, $(+,\pm)$ e tropical bipolar $(\max,+,-)$; garantia `@no_mul`.
+4. **Dinâmica de Atratores e Profundidade Adaptativa:** $\Phi^*(x)=\lim_{t\to T^*}\Phi^{(t)}(x)$ com parada $\delta_t<\varepsilon$ e orçamento $T_{\max}$; entradas simples convergem em poucos passos.
+5. **Complexidade Progressiva:** Camada 0 (expressiva, humanos/IA), Camada 1 (estrutural: quantização, trits, deltas, `@no_mul`), Camada 2 (cirúrgica/hardware: layout, SIMD/bitwise, alocação estática) — estendida aqui para a pilha $-4\ldots+6$ (§4).
+
+---
+
+## 6. Gramática Bilíngue da Axia (`.ax`)
+
+A Axia adota **gramática bilíngue**: palavras-chave equivalentes em português e inglês produzem a mesma AST (sem custo de runtime); identificadores podem usar UTF-8 (incluindo acentos). A especificação abaixo é um rascunho normativo mínimo (EBNF) para a Camada 0/1.
+
+### 6.1 Léxico e palavras reservadas (PT | EN)
+
+| Português | English | Uso |
+| --- | --- | --- |
+| `operador` | `operator` | declaração de operador |
+| `modelo` | `model` | declaração de modelo/rede |
+| `deixe` | `let` | ligação imutável |
+| `var` | `var` | ligação mutável |
+| `se` / `senão` | `if` / `else` | condicional |
+| `para` / `em` | `for` / `in` | laço |
+| `retorna` | `return` | retorno |
+| `atrator` | `attractor` | bloco de ponto fixo $\Phi^*$ |
+| `passo` / `pare_quando` | `step` / `stop_when` | passo e critério $\delta_t<\varepsilon$ |
+| `fluxo` / `deltas` | `stream` / `deltas` | fluxo incremental DBSP |
+| `prova` | `proof` | anotação de verificação/ZK-Mesh |
+| `verdadeiro` / `falso` | `true` / `false` | booleanos |
+| `e` / `ou` / `não` | `and` / `or` / `not` | lógica |
+
+### 6.2 Atributos (anotações)
+
+`@no_mul` (proíbe multiplicações na inferência), `@zero_delta` (omissão estrutural quando $\Delta x=0$), `@banach(rho_max=0.96875)` (exige certificado de contração), `@quant(bits=..., tabela=...)` (quantização/empacotamento), `@coord_freeze(eta=...)` (congelamento por coordenada), `@epistemic(portao=...)` (portão relacional anti-alucinação), `@qpu` (alvo acelerador quântico/integrado) e `@fotonico` (alvo fotônico). Atributos são verificáveis estaticamente quando possível.
+
+### 6.3 EBNF mínima (bilíngue)
+
+```ebnf
+programa      ::= (importar | declaracao)* ;
+importar      ::= ("importar" | "import") STRING ("como" | "as") IDENT ";" ;
+declaracao    ::= operador | modelo | tipo | constante ;
+
+operador      ::= atributo* ("operador" | "operator") IDENT
+                  "(" params ")" "->" tipo bloco ;
+modelo        ::= atributo* ("modelo" | "model") IDENT
+                  "{" (campo | operador)* "}" ;
+tipo          ::= IDENT ("<" args ">")? ;
+params        ::= (param ("," param)*)? ;
+param         ::= IDENT ":" tipo ;
+campo         ::= ("deixe" | "let" | "var") IDENT ":" tipo "=" expr ";" ;
+
+atributo      ::= "@" IDENT ("(" args ")")? ;
+bloco         ::= "{" comando* "}" ;
+comando       ::= ("deixe" | "let" | "var") IDENT (":" tipo)? "=" expr ";"
+                | IDENT "=" expr ";"
+                | ("se" | "if") "(" expr ")" bloco (("senão" | "else") bloco)?
+                | ("para" | "for") IDENT ("em" | "in") expr bloco
+                | ("retorna" | "return") expr ";"
+                | "atrator" IDENT "=" expr "{" passo+ "}" ;
+passo         ::= ("passo" | "step") IDENT "=" expr ";"
+                | ("pare_quando" | "stop_when") "(" expr ")" ";" ;
+
+expr          ::= logica ;
+logica        ::= relacional (("e"|"and"|"ou"|"or") relacional)* ;
+relacional    ::= aditiva (("=="|"!="|"<"|"<="|">"|">=") aditiva)? ;
+aditiva       ::= multiplicativa (("+"|"-") multiplicativa)* ;
+multiplicativa::= unaria (("*"|"/") unaria)* ;   // proibido sob @no_mul
+unaria        ::= ("-"|"não"|"not")? primaria ;
+primaria      ::= NUMBER | STRING | ("verdadeiro"|"true") | ("falso"|"false")
+                | IDENT ("(" args ")")? | "(" expr ")" | "[" lista "]" ;
+
+args          ::= (expr ("," expr)*)? ;
+lista         ::= (expr ("," expr)*)? ;
+```
+
+### 6.4 Exemplo bilíngue (PT e EN equivalentes)
+
+```axia
+// Português
+@no_mul
+@banach(rho_max=0.96875)
+operador CamadaT3Hiperbolica(
+    x: PoincareBall<dim=32, c=0.25>,
+    W: TritMat<32, 32>,
+    b: Tangent<PoincareBall<dim=32, c=0.25>>,
+    k: Int<5>
+) -> PoincareBall<dim=32, c=0.25> {
+    deixe v = log0(x);
+    deixe u = deslocar(W * v, k) + b;   // sob @no_mul: soma/subtração + bit-shift
+    retorna exp0(u);
+}
+```
+
+```axia
+// English (same AST)
+@no_mul
+@banach(rho_max=0.96875)
+operator HyperbolicT3Layer(
+    x: PoincareBall<dim=32, c=0.25>,
+    W: TritMat<32, 32>,
+    b: Tangent<PoincareBall<dim=32, c=0.25>>,
+    k: Int<5>
+) -> PoincareBall<dim=32, c=0.25> {
+    let v = log0(x);
+    let u = shift(W * v, k) + b;        // under @no_mul: add/sub + bit-shift
+    return exp0(u);
+}
+```
+
+```axia
+// Atrator com parada Δ e CoordFreeze (PT | EN)
+@no_mul
+@zero_delta
+@coord_freeze(eta=0.03)
+atrator FluxoAxia = estado {
+    passo h = h + (clip(u, -4, 4) - h) >> 1;
+    pare_quando delta_l1(h_anterior, h) / max(norma_l1(h_anterior), 1.0) < eps;
+};
+
+// Stream incremental para o Portal (DBSP): reage apenas a Δx != 0
+fluxo VisaoPreco = deltas(preco) {
+    se delta(preco) == 0 { retorna cache; }
+    retorna atualizar(preco);
+};
+```
+
+---
+
+## 7. Ecossistema Axia (H3–H4)
+
+### 7.1 Núcleo matemático mínimo e pontes FFI nativas
+O núcleo da Axia permanece pequeno e auditável: tipos para geometria não-euclidiana (`PoincareBall<d,c>`, `Clifford<p,q>`), aritmética tropical-ternária (`trit`, `TritMat`, `@no_mul`), deltas explícitos e o primitivo de ponto fixo $\Phi^*$. A integração externa usa **pontes FFI de custo zero** sobre ABI estável: C/Rust (`#[repr(C)]`, sem alocação/GC no caminho crítico), Python (`ctypes`/buffer protocol compartilhando ponteiros de tensores empacotados) e WASM/JS (memória linear com bindings finos para borda/navegador).
+
+### 7.2 Axia-Net
+**Axia-Net** é a malha de modelos/atratores Axia (composição de operadores validados em H1/H2) com roteamento sensível à incerteza e profundidade adaptativa: cada nó da malha é um operador ou atrator hiperbólico ternário com contrato de memória/ops (`bits`, `MUL=0`, certificado de Banach, `IsoCSD-16`, `CoordFreeze`). A `EXP-002b` (ASTs reais + DAG ruidoso + zero-shot) é o primeiro teste de mundo real de um componente da Axia-Net (generalização para nós nunca vistos).
+
+### 7.3 Coletivo
+**Coletivo** é a camada de orquestração multiagente/multimodelo: agentes Axia trocam apenas **deltas** e abstenções (portão epistêmico), com contratos de consenso, memória compartilhada e decomposição de tarefas; a economia de comunicação usa a Lei do Delta Zero (não há tráfego quando $\Delta=0$) e a imunologia computacional (§7.6) decide quando um agente deve abster-se ou pedir verificação.
+
+### 7.4 Portal (DBSP incremental)
+Sobre o núcleo, a Axia expõe um **dialeto declarativo incremental de UI e Estilo** que trata a interface como um fluxo de estados e deltas, não como uma árvore reconstruída a cada frame:
+- **Modelo de execução:** consultas diferenciais sobre fluxos de deltas segundo **DBSP** (*Database Stream Processor*): cada widget/regra de estilo é uma visão incremental que reage apenas a $\Delta x\ne0$; quando $\Delta x=0$, a atualização é estruturalmente omitida (custo zero, Lei 1).
+- **Alvos de compilação:** o mesmo grafo incremental compila para **GPU nativa** (kernels de layout/estilo em paralelo) ou **HTML/CSS/WASM** (diffs mínimos de DOM e regras de estilo incrementais), preservando semântica idêntica entre alvos.
+
+### 7.5 ZK-Mesh
+**ZK-Mesh** é a malha de verificação criptográfica (provas de execução/auditoria) para operações Axia: permite provar que um operador/atrator executou com o layout empacotado correto, respeitou `@no_mul`/`@zero_delta`/`@banach` e produziu a saída comprometida sem reexecutar todo o cálculo; integra-se ao Coletivo para consenso verificável e ao Portal para integridade de estado.
+
+### 7.6 Imunologia computacional
+**Imunologia** é a camada de defesa epistêmica: portão relacional anti-alucinação que combina margem do cone de ancestralidade ($4p(1-p)$), energia residual de convergência $\delta_R(u)+\delta_R(v)$ e novidade relacional aos protótipos de treino, com curva risco-cobertura e abstenção seletiva. Foi prototipado em `EXP-002 run_02–run_06` (`OOD Padrão`, `Hard`, `UltraHard` + risco-cobertura); o objetivo é reduzir erro de ancestralidade $\ge45\%$ em 80% de cobertura com AUROC $\ge0,85$.
+
+### 7.7 Landauer, `@qpu` e `@fotonico`
+- **Landauer:** apagar 1 bit dissipa ao menos $k_BT\ln2$ (~$2,8\times10^{-21}$ J a 300 K); mover bits custa ordens de grandeza mais que uma soma local. A Axia ataca a fronteira física reduzindo bits/peso (`2,84%` de FP32), eliminando multiplicações e **zero recomputação quando $\Delta x=0$**; relatórios de energia/bit são auditados, não apenas FLOPs nominais.
+- **`@qpu`:** anotação de alvo para aceleradores quânticos/integrados (QPU) — operadores marcados devem expor equivalência em portas/medições ou fallback clássico exato; ainda não implementado.
+- **`@fotonico`:** anotação de alvo para execução/interconexão fotônica (matrizes ópticas, coerência, ruído); ainda não implementado.
+
+---
+
+## 8. Tabela Mestra de Resultados (`EXP-001` → `EXP-002 run_06`, `EXP-002b`, `EXP-002c`)
+
+### 8.1 Linha do tempo experimental
+
+| Experimento / Rodada | Operador / Foco | Execuções | Resultado principal (números reais) | Veredito |
+| --- | --- | ---: | --- | --- |
+| `EXP-001 run_01` | `Hyp-FP32`, `Hyp-T3-Lin`, `Hyp-T3-Trop` ($d\le16$ + melhores $c^*$) | 1056 | Melhor ternário `Hyp-T3-Lin d=16`: mAP `0,5393` vs `Euc-FP32 d=64` `0,8654`; CV($\chi^*$) `26,5–69,7%` | Critérios 1 e 2 **refutados** |
+| `EXP-001 run_02` | `Hyp-T3-Shift`, `Shift-RMS`, `MaxBlock` | 936 + 432 reutilizados | `Hyp-T3-Shift d=32`: mAP `0,8864 >= 0,8654`, `0,7066 KB` (`2,88%`), `MUL=0`; distorção `0,4909`; CV($\tilde r^*$) `26,6–34,6%` | Critério 1 refutado; **1b confirmado via mAP**; 2b misto |
+| `EXP-002 run_01` | `Hyp-T3-Loop-R{2,4,8}` | 408 + 24 pós | `Loop-R8 d=32`: mAP `0,9690±0,0299`, dist `0,3730`, LCA `1,357`, `2,88%` bits, `MUL=0`; zero-delta `24/24` | A, B, C **refutados** |
+| `EXP-002 run_02` | `Hyp-T3-Banach`, `Hyp-T3-Eq`, parada corrigida, OOD | 420 + 48 pós | `Banach-R8 d=32`: mAP `0,9521`, dist `0,3739`, LCA `1,284`; `Eq-R8`: dist `0,3595`; $\hat\lambda=-0,1603/-0,1487$; certificado `192/192`; economia `57–76%` | **B2 e C2 confirmados**; A2 e D **refutados** |
+| `EXP-002 run_03` | `Banach-NL`, `NL-Rad`, OOD Hard | 288 + 48 pós | `NL-Rad-R8 d=32`: mAP `0,9197`, dist `0,2555`, LCA `1,223`, erro base `12,35%`, $\hat\lambda=-0,1575$; economia `71–81%` | **B3 e C3 confirmados**; A3 e D3 **refutados** |
+| `EXP-002 run_04` | `Shift-Sat`, `Sparse-CSD-Banach K=3/7`, `CSD-2`, Gromov-LCA, `OOD-UltraHard` | 240 + 60 pós | `Sparse7 d=32`: mAP `0,8882±0,0739`, dist `0,3353`, LCA `0,562`, erro base `4,36%`, redução 80% `49,83%`; bits `5916,16 = 0,7222 KB = 2,948%`; `MUL=0` | **B4, C4 e D4 (Sparse7) confirmados**; A4 **refutado** |
+| `EXP-002 run_05` | `SparseBanach5/7-IsoCSD` (10 bits), perda v5 | 240 + 60 pós | `Sparse7-IsoCSD d=32`: mAP `0,9120±0,0453`, dist `0,2157`, LCA `0,627`, AUC val `0,9074`, erro base `15,40%`, redução 80% `12,25%`; bits `5702,16 = 0,6961 KB = 2,841%`; $\hat\lambda=-0,1608$; economia `71,6–73,2%` (ε=0,15) | **B5 confirmado**; A5, C5, D5 **refutados** |
+| `EXP-002 run_06` | `FWHT-16` + `g_spec` + `IsoCSD-16` (4 bits) + `CoordFreeze` + perda v6 | 144 + 36 pós | `S5-Iso16 d=32`: mAP `0,8631±0,1505`, dist `0,4481`, LCA `0,665`, AUC `0,9483`, erro base `10,16%`; `S7-Iso16`: `0,8471±0,2170`/`0,4641`/`0,805`/`0,9627`/`8,14%`; `Static-v6`: `0,7815/0,2651/0,741/0,9956/2,99%`; bits **`5696,16 = 0,6953 KB = 2,838%`**; `MUL=0` 144/144; certificado $\ell_2$ `96/96` ($\rho_2\le0,9642$, `g_spec` 0/1 em 40/56); $\hat\lambda=-0,0133/-0,0149$; economia `72,6–72,9%` (ε=0,15), `CoordFreeze` `1769/1894` adds > `Static 1343`; redução 80% `22,75%`/`26,56%`; melhor árvore `irregular_n600` `S7` `0,9063/0,2238/0,721` (`808,7s`, `0 NaN`, `124/124` anteriores inalterados) | **B6 confirmado**; **A6, C6, D6 refutados**; **Portão 1: 1/4**; diagnóstico: instabilidade da perda v6 (não de `FWHT`/`g_spec`) |
+| `EXP-002b run_01` | Mundo real: `axia_real_ast` (800 nós) + `noisy_dag_n600` + zero-shot 15% nós | 18 (2 ds × 3 modelos × 3 seeds) | AST: `FWHT` mAP_zs `0,196±0,006`, dist_zs `0,571`, AUC_zs `0,9815`, `0,6953 KB` (`2,838%`, `35,23×` menos bits), `MUL=0`; `Static-v6` `0,230/0,406/0,981`; `Euc d=64` `0,284/0,186/0,983` (24,5 KB). DAG: `FWHT` mAP_zs `0,237±0,020`, dist_zs `0,566`, AUC `0,846`; `Euc` `0,058/0,435/0,898`. | **Portão 2 confirmado só na fronteira completa (memória/MUL=0)**; acurácia pura perde para Euc em AST e fica mista no DAG |
+| `EXP-002c run_01` | Micro-kernel `int32 Q16.16` (`MUL=0`) + `Euc-FP32` | 100.000 consultas (fallback NumPy; sem compilador C) | Q16 vs PyTorch: erro máx. `8,14e-5` (<1e-3); C sem `*`/`mul` na região de inferência; `Euc` `0,197 µs` p50 `0,188`; `Q16` fixo `15,72 µs`; adaptativo `12,55 µs`; zero-delta `3,64 µs`; adaptativo `3,14` passos médios, `CoordFreeze` economiza `14,5%` linhas | **Portão 3 não comprovado** (sem binário nativo; fallback mais lento) |
+
+### 8.2 Constantes e invariantes empíricos (resumo; detalhe em `docs/constantes_invariantes.md`)
+
+| Símbolo | Definição | Faixa/valor medido | Status |
+| --- | --- | --- | --- |
+| $\rho_{\text{pack}}(\mathbb{T}_3)$ | 5 trits/byte ($3^5=243\le256$) → `1,60` bits/peso físico (`1,67` bpw conservador) | analítico | `validado` |
+| $L_{\max}$ (Banach) | $\max_i 2^{k_i^{\text{eff}}}n_i$ (trava CSD 2 termos) | `0,9375` ($K=3,5$), `0,875` ($K=7$, $d=32$); certificado `192/192` por rodada | `validado` |
+| $\hat\lambda$ (Lyapunov) | média de $\ln(\|\Delta h_t\|_1/\|\Delta h_{t-1}\|_1)$ em $R=8\to128$ | `-0,15` a `-0,16` em `run_02–05`; `-0,0133`/`-0,0149` em `run_06` (`24/24` negativos por modelo em todas as rodadas) | `validado` (B2–B6) |
+| $\tilde r^*$ | $\sqrt{c^*}\,r_{\text{med}}$ | `2–52%` CV (depende do modelo/árvore); `run_05` `Sparse7` `0,757` | `em_teste` |
+| Bits efetivos $d=32$ | pesos `1,67` bpw + biases FP32 + $k_{\text{in}}$ + $m_i$ + leitura | `run_04`: `5916,16 bits = 0,7222 KB (2,948%)`; `run_05`: `5702,16 bits = 0,6961 KB (2,841%)`; `run_06`: `5696,16 bits = 0,6953 KB (2,838%)` de `Euc-FP32 d=64` (`24,5 KB`) | `validado` (`MUL=0`) |
+| Julgamento OOD / seletividade | AUROC `OOD-UltraHard` / redução de erro ancestral a 80% | AUROC `1,0000` saturado (ternários) / melhor redução `49,83%` (`run_04 Sparse7`), `12–14%` (`run_05`), `22,75%`/`26,56%` (`run_06`; `Static-v6 76,46%`) | `em_teste` (não universal) |
+
+---
+
+## 9. Governança Científica (Regras Invioláveis)
+
+1. **Zero perda de histórico:** nunca sobrescrever ou apagar resultados anteriores; novas rodadas usam `run_02/`, `run_03/`, ... ou novo ID `EXP-XXX`.
+2. **Resultados negativos são ouro:** divergências, colapsos de gradiente ou derrotas para baselines clássicos são registrados com o mesmo detalhe e diagnóstico causal.
+3. **Reprodutibilidade completa:** todo `.json` grava `git_commit`, `timestamp`, `seeds`, `hardware`, `versoes_bibliotecas`, `hiperparametros` e `tempo_execucao_segundos`; integridade dos resultados anteriores é verificada por snapshot/SHA-256 antes e depois.
+4. **Teoria antes de código; hipótese antes da seed:** toda rodada tem Adendo teórico + `hipotese*.md` com critérios falsificáveis; vereditos honestos em `conclusao*.md`.
+5. **Auditoria de bits reais:** nunca esconder custo de biases, escalas, expoentes, tabelas ou empacotamento.
+6. **Inferência dura obrigatória:** a métrica oficial é sempre o operador discreto real, com *gap* soft vs. hard.
+7. **Commits semânticos e atômicos:** `docs(theory)`, `feat(exp-XXX)`, `result(exp-XXX)`, `docs(log)`, etc.; artefatos pausados/não validados não entram em commits de resultados.
+8. **Imutabilidade física:** limites absolutos do Manifesto (Shannon, Fano, casa dos pombos, Landauer, precisão finita) não são "otimizáveis"; só abstrações ruins são alvo.
+
+---
+
+## 10. Fronteira Absoluta vs. Alavancas de Engenharia (síntese do Manifesto)
+
+| Limite absoluto | Implicação para a Axia |
+| --- | --- |
+| Entropia de Shannon | $\log_2 3 \approx1,585$ bits/peso limita a capacidade bruta; ganhos vêm de *inductive bias* geométrico. |
+| Desigualdade de Fano | erro não cai abaixo da incerteza intrínseca dos dados. |
+| Casa dos pombos | compressão de hierarquias em baixa dimensão só é possível pela estrutura de baixo grau de liberdade métrica. |
+| Landauer / *memory wall* | atacar tráfego de memória (bits/peso + zero recomputação) é mais próximo do limite termodinâmico que reduzir FLOPs nominais. |
+| Precisão finita | a bola de Poincaré em FP32 sofre perda perto da borda; `Q16.16` e controle de $c$ são requisitos físicos. |
+
+| Abstração atacada | Substituto Axia |
+| --- | --- |
+| $\mathbb{R}^d$ plano | $\mathbb{B}_c^d$ hiperbólico com tipos nativos (`PoincareBall`) |
+| GEMM denso FP16/FP32 | `TritMat` + `@no_mul` + bit-shifts/CSD + `IsoCSD-16` |
+| computação síncrona densa | Cálculo $\Delta\Phi$ (`@zero_delta`, parada adaptativa, `CoordFreeze`) |
+| profundidade estática | atrator contrativo com profundidade adaptativa e certificado de Banach |
+| Python + kernels C++/CUDA | linguagem `.ax` com complexidade progressiva, ABI custo-zero e alvos `@qpu`/`@fotonico` |
+
+---
+
+## 11. Roteiro para a Especificação Formal v1.0
+
+A passagem deste documento mestre (v1.0 consolidado) para a especificação formal congelada (gramática executável + verificador de tipos + compilador de referência) depende de:
+
+1. **Fechar os portões abertos de H2:** `EXP-002 run_06` terminou com **Portão 1 em 1/4** (`B6` confirmado; `A6/C6/D6` refutados pela instabilidade da perda v6, que precisa ser reformulada em rodada imutável mantendo o certificado $\ell_2$ e a memória `2,838%`); `EXP-002b` confirmou o Portão 2 apenas na fronteira completa (memória/`MUL=0`, `35,23×` menos bits) e precisa de reavaliação sem a instabilidade v6; `EXP-002c` provou a equivalência `Q16.16` (`8,14e-5 < 1e-3`) e o `MUL=0` estático, mas o Portão 3 só fecha com a compilação nativa do kernel em ambiente com toolchain C.
+2. **Validar a gramática bilíngue** com parser de referência (PT/EN → mesma AST), verificação estática de `@no_mul`, `@zero_delta`, `@banach`, `@quant` e `@epistemic`.
+3. **Implementar `Axia-Net` e `Coletivo`** como bibliotecas sobre os operadores H2 validados, com contratos de bits/ops/incerteza.
+4. **Prototipar `Portal` (DBSP → GPU/HTML-WASM)** e **`ZK-Mesh`** (provas de execução) em escala de laboratório.
+5. **Definir a semântica de `@qpu` e `@fotonico`** e a contabilidade energética por operação (Landauer) no relatório de compilação.
+
+Enquanto esses passos não forem concluídos, a sintaxe e o sistema de tipos permanecem em rascunho arquitetural evolutivo — como registrado desde a visão geral v0.1.
+
+---
+
+## 12. Referências Internas
+
+- `docs/manifesto.md` — princípios e fronteira absoluta vs. engenharia.
+- `docs/constantes_invariantes.md` — tabela viva de constantes e invariantes empíricos.
+- `docs/diario_pesquisa.md` — log cronológico imutável (Sessões #0 a #8).
+- `docs/teoria/01_camada_tropical_ternaria_hiperbolica.md` — formalização de `EXP-001`.
+- `docs/teoria/02_atrator_hiperbolico_ternario_delta.md` — formalização de `EXP-002` (v1.0 + Adendos v2, v3, v4, v5 e v6).
+- `docs/linguagem/00_visao_geral_axia.md` — rascunho histórico v0.1 (preservado; aponta para este documento).
+- `experimentos/EXP-001-tropical-ternario-hiperbolico/` — resultados `run_01`, `run_02`.
+- `experimentos/EXP-002-atrator-hiperbolico-laco/` — `hipotese*.md`, `conclusao*.md`, `resultados/run_01..run_06`.
+- `experimentos/EXP-002b-mundo-real-ast-dag/` — `hipotese.md`, `conclusao.md`, `resultados/run_01`.
+- `experimentos/EXP-002c-microkernel-nativo/` — `hipotese.md`, `conclusao.md`, `resultados/run_01`, fontes C/Q16.
