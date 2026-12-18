@@ -1361,3 +1361,111 @@ def test_run07_coordfreeze_zero_delta_and_steps():
         z = model.infer_adaptive_coord_freeze(x.clone(), eps=0.10, eta=0.05, max_steps=8, cache=cache)
         assert z["delta_x_zero"] is True and int(z["steps_sum"]) == 0 and z["core_ops"] == 0
         assert torch.equal(z["y"], cache["y"])
+
+
+# ---------------------------------------------------------------------------
+# run_08: DualSparse + IsoCSD-16 v8 + amortecimento p_i + tau0=4.0
+# ---------------------------------------------------------------------------
+
+
+def test_run08_iso16v8_table_quant_bound_and_dualsparse_memory():
+    from .layers_run08 import (
+        ISO16_TABLE, ISO16_TERMS, S5D10, S5D12, S7D12,
+        audit_dualsparse_iso16_ops_and_memory, build_competitor_run08,
+    )
+
+    assert len(ISO16_TABLE) == 16 and len(ISO16_TERMS) == 16
+    gaps = [ISO16_TABLE[i + 1] - ISO16_TABLE[i] for i in range(15)]
+    assert max(gaps) <= 0.125 + 1e-12
+    for val, terms in zip(ISO16_TABLE, ISO16_TERMS):
+        assert 1 <= len(terms) <= 3
+        assert abs(sum(s * 2.0 ** e for s, e in terms) - val) < 1e-12
+
+    torch.manual_seed(21)
+    spec = {S5D10: (10, 5), S5D12: (12, 5), S7D12: (12, 7)}
+    for mn, (k_in, k_core) in spec.items():
+        model = build_competitor_run08(mn, hidden_dim=32, c=0.25)
+        assert abs(float(model.readout.alpha_soft.detach()) - 0.50) < 1e-6
+        assert model.readout.hard_alpha_value() == 0.50
+        # varredura continua de alpha_soft em [0.25, 1.5]: erro quantico <= 0.0625
+        with torch.no_grad():
+            for k in range(1, 500):
+                a = 0.25 + 1.25 * (k / 500.0)
+                p = (a - 0.25) / 1.25
+                model.readout.u.fill_(math.log(p / (1.0 - p)))
+                a_soft = float(model.readout.alpha_soft)
+                a_hard = model.readout.hard_alpha_value()
+                assert abs(a_hard - a_soft) <= 0.0625 + 1e-6
+                assert abs(a_hard - a_soft) == model.readout.summary()["abs_quant_err"]
+        W_in = model.shift_in.get_ternary_weights()
+        assert set((W_in.abs() > 0.5).sum(dim=1).tolist()) == {k_in}
+        _P, _N, W_hat = model.core.hard_gates()
+        assert set((W_hat.abs() > 0.5).sum(dim=1).tolist()) == {k_core}
+        assert set(model.p_hard_int().tolist()) == {1}
+        audit = audit_dualsparse_iso16_ops_and_memory(model)
+        assert audit["total_layer_muls"] == 0 and audit["matrix_muls"] == 0
+        assert abs(audit["effective_bits"] - 5728.16) < 1e-6
+        assert abs(audit["effective_kb"] - 0.69923828125) < 1e-9
+        assert audit["bits_pct_vs_euc64"] < 3.0
+        assert audit["p_bits"] == 32.0 and audit["iso16_bits"] == 4.0
+        assert audit["nnz_in"] == 32 * k_in and audit["core_nnz"] == 32 * k_core
+        assert audit["readout_iso16_ops"]["per_coordinate_max"] == {"shifts": 3, "adds_subs": 2, "muls": 0}
+
+
+def test_run08_p_i_damping_ldexp_and_dualsparse_gradient_path():
+    from .layers_run08 import S7D12, _TopKGatesExactSTE, build_competitor_run08
+
+    torch.manual_seed(33)
+    model = build_competitor_run08(S7D12, hidden_dim=32, c=0.25)
+    model.eval()
+    with torch.no_grad():
+        model.p_logits.fill_(5.0)
+    assert set(model.p_hard_int().tolist()) == {2}
+    ctx = model._prepare_context(hard=True)
+    x = torch.randn(12, 32)
+    with torch.no_grad():
+        xt = model._apply_input(x, ctx)
+        h0 = model._clip_lambda(xt)
+        h1 = model._step_with_context(h0, xt, ctx)
+        phi = model.core.apply_hard(shift_sat(h0), ctx["core_prep"], with_bias=True)
+        u = model._clip_lambda(phi + xt)
+        manual = h0 + torch.ldexp(u - h0, -ctx["p_hard"].unsqueeze(0))
+        assert torch.allclose(h1, manual, atol=1e-6)
+        assert torch.allclose(h1, h0 + 0.25 * (u - h0), atol=1e-6)
+    # STE Top-K exato: backward flui para todos os pesos com sinal +/-
+    W = torch.randn(8, 16, requires_grad=True)
+    P, N = _TopKGatesExactSTE.apply(W, 5)
+    assert torch.equal((P - N).abs().sum(dim=1), torch.full((8,), 5.0))
+    ((P - N) * torch.arange(1.0, 17.0).unsqueeze(0)).sum().backward()
+    assert W.grad is not None and torch.isfinite(W.grad).all()
+
+
+def test_run08_smoke_training_convergence_and_coordfreeze_tau0_4():
+    from .exp001_bridge import generate_all_trees
+    from .layers_run08 import S5D10
+    from .train_run08 import train_and_evaluate_single_run08
+
+    torch.manual_seed(0)
+    tree = generate_all_trees()["bal_b2_L8"]
+    row, model = train_and_evaluate_single_run08(
+        S5D10, tree, hidden_dim=32, c=0.25, seed=42, steps=3, return_model=True,
+    )
+    assert row["nan_detected"] is False
+    assert row["total_layer_muls"] == 0
+    assert row["bits_pct_vs_euc64"] < 3.0
+    assert math.isfinite(float(row["final_loss"]))
+    model.eval()
+    with torch.no_grad():
+        traj = model.forward_trajectory(tree.features, hard=True, n_iters=128, collect_states=True)
+        assert float(traj["delta_l1"][-1]) < 1e-6
+        assert float(traj["h"].abs().max()) <= 4.0 + 1e-6
+        cf = model.infer_adaptive_coord_freeze(tree.features[:24], eps=0.15, eta=0.05, max_steps=8, tau0=4.0)
+        assert cf["core_rows_effective"] <= cf["core_rows_full"]
+        assert int(cf["steps"].min()) >= 1 and int(cf["steps"].max()) <= 8
+        assert torch.isfinite(cf["y"]).all()
+        cache = {"x": tree.features[:24].clone(), "y": cf["y"].clone(), "h": cf["h"].clone()}
+        zd = model.infer_adaptive_coord_freeze(
+            tree.features[:24].clone(), eps=0.15, eta=0.05, max_steps=8, cache=cache, tau0=4.0
+        )
+        assert zd["delta_x_zero"] is True and int(zd["steps_sum"]) == 0
+        assert torch.equal(zd["y"], cache["y"])
