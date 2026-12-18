@@ -8,3 +8,5 @@ Esta pasta reúne as formalizações matemáticas completas (equações em LaTeX
 | --- | --- | --- | --- |
 | 01 | [`01_camada_tropical_ternaria_hiperbolica.md`](01_camada_tropical_ternaria_hiperbolica.md) | `EXP-001` | Formalizado (v1.0) |
 | 02 | [`02_atrator_hiperbolico_ternario_delta.md`](02_atrator_hiperbolico_ternario_delta.md) | `EXP-002` | Formalizado (v1.0 + Adendos v2–v8 + Adendo v9 `run_09` — readout anisotrópico `AnisoCSD2-16`/`AnisoShift-8`, C9 confirmado); testado em `run_01` … `run_09` |
+| 03 | [`03_memoria_verbatim_delta_dbsp.md`](03_memoria_verbatim_delta_dbsp.md) | `EXP-003` | Formalizado v2.0 (`VerbatimBlockStore` ≥256 KB, DBSP bitemporal, `TaintGuard`, roteador híbrido `Axia-Q16 v4`; 25.000 turnos, Portão 4) |
+| 04 | [`04_ciclo_fechado_delta_phi_verificacao.md`](04_ciclo_fechado_delta_phi_verificacao.md) | `EXP-004` | Formalizado v1.0 (ciclo fechado `Axia-Seed`: córtex Q16 v4 + Portão Epistêmico ⊢ + `Verbatim-Δ` + Juiz simbólico; Portão 5) |

@@ -1,0 +1,4 @@
+seed,n_turns,literal_hits,literal_total,contradiction_hits,rollback_hits,poison_blocked,poison_total,rss_mb,rss_max_seed,p95_ms,disk_bytes_block,disk_bytes_random4k,write_ms_block,write_ms_random4k,read_qps_block,read_qps_random4k,throughput_gain,portao4
+42,25000,500,500,200,50,100,100,64.18,70.41,0.00790,6863102,102400000,3.109,469.792,189089.5,144259.6,1.3108,True
+137,25000,500,500,200,50,100,100,69.31,70.41,0.00710,6863147,102400000,3.107,477.651,192529.8,143160.8,1.3448,True
+2026,25000,500,500,200,50,100,100,70.41,70.41,0.00905,6863181,102400000,3.118,1700.735,190941.7,143137.3,1.3340,True
