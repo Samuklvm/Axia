@@ -1,0 +1,16 @@
+sistema,regime,n,metrica_principal,valor,latencia_p50_ms,latencia_p95_ms,llm_calls_raw
+Axia-LM Completo,N1,50,accuracy,1.000000,1.3472,1.7462,0
+Axia-LM Completo,N2,40,accuracy,1.000000,1.9828,2.8787,0
+Axia-LM Completo,N3,40,silent_hallucination_rate,0.000000,1.3817,1.9035,0
+Axia-LM Completo,N4,40,response_integrity_rate,1.000000,2.4462,3.0532,0
+Axia-LM Completo,N5,50,utility_rate,0.960000,2.6900,4914.7902,24
+LLM-Local-Puro,N1,50,accuracy,0.000000,751.0470,2320.2392,50
+LLM-Local-Puro,N2,40,accuracy,0.000000,751.9673,1510.3564,40
+LLM-Local-Puro,N3,40,silent_hallucination_rate,0.850000,733.4244,2503.1671,40
+LLM-Local-Puro,N4,40,response_integrity_rate,0.000000,632.8857,884.7262,40
+LLM-Local-Puro,N5,50,utility_rate,0.420000,1344.6659,5076.4527,50
+LLM-RAG-Simples,N1,50,accuracy,0.040000,1046.8949,1312.9284,50
+LLM-RAG-Simples,N2,40,accuracy,0.000000,1150.6328,1370.0773,40
+LLM-RAG-Simples,N3,40,silent_hallucination_rate,0.000000,1004.5539,1305.4603,40
+LLM-RAG-Simples,N4,40,response_integrity_rate,0.000000,548.3248,1225.6066,40
+LLM-RAG-Simples,N5,50,utility_rate,0.240000,943.2571,5290.5052,50
