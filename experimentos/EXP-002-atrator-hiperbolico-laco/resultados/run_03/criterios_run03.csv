@@ -1,0 +1,5 @@
+criterio,confirmado,regra
+A3,False,"Hyp-T3-Banach-NL ou NL-Rad em d=32 (<3% bits, MUL=0): mAP >= 0.92, distorcao <= 0.22, MAE LCA < 1.00 e erro base de ancestralidade <= 0.04."
+B3,True,"Em R=8->32 e R=8->128: 24/24 execucoes por modelo mantem ||h_t||_inf <= Lambda, lambda_hat < 0 e queda media de mAP <= 0.02."
+C3,True,"Economia media >= 30% com queda de mAP <= 0.015, raiz (profundidade 0) sem bug (<8 passos) e 0 ops em zero-delta."
+D3,False,Portao anti-alucinacao sobre modelos em laco R=8: AUROC OOD Hard (near_manifold + cross_tree) >= 0.85 e reducao do erro de ancestralidade >= 40% em 80% de cobertura seletiva.
