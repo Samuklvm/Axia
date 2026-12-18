@@ -1,0 +1,320 @@
+{
+  "experimento": "EXP-002c-microkernel-nativo",
+  "run": "run_05",
+  "timestamp": "2026-12-18T10:43:05Z",
+  "tempo_execucao_segundos": 11.611726900009671,
+  "build": {
+    "compilador": "ziglang cc (clang/LLVM)",
+    "compiler_version": "clang version 22.1.8",
+    "flags": [
+      "-O3",
+      "-march=native",
+      "-shared"
+    ],
+    "dll_axia_v5": "build/axia_q16_v5.dll",
+    "asm_axia_v5": "build/kernel_axia_q16_v5.s",
+    "fonte_axia_v5": "src/kernel_axia_q16_v5.c"
+  },
+  "auditoria_mul": {
+    "source": {
+      "region_found": true,
+      "n_star_in_region": 0,
+      "n_mul_tokens_in_region": 0,
+      "zero_mul_source_region": true,
+      "topk_source_present": true
+    },
+    "assembly": {
+      "asm_lines": 27328,
+      "mul_instructions_total": 0,
+      "mul_examples": [],
+      "zero_mul_assembly": true,
+      "topk_function_present": true,
+      "topk_asm_lines": 710,
+      "topk_vpabsd": 4,
+      "topk_vpsubd": 4,
+      "topk_vpaddd": 10,
+      "topk_uses_avx2_int": true,
+      "avx2_int_instructions_total": {
+        "vpaddd": 240,
+        "vpsubd": 127,
+        "vpminsd": 49,
+        "vpmaxsd": 105,
+        "vpsravd": 43,
+        "vpsllvd": 41,
+        "vpabsd": 33,
+        "vpblendvb": 42,
+        "vblendvps": 14,
+        "vpsignd": 16,
+        "vpcmpgtd": 28
+      }
+    }
+  },
+  "modelo_referencia": {
+    "model": "Hyp-T3-SB7-Dual12-AnisoCSD2-R8",
+    "params_npz": "model_params_v4.npz",
+    "origem": "resultados/run_04/model_params_v4.npz (congelado, leitura apenas)",
+    "dim": 32,
+    "c": 0.05,
+    "seed": 42
+  },
+  "validacao_numerica": {
+    "v5_static_vs_q16ref_max_err": 0.0,
+    "v5_static_vs_q16ref_exact": true,
+    "v5_adaptive_vs_q16ref_max_err": 0.0,
+    "v5_adaptive_vs_q16ref_exact": true,
+    "v5_adaptive_steps_sum": 165,
+    "q16ref_adaptive_steps_sum": 165,
+    "euc_c_vs_pytorch_max_err": 1.1920928955078125e-07
+  },
+  "benchmark": {
+    "n_queries": 100000,
+    "batch_B": 64,
+    "regimes": {
+      "regime_A_batch1": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.417898,
+          "us_per_query_p50": 2.4,
+          "us_per_query_p95": 2.5,
+          "throughput_qps": 413582.37609692384,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 22.611290999999998,
+          "us_per_query_p50": 21.8,
+          "us_per_query_p95": 29.5,
+          "throughput_qps": 44225.69237643265,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 0.571261,
+          "us_per_query_p50": 0.6,
+          "us_per_query_p95": 0.6,
+          "throughput_qps": 1750513.338036379,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.452501,
+          "us_per_query_p50": 0.4,
+          "us_per_query_p95": 0.7,
+          "throughput_qps": 2209939.8675362044,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.34186700000000003,
+          "us_per_query_p50": 0.3,
+          "us_per_query_p95": 0.4,
+          "throughput_qps": 2925114.152579804,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        }
+      },
+      "regime_B_batch64": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.058409,
+          "us_per_query_p50": 2.0390625,
+          "us_per_query_p95": 2.1140625,
+          "throughput_qps": 485812.10051063704,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 0.566026,
+          "us_per_query_p50": 0.54375,
+          "us_per_query_p95": 0.7060937499999999,
+          "throughput_qps": 1766703.2963150102,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 0.20862699999999998,
+          "us_per_query_p50": 0.196875,
+          "us_per_query_p95": 0.3125,
+          "throughput_qps": 4793243.44404128,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.10768799999999999,
+          "us_per_query_p50": 0.10625,
+          "us_per_query_p95": 0.1078125,
+          "throughput_qps": 9286085.729143452,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.04417700000000001,
+          "us_per_query_p50": 0.04375,
+          "us_per_query_p95": 0.04375,
+          "throughput_qps": 22636213.414220065,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        }
+      }
+    }
+  },
+  "regime_C_multithread_batch64": {
+    "axia_v5_adapt_cf": {
+      "1T": {
+        "n_threads": 1,
+        "batch_n": 64,
+        "total_queries": 99968,
+        "wall_sec": 0.010851800005184487,
+        "throughput_qps": 9212112.271903273,
+        "us_per_query_equiv": 0.10855273692766171,
+        "millions_qps": 9.212112271903273
+      },
+      "4T": {
+        "n_threads": 4,
+        "batch_n": 64,
+        "total_queries": 399872,
+        "wall_sec": 0.01710510000702925,
+        "throughput_qps": 23377355.28208983,
+        "us_per_query_equiv": 0.04277643847788605,
+        "millions_qps": 23.37735528208983
+      },
+      "8T": {
+        "n_threads": 8,
+        "batch_n": 64,
+        "total_queries": 799744,
+        "wall_sec": 0.05003099999157712,
+        "throughput_qps": 15984969.321713328,
+        "us_per_query_equiv": 0.06255876879548596,
+        "millions_qps": 15.984969321713328
+      }
+    },
+    "euc_fp32_c": {
+      "1T": {
+        "n_threads": 1,
+        "batch_n": 64,
+        "total_queries": 99968,
+        "wall_sec": 0.20596279998426326,
+        "throughput_qps": 485369.2026309515,
+        "us_per_query_equiv": 2.060287291776001,
+        "millions_qps": 0.48536920263095146
+      },
+      "4T": {
+        "n_threads": 4,
+        "batch_n": 64,
+        "total_queries": 399872,
+        "wall_sec": 0.20736189998569898,
+        "throughput_qps": 1928377.3925083526,
+        "us_per_query_equiv": 0.5185706925858748,
+        "millions_qps": 1.9283773925083527
+      },
+      "8T": {
+        "n_threads": 8,
+        "batch_n": 64,
+        "total_queries": 799744,
+        "wall_sec": 0.2588023999996949,
+        "throughput_qps": 3090172.2704308107,
+        "us_per_query_equiv": 0.3236065540969297,
+        "millions_qps": 3.0901722704308106
+      }
+    }
+  },
+  "regime_D_busca_2600": {
+    "index_nodes": 2600,
+    "index_build_sec": 0.0009455000108573586,
+    "metric_axia": "L1 inteiro Q16 no espaco tangente via AVX2 (vpsubd+vpabsd+vpaddd, 0 MUL)",
+    "metric_euc": "L2 float32 no espaco de saida",
+    "axia_v5_adapt_cf_plus_top10_avx2": {
+      "n_queries": 1024,
+      "batch_n": 64,
+      "top_k": 10,
+      "us_per_query_mean": 7.75283203125,
+      "us_per_query_p50": 7.6734375,
+      "us_per_query_p95": 8.1265625,
+      "ms_per_query_p50": 0.007673437500000001,
+      "ms_per_query_p95": 0.0081265625,
+      "throughput_qps": 128985.12388366146
+    },
+    "euc_fp32_c_plus_top10": {
+      "n_queries": 1024,
+      "batch_n": 64,
+      "top_k": 10,
+      "us_per_query_mean": 74.50380859375,
+      "us_per_query_p50": 74.85546875,
+      "us_per_query_p95": 75.78476562499999,
+      "ms_per_query_p50": 0.07485546875,
+      "ms_per_query_p95": 0.07578476562499999,
+      "throughput_qps": 13422.13262482649
+    },
+    "topk_validacao": {
+      "n_queries_verificadas": 64,
+      "exact_match_rate": 1.0,
+      "recall_at_10": 1.0,
+      "n_queries_cortex_estatico": 8,
+      "exact_match_rate_cortex": 1.0,
+      "nota": "top-10 comparado com referência L1 bruta int64 e desempate por menor índice"
+    },
+    "top_k": 10
+  },
+  "comparacao_run04": {
+    "axia_v4_adapt_cf_plus_top10": {
+      "n_queries": 1024,
+      "batch_n": 64,
+      "us_per_query_mean": 114.334765625,
+      "us_per_query_p50": 112.45234375,
+      "us_per_query_p95": 121.61015625,
+      "ms_per_query_p50": 0.11245234375,
+      "ms_per_query_p95": 0.12161015625,
+      "throughput_qps": 8746.246117999159
+    },
+    "axia_v5_adapt_cf_plus_top10_avx2": {
+      "n_queries": 1024,
+      "batch_n": 64,
+      "top_k": 10,
+      "us_per_query_mean": 7.75283203125,
+      "us_per_query_p50": 7.6734375,
+      "us_per_query_p95": 8.1265625,
+      "ms_per_query_p50": 0.007673437500000001,
+      "ms_per_query_p95": 0.0081265625,
+      "throughput_qps": 128985.12388366146
+    },
+    "euc_fp32_c_plus_top10": {
+      "n_queries": 1024,
+      "batch_n": 64,
+      "top_k": 10,
+      "us_per_query_mean": 74.50380859375,
+      "us_per_query_p50": 74.85546875,
+      "us_per_query_p95": 75.78476562499999,
+      "ms_per_query_p50": 0.07485546875,
+      "ms_per_query_p95": 0.07578476562499999,
+      "throughput_qps": 13422.13262482649
+    },
+    "speedup_v5_vs_run04_p50": 14.654754632457747,
+    "speedup_v5_vs_euc_c_l2_p50": 9.755141519038892
+  },
+  "zero_delta_cache_misses": {
+    "batch1": 0,
+    "batch64": 1
+  },
+  "criterios_run05": {
+    "fonte_zero_mul": true,
+    "assembly_zero_mul_total": true,
+    "topk_avx2_inteiro_no_assembly": true,
+    "v5_vs_q16ref_bit_exato": true,
+    "topk_exato_100pct": true,
+    "recall_at_10_1": true,
+    "axia_v5_supera_euc_c_l2": true,
+    "axia_v5_p50_lt_0_069ms": true,
+    "euc_c_vs_pytorch_ok": true,
+    "meta_run05_atingida": true
+  },
+  "meta_run05_atingida": true,
+  "portao3_reforcado": true
+}

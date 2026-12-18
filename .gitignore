@@ -24,3 +24,7 @@ ENV/
 
 # Native build artifacts (EXP-002c)
 build/
+
+# Large local model caches (never commit GGUF / LLM weights)
+.cache_models/
+*.gguf
