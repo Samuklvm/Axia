@@ -1,0 +1,6 @@
+criterio,confirmado,regra
+A6,False,"Em d=32 (<3.0% bits, MUL=0): mAP >= 0.92 (std <= 0.06), distorcao <= 0.22, MAE LCA <= 0.65 e erro base de ancestralidade <= 0.05."
+B6,True,"24/24 execucoes por modelo em R=8->32 e R=8->128 com ||h_t||_inf<=Lambda, lambda_hat<0 e queda mAP<=0.02."
+C6,False,"Economia >=30% com queda mAP <=0.015, 0 ops em zero-delta, raiz <8 e ADDs/SUBs adaptativos (CoordFreeze/sem freeze) competitivos com Static-v6."
+D6,False,AUROC OOD-UltraHard >=0.85 e reducao de erro de ancestralidade >=45% em 80% de cobertura.
+PORTAO_1_4_4,False,A6 e B6 e C6 e D6

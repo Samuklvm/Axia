@@ -1,0 +1,4 @@
+model,n,auc_standard_mean,auc_hard_mean,auc_ultrahard_mean,base_ancestry_error_mean,reduction_ancestry_80_mean,reduction_lca_80_mean,n_passam
+Hyp-T3-FWHT-SparseBanach5-Iso16-R8,12,1.0,1.0,1.0,0.1015625,0.22748676698365836,0.016632668171599214,2
+Hyp-T3-FWHT-SparseBanach7-Iso16-R8,12,1.0,1.0,1.0,0.08138020833333333,0.2656253478846547,0.012948783176848194,1
+Hyp-T3-Shift-Static-v6,12,1.0,1.0,1.0,0.029947916666666668,0.7646199870590115,0.07306978478362332,11
