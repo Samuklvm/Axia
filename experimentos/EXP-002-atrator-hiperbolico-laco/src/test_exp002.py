@@ -28,6 +28,21 @@ from .layers_run03 import (
     shift_leaky_relu,
 )
 from .train_run03 import normalized_equilibrium_loss
+from .layers_run04 import (
+    CSD2_BITS,
+    CSD2RadialReadout,
+    HypT3SparseBanachModel,
+    SparseCSDBanachCore,
+    audit_sparse_csd_ops_and_memory,
+    build_competitor_run04,
+    shift_sat,
+)
+from .train_run04 import (
+    _geom_loss_from_y,
+    build_train_strata,
+    gromov_alignment_loss,
+    sample_stratified_batch,
+)
 
 LAMBDA = 4.0
 
@@ -549,3 +564,266 @@ def test_normalized_eq_loss_scale_invariance_and_stopgrad():
     g2 = float(a2.grad.abs().mean().item())
     assert g2 >= 0.9 * g1, f"gradiente encolheu com a norma: g1={g1}, g2={g2}"
     assert normalized_equilibrium_loss(a1.detach(), a1.detach()).item() == 0.0
+
+# ---------------------------------------------------------------------------
+# Smoke tests obrigatorios da run_04 (Shift-Sat, Sparse-CSD-Banach, CSD-2, vazamento)
+# ---------------------------------------------------------------------------
+
+
+def test_shift_sat_odd_lipschitz_exact_zero_mul():
+    # Valor de referencia exato: clip(z,-1,1) + 2^-2 (z - clip(z,-1,1))
+    z = torch.tensor(
+        [-4.0, -1.5, -1.0, -0.3, 0.0, 0.3, 1.0, 1.5, 4.0, 1e6], dtype=torch.float64
+    )
+    out = shift_sat(z)
+    zc = torch.clamp(z, -1.0, 1.0)
+    ref = zc + torch.ldexp(z - zc, torch.tensor(-2, dtype=torch.int32))
+    assert torch.equal(out, ref)
+    # Paridade estrita em todos os pontos, inclusive extremos
+    assert torch.equal(shift_sat(-z), -out)
+    assert float(out[4].item()) == 0.0
+
+    # 1-Lipschitz exata: |sigma(x)-sigma(y)| <= |x-y|; atinge 1 dentro de [-1,1]
+    torch.manual_seed(11)
+    x = torch.randn(4000, dtype=torch.float64) * 4.0
+    y = torch.randn(4000, dtype=torch.float64) * 4.0
+    din = (x - y).abs()
+    dout = (shift_sat(x) - shift_sat(y)).abs()
+    assert torch.all(dout <= din + 1e-12)
+    xp = torch.tensor([0.2, -0.7], dtype=torch.float64)
+    yp = torch.tensor([0.9, -0.1], dtype=torch.float64)
+    assert torch.allclose((shift_sat(xp) - shift_sat(yp)).abs(), (xp - yp).abs())
+    # Ramo externo: inclinacao exata 1/4 (via bit-shift), por paridade
+    xo = torch.tensor([2.0, 5.0], dtype=torch.float64)
+    yo = torch.tensor([1.2, 1.0], dtype=torch.float64)
+    ratio = (shift_sat(xo) - shift_sat(yo)).abs() / (xo - yo).abs()
+    assert torch.allclose(ratio, torch.full_like(ratio, 0.25))
+
+    # Gradiente: 1 em |z|<=1; 1/4 fora; zero multiplicacoes
+    zg = torch.tensor([-2.0, -0.5, 0.5, 2.0], requires_grad=True)
+    shift_sat(zg).sum().backward()
+    assert torch.allclose(zg.grad, torch.tensor([0.25, 1.0, 1.0, 0.25]))
+
+    # Auditoria: MUL=0 e operacoes da ativacao (clip+sub+ldexp+add) contabilizadas
+    for model_name in (
+        "Hyp-T3-SparseBanach3-Sat-CSD-R8",
+        "Hyp-T3-SparseBanach7-Sat-CSD-R8",
+    ):
+        model = build_competitor_run04(model_name, hidden_dim=32, c=0.25)
+        audit = audit_sparse_csd_ops_and_memory(model)
+        assert audit["matrix_muls"] == 0
+        assert audit["scalar_muls"] == 0
+        assert audit["total_layer_muls"] == 0
+        assert audit["shifts_input_sat"] == 32
+        assert audit["shifts_core_sat"] == 32 * 8
+        assert "sigma_sat_ops_note" in audit
+
+
+def test_sparse_csd_banach_popcount_le_k_banach_and_contraction_r128():
+    import copy
+
+    for K, model_name in (
+        (3, "Hyp-T3-SparseBanach3-Sat-CSD-R8"),
+        (7, "Hyp-T3-SparseBanach7-Sat-CSD-R8"),
+    ):
+        for d in (16, 32):
+            for seed in (0, 42, 2026):
+                torch.manual_seed(seed)
+                model = build_competitor_run04(model_name, hidden_dim=d, c=0.5)
+                # Pesos extremos/aleatorios + atenuacao fora da faixa: trava deve valer sempre.
+                with torch.no_grad():
+                    model.core.weight.copy_(torch.randn(d, d) * 10.0)
+                    model.core.weight[0] = 0.0
+                    model.core.weight[1] = 1e4
+                    model.core.m_soft.uniform_(-5.0, 8.0)
+                W_hat = model.core.hard_gates()[2]
+                popcounts = (W_hat.abs() > 0.5).sum(dim=1)
+                assert int(popcounts.max().item()) <= K
+                cert = model.core.banach_certificate()
+                assert cert["all_strictly_lt_1"] is True
+                assert cert["max_product"] <= 15.0 / 16.0 + 1e-9
+                assert cert["max_product"] < 1.0
+                assert cert["rho_banach"] < 1.0
+                assert all(p <= 15.0 / 16.0 + 1e-9 for p in cert["row_products"])
+                audit = audit_sparse_csd_ops_and_memory(model, n_iters=128)
+                assert audit["total_layer_muls"] == 0
+                assert audit["banach_cert_ok"] is True
+                assert audit["popcount_max"] <= K
+
+        # Contracao estrita ate R=128 em FP64 com Shift-Sat + clip (nunca NaN)
+        torch.manual_seed(7 + K)
+        d = 32
+        model = build_competitor_run04(model_name, hidden_dim=d, c=0.25)
+        with torch.no_grad():
+            model.core.m_soft.zero_()
+            if K == 7:
+                # Forca n_i=6 (L_i=15/16, rho=31/32) para contracao lenta e estrita
+                # ate R=128 em FP64, acima do piso de ULP.
+                W = torch.full((d, d), 5.0)
+                W[:, 6:] = 0.0
+                for i in range(d):
+                    if i % 2 == 1:
+                        W[i, 1] = -5.0
+                model.core.weight.copy_(W)
+        if K == 7:
+            cert_test = model.core.banach_certificate()
+            assert cert_test["max_product"] <= 15.0 / 16.0 + 1e-9
+        model64 = copy.deepcopy(model).double()
+        with torch.no_grad():
+            h0 = torch.clamp(torch.randn(2, d, dtype=torch.float64) * 0.5, -2.0, 2.0)
+            hx = torch.clamp(torch.randn(2, d, dtype=torch.float64), -1.0, 1.0)
+            hy = torch.clamp(hx + 0.35, -4.0, 4.0)
+            d_prev = (hx - hy).abs().max().item()
+            assert d_prev > 0.0
+            for t in range(1, 129):
+                nx = model64.step_from_state(hx, h0, hard=True)
+                ny = model64.step_from_state(hy, h0, hard=True)
+                assert torch.isfinite(nx).all() and torch.isfinite(ny).all()
+                assert nx.abs().max().item() <= LAMBDA + 1e-5
+                assert ny.abs().max().item() <= LAMBDA + 1e-5
+                d_new = (nx - ny).abs().max().item()
+                assert d_new < d_prev, f"K={K} contracao falhou em t={t}: {d_new} >= {d_prev}"
+                d_prev = d_new
+                hx, hy = nx, ny
+            assert d_prev < 0.02
+
+        # 0 NaN e limite de norma com entradas extremas ate R=128; gradiente finito
+        torch.manual_seed(17 + K)
+        model32 = build_competitor_run04(model_name, hidden_dim=32, c=0.25)
+        x_ext = torch.randn(10, 32) * 1e4
+        x_ext[0] = 1e4
+        x_ext[1] = -1e4
+        x_ext[2] = 0.0
+        with torch.no_grad():
+            for hard in (True, False):
+                traj = model32.forward_trajectory(x_ext, hard=hard, n_iters=128)
+                assert torch.isfinite(traj["h"]).all()
+                assert traj["h"].abs().max().item() <= LAMBDA + 1e-5
+                for v in traj["delta_l1"]:
+                    assert torch.isfinite(v)
+                y = model32.decode(traj["h"], hard=hard)
+                assert torch.isfinite(y).all()
+        model32.train()
+        model32.set_readout_quant_beta(0.5)
+        x_b = torch.randn(12, 32) * 0.3
+        y_b = model32(x_b, hard=False)
+        loss = (y_b * y_b).sum()
+        loss.backward()
+        for p in model32.parameters():
+            assert p.grad is not None
+            assert torch.isfinite(p.grad).all()
+        # STE: pesos fora do Top-K tambem recebem gradiente (fluxo vivo)
+        W_hat = model32.core.hard_gates()[2]
+        zero_mask = W_hat.abs() < 0.5
+        if int(zero_mask.sum().item()) > 0:
+            assert torch.all(model32.core.weight.grad[zero_mask].abs() > 1e-10)
+
+
+def test_csd2_per_coordinate_two_shifts_one_add_mul0_and_memory_budget():
+    for d, kb_expected in ((16, 0.3089), (32, 0.7222)):
+        model = build_competitor_run04("Hyp-T3-SparseBanach3-Sat-CSD-R8", hidden_dim=d, c=0.25)
+        audit = audit_sparse_csd_ops_and_memory(model)
+        assert audit["matrix_muls"] == 0 and audit["scalar_muls"] == 0
+        assert audit["total_layer_muls"] == 0
+        assert audit["csd2_bits"] == CSD2_BITS * d == 7.0 * d
+        assert audit["readout_csd2_ops"]["shifts"] == 2 * d
+        assert audit["readout_csd2_ops"]["adds_subs"] == d
+        assert audit["readout_csd2_ops"]["muls"] == 0
+        assert audit["readout_csd2_ops"]["per_coordinate"] == {
+            "shifts": 2, "adds_subs": 1, "muls": 0
+        }
+
+    model32 = build_competitor_run04("Hyp-T3-SparseBanach3-Sat-CSD-R8", hidden_dim=32, c=0.25)
+    audit32 = audit_sparse_csd_ops_and_memory(model32)
+    expected_bits = (
+        2048 * 1.67 + 2 * 32 * 32.0 + 32 * 5.0 + 32 * 2.0 + 32 * 7.0
+    )
+    assert abs(audit32["effective_bits"] - expected_bits) < 1e-6
+    assert abs(audit32["effective_bits"] - 5916.16) < 1e-6
+    assert abs(audit32["effective_kb"] - 0.7222) < 1e-4
+    assert audit32["bits_pct_vs_euc64"] < 3.2
+    assert abs(audit32["bits_pct_vs_euc64"] - 2.9477) < 1e-2
+    assert audit32["banach_cert_ok"] is True
+
+    # Forward duro exato: alpha_j = 2^k1 + s * 2^(k1-dk) via ldexp (sem MUL)
+    rd = CSD2RadialReadout(dim=4, c=0.25, k1_init=1.0, dk_init=2.0, s_init=1.0)
+    h = torch.tensor([[0.5, -0.25, 1.0, 2.0]], dtype=torch.float64)
+    expected = torch.ldexp(h, torch.tensor(1)) + torch.ldexp(
+        h, torch.tensor(-1)
+    )  # k1-dk = -1; s=+1
+    assert torch.allclose(rd.scale_hard(h), expected, atol=1e-12)
+    with torch.no_grad():
+        rd.k1_soft.fill_(-2.0)
+        rd.dk_soft.fill_(1.0)
+        rd.s_soft.fill_(-1.0)
+    # alpha = 2^-2 - 2^-3 = 1/8
+    expected2 = torch.ldexp(h, torch.tensor(-2)) - torch.ldexp(h, torch.tensor(-3))
+    assert torch.allclose(rd.scale_hard(h), expected2, atol=1e-12)
+
+
+def test_stratified_sampling_and_gromov_zero_validation_leakage():
+    from .exp001_bridge import generate_all_trees, build_pair_splits
+
+    tree = generate_all_trees()["bal_b2_L8"]
+    splits = build_pair_splits(tree, seed=42, val_ratio=0.20)
+    # Prova de independencia do split de validacao: remove chaves de val e
+    # as funcoes de amostragem/Gromov continuam funcionando.
+    splits_train_only = {
+        k: splits[k]
+        for k in ("dist_train_pairs", "anc_pos_train", "anc_neg_train")
+    }
+    strata = build_train_strata(splits_train_only, tree)
+
+    n_total = 2048
+    n_local = int(round(0.30 * n_total))
+    n_anc = int(round(0.30 * n_total))
+    n_unif = n_total - n_local - n_anc
+    assert (n_local, n_anc, n_unif) == (614, 614, 820)
+    assert len(strata["local"]["u"]) > 0 and len(strata["anc"]["u"]) > 0
+    assert len(strata["uniform"]["u"]) == len(splits["dist_train_pairs"])
+
+    train_unordered = {tuple(sorted(map(int, p))) for p in splits["dist_train_pairs"]}
+    train_anc = {(int(u), int(v)) for u, v in splits["anc_pos_train"]}
+    val_unordered = {tuple(sorted(map(int, p))) for p in splits["dist_val_pairs"]}
+    val_anc_dir = {(int(u), int(v)) for u, v in splits["anc_pos_val"]}
+    val_anc_undir = {tuple(sorted(p)) for p in val_anc_dir}
+
+    g = torch.Generator().manual_seed(7)
+    for _ in range(5):
+        batch = sample_stratified_batch(strata, n_total=n_total, generator=g)
+        assert batch["u"].shape == (n_total,)
+        assert batch["v"].shape == (n_total,)
+        assert batch["dist"].shape == (n_total,)
+        assert batch["lca"].shape == (n_total,)
+        for i in range(n_total):
+            u, v = int(batch["u"][i]), int(batch["v"][i])
+            key_u = tuple(sorted((u, v)))
+            assert (key_u in train_unordered) or ((u, v) in train_anc)
+            assert key_u not in val_unordered
+            assert (u, v) not in val_anc_dir
+            assert key_u not in val_anc_undir
+            assert u != v
+
+    # Gromov: usa estritamente o lote de treino; gradiente finito e nao nulo
+    torch.manual_seed(5)
+    model = build_competitor_run04("Hyp-T3-SparseBanach3-Sat-CSD-R8", hidden_dim=16, c=0.25)
+    model.eval()
+    batch = sample_stratified_batch(strata, n_total=256, generator=g)
+    y = model(tree.features, hard=True)
+    glog = torch.nn.Parameter(torch.tensor(math.log(0.5)))
+    loss_grom = gromov_alignment_loss(
+        model, y, batch["u"], batch["v"], batch["lca"], strata["depths"], glog
+    )
+    assert torch.isfinite(loss_grom) and float(loss_grom.item()) >= 0.0
+    loss_grom.backward()
+    assert glog.grad is not None and torch.isfinite(glog.grad).all()
+    assert float(glog.grad.abs().item()) > 1e-12
+
+    # Termo _geom_loss_from_y com lote de treino nao depende de chaves de validacao
+    labels = torch.cat([torch.ones(32), torch.zeros(32)]).float()
+    b2 = sample_stratified_batch(strata, n_total=256, generator=g)
+    loss_geom = _geom_loss_from_y(
+        model, y, b2["u"], b2["v"], b2["dist"],
+        b2["u"][:64], b2["v"][:64], labels,
+    )
+    assert torch.isfinite(loss_geom)
