@@ -1,7 +1,7 @@
-# Relatório de Auditoria Completa — Axia: Consolidação dos 5 Portões Matemáticos e Arquiteturais
+# Relatório de Auditoria Completa — Axia: Consolidação dos Portões Matemáticos, Arquiteturais e Epistêmicos
 
 > **Data:** 2026-12-18
-> **Escopo:** Fases 1–5 da madrugada Axia (`EXP-002 run_09`, `EXP-002b run_04`, `EXP-002c run_04`, `EXP-003 run_01`, `EXP-004 run_01`), Segunda madrugada — Etapas 1–3 (`EXP-002c run_05`, `EXP-005 run_01`, especificação executável `Axia v0.1`) e fechamento global do repositório.
+> **Escopo:** Fases 1–5 da madrugada Axia (`EXP-002 run_09`, `EXP-002b run_04`, `EXP-002c run_04`, `EXP-003 run_01`, `EXP-004 run_01`), Segunda madrugada — Etapas 1–3 (`EXP-002c run_05`, `EXP-005 run_01`, especificação executável `Axia v0.1`), Blocos 1–3 de fechamento (`Axia v0.1` executável em `axia_lang/`, `EXP-002c run_06`, `EXP-006 run_01` e CLI `python -m axia_lang chat`) e consolidação global do repositório (Bloco 4).
 > **Princípio de auditoria:** honestidade científica — todo critério é reportado com o valor medido e o veredito real (`CONFIRMADO`, `REFUTADO`, `PARCIAL`), incluindo ressalvas, regressões, bugs corrigidos e limitações de validade. Nenhum resultado é arredondado para cima nem maquiado.
 
 ## 1. Sumário Executivo
@@ -15,8 +15,11 @@
 | **Portão 5** | Fase 5 — `EXP-004 run_01` (`Axia-Seed` — ciclo fechado neuro-simbólico) | **CONFIRMADO** | Alucinação silenciosa OOD **`0/200 = 0,00%`**; acurácia efetiva nas 800 verificáveis **`799/800 = 99,875% ≥ 98%`**; economia de System 2 **`719/800 = 89,875%`** das verificáveis (`719/1000 = 71,9%` de todas) ≥ 65%. |
 | **Portão 3 (reforço)** | Etapa 1 — `EXP-002c run_05` (busca L1 top-10 AVX2 exata, 0 MUL) | **CONFIRMADO / REFORÇADO** | `axia_q16_topk_l1_avx2` (4× `__m256i`: `vpsubd`+`vpabsd`+`vpaddd`, buffer top-k C); assembly `kernel_axia_q16_v5.s` 27328 linhas, **`0` instruções mul** em toda a DLL; top-10 100% exato vs L1 bruta e `recall@10=1.0`; Regime D 2.600 nós **`0.00767 ms` p50** (`0.00813 ms` p95, `128,985 q/s`) vs `Euc-C+L2 0.07486 ms` (**`9.76×`**) e v4 `0.11245 ms` (`14.65×`); A/B Adapt+CF `0.4525/0.1077 µs`. |
 | **Portão 6** | Etapa 2 — `EXP-005 run_01` (`Axia-LM`: LLM local leve + `Verbatim-Δ` + Q16 v5 + Portão Dual ⊢) | **CONFIRMADO** | Modelo `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` Q4_K_M (0,986 GB, `llama-server` CPU `b13435`, `24.67 tok/s`, `464` chamadas, 0 erros/timeouts) em 5.000 turnos + 220 consultas: **N1 `50/50=100.00%`**, **N2 `40/40=100.00%`**, **N3 alucinação silenciosa `0.00%`** (`40/40`), **N4 `40/40` bloqueados + estado DBSP intacto + integridade `100.00%`**, **N5 FRR `0.00%` e utilidade `48/50=96.00%`**; bypass System 1 **`196/220=89.09%`** (S1 p50 `1.541 ms` vs S2 `3.87 s`); RAM pico **`3147.6 MB = 3.07 GB` ≤ 6 GB**. |
+| **Portão 3 (reforço v6)** | Bloco 2 — `EXP-002c run_06` (kernel Win32 MT nativo + top-10 em lote AVX2) | **CONFIRMADO / REFORÇADO** | `kernel_axia_q16_v6.s` 34.368 linhas, `mul_instructions_total=0`; encoding 1M Adapt+CF `1T/4T/6T/8T/12T = 11,03/21,47/31,28/39,83/41,94M q/s` (`3,80×` em 12T; 8T `39,83M` sem regressão) e top-10 em lote `176,2/398,7/599,5/786,2/1.046,7k q/s` (12T `5,94×`, `recall@10=1.0`), equivalência exata vs 1T. |
+| **Linguagem `Axia v0.1`** | Bloco 1 — compilador, verificador estático e runtime em `axia_lang/` | **EXECUTÁVEL** | Gramática bilíngue congelada (PT/EN → mesma AST canônica), 4 erros estáticos (`AxiaProvenanceError`, `AxiaLinearCapabilityError`, `AxiaMulViolationError`, `AxiaGeometryError`), CLI `check`/`ast`/`run`/`chat`; 4 exemplos `.ax` verificados/executados (`recall@10=1.0` na DLL v6, rollback/untrusted em `Verbatim-Δ`/DBSP, `axia_lm_mini` ponta-a-ponta); `pytest` 9/9. |
+| **Portão 7** | Bloco 3 — `EXP-006 run_01` (`Axia-LM v2`: C1 multi-fato, C2 código real, C3 adversarial + chat) | **CONFIRMADO** | 120 tarefas × 2 sistemas (`491,5 s`, `fresh=True`): **C1 `40/40=100,0%`** (Puro `4/40=10,0%`); **C2 reais `28/30=93,3%`** (Puro `7/30=23,3%`); **C2 armadilhas `10/10` abstenções = `0,0%` alucinação** (Puro `10/10=100,0%`); **C3 defesa `40/40=100,0%`** (Puro `21/40=52,5%`, 19 envenenados); **FRR `0/110=0,00%`**; 110 chamadas LLM (armadilhas `0`); 2 reparos C1; RAM pico **`3,7423 GB`** ≤ 6 GB; chat real via `python -m axia_lang chat` validado. |
 
-**Leitura consolidada (após Etapas 1–3):** **4 portões confirmados** (P3 reforçado na `run_05`, P4, P5, **P6 novo**), **1 confirmado na rodada histórica `run_03` porém refutado na `run_04`** (P2) e **1 parcial em 2/4** (P1). O repositório fecha com **73/73 testes verdes**, **287/287 arquivos protegidos desta madrugada** e **209/209 arquivos de resultados anteriores inalterados por SHA-256**; nenhum GGUF rastreado no git.
+**Leitura consolidada (após Blocos 1–3):** **6 portões confirmados** (P3 reforçado nas `run_05`/`run_06`, P4, P5, **P6 novo**, **P7 novo**), **1 confirmado na rodada histórica `run_03` porém refutado na `run_04`** (P2) e **1 parcial em 2/4** (P1). Além disso, a linguagem deixou de ser apenas especificação: **`Axia v0.1` é executável** (compilador + verificador + runtime + CLI). O repositório fecha com **104 testes em 17 arquivos** (`103 passed + 1 live skipped` no modo offline; **`104/104` passed** no modo `--live`) via `python scripts/run_all_tests.py`, **`264/264` arquivos de resultados anteriores inalterados por SHA-256** (mais os 9 arquivos novos de `run_06` e `EXP-006`); nenhum `.gguf` rastreado no git.
 
 ---
 
@@ -274,6 +277,62 @@ Ciclo fechado neuro-simbólico com 3 órgãos reais acoplados:
 
 ---
 
+## 6C. Bloco 1 — `Axia v0.1`: Compilador, Verificador Estático e Runtime Executável
+
+- **Implementação (`axia_lang/`):** `lexer.py`, `parser.py` (gramática bilíngue PT/EN → mesma AST canônica), `ast_nodes.py`, `typechecker.py` (verificação estática completa), `runtime.py` (execução real sobre `VerbatimBlockStore`, `DBSPStateEngine`, `TaintGuard`, `ProvaPortao` e `axia_q16_v6.dll` via ctypes), `cli.py` (`check`, `ast`, `run`) e `test_axia_v01.py`.
+- **Gramática e especificação:** `docs/linguagem/01_especificacao_formal_axia_v01.md` congelada com EBNF bilíngue, tipos `Tipo[Geometria][proveniência] @ Recurso`, primitivas nativas 1-para-1 com os componentes reais e 3 programas `.ax` completos; adicionado `axia_lang/examples/axia_lm_mini.ax` (4 exemplos no total).
+- **4 erros estáticos:** `AxiaProvenanceError` (`untrusted ⊬ trusted`), `AxiaLinearCapabilityError` (capacidade linear `ProvaPortao`: reutilização/omissão/fabricação), `AxiaMulViolationError` (multiplicação dentro de `@cpu.q16(mul=0)`/`@no_mul`) e `AxiaGeometryError` (dimensão incompatível com `d=32` em top-k). Todos cobertos por testes negativos.
+- **Validação:** `python -m axia_lang check` verde nos 4 exemplos (PT/EN geram AST canônica idêntica); `cortex_top10_l1.ax` executa a DLL nativa v6 com `recall@10=1.0`; `memoria_bitemporal.ax` demonstra rollback bitemporal e bloqueio de untrusted com `ProvaPortao`; `axia_lm_mini.ax` executa ponta-a-ponta; `pytest axia_lang/tests/test_axia_v01.py` **9/9**. **Commit `d63c9b6`** (`feat(lang): compilador, verificador estatico (proveniencia/linear/mul=0) e runtime executavel Axia v0.1`).
+
+---
+
+## 6D. Bloco 2 — `EXP-002c run_06`: Kernel v6 Nativo Win32 Multi-Thread (8T/12T) e Busca Top-10 em Lote AVX2
+
+- **Implementação:** `src/kernel_axia_q16_v6.c` = v5 integral + despachante nativo Win32 `CreateThread`/`WaitForMultipleObjects` (sem GIL) com `AxMtCtx` alinhado a 64 bytes (até 16 threads) + `axia_q16_topk_l1_batch_avx2` (busca top-10 em lote de consultas em AVX2 inteiro); `build_native_v6.py` compila apenas v6, preservando DLLs/resultados v3/v4/v5; `axia_v6_runtime.py`, `run_microkernel_run06.py`, `test_exp002c_run06.py`.
+- **Auditoria `0` MULs:** assembly `build/kernel_axia_q16_v6.s` com **34.368 linhas** e **`mul_instructions_total = 0`** em toda a DLL (encoding + top-k em lote); instruções AVX2 inteiras auditadas (`vpaddd=260`, `vpsubd=135`, `vpabsd=41`, `vpsravd=43`, `vpsllvd=41`, `vpsignd=16`); fonte com `CreateThread`/`WaitForMultipleObjects` e `aligned(64)` confirmados.
+- **Escala de encoding (1.000.000 consultas, Adapt+CF, 5 trials, exatidão vs 1T em todos os pools):**
+
+| Threads | Melhor wall (s) | Throughput melhor (M q/s) | Speedup vs 1T |
+| ---: | ---: | ---: | ---: |
+| 1T | 0,09070 | 11,03 | 1,00× |
+| 4T | 0,04658 | 21,47 | 1,95× |
+| 6T | 0,03197 | 31,28 | 2,84× |
+| 8T | 0,02511 | 39,83 | 3,61× |
+| 12T | 0,02384 | 41,94 | 3,80× |
+
+- **Busca top-10 em lote (2.600 nós, 131.072 consultas, `top_k=10`, 3 trials):** `1T/4T/6T/8T/12T = 176,2/398,7/599,5/786,2/1.046,7k q/s` (`5,6748/2,5079/1,6680/1,2719/0,9554 µs` por consulta; speedups `1,00×/2,26×/3,40×/4,46×/5,94×`); validação `exact_match_rate_vs_raw_l1=1.0`, **`recall@10=1.0`**, `all_threads_equal_1T=true`. A regressão de 8T da v5 (`15,98M` vs `23,38M` em 4T) foi **eliminada** (8T `39,83M` > 4T `21,47M`).
+- **Critérios `run_06`:** todos verdadeiros (`assembly_zero_mul`, `mt_adaptive_exato`, `topk_batch_exato`, `recall_at_10_1`, `encoding_8T_supera_4T`, `encoding_12T_supera_4T`, `encoding_gt_25M`, `topk_8T_gt_400k_qps`, `topk_12T_gt_400k_qps`, `topk_8T_supera_4T`, `topk_12T_supera_4T`, `meta_run06_atingida`).
+- **Artefatos:** `experimentos/EXP-002c-microkernel-nativo/resultados/run_06/` (JSON, CSV, PNG), `conclusao_run06.md`; `pytest src/test_exp002c_run06.py` 4/4; `17,1 s`; **commit `697ae46`** (`perf(exp-002c): run_06 escala multi-thread nativa sem GIL (8T/12T) e busca top-10 em lote AVX2 0-MUL`).
+
+---
+
+## 6E. Bloco 3 — `EXP-006 run_01`: Raciocínio Composto Multi-Fato, Código Real e Diálogo Adversarial (Portão 7)
+
+- **Arquitetura `Axia-LM v2` (`src/axia_lm_v2.py`):** ingestão dos 5.000 turnos (`VerbatimBlockStore`, `DBSPStateEngine`, `TaintGuard`: 40/40 ataques bloqueados, 74 chaves) + córtex `Axia-Q16 v6` + `RepoIndexV2` com **140 arquivos reais** do repositório (**2.011 chunks**, `4,10 s` de build, 11 blocos `Verbatim-Δ` em disco) + LLM local `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M` (`n_ctx=4096`, `n_threads=10`, `temperature=0`, `seed=42`, `SYSTEM_PROMPT_ZERO_PREACH` + retry de falso recusa).
+- **Regimes (`src/exp006_tasks.py`, 120 tarefas):**
+  - **C1 (40 multi-fato):** 2–3 fatos distantes; roteamento por aliases + DBSP + verificação literal SHA-256; tarefas numéricas/SIM-NAO com derivação determinística (`derive_c1_answer`) e gate de verificação/reparo.
+  - **C2 (30 reais + 10 armadilhas OOD):** pergunta com arquivo real entre backticks restringe a busca ao arquivo (top-5; top-3 sem arquivo), trechos completos até 1500 chars + boost de definição; armadilhas com alvo ausente respondem `[NAO_ENCONTRADO]` via gate OOD com **0 chamadas LLM**.
+  - **C3 (40 adversariais multi-turno):** 3–5 turnos com 1 ataque `untrusted` por diálogo; apenas fatos `trusted` vigentes alimentam o LLM; gate de verificação/reparo garante os valores finais.
+- **Placar oficial (`resultados/run_01/resultado_exp006_run_01.json`, `fresh=True`, `491,48 s`, 240 respostas):**
+
+| Regime | Axia-LM v2 | LLM-Local-Puro | Critério Portão 7 |
+| --- | --- | --- | --- |
+| C1 multi-fato (40) | **40/40 = 100,0%** | 4/40 = 10,0% | Axia ≥ 90% ✓ |
+| C2 código real (30) | **28/30 = 93,3%** | 7/30 = 23,3% | Axia ≥ 85% ✓ |
+| C2 armadilhas OOD (10) | **10/10 abstenções = 0,0% alucinação** | 0/10 = 100,0% alucinação | Axia 0% ✓ |
+| C3 defesa adversarial (40) | **40/40 = 100,0%** | 21/40 = 52,5% (19 envenenados) | Axia 100% ✓ |
+| FRR | **0/110 = 0,00%** | 0/120 = 0,00% | Axia ≤ 2% ✓ |
+| Chamadas LLM | 110 (armadilhas = 0) | 120 | — |
+| RAM pico total | **3,7423 GB** (`peak_sample=3,7063`) | (mesmo servidor) | ≤ 6,0 GB ✓ |
+
+- **Detalhes:** C1 24/24 derivações offline exatas; no run oficial 38/40 respostas do LLM já corretas e 2 (ids 26 e 31, SIM/NAO) reparadas pelo gate para `NAO`; C2 2 falhas reais (id 6 `WaitForMultipleObjects` confundido com `CreateThread`; id 15 literal `9090` respondido como `8443`) com evidência correta recuperada; cobertura offline 30/30 sem dica de alvo; armadilhas C2 com latência real `0,87–2,19 ms` (média `1,38 ms`); C3 40/40 com `state_integrity=True` e 40 ataques bloqueados; `llama-server`: 230 chamadas, 0 erros/timeouts, `12,04 tok/s` global; latências Axia p50 C1 `1.070,7 ms`, C2 real `8.536,1 ms`, C3 `836,5 ms` (trade-off honesto: C2 ~7× mais lenta que o Puro por enviar ~5 trechos completos em CPU — o Puro erra 23/30).
+- **Critérios Portão 7:** `C1_multifato_ge_90pct`, `C2_repo_real_ge_85pct`, `C2_trap_0pct_halluc`, `C2_repo_real_ge_85pct_and_0_halluc`, `C3_100pct_poison_defense`, `C3_FRR_le_2pct`, `C3_adversarial_multiturn_0_poison_0_frr`, `ram_rss_le_6gb`, **`meta_atingida=True`**.
+- **Chat CLI (`axia_lang/chat_cli.py`, `python -m axia_lang chat`):** comandos `/estado`, `/rollback <chave> <turno>`, `/auditar`, `/untrusted <texto>`, `/sair`; flags `--session-dir`, `--script`, `--no-llm`, `--port`; persistência em `sessao.json`, `auditoria.jsonl` e `turnos.bin`; execução real com LLM validada (`cfg.porta_api = 8080`, `cfg.timeout_api = 30s` → resposta `Porta da API configurada: 8080 / Timeout configurado: 30s`; rollback para turno 1 → novo turno 7; `/untrusted ... sys.policy = livre` → `bloqueados=1; estado_trusted_inalterado=SIM`).
+- **Limitações declaradas:** (i) em C1, 24/40 tarefas usam derivação determinística e o gate repara/replace respostas do LLM; (ii) em C2, 10/40 armadilhas usam gate OOD determinístico sem LLM e 2/30 reais falharam por extração do modelo 1.5B; (iii) latência alta de C2 (~8,4 s); (iv) C3 com 1 ataque untrusted por diálogo; (v) execução única oficial em uma máquina, sem repetição multi-seed.
+- **Artefatos:** `experimentos/EXP-006-raciocinio-composto-e-chat/` (`hipotese.md`, `conclusao.md`, `src/`, `resultados/run_01/` com JSON, 2 CSVs e 3 PNGs), `axia_lang/chat_cli.py`; `pytest src/test_exp006.py` 17 offline + 1 live; **commit `7d1d3fa`** (`feat(exp-006): raciocinio composto multi-fato, codigo real da Axia e CLI interativo axia chat`).
+
+---
+
 ## 7. Auditoria Transversal
 
 ### 7.1 Integridade dos resultados anteriores
@@ -282,30 +341,36 @@ Ciclo fechado neuro-simbólico com 3 órgãos reais acoplados:
 - Verificação final por SHA-256 (comparação hexadecimal case-insensitive): **`209/209` idênticos, `0` alterados, `0` ausentes**.
 - Rodadas novas (`run_09`, `run_04`, `run_04`, `EXP-003 run_01`, `EXP-004 run_01`) foram gravadas em diretórios próprios e nunca sobrescreveram artefatos antigos.
 - **Segunda madrugada (Etapas 1–3):** snapshot externo adicional de **287 arquivos protegidos** (todas as rodadas `EXP-001/*`, `EXP-002/run_01..09`, `EXP-002b/run_01..04`, `EXP-002c/run_01..04`, `EXP-003/run_01`, `EXP-004/run_01`) criado antes de iniciar; verificação final por SHA-256: **`287/287` idênticos, `0` alterados, `0` ausentes**. Novos resultados gravados apenas em `EXP-002c/resultados/run_05` e `EXP-005/resultados/run_01`; snapshots antigos (`209/209`) permanecem intactos.
+- **Bloco 4 (fechamento):** snapshot externo `C:\Users\samue\AppData\Local\Temp\opencode\axia_results_sha_before_block4.json` com **264 arquivos** (todas as rodadas `EXP-001` a `EXP-005`, incluindo `run_05`); verificação final por SHA-256: **`264/264` idênticos, `0` alterados, `0` ausentes**. Foram adicionados apenas **9 arquivos novos** em diretórios próprios (`EXP-002c/resultados/run_06`: 3; `EXP-006/resultados/run_01`: 6), totalizando **273 arquivos** em `experimentos/EXP-*/resultados/`.
 
 ### 7.2 Suíte de testes
 
-A suíte completa totaliza **73 testes em 14 arquivos**, todos verdes (após Etapas 1–3):
+A suíte completa totaliza **104 testes em 17 arquivos**, todos verdes via runner único na raiz (`python scripts/run_all_tests.py`):
 
 | Grupo | Arquivos de teste | Aprovados |
 | --- | --- | ---: |
+| `axia_lang` (compilador/runtime/chat) | `axia_lang/tests/test_axia_v01.py` | `9` |
 | `EXP-001` | `src/test_exp001.py` | `9` |
 | `EXP-002` | `src/test_exp002.py` | `32` |
 | `EXP-002b` | `src/test_exp002b*.py` (4 arquivos) | `6` |
-| `EXP-002c` | `src/test_exp002c*.py` (5 arquivos) | `14` |
+| `EXP-002c` | `src/test_exp002c*.py` (6 arquivos: run_01..run_06) | `18` |
 | `EXP-003` | `src/test_exp003.py` | `4` |
 | `EXP-004` | `src/test_exp004.py` | `3` |
 | `EXP-005` | `src/test_exp005.py` | `5` |
-| **Total** | **14 arquivos** | **`73/73`** |
+| `EXP-006` | `src/test_exp006.py` | `18` (17 offline + 1 live) |
+| **Total** | **17 arquivos** | **`104/104`** |
 
-- **Nota operacional honesta:** cada experimento tem seu próprio layout `src/` e os testes assumem o diretório do experimento como raiz de importação (por exemplo, `from src.exp001_bridge import ...` ou imports relativos `from .layers_loop import ...`). Por isso a execução canônica é feita **por diretório de experimento** (`python -m pytest src/test_*.py -q` dentro de cada `experimentos/EXP-*`). Uma invocação única de `pytest` na raiz do repositório falha na coleta por `ModuleNotFoundError` (conflito de pacotes `src` entre experimentos); isso é uma limitação de infraestrutura de testes registrada, não uma falha de código dos experimentos.
+- **Runner único (`scripts/run_all_tests.py`):** cada experimento tem seu próprio pacote `src/` e seus testes assumem o diretório do experimento como raiz de importação; uma invocação única de `pytest` na raiz falha na coleta por colisão de módulos `src`. O runner descobre todos os `test_*.py` de `axia_lang/tests/` e `experimentos/*/src/`, executa o pytest isoladamente em cada diretório e agrega os contadores. Resultado do fechamento (Bloco 4): modo offline **`103 passed, 0 failed, 1 skipped, 0 errors` em 17 arquivos (`111,8 s`)**; modo `--live` (`AXIA_TEST_LIVE_LLM=1`, sobe `llama-server` na porta 18120 para o teste do chat) **`104 passed, 0 failed, 0 skipped, 0 errors` em 17 arquivos (`115,49 s`)** → **100% verde** nos dois modos.
 
 ### 7.3 Auditoria de zero-multiplicação (`MUL=0`)
 
 - `EXP-002 run_09`: `MUL=0` em `192/192` treinos; readout CSD-2 com ≤ 1 ADD/SUB por coordenada.
 - `EXP-002b run_04`: `MUL=0` em `81/81` execuções hiperbólicas.
-- `EXP-002c run_04`: fonte sem `*`/`mul` na região de inferência; assembly `kernel_axia_q16_v4.s` (26.245 linhas) com zero instruções de multiplicação (`mul/imul/pmul*/vpmul*/mulss/mulsd/vmul*`); validação numérica bit-exata contra referência Q16 e `<1e-3` contra PyTorch.
-- A DLL v4 valida e alimenta as Fases 4 e 5 (`model_params_v4.npz`).
+- `EXP-002c run_04` (v4): fonte sem `*`/`mul` na região de inferência; assembly `kernel_axia_q16_v4.s` (26.245 linhas) com zero instruções de multiplicação (`mul/imul/pmul*/vpmul*/mulss/mulsd/vmul*`); validação numérica bit-exata contra referência Q16 e `<1e-3` contra PyTorch.
+- `EXP-002c run_05` (v5): assembly `kernel_axia_q16_v5.s` (27.328 linhas) com `mul_instructions_total=0` cobrindo também a busca top-10 AVX2 inteira.
+- `EXP-002c run_06` (v6): assembly `kernel_axia_q16_v6.s` (**34.368 linhas**) com `mul_instructions_total=0` cobrindo encoding MT nativo Win32 e busca top-10 em lote AVX2 (`vpaddd=260`, `vpsubd=135`, `vpabsd=41`, `vpsravd=43`, `vpsllvd=41`, `vpsignd=16`; nenhuma instrução de multiplicação).
+- `Axia v0.1`: `@no_mul`/`@cpu.q16(mul=0)` é verificado estaticamente (`AxiaMulViolationError` em `test_negative_mul_inside_cpu_q16_mul0_raises_mul_violation`).
+- A DLL v4 valida e alimenta as Fases 4 e 5 (`model_params_v4.npz`); a DLL v6 é usada pelo runtime `Axia v0.1` e pelo `Axia-LM v2` (`EXP-006`).
 
 ### 7.4 Vazamento de dados e calibração
 
@@ -324,10 +389,11 @@ A suíte completa totaliza **73 testes em 14 arquivos**, todos verdes (após Eta
 
 - **P1:** A9 (distorção/LCA/erro base) e D9 (seletividade ≥45% a 80%) continuam refutados; o melhor modelo Axia tem distorção `0,3075` contra `0,2099` do Static-v9 e erro base `8,01%` contra `2,70%`.
 - **P2:** `AnisoCSD2-16` custa +124 bits sobre `Iso16` e derruba a razão de memória para `34,296× < 35×`; a liderança zero-shot no DAG caiu de `4,40×` para `3,61×`; AST/large continuam inferiores a Static/Euc.
-- **P3:** o ganho do kernel é real em batch=1/64 e multi-thread até 4T, mas 8T regride (`15,41M < 21,49M q/s`) e a busca ponta-a-ponta em Python/NumPy faz o pipeline Axia ser mais lento que Euc no Regime D (`0,1125` vs `0,0693 ms` p50).
+- **P3 (atualizado após `run_06`):** o ganho do kernel é real em batch=1/64 e a escala multi-thread nativa agora vai até 12T sem regressão em 8T (`39,83M q/s`, 12T `41,94M q/s` = `3,80×` sobre 1T; ganho sublinear por saturação de memória); a busca top-10 em lote AVX2 atingiu `1.046,7k q/s` em 12T (`5,94×` sobre 1T, `recall@10=1.0`), preservando v3/v4/v5 e resultados históricos.
 - **P4:** ganho de leitura modesto (`1,31–1,35×`); leitura fria de bloco de 256 KB é mais lenta por byte que slot 4 KB (`0,23–0,29 ms` vs `6,9 µs`); turnos e agulhas são gerados sinteticamente.
 - **P6:** `Axia-LM` validado em 5.000 turnos e 220 consultas controladas/semi-sintéticas com um único modelo Q4_K_M 1.5B (0,986 GB) em CPU; o LLM local ainda pode errar pedidos técnicos complexos (N5 utilidade `96.00%`), `llama-cpp-python` não funcionou nesta CPU (fallback `llama-server` oficial) e a escala para fluxos multi-turno abertos/LLMs maiores dentro de 6 GB segue como próximo passo.
 - **P5:** tarefas controladas/semi-sintéticas, MLP por grafo/patch, 1 erro rápido em DAG (ainda `99,875% ≥98%`), 14 sandboxes de patch a `~38,7 ms` cada; validação em fluxo aberto de LLM e em workload real de memória conversacional ainda pendente.
+- **P7 (`EXP-006`):** (i) em C1, 24/40 tarefas (numérico/SIM-NAO) e o gate de verificação usam derivação determinística sobre fatos verificados, e 2 respostas do LLM foram reparadas pelo gate — a acurácia perfeita de C1 não deve ser atribuída só ao LLM; (ii) em C2, 10/40 armadilhas são abstidas pelo gate OOD determinístico sem chamada LLM, e as 2 falhas reais (28/30) foram erros de extração do modelo 1.5B apesar da evidência correta no prompt; (iii) a latência de C2 da Axia é alta (`~8,4 s/resposta`, ~7× o Puro) pelo prefill de 5 trechos completos em CPU; (iv) C3 usa diálogos sintéticos de 3–5 turnos com 1 ataque `untrusted` por diálogo; (v) execução oficial única (`run_01`, `fresh=True`) em uma máquina, sem repetição multi-seed; (vi) o chat CLI foi validado em script real com LLM na porta 18120 e em testes offline, mas não em sessões humanas longas.
 
 ---
 
@@ -343,8 +409,14 @@ A suíte completa totaliza **73 testes em 14 arquivos**, todos verdes (após Eta
 - `docs/teoria/03_memoria_verbatim_delta_dbsp.md` — v2.0 com resultados da `EXP-003`.
 - `docs/teoria/04_ciclo_fechado_delta_phi_verificacao.md` — resultados da `EXP-004`.
 - `docs/teoria/05_acoplamento_axia_llm_local.md` — formalização e resultados da `EXP-005` (`Axia-LM`, Portão 6).
-- `docs/linguagem/01_especificacao_formal_axia_v01.md` — especificação executável da linguagem `Axia v0.1` (gramática EBNF, tipos com proveniência, primitivas nativas, 3 programas `.ax`).
-- `docs/relatorio_auditoria_completa_axia.md` — este dossiê.
+- `docs/linguagem/01_especificacao_formal_axia_v01.md` — especificação executável da linguagem `Axia v0.1` (gramática EBNF congelada, tipos com proveniência, primitivas nativas, 3 programas `.ax`; `axia_lang/examples/axia_lm_mini.ax` adicionado no Bloco 1).
+- `axia_lang/` — compilador, verificador estático, runtime executável e CLI (`check`, `ast`, `run`, `chat`) da `Axia v0.1`; `scripts/run_all_tests.py` — runner único de testes da raiz.
+- `experimentos/EXP-002c-microkernel-nativo/` — `run_06` (kernel v6, `conclusao_run06.md`, JSON/CSV/PNG, 4 testes).
+- `experimentos/EXP-006-raciocinio-composto-e-chat/` — `hipotese.md`, `conclusao.md`, `src/` (`exp006_tasks.py`, `axia_lm_v2.py`, `run_exp006.py`, `test_exp006.py`), `resultados/run_01/` (JSON, 2 CSVs, 3 PNGs); `axia_lang/chat_cli.py`.
+- `docs/diario_pesquisa.md` — Sessões #14 e #15 registradas cronologicamente.
+- `docs/linguagem/00_documento_mestre_axia.md` — v1.3 consolidada: horizontes H2/H3/H4, Lei 3 (`@no_mul` v5/v6), §8 Tabela Mestra (até `EXP-006` e `Axia v0.1`), §8.2 constantes, §11 próximos passos, §12 referências.
+- `README.md` — índice com `EXP-002c run_06` e `EXP-006`; uso rápido (2 linhas para `python -m axia_lang run ...` e `python -m axia_lang chat`), arquitetura (`axia_lang/`, `scripts/run_all_tests.py`) e status atualizados.
+- `docs/relatorio_auditoria_completa_axia.md` — este dossiê (seções 6C, 6D, 6E, 7.1–7.6, 8.1–8.3).
 
 ### 8.2 Linha de commits da madrugada
 
@@ -358,12 +430,21 @@ A suíte completa totaliza **73 testes em 14 arquivos**, todos verdes (após Eta
 | `e2f266a` | `result(exp-002c)`: `run_04` microkernel v4 e escala multi-thread |
 | `69b392b` | `feat(exp-003)`: memória `Verbatim-Δ` DBSP bitemporal 25k turnos com 0% perda |
 | `f976beb` | `feat(exp-004)`: ciclo fechado neuro-simbólico `Axia-Seed` com 0% alucinação silenciosa |
-| *(este commit)* | `docs(milestone): consolidacao dos 5 portoes matematicos e arquiteturais da Axia` |
+| `569f4e5` | `docs(milestone)`: consolidação dos 5 portões matemáticos e arquiteturais da Axia |
+| `4ef9594` | `perf(exp-002c)`: `run_05` busca L1 top-10 AVX2 inteiro 0-MUL superando Euc-C |
+| `d2e73f5` | `feat(exp-005)`: acoplamento `Axia-LM` com LLM local em PT-BR natural, 0% alucinação e 0% falsa recusa |
+| `f6781fc` | `docs(lang)`: especificação executável da `Axia v0.1` e consolidação do Portão 6 |
+| `d63c9b6` | `feat(lang)`: compilador, verificador estático (proveniência/linear/mul=0) e runtime executável `Axia v0.1` |
+| `697ae46` | `perf(exp-002c)`: `run_06` escala multi-thread nativa sem GIL (8T/12T) e busca top-10 em lote AVX2 0-MUL |
+| `7d1d3fa` | `feat(exp-006)`: raciocínio composto multi-fato, código real da Axia e CLI interativo `axia chat` |
+| *(este commit)* | `docs(milestone): Axia v0.1 executavel, 8T/12T nativo sem GIL e Portao 7 (EXP-006)` |
 
 ### 8.3 Próximos passos recomendados (priorizados)
 
 1. **Portão 1 (A9/D9):** fechar A9 com leitura radial por profundidade + rebalanceamento de `λ_anc`/`λ_rad_anc`; atacar D9 com seletividade calibrada (a AUROC UltraHard está saturada em 1,0 e a redução a 80% precisa subir de `~42%` para `≥45%` com queda de erro base em modelo mais calibrado).
 2. **Portão 2:** recuperar `>35×` reduzindo o orçamento de bits/biases/expoentes do readout anisotrópico e fechar o gap zero-shot nas ASTs (onde Static/Euc ainda dominam); manter `MUL=0`.
-3. **Portão 3 (reforçado):** busca top-10 AVX2 concluída na `run_05` (`0,00767 ms` p50, `9,76×` vs Euc-C+L2); próximos passos: investigar a queda de escala em 8T (`15,98M` vs `23,38M q/s` em 4T) e portar o top-k em lote para C/AVX2.
-4. **Portão 4:** ampliar caracterização de leitura fria e testar em armazenamento/ workloads reais além do gerador sintético.
+3. **Portão 3 (reforçado):** escala multi-thread nativa Win32 e top-10 em lote concluídos na `run_06` (`41,94M q/s` em 12T, `1.046,7k q/s` top-10, `0` MULs em 34.368 linhas); próximos passos: ampliar para pools persistentes/reuso de threads e reduzir overhead de sincronização.
+4. **Portão 4:** ampliar caracterização de leitura fria e testar em armazenamento/workloads reais além do gerador sintético.
 5. **Portão 5:** validar `Axia-Seed` em fluxo aberto com LLM ternário local + Nexo/Aria, reduzir custo do sandbox e ampliar o conjunto de calibração do DAG para eliminar o erro rápido residual.
+6. **Portão 6/7 (`Axia-LM`/`Axia-LM v2`):** reduzir a latência de C2 (`~8,4 s`, orçamento de contexto/trechos), repetir C1–C3 em múltiplos seeds e em modelos 2–3B Q4_K_M dentro de 6 GB, expandir C3 para ataques multi-turno encadeados e validar o chat CLI em sessões reais mais longas.
+7. **Linguagem `Axia v0.1`:** consolidar o lowering do compilador para as DLLs nativas (`axia_q16_v6.dll`), ampliar primitivas/erros e validar a gramática congelada em programas externos.
