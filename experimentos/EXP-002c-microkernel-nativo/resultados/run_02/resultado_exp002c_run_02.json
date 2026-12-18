@@ -1,0 +1,207 @@
+{
+  "experimento": "EXP-002c-microkernel-nativo",
+  "run": "run_02",
+  "timestamp": "2026-12-18T05:45:34Z",
+  "tempo_execucao_segundos": 22.979935100011062,
+  "build": {
+    "compilador": "ziglang cc (clang/LLVM)",
+    "compiler_version": "clang version 22.1.8",
+    "flags": [
+      "-O3",
+      "-march=native",
+      "-shared"
+    ],
+    "dll_axia": "build/axia_q16.dll",
+    "dll_euc": "build/euc_fp32.dll",
+    "asm_path": "build/kernel_axia_q16.s"
+  },
+  "c_compilado": true,
+  "compilador_detectado": "ziglang cc (clang/LLVM)",
+  "auditoria_mul": {
+    "source": {
+      "region_found": true,
+      "n_star_in_region": 0,
+      "n_mul_tokens_in_region": 0,
+      "zero_mul_source_region": true
+    },
+    "assembly": {
+      "asm_lines": 8248,
+      "mul_instructions_total": 0,
+      "mul_examples": [],
+      "inference_functions_present": {
+        "axia_q16_static_r8_batch": true,
+        "axia_q16_adaptive_batch": true,
+        "axia_q16_zero_delta_batch": true
+      },
+      "zero_mul_assembly": true
+    }
+  },
+  "modelo_referencia": {
+    "model": "Hyp-T3-SparseBanach7-Iso16-R8",
+    "tree": "bal_b2_L8",
+    "seed": 42,
+    "c": 0.25,
+    "dim": 32,
+    "mAP_hard": 0.9698288447799209,
+    "distortion_val_hard": 0.626793622970581,
+    "effective_kb": 0.69533203125,
+    "bits_pct_vs_euc64": 2.8380899234693877,
+    "iso_idx": 0,
+    "iso_alpha": 0.25,
+    "adds_subs_R8": 4407
+  },
+  "validacao_numerica": {
+    "static_r8_dll_vs_pytorch_max_err_tangent": 2.8640031814575195e-05,
+    "tolerance": 0.001,
+    "static_ok": true,
+    "static_r8_dll_vs_q16ref_max_err": 0.0,
+    "adaptive_dll_vs_q16ref_max_err": 0.0,
+    "adaptive_dll_steps_sum": 522,
+    "adaptive_q16ref_steps_sum": 522,
+    "zero_delta_hit_miss_ok": true,
+    "euc_c_vs_pytorch_max_err": 1.1920928955078125e-07
+  },
+  "benchmark": {
+    "n_queries": 100000,
+    "batch_B": 64,
+    "regimes": {
+      "regime_A_batch1": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.432815,
+          "us_per_query_p50": 2.4,
+          "us_per_query_p95": 2.5,
+          "throughput_qps": 411046.46263690415,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 22.83214,
+          "us_per_query_p50": 21.9,
+          "us_per_query_p95": 28.8,
+          "throughput_qps": 43797.909438186696,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 1.076939,
+          "us_per_query_p50": 1.0,
+          "us_per_query_p95": 1.2,
+          "throughput_qps": 928557.6991825906,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.7513390000000001,
+          "us_per_query_p50": 0.7,
+          "us_per_query_p95": 1.2,
+          "throughput_qps": 1330957.131201761,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.38132699999999997,
+          "us_per_query_p50": 0.4,
+          "us_per_query_p95": 0.4,
+          "throughput_qps": 2622421.176575485,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        }
+      },
+      "regime_B_batch64": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.059971,
+          "us_per_query_p50": 2.0390625,
+          "us_per_query_p95": 2.1484375,
+          "throughput_qps": 485443.7271204303,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 0.573421,
+          "us_per_query_p50": 0.5515625,
+          "us_per_query_p95": 0.7359375,
+          "throughput_qps": 1743919.3890701598,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 0.7110699999999999,
+          "us_per_query_p50": 0.703125,
+          "us_per_query_p95": 0.7078125,
+          "throughput_qps": 1406331.3035284856,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.335085,
+          "us_per_query_p50": 0.31875,
+          "us_per_query_p95": 0.42140624999999937,
+          "throughput_qps": 2984317.41199994,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.072404,
+          "us_per_query_p50": 0.06875,
+          "us_per_query_p95": 0.0703125,
+          "throughput_qps": 13811391.635821227,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        }
+      }
+    }
+  },
+  "adaptive_2048": {
+    "eps": 0.15,
+    "eta": 0.05,
+    "n": 2048,
+    "mean_steps": 2.033203125,
+    "steps_sum": 4164,
+    "rows_full": 133248,
+    "rows_effective": 126469,
+    "core_rows_saved_fraction": 0.05087506003842457,
+    "converged_frac": 1.0
+  },
+  "zero_delta_cache_misses": {
+    "batch1": 0,
+    "batch64": 1,
+    "nota": "batch64 tem no maximo 1 miss no ultimo chunk parcial (N=100000 nao e multiplo de 64)"
+  },
+  "criterio_portao3": {
+    "regra": "Axia-Q16 (adaptativo + CoordFreeze e zero-delta) bate Euc-FP32 d=64 (C -O3 e PyTorch 1T) em latencia real nos regimes batch=1 e batch=64.",
+    "checks": {
+      "regime_A_batch1": {
+        "euc_c_us": 2.432815,
+        "euc_pytorch_us": 22.83214,
+        "axia_adaptive_us": 0.7513390000000001,
+        "axia_zero_us": 0.38132699999999997,
+        "adaptive_beats_euc_c": true,
+        "adaptive_beats_euc_pytorch": true,
+        "zero_beats_euc_c": true,
+        "zero_beats_euc_pytorch": true
+      },
+      "regime_B_batch64": {
+        "euc_c_us": 2.059971,
+        "euc_pytorch_us": 0.573421,
+        "axia_adaptive_us": 0.335085,
+        "axia_zero_us": 0.072404,
+        "adaptive_beats_euc_c": true,
+        "adaptive_beats_euc_pytorch": true,
+        "zero_beats_euc_c": true,
+        "zero_beats_euc_pytorch": true
+      }
+    },
+    "confirmado": true
+  },
+  "portao3_confirmado": true
+}
