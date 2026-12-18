@@ -478,3 +478,46 @@ O ganho típico do $K=3$ ($\sqrt3\cdot5/16\approx0.541$) é $\approx7\times$ o d
 - **D4 (Anti-Alucinação Real + Portão Relacional):** AUROC $\ge0.85$ no `OOD-UltraHard` (incluindo `ood_chimera_interp`) **e** redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
 
 Os vereditos honestos serão registrados em `conclusao_run04.md` com os números reais de `resultados/run_04/`.
+
+---
+
+## Adendo v5 (`run_05`): `SparseBanach-IsoCSD` — Fusão Isotrópica Definitiva
+
+### 28. Autópsia da `run_04` e motivação
+
+A `run_04` confirmou B4 (`48/48` em 16×), C4 (economia `68–75%`, corte de núcleo `-86,9%`/`-69,4%` nnz) e D4 (`Sparse7`: redução seletiva `49,8%`; AUROC UltraHard `1,0000`), além de derrubar o erro base de ancestralidade de `12–15%` (`run_02/03`) para `4,4–5,7%` e o MAE LCA de `~1,25` para `0,55–0,56` (batendo `Euc-FP32 d=64` `0,63`). Contudo A4 foi refutado (`Sparse7 d=32`: mAP `0,8882`, `std 0,0739`, distorção `0,3353`; alvos `0,93 / 0,06 / 0,22`) por dois freios de mão:
+1. **Achatamento anisotrópico do `CSD-2` por coordenada + init encolhido ($k_1=-2$):** ~26 de 32 coordenadas ficaram presas em $\alpha=0,125$–$0,25$ enquanto 2–4 abriram para `0,75–1,5`, esmagando o espaço 32D em ~4 eixos efetivos; na `run_03` uma escala global isotrópica preservou todas as direções e baixou a distorção para `0,26`.
+2. **Desequilíbrio da perda v4 + `weight_decay`:** $\lambda_{\text{anc}}=1,0$, $\lambda_{\text{gromov}}=0,25$ e 60% de pares locais/ancestrais no batch superotimizaram profundidade/LCA em detrimento da distorção global e da separação de irmãos (mAP); `AdamW(weight_decay=0,01)` nos expoentes/escalas empurrou $k_1$ e $W$ para baixo (o controle `Static-v4` caiu de `mAP 0,89/dist 0,25` na `run_02` para `0,75/0,29`).
+
+### 29. Arquitetura v5: `Hyp-T3-SparseBanach{K}-IsoCSD-R8` ($K\in\{5,7\}$)
+
+1. **Núcleo vencedor da `run_04`:** `Sparse-CSD-Banach` com Top-$K$ por linha (STE), tabela CSD determinística de Banach ($L_i\le15/16=0,9375<1$, $\rho\le31/32=0,96875$), $m_i\in\{0,1,2,3\}$ e `Shift-Sat` ímpar 1-Lipschitz. Testam-se $K=5$ (ganho recorrente típico $\sqrt5\cdot3/16\approx0,419$, conectividade intermediária) e $K=7$ ($\sqrt7/8\approx0,331$, vencedor da `run_04`).
+2. **Leitura `IsoCSD` Global (100% isotrópica):** uma única escala escalar de 3 termos diádicos aplicada igualmente a todas as coordenadas:
+   $$\alpha_{\text{iso}}=2^{k_1}+s_1\,2^{k_1-\delta_1}+s_2\,2^{k_1-\delta_2},\quad k_1\in\{-2,\dots,2\},\ \delta_1\in\{1,2\},\ \delta_2=\delta_1+2,\ s_1,s_2\in\{-1,0,+1\},$$
+   $$y=\exp_0^c\!\big(\alpha_{\text{iso}}\,h_{t^*}\big).$$
+   Como $\alpha_{\text{iso}}\ge 2^{k_1}(1-\tfrac12-\tfrac18)=\tfrac38\,2^{k_1}>0$, a escala é um escalar positivo: preserva **exatamente** o cosseno de quaisquer dois vetores (distorção angular zero) e todos os $2^d$ ortantes. Custo: **10 bits totais** (codificação conservadora `3+1+3+3`: `3` para $k_1$, `1` para $\delta_1$, `3+3` para $s_1,s_2$), **3 bit-shifts + 2 somas/subtrações por coordenada**, `MUL=0`, resolução mínima $\approx 2^{-4}\approx6,25\%$.
+3. **Memória em $d=32$:** pesos $2048\times1,67=3420,16$ + biases $2048$ + $k_{\text{in}}$ $160$ + $m_i$ $64$ + `IsoCSD` $10$ = **5702,16 bits = 0,6961 KB = 2,841%** de `Euc-FP32 d=64` (`<3,0%`, economiza `214` bits vs `CSD-2` da `run_04`). Em $d=16$: `2428,56 bits = 0,2965 KB`.
+4. **Inicialização neutra e treino da leitura:** $\alpha_{\text{iso}}$ inicializado em `1.0` ($k_1=0, \delta_1=1, s_1=0, s_2=0$), mantendo a escala contínua nos primeiros 250 passos e annealing QAT suave (`smoothstep`) até o passo 400; a avaliação final é sempre dura e exata (`MUL=0`).
+
+### 30. Perda e otimizador reequilibrados (v5)
+
+- **Passos/otimizador:** 400 passos, `AdamW` com `lr=0,04`, warmup linear 20, cosseno até `lr_min=0,005`, `grad_clip_norm=2,0`, `quant_warmup_steps=50` (interpolação contínua→Top-$K$ STE no espaço de pesos). Zero `weight_decay` em todos os parâmetros de escala, expoentes, biases e leitura; `weight_decay=1e-4` apenas nas matrizes latentes $W$.
+- **Amostragem estratificada (estritamente treino, zero vazamento):** `batch_dist_pairs=2048` = **70% uniformes** + **15% locais** ($d_{\text{tree}}\le2$) + **15% ancestrais**; lote de ancestralidade 512 (`anc_pos_train`/`anc_neg_train`).
+- **Perda total balanceada:**
+  $$\mathcal L_{\text{total}}=0,35\,\mathcal L_{\text{geom}}(h_{R/2})+0,65\,\mathcal L_{\text{geom}}(h_R)+\lambda_{\text{eq}}\mathcal L_{\text{eq}}+\lambda_{\text{gromov}}\mathcal L_{\text{gromov}}(h_R),$$
+  $$\mathcal L_{\text{geom}}=\lambda_{\text{dist}}\,\mathcal L_{\text{dist}}+\lambda_{\text{anc}}\,\mathrm{BCE}_{\text{anc}}+\lambda_{\text{root}}R(y_{\text{root}})^2+\lambda_{\text{rad}}\big[\operatorname{ReLU}(0,70-\tilde r)^2+\operatorname{ReLU}(\tilde r-0,96)^2\big],$$
+  com $\mathcal L_{\text{dist}}$ = distorção relativa absoluta (L1) sobre o batch, $\lambda_{\text{dist}}=1,5$, $\lambda_{\text{anc}}=0,55$, $\lambda_{\text{gromov}}=0,12$, $\lambda_{\text{root}}=0,1$, $\lambda_{\text{eq}}=0,25$ (`stopgrad`, invariante a escala), $\lambda_{\text{rad}}=0,15$. A supervisão multi-passo em $t=R/2$ e $t=R$ (pesos `0,35/0,65`) mantém $h_8$ como pico de mAP.
+- **Controle justo `Hyp-T3-Shift-Static-v5`:** baseline estático `Hyp-T3-Shift` em $d=32$ treinado sob exatamente a mesma perda L1/Gromov, mesmo otimizador/cronograma (grupos de weight decay) e mesma amostragem estratificada (sem laço/`L_eq`/warmup de esparsidade/annealing de leitura).
+
+### 31. Grade experimental e critérios falsificáveis da `run_05`
+
+- **192 treinos novos:** `Hyp-T3-SparseBanach5-IsoCSD-R8` e `Hyp-T3-SparseBanach7-IsoCSD-R8` × 4 árvores × 2 dims $\{16,32\}$ × 4 curvaturas $\{0.05,0.1,0.25,0.5\}$ × 3 seeds `[42,137,2026]`.
+- **48 treinos do controle:** `Hyp-T3-Shift-Static-v5` em $d=32$ × 4 árvores × 4 curvaturas × 3 seeds.
+- **60 pós-treinos em $c^*_J$ ($J=\text{mAP}-0,5\,\text{Distorção}_{\text{val}}$):** 24 por modelo novo + 12 do controle: extrapolação $R=8\to32\to128$, parada adaptativa ($\tau_0=1,0$, $\varepsilon\in\{0,01,0,03,0,05,0,10,0,15\}$) com ADDs/SUBs efetivos, zero-delta, `OOD Padrão` + `OOD Hard` + `OOD-UltraHard` + risco-cobertura relacional, latência CPU 1 thread.
+- **Critérios:**
+  - **A5:** um `SparseBanach-IsoCSD` em $d=32$ (`<3,0%` bits, `MUL=0`) atinge simultaneamente mAP $\ge0,93$ com $\operatorname{std}(\text{mAP})\le0,06$, distorção $\le0,22$, MAE LCA $<0,70$, erro base de ancestralidade $\le0,045$ e domina ou supera em Pareto o controle `Static-v5`.
+  - **B5:** 24/24 execuções por modelo novo com $\|h_{128}\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0,02$.
+  - **C5:** economia média de passos $\ge30\%$ com queda de mAP $\le0,015$, `ADDs/SUBs` adaptativos competitivos com `Static`, raiz sem bug ($<8$ passos) e `0` ops em zero-delta.
+  - **D5:** AUROC $\ge0,85$ no `OOD-UltraHard` e redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
+
+Os vereditos honestos serão registrados em `conclusao_run05.md` com os números reais de `resultados/run_05/`.
