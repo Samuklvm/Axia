@@ -17,9 +17,11 @@ if (-not $cc) {
     if (Test-Path $py) {
         & $py -m ziglang cc --version *> $null
         if ($LASTEXITCODE -eq 0) {
-            & $py -m ziglang cc -O3 -march=native -shared -o "build/axia_q16.dll" "src/kernel_axia_q16.c"
+            & $py -m ziglang cc -O3 -march=native -shared -o "build/axia_q16_v3.dll" "src/kernel_axia_q16.c"
+            & $py -m ziglang cc -O3 -march=native -S -o "build/kernel_axia_q16_v3.s" "src/kernel_axia_q16.c"
+            & $py -m ziglang cc -O3 -march=native -shared -o "build/axia_q16.dll" "src/kernel_axia_q16_v7_legacy.c"
+            & $py -m ziglang cc -O3 -march=native -S -o "build/kernel_axia_q16.s" "src/kernel_axia_q16_v7_legacy.c"
             & $py -m ziglang cc -O3 -march=native -shared -o "build/euc_fp32.dll" "src/kernel_euc_fp32.c"
-            & $py -m ziglang cc -O3 -march=native -S -o "build/kernel_axia_q16.s" "src/kernel_axia_q16.c"
             Write-Output "COMPILED_WITH=ziglang cc (clang/LLVM)"
             exit 0
         }
@@ -28,10 +30,12 @@ if (-not $cc) {
     exit 2
 }
 if ($kind -eq "gnu") {
-    & $cc -O3 -march=native -shared -std=c99 -Wall -Wextra -o "build/axia_q16.dll" "src/kernel_axia_q16.c"
+    & $cc -O3 -march=native -shared -std=c99 -Wall -Wextra -o "build/axia_q16_v3.dll" "src/kernel_axia_q16.c"
+    & $cc -O3 -march=native -shared -std=c99 -Wall -Wextra -o "build/axia_q16.dll" "src/kernel_axia_q16_v7_legacy.c"
     & $cc -O3 -march=native -shared -std=c99 -Wall -Wextra -o "build/euc_fp32.dll" "src/kernel_euc_fp32.c"
 } else {
-    & $cc /O2 /LD "src/kernel_axia_q16.c" /Fe"build/axia_q16.dll"
+    & $cc /O2 /LD "src/kernel_axia_q16.c" /Fe"build/axia_q16_v3.dll"
+    & $cc /O2 /LD "src/kernel_axia_q16_v7_legacy.c" /Fe"build/axia_q16.dll"
     & $cc /O2 /LD "src/kernel_euc_fp32.c" /Fe"build/euc_fp32.dll"
 }
 Write-Output ("COMPILED_WITH=" + $cc)
