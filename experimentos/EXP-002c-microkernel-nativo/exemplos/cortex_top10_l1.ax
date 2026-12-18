@@ -1,0 +1,28 @@
+// Axia v0.1 — EXP-002c run_05: codificação Q16 v5 + busca exata L1 top-10 AVX2 (0 MUL).
+importar axia.nucleo.atrator
+
+tipo VetorQ16 = Tensor[Q16[d=32]] @ cpu.q16(mul=0)
+tipo IndiceQ16 = Tensor[L1[d=32]; n=2600] @ mem.ram
+tipo TopK = Lista[Inteiro; k=10] @ mem.ram
+
+@cpu.avx2
+fn busca_top10(query: Tensor[Euc[d=32]][trusted] @ operador, nos: Tensor[Euc[d=32]; n=2600] @ operador) -> TopK @ cpu.q16(mul=0) {
+    let cortex = atrator.abrir("axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0)
+    let q: VetorQ16 = cortex.codificar_static(query)
+    let indice: IndiceQ16 = cortex.codificar_static(nos)
+    let (ids, dists) = cortex.topk_l1_avx2(q, indice, k=10) // vpsubd + vpabsd + vpaddd; 0 mul no assembly
+    retorne ids
+}
+
+fn principais() -> Unit @ cpu {
+    let nos = carregar_features("axia_full_ast_large", n=2600)
+    let consultas = gerar_consultas(n=1024, seed=2026)
+    let acertos = 0
+    para q em consultas {
+        let top = busca_top10(q, nos)
+        let ref = referencia_l1_bruta(q, nos, k=10)
+        se top == ref { acertos = acertos + 1 }
+    }
+    afirmar(acertos == 1024, "top-10 AVX2 deve ser 100% equivalente a referencia L1 bruta")
+    relatorio("resultados/run_05", recall_at_10=1.0, mul_instructions=0)
+}

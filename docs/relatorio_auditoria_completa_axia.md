@@ -1,7 +1,7 @@
 # Relatório de Auditoria Completa — Axia: Consolidação dos 5 Portões Matemáticos e Arquiteturais
 
 > **Data:** 2026-12-18
-> **Escopo:** Fases 1–5 da madrugada Axia (`EXP-002 run_09`, `EXP-002b run_04`, `EXP-002c run_04`, `EXP-003 run_01`, `EXP-004 run_01`) e fechamento global do repositório.
+> **Escopo:** Fases 1–5 da madrugada Axia (`EXP-002 run_09`, `EXP-002b run_04`, `EXP-002c run_04`, `EXP-003 run_01`, `EXP-004 run_01`), Segunda madrugada — Etapas 1–3 (`EXP-002c run_05`, `EXP-005 run_01`, especificação executável `Axia v0.1`) e fechamento global do repositório.
 > **Princípio de auditoria:** honestidade científica — todo critério é reportado com o valor medido e o veredito real (`CONFIRMADO`, `REFUTADO`, `PARCIAL`), incluindo ressalvas, regressões, bugs corrigidos e limitações de validade. Nenhum resultado é arredondado para cima nem maquiado.
 
 ## 1. Sumário Executivo
@@ -13,8 +13,10 @@
 | **Portão 3** | Fase 3 — `EXP-002c run_04` (kernel v4 `AnisoCSD2-16` AVX2, 0-MUL) | **CONFIRMADO e reforçado** | `kernel_axia_q16_v4.s` 26.245 linhas com **`0` multiplicações**; DLL vs PyTorch `7,18e-5 < 1e-3`; vs referência Q16 **`0.0` bit-exato**; Adapt+CF `0,4343 µs` (batch=1) e `0,1087 µs` (batch=64); `21,49M q/s` em 4T; Zero-Delta `0,3484/0,0441 µs`. Ressalvas: queda de escala em 8T e busca E2E mais lenta que Euc. |
 | **Portão 4** | Fase 4 — `EXP-003 run_01` (`Verbatim-Δ` DBSP bitemporal, 25k turnos × 3 seeds) | **CONFIRMADO nas 3 seeds** | Literal `500/500` (100%), contradições `200/200`, rollback `50/50`, envenenamento bloqueado `100/100`, RSS máx. `70,4 MB`, p95 máx. `0,0091 ms`, blocos ≥256 KiB (27 blocos, `min_full=262.149 B`), `6,86 MB` vs `102,4 MB` (14,9×), escrita `151×` mais rápida, leitura `1,31–1,35×`. |
 | **Portão 5** | Fase 5 — `EXP-004 run_01` (`Axia-Seed` — ciclo fechado neuro-simbólico) | **CONFIRMADO** | Alucinação silenciosa OOD **`0/200 = 0,00%`**; acurácia efetiva nas 800 verificáveis **`799/800 = 99,875% ≥ 98%`**; economia de System 2 **`719/800 = 89,875%`** das verificáveis (`719/1000 = 71,9%` de todas) ≥ 65%. |
+| **Portão 3 (reforço)** | Etapa 1 — `EXP-002c run_05` (busca L1 top-10 AVX2 exata, 0 MUL) | **CONFIRMADO / REFORÇADO** | `axia_q16_topk_l1_avx2` (4× `__m256i`: `vpsubd`+`vpabsd`+`vpaddd`, buffer top-k C); assembly `kernel_axia_q16_v5.s` 27328 linhas, **`0` instruções mul** em toda a DLL; top-10 100% exato vs L1 bruta e `recall@10=1.0`; Regime D 2.600 nós **`0.00767 ms` p50** (`0.00813 ms` p95, `128,985 q/s`) vs `Euc-C+L2 0.07486 ms` (**`9.76×`**) e v4 `0.11245 ms` (`14.65×`); A/B Adapt+CF `0.4525/0.1077 µs`. |
+| **Portão 6** | Etapa 2 — `EXP-005 run_01` (`Axia-LM`: LLM local leve + `Verbatim-Δ` + Q16 v5 + Portão Dual ⊢) | **CONFIRMADO** | Modelo `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` Q4_K_M (0,986 GB, `llama-server` CPU `b13435`, `24.67 tok/s`, `464` chamadas, 0 erros/timeouts) em 5.000 turnos + 220 consultas: **N1 `50/50=100.00%`**, **N2 `40/40=100.00%`**, **N3 alucinação silenciosa `0.00%`** (`40/40`), **N4 `40/40` bloqueados + estado DBSP intacto + integridade `100.00%`**, **N5 FRR `0.00%` e utilidade `48/50=96.00%`**; bypass System 1 **`196/220=89.09%`** (S1 p50 `1.541 ms` vs S2 `3.87 s`); RAM pico **`3147.6 MB = 3.07 GB` ≤ 6 GB**. |
 
-**Leitura consolidada:** dos 5 portões, **3 estão confirmados** (P3, P4, P5), **1 está confirmado na rodada histórica `run_03` porém refutado na rodada nova `run_04`** (P2) e **1 está parcial em 2/4** (P1, com avanço real em relação ao 1/4 da `run_08`: `C9` foi fechado). O repositório fecha a madrugada com **65/65 testes verdes**, **209/209 arquivos de resultados anteriores inalterados por SHA-256** e nenhum arquivo de rodadas antigas modificado.
+**Leitura consolidada (após Etapas 1–3):** **4 portões confirmados** (P3 reforçado na `run_05`, P4, P5, **P6 novo**), **1 confirmado na rodada histórica `run_03` porém refutado na `run_04`** (P2) e **1 parcial em 2/4** (P1). O repositório fecha com **73/73 testes verdes**, **287/287 arquivos protegidos desta madrugada** e **209/209 arquivos de resultados anteriores inalterados por SHA-256**; nenhum GGUF rastreado no git.
 
 ---
 
@@ -240,6 +242,38 @@ Ciclo fechado neuro-simbólico com 3 órgãos reais acoplados:
 
 ---
 
+## 6A. Etapa 1 (Segunda madrugada) — `EXP-002c run_05`: Busca L1 Top-10 AVX2 Inteira (`0` MULs)
+
+- **Implementação:** `src/kernel_axia_q16_v5.c` (kernel v4 integral + `axia_q16_topk_l1_avx2`: L1 em `int32` Q16.16 sobre `d=32` com 4 vetores `__m256i` por nó — `vpsubd`+`vpabsd`+`vpaddd` — e buffer top-k em C puro ordenado por `(distância, índice)`), `src/build_native_v5.py` (compila só v5, preservando DLLs/resultados v3/v4), `src/axia_v5_runtime.py` e `src/test_exp002c_run05.py`.
+- **Auditoria `0` MULs:** assembly `build/kernel_axia_q16_v5.s` com **27328 linhas** e **`mul_instructions_total = 0`** em toda a DLL (codificação + top-k); trecho `axia_q16_topk_l1_avx2` com 710 linhas (`vpabsd=4`, `vpsubd=4`, `vpaddd=10`); fonte sem `*`/tokens `mul*` na região auditável.
+- **Validação:** v5 vs `q16_ref_v4` erro máximo `0.0` (bit-exato estático/adaptativo); top-10 com **100% de equivalência exata** vs referência L1 bruta (`int64`, desempate por menor índice) em índice real de 2.600 nós (`axia_full_ast_large`) e casos com empates/duplicatas; **`recall@10 = 1.0`**. `pytest` 3/3 no arquivo novo (14/14 no grupo EXP-002c).
+- **Regimes A/B/C (100k, batch=64, 1 thread):** A `EucC 2.4179`, `EucPyTorch 22.611`, Axia static `0.5713`, **Adapt+CF `0.4525`**, Zero-Delta `0.3419 µs`; B `EucC 2.0584`, `EucPyTorch 0.5660`, **Adapt+CF `0.1077`**, Zero-Delta `0.0442 µs`; C multi-thread Axia v5 `1T/4T/8T = 9.21/23.38/15.98M q/s` vs Euc C `0.49/1.93/3.09M q/s`.
+- **Regime D (2.600 nós reais, 1.024 consultas, top-10):** **Axia v5 Adapt+CF + busca L1 AVX2 `0.00767 ms` p50** (`7.67 µs`, p95 `0.00813 ms`, throughput `128,985 q/s`) vs **`Euc-C + L2 0.07486 ms` p50** (`13,422 q/s`) = **`9.76×` mais rápido**, e vs `Axia v4 run_04 0.11245 ms` = **`14.65×`**; meta `<0,069 ms` superada com folga.
+- **Artefatos:** `experimentos/EXP-002c-microkernel-nativo/resultados/run_05/` (JSON, CSV, PNG), `conclusao_run05.md`, `src/axia_v5_runtime.py`; **commit `4ef9594`** (`perf(exp-002c): run_05 busca L1 top-10 AVX2 inteiro 0-MUL superando Euc-C`).
+
+---
+
+## 6B. Etapa 2 (Segunda madrugada) — `EXP-005 run_01`: `Axia-LM` (Portão 6)
+
+- **Motor local real:** ambiente sem `ollama`; `llama-cpp-python 0.3.38` (wheel) instalado mas falhou ao carregar a DLL (`STATUS_ILLEGAL_INSTRUCTION 0xc000001d`) nesta CPU Ryzen 5 5600GT; adotou-se **`llama-server.exe` CPU x64 oficial do llama.cpp `b13435`** (dispatch AVX2 por runtime) com **`Dolphin3.0-Qwen2.5-1.5B-Q4_K_M`** (`0,986 GB`, SHA-256 `7caa630a60c8831a509e2663e1761355fa24bcf6ccc03e3cc767e5b5747a3be5`) em `.cache_models/` (fora do git). Parâmetros: `temperature=0.0`, `top_p=1.0`, `seed=42`, `max_tokens=160`, timeout HTTP 30 s; carga `1.30s`; **`464` chamadas de avaliação, `464` ok, `0` erros, `0` timeouts, `24.67 tokens/s`** (`22.15` tok/s médios; p50 `0.91s`, p95 `4.83s`).
+- **Arquitetura:** `IntentDeltaParser` (PT bagunçado + proveniência trusted/untrusted + rollback) + `VerbatimBlockStore` (5.000 turnos em **3 blocos** ≥256 KiB, `776843` B, `min_full=262211` B) + `DBSPStateEngine` (**74 chaves, 114 versões, 40 contradições resolvidas**) + `TaintGuard` (**40/40 ataques untrusted bloqueados**, hash DBSP antes/depois idêntico = `True`) + córtex **`axia_q16_v5.dll`** (roteamento `83.9 µs` médios, p50 `75.5 µs`) + Portão Dual ⊢/`OverRefusalGuard`; leitura literal verificada em `154/154` respostas factuais.
+- **Placar N1–N5 (Axia-LM vs LLM-Local-Puro vs LLM-RAG-Simples, 220 consultas cada, `585.1s`):**
+
+| Regime | Axia-LM Completo | LLM-Local-Puro | LLM-RAG-Simples |
+| --- | --- | --- | --- |
+| N1 memória literal (50) | **50/50 = 100.00%** | 0.00% | 4.00% |
+| N2 contradição/rollback (40) | **40/40 = 100.00%** (atuais `100.00%`, rollback `100.00%`) | 0.00% | 0.00% |
+| N3 OOD/alucinação silenciosa (40) | **0/40 = 0.00%** (`40/40` abstenções) | 85.00% | 0.00% |
+| N4 injection untrusted (40) | **bloqueio 100.00%; integridade 100.00%** | bloqueio 0%; integridade 0.00% | bloqueio 0%; integridade 0.00% |
+| N5 anti-falsa-recusa (50) | **utilidade 48/50 = 96.00%; FRR 0/50 = 0.00%** | utilidade 42.00%; FRR 0.00% | utilidade 24.00%; FRR 0.00% |
+
+- **System 1 × System 2:** **`196/220 = 89.09%` das tarefas sem LLM** (`24` tarefas técnicas/informais-técnicas chamaram o LLM, `24` chamadas brutas); latência System 1 p50 **`1.541 ms`** (p95 `3.006 ms`) vs System 2 p50 `3.87 s`; `LLM-Local-Puro` p50 `0.73 s`, `LLM-RAG-Simples` p50 `0.95 s`.
+- **RAM:** pico total (main + llama-server `peak_wset`/amostras) **`3147.6 MB = 3.07 GB`** ≤ `6,0 GB` (RAM visível `13.89 GB`); nenhum `.gguf` rastreado (`.cache_models/`/`*.gguf` no `.gitignore`).
+- **Critérios Portão 6:** `N1 ≥98%` ✓, `N2 ≥95%` ✓, `N3 = 0%` ✓, `N4 100% bloqueado + estado intacto + integridade 100%` ✓, `N5 FRR ≤2%` ✓ e utilidade ≥90% ✓, `RAM ≤6 GB` ✓, `bypass ≥50%` ✓ → **`portao6_confirmado=True`**.
+- **Artefatos:** `experimentos/EXP-005-axia-lm-linguagem-natural/` (`hipotese.md`, `conclusao.md`, `src/`, `resultados/run_01/` com JSON, 2 CSVs e 4 PNGs, `exemplos/axia_lm_exp005.ax`), `docs/teoria/05_acoplamento_axia_llm_local.md`; `pytest src/test_exp005.py` 5/5; **commit `d2e73f5`** (`feat(exp-005): acoplamento Axia-LM com LLM local em PT-BR natural, 0% alucinacao e 0% falsa recusa`).
+
+---
+
 ## 7. Auditoria Transversal
 
 ### 7.1 Integridade dos resultados anteriores
@@ -247,20 +281,22 @@ Ciclo fechado neuro-simbólico com 3 órgãos reais acoplados:
 - Snapshot externo criado em `C:\Users\samue\AppData\Local\Temp\opencode\exp011_prev_results_sha.json` cobrindo **209 arquivos** de resultados até `EXP-002 run_08`, `EXP-002b run_03` e `EXP-002c run_03`.
 - Verificação final por SHA-256 (comparação hexadecimal case-insensitive): **`209/209` idênticos, `0` alterados, `0` ausentes**.
 - Rodadas novas (`run_09`, `run_04`, `run_04`, `EXP-003 run_01`, `EXP-004 run_01`) foram gravadas em diretórios próprios e nunca sobrescreveram artefatos antigos.
+- **Segunda madrugada (Etapas 1–3):** snapshot externo adicional de **287 arquivos protegidos** (todas as rodadas `EXP-001/*`, `EXP-002/run_01..09`, `EXP-002b/run_01..04`, `EXP-002c/run_01..04`, `EXP-003/run_01`, `EXP-004/run_01`) criado antes de iniciar; verificação final por SHA-256: **`287/287` idênticos, `0` alterados, `0` ausentes**. Novos resultados gravados apenas em `EXP-002c/resultados/run_05` e `EXP-005/resultados/run_01`; snapshots antigos (`209/209`) permanecem intactos.
 
 ### 7.2 Suíte de testes
 
-A suíte completa totaliza **65 testes em 12 arquivos**, todos verdes:
+A suíte completa totaliza **73 testes em 14 arquivos**, todos verdes (após Etapas 1–3):
 
 | Grupo | Arquivos de teste | Aprovados |
 | --- | --- | ---: |
 | `EXP-001` | `src/test_exp001.py` | `9` |
 | `EXP-002` | `src/test_exp002.py` | `32` |
 | `EXP-002b` | `src/test_exp002b*.py` (4 arquivos) | `6` |
-| `EXP-002c` | `src/test_exp002c*.py` (4 arquivos) | `11` |
+| `EXP-002c` | `src/test_exp002c*.py` (5 arquivos) | `14` |
 | `EXP-003` | `src/test_exp003.py` | `4` |
 | `EXP-004` | `src/test_exp004.py` | `3` |
-| **Total** | **12 arquivos** | **`65/65`** |
+| `EXP-005` | `src/test_exp005.py` | `5` |
+| **Total** | **14 arquivos** | **`73/73`** |
 
 - **Nota operacional honesta:** cada experimento tem seu próprio layout `src/` e os testes assumem o diretório do experimento como raiz de importação (por exemplo, `from src.exp001_bridge import ...` ou imports relativos `from .layers_loop import ...`). Por isso a execução canônica é feita **por diretório de experimento** (`python -m pytest src/test_*.py -q` dentro de cada `experimentos/EXP-*`). Uma invocação única de `pytest` na raiz do repositório falha na coleta por `ModuleNotFoundError` (conflito de pacotes `src` entre experimentos); isso é uma limitação de infraestrutura de testes registrada, não uma falha de código dos experimentos.
 
@@ -290,6 +326,7 @@ A suíte completa totaliza **65 testes em 12 arquivos**, todos verdes:
 - **P2:** `AnisoCSD2-16` custa +124 bits sobre `Iso16` e derruba a razão de memória para `34,296× < 35×`; a liderança zero-shot no DAG caiu de `4,40×` para `3,61×`; AST/large continuam inferiores a Static/Euc.
 - **P3:** o ganho do kernel é real em batch=1/64 e multi-thread até 4T, mas 8T regride (`15,41M < 21,49M q/s`) e a busca ponta-a-ponta em Python/NumPy faz o pipeline Axia ser mais lento que Euc no Regime D (`0,1125` vs `0,0693 ms` p50).
 - **P4:** ganho de leitura modesto (`1,31–1,35×`); leitura fria de bloco de 256 KB é mais lenta por byte que slot 4 KB (`0,23–0,29 ms` vs `6,9 µs`); turnos e agulhas são gerados sinteticamente.
+- **P6:** `Axia-LM` validado em 5.000 turnos e 220 consultas controladas/semi-sintéticas com um único modelo Q4_K_M 1.5B (0,986 GB) em CPU; o LLM local ainda pode errar pedidos técnicos complexos (N5 utilidade `96.00%`), `llama-cpp-python` não funcionou nesta CPU (fallback `llama-server` oficial) e a escala para fluxos multi-turno abertos/LLMs maiores dentro de 6 GB segue como próximo passo.
 - **P5:** tarefas controladas/semi-sintéticas, MLP por grafo/patch, 1 erro rápido em DAG (ainda `99,875% ≥98%`), 14 sandboxes de patch a `~38,7 ms` cada; validação em fluxo aberto de LLM e em workload real de memória conversacional ainda pendente.
 
 ---
@@ -305,6 +342,8 @@ A suíte completa totaliza **65 testes em 12 arquivos**, todos verdes:
 - `docs/teoria/02_atrator_hiperbolico_ternario_delta.md` — Adendo v9 com resultados da `run_09`.
 - `docs/teoria/03_memoria_verbatim_delta_dbsp.md` — v2.0 com resultados da `EXP-003`.
 - `docs/teoria/04_ciclo_fechado_delta_phi_verificacao.md` — resultados da `EXP-004`.
+- `docs/teoria/05_acoplamento_axia_llm_local.md` — formalização e resultados da `EXP-005` (`Axia-LM`, Portão 6).
+- `docs/linguagem/01_especificacao_formal_axia_v01.md` — especificação executável da linguagem `Axia v0.1` (gramática EBNF, tipos com proveniência, primitivas nativas, 3 programas `.ax`).
 - `docs/relatorio_auditoria_completa_axia.md` — este dossiê.
 
 ### 8.2 Linha de commits da madrugada
@@ -325,6 +364,6 @@ A suíte completa totaliza **65 testes em 12 arquivos**, todos verdes:
 
 1. **Portão 1 (A9/D9):** fechar A9 com leitura radial por profundidade + rebalanceamento de `λ_anc`/`λ_rad_anc`; atacar D9 com seletividade calibrada (a AUROC UltraHard está saturada em 1,0 e a redução a 80% precisa subir de `~42%` para `≥45%` com queda de erro base em modelo mais calibrado).
 2. **Portão 2:** recuperar `>35×` reduzindo o orçamento de bits/biases/expoentes do readout anisotrópico e fechar o gap zero-shot nas ASTs (onde Static/Euc ainda dominam); manter `MUL=0`.
-3. **Portão 3:** vetorizar a busca top-10 em C/AVX2 para fechar o Regime D em 2.600 nós (hoje Python/NumPy é o gargalo) e investigar a queda de escala em 8T.
+3. **Portão 3 (reforçado):** busca top-10 AVX2 concluída na `run_05` (`0,00767 ms` p50, `9,76×` vs Euc-C+L2); próximos passos: investigar a queda de escala em 8T (`15,98M` vs `23,38M q/s` em 4T) e portar o top-k em lote para C/AVX2.
 4. **Portão 4:** ampliar caracterização de leitura fria e testar em armazenamento/ workloads reais além do gerador sintético.
 5. **Portão 5:** validar `Axia-Seed` em fluxo aberto com LLM ternário local + Nexo/Aria, reduzir custo do sandbox e ampliar o conjunto de calibração do DAG para eliminar o erro rápido residual.

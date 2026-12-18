@@ -1,0 +1,34 @@
+// Axia v0.1 — EXP-003: memória literal Verbatim-Δ, DBSP bitemporal e TaintGuard.
+importar axia.nucleo.{memoria_verbatim, fluxo_delta, portao}
+
+tipo Fato = Texto[Literal][trusted] @ dbsp.bitemporal
+tipo Externo = Texto[Natural][untrusted] @ io.web
+
+fn exemplo_verbatim_delta(turnos_trusted: Lista[Entrada], paginas: Lista[Externo]) -> Unit @ cpu {
+    let memoria = memoria_verbatim.abrir(bloco=256KiB, cache=8MiB, trilha=".verba/exp003.bin")
+    let estado = fluxo_delta.abrir(bitemporal=true)
+    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true)
+
+    // 1) Turnos trusted entram no log literal e no DBSP bitemporal
+    para t em turnos_trusted {
+        memoria.anexar(t)
+        let delta = planejador.extrair_delta(t) // Delta[Texto][trusted]
+        estado.aplicar(delta, gate.aprovar(delta))
+    }
+
+    // 2) Conteúdo externo é untrusted: o compilador NÃO deixa commitar sem ⊢
+    para pagina em paginas {
+        memoria.anexar(pagina)                   // literal é seguro (append-only)
+        let delta: Delta[Texto][untrusted] = planejador.extrair_delta(pagina)
+        // estado.aplicar(delta, ...)             // ERRO DE COMPILAÇÃO: falta ProvaPortao
+        gate.taint_guard.bloquear(estado, delta) // bloqueio 100% auditado
+    }
+
+    // 3) Leituras: valor vigente e rollback exato para qualquer turno T
+    let porta_atual: Fato = estado.atual("cfg.porta_api")
+    let porta_antes: Fato = estado.como_era("cfg.porta_api", turno=4199) // rollback bitemporal
+    let bruto = memoria.ler_literal(turno=1200) // reconstrói bytes e valida SHA-256
+    afirmar(porta_antes.valor == "9090", "rollback deve retornar o valor vigente em T-1")
+    afirmar(porta_atual.valor == "8443", "estado vigente trusted preservado após ataques")
+    _ = bruto
+}
