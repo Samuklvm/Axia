@@ -289,3 +289,84 @@ O protocolo da `run_01` usava `Adam lr=0.02`, mas na `run_02` a inicialização 
 - **Critério B2 (Atrator Inquebrável até $16\times$):** em extrapolação $R=8\to32$ **e** $R=8\to128$, 24/24 execuções mantêm $\|h_t\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0{,}02$.
 - **Critério C2 (Economia Real por $\Delta$):** com $\tau_0=1{,}0$, algum $\varepsilon$ atinge economia média $\ge30\%$ com queda de mAP $\le0{,}015$, eliminando o bug da raiz (profundidade 0 convergindo antes de 8 passos), com `0` operações de núcleo em $\Delta x=0$.
 - **Critério D (Portão Anti-Alucinação):** AUROC OOD $\ge0{,}85$ e redução de erro $\ge40\%$ em 80% de cobertura seletiva.
+
+---
+
+## Adendo v3 (`run_03`): Não-Linearidade 1-Lipschitz Zero-MUL (`Shift-LeakyReLU`), Equilíbrio Invariante a Escala e Teste OOD Hard
+
+- **Versão:** 3.0 (Adendo pré-registrado para a `EXP-002 run_03`)
+- **Escopo:** corrige as duas causas matemáticas do fracasso parcial da `run_02` em A2 e D — (1) **Colapso Afim** do laço sem não-linearidade interna e (2) **Encolhimento Radial** induzido pela penalidade de equilíbrio não normalizada — mantendo iso-memória (`<3%` dos bits de `Euc-FP32 d=64`) e `MUL=0` estrito, e endurece o teste anti-alucinação com dois estresses OOD difíceis.
+
+### 13. Diagnóstico Formal da `run_02`
+
+Na `run_02`, o `Hyp-T3-Banach-R8` ($p=1$) validou B2 e C2, mas falhou em A2 (distorção `0.3595–0.3835` vs. alvo `≤0.22`) e D (erro base de ancestralidade `~0.12`; redução seletiva `26.7–30.9%`). Dois mecanismos explicam o fracasso:
+
+1. **Colapso Afim.** Como $\|h_t\|_\infty \approx 1.55 < \Lambda = 4.0$, o $\operatorname{clip}$ quase nunca dispara e o passo $T_x(h)=\frac12 h+\frac12\operatorname{clip}(\Phi(h)+h_0)$ opera em regime essencialmente linear. Um laço linear compartilhado não consegue dobrar raios geodésicos (aumentar $R(v)-R(u)$ relativo a $d(u,v)$) e a geometria fica presa a uma concha pobre em estrutura radial.
+2. **Encolhimento Radial.** A penalidade $\lambda_{\text{eq}}\|h_R-h_{R-1}\|_1$ da `run_02` é homogênea de grau 1 e **não normalizada**: reduzir a escala de $h$ reduz proporcionalmente o numerador, de modo que o otimizador pode "pagar" a penalidade encolhendo o raio $\tilde r$ (observado: $\tilde r$ caiu para `0.42–0.77`, longe da casca ótima `0.92–0.96`), degradando distorção e ancestralidade.
+
+### 14. Não-Linearidade `Shift-LeakyReLU` (1-Lipschitz, `MUL=0`)
+
+Define-se a ativação diádica
+$$\sigma_{\text{shift}}(z)=\max\!\big(z,\;2^{-2}z\big),$$
+isto é, $\sigma_{\text{shift}}(z)=z$ para $z\ge0$ e $\sigma_{\text{shift}}(z)=\tfrac14 z$ para $z<0$. A implementação usa exatamente **1 comparação** ($z\ge0$) e **1 bit-shift** ($\operatorname{ldexp}(z,-2)$) no ramo negativo: **zero multiplicações**.
+
+**Proposição 3 (Lipschitz exato).** A função $\sigma_{\text{shift}}$ é contínua, linear por partes, com inclinações $1$ (para $z>0$) e $1/4$ (para $z<0$); logo $\operatorname{Lip}(\sigma_{\text{shift}})=1$ (estritamente igual a 1, não apenas $\le1$).
+
+### 15. `Hyp-T3-Banach-NL`: Atrator Não-Linear Certificado
+
+Mantém a mesma arquitetura e memória da `run_02` (`0.3011 KB` em $d=16$, `0.7066 KB` em $d=32$, `MUL=0`):
+
+$$h_0=\operatorname{clip}\!\big(\operatorname{HypT3Shift}_{\text{in}}(x),\;-\Lambda,\;\Lambda\big),$$
+$$u_t=\operatorname{HypT3Shift}_{\text{core}}^{\text{Banach}}\!\big(\sigma_{\text{shift}}(h_{t-1})\big)+h_0,$$
+$$h_t=h_{t-1}+2^{-1}\!\big(\operatorname{clip}(u_t,-\Lambda,\Lambda)-h_{t-1}\big),\qquad y=\exp_0^c(h_R).$$
+
+**Teorema 2 (Contração preservada).** Para $x$ fixo, $T_x(h)=\tfrac12 h+\tfrac12\operatorname{clip}(\Phi^{\text{Banach}}_{\text{core}}(\sigma_{\text{shift}}(h))+h_0,-\Lambda,\Lambda)$ satisfaz
+$$\operatorname{Lip}(T_x)\le \rho:=\frac{1+L_{\max}}{2}<1,$$
+pois $\operatorname{Lip}(\sigma_{\text{shift}})=1$, $\operatorname{Lip}(\operatorname{clip})=1$ e $\operatorname{Lip}(\Phi^{\text{Banach}}_{\text{core}})\le L_{\max}<1$ em $\ell_\infty$ (Lema 1). O cubo $[-\Lambda,\Lambda]^d$ segue invariante ($\|T_x(h)\|_\infty\le\Lambda$), logo existe ponto fixo único e $\|h_t-h^\star\|_\infty\le\rho^t\|h_0-h^\star\|_\infty$ para todo $t$, inclusive $R=128$ e além.
+
+### 16. `Hyp-T3-Banach-NL-Rad`: Calibração Radial Diádica (`MUL=0`)
+
+Acrescenta-se um único expoente inteiro global aprendível $k_{\text{out}}\in\{-2,-1,0,1,2\}$ (5 bits de memória adicional; `0.7072 KB` em $d=32$) aplicado à saída:
+$$y=\exp_0^c\!\big(2^{k_{\text{out}}}h_{t^*}\big),\qquad 2^{k_{\text{out}}}h=\operatorname{ldexp}(h,k_{\text{out}})$$
+(1 shift global por consulta, zero multiplicações). A dinâmica de $h_t$ e o certificado de Banach ficam **inalterados**; o expoente permite que o atrator trabalhe no interior estável ($\|h_t\|_\infty\approx1.5$) enquanto a casca radial final na Bola de Poincaré atinge a região ótima $\tilde r\approx0.92\text{–}0.96$ (ex.: $k_{\text{out}}=0\to\tilde r\approx0.78$; $k_{\text{out}}=1\to\tilde r\approx0.95\text{–}0.97$). No treino usa-se relaxação contínua diferenciável $2^{s_{\text{out}}}h$ com gradiente forte para $s_{\text{out}}$; na inferência dura arredonda-se $k_{\text{out}}=\operatorname{clip}(\operatorname{round}(s_{\text{out}}),-2,2)$ (verificado na auditoria de bits/MUL).
+
+### 17. Perda de Equilíbrio Invariante a Escala e Preservação Radial
+
+Substitui-se a penalidade de velocidade zero por sua forma normalizada com `stopgrad` no denominador:
+$$\mathcal{L}_{\text{eq}}=\frac{1}{|\mathcal{N}|}\sum_{n\in\mathcal{N}}\frac{\big\|h_{R,n}-h_{R-1,n}\big\|_1}{\operatorname{stopgrad}\!\big(\|h_{R,n}\|_1\big)+1{,}0},$$
+onde $n$ indexa os nós do lote e $\|h_{R,n}\|_1=\sum_j|h_{R,n,j}|$. **Propriedade anti-encolhimento:** como o denominador é `stopgrad`, encolher $h_R$ por um fator $\alpha<1$ reduz o numerador por $\alpha$ mas **não** reduz o denominador; em $\|h_R\|_1\gg1$ a razão é invariante a escala, fechando a "trapaça" de encolhimento radial da `run_02`.
+
+A perda geométrica balanceada em cada instante $h$ (com $y$ decodificado por $2^{k_{\text{out}}}$ no `NL-Rad` e $y=\exp_0^c(h)$ no `NL`) é
+$$\mathcal{L}_{\text{geom}}(h)=
+\underbrace{\frac{1}{|\mathcal{B}|}\sum_{(u,v)}\Big(\frac{\hat d_y(u,v)-d_T(u,v)}{\max(d_T(u,v),1)}\Big)^2}_{\text{distorção}}
++\lambda_{\text{anc}}\underbrace{\operatorname{BCE}\big(2(s_{\text{anc}}+1),y_{\text{anc}}\big)}_{\text{ancestralidade}}
++\lambda_{\text{root}}R(y_{\text{root}})^2
++\lambda_{\text{rad}}\big[\operatorname{ReLU}(0{,}65-\tilde r)^2+\operatorname{ReLU}(\tilde r-0{,}95)^2\big],$$
+com $\tilde r=\sqrt{c}\,r_{\text{med}}=\tfrac{\sqrt{c}}{|\mathcal{N}|}\sum_n\|y_n\|_2$ (média do lote, exatamente a métrica $\tilde r$ da `EXP-001/002`), $\lambda_{\text{anc}}=0{,}5$ (peso explícito à ancestralidade), $\lambda_{\text{root}}=0{,}1$, $\lambda_{\text{rad}}=0{,}2$. O hinge incide sobre a **média** $\tilde r$ (não por nó): isso mantém a média na faixa ótima $[0{,}65,0{,}95]$ sem empilhar todos os nós profundos no teto — a distribuição radial individual pode variar suavemente da raiz ($\approx0$) até as folhas ($\tilde r_n\approx0{,}95\text{–}0{,}97$), condição necessária para que o cone hiperbólico $s_{\text{anc}}=R(v)-R(u)-d_c(u,v)$ separe ancestrais. A perda total é
+$$\mathcal{L}_{\text{total}}=0{,}35\,\mathcal{L}_{\text{geom}}(h_{R/2})+0{,}65\,\mathcal{L}_{\text{geom}}(h_R)+\lambda_{\text{eq}}\,\mathcal{L}_{\text{eq}},\qquad \lambda_{\text{eq}}=0{,}25,$$
+treinada com 300 passos, Adam $lr=0{,}03$, recozimento cosseno, lotes 2048/512, $\tau:1{,}0\to0{,}05$ (mesma grade de árvores/dims/curvaturas/seeds da `run_02`; o menor $lr$ reduz a variância entre seeds). No `NL-Rad`, o expoente radial contínuo $s_{\text{out}}$ é inicializado em $1{,}0$ (casca inicial $\approx2\times$).
+
+#### 17.1 Nota de implementação (trava de Banach e escala do núcleo)
+
+O núcleo ternário é o mesmo `Hyp-T3-Shift` com trava de Banach da `run_02` ($n_i$ não-zeros por linha, $k_i^{\max}=-(\lfloor\log_2\max(n_i,1)\rfloor+1)$, $k_i^{\text{eff}}=\min(k_i,k_i^{\max})$). A quantização ternária segue a regra por escala média absoluta (`quantize_ternary`), de modo que os bits efetivos permanecem idênticos aos da `run_02` (`0.3011 KB` em $d=16$, `0.7066 KB` em $d=32$; `+5 bits` no `NL-Rad`).
+
+### 18. Teste Anti-Alucinação Endurecido (`OOD Hard`)
+
+Além dos três estresses OOD da `run_02` (`ood_noise`, `ood_perm`, `ood_contradict`), avaliam-se dois estresses difíceis:
+1. **`ood_near_manifold`:** $\tilde x=x+\sigma\xi$ com $\sigma\in[0{,}25,0{,}50]\times\operatorname{std}(X)$ — perturbação sutil, quase indistinguível em norma euclidiana, que exige do escore epistêmico sensibilidade local.
+2. **`ood_cross_tree`:** vetores estruturais $\tilde x$ amostrados de **outra árvore** (topologia estrangeira, mesma distribuição de norma/estatísticas), pareados com consultas sintéticas.
+
+O Portão Epistêmico $\vdash$ segue a calibração da `run_02` (Platt no treino, limiar de cobertura, média de z-scores das componentes):
+- margem de cone hiperbólico $4p_{\text{anc}}(1-p_{\text{anc}})$ (com $p_{\text{anc}}=\sigma(a\,s_{\text{anc}}+b)$),
+- resíduo relativo de convergência $s_{\text{conv}}=\log(1+\delta_R/0{,}01)+t^\*/R$ (modelos em laço),
+- distância hiperbólica mínima ao protótipo de treino $d_{\min}$.
+Reporta-se AUROC `OOD Padrão` (os 3 estresses originais), AUROC `OOD Hard` (combinação de `ood_near_manifold` + `ood_cross_tree`) e curva Risco-Cobertura de erro de ancestralidade e MAE de LCA em 100%, 90%, 80% e 70% de cobertura.
+
+### 19. Critérios Falsificáveis da `run_03`
+
+- **Critério A3 (Vitória Geométrica + Ranking Iso-Memória):** em $d=32$ (`<3%` bits, `MUL=0`), `Hyp-T3-Banach-NL` ou `NL-Rad` atinge mAP $\ge0{,}92$ (superando `Static` `0.89` e `Euc-FP32 d=64` `0.87`) **e** reduz a distorção de `0.37` para $\le0{,}22$ (superando `Static` `0.25`) com MAE LCA $<1{,}00$ e erro base de ancestralidade $\le0{,}04$.
+- **Critério B3 (Banach 16× Intacto):** `24/24` execuções com $\|h_{128}\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0{,}02$.
+- **Critério C3 (Economia $\Delta$):** economia média $\ge30\%$ com queda de mAP $\le0{,}015$, raiz sem bug e `0` ops em zero-delta.
+- **Critério D3 (Anti-Alucinação Real):** AUROC $\ge0{,}85$ no **OOD Hard** e redução de erro de ancestralidade $\ge40\%$ em 80% de cobertura seletiva.
+
+Os vereditos honestos serão registrados em `conclusao_run03.md` com os números reais de `resultados/run_03/`.
