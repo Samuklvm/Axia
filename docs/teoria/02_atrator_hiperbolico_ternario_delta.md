@@ -733,3 +733,51 @@ com casca radial $[0.74,\,0.96]$, $\lambda_{\text{eq}}=0.25$ (`stopgrad`) e mult
 - **C8 — refutado por margem estreita:** a raiz destravou (`root_max` `1–3` em $\varepsilon=0.10$, `1` em $\varepsilon=0.15$; `eps_elegiveis=[0.10,0.15]` nos `SB5` e `[0.05,0.10,0.15]` no `SB7-Dual12`), economia `69.3–74.4%` com queda de mAP `≤0` e Zero-Delta `36/36`. Contudo os ADDs/SUBs efetivos mínimos (`1333.83 / 1354.04 / 1394.08`) ficam acima de `Static-v8` `1332.67` — o `SB5-Dual10` perde por apenas `+1.16` (~0,09%).
 - **D8 — refutado:** AUROC `OOD-UltraHard=1.0000` saturada, mas redução de erro de ancestralidade a 80% de cobertura `18.93% / 14.95% / 22.00%` (`<45%`), com erro base `11.3–13.1%`; o controle `Static-v8` atinge `58.07%`.
 - **Champion e legado:** `Hyp-T3-SB5-Dual10-Iso16-R8` é o campeão (maior mAP e melhor `J`) e segue para `EXP-002b run_03` e `EXP-002c run_03`; o kernel Q16.16 v7 da `run_02` é preservado em `kernel_axia_q16_v7_legacy.c`. Vereditos completos em `experimentos/EXP-002-atrator-hiperbolico-laco/conclusao_run08.md`. Caminho aberto: leitura híbrida isotrópica + escala radial por profundidade dentro do orçamento `<3%`, rebalanceamento de `λ_anc`/margem radial e corte de `per_step_adds` para fechar C8.
+
+---
+
+## Adendo v9 (`run_09`): Readout Anisotrópico CSD-2 Unimodular de Baixo Custo (`AnisoCSD2-16` / `AnisoShift-8`)
+
+### 50. Autópsia da `run_08` e a hipótese da anisotropia de baixo custo
+
+A `run_08` confirmou **B8 (36/36)**, elevou o mAP a `0.9521±0.0346` e reduziu a distorção a `0.315–0.328`, mas refutou A8/C8/D8. A comparação histórica mostra que o fator limitante é a **leitura isotrópica** (`IsoCSD-16` com um único $\alpha$ global): em `run_04` ($\alpha_i\in[0.125,1.5]$ por coordenada) e no controle `Static` (bit-shifts independentes por coordenada), o erro base de ancestralidade ficou em `0.02–0.044` e `red80 >=49.8%`, enquanto o `Iso16` da `run_08` o triplicou (`0.113–0.131`) e gastou `64` ADDs no pior caso. A hipótese v9 é que basta devolver **escala independente por coordenada** com uma tabela CSD-2 de **no máximo 2 termos** (`0` ou `1` ADD/SUB por coordenada) para (i) recuperar a anisotropia radial/angular que separa cones de ancestralidade e ASTs; (ii) cortar os ADDs do readout pela metade (`64 -> <=32`, média `24`), derrubando o `SB5-Dual10` abaixo do `Static-v9` no critério C9; e (iii) caber em `<3.0%` de bits (`128 bits` para `AnisoCSD2-16`, `96 bits` para `AnisoShift-8`).
+
+### 51. `AnisoCSD2-16`: tabela CSD-2 exata e parametrização unimodular por coordenada
+
+Tabela de 16 escalas em `[0.125, 1.5]`, todas com $\le 2$ termos CSD e erro relativo máximo de quantização `11.11%`:
+$$\mathcal T_{16}^{\text{aniso}}=[0.125, 0.15625, 0.1875, 0.21875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875, 1.0, 1.125, 1.25, 1.5].$$
+Decomposições exatas ($\le 2$ termos):
+$$0.125=2^{-3},\ 0.15625=2^{-3}+2^{-5},\ 0.1875=2^{-3}+2^{-4},\ 0.21875=2^{-2}-2^{-5},\ 0.25=2^{-2},$$
+$$0.3125=2^{-2}+2^{-4},\ 0.375=2^{-1}-2^{-3},\ 0.4375=2^{-1}-2^{-4},\ 0.5=2^{-1},\ 0.625=2^{-1}+2^{-3},$$
+$$0.75=2^{-1}+2^{-2},\ 0.875=2^{0}-2^{-3},\ 1.0=2^{0},\ 1.125=2^{0}+2^{-3},\ 1.25=2^{0}+2^{-2},\ 1.5=2^{0}+2^{-1}.$$
+4/16 entradas são potências puras (`0` ADDs) e 12/16 têm 2 termos (`1` ADD/SUB); custo médio `24` ADDs/SUBs e pior caso `32` (contra `64` no `IsoCSD-16` v7/v8), com no máximo 2 bit-shifts por coordenada (`MUL=0`). Cada coordenada $i$ tem seu próprio escalar livre $u_i\in\mathbb R$ (`wd=0`):
+$$\alpha_{i,\text{soft}}=0.125+1.375\,\sigma(u_i),\qquad \alpha_{i,\text{soft}}(u_i^{(0)})=0.50,$$
+e STE para o vizinho mais próximo a partir do passo `80`:
+$$\alpha_{i,\text{STE}}=\alpha_{i,\text{soft}}+\operatorname{stopgrad}(\alpha_{i,k^*}-\alpha_{i,\text{soft}}),\qquad k^*=\arg\min_k|\alpha_{i,\text{soft}}-\mathcal T_{16}^{\text{aniso}}[k]|.$$
+A inferência dura aplica `y_i=ldexp(h_i,e_{1,i}) + s_{2,i} ldexp(h_i,e_{2,i})` (`s_{2,i}\in\{-1,0,+1\}`; termo nulo quando $s_{2,i}=0$): no máximo `2` shifts e `1` add/sub por coordenada, todos em aritmética de potências de 2 (`MUL=0`). A memória total em $d=32$ passa a `5852.16 bits = 0.714375 KB = 2.9158%` de `Euc-FP32 d=64` (`fixed_adds = nnz_in + 128`: `448/512/512`; `adds_subs_R8 = 3520/3584/4096`).
+
+### 52. `AnisoShift-8`: potências de 2 puras por coordenada (`0` ADDs no readout)
+
+Como caso extremo de CSD-2, cada coordenada escolhe uma potência de 2 pura em
+$$\mathcal T^{\text{shift}}=[0.125,0.25,0.5,1.0,2.0]=[2^{-3},2^{-2},2^{-1},2^{0},2^{1}]$$
+(5 níveis utilizados codificados em `3 bits/coord = 96 bits`; nome de protocolo `AnisoShift-8`). A parametrização é $\alpha_{i,\text{soft}}=0.125+1.875\,\sigma(u_i)$, init `0.50`, `wd=0`, STE para o nível mais próximo após o passo `80`; a inferência dura é um único `ldexp(h_i,e_i)` por coordenada, **0 ADDs/SUBs** no readout (`fixed_adds = nnz_in + 96 = 480` em `SB5-Dual12`; memória `5820.16 bits = 0.710469 KB = 2.8999%`). Em compensação, a grade de níveis é mais grossa (erro relativo de quantização até `26%`), o que a grade experimental mede explicitamente.
+
+### 53. Perda v9, treino de alta convergência e auditoria estatística
+
+- **Núcleo:** `DualSparse` (`W_in` Top-$K_{\text{in}}$ `10/12`, `W_core` Top-$K_{\text{core}}$ `5/7`) + `p_i∈{1,2}` STE com forward `p_hard` (`32` bits) + `tau0=4.0` + equilíbrio extra na raiz `0.05*||h_1(root)-h_0(root)||_1`.
+- **Treino:** `600` passos; `AdamW lr=0.04`, warmup `30`, cosseno até `0.002`, `grad_clip=2.0`, `quant_warmup_steps=80`, `wd=1e-4` apenas em $W$ (`0` em $u_i$, bias, $k_{\text{in}}$, $p_i$). Batch `2048` = **65% uniformes + 15% locais ($d_T\le2$) + 20% ancestrais**; `batch_anc_pairs=768`, `batch_edge_pairs=256`.
+- **Perda v9:** $\lambda_{\text{dist}}=1.65$, $\lambda_{\text{anc}}=1.15$, $\lambda_{\text{rad\_anc}}=0.18$ ($m_{\text{rad}}=0.10$ em arestas diretas de treino), $\lambda_{\text{gromov}}=0.22$, $\lambda_{\text{root}}=0.12$, $\lambda_{\text{rad}}=0.15$ (casca $[0.72,0.96]$), $\lambda_{\text{eq}}=0.25$ (`stopgrad` + peso extra na raiz), multi-passo `0.35` ($R/2$) + `0.65` ($R$).
+- **Grade:** `SB5-Dual10-AnisoCSD2-R8`, `SB5-Dual12-AnisoShift-R8`, `SB7-Dual12-AnisoCSD2-R8` + `Hyp-T3-Shift-Static-v9` × 4 árvores × 4 curvaturas × 3 seeds = **192 treinos** + **48 pós-treinos** em $c^*_J$ (`R=8→128`, parada Δ + `CoordFreeze`, Zero-Delta, `OOD-UltraHard`, latência CPU).
+- **Auditoria estatística:** IC95% por bootstrap (`10.000` amostras) para mAP, distorção, LCA, AUC e $\tilde r$; Wilcoxon pareado (`n=12` pares árvore×seed) contra `Static-v9` e `Euc-FP32 d=64` (baseline histórico `EXP-002 run_02`); análise formal de $\tilde r$ (média, desvio, CV, fração na casca) e $\hat\lambda$ (média, desvio, negativos, $\Delta h_{128}$).
+- **Critérios (Portão 1 — 4/4):** A9 (`mAP>=0.91`, std `<=0.06`, dist `<=0.23`, LCA `<=0.65`, erro base `<=0.05`, `<3%` bits, `MUL=0`); B9 (convergência 16× `100%`, `||Δh_128||_1<1e-6`, `||h||_∞<=4`, `λ̂<0`, queda mAP `<=0.02`); C9 (economia `>=30%`, queda `<=0.015`, Zero-Delta `0` ops, `root_max<8`, ADDs/SUBs adaptativos + `CoordFreeze` **estritamente `<= Static-v9`**); D9 (AUROC `OOD-UltraHard>=0.85` e redução de ancestralidade `>=45%` em 80% de cobertura).
+
+### 54. Resultados da `run_09` e veredito
+
+- **Execução:** 192 treinos + 48 pós-treinos, `1288.4s` (`960.3s` treino + `327.7s` pós, 10 workers), `0 NaN`, `MUL=0` em `192/192`, Banach `144/144`, reprodutibilidade `0.0` em 48/48, snapshot externo `209/209` arquivos anteriores inalterado.
+- **Selecionados ($d=32$, $c^*_J$):** `SB5-Dual10-AnisoCSD2`: mAP `0.9156±0.0549`, dist `0.3133`, LCA `1.013`, AUC `0.9724`, $\tilde r=0.745$, `5852.16 bits = 0.714375 KB = 2.9158%`; `SB5-Dual12-AnisoShift`: mAP `0.9230±0.0412`, `0.3103`, `0.992`, `0.9700`, `0.782`, `5820.16 bits = 0.710469 KB = 2.8999%`; `SB7-Dual12-AnisoCSD2`: mAP `0.9332±0.0478`, `0.3075`, `1.015`, `0.9726`, `0.744`, `2.9158%`; controle `Static-v9`: `0.7570±0.0745`, `0.2099`, `0.448`, `0.9964`, `0.822`.
+- **A9 — refutado:** os 3 modelos fecham mAP≥0.91, std≤0.06, bits<3% e `MUL=0`; a ancestralidade melhora (`erro base 8.01–8.72%` vs `11.3–13.1%` da `run_08`, `red80 37.37–42.77%` vs `15–22%`), mas `dist 0.307–0.313 >0.23`, LCA `0.99–1.02 >0.65` (puxado por `bal_b3_L6`/`bal_b4_L5` >1.6) e erro base `>5%`.
+- **B9 — confirmado (36/36):** $\hat\lambda=-0.16384\pm0.00510 / -0.16185\pm0.00404 / -0.16495\pm0.00382$, `36/36` negativos, $\|\Delta h_{128}\|_1$ médio `3.84e-9/4.64e-9/2.72e-9` (`<1e-6`), norma máx. `≤3.95`, queda de mAP `≤0.0036`.
+- **C9 — confirmado nos 3 modelos:** economia `72.6–75.8%` em $\varepsilon=0.15$ com queda de mAP negativa, `root_max 1–3`, Zero-Delta `36/36`, e ADDs/SUBs efetivos `1222.42 / 1165.68 / 1319.03`, todos estritamente abaixo de `Static-v9 1359.42` (a leitura CSD-2 cortou o custo fixo do readout de `64` para `≤32` ADDs, média `24`).
+- **D9 — refutado:** AUROC UltraHard `1.0000`; redução de ancestralidade a 80% `37.37% / 42.77% / 41.65%` (próxima de `45%` no `AnisoShift`, mas abaixo) e erro base `8.01–8.72%`; `Static-v9` atinge `2.70%` e `85.60%`.
+- **Auditoria estatística:** bootstrap 10k confirma mAP `0.9156 [0.8820,0.9450]`, `0.9230 [0.8977,0.9440]`, `0.9332 [0.9037,0.9573]`; Wilcoxon pareado vs `Static-v9`: mAP maior nos 3 (`+0.159/+0.166/+0.176`, `p=0.00049–0.00098`), dist/LCA maiores e AUC menor (`p≤0.00098`); vs `Euc-FP32 d=64` (12 execuções da `run_02`): mAP maior `+0.0503/+0.0577/+0.0678` (`p=0.151/0.092/0.052`, não significativo a 5%), distorção maior (`+0.159–0.165`, `p=0.00049`); $\tilde r$ CV `18–21%`, fração na casca `50%/75%/50%` (`Static-v9` `100%`); $\hat\lambda$ `36/36` negativos. Detalhes em `experimentos/EXP-002-atrator-hiperbolico-laco/conclusao_run09.md`.
+- **Campeão:** `Hyp-T3-SB7-Dual12-AnisoCSD2-R8` (maior mAP e melhor `J=mAP−0.5·dist=0.7794`), usado na `EXP-002c run_04`. **Portão 1: 2/4** (`B9` e `C9` verdes; `A9` e `D9` refutados).
