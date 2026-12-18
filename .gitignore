@@ -32,3 +32,7 @@ build/
 # Saidas de execucoes .ax / chat
 axia_lang_out/
 .axia_chat/
+
+# Aria: sessao local, build da UI e logs de runtime
+.aria/
+aria/ui/build/
