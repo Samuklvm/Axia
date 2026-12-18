@@ -35,7 +35,10 @@ def build_all() -> dict:
     py = sys.executable
     ver = run([py, "-m", "ziglang", "cc", "--version"])
     compiler_version = (ver.stdout or ver.stderr).strip().splitlines()[0]
-    # run_03: kernel v8 / DualSparse / p_i / tau0=4.0 / AVX2 batch64
+    # run_04: kernel v4 / DualSparse / AnisoCSD2-16 por coordenada / AVX2 batch64
+    run([py, "-m", "ziglang", "cc", *FLAGS, "-shared", "-o", str(BUILD / "axia_q16_v4.dll"), str(SRC / "kernel_axia_q16_v4.c")])
+    run([py, "-m", "ziglang", "cc", *FLAGS, "-S", "-o", str(BUILD / "kernel_axia_q16_v4.s"), str(SRC / "kernel_axia_q16_v4.c")])
+    # run_03: kernel v3 / DualSparse / p_i / tau0=4.0 / AVX2 batch64 (preservado)
     run([py, "-m", "ziglang", "cc", *FLAGS, "-shared", "-o", str(BUILD / "axia_q16_v3.dll"), str(SRC / "kernel_axia_q16.c")])
     run([py, "-m", "ziglang", "cc", *FLAGS, "-S", "-o", str(BUILD / "kernel_axia_q16_v3.s"), str(SRC / "kernel_axia_q16.c")])
     # legado v7 (run_02) para manter test_exp002c_run02 reprodutivel em build limpo
@@ -47,6 +50,8 @@ def build_all() -> dict:
         "compilador": "ziglang cc (clang/LLVM)",
         "compiler_version": compiler_version,
         "flags": FLAGS + ["-shared"],
+        "dll_axia_v4": str((BUILD / "axia_q16_v4.dll").relative_to(EXP_DIR)).replace("\\", "/"),
+        "asm_axia_v4": str((BUILD / "kernel_axia_q16_v4.s").relative_to(EXP_DIR)).replace("\\", "/"),
         "dll_axia_v3": str((BUILD / "axia_q16_v3.dll").relative_to(EXP_DIR)).replace("\\", "/"),
         "asm_axia_v3": str((BUILD / "kernel_axia_q16_v3.s").relative_to(EXP_DIR)).replace("\\", "/"),
         "dll_axia_legacy_v7": str((BUILD / "axia_q16.dll").relative_to(EXP_DIR)).replace("\\", "/"),
