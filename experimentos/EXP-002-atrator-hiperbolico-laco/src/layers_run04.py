@@ -326,7 +326,7 @@ class SparseCSDBanachCore(nn.Module):
         return out
 
     def apply_soft(
-        self, v: torch.Tensor, prep: Dict[str, Any], quant_warmup: float = 1.0
+        self, v: torch.Tensor, prep: Dict[str, Any], quant_warmup: float = 1.0, with_bias: bool = True
     ) -> torch.Tensor:
         """Forward de treino com warmup continuo (pesos normalizados -> Top-K STE).
 
@@ -355,7 +355,9 @@ class SparseCSDBanachCore(nn.Module):
             prep["sign"],
             prep["active"],
         )
-        return scaled + prep["bias"]
+        if with_bias:
+            scaled = scaled + prep["bias"]
+        return scaled
 
     # ------------------------------------------------------------------
     def banach_certificate(self) -> Dict[str, Any]:

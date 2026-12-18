@@ -53,6 +53,19 @@ from .layers_run05 import (
     build_competitor_run05,
 )
 from .train_run05 import sample_stratified_batch_v5
+from .layers_run06 import (
+    ISO16_BITS,
+    ISO16_TABLE,
+    STATIC_V6,
+    ISO16_REPR,
+    HypT3FWHTBanachIso16Model,
+    IsoCSD16Readout,
+    audit_fwht_isocsd16_ops_and_memory,
+    build_competitor_run06,
+    fwht_permute_blocks,
+    _fwht16_scaled,
+)
+from .train_run06 import sample_stratified_batch_v6
 
 LAMBDA = 4.0
 
@@ -1032,3 +1045,192 @@ def test_run05_bits_pct_below_3_percent_and_sampling_zero_leakage():
             assert (key_u in train_unordered) or ((u, v) in train_anc)
             assert key_u not in val_unordered and key_u not in val_anc_undir
             assert u != v
+
+# ---------------------------------------------------------------------------
+# Smoke tests obrigatorios da run_06 (FWHT-16, Banach l2, IsoCSD-16, CoordFreeze)
+# ---------------------------------------------------------------------------
+
+
+def test_fwht16_orthogonal_exact_and_zero_mul():
+    torch.manual_seed(5)
+    x = torch.randn(8, 32, dtype=torch.float64)
+    y = torch.randn(8, 32, dtype=torch.float64)
+    for permute in (False, True):
+        fx = fwht_permute_blocks(x.float(), 2, permute=permute).double()
+        fy = fwht_permute_blocks(y.float(), 2, permute=permute).double()
+        assert torch.allclose(fx.norm(dim=-1), x.norm(dim=-1), atol=1e-5)
+        assert torch.allclose((fx * fy).sum(dim=-1), (x * y).sum(dim=-1), atol=1e-4)
+    # Isometria l2 e ortogonalidade em 1 bloco: H_hat^T H_hat = I
+    x1 = torch.randn(16, dtype=torch.float64)
+    h = _fwht16_scaled(x1.float()).double()
+    assert torch.allclose(h.norm(), x1.norm(), atol=1e-5)
+    # Auditoria: MUL=0, 4 estagios de soma/sub e 1 shift por bloco
+    for model_name in ("Hyp-T3-FWHT-SparseBanach5-Iso16-R8", "Hyp-T3-FWHT-SparseBanach7-Iso16-R8"):
+        model = build_competitor_run06(model_name, hidden_dim=32, c=0.25)
+        audit = audit_fwht_isocsd16_ops_and_memory(model)
+        assert audit["matrix_muls"] == 0 and audit["scalar_muls"] == 0
+        assert audit["total_layer_muls"] == 0
+        assert audit["fwht_ops"]["muls"] == 0
+        assert audit["fwht_ops"]["stages"] == 4
+        assert audit["fwht_ops"]["orthogonal_l2"] is True
+        assert audit["fwht_ops"]["adds_subs_per_application"] == 4 * 32
+        assert audit["fwht_ops"]["shifts_per_application"] == 32
+
+
+def test_fwht_banach_l2_certificate_and_contraction_r128_zero_nan_mul_zero():
+    import copy
+
+    for K, model_name in ((5, "Hyp-T3-FWHT-SparseBanach5-Iso16-R8"), (7, "Hyp-T3-FWHT-SparseBanach7-Iso16-R8")):
+        torch.manual_seed(20 + K)
+        model = build_competitor_run06(model_name, hidden_dim=32, c=0.25)
+        with torch.no_grad():
+            model.core.m_soft.zero_()
+            # W circulante com K uns consecutivos por linha => sigma_max = K*gamma = 0.9375 (K=5) / 0.875 (K=7)
+            W = torch.zeros(32, 32)
+            for i in range(32):
+                for j in range(K):
+                    W[i, (i + j) % 32] = 5.0
+            model.core.weight.copy_(W)
+        cert_l2 = model.l2_certificate()
+        expected_sigma = 0.9375 if K == 5 else 0.875
+        # K=5: gamma=3/16 => 5*3/16=0.9375; K=7: gamma=1/8 => 7/8=0.875
+        assert abs(cert_l2["sigma_max_l2"] - expected_sigma) < 1e-6
+        assert cert_l2["g_spec"] == 0
+        assert cert_l2["sigma_scaled_l2"] <= 0.9375 + 1e-9
+        assert cert_l2["banach_rho_l2"] <= 0.96875 + 1e-9 < 1.0
+        assert cert_l2["banach_cert_ok_l2"] is True
+        audit = audit_fwht_isocsd16_ops_and_memory(model, n_iters=128)
+        assert audit["total_layer_muls"] == 0
+        assert audit["banach_cert_ok"] is True
+        assert audit["g_spec"] == 0
+        assert audit["banach_sigma_max_l2"] <= 0.9375 + 1e-9
+
+        # Contracao estrita ate R=128 em FP64 com alternancia de permutacao
+        model64 = copy.deepcopy(model).double()
+        with torch.no_grad():
+            h0 = torch.clamp(torch.randn(2, 32, dtype=torch.float64) * 0.5, -2.0, 2.0)
+            hx = torch.clamp(torch.randn(2, 32, dtype=torch.float64), -1.0, 1.0)
+            hy = torch.clamp(hx + 0.35, -4.0, 4.0)
+            d_prev = (hx - hy).abs().max().item()
+            for t in range(1, 129):
+                nx = model64.step_from_state(hx, h0, hard=True, t=t)
+                ny = model64.step_from_state(hy, h0, hard=True, t=t)
+                assert torch.isfinite(nx).all() and torch.isfinite(ny).all()
+                assert nx.abs().max().item() <= LAMBDA + 1e-5
+                assert ny.abs().max().item() <= LAMBDA + 1e-5
+                d_new = (nx - ny).abs().max().item()
+                # Ate o piso de ULP de FP64 (~2e-16), a contracao deve ser estrita;
+                # no piso numerico a diferenca apenas nao pode aumentar.
+                if d_prev > 1e-12:
+                    assert d_new < d_prev, f"K={K} contracao l2 falhou em t={t}: {d_new} >= {d_prev}"
+                else:
+                    assert d_new <= d_prev + 1e-15
+                d_prev = d_new
+                hx, hy = nx, ny
+            assert d_prev < 0.02
+
+        # Forca g_spec > 0 com W de posto 1 (todos os K pesos na mesma coluna)
+        extreme = build_competitor_run06(model_name, hidden_dim=32, c=0.25)
+        with torch.no_grad():
+            extreme.core.m_soft.zero_()
+            W1 = torch.zeros(32, 32)
+            W1[:, :K] = 5.0
+            extreme.core.weight.copy_(W1)
+        ce = extreme.l2_certificate()
+        assert ce["g_spec"] >= 1
+        assert ce["sigma_scaled_l2"] <= 0.9375 + 1e-9
+        assert ce["banach_cert_ok_l2"] is True
+        assert audit_fwht_isocsd16_ops_and_memory(extreme)["shifts_g_spec"] == 32 * 8
+
+        # 0 NaN entradas extremas ate R=128; gradiente finito; STE vivo
+        model32 = build_competitor_run06(model_name, hidden_dim=32, c=0.25)
+        x_ext = torch.randn(10, 32) * 1e4
+        x_ext[0] = 1e4
+        x_ext[1] = -1e4
+        x_ext[2] = 0.0
+        with torch.no_grad():
+            for hard in (True, False):
+                traj = model32.forward_trajectory(x_ext, hard=hard, n_iters=128)
+                assert torch.isfinite(traj["h"]).all()
+                assert traj["h"].abs().max().item() <= LAMBDA + 1e-5
+                assert torch.isfinite(model32.decode(traj["h"], hard=hard)).all()
+        model32.train()
+        model32.set_readout_quantized(True)
+        y_b = model32(torch.randn(12, 32) * 0.3, hard=False)
+        (y_b * y_b).sum().backward()
+        for p in model32.parameters():
+            assert p.grad is not None and torch.isfinite(p.grad).all()
+        W_hat = model32.core.hard_gates()[2]
+        zm = W_hat.abs() < 0.5
+        if int(zm.sum().item()) > 0:
+            assert torch.all(model32.core.weight.grad[zm].abs() > 1e-10)
+
+
+def test_isocsd16_4_bits_isotropic_and_bits_below_3pct():
+    assert ISO16_BITS == 4.0
+    assert len(ISO16_TABLE) == 16 and len(ISO16_REPR) == 16
+    assert all(ISO16_TABLE[i] < ISO16_TABLE[i + 1] for i in range(15))
+    torch.manual_seed(7)
+    u = torch.randn(6, 32, dtype=torch.float64)
+    v = torch.randn(6, 32, dtype=torch.float64)
+    rd = IsoCSD16Readout(dim=32, c=0.25, alpha_init=1.0)
+    assert rd.hard_index() == 10 and rd.hard_alpha_value() == 1.0
+    for idx, (val, (e1, s2, e2)) in enumerate(zip(ISO16_TABLE, ISO16_REPR)):
+        with torch.no_grad():
+            rd.alpha_soft.fill_(float(val))
+        assert rd.hard_index() == idx
+        assert abs(rd.hard_alpha_value() - val) < 1e-12
+        su = rd.scale_hard(u)
+        sv = rd.scale_hard(v)
+        assert torch.allclose(su, val * u, atol=1e-12)
+        assert torch.allclose(sv, val * v, atol=1e-12)
+        cos_in = (u * v).sum(dim=-1) / (u.norm(dim=-1) * v.norm(dim=-1))
+        cos_out = (su * sv).sum(dim=-1) / (su.norm(dim=-1) * sv.norm(dim=-1))
+        assert torch.allclose(cos_in, cos_out, atol=1e-12)
+    for d, bits_expected, kb_expected in ((32, 5696.16, 0.6953),):
+        for model_name in ("Hyp-T3-FWHT-SparseBanach5-Iso16-R8", "Hyp-T3-FWHT-SparseBanach7-Iso16-R8"):
+            model = build_competitor_run06(model_name, hidden_dim=d, c=0.25)
+            audit = audit_fwht_isocsd16_ops_and_memory(model)
+            assert abs(audit["effective_bits"] - bits_expected) < 1e-6
+            assert abs(audit["effective_kb"] - kb_expected) < 1e-4
+            assert audit["bits_pct_vs_euc64"] < 3.0
+            assert abs(audit["bits_pct_vs_euc64"] - 2.8381) < 1e-2
+            assert audit["iso16_bits"] == 4.0
+            assert audit["total_layer_muls"] == 0
+            ops = audit["readout_iso16_ops"]
+            assert ops["bits_total"] == 4.0
+            assert ops["per_coordinate_max"] == {"shifts": 2, "adds_subs": 1, "muls": 0}
+            assert ops["isotropic"] is True
+            assert audit["shifts_output_scale"] == 2 * d
+
+
+def test_coordfreeze_deterministic_reduces_ops_and_zero_delta():
+    torch.manual_seed(13)
+    model = build_competitor_run06("Hyp-T3-FWHT-SparseBanach5-Iso16-R8", hidden_dim=32, c=0.25)
+    model.eval()
+    x = torch.randn(20, 32) * 0.5
+    with torch.no_grad():
+        out1 = model.infer_adaptive_coord_freeze(x, eps=0.10, eta=0.05, max_steps=8)
+        out2 = model.infer_adaptive_coord_freeze(x, eps=0.10, eta=0.05, max_steps=8)
+        base = model.infer_adaptive_corrected(x, eps=0.10, max_steps=8)
+        assert torch.equal(out1["y"], out2["y"])
+        assert torch.equal(out1["steps"], out2["steps"])
+        assert torch.isfinite(out1["y"]).all()
+        assert int(out1["steps"].min()) >= 1 and int(out1["steps"].max()) <= 8
+        assert 0.0 <= out1["mean_frozen_fraction_final"] <= 1.0
+        assert 0.0 <= out1["frozen_fraction_steps_mean"] <= 1.0
+        assert out1["core_rows_effective"] <= out1["core_rows_full"]
+        assert out1["core_rows_union_computed"] <= out1["core_rows_full"]
+        assert out1["core_rows_saved_fraction"] >= 0.0
+        assert int(out1["steps_sum"]) <= int(base["steps_sum"])
+        # Com eps=0 (sem parada global) o congelamento por coordenada deve poupar linhas
+        cf0 = model.infer_adaptive_coord_freeze(x, eps=0.0, eta=0.05, max_steps=8)
+        assert torch.isfinite(cf0["y"]).all()
+        assert cf0["core_rows_effective"] <= cf0["core_rows_full"]
+        assert cf0["mean_frozen_fraction_final"] > 0.0
+        assert cf0["core_rows_effective"] < cf0["core_rows_full"]
+        # Zero-delta com cache
+        cache = {"x": x.clone(), "y": out1["y"].clone(), "h": out1["h"].clone()}
+        z = model.infer_adaptive_coord_freeze(x.clone(), eps=0.10, eta=0.05, max_steps=8, cache=cache)
+        assert z["delta_x_zero"] is True and int(z["steps_sum"]) == 0 and z["core_ops"] == 0
+        assert torch.equal(z["y"], cache["y"])
