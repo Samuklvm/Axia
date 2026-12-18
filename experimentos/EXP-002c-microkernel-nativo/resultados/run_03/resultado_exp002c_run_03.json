@@ -1,0 +1,289 @@
+{
+  "experimento": "EXP-002c-microkernel-nativo",
+  "run": "run_03",
+  "timestamp": "2026-12-18T06:47:03Z",
+  "tempo_execucao_segundos": 25.293517400015844,
+  "build": {
+    "compilador": "ziglang cc (clang/LLVM)",
+    "compiler_version": "clang version 22.1.8",
+    "flags": [
+      "-O3",
+      "-march=native",
+      "-shared"
+    ],
+    "dll_axia_v3": "build/axia_q16_v3.dll",
+    "asm_axia_v3": "build/kernel_axia_q16_v3.s",
+    "dll_axia_legacy_v7": "build/axia_q16.dll",
+    "asm_axia_legacy_v7": "build/kernel_axia_q16.s",
+    "dll_euc": "build/euc_fp32.dll"
+  },
+  "c_compilado": true,
+  "compilador_detectado": "ziglang cc (clang/LLVM)",
+  "auditoria_mul": {
+    "source": {
+      "region_found": true,
+      "n_star_in_region": 0,
+      "n_mul_tokens_in_region": 0,
+      "zero_mul_source_region": true
+    },
+    "assembly": {
+      "asm_lines": 27898,
+      "mul_instructions_total": 0,
+      "mul_examples": [],
+      "inference_functions_present": {
+        "axia_q16_load_params_v3": true,
+        "axia_q16_static_r8_batch": true,
+        "axia_q16_adaptive_batch": true,
+        "axia_q16_zero_delta_batch": true
+      },
+      "avx2_int_instructions": {
+        "vpaddd": 246,
+        "vpsubd": 113,
+        "vpminsd": 49,
+        "vpmaxsd": 73,
+        "vpsravd": 35,
+        "vpsllvd": 33,
+        "vpblendvb": 18,
+        "vblendvps": 12
+      },
+      "zero_mul_assembly": true
+    }
+  },
+  "modelo_referencia": {
+    "model": "Hyp-T3-SB5-Dual10-Iso16-R8",
+    "selecao": {
+      "model": "Hyp-T3-SB5-Dual10-Iso16-R8",
+      "origem": "run_08_melhor_mAP",
+      "mAP_hard_run08_mean": 0.9521054163222776,
+      "mAP_hard_run08_std": 0.034559986690317165
+    },
+    "tree": "bal_b2_L8",
+    "seed": 42,
+    "c": 0.25,
+    "dim": 32,
+    "mAP_hard": 0.5007135548964359,
+    "distortion_val_hard": 0.6094110012054443,
+    "effective_bits": 5728.16,
+    "effective_kb": 0.69923828125,
+    "bits_pct_vs_euc64": 2.854033801020408,
+    "iso_idx": 3,
+    "iso_alpha": 0.375,
+    "p_i_n2": 4,
+    "p_damp": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "adds_subs_R8": 3552,
+    "fixed_adds": 480,
+    "nnz_in": 320,
+    "core_nnz": 160
+  },
+  "validacao_numerica": {
+    "static_r8_dll_vs_pytorch_max_err_tangent": 3.343820571899414e-05,
+    "tolerance": 0.001,
+    "static_ok": true,
+    "static_r8_dll_vs_q16ref_max_err": 0.0,
+    "static_r8_dll_vs_q16ref_exact": true,
+    "adaptive_dll_vs_q16ref_max_err": 0.0,
+    "adaptive_dll_vs_q16ref_exact": true,
+    "adaptive_dll_steps_sum": 506,
+    "adaptive_q16ref_steps_sum": 506,
+    "zero_delta_hit_miss_ok": true,
+    "euc_c_vs_pytorch_max_err": 1.4901161193847656e-07
+  },
+  "benchmark": {
+    "n_queries": 100000,
+    "batch_B": 64,
+    "regimes": {
+      "regime_A_batch1": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.437933,
+          "us_per_query_p50": 2.4,
+          "us_per_query_p95": 2.7,
+          "throughput_qps": 410183.54483080545,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 22.000529,
+          "us_per_query_p50": 21.1,
+          "us_per_query_p95": 28.8,
+          "throughput_qps": 45453.452505619294,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 0.5973229999999999,
+          "us_per_query_p50": 0.6,
+          "us_per_query_p95": 0.7,
+          "throughput_qps": 1674136.1039169764,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.446007,
+          "us_per_query_p50": 0.4,
+          "us_per_query_p95": 0.5,
+          "throughput_qps": 2242117.2761862483,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.343284,
+          "us_per_query_p50": 0.3,
+          "us_per_query_p95": 0.4,
+          "throughput_qps": 2913039.9319513873,
+          "n_queries": 100000,
+          "calls": 100000,
+          "batch_n": 1
+        }
+      },
+      "regime_B_batch64": {
+        "euc_fp32_c": {
+          "us_per_query_mean": 2.069991,
+          "us_per_query_p50": 2.0390625,
+          "us_per_query_p95": 2.2184374999999994,
+          "throughput_qps": 483093.8878478216,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "euc_fp32_pytorch": {
+          "us_per_query_mean": 0.5703130000000001,
+          "us_per_query_p50": 0.546875,
+          "us_per_query_p95": 0.753125,
+          "throughput_qps": 1753423.1202865792,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_static_r8": {
+          "us_per_query_mean": 0.19566100000000003,
+          "us_per_query_p50": 0.19375,
+          "us_per_query_p95": 0.1953125,
+          "throughput_qps": 5110880.553610581,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_adaptive_coordfreeze": {
+          "us_per_query_mean": 0.111039,
+          "us_per_query_p50": 0.1078125,
+          "us_per_query_p95": 0.1109375,
+          "throughput_qps": 9005844.793270834,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        },
+        "axia_q16_zero_delta": {
+          "us_per_query_mean": 0.044635,
+          "us_per_query_p50": 0.04375,
+          "us_per_query_p95": 0.0453125,
+          "throughput_qps": 22403943.09398454,
+          "n_queries": 100000,
+          "calls": 1563,
+          "batch_n": 64
+        }
+      }
+    }
+  },
+  "adaptive_2048": {
+    "eps": 0.15,
+    "eta": 0.05,
+    "n": 2048,
+    "mean_steps": 1.97998046875,
+    "steps_sum": 4055,
+    "rows_full": 129760,
+    "rows_effective": 103411,
+    "core_rows_saved_fraction": 0.20305949445129468,
+    "converged_frac": 1.0
+  },
+  "zero_delta_cache_misses": {
+    "batch1": 0,
+    "batch64": 1,
+    "nota": "batch64 tem no maximo 1 miss no ultimo chunk parcial (N=100000 nao e multiplo de 64)"
+  },
+  "comparacao_run_02": {
+    "regime_A_batch1": {
+      "euc_fp32_c": 2.432815,
+      "euc_fp32_pytorch": 22.83214,
+      "axia_q16_static_r8": 1.076939,
+      "axia_q16_adaptive_coordfreeze": 0.7513390000000001,
+      "axia_q16_zero_delta": 0.38132699999999997
+    },
+    "regime_B_batch64": {
+      "euc_fp32_c": 2.059971,
+      "euc_fp32_pytorch": 0.573421,
+      "axia_q16_static_r8": 0.7110699999999999,
+      "axia_q16_adaptive_coordfreeze": 0.335085,
+      "axia_q16_zero_delta": 0.072404
+    }
+  },
+  "criterio_portao3": {
+    "regra": "Axia-Q16 v3 (adaptativo + CoordFreeze e zero-delta) bate Euc-FP32 d=64 (C -O3 e PyTorch 1T) em latencia real nos regimes batch=1 e batch=64.",
+    "checks": {
+      "regime_A_batch1": {
+        "euc_c_us": 2.437933,
+        "euc_pytorch_us": 22.000529,
+        "axia_adaptive_us": 0.446007,
+        "axia_zero_us": 0.343284,
+        "adaptive_beats_euc_c": true,
+        "adaptive_beats_euc_pytorch": true,
+        "zero_beats_euc_c": true,
+        "zero_beats_euc_pytorch": true
+      },
+      "regime_B_batch64": {
+        "euc_c_us": 2.069991,
+        "euc_pytorch_us": 0.5703130000000001,
+        "axia_adaptive_us": 0.111039,
+        "axia_zero_us": 0.044635,
+        "adaptive_beats_euc_c": true,
+        "adaptive_beats_euc_pytorch": true,
+        "zero_beats_euc_c": true,
+        "zero_beats_euc_pytorch": true
+      }
+    },
+    "confirmado": true
+  },
+  "alvos_run_03": {
+    "batch1_adapt_cf_lt_0.60us": true,
+    "batch64_adapt_cf_lt_0.20us": true,
+    "todos_confirmados": true
+  },
+  "portao3_confirmado": true,
+  "portao3_run03_confirmado": true
+}

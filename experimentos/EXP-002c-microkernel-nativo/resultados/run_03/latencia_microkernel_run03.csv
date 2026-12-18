@@ -1,0 +1,11 @@
+regime,modo,us_per_query_mean,us_per_query_p50,us_per_query_p95,throughput_qps,n_queries
+regime_A_batch1,euc_fp32_c,2.437933,2.400000,2.700000,410183.545,100000
+regime_A_batch1,euc_fp32_pytorch,22.000529,21.100000,28.800000,45453.453,100000
+regime_A_batch1,axia_q16_static_r8,0.597323,0.600000,0.700000,1674136.104,100000
+regime_A_batch1,axia_q16_adaptive_coordfreeze,0.446007,0.400000,0.500000,2242117.276,100000
+regime_A_batch1,axia_q16_zero_delta,0.343284,0.300000,0.400000,2913039.932,100000
+regime_B_batch64,euc_fp32_c,2.069991,2.039062,2.218437,483093.888,100000
+regime_B_batch64,euc_fp32_pytorch,0.570313,0.546875,0.753125,1753423.120,100000
+regime_B_batch64,axia_q16_static_r8,0.195661,0.193750,0.195312,5110880.554,100000
+regime_B_batch64,axia_q16_adaptive_coordfreeze,0.111039,0.107813,0.110937,9005844.793,100000
+regime_B_batch64,axia_q16_zero_delta,0.044635,0.043750,0.045312,22403943.094,100000
