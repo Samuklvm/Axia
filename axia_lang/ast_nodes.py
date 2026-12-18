@@ -7,7 +7,7 @@ programas PT e EN com a mesma semântica produzem AST canônica idêntica.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, field, fields, is_dataclass
 from typing import Any, Dict, List, Optional
 
 
@@ -94,6 +94,7 @@ class Program(Node):
     types: List["TypeAlias"] = None  # type: ignore[assignment]
     consts: List["ConstDecl"] = None  # type: ignore[assignment]
     functions: List["FnDecl"] = None  # type: ignore[assignment]
+    portals: List["PortalDecl"] = None  # type: ignore[assignment]
 
     def __post_init__(self):
         if self.imports is None:
@@ -104,6 +105,8 @@ class Program(Node):
             self.consts = []
         if self.functions is None:
             self.functions = []
+        if self.portals is None:
+            self.portals = []
 
 
 @dataclass
@@ -279,6 +282,94 @@ class UnaryOp(Expr):
 @dataclass
 class Paren(Expr):
     inner: Expr = None  # type: ignore[assignment]
+
+
+# ===========================================================================
+# Dialeto declarativo Portal (Camada +5): DBSP -> Web Incremental
+# ===========================================================================
+@dataclass
+class ThemeDecl(Node):
+    """Tema tipado: tokens de design (cor.*, fonte.*, raio.*, sombra.*, espaco.*)
+    + `modo` (dark/light)."""
+    name: str = ""
+    mode: str = "dark"
+    tokens: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class UIStateDecl(Node):
+    """Estado reativo de UI gerenciado por deltas (Δ == 0 não re-renderiza)."""
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+    value: "Expr" = None  # type: ignore[assignment]
+
+
+@dataclass
+class ObjectEntry(Node):
+    key: str = ""
+    value: "Expr" = None  # type: ignore[assignment]
+
+
+@dataclass
+class ActionStmt(Node):
+    """Instrução declarativa de ação de UI.
+
+    kind: definir | anexar | limpar | mesclar | chamar
+    """
+    kind: str = ""
+    target: str = ""
+    expr: Optional["Expr"] = None
+
+
+@dataclass
+class ActionDecl(Node):
+    """Ação de UI: local (`executar`) ou rota HTTP (`rota`, `metodo`, `corpo`,
+    `ao_sucesso`, `ao_erro`). Pode ser marcada [trusted] ou [untrusted]."""
+    name: str = ""
+    provenance: str = "trusted"
+    attrs: Dict[str, "Expr"] = field(default_factory=dict)
+    corpo: List[ObjectEntry] = field(default_factory=list)
+    executar: List[Any] = field(default_factory=list)
+    ao_sucesso: List[ActionStmt] = field(default_factory=list)
+    ao_erro: List[Any] = field(default_factory=list)
+
+
+@dataclass
+class ViewParam(Node):
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+
+
+@dataclass
+class ViewElement(Node):
+    tag: str = ""
+    props: Dict[str, "Expr"] = field(default_factory=dict)
+    pos_args: List["Expr"] = field(default_factory=list)
+    children: List["ViewElement"] = field(default_factory=list)
+
+
+@dataclass
+class ViewDecl(Node):
+    name: str = ""
+    params: List[ViewParam] = field(default_factory=list)
+    root: Optional[ViewElement] = None
+
+
+@dataclass
+class PortalDecl(Node):
+    name: str = ""
+    default_theme: Optional[str] = None
+    themes: List[ThemeDecl] = field(default_factory=list)
+    styles: List[str] = field(default_factory=list)
+    states: List[UIStateDecl] = field(default_factory=list)
+    actions: List[ActionDecl] = field(default_factory=list)
+    views: List[ViewDecl] = field(default_factory=list)
+
+
+@dataclass
+class ActionRef(Expr):
+    """Referência `@acao` usada em props de evento (`ao_clicar=@enviar`)."""
+    name: str = ""
 
 
 def canonical_ast(program: Program) -> Dict[str, Any]:

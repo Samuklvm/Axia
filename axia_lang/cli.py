@@ -43,6 +43,15 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"capacidade linear ProvaPortao: {report['linear_capabilities_checked']} checagens")
     print(f"@no_mul/@cpu.q16(mul=0): {report['no_mul_functions']} funcao(oes) sem multiplicacao")
     print(f"geometria: {report['geometry_checked']} checagens (d=32 / espaco compativel)")
+    portal_rep = report.get("portal")
+    portals = portal_rep if isinstance(portal_rep, list) else ([portal_rep] if portal_rep else [])
+    for pr in portals:
+        print(
+            f"portal: app={pr['nome']} temas={pr['temas']} estados={pr['estados']} "
+            f"acoes={pr['acoes']} visoes={pr['visoes']} nos={pr['nos']} "
+            f"tokens_design={pr['tokens_design']} "
+            f"anti_xss_proveniencia={pr['checks_proveniencia']} portao_ui={pr['checks_portao']}"
+        )
     print("auditoria: OK")
     return 0
 
@@ -92,6 +101,49 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_build_portal(args: argparse.Namespace) -> int:
+    from .portal_compiler import build_portal
+    try:
+        res = build_portal(args.file, args.out)
+    except (AxiaParseError, AxiaStaticError) as exc:
+        _print_static_error(exc)
+        return 1
+    except Exception as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    st = res.get("stats", {})
+    print("Axia Portal — compilacao DBSP -> Web Incremental")
+    print(f"arquivo: {args.file}")
+    print(f"portal: {res['portal']} | tema_padrao: {res['default_theme']}")
+    print(
+        f"resumo: temas={st.get('temas', 0)} estados={st.get('estados', 0)} "
+        f"acoes={st.get('acoes', 0)} visoes={st.get('visoes', 0)} nos={st.get('nos', 0)} "
+        f"tokens_design={st.get('tokens_design', 0)}"
+    )
+    print(f"saida: {res['out_dir']}")
+    for fname in ("index.html", "portal.css", "portal.js", "portal_delta.js", "manifest.json"):
+        fp = res["paths"].get(fname)
+        size = res["files"][fname].encode("utf-8")
+        print(f"  {fname:<16} {len(size):>8} bytes")
+    print("status: OK — Portal-DBSP pronto para servir")
+    return 0
+
+
+def cmd_ui(args: argparse.Namespace) -> int:
+    try:
+        from aria.web_ui import main as web_ui_main
+    except Exception as exc:
+        print(f"ui indisponivel: {exc}", file=sys.stderr)
+        return 1
+    argv: list = ["--port", str(args.port)]
+    if args.no_browser:
+        argv.append("--no-browser")
+    if args.no_llm:
+        argv.append("--no-llm")
+    argv.append("--web" if args.web else "--no-web")
+    return int(web_ui_main(argv) or 0)
+
+
 def cmd_chat(args: argparse.Namespace) -> int:
     try:
         from .chat_cli import main as chat_main
@@ -127,6 +179,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--script", default=None)
     p.add_argument("--no-llm", action="store_true")
     p.set_defaults(func=cmd_chat)
+    p = sub.add_parser(
+        "build-portal", aliases=["construir-portal"],
+        help="compila dialeto Portal (.ax) em HTML+CSS+JS+Portal-DBSP",
+    )
+    p.add_argument("file")
+    p.add_argument("--out", default=str(Path.cwd() / "axia_lang_out" / "portal"))
+    p.set_defaults(func=cmd_build_portal)
+    p = sub.add_parser("ui", help="abre a Aria Studio (Portal-DBSP) no navegador")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-browser", action="store_true")
+    p.add_argument("--no-llm", action="store_true")
+    p.add_argument("--web", dest="web", action="store_true", default=True)
+    p.add_argument("--no-web", dest="web", action="store_false")
+    p.set_defaults(func=cmd_ui)
     return ap
 
 

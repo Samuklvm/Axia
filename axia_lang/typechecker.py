@@ -16,11 +16,14 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .ast_nodes import (
-    Annotation, AssignStmt, BinOp, Block, Call, CallArg, ConstDecl, Expr,
-    ExprStmt, FnDecl, ForStmt, Ident, IfStmt, LetStmt, ListLiteral, Literal,
-    Member, Node, Paren, Program, ReturnStmt, Stmt, TuplePattern, TypeAlias,
-    TypeExpr, TypeParam, UnaryOp,
+    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
+    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
+    LetStmt, ListLiteral, Literal, Member, Node, ObjectEntry, Paren,
+    PortalDecl, Program, ReturnStmt, Stmt, ThemeDecl, TuplePattern, TypeAlias,
+    TypeExpr, TypeParam, UIStateDecl, UnaryOp, ViewDecl, ViewElement,
 )
+
+_UNSET = object()
 
 
 class AxiaStaticError(Exception):
@@ -193,6 +196,7 @@ class TypeChecker:
         self.linear: Dict[str, LinearInfo] = {}
         self.current_no_mul = False
         self.current_fn: Optional[FnDecl] = None
+        self.portal_state_types: Dict[str, TypeInfo] = {}
         self.report = {
             "provenance_checked": 0, "linear_capabilities_checked": 0,
             "no_mul_functions": 0, "geometry_checked": 0, "functions_checked": 0,
@@ -375,12 +379,489 @@ class TypeChecker:
         # checa corpos
         for fn in program.functions:
             self.check_function(fn, fn_types)
+        portal_reports = []
+        for portal in getattr(program, "portals", []) or []:
+            portal_reports.append(self.check_portal(portal))
         self.pop_scope()
         self.report["functions_checked"] = len(program.functions)
         self.report["functions"] = [f.name for f in program.functions]
         self.report["types"] = sorted(self.aliases.keys())
+        if portal_reports:
+            self.report["portal"] = portal_reports[0] if len(portal_reports) == 1 else portal_reports
+            self.report["portal_checked"] = len(portal_reports)
         self.report["ok"] = True
         return dict(self.report)
+
+    # =====================================================================
+    # Dialeto Portal (Camada +5): verificacoes estaticas ineditas
+    # =====================================================================
+    PORTAL_THEME_COLOR_PREFIXES = ("cor", "color")
+    PORTAL_THEME_FONT_PREFIXES = ("fonte", "font", "tipografia")
+    PORTAL_THEME_RADIUS_PREFIXES = ("raio", "radius")
+    PORTAL_THEME_SPACE_PREFIXES = ("espaco", "spacing")
+    PORTAL_THEME_SHADOW_PREFIXES = ("sombra", "shadow")
+    PORTAL_THEME_SCALARS = {
+        "modo", "mode", "linha", "leitura", "transicao", "transition",
+        "blur", "largura", "altura", "peso", "letter_spacing",
+    }
+    PORTAL_ELEMENTS = {
+        "coluna", "linha", "painel", "cartao", "texto", "botao", "campo",
+        "lista", "codigo", "pilula", "divisor", "icone", "markdown",
+        "detalhes", "texto_seguro", "cartao_fonte", "html_cru",
+    }
+    PORTAL_COLOR_STARTS = (
+        "#", "rgb(", "rgba(", "hsl(", "hsla(", "var(", "linear-gradient(",
+        "radial-gradient(", "conic-gradient(", "color-mix(",
+    )
+
+    @staticmethod
+    def _portal_literal(expr: Optional[Expr]) -> Any:
+        if expr is None:
+            return _UNSET
+        if isinstance(expr, Paren):
+            return TypeChecker._portal_literal(expr.inner)
+        if isinstance(expr, Literal):
+            return expr.value
+        if isinstance(expr, UnaryOp) and expr.op == "-" and isinstance(expr.operand, Literal):
+            try:
+                return -expr.operand.value
+            except Exception:
+                return _UNSET
+        if isinstance(expr, ListLiteral):
+            out = []
+            for e in expr.elements:
+                v = TypeChecker._portal_literal(e)
+                if v is _UNSET:
+                    return _UNSET
+                out.append(v)
+            return out
+        return _UNSET
+
+    def check_portal(self, portal: PortalDecl) -> Dict[str, Any]:
+        stats: Dict[str, Any] = {
+            "nome": portal.name, "temas": 0, "estados": 0, "acoes": 0,
+            "visoes": 0, "nos": 0, "tokens_design": 0,
+            "checks_proveniencia": 0, "checks_portao": 0,
+            "tema_padrao": portal.default_theme or "",
+        }
+        if not portal.name:
+            raise AxiaTypeError("portal exige nome", portal)
+        if not portal.themes:
+            raise AxiaTypeError(f"portal '{portal.name}' exige ao menos um bloco tema", portal)
+        theme_names = set()
+        for th in portal.themes:
+            if not th.name:
+                raise AxiaTypeError("tema sem nome", th)
+            if th.name in theme_names:
+                raise AxiaTypeError(f"tema duplicado: {th.name}", th)
+            theme_names.add(th.name)
+            mode = str(th.mode).lower()
+            if mode == "escuro":
+                mode = "dark"
+            elif mode == "claro":
+                mode = "light"
+            if mode not in ("dark", "light"):
+                raise AxiaTypeError(
+                    f"tema '{th.name}': modo deve ser dark ou light, recebido {th.mode!r}", th)
+            n_tokens = 0
+            for key, val in th.tokens.items():
+                prefix = key.split(".")[0]
+                if key in ("modo", "mode"):
+                    mv = str(val).lower()
+                    if mv not in ("dark", "light", "escuro", "claro"):
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token modo invalido {val!r} (use dark/light)", th)
+                    n_tokens += 1
+                    continue
+                if prefix in self.PORTAL_THEME_COLOR_PREFIXES:
+                    if not isinstance(val, str) or not val.strip().lower().startswith(self.PORTAL_COLOR_STARTS):
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token de cor invalido {key}={val!r}", th)
+                elif prefix in self.PORTAL_THEME_FONT_PREFIXES:
+                    if not isinstance(val, str) or not val.strip():
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token de tipografia invalido {key}={val!r}", th)
+                elif prefix in (self.PORTAL_THEME_RADIUS_PREFIXES + self.PORTAL_THEME_SPACE_PREFIXES):
+                    if isinstance(val, bool) or not isinstance(val, (str, int, float)):
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token de raio/espacamento invalido {key}={val!r}", th)
+                elif prefix in self.PORTAL_THEME_SHADOW_PREFIXES:
+                    if not isinstance(val, str) or not val.strip():
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token de sombra invalido {key}={val!r}", th)
+                elif key in self.PORTAL_THEME_SCALARS or prefix in self.PORTAL_THEME_SCALARS:
+                    if isinstance(val, bool) or not isinstance(val, (str, int, float)):
+                        raise AxiaTypeError(
+                            f"tema '{th.name}': token escalar invalido {key}={val!r}", th)
+                else:
+                    raise AxiaTypeError(
+                        f"tema '{th.name}': token de design nao tipado/desconhecido: {key!r}", th)
+                n_tokens += 1
+            if n_tokens == 0:
+                raise AxiaTypeError(f"tema '{th.name}' sem tokens de design", th)
+            stats["temas"] += 1
+            stats["tokens_design"] += n_tokens
+        if portal.default_theme and portal.default_theme not in theme_names:
+            raise AxiaTypeError(
+                f"tema_padrao '{portal.default_theme}' nao existe (temas: {sorted(theme_names)})", portal)
+        if not portal.default_theme:
+            stats["tema_padrao"] = portal.themes[0].name
+
+        # estado_ui reativo
+        self.portal_state_types = {}
+        seen_states = set()
+        for st in portal.states:
+            if not st.name or st.name in seen_states:
+                raise AxiaTypeError(f"estado_ui duplicado ou vazio: {st.name!r}", st)
+            seen_states.add(st.name)
+            t = self.resolve_type(st.type_expr)
+            src = self.infer_expr(st.value, {})
+            self.check_assignable(t, src, st, f"estado_ui {st.name}")
+            lit = self._portal_literal(st.value)
+            if lit is _UNSET:
+                raise AxiaTypeError(
+                    f"estado_ui '{st.name}': valor inicial deve ser literal serializavel", st)
+            self.portal_state_types[st.name] = t
+            self.bind(st.name, t, mutable=True)
+            stats["estados"] += 1
+        if not portal.states:
+            raise AxiaTypeError(f"portal '{portal.name}' exige ao menos um estado_ui", portal)
+
+        # acoes de UI (checagem de ProvaPortao em estado.aplicar)
+        action_names = set()
+        for act in portal.actions:
+            if not act.name or act.name in action_names:
+                raise AxiaTypeError(f"acao duplicada ou vazia: {act.name!r}", act)
+            action_names.add(act.name)
+        for act in portal.actions:
+            self.check_portal_action(act, portal, action_names, stats)
+            stats["acoes"] += 1
+
+        # visoes: anti-XSS por proveniencia + referencias de acao/estado
+        view_names = set()
+        for vd in portal.views:
+            if not vd.name or vd.name in view_names:
+                raise AxiaTypeError(f"visao duplicada ou vazia: {vd.name!r}", vd)
+            view_names.add(vd.name)
+            stats["visoes"] += 1
+            self.push_scope()
+            scope_vars: Dict[str, TypeInfo] = {}
+            for p in vd.params:
+                if p.name in scope_vars:
+                    raise AxiaTypeError(f"visao '{vd.name}': parametro duplicado '{p.name}'", p)
+                pt = self.resolve_type(p.type_expr)
+                scope_vars[p.name] = pt
+                self.bind(p.name, pt, mutable=False)
+            for sname in self.portal_state_types:
+                scope_vars.setdefault(sname, self.portal_state_types[sname])
+            if vd.root is None:
+                self.pop_scope()
+                raise AxiaTypeError(f"visao '{vd.name}' sem arvore de elementos", vd)
+            self.check_view_element(vd.root, scope_vars, action_names, stats)
+            self.pop_scope()
+        if not portal.views:
+            raise AxiaTypeError(f"portal '{portal.name}' exige ao menos uma visao", portal)
+        return stats
+
+    def check_portal_action(self, act: ActionDecl, portal: PortalDecl,
+                            action_names: Set[str], stats: Dict[str, Any]) -> None:
+        if act.provenance not in ("trusted", "untrusted"):
+            raise AxiaTypeError(
+                f"acao '{act.name}': proveniencia deve ser [trusted] ou [untrusted]", act)
+        attrs_lit: Dict[str, Any] = {}
+        for k, v in act.attrs.items():
+            lit = self._portal_literal(v)
+            if lit is _UNSET:
+                raise AxiaTypeError(f"acao '{act.name}': atributo '{k}' deve ser literal", act)
+            attrs_lit[k] = lit
+        rota = attrs_lit.get("rota", attrs_lit.get("route"))
+        if rota is not None:
+            if not isinstance(rota, str) or not rota.startswith("/api/"):
+                raise AxiaTypeError(
+                    f"acao '{act.name}': rota deve comecar com /api/ (recebido {rota!r})", act)
+        metodo = attrs_lit.get("metodo", attrs_lit.get("method"))
+        if metodo is not None and str(metodo).upper() not in ("GET", "POST", "PUT", "DELETE", "PATCH"):
+            raise AxiaTypeError(f"acao '{act.name}': metodo HTTP invalido {metodo!r}", act)
+        periodo = attrs_lit.get("periodo", attrs_lit.get("intervalo_ms", attrs_lit.get("period_ms")))
+        if periodo is not None and (isinstance(periodo, bool) or not isinstance(periodo, (int, float)) or periodo < 0):
+            raise AxiaTypeError(f"acao '{act.name}': periodo invalido {periodo!r}", act)
+        for entry in act.corpo:
+            self._check_action_expr(entry.value)
+        for st in list(act.executar) + list(act.ao_sucesso) + list(act.ao_erro):
+            if isinstance(st, ActionStmt):
+                if st.kind == "chamar":
+                    if st.target not in action_names and st.target != act.name:
+                        raise AxiaTypeError(
+                            f"acao '{act.name}': chamar acao inexistente '{st.target}'", st)
+                else:
+                    self._check_action_expr(st.expr)
+                if st.target and st.kind != "chamar":
+                    root = st.target.split(".")[0]
+                    if root == "estado":
+                        parts = st.target.split(".")
+                        if len(parts) < 2 or parts[1] not in self.portal_state_types:
+                            raise AxiaTypeError(
+                                f"acao '{act.name}': estado_ui inexistente '{st.target}'", st)
+                    elif root not in self.portal_state_types and root not in ("resposta",):
+                        raise AxiaTypeError(
+                            f"acao '{act.name}': estado_ui inexistente '{st.target}'", st)
+            else:
+                self._check_action_apply_gate(st, act, stats)
+                self._check_action_expr(st)
+
+    def _check_action_expr(self, expr: Any) -> Optional[str]:
+        """Valida identificadores de expressao de acao (permissivo com resposta.*)."""
+        if expr is None:
+            return None
+        if isinstance(expr, ActionRef):
+            return "trusted"
+        if isinstance(expr, Literal):
+            return "trusted"
+        if isinstance(expr, Paren):
+            return self._check_action_expr(expr.inner)
+        if isinstance(expr, Ident):
+            if expr.name in self.portal_state_types or expr.name in ("resposta", "estado"):
+                return self.portal_state_types.get(expr.name, TypeInfo("Texto")).provenance or "trusted"
+            return "trusted"
+        if isinstance(expr, Member):
+            return self._check_action_expr(expr.obj)
+        if isinstance(expr, UnaryOp):
+            return self._check_action_expr(expr.operand)
+        if isinstance(expr, BinOp):
+            self._check_action_expr(expr.left)
+            return self._check_action_expr(expr.right)
+        if isinstance(expr, ListLiteral):
+            for e in expr.elements:
+                self._check_action_expr(e)
+            return "trusted"
+        if isinstance(expr, Call):
+            for a in expr.args:
+                self._check_action_expr(a.value)
+            return "trusted"
+        if isinstance(expr, ActionStmt):
+            return self._check_action_expr(expr.expr)
+        # Statements normais dentro de executar { ... }
+        if isinstance(expr, ExprStmt):
+            return self._check_action_expr(expr.expr)
+        if isinstance(expr, LetStmt):
+            return self._check_action_expr(expr.init)
+        if isinstance(expr, AssignStmt):
+            return self._check_action_expr(expr.value)
+        if isinstance(expr, Block):
+            for st in expr.statements:
+                self._check_action_expr(st)
+            return "trusted"
+        if isinstance(expr, ReturnStmt):
+            return self._check_action_expr(expr.value)
+        return "trusted"
+
+    def _walk_apply_calls(self, node: Any):
+        if node is None:
+            return
+        if isinstance(node, Call):
+            path = _callee_path(node.callee)
+            if len(path) >= 2 and path[-1] == "aplicar":
+                yield node
+            for a in node.args:
+                yield from self._walk_apply_calls(a.value)
+            return
+        if isinstance(node, ActionStmt):
+            yield from self._walk_apply_calls(node.expr)
+            return
+        if isinstance(node, ExprStmt):
+            yield from self._walk_apply_calls(node.expr)
+            return
+        if isinstance(node, LetStmt):
+            yield from self._walk_apply_calls(node.init)
+            return
+        if isinstance(node, AssignStmt):
+            yield from self._walk_apply_calls(node.value)
+            return
+        if isinstance(node, Block):
+            for st in node.statements:
+                yield from self._walk_apply_calls(st)
+            return
+        if isinstance(node, IfStmt):
+            yield from self._walk_apply_calls(node.cond)
+            yield from self._walk_apply_calls(node.then_block)
+            yield from self._walk_apply_calls(node.else_branch)
+            return
+        if isinstance(node, ForStmt):
+            yield from self._walk_apply_calls(node.body)
+            return
+        if isinstance(node, ReturnStmt):
+            yield from self._walk_apply_calls(node.value)
+            return
+        if isinstance(node, BinOp):
+            yield from self._walk_apply_calls(node.left)
+            yield from self._walk_apply_calls(node.right)
+            return
+        if isinstance(node, UnaryOp):
+            yield from self._walk_apply_calls(node.operand)
+            return
+        if isinstance(node, Paren):
+            yield from self._walk_apply_calls(node.inner)
+            return
+        if isinstance(node, Member):
+            yield from self._walk_apply_calls(node.obj)
+            return
+
+    def _check_action_apply_gate(self, node: Any, act: ActionDecl, stats: Dict[str, Any]) -> None:
+        for call in self._walk_apply_calls(node):
+            stats["checks_portao"] += 1
+            self.report["linear_capabilities_checked"] += 1
+            pos = _pos_args(call)
+            proof_expr = pos[1] if len(pos) >= 2 else None
+            # aceita apenas variavel ligada a ProvaPortao (let prova = ...) ou
+            # prova explicita inline; nunca fabrica capacidade.
+            proof_ok = False
+            if isinstance(proof_expr, Ident):
+                t = self.lookup(proof_expr.name)
+                proof_ok = t is not None and t.base == "ProvaPortao"
+            elif isinstance(proof_expr, Call):
+                path = _callee_path(proof_expr.callee)
+                proof_ok = bool(path and path[-1] == "aprovar" and len(path) >= 2 and path[-2] == "gate")
+            if not proof_ok or act.provenance == "untrusted":
+                self.report["provenance_checked"] += 1
+                if act.provenance == "untrusted":
+                    raise AxiaProvenanceError(
+                        f"acao [untrusted] '{act.name}' nao pode invocar estado.aplicar sem "
+                        f"ProvaPortao valida (use gate.taint_guard.bloquear)", call)
+                raise AxiaLinearCapabilityError(
+                    f"acao '{act.name}': estado.aplicar exige ProvaPortao como segundo argumento", call)
+            self._check_action_expr(proof_expr)
+
+    def _expr_prov_view(self, expr: Expr, scope_vars: Dict[str, TypeInfo],
+                        action_names: Set[str]) -> str:
+        """Proveniencia de expressao de visao + validacao de raizes/acoes.
+        Retorna 'trusted' ou 'untrusted'."""
+        if isinstance(expr, Paren):
+            return self._expr_prov_view(expr.inner, scope_vars, action_names)
+        if isinstance(expr, Literal):
+            return "trusted"
+        if isinstance(expr, ActionRef):
+            if expr.name not in action_names:
+                raise AxiaTypeError(f"acao referenciada inexistente: @{expr.name}", expr)
+            return "trusted"
+        if isinstance(expr, Ident):
+            if expr.name in ("trusted", "untrusted"):
+                return "trusted"
+            if expr.name in scope_vars:
+                return scope_vars[expr.name].provenance or "trusted"
+            t = self.lookup(expr.name)
+            if t is not None:
+                return t.provenance or "trusted"
+            raise AxiaTypeError(f"variavel nao definida na visao: {expr.name}", expr)
+        if isinstance(expr, Member):
+            if isinstance(expr.obj, Ident) and expr.obj.name == "estado":
+                if expr.name not in self.portal_state_types:
+                    raise AxiaTypeError(f"estado_ui nao declarado: {expr.name}", expr)
+                return self.portal_state_types[expr.name].provenance or "trusted"
+            return self._expr_prov_view(expr.obj, scope_vars, action_names)
+        if isinstance(expr, UnaryOp):
+            return self._expr_prov_view(expr.operand, scope_vars, action_names)
+        if isinstance(expr, BinOp):
+            lp = self._expr_prov_view(expr.left, scope_vars, action_names)
+            rp = self._expr_prov_view(expr.right, scope_vars, action_names)
+            return "untrusted" if "untrusted" in (lp, rp) else "trusted"
+        if isinstance(expr, ListLiteral):
+            provs = [self._expr_prov_view(e, scope_vars, action_names) for e in expr.elements]
+            return "untrusted" if "untrusted" in provs else "trusted"
+        if isinstance(expr, Call):
+            path = _callee_path(expr.callee)
+            name = path[-1] if path else ""
+            if len(path) == 1 and name in ("texto_seguro", "cartao_fonte"):
+                for a in expr.args:
+                    self._expr_prov_view(a.value, scope_vars, action_names)
+                return "trusted"
+            if len(path) == 1 and name == "html_cru":
+                provs = [self._expr_prov_view(a.value, scope_vars, action_names) for a in expr.args]
+                if "untrusted" in provs:
+                    self.report["provenance_checked"] += 1
+                    raise AxiaProvenanceError(
+                        "dado [untrusted] bloqueado em html_cru(...): use texto_seguro(...) "
+                        "ou cartao_fonte(...)", expr)
+                return "trusted"
+            if len(path) == 1 and name in self.functions:
+                for a in expr.args:
+                    self._expr_prov_view(a.value, scope_vars, action_names)
+                return "trusted"
+            raise AxiaTypeError(f"chamada nao permitida em visao: {'.'.join(path) or '?'}", expr)
+        raise AxiaTypeError(f"expressao invalida em visao: {type(expr).__name__}", expr)
+
+    def check_view_element(self, el: ViewElement, scope_vars: Dict[str, TypeInfo],
+                           action_names: Set[str], stats: Dict[str, Any]) -> None:
+        stats["nos"] += 1
+        if el.tag not in self.PORTAL_ELEMENTS:
+            raise AxiaTypeError(
+                f"elemento de visao desconhecido: '{el.tag}' (permitidos: "
+                f"{', '.join(sorted(self.PORTAL_ELEMENTS))})", el)
+        allowed_untrusted = el.tag in ("texto_seguro", "cartao_fonte")
+        for pname, expr in el.props.items():
+            if isinstance(expr, ActionRef):
+                if not pname.startswith("ao_"):
+                    raise AxiaTypeError(
+                        f"@acao so pode ser usada em props de evento ao_* (recebido em '{pname}')", expr)
+                if expr.name not in action_names:
+                    raise AxiaTypeError(f"acao referenciada inexistente: @{expr.name}", expr)
+                continue
+            if pname in ("como",):
+                ok_name = (
+                    (isinstance(expr, Literal) and expr.kind == "str" and bool(expr.value))
+                    or (isinstance(expr, Ident) and bool(expr.name))
+                )
+                if not ok_name:
+                    raise AxiaTypeError(
+                        "prop 'como' espera nome do item de loop (ex.: como=\"msg\" ou como=msg)", el)
+                continue
+            if pname == "classe_se":
+                if not (isinstance(expr, Literal) and expr.kind == "str" and ":" in expr.value):
+                    raise AxiaTypeError("prop 'classe_se' espera string 'classe:condicao'", el)
+                continue
+            if pname in ("estatistica", "formato", "tipo", "icone", "nome", "dominio"):
+                if not isinstance(expr, Literal):
+                    # permite binding de icone etc? nao: literal
+                    self._expr_prov_view(expr, scope_vars, action_names)
+                continue
+            prov = self._expr_prov_view(expr, scope_vars, action_names)
+            if prov == "untrusted" and not allowed_untrusted:
+                self.report["provenance_checked"] += 1
+                stats["checks_proveniencia"] += 1
+                extra = " (html_cru proibido para [untrusted])" if el.tag == "html_cru" else ""
+                raise AxiaProvenanceError(
+                    f"dado [untrusted] bloqueado em <{el.tag} {pname}=...>{extra}: "
+                    f"use texto_seguro(...) ou cartao_fonte(...)", expr)
+            if pname.startswith("ao_") and not isinstance(expr, ActionRef):
+                # aceita tambem identificador simples como nome da acao
+                if isinstance(expr, Ident) and expr.name in action_names:
+                    continue
+                raise AxiaTypeError(f"prop de evento '{pname}' espera @acao", el)
+        for expr in el.pos_args:
+            if isinstance(expr, ActionRef):
+                raise AxiaTypeError("@acao deve ser usada em prop nomeada ao_*", expr)
+            prov = self._expr_prov_view(expr, scope_vars, action_names)
+            if prov == "untrusted" and not allowed_untrusted:
+                self.report["provenance_checked"] += 1
+                stats["checks_proveniencia"] += 1
+                extra = " (html_cru proibido para [untrusted])" if el.tag == "html_cru" else ""
+                raise AxiaProvenanceError(
+                    f"dado [untrusted] bloqueado em <{el.tag}(...)>{extra}: "
+                    f"use texto_seguro(...) ou cartao_fonte(...)", expr)
+        if el.tag == "lista":
+            if "origem" not in el.props:
+                raise AxiaTypeError("elemento lista exige prop 'origem'", el)
+        child_scope = dict(scope_vars)
+        if el.tag == "lista":
+            como = "item"
+            if "como" in el.props:
+                ce = el.props["como"]
+                if isinstance(ce, Literal) and ce.kind == "str":
+                    como = str(ce.value)
+                elif isinstance(ce, Ident):
+                    como = ce.name
+            child_scope[como] = TypeInfo("Texto", provenance="trusted")
+        for child in el.children:
+            self.check_view_element(child, child_scope, action_names, stats)
 
     def is_no_mul_fn(self, fn: FnDecl) -> bool:
         for ann in fn.annotations:

@@ -64,6 +64,43 @@ ONE_CHAR = {
 }
 UNIT_SUFFIXES = ("KiB", "MiB", "GiB", "GB", "MB", "ms", "s")
 
+# Dialeto declarativo Portal (Camada +5): palavras contextuais bilíngues PT/EN.
+# Ficam FORA de KEYWORDS para preservar 100% da gramática Axia v0.1 (nomes de
+# estado como `tema`/`modo` continuam identificadores válidos).
+PORTAL_KEYWORDS: Dict[str, str] = {
+    "portal": "PORTAL",
+    "tema": "THEME", "theme": "THEME",
+    "estado_ui": "UI_STATE", "ui_state": "UI_STATE",
+    "visao": "VIEW", "view": "VIEW",
+    "acao": "ACTION", "action": "ACTION",
+    "estilo": "STYLE", "style": "STYLE",
+    "definir": "SET", "set": "SET",
+    "anexar": "APPEND", "append": "APPEND",
+    "limpar": "CLEAR", "clear": "CLEAR",
+    "mesclar": "MERGE", "merge": "MERGE",
+    "chamar": "CALL", "call": "CALL",
+}
+
+PORTAL_ELEMENT_ALIASES: Dict[str, str] = {
+    "coluna": "coluna", "column": "coluna",
+    "linha": "linha", "row": "linha",
+    "painel": "painel", "panel": "painel",
+    "cartao": "cartao", "card": "cartao",
+    "texto": "texto", "text": "texto",
+    "botao": "botao", "button": "botao",
+    "campo": "campo", "field": "campo", "input": "campo",
+    "lista": "lista", "list": "lista",
+    "codigo": "codigo", "code": "codigo",
+    "pilula": "pilula", "pill": "pilula",
+    "divisor": "divisor", "divider": "divisor",
+    "icone": "icone", "icon": "icone",
+    "markdown": "markdown",
+    "detalhes": "detalhes", "details": "detalhes",
+    "texto_seguro": "texto_seguro", "safe_text": "texto_seguro",
+    "cartao_fonte": "cartao_fonte", "source_card": "cartao_fonte",
+    "html_cru": "html_cru", "raw_html": "html_cru",
+}
+
 
 def tokenize(source: str) -> List[Token]:
     tokens: List[Token] = []
@@ -93,6 +130,29 @@ def tokenize(source: str) -> List[Token]:
         if c == "/" and i + 1 < n and source[i + 1] == "/":
             while i < n and source[i] != "\n":
                 i += 1
+            continue
+        # string tripla (Portal: CSS/estilos crus multi-linha; sem escapes)
+        if c == '"' and source.startswith('"""', i):
+            start = i
+            start_line = line
+            start_col = col_of(i)
+            i += 3
+            out = []
+            closed = False
+            while i < n:
+                if source.startswith('"""', i):
+                    i += 3
+                    closed = True
+                    break
+                ch = source[i]
+                out.append(ch)
+                if ch == "\n":
+                    line += 1
+                    line_start = i + 1
+                i += 1
+            if not closed:
+                raise AxiaLexError("string tripla literal nao fechada", start_line, start_col, src_line(start_line))
+            tokens.append(Token("STRING", "".join(out), start_line, start_col, src_line(start_line)))
             continue
         # string
         if c == '"':

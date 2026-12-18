@@ -5,12 +5,16 @@ from __future__ import annotations
 from typing import Any, List, Optional
 
 from .ast_nodes import (
-    Annotation, AssignStmt, BinOp, Block, Call, CallArg, ConstDecl, Expr,
-    ExprStmt, FnDecl, ForStmt, Ident, IfStmt, ImportDecl, LetStmt, ListLiteral,
-    Literal, Member, Param, Paren, Program, ResourceSpec, ReturnStmt, Stmt,
-    TuplePattern, TypeAlias, TypeExpr, TypeParam, UnaryOp,
+    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
+    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
+    ImportDecl, LetStmt, ListLiteral, Literal, Member, ObjectEntry, Param,
+    Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
+    TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
+    ViewDecl, ViewElement, ViewParam,
 )
-from .lexer import Token, parse_number, tokenize
+from .lexer import (
+    PORTAL_ELEMENT_ALIASES, PORTAL_KEYWORDS, Token, parse_number, tokenize,
+)
 
 
 class AxiaParseError(Exception):
@@ -79,9 +83,19 @@ class Parser:
                 prog.consts.append(self.parse_const())
             elif self.at("AT", "FN"):
                 prog.functions.append(self.parse_fn())
+            elif self.at("IDENT") and self.cur.value == "portal":
+                prog.portals.append(self.parse_portal())
+            elif self.at("IDENT") and self.cur.value in (
+                "tema", "theme", "estado_ui", "ui_state", "visao", "view",
+                "acao", "action", "estilo", "style",
+            ):
+                # Dialeto Portal: declarações também aceitas no nível de topo.
+                if not prog.portals:
+                    prog.portals.append(PortalDecl(**self._span(self.cur), name="AxiaApp"))
+                self._parse_portal_item(prog.portals[-1])
             else:
                 raise AxiaParseError(
-                    "esperado declaracao (importar/tipo/const/fn) no nivel de topo", self.cur)
+                    "esperado declaracao (importar/tipo/const/fn/portal) no nivel de topo", self.cur)
         return prog
 
     def parse_import(self) -> ImportDecl:
@@ -439,6 +453,288 @@ class Parser:
 def parse_source(source: str) -> Program:
     tokens = tokenize(source)
     return Parser(tokens).parse_program()
+
+
+# ===========================================================================
+# Dialeto declarativo Portal (Camada +5): DBSP -> Web Incremental
+# ===========================================================================
+class PortalParserMixin:
+    """Métodos de parsing do dialeto Portal (misturados em Parser abaixo)."""
+
+    def _path_to_expr(self, path: str, tok: Token) -> Expr:
+        parts = path.split(".")
+        expr: Expr = Ident(**self._span(tok), name=parts[0])
+        for part in parts[1:]:
+            expr = Member(**self._span(tok), obj=expr, name=part)
+        return expr
+
+    def _parse_portal_item(self, portal: PortalDecl) -> None:
+        if self.cur.kind != "IDENT":
+            raise AxiaParseError("item de portal esperado (tema/estado_ui/visao/acao/estilo)", self.cur)
+        word = self.cur.value
+        kw = PORTAL_KEYWORDS.get(word)
+        if kw == "THEME":
+            portal.themes.append(self.parse_theme())
+        elif kw == "UI_STATE":
+            portal.states.append(self.parse_ui_state())
+        elif kw == "VIEW":
+            portal.views.append(self.parse_view())
+        elif kw == "ACTION":
+            portal.actions.append(self.parse_action())
+        elif kw == "STYLE":
+            self.advance()
+            value = self.expect("STRING", "texto CSS entre aspas triplas").value
+            self.match("SEMI")
+            portal.styles.append(value)
+        elif word in ("tema_padrao", "default_theme"):
+            self.advance()
+            self.expect("EQ")
+            portal.default_theme = self.expect("STRING", "nome do tema padrao").value
+            self.expect("SEMI")
+        else:
+            raise AxiaParseError(
+                "item de portal desconhecido (use tema/estado_ui/visao/acao/estilo)", self.cur)
+
+    def parse_portal(self) -> PortalDecl:
+        tok = self.expect("IDENT", "portal")
+        if tok.value != "portal":
+            raise AxiaParseError("esperado 'portal'", tok)
+        name = self.expect("IDENT", "nome do portal").value
+        self.expect("LBRACE")
+        portal = PortalDecl(**self._span(tok), name=name)
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco portal sem '}' de fechamento", tok)
+            self._parse_portal_item(portal)
+        self.expect("RBRACE")
+        return portal
+
+    def parse_theme(self) -> ThemeDecl:
+        tok = self.advance()  # tema/theme
+        name = self.expect("IDENT", "nome do tema").value
+        self.expect("LBRACE")
+        tokens: dict = {}
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco tema sem '}' de fechamento", tok)
+            key_tok = self.cur
+            key = self.parse_dotted_name()
+            if key == "mode":
+                key = "modo"
+            if not (self.match("COLON") or self.match("EQ")):
+                raise AxiaParseError("esperado ':' apos token de design", self.cur)
+            value = self.parse_literal_value()
+            self.expect("SEMI")
+            tokens[key] = value
+        self.expect("RBRACE")
+        mode = str(tokens.get("modo", tokens.get("mode", "dark"))).lower()
+        return ThemeDecl(**self._span(tok), name=name, mode=mode, tokens=tokens)
+
+    def parse_ui_state(self) -> UIStateDecl:
+        tok = self.advance()  # estado_ui/ui_state
+        name = self.expect("IDENT", "nome do estado_ui").value
+        self.expect("COLON")
+        te = self.parse_type_expr()
+        self.expect("EQ")
+        value = self.parse_expr()
+        self.expect("SEMI")
+        return UIStateDecl(**self._span(tok), name=name, type_expr=te, value=value)
+
+    def parse_view(self) -> ViewDecl:
+        tok = self.advance()  # visao/view
+        name = self.expect("IDENT", "nome da visao").value
+        self.expect("LPAREN")
+        params: List[ViewParam] = []
+        if not self.at("RPAREN"):
+            while True:
+                ptok = self.cur
+                pname = self.expect("IDENT", "nome do parametro da visao").value
+                self.expect("COLON")
+                pte = self.parse_type_expr()
+                params.append(ViewParam(**self._span(ptok), name=pname, type_expr=pte))
+                if not self.match("COMMA"):
+                    break
+                if self.at("RPAREN"):
+                    break
+        self.expect("RPAREN")
+        if self.match("LBRACE"):
+            # Sintaxe com chaves: visao App() { coluna { ... } }
+            while self.match("SEMI", "COMMA"):
+                pass
+            root = self.parse_view_element()
+            while self.match("SEMI", "COMMA"):
+                pass
+            self.expect("RBRACE")
+        else:
+            root = self.parse_view_element()
+        return ViewDecl(**self._span(tok), name=name, params=params, root=root)
+
+    def parse_view_element(self) -> ViewElement:
+        tok = self.cur
+        if tok.kind != "IDENT":
+            raise AxiaParseError("elemento de visao esperado (ex.: coluna, texto, botao)", tok)
+        raw = self.advance().value
+        tag = PORTAL_ELEMENT_ALIASES.get(raw.lower(), raw.lower())
+        props: dict = {}
+        pos_args: List[Expr] = []
+        if self.match("LPAREN"):
+            if not self.at("RPAREN"):
+                while True:
+                    # Nome de prop pode ser palavra contextual (ex.: `como`, `tipo`)
+                    # desde que seguido de '=' ou ':'; assim a gramática v0.1
+                    # permanece intacta fora do dialeto Portal.
+                    if (self.peek().kind in ("EQ", "COLON")
+                            and self.cur.kind not in ("EOF", "LPAREN", "LBRACE", "STRING", "NUMBER")
+                            and str(self.cur.value).isidentifier()):
+                        pname = self.advance().value
+                        self.advance()  # = ou :
+                        props[pname] = self.parse_view_value()
+                    else:
+                        pos_args.append(self.parse_view_value())
+                    if not self.match("COMMA"):
+                        break
+                    if self.at("RPAREN"):
+                        break
+            self.expect("RPAREN")
+        children: List[ViewElement] = []
+        if self.at("LBRACE"):
+            self.advance()
+            while not self.at("RBRACE"):
+                if self.at("EOF"):
+                    raise AxiaParseError("elemento de visao sem '}' de fechamento", tok)
+                children.append(self.parse_view_element())
+                while self.match("SEMI", "COMMA"):
+                    pass
+            self.expect("RBRACE")
+        return ViewElement(**self._span(tok), tag=tag, props=props, pos_args=pos_args, children=children)
+
+    def parse_view_value(self) -> Expr:
+        if self.at("AT"):
+            at_tok = self.advance()
+            name = self.expect("IDENT", "nome da acao apos @").value
+            return ActionRef(**self._span(at_tok), name=name)
+        return self.parse_expr()
+
+    def parse_object_block(self) -> List[ObjectEntry]:
+        tok = self.expect("LBRACE")
+        entries: List[ObjectEntry] = []
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco corpo sem '}' de fechamento", tok)
+            ktok = self.expect("IDENT", "chave do corpo")
+            if not (self.match("COLON") or self.match("EQ")):
+                raise AxiaParseError("esperado ':' no corpo da acao", self.cur)
+            val = self.parse_expr()
+            entries.append(ObjectEntry(**self._span(ktok), key=ktok.value, value=val))
+            self.match("COMMA", "SEMI")
+        self.expect("RBRACE")
+        return entries
+
+    def parse_action_stmt_block(self, normal_allowed: bool = False) -> List[Any]:
+        tok = self.expect("LBRACE")
+        out: List[Any] = []
+        kind_map = {"SET": "definir", "APPEND": "anexar", "CLEAR": "limpar",
+                    "MERGE": "mesclar", "CALL": "chamar"}
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco de acao sem '}' de fechamento", tok)
+            if self.at("IDENT") and self.cur.value in (
+                "definir", "set", "anexar", "append", "limpar", "clear",
+                "mesclar", "merge", "chamar", "call",
+            ):
+                ktok = self.advance()
+                kind = kind_map[PORTAL_KEYWORDS[ktok.value]]
+                if kind == "limpar":
+                    target = self.parse_dotted_name()
+                    self.expect("SEMI")
+                    out.append(ActionStmt(**self._span(ktok), kind=kind, target=target, expr=None))
+                elif kind == "chamar":
+                    target = self.expect("IDENT", "nome da acao chamada").value
+                    self.expect("SEMI")
+                    out.append(ActionStmt(**self._span(ktok), kind=kind, target=target, expr=None))
+                elif kind == "mesclar":
+                    if self.at("IDENT"):
+                        target = self.parse_dotted_name()
+                        if self.match("EQ"):
+                            expr = self.parse_expr()
+                        else:
+                            expr = self._path_to_expr(target, ktok)
+                    else:
+                        self.expect("EQ")
+                        target = ""
+                        expr = self.parse_expr()
+                    self.expect("SEMI")
+                    out.append(ActionStmt(**self._span(ktok), kind=kind, target=target, expr=expr))
+                else:  # definir / anexar
+                    target = self.parse_dotted_name()
+                    self.expect("EQ")
+                    expr = self.parse_expr()
+                    self.expect("SEMI")
+                    out.append(ActionStmt(**self._span(ktok), kind=kind, target=target, expr=expr))
+            elif normal_allowed:
+                out.append(self.parse_stmt())
+            else:
+                raise AxiaParseError(
+                    "esperado definir/anexar/limpar/mesclar/chamar no bloco da acao", self.cur)
+        self.expect("RBRACE")
+        return out
+
+    def parse_action(self) -> ActionDecl:
+        tok = self.advance()  # acao/action
+        name = self.expect("IDENT", "nome da acao").value
+        provenance = "trusted"
+        if self.match("LBRACKET"):
+            ptok = self.cur
+            prov = self.expect("IDENT", "proveniencia [trusted] ou [untrusted]").value.lower()
+            if prov not in ("trusted", "untrusted"):
+                raise AxiaParseError("proveniencia de acao deve ser trusted ou untrusted", ptok)
+            provenance = prov
+            self.expect("RBRACKET")
+        attrs: dict = {}
+        corpo: List[ObjectEntry] = []
+        executar: List[Any] = []
+        ao_sucesso: List[ActionStmt] = []
+        ao_erro: List[Any] = []
+        # atributos no cabeçalho: acao x [trusted] metodo="POST" rota="/api/..." { ... }
+        while not self.at("LBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("acao sem bloco '{'", tok)
+            key = self.expect("IDENT", "atributo da acao (rota/metodo/periodo...)").value
+            if not (self.match("EQ") or self.match("COLON")):
+                raise AxiaParseError("esperado '=' apos atributo da acao", self.cur)
+            attrs[key] = self.parse_expr()
+        self.expect("LBRACE")
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco acao sem '}' de fechamento", tok)
+            ktok = self.expect("IDENT", "bloco/atributo da acao")
+            word = ktok.value
+            if word in ("corpo", "body"):
+                self.match("COLON", "EQ")
+                corpo.extend(self.parse_object_block())
+            elif word in ("executar", "run"):
+                executar.extend(self.parse_action_stmt_block(normal_allowed=True))
+            elif word in ("ao_sucesso", "on_success"):
+                ao_sucesso.extend(self.parse_action_stmt_block())
+            elif word in ("ao_erro", "on_error"):
+                ao_erro.extend(self.parse_action_stmt_block())
+            else:
+                if not (self.match("EQ") or self.match("COLON")):
+                    raise AxiaParseError("esperado ':' ou '=' apos atributo da acao", self.cur)
+                attrs[word] = self.parse_expr()
+                self.expect("SEMI")
+        self.expect("RBRACE")
+        return ActionDecl(**self._span(tok), name=name, provenance=provenance, attrs=attrs,
+                          corpo=corpo, executar=executar, ao_sucesso=ao_sucesso, ao_erro=ao_erro)
+
+
+# Mistura os métodos do dialeto Portal no Parser (mesma instância/estado).
+for _name in (
+    "_path_to_expr", "_parse_portal_item", "parse_portal", "parse_theme",
+    "parse_ui_state", "parse_view", "parse_view_element", "parse_view_value",
+    "parse_object_block", "parse_action_stmt_block", "parse_action",
+):
+    setattr(Parser, _name, getattr(PortalParserMixin, _name))
 
 
 def parse_file(path: str | Path) -> Program:

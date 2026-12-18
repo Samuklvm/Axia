@@ -509,19 +509,26 @@ class RepoIndexV2:
                     bonus += 1.5
                 if t in file_l:
                     bonus += 3.0
-            first = ""
+            first_raw = ""
             for ln in body.splitlines():
                 if ln.strip():
-                    first = ln.strip()
+                    first_raw = ln.rstrip()
                     break
+            first = first_raw.strip()
+            top_level_def = bool(first_raw) and not first_raw[0].isspace()
             if asked_class and re.match(r"^(?:class|tipo)\s+[A-Za-z]", first):
                 bonus += 8.0
                 if asked_public and not re.match(r"^(?:class|tipo)\s+_", first):
                     bonus += 4.0
+                    if top_level_def:
+                        bonus += 4.0
             if asked_fn and re.match(r"^(?:async\s+def|def|fn)\s+[A-Za-z]", first):
                 bonus += 8.0
                 if asked_public and not re.match(r"^(?:async\s+def|def|fn)\s+_", first):
                     bonus += 6.0
+                    # funcao publica de modulo (top-level) vence metodos internos
+                    if top_level_def:
+                        bonus += 6.0
             if asked_error:
                 if re.search(r"\braise\s+[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception)\b", body):
                     bonus += 10.0
