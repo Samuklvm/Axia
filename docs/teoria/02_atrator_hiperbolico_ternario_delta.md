@@ -370,3 +370,111 @@ Reporta-se AUROC `OOD Padrão` (os 3 estresses originais), AUROC `OOD Hard` (com
 - **Critério D3 (Anti-Alucinação Real):** AUROC $\ge0{,}85$ no **OOD Hard** e redução de erro de ancestralidade $\ge40\%$ em 80% de cobertura seletiva.
 
 Os vereditos honestos serão registrados em `conclusao_run03.md` com os números reais de `resultados/run_03/`.
+
+---
+
+## Adendo v4 (`run_04`): `Shift-Sat` ímpar, `Sparse-CSD-Banach` (K=3/7), Leitura `CSD-2` por Coordenada, Perda Gromov-LCA e `OOD-UltraHard`
+
+### 20. Diagnóstico que motiva a v4
+
+A auditoria da `run_03` isolou seis gargalos: (i) o núcleo Banach denso em $d=32$ tem $n_i\approx21$ pesos ativos por linha e trava $k_i\le-5$, deixando ganho recorrente típico $\sqrt{21}/32\approx0.14$ ($\approx0.16$ com o termo $\frac{L}{1-L}$) e reduzindo o laço a uma perturbação quase linear de $h_0$; (ii) a `Shift-LeakyReLU` esmaga coordenadas negativas em $4\times$, quebrando a simetria dos ortantes da Bola de Poincaré; (iii) o expoente radial global $2^{k_{\text{out}}}$ salta em passos grosseiros de $2\times$; (iv) `lr=0.03` com decaimento imediato e quantização dura precoce produz colapso bimodal de seeds; (v) a amostragem uniforme de pares não alinha o raio/Gromov à profundidade; (vi) o OOD satura em AUROC $1.000$ e o portão de ancestralidade não combina resíduo dos dois nós nem novidade relacional.
+
+### 21. Ativação Ímpar Simétrica 1-Lipschitz Zero-MUL (`Shift-Sat`)
+
+$$\sigma_{\text{sat}}(z)=\operatorname{clip}(z,-1,1)+2^{-2}\big(z-\operatorname{clip}(z,-1,1)\big).$$
+
+- **Paridade estrita:** $\operatorname{clip}(-z,-1,1)=-\operatorname{clip}(z,-1,1)$ e o segundo termo é ímpar; logo $\sigma_{\text{sat}}(-z)=-\sigma_{\text{sat}}(z)$ e todos os $2^d$ ortantes de $\mathbb{B}_c^d$ são preservados (ao contrário da `Shift-LeakyReLU`).
+- **1-Lipschitz exata:** para $|z|\le1$, $\sigma_{\text{sat}}(z)=z$ (inclinação 1); para $|z|>1$, $\sigma_{\text{sat}}(z)=\pm(1+\tfrac14(|z|-1))$ (inclinação $\tfrac14$). Logo $\sup|\sigma'_{\text{sat}}|=1$ e $|\sigma_{\text{sat}}(x)-\sigma_{\text{sat}}(y)|\le|x-y|$ para todo $x,y$.
+- **Operações:** `clip` (comparações), `sub`, bit-shift $\gg2$, `add`; **`MUL=0`** e implementação por identidade ímpar.
+
+### 22. Núcleo `Sparse-CSD-Banach` ($K\in\{3,7\}$) com Tabela CSD por `popcount`
+
+Na quantização do núcleo recorrente $\widehat W_{\text{core}}\in\{-1,0,+1\}^{d\times d}$:
+
+1. **Máscara Top-$K$ por linha:** mantenha os $K$ pesos de maior magnitude $|W_{ij}|$ e zere o restante com fluxo de gradiente via STE (o gradiente atravessa os pesos mascarados, permitindo troca de suporte durante o treino).
+2. **Quantização ternária** $\{-1,0,+1\}$ sobre a matriz mascarada; $n_i=\operatorname{popcount}(\widehat W_i)\in\{0,1,\dots,K\}$.
+3. **Escala diádica de 2 termos (`CSD`, 2 bit-shifts + 1 soma/subtração) por tabela determinística:**
+
+| $n_i$ | $\gamma_{\text{banach}}(n_i)$ (CSD) | Valor | $L_i=n_i\gamma$ | Ganho típico $\sqrt{n_i}\gamma$ |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | $0$ | 0 | 0 | 0 |
+| 1 | $2^{0}-2^{-4}$ | $15/16$ | $15/16=0.9375$ | $0.9375$ |
+| 2 | $2^{-1}-2^{-5}$ | $15/32$ | $15/16=0.9375$ | $0.6629$ |
+| 3 | $2^{-2}+2^{-4}$ | $5/16$ | $15/16=0.9375$ | **$0.5413$** |
+| 4 | $2^{-2}-2^{-6}$ | $15/64$ | $15/16=0.9375$ | $0.4688$ |
+| 5 | $2^{-3}+2^{-4}$ | $3/16$ | $15/16=0.9375$ | $0.4193$ |
+| 6 | $2^{-3}+2^{-5}$ | $5/32$ | $15/16=0.9375$ | $0.3827$ |
+| 7 | $2^{-3}$ | $1/8$ | $7/8=0.875$ | $0.3307$ |
+
+4. **Atenuação inteira aprendível por linha:** $m_i\in\{0,1,2,3\}$ (2 bits/linha), com $\gamma_i=2^{-m_i}\gamma_{\text{banach}}(n_i)$; implementa-se apenas subtraindo $m_i$ dos dois expoentes de shift. Como $m_i\ge0$ e $\gamma_{\text{banach}}$ já satisfaz $L_i\le15/16$, todo o núcleo permanece 100% certificado:
+$$L_i=n_i\gamma_i\le\frac{15}{16}=0.9375<1,\qquad \rho\le\frac{1+L_{\max}}2\le\frac{31}{32}=0.96875<1.$$
+O ganho típico do $K=3$ ($\sqrt3\cdot5/16\approx0.541$) é $\approx7\times$ o do núcleo denso da `run_02/03` ($\approx0.14$), e o número de somas ativas por linha cai $\approx85\%$ ($K=3$) ou $\approx65\%$ ($K=7$).
+
+### 23. Arquitetura v4: `Hyp-T3-SparseBanach{K}-Sat-CSD-R8` e controle `Hyp-T3-Shift-Static-v4`
+
+- **Projeção de entrada não-linear:**
+  $$\tilde x_0=\sigma_{\text{sat}}\!\big(\operatorname{HypT3Shift}_{\text{in}}(x)\big),\qquad h_0=\operatorname{clip}(\tilde x_0,-\Lambda,+\Lambda),\qquad \Lambda=4.0.$$
+- **Laço contrativo certificado** ($t=1,\dots,R$, $R=8$, $p=1$):
+  $$u_t=\operatorname{SparseCSDBanach}_{\text{core}}\!\big(\sigma_{\text{sat}}(h_{t-1})\big)+\tilde x_0+b_{\text{core}},\qquad
+  h_t=h_{t-1}+2^{-1}\big(\operatorname{clip}(u_t,-\Lambda,+\Lambda)-h_{t-1}\big).$$
+  A contração segue do Teorema de Banach: $\sigma_{\text{sat}}$ é 1-Lipschitz, o núcleo tem $\operatorname{Lip}\le L_{\max}\le15/16$ e o passo $p=1$ tem fator $\frac{1+L_{\max}}2<1$; o `clip` é não-expansivo.
+- **Leitura radial fina `CSD-2` por coordenada (7 bits/coord):** com $k_{1,j}\in\{-2,\dots,3\}$, $\delta_{k,j}\in\{1,2,3\}$ e $s_j\in\{-1,0,+1\}$,
+  $$\alpha_{\text{csd},j}=2^{k_{1,j}}+s_j\,2^{k_{1,j}-\delta_{k,j}}\quad(\text{2 shifts + 1 add/sub}),\qquad
+  y=\exp_0^c\!\big(\alpha_{\text{csd}}\odot h_{t^*}\big),$$
+  com $t^*=R$ no treino/avaliação completa e $t^*$ adaptativo na parada. A inferência é sempre dura com `ldexp` + trit de sinal (`MUL=0`); no treino usa-se relaxação contínua $\alpha_{\text{soft}}=2^{k_{1,j}}+s_j2^{k_{1,j}-\delta_{k,j}}$ nos primeiros 200 passos e annealing QAT (`smoothstep` de $\beta=0\to1$ até o passo 400) misturando com o forward duro STE, de modo que a avaliação final coincide com o forward duro treinado. Inicialização estável: $k_{1,j}\leftarrow-2$, $\delta_{k,j}\leftarrow2$, $s_j\leftarrow+1$ (o $k_{\text{in}}$ da projeção é inicializado em $+1$ para manter a saturação do `Shift-Sat` ativa e evitar o colapso afim na região linear $|z|<1$).
+- **Auditoria de memória em $d=32$** ($d_{\text{in}}=32$, `W_in` e `W_core` empacotados a $1{,}67$ bpw):
+  - pesos: $(32\cdot32+32\cdot32)\times1.67=3420.16$ bits;
+  - biases FP32: $(32+32)\times32=2048$ bits;
+  - expoentes `k_in` (5 bits/saída): $32\times5=160$ bits;
+  - atenuação $m_i$ (2 bits/linha): $32\times2=64$ bits;
+  - leitura `CSD-2` (7 bits/coord): $32\times7=224$ bits.
+  - **Total:** $5916.16$ bits $=0.7222$ KB $=2.948\%$ de `Euc-FP32 d=64` ($24.5$ KB), estritamente $<3.2\%$ e **`MUL=0`**. Em $d=16$: $2530.56$ bits $=0.3089$ KB.
+- **Controle justo `Hyp-T3-Shift-Static-v4`:** baseline estático `Hyp-T3-Shift` em $d=32$ treinado sob exatamente a mesma perda aplicável e o mesmo cronograma/otimizador v4 (sem laço, sem `L_eq`, sem warmup de esparsidade), para separar o ganho da perda v4 do ganho da arquitetura `Sparse-CSD-Banach`.
+
+### 24. Treino cirúrgico anti-bimodalidade e alinhamento Gromov-LCA
+
+- **Otimizador:** 400 passos, `AdamW` com $lr=0.04$, warmup linear de 25 passos, decaimento cosseno suave com piso $lr_{\min}=0.008$, `grad_clip_norm=2.0`.
+- **Warmup contínuo da quantização/esparsidade (60 primeiros passos):** interpolação suave (`smoothstep`, $w=3t^2-2t^3$) no espaço de pesos do núcleo: $W(w)=(1-w)W_{\text{cont}}+w(P-N)_{\text{STE}}$, onde $W_{\text{cont}}=W/\overline{|W|}\cdot\sqrt{K/d}$ é a matriz contínua densa normalizada com norma de linha típica $\sqrt K$ (igual aos $K$ pesos ternários $\pm1$), e $(P-N)_{\text{STE}}$ é a máscara Top-$K$ + ternário com STE. A escala CSD de 2 termos é aplicada em todo o caminho; em $w=1$ o núcleo é exatamente `Sparse-CSD-Banach` puro. A avaliação final é sempre 100% dura, `MUL=0`, com $\operatorname{popcount}\le K$.
+- **Amostragem estratificada sem vazamento:** `batch_dist_pairs=2048` composto por **30% pares locais** ($d_{\text{tree}}\le2$), **30% pares ancestral-descendente** e **40% pares uniformes**, todos estritamente retirados de `dist_train_pairs` / `anc_pos_train` do split de treino; o lote de ancestralidade (512) usa `anc_pos_train`/`anc_neg_train`. Nenhum par do split de validação participa de perda ou amostragem.
+- **Perda geométrica v4:**
+  $$\mathcal L_{\text{geom}}(h)=\mathcal L_{\text{dist}}+\lambda_{\text{anc}}\,\mathrm{BCE}_{\text{anc}}+\lambda_{\text{root}}R(y_{\text{root}})^2+\lambda_{\text{rad}}\big[\operatorname{ReLU}(0.65-\tilde r)^2+\operatorname{ReLU}(\tilde r-0.95)^2\big],$$
+  com $\mathcal L_{\text{dist}}=\operatorname{mean}_{(u,v)\in\mathcal B}\frac{|\hat d(u,v)-d_T(u,v)|}{\max(d_T(u,v),1)}$ (distorção relativa absoluta, alinhada à métrica oficial; sob a amostragem estratificada 30% local + 30% ancestral, o termo quadrático da `run_03` sobrepondera pares curtos e colapsa a escala radial), $\lambda_{\text{anc}}=1.0$, $\lambda_{\text{root}}=0.1$, $\lambda_{\text{rad}}=0.15$.
+- **Alinhamento Radial/Gromov-LCA** ($\lambda_{\text{gromov}}=0.25$), somente treino, com escala positiva aprendível livre $s_g=e^{\log s_g}$ aplicada aos pares e nós do lote de treino:
+  $$\mathcal L_{\text{gromov}}=\operatorname{mean}_{(u,v)}\!\left[\left(\frac{g(u,v)/s_g-\operatorname{LCA}_{\text{true}}(u,v)}{1+\operatorname{LCA}_{\text{true}}(u,v)}\right)^2\right]+\operatorname{mean}_{n}\!\left[\left(\frac{r_c(n)/s_g-d_{\text{tree}}(n)}{1+d_{\text{tree}}(n)}\right)^2\right],$$
+  onde $g(u,v)=\tfrac12(r_c(u)+r_c(v)-d_c(u,v))$ é o produto de Gromov na origem e $r_c=\operatorname{dist}_c(0,\cdot)$.
+- **Perda total:** $\mathcal L_{\text{total}}=0.35\,\mathcal L_{\text{geom}}(h_{R/2})+0.65\,\mathcal L_{\text{geom}}(h_R)+\lambda_{\text{eq}}\mathcal L_{\text{eq}}+\lambda_{\text{gromov}}\mathcal L_{\text{gromov}}(h_R)$, com $\mathcal L_{\text{eq}}$ normalizada e `stopgrad` da `run_03` e $\lambda_{\text{eq}}=0.25$.
+
+### 25. `OOD-UltraHard` e Portão Epistêmico Relacional ($\vdash$)
+
+- **OOD Padrão e OOD Hard** (mantidos idênticos à `run_03` para comparabilidade): `ood_noise`, `ood_perm`, `ood_contradict`; `ood_near_manifold` ($\sigma\in[0.25,0.50]\operatorname{std}(X)$), `ood_cross_tree`.
+- **`OOD-UltraHard`** (novos estresses não saturados):
+  1. `ood_subtle_noise`: perturbação gaussiana sutil com $\sigma=0.15\operatorname{std}(x)$ perto do manifold;
+  2. `ood_chimera_interp`: interpolação convexa $0.5x_a+0.5x_b$ entre nós de **subárvores distintas** (mesmo envelope estatístico, conceitos quiméricos dentro da envoltória convexa);
+  3. `ood_cross_tree`: vetores estruturais de outra topologia (reutilizado para compor o agregado UltraHard).
+- **Portão Relacional ($\vdash$) para pares $(u,v)$:** o escore de incerteza do par combina, com padronização por mediana/desvio apenas do conjunto ID:
+  (i) inverso da margem de decisão do cone/ancestralidade $u_{\text{margem}}=4p(1-p)$, com $p=\sigma(a\,s_{\text{anc}}+b)$ calibrado por Platt no treino;
+  (ii) energia residual de convergência do par $\delta_R(u)+\delta_R(v)$ (modelos em laço; ausente em estáticos);
+  (iii) novidade relacional $\max(d_{\min}(u),d_{\min}(v))$ aos protótipos do split de treino.
+  Reporta-se AUROC `OOD Padrão`, `OOD Hard`, `OOD-UltraHard` (agregado e por tipo, incluindo `ood_chimera_interp`), e curva Risco-Cobertura de erro de ancestralidade e MAE de LCA em 100/90/80/70%, com redução em 80%.
+
+### 26. Grade experimental da `run_04`
+
+- **Novos modelos $R=8$:** `Hyp-T3-SparseBanach3-Sat-CSD-R8` ($K=3$) e `Hyp-T3-SparseBanach7-Sat-CSD-R8` ($K=7$), em 4 árvores $\times$ 2 dims $\{16,32\}$ $\times$ 4 curvaturas $\{0.05,0.1,0.25,0.5\}$ $\times$ 3 seeds $[42,137,2026]$ = **192 treinos**.
+- **Controle justo:** `Hyp-T3-Shift-Static-v4` em $d=32$: 4 árvores $\times$ 4 curvaturas $\times$ 3 seeds = **48 treinos**.
+- **Pós-treinos em $c^*_J$:** 24 por modelo novo + 12 do controle: extrapolação $4\times$ e $16\times$ ($R=8\to32\to128$), parada adaptativa ($\tau_0=1.0$, $\varepsilon\in\{0.01,0.03,0.05,0.10,0.15\}$) com contagem efetiva de ADDs/SUBs e SHIFTs, zero-delta, OOD Padrão + Hard + UltraHard + risco-cobertura relacional, latência CPU 1 thread.
+- **Baselines:** métricas da `run_02`/`run_03` carregadas; representantes `Euc-FP32-Static d=64`, `Hyp-T3-Shift-Static (run_02) d=32`, `Hyp-T3-Banach-R8 (run_02) d=32` e `Hyp-T3-Banach-NL-Rad-R8 (run_03) d=32` retreinados deterministicamente em `bal_b2_L8` seed 42 ($c^*_J$ das respectivas rodadas) para OOD UltraHard, risco-cobertura relacional, latência e ops.
+
+#### 26.1 Nota de implementação (auditoria e estabilidade numérica)
+
+- A auditoria de memória em $d=32$ fecha em exatamente $5916{,}16$ bits $=0{,}7222$ KB $=2{,}948\%$ de `Euc-FP32 d=64` ($<3{,}2\%$); todos os `MUL` de camada são zero na inferência dura, e a `Shift-Sat` é contabilizada como `clip`+`sub`+`ldexp`+`add`.
+- O contador de operações distingue por passo: `shifts_projection` ($d$), `shifts_input_sat` ($d$), `shifts_core` ($2dT$, CSD de 2 termos), `shifts_core_sat` ($dT$), `shifts_damping` ($dT$) e `shifts_output_scale` ($2d$, `CSD-2`); ADDs/SUBs fixos (projeção+`Shift-Sat` de entrada+leitura) e por passo (núcleo esparso+`Shift-Sat` do estado+combinação CSD+bias+adição de $\tilde x_0$+diferença+atualização) são auditados separadamente em `fixed_adds`, `per_step_adds`, `adds_subs_R8` e usados na parada adaptativa.
+- O controle `Hyp-T3-Shift-Static-v4` usa a mesma $\mathcal L_{\text{geom}}$ (L1), o mesmo $\mathcal L_{\text{gromov}}$, o mesmo otimizador/cronograma e a mesma amostragem estratificada; por ser estático não possui $\mathcal L_{\text{eq}}$, warmup de esparsidade nem annealing de leitura.
+
+### 27. Critérios falsificáveis da `run_04`
+
+- **A4 (Vitória Geométrica + Ranking + Sem Bimodalidade):** em $d=32$ (`<3.2%` bits, `MUL=0`), um `Sparse-CSD-Banach` atinge mAP $\ge0.93$ com $\operatorname{std}(\text{mAP})\le0.06$, distorção $\le0.22$, MAE LCA $<0.95$, erro base de ancestralidade $\le0.05$, e supera ou empata em Pareto o controle justo `Static-v4` na fronteira (mAP, distorção, ancestralidade, ops efetivas).
+- **B4 (Banach 16× Inquebrável):** 24/24 execuções por modelo novo com $\|h_{128}\|_\infty\le\Lambda$, $\hat\lambda<0$ e queda média de mAP $\le0.02$.
+- **C4 (Economia $\Delta$ + Corte de Operações):** economia média de passos $\ge30\%$ com queda de mAP $\le0.015$, redução massiva de ADDs/SUBs ativos (núcleo esparso $K\in\{3,7\}$), raiz sem bug ($<8$ passos) e `0` ops em zero-delta.
+- **D4 (Anti-Alucinação Real + Portão Relacional):** AUROC $\ge0.85$ no `OOD-UltraHard` (incluindo `ood_chimera_interp`) **e** redução de erro de ancestralidade $\ge45\%$ em 80% de cobertura seletiva.
+
+Os vereditos honestos serão registrados em `conclusao_run04.md` com os números reais de `resultados/run_04/`.
