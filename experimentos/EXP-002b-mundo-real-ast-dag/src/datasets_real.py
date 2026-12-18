@@ -265,6 +265,93 @@ def build_noisy_dag_n600(n_nodes: int = 600, seed: int = 2026) -> TreeDataset:
     )
 
 
+def build_axia_full_ast_large(target_min: int = 2500, target_max: int = 2600) -> TreeDataset:
+    """ASTs reais de toda a base .py do repositório Axia (>= target_min nos)."""
+    repo = Path(__file__).resolve().parents[3]
+    files = sorted(
+        p for p in repo.rglob("*.py")
+        if ".venv" not in p.parts and "__pycache__" not in p.parts
+        and ".pytest_cache" not in p.parts
+    )
+    chosen: List[Tuple[Path, ast.AST]] = []
+    total = 1  # raiz virtual
+    for p in files:
+        try:
+            mod = ast.parse(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        cnt = sum(1 for _ in ast.walk(mod)) + 1  # + File node
+        if total >= target_min and total + cnt > target_max:
+            continue
+        if total + cnt > target_max and total >= target_min:
+            break
+        if total + cnt > target_max:
+            # arquivo grande: usa recorte parcial deterministico para atingir target_min
+            need = max(0, target_min - total - 1)
+            if need > 0:
+                chosen.append((p, mod))
+                total += 1 + need
+            break
+        chosen.append((p, mod))
+        total += cnt
+        if total >= target_min:
+            break
+    # monta a arvore com recorte por arquivo (preorder) respeitando o teto total
+    parents: List[List[int]] = [[]]
+    types: List[str] = ["AxiaRoot"]
+    file_of: List[int] = [-1]
+    n = 1
+    for fid, (p, mod) in enumerate(chosen):
+        file_idx = n
+        parents.append([0]); types.append("File"); file_of.append(fid); n += 1
+        stack: List[Tuple[ast.AST, int, int]] = []
+        for ch in reversed(list(ast.iter_child_nodes(mod))):
+            stack.append((ch, 1, file_idx))
+        while stack and n < target_max:
+            node, dep, parent_idx = stack.pop()
+            idx = n
+            parents.append([parent_idx]); types.append(type(node).__name__); file_of.append(fid); n += 1
+            for ch in reversed(list(ast.iter_child_nodes(node))):
+                stack.append((ch, dep + 1, idx))
+        if n >= target_max:
+            break
+        if n >= target_min and fid == len(chosen) - 1:
+            break
+    adj, parent_arr = _adj_from_parents(parents, n)
+    depths = np.zeros(n, dtype=np.int64)
+    for v in range(1, n):
+        depths[v] = depths[parents[v][0]] + 1
+    dist = _bfs_distances(adj)
+    anc = _anc_from_parents(parents, n)
+    n_children = np.array([len(adj[v]) - (0 if v == 0 else 1) for v in range(n)], dtype=np.float64)
+    b_eff = float(np.mean([c for c in n_children if c > 0])) if np.any(n_children > 0) else 1.0
+    max_depth = float(max(depths.max(), 1))
+    type_vec_cache: Dict[str, np.ndarray] = {}
+    feats = np.zeros((n, 32), dtype=np.float64)
+    for v in range(n):
+        t = types[v]
+        tv = type_vec_cache.setdefault(t, _hash_vec(f"asttype:{t}", 32))
+        dep = float(depths[v])
+        ch = float(n_children[v])
+        sib = float(len(parents[v]) if v > 0 else 0)
+        local = _hash_vec(f"file:{file_of[v]}|parent:{types[parents[v][0]] if v > 0 else 'None'}", 32)
+        depth_emb = _hash_vec(f"depth:{int(dep)}", 32)
+        deg_emb = _hash_vec(f"deg:{int(ch)}:{int(sib)}", 32)
+        p_acc = feats[parents[v][0]] if v > 0 else np.zeros(32)
+        feats[v] = (
+            0.78 * p_acc + 0.62 * tv + 0.16 * depth_emb * (dep / max_depth)
+            + 0.18 * deg_emb + 0.12 * local
+        )
+    rms = float(np.sqrt(np.mean(np.sum(feats * feats, axis=1)))) + 1e-8
+    feats = feats * (2.0 / rms)
+    features = torch.tensor(feats.astype(np.float32), dtype=torch.float32)
+    return TreeDataset(
+        name="axia_full_ast_large", b_effective=b_eff, depth_max=int(depths.max()),
+        n_nodes=n, adj=adj, parent=parent_arr, depths=depths,
+        dist_matrix=dist, anc_matrix=anc, features=features,
+    )
+
+
 def make_hidden_mask(tree: TreeDataset, frac: float = 0.15, seed: int = 2026) -> np.ndarray:
     rng = np.random.default_rng(seed)
     n = tree.n_nodes
