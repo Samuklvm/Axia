@@ -43,6 +43,16 @@ from .train_run04 import (
     gromov_alignment_loss,
     sample_stratified_batch,
 )
+from .layers_run05 import (
+    ISO_CSD_BITS,
+    S5,
+    S7,
+    HypT3SparseBanachIsoCSDModel,
+    IsoCSDScalarReadout,
+    audit_isocsd_ops_and_memory,
+    build_competitor_run05,
+)
+from .train_run05 import sample_stratified_batch_v5
 
 LAMBDA = 4.0
 
@@ -827,3 +837,198 @@ def test_stratified_sampling_and_gromov_zero_validation_leakage():
         b2["u"][:64], b2["v"][:64], labels,
     )
     assert torch.isfinite(loss_geom)
+
+# ---------------------------------------------------------------------------
+# Smoke tests obrigatorios da run_05 (IsoCSD global, K=5/7, bits < 3%)
+# ---------------------------------------------------------------------------
+
+
+def test_isocsd_global_strictly_isotropic_shifts_adds_mul0_and_bits():
+    import torch.nn.functional as F
+
+    torch.manual_seed(3)
+    u = torch.randn(8, 32, dtype=torch.float64)
+    v = torch.randn(8, 32, dtype=torch.float64)
+    rd = IsoCSDScalarReadout(dim=32, c=0.25)
+    assert abs(rd.hard_alpha_value() - 1.0) < 1e-12  # init neutra alpha=1.0
+    combos = [
+        (0, 1, 0, 0), (-2, 1, -1, -1), (2, 2, 1, 1),
+        (-1, 2, 1, -1), (0, 1, -1, 1), (1, 2, -1, 0),
+    ]
+    for k1, d1, s1, s2 in combos:
+        with torch.no_grad():
+            rd.k1_soft.fill_(float(k1))
+            rd.d1_soft.fill_(float(d1))
+            rd.s1_soft.fill_(float(s1))
+            rd.s2_soft.fill_(float(s2))
+        alpha = rd.hard_alpha_value()
+        assert alpha > 0.0
+        su = rd.scale_hard(u)
+        sv = rd.scale_hard(v)
+        # alpha_iso = 2^k1 + s1 2^(k1-d1) + s2 2^(k1-d1-2) exato via ldexp
+        d2 = d1 + 2
+        exp_alpha = 2.0 ** k1 + s1 * 2.0 ** (k1 - d1) + s2 * 2.0 ** (k1 - d2)
+        assert abs(alpha - exp_alpha) < 1e-12
+        assert torch.allclose(su, alpha * u, atol=1e-12)
+        assert torch.allclose(sv, alpha * v, atol=1e-12)
+        # Isotropical exata: cosseno preservado bit-a-bit (ate tolerancia numerica)
+        cos_in = F.cosine_similarity(u, v, dim=-1)
+        cos_out = F.cosine_similarity(su, sv, dim=-1)
+        assert torch.allclose(cos_out, cos_in, atol=1e-12)
+        # Todos os ortantes preservados (sinal de cada coordenada inalterado)
+        assert torch.equal(torch.sign(su), torch.sign(u))
+        assert torch.equal(torch.sign(sv), torch.sign(v))
+
+    # Ops e memoria: 3 shifts + 2 add/sub por coordenada, MUL=0, <=12 bits totais
+    assert ISO_CSD_BITS <= 12.0
+    for d in (16, 32):
+        model = build_competitor_run05(S5, hidden_dim=d, c=0.25)
+        audit = audit_isocsd_ops_and_memory(model)
+        assert audit["matrix_muls"] == 0
+        assert audit["scalar_muls"] == 0
+        assert audit["total_layer_muls"] == 0
+        assert audit["iso_bits"] == ISO_CSD_BITS
+        assert audit["csd2_bits"] == 0.0
+        assert audit["shifts_output_scale"] == 3 * d
+        ops = audit["readout_isocsd_ops"]
+        assert ops["shifts"] == 3 * d
+        assert ops["adds_subs"] == 2 * d
+        assert ops["muls"] == 0
+        assert ops["per_coordinate"] == {"shifts": 3, "adds_subs": 2, "muls": 0}
+        assert ops["bits_total"] <= 12.0
+        assert ops["isotropic"] is True
+
+
+def test_sparse_banach_k5_k7_popcount_banach_and_contraction_r128():
+    import copy
+
+    for K, model_name in ((5, S5), (7, S7)):
+        for d in (16, 32):
+            for seed in (0, 42, 2026):
+                torch.manual_seed(seed)
+                model = build_competitor_run05(model_name, hidden_dim=d, c=0.5)
+                with torch.no_grad():
+                    model.core.weight.copy_(torch.randn(d, d) * 10.0)
+                    model.core.weight[0] = 0.0
+                    model.core.weight[1] = 1e4
+                    model.core.m_soft.uniform_(-5.0, 8.0)
+                W_hat = model.core.hard_gates()[2]
+                popcounts = (W_hat.abs() > 0.5).sum(dim=1)
+                assert int(popcounts.max().item()) <= K
+                cert = model.core.banach_certificate()
+                assert cert["all_strictly_lt_1"] is True
+                assert cert["max_product"] <= 15.0 / 16.0 + 1e-9
+                assert cert["max_product"] < 1.0
+                assert cert["rho_banach"] < 1.0
+                assert all(p <= 15.0 / 16.0 + 1e-9 for p in cert["row_products"])
+                audit = audit_isocsd_ops_and_memory(model, n_iters=128)
+                assert audit["total_layer_muls"] == 0
+                assert audit["banach_cert_ok"] is True
+                assert audit["popcount_max"] <= K
+
+        # Contracao estrita ate R=128 em FP64 (n_i=K para K=5; n_i=6 para K=7)
+        torch.manual_seed(11 + K)
+        d = 32
+        model = build_competitor_run05(model_name, hidden_dim=d, c=0.25)
+        with torch.no_grad():
+            model.core.m_soft.zero_()
+            n_nonzero = 5 if K == 5 else 6
+            W = torch.full((d, d), 5.0)
+            W[:, n_nonzero:] = 0.0
+            for i in range(d):
+                if i % 2 == 1:
+                    W[i, 1] = -5.0
+            model.core.weight.copy_(W)
+        cert_test = model.core.banach_certificate()
+        assert abs(cert_test["max_product"] - 15.0 / 16.0) < 1e-9
+        model64 = copy.deepcopy(model).double()
+        with torch.no_grad():
+            h0 = torch.clamp(torch.randn(2, d, dtype=torch.float64) * 0.5, -2.0, 2.0)
+            hx = torch.clamp(torch.randn(2, d, dtype=torch.float64), -1.0, 1.0)
+            hy = torch.clamp(hx + 0.35, -4.0, 4.0)
+            d_prev = (hx - hy).abs().max().item()
+            assert d_prev > 0.0
+            for t in range(1, 129):
+                nx = model64.step_from_state(hx, h0, hard=True)
+                ny = model64.step_from_state(hy, h0, hard=True)
+                assert torch.isfinite(nx).all() and torch.isfinite(ny).all()
+                assert nx.abs().max().item() <= LAMBDA + 1e-5
+                assert ny.abs().max().item() <= LAMBDA + 1e-5
+                d_new = (nx - ny).abs().max().item()
+                assert d_new < d_prev, f"K={K} contracao falhou em t={t}: {d_new} >= {d_prev}"
+                d_prev = d_new
+                hx, hy = nx, ny
+            assert d_prev < 0.02
+
+        # 0 NaN com entradas extremas ate R=128; gradiente finito e STE vivo
+        torch.manual_seed(19 + K)
+        model32 = build_competitor_run05(model_name, hidden_dim=32, c=0.25)
+        x_ext = torch.randn(10, 32) * 1e4
+        x_ext[0] = 1e4
+        x_ext[1] = -1e4
+        x_ext[2] = 0.0
+        with torch.no_grad():
+            for hard in (True, False):
+                traj = model32.forward_trajectory(x_ext, hard=hard, n_iters=128)
+                assert torch.isfinite(traj["h"]).all()
+                assert traj["h"].abs().max().item() <= LAMBDA + 1e-5
+                for v in traj["delta_l1"]:
+                    assert torch.isfinite(v)
+                y = model32.decode(traj["h"], hard=hard)
+                assert torch.isfinite(y).all()
+        model32.train()
+        model32.set_readout_quant_beta(0.5)
+        x_b = torch.randn(12, 32) * 0.3
+        y_b = model32(x_b, hard=False)
+        (y_b * y_b).sum().backward()
+        for p in model32.parameters():
+            assert p.grad is not None
+            assert torch.isfinite(p.grad).all()
+        for p in (model32.readout.k1_soft, model32.readout.d1_soft, model32.readout.s1_soft, model32.readout.s2_soft):
+            assert p.grad is not None and torch.isfinite(p.grad).all()
+        W_hat = model32.core.hard_gates()[2]
+        zero_mask = W_hat.abs() < 0.5
+        if int(zero_mask.sum().item()) > 0:
+            assert torch.all(model32.core.weight.grad[zero_mask].abs() > 1e-10)
+
+
+def test_run05_bits_pct_below_3_percent_and_sampling_zero_leakage():
+    for d, kb_expected, bits_expected in (
+        (16, 0.2965, 2428.56),
+        (32, 0.6961, 5702.16),
+    ):
+        model = build_competitor_run05(S7, hidden_dim=d, c=0.25)
+        audit = audit_isocsd_ops_and_memory(model)
+        assert abs(audit["effective_bits"] - bits_expected) < 1e-6
+        assert abs(audit["effective_kb"] - kb_expected) < 1e-4
+        assert audit["bits_pct_vs_euc64"] < 3.0
+        if d == 32:
+            assert abs(audit["bits_pct_vs_euc64"] - 2.8408) < 1e-2
+            assert audit["effective_kb"] < 0.03 * 24.5
+
+    # Amostragem v5: 70% uniformes + 15% locais + 15% ancestrais, so treino
+    from .exp001_bridge import generate_all_trees, build_pair_splits
+
+    tree = generate_all_trees()["bal_b2_L8"]
+    splits = build_pair_splits(tree, seed=42, val_ratio=0.20)
+    splits_train_only = {
+        k: splits[k] for k in ("dist_train_pairs", "anc_pos_train", "anc_neg_train")
+    }
+    strata = build_train_strata(splits_train_only, tree)
+    n_total = 2048
+    assert int(round(0.15 * n_total)) == 307
+    assert n_total - 2 * 307 == 1434
+    train_unordered = {tuple(sorted(map(int, p))) for p in splits["dist_train_pairs"]}
+    train_anc = {(int(u), int(v)) for u, v in splits["anc_pos_train"]}
+    val_unordered = {tuple(sorted(map(int, p))) for p in splits["dist_val_pairs"]}
+    val_anc_undir = {tuple(sorted(map(int, p))) for p in splits["anc_pos_val"]}
+    g = torch.Generator().manual_seed(11)
+    for _ in range(3):
+        batch = sample_stratified_batch_v5(strata, n_total=n_total, generator=g)
+        assert batch["u"].shape == (n_total,)
+        for i in range(n_total):
+            u, v = int(batch["u"][i]), int(batch["v"][i])
+            key_u = tuple(sorted((u, v)))
+            assert (key_u in train_unordered) or ((u, v) in train_anc)
+            assert key_u not in val_unordered and key_u not in val_anc_undir
+            assert u != v
