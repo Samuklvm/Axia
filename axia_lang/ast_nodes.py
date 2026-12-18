@@ -1,0 +1,285 @@
+"""AST canônica da linguagem Axia v0.1.
+
+Os campos de diagnóstico (`line`, `col`, `source_line`) permitem mensagens de
+erro com linha/coluna/trecho, mas são excluídos de `to_canonical()` — assim
+programas PT e EN com a mesma semântica produzem AST canônica idêntica.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, fields, is_dataclass
+from typing import Any, Dict, List, Optional
+
+
+def _canon(obj: Any) -> Any:
+    if is_dataclass(obj) and not isinstance(obj, type) and hasattr(obj, "to_canonical"):
+        return obj.to_canonical()
+    if isinstance(obj, list):
+        return [_canon(x) for x in obj]
+    if isinstance(obj, tuple):
+        return [_canon(x) for x in obj]
+    if isinstance(obj, dict):
+        return {str(k): _canon(v) for k, v in obj.items()}
+    return obj
+
+
+@dataclass
+class Node:
+    line: int = 0
+    col: int = 0
+    source_line: str = ""
+
+    def to_canonical(self) -> Any:
+        out: Dict[str, Any] = {"node": type(self).__name__}
+        for f in fields(self):
+            if f.name in ("line", "col", "source_line"):
+                continue
+            out[f.name] = _canon(getattr(self, f.name))
+        return out
+
+    def span_str(self) -> str:
+        return f"linha {self.line}, coluna {self.col}"
+
+
+@dataclass
+class TypeParam(Node):
+    """Parâmetro de bracket de tipo.
+
+    kind='kw' → name=..., value=... (ex.: d=32, n=2600, c=0.05)
+    kind='type' → type=TypeExpr (ex.: Q16, Entrada, Natural, L1[d=32])
+    """
+    kind: str = "type"
+    name: Optional[str] = None
+    value: Any = None
+    type: Optional["TypeExpr"] = None
+
+
+@dataclass
+class TypeExpr(Node):
+    base: str = ""
+    params: List[TypeParam] = None  # type: ignore[assignment]
+    provenance: Optional[str] = None
+    resources: List["ResourceSpec"] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.params is None:
+            self.params = []
+        if self.resources is None:
+            self.resources = []
+
+
+@dataclass
+class ResourceSpec(Node):
+    name: str = ""
+    args: List["CallArg"] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.args is None:
+            self.args = []
+
+
+@dataclass
+class Annotation(Node):
+    name: str = ""
+    args: List["CallArg"] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.args is None:
+            self.args = []
+
+
+@dataclass
+class Program(Node):
+    imports: List["ImportDecl"] = None  # type: ignore[assignment]
+    types: List["TypeAlias"] = None  # type: ignore[assignment]
+    consts: List["ConstDecl"] = None  # type: ignore[assignment]
+    functions: List["FnDecl"] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.imports is None:
+            self.imports = []
+        if self.types is None:
+            self.types = []
+        if self.consts is None:
+            self.consts = []
+        if self.functions is None:
+            self.functions = []
+
+
+@dataclass
+class ImportDecl(Node):
+    path: List[str] = None  # type: ignore[assignment]
+    names: List[str] = None  # type: ignore[assignment]
+    alias: Optional[str] = None
+
+    def __post_init__(self):
+        if self.path is None:
+            self.path = []
+        if self.names is None:
+            self.names = []
+
+
+@dataclass
+class TypeAlias(Node):
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+
+
+@dataclass
+class ConstDecl(Node):
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+    value: "Expr" = None  # type: ignore[assignment]
+
+
+@dataclass
+class Param(Node):
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+
+
+@dataclass
+class FnDecl(Node):
+    name: str = ""
+    params: List[Param] = None  # type: ignore[assignment]
+    return_type: Optional[TypeExpr] = None
+    body: "Block" = None  # type: ignore[assignment]
+    annotations: List[Annotation] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.params is None:
+            self.params = []
+        if self.annotations is None:
+            self.annotations = []
+
+
+@dataclass
+class Block(Node):
+    statements: List["Stmt"] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.statements is None:
+            self.statements = []
+
+
+# ----------------------------- Statements -----------------------------
+@dataclass
+class Stmt(Node):
+    pass
+
+
+@dataclass
+class LetStmt(Stmt):
+    pattern: Any = None             # str (IDENT) ou TuplePattern
+    type_expr: Optional[TypeExpr] = None
+    init: "Expr" = None  # type: ignore[assignment]
+    mutable: bool = False
+
+
+@dataclass
+class TuplePattern(Node):
+    names: List[str] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.names is None:
+            self.names = []
+
+
+@dataclass
+class AssignStmt(Stmt):
+    target: "Expr" = None  # type: ignore[assignment]
+    value: "Expr" = None  # type: ignore[assignment]
+
+
+@dataclass
+class IfStmt(Stmt):
+    cond: "Expr" = None  # type: ignore[assignment]
+    then_block: Block = None  # type: ignore[assignment]
+    else_branch: Optional[Any] = None  # Block ou IfStmt
+
+
+@dataclass
+class ForStmt(Stmt):
+    var: str = ""
+    iterable: "Expr" = None  # type: ignore[assignment]
+    body: Block = None  # type: ignore[assignment]
+
+
+@dataclass
+class ReturnStmt(Stmt):
+    value: Optional["Expr"] = None
+
+
+@dataclass
+class ExprStmt(Stmt):
+    expr: "Expr" = None  # type: ignore[assignment]
+
+
+# ----------------------------- Expressions -----------------------------
+@dataclass
+class Expr(Node):
+    pass
+
+
+@dataclass
+class Literal(Expr):
+    kind: str = ""       # "int", "float", "str", "bool", "unit"
+    value: Any = None
+
+
+@dataclass
+class Ident(Expr):
+    name: str = ""
+
+
+@dataclass
+class ListLiteral(Expr):
+    elements: List[Expr] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.elements is None:
+            self.elements = []
+
+
+@dataclass
+class CallArg(Node):
+    name: Optional[str] = None
+    value: Expr = None  # type: ignore[assignment]
+
+
+@dataclass
+class Call(Expr):
+    callee: Expr = None  # type: ignore[assignment]
+    args: List[CallArg] = None  # type: ignore[assignment]
+
+    def __post_init__(self):
+        if self.args is None:
+            self.args = []
+
+
+@dataclass
+class Member(Expr):
+    obj: Expr = None  # type: ignore[assignment]
+    name: str = ""
+
+
+@dataclass
+class BinOp(Expr):
+    op: str = ""
+    left: Expr = None  # type: ignore[assignment]
+    right: Expr = None  # type: ignore[assignment]
+
+
+@dataclass
+class UnaryOp(Expr):
+    op: str = ""
+    operand: Expr = None  # type: ignore[assignment]
+
+
+@dataclass
+class Paren(Expr):
+    inner: Expr = None  # type: ignore[assignment]
+
+
+def canonical_ast(program: Program) -> Dict[str, Any]:
+    return program.to_canonical()

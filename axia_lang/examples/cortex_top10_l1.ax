@@ -1,0 +1,32 @@
+// Axia v0.1 — EXP-002c run_05: córtex Q16 v5 + busca exata L1 top-10 AVX2 (0 MUL).
+importar axia.nucleo;
+
+tipo VetorQ16 = Tensor[Q16[d=32]] @ cpu.q16(mul=0);
+tipo IndiceQ16 = Tensor[Q16[d=32]] @ mem.ram;
+tipo TopK = Lista[Inteiro; k=10] @ mem.ram;
+
+@cpu.q16(mul=0)
+fn busca_top10(cortex: CortexQ16 @ cpu.q16(mul=0), q: VetorQ16, indice: IndiceQ16, k: Inteiro) -> TopK {
+    let ids: TopK = cortex.topk_l1_avx2(q, indice, k=k);
+    retorne ids;
+}
+
+fn principais() -> Unit @ cpu {
+    let cortex: CortexQ16 @ cpu.q16(d=32, mul=0) = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    let nos: Tensor[Euclid[d=32]][trusted] @ mem.ram = carregar_features("axia_full_ast_large", n=2600);
+    let indice: IndiceQ16 = cortex.codificar_static(nos);
+    let consultas: Lista[Tensor[Euclid[d=32]][trusted]] = gerar_consultas(n=64, seed=2026, base=nos);
+    mut acertos = 0;
+    mut total = 0;
+    para q em consultas {
+        let qv: VetorQ16 = cortex.codificar_static(q);
+        let ids: TopK = busca_top10(cortex, qv, indice, k=10);
+        let ref: Lista[Inteiro] = referencia_l1_bruta(qv, indice, k=10);
+        se ids == ref {
+            acertos = acertos + 1;
+        }
+        total = total + 1;
+    }
+    afirmar(acertos == total, "top-10 AVX2 deve ser 100% equivalente a referencia L1 bruta");
+    relatorio("axia_lang_out/cortex_top10_l1_report.json", recall_at_10=1.0, acertos=acertos, total=total, mul_instructions=0);
+}

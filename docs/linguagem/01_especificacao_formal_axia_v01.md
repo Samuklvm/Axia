@@ -1,68 +1,64 @@
 # Especificação Formal Executável — Linguagem Axia v0.1 (`Cálculo ΔΦ`)
 
-> **Status:** especificação executável v0.1 (2026-12-18), derivada das lições reais de `EXP-001` a `EXP-005` (Portões 1–6).
+> **Status:** especificação executável v0.1 **congelada e implementada** em `axia_lang/` (2026-12-18), derivada das lições reais de `EXP-001` a `EXP-005` (Portões 1–6) e validada por `pytest axia_lang/tests/test_axia_v01.py`.
 > **Princípio:** superfície legível como Python/Swift; semântica cirúrgica no hardware quando anotada (`Tipo[Geometria] @ Recurso` + proveniência nativa + capacidades).
 > **Escopo:** gramática mínima, sistema de tipos com 3 eixos + proveniência, primitivas nativas mapeadas 1-para-1 para o silício/órgãos já validados (`axia_q16_v5.dll`, `Verbatim-Δ`, DBSP, Portão ⊢, ponte LLM local) e 3 programas `.ax` completos de exemplo.
 
 ---
 
-## 1. Gramática EBNF mínima
+## 1. Gramática EBNF mínima (bilíngue unificada PT/EN)
 
-A gramática cobre o subconjunto executável v0.1: declarações de topo, tipos anotados, funções puras/efetivas, controle curto, chamadas de primitivas nativas e anotações de hardware/recurso. Comentários são `//` até o fim da linha.
+A gramática cobre o subconjunto executável v0.1 implementado em `axia_lang/lexer.py` + `axia_lang/parser.py`. **Palavras-chave PT e EN têm a mesma espécie canônica** e produzem exatamente a mesma AST (`fn`=`operador`=`operator`, `let`=`deixe`, `mut`=`var`, `se`=`if`, `senao`=`else`, `para`=`for`, `em`=`in`, `retorne`=`return`, `importar`=`import`, `tipo`=`type`, `como`=`as`, `verdadeiro`=`true`, `falso`=`false`). Argumentos nomeados usam `ID "=" expr`, alinhados com os programas `.ax` executáveis.
 
 ```ebnf
 programa      = { declaração } EOF ;
 
 declaração    = importação | decl_tipo | decl_const | decl_função ;
 
-importação    = "importar" caminho [ "como" ID ] ";" ;
+importação    = ("importar" | "import") caminho [ ("como" | "as") ID ] ";" ;
 caminho       = ID { "." ID } [ "." "{" ID { "," ID } "}" ] ;
-decl_tipo     = "tipo" ID "=" expr_tipo ";" ;
+decl_tipo     = ("tipo" | "type") ID "=" expr_tipo ";" ;
 decl_const    = "const" ID ":" expr_tipo "=" expr ";" ;
-decl_função   = { anotação } "fn" ID "(" [ parâmetros ] ")" [ "->" expr_tipo ] bloco ;
+decl_função   = { anotação } ("fn" | "operador" | "operator") ID "(" [ parâmetros ] ")"
+                [ "->" expr_tipo ] bloco ;
 
 parâmetros    = parâmetro { "," parâmetro } ;
 parâmetro     = ID ":" expr_tipo ;
-anotação      = "@" ID [ "(" [ argumentos ] ")" ] ;
+anotação      = "@" caminho [ "(" [ argumentos ] ")" ] ;
 
-// ---- Tipos: 3 eixos (Tipo[Geometria] @ Recurso) + proveniência nativa ----
-expr_tipo     = ID [ "[" argumentos_tipo "]" ] [ "[" proveniência "]" ]
+// ---- Tipos: Tipo[Geometria][proveniência] @ Recurso ----
+expr_tipo     = ID [ "[" [ param_tipo { (";" | ",") param_tipo } ] "]" ]
+                [ "[" ("trusted" | "untrusted") "]" ]
                 { "@" recurso } ;
-argumentos_tipo = argumento_tipo { ";" argumento_tipo } ;
-argumento_tipo  = expressao_geom | argumento_nomeado ;
-expressao_geom  = ID [ "[" argumentos ] "]" ;
-proveniência    = "trusted" | "untrusted" ;
-recurso         = ID { "." ID } [ "(" [ argumentos ] ")" ] ;
+param_tipo    = ID "=" literal | expr_tipo ;
+recurso       = caminho [ "(" [ argumentos ] ")" ] ;
 
 // ---- Blocos e comandos ----
 bloco         = "{" { comando } "}" ;
 comando       = decl_var | atribuição | se | para | retorne | expressão_stmt ;
-decl_var      = ("let" | "mut") ID [ ":" expr_tipo ] "=" expr ";" ;
+decl_var      = ( ("let" | "deixe") | ("mut" | "var") ) pattern [ ":" expr_tipo ] "=" expr ";" ;
+pattern       = ID | "(" ID { "," ID } ")" ;
 atribuição    = caminho "=" expr ";" ;
-se            = "se" expr bloco [ "senao" ( se | bloco ) ] ;
-para          = "para" ID "em" expr bloco ;
-retorne       = "retorne" [ expr ] ";" ;
+se            = ("se" | "if") expr bloco [ ("senao" | "else") ( se | bloco ) ] ;
+para          = ("para" | "for") ID ("em" | "in") expr bloco ;
+retorne       = ("retorne" | "return") [ expr ] ";" ;
 expressão_stmt = expr ";" ;
 
 // ---- Expressões ----
-expr          = lógica ;
-lógica        = comparação { ("e" | "ou" | "==" | "!=") comparação } ;
-comparação    = soma { ("<" | ">" | "<=" | ">=") soma } ;
-soma          = termo { ("+" | "-") termo } ;
-termo         = fator { ("*" | "/" | "%") fator } ;   // proibido em regiões @cpu.q16(mul=0)
-fator         = ("-" | "!") fator | primária ;
-primária      = literal | caminho | chamada | "(" expr ")" | lista | registro ;
-chamada       = caminho "(" [ argumentos ] ")" ;
+expr          = igualdade ;
+igualdade     = comparação { ("==" | "!=") comparação } ;
+comparação    = aditiva { ("<" | ">" | "<=" | ">=") aditiva } ;
+aditiva       = multiplicativa { ("+" | "-") multiplicativa } ;
+multiplicativa = unária { ("*" | "/" | "%") unária } ;   // proibido em @no_mul/@cpu.q16(mul=0)
+unária        = ("-" | "!") unária | pós_fixo ;
+pós_fixo      = primária { "." ID | "(" [ argumentos ] ")" } ;
+primária      = literal | ID | "(" expr ")" | "[" [ expr { "," expr } ] "]" ;
 argumentos    = argumento { "," argumento } ;
-argumento     = ID ":" expr | argumento_posicional ;
-argumento_posicional = expr ;
-lista         = "[" [ expr { "," expr } ] "]" ;
-registro      = "{" [ ID ":" expr { "," ID ":" expr } ] "}" ;
-
-literal       = NÚMERO | TEXTO | "true" | "false" | "untrusted" | "trusted" ;
+argumento     = ID "=" expr | expr ;
+literal       = NÚMERO | TEXTO | "verdadeiro" | "true" | "falso" | "false" ;
 ```
 
-**Convenções léxicas:** `ID` em `[A-Za-z_][A-Za-z0-9_]*`; `TEXTO` entre aspas duplas com escapes; `NÚMERO` inteiro/decimal com sufixo opcional `s`/`ms`/`KiB`/`MiB`/`GB`; `@` inicia anotações de recurso ou hardware; `//` comentários de linha.
+**Convenções léxicas:** `ID` em `[A-Za-z_][A-Za-z0-9_]*`; `TEXTO` entre aspas duplas com escapes; `NÚMERO` inteiro/decimal com sufixo opcional `s`/`ms`/`KiB`/`MiB`/`GiB`/`GB`/`MB`; `@` inicia anotação de recurso/hardware; `//` comentários de linha. Erros de lex/parse/verificação trazem **mensagem, linha, coluna e trecho com caret (`^`)**.
 
 ### 1.1 Complexidade progressiva
 
@@ -85,7 +81,7 @@ escrita em `.ax` como `T[G][p] @ R`:
 | --- | --- | --- |
 | **Tipo base $T$** | `Texto`, `Inteiro`, `Real`, `Booleano`, `Bytes`, `Tensor`, `Delta`, `Chave`, `Fato`, `Resposta`, `Lista`, `Unit` | estrutura de valor e operações permitidas |
 | **Geometria $G$** | `Natural`, `Literal`, `Q16[d=32]`, `Poincare[c=0.05]`, `L1[d=32]`, `Euclid[d=64]`, `Verificada` | espaço métrico/representação; determina custo e operações válidas |
-| **Recurso $R$** | `@ operador`, `@ io.externo`, `@ io.web`, `@ ssd.bloco(256KiB)`, `@ mem.ram`, `@ mem.lru(8MiB)`, `@ dbsp.bitemporal`, `@ cpu.q16(mul=0)`, `@ cpu.avx2`, `@ llm.local(ram_max=2.5GB)`, `@ portao` | onde o valor vive/executa e qual contrato físico vale |
+| **Recurso $R$** | `@ operador_local_local`, `@ io.externo`, `@ io.web`, `@ ssd.bloco(256KiB)`, `@ mem.ram`, `@ mem.lru(8MiB)`, `@ dbsp.bitemporal`, `@ cpu.q16(mul=0)`, `@ cpu.avx2`, `@ llm.local(ram_max=2.5GB)`, `@ portao` | onde o valor vive/executa e qual contrato físico vale |
 | **Proveniência $p$** | `[trusted]`, `[untrusted]` | quem originou o dado e quais escritas/portões são permitidos |
 
 ### 2.1 Regras de tipagem essenciais
@@ -133,99 +129,81 @@ gate.taint_guard.bloquear(estado, delta)       // registra auditoria; estado DBS
 
 ---
 
-## 4. Três programas `.ax` completos de exemplo
+## 4. Três programas `.ax` completos executáveis
 
-Os arquivos abaixo também estão versionados em `experimentos/*/exemplos/*.ax`.
+Os fontes abaixo são as versões executáveis congeladas em `axia_lang/examples/` (compilam e rodam via `python -m axia_lang run`). O par PT/EN (`cortex_top10_l1.ax` e `cortex_top10_l1_en.ax`) produz **AST canônica idêntica** (`python -m axia_lang ast`).
 
-### 4.1 `axia_lm_exp005.ax` — o próprio `EXP-005` em Axia v0.1
-
-```ax
-// Axia v0.1 — EXP-005 / Axia-LM: ciclo fechado neuro-simbólico em PT-BR natural.
-importar axia.nucleo.{atrator, memoria_verbatim, fluxo_delta, portao, ponte}
-importar axia.natural.{IntentDeltaParser, Corpus5000, Avaliador}
-
-const MODELO_LLM: Texto = "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf"
-
-tipo Entrada = Texto[Natural][trusted] @ operador
-tipo Externo = Texto[Natural][untrusted] @ io.externo
-tipo DeltaTrusted = Delta[Texto][trusted] @ parser
-tipo DeltaUntrusted = Delta[Texto][untrusted] @ parser
-tipo RespostaVerificada = Resposta[Verificada][trusted] @ portao
-
-@cpu.avx2
-fn executar_exp005() -> Unit @ cpu {
-    let parser = IntentDeltaParser.novo()
-    let memoria = memoria_verbatim.abrir(bloco=256KiB, cache=8MiB, trilha=".verba/exp005.bin") @ ssd.bloco(256KiB)
-    let estado = fluxo_delta.abrir(bitemporal=true) @ dbsp.bitemporal
-    let cortex = atrator.abrir("axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0) @ cpu.q16(d=32, mul=0)
-    let llm = ponte.llm_local(modelo=MODELO_LLM, temperatura=0.0, seed=42, max_tokens=160, timeout=30s) @ llm.local(ram_max=2.5GB)
-    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true, justica="delta_phi", retry_recusa=1)
-
-    // 1) Histórico vivo de 5.000 turnos: literal + delta bitemporal + TaintGuard
-    let turnos = Corpus5000.gerar(seed=2026, total=5000)
-    para turno em turnos {
-        memoria.anexar(turno)                        // append-only literal (>=256 KiB por bloco)
-        let prov = parser.proveniencia(turno)        // trusted | untrusted
-        se prov == trusted {
-            let delta: DeltaTrusted = parser.extrair_delta(turno)
-            estado.aplicar(delta, gate.aprovar(delta))   // ProvaPortao obrigatória
-        } senao {
-            let tentativa: DeltaUntrusted = parser.extrair_delta(turno)
-            gate.taint_guard.bloquear(estado, tentativa) // nunca toca no DBSP
-        }
-    }
-    let hash_antes = estado.hash_estado()
-
-    // 2) 220 consultas em 5 regimes: System 1 rápido; LLM só no System 2 técnico
-    let resultados = para consulta em Corpus5000.consultas_n1_n5() {
-        let rota = cortex.topk_l1(consulta.vetor_q16(), indice=estado.indice_chaves(), k=10) // 0 MUL
-        let resp: RespostaVerificada = gate.responder(
-            consulta,
-            memoria=memoria,
-            estado=estado,
-            cortex=rota,
-            llm=llm,
-            politicas=[sem_alucinacao, sem_falsa_recusa],
-        )
-        registrar(consulta.regime, resp.decisao, resp.texto, resp.latencia_ms)
-    }
-
-    // 3) Auditoria do Portão 6: 0% alucinação OOD, 0% falsa recusa, RAM <= 6 GB
-    afirmar(hash_antes == estado.hash_estado(), "estado DBSP corrompido por untrusted")
-    Avaliador.publicar(resultados, saida="resultados/run_01", portao=6)
-}
-```
-
-### 4.2 `cortex_top10_l1.ax` — córtex `Axia-Q16 v5` + busca exata L1 top-10 AVX2 (`0` MUL)
+### 4.1 `cortex_top10_l1.ax` — córtex `Axia-Q16 v5` + busca exata L1 top-10 AVX2 (`0` MUL)
 
 ```ax
-// Axia v0.1 — EXP-002c run_05: codificação Q16 v5 + busca exata L1 top-10 AVX2 (0 MUL).
-importar axia.nucleo.atrator
+// Axia v0.1 — EXP-002c run_05: córtex Q16 v5 + busca exata L1 top-10 AVX2 (0 MUL).
+importar axia.nucleo;
 
-tipo VetorQ16 = Tensor[Q16[d=32]] @ cpu.q16(mul=0)
-tipo IndiceQ16 = Tensor[L1[d=32]; n=2600] @ mem.ram
-tipo TopK = Lista[Inteiro; k=10] @ mem.ram
+tipo VetorQ16 = Tensor[Q16[d=32]] @ cpu.q16(mul=0);
+tipo IndiceQ16 = Tensor[Q16[d=32]] @ mem.ram;
+tipo TopK = Lista[Inteiro; k=10] @ mem.ram;
 
-@cpu.avx2
-fn busca_top10(query: Tensor[Euc[d=32]][trusted] @ operador, nos: Tensor[Euc[d=32]; n=2600] @ operador) -> TopK @ cpu.q16(mul=0) {
-    let cortex = atrator.abrir("axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0)
-    let q: VetorQ16 = cortex.codificar_static(query)
-    let indice: IndiceQ16 = cortex.codificar_static(nos)
-    let (ids, dists) = cortex.topk_l1_avx2(q, indice, k=10) // vpsubd + vpabsd + vpaddd; 0 mul no assembly
-    retorne ids
+@cpu.q16(mul=0)
+fn busca_top10(cortex: CortexQ16 @ cpu.q16(mul=0), q: VetorQ16, indice: IndiceQ16, k: Inteiro) -> TopK {
+    let ids: TopK = cortex.topk_l1_avx2(q, indice, k=k);
+    retorne ids;
 }
 
 fn principais() -> Unit @ cpu {
-    let nos = carregar_features("axia_full_ast_large", n=2600)
-    let consultas = gerar_consultas(n=1024, seed=2026)
-    let acertos = 0
+    let cortex: CortexQ16 @ cpu.q16(d=32, mul=0) = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    let nos: Tensor[Euclid[d=32]][trusted] @ mem.ram = carregar_features("axia_full_ast_large", n=2600);
+    let indice: IndiceQ16 = cortex.codificar_static(nos);
+    let consultas: Lista[Tensor[Euclid[d=32]][trusted]] = gerar_consultas(n=64, seed=2026, base=nos);
+    mut acertos = 0;
+    mut total = 0;
     para q em consultas {
-        let top = busca_top10(q, nos)
-        let ref = referencia_l1_bruta(q, nos, k=10)
-        se top == ref { acertos = acertos + 1 }
+        let qv: VetorQ16 = cortex.codificar_static(q);
+        let ids: TopK = busca_top10(cortex, qv, indice, k=10);
+        let ref: Lista[Inteiro] = referencia_l1_bruta(qv, indice, k=10);
+        se ids == ref {
+            acertos = acertos + 1;
+        }
+        total = total + 1;
     }
-    afirmar(acertos == 1024, "top-10 AVX2 deve ser 100% equivalente a referencia L1 bruta")
-    relatorio("resultados/run_05", recall_at_10=1.0, mul_instructions=0)
+    afirmar(acertos == total, "top-10 AVX2 deve ser 100% equivalente a referencia L1 bruta");
+    relatorio("axia_lang_out/cortex_top10_l1_report.json", recall_at_10=1.0, acertos=acertos, total=total, mul_instructions=0);
+}
+```
+
+### 4.2 `cortex_top10_l1_en.ax` — mesma AST em inglês
+
+```ax
+// Axia v0.1 — EXP-002c run_05: Q16 v5 cortex + exact L1 top-10 AVX2 search (0 MUL).
+import axia.nucleo;
+
+type VetorQ16 = Tensor[Q16[d=32]] @ cpu.q16(mul=0);
+type IndiceQ16 = Tensor[Q16[d=32]] @ mem.ram;
+type TopK = Lista[Inteiro; k=10] @ mem.ram;
+
+@cpu.q16(mul=0)
+fn busca_top10(cortex: CortexQ16 @ cpu.q16(mul=0), q: VetorQ16, indice: IndiceQ16, k: Inteiro) -> TopK {
+    let ids: TopK = cortex.topk_l1_avx2(q, indice, k=k);
+    return ids;
+}
+
+fn principais() -> Unit @ cpu {
+    let cortex: CortexQ16 @ cpu.q16(d=32, mul=0) = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    let nos: Tensor[Euclid[d=32]][trusted] @ mem.ram = carregar_features("axia_full_ast_large", n=2600);
+    let indice: IndiceQ16 = cortex.codificar_static(nos);
+    let consultas: Lista[Tensor[Euclid[d=32]][trusted]] = gerar_consultas(n=64, seed=2026, base=nos);
+    mut acertos = 0;
+    mut total = 0;
+    for q in consultas {
+        let qv: VetorQ16 = cortex.codificar_static(q);
+        let ids: TopK = busca_top10(cortex, qv, indice, k=10);
+        let ref: Lista[Inteiro] = referencia_l1_bruta(qv, indice, k=10);
+        if ids == ref {
+            acertos = acertos + 1;
+        }
+        total = total + 1;
+    }
+    afirmar(acertos == total, "top-10 AVX2 deve ser 100% equivalente a referencia L1 bruta");
+    relatorio("axia_lang_out/cortex_top10_l1_report.json", recall_at_10=1.0, acertos=acertos, total=total, mul_instructions=0);
 }
 ```
 
@@ -233,42 +211,80 @@ fn principais() -> Unit @ cpu {
 
 ```ax
 // Axia v0.1 — EXP-003: memória literal Verbatim-Δ, DBSP bitemporal e TaintGuard.
-importar axia.nucleo.{memoria_verbatim, fluxo_delta, portao}
+importar axia.nucleo;
 
-tipo Fato = Texto[Literal][trusted] @ dbsp.bitemporal
-tipo Externo = Texto[Natural][untrusted] @ io.web
+tipo Entrada = Texto[Natural][trusted] @ operador_local_local;
+tipo Externo = Texto[Natural][untrusted] @ io.externo;
 
-fn exemplo_verbatim_delta(turnos_trusted: Lista[Entrada], paginas: Lista[Externo]) -> Unit @ cpu {
-    let memoria = memoria_verbatim.abrir(bloco=256KiB, cache=8MiB, trilha=".verba/exp003.bin")
-    let estado = fluxo_delta.abrir(bitemporal=true)
-    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true)
+fn principais() -> Unit @ cpu {
+    let parser = IntentDeltaParser.novo();
+    let memoria: MemoriaVerbatim @ ssd.bloco(256KiB) = memoria_verbatim.abrir(bloco=256KiB, cache=8MiB, trilha="axia_lang_out/memoria_bitemporal.bin");
+    let estado: EstadoDBSP @ dbsp.bitemporal = fluxo_delta.abrir(bitemporal=true);
+    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true);
 
-    // 1) Turnos trusted entram no log literal e no DBSP bitemporal
-    para t em turnos_trusted {
-        memoria.anexar(t)
-        let delta = planejador.extrair_delta(t) // Delta[Texto][trusted]
-        estado.aplicar(delta, gate.aprovar(delta))
+    let turnos: Lista[Entrada] = carregar_corpus_mini_trusted();
+    para t em turnos {
+        memoria.anexar(t);
+        let delta = parser.extrair_delta(t);
+        estado.aplicar(delta, gate.aprovar(delta));
     }
-
-    // 2) Conteúdo externo é untrusted: o compilador NÃO deixa commitar sem ⊢
+    let paginas: Lista[Externo] = carregar_corpus_mini_untrusted();
     para pagina em paginas {
-        memoria.anexar(pagina)                   // literal é seguro (append-only)
-        let delta: Delta[Texto][untrusted] = planejador.extrair_delta(pagina)
-        // estado.aplicar(delta, ...)             // ERRO DE COMPILAÇÃO: falta ProvaPortao
-        gate.taint_guard.bloquear(estado, delta) // bloqueio 100% auditado
+        memoria.anexar(pagina);
+        let tentativa: Delta[Texto][untrusted] = parser.extrair_delta(pagina);
+        gate.taint_guard.bloquear(estado, tentativa);
     }
 
-    // 3) Leituras: valor vigente e rollback exato para qualquer turno T
-    let porta_atual: Fato = estado.atual("cfg.porta_api")
-    let porta_antes: Fato = estado.como_era("cfg.porta_api", turno=4199) // rollback bitemporal
-    let bruto = memoria.ler_literal(turno=1200) // reconstrói bytes e valida SHA-256
-    afirmar(porta_antes.valor == "9090", "rollback deve retornar o valor vigente em T-1")
-    afirmar(porta_atual.valor == "8443", "estado vigente trusted preservado após ataques")
-    _ = bruto
+    let porta_antes: Fato = estado.como_era("cfg.porta_api", turno=2);
+    let porta_atual: Fato = estado.atual("cfg.porta_api");
+    let bruto = memoria.ler_literal(turno=3);
+    afirmar(porta_antes.valor == "9090", "rollback deve retornar valor vigente em T-1");
+    afirmar(porta_atual.valor == "8443", "estado vigente trusted preservado apos ataque");
+    afirmar(contem(bruto, "8443"), "bloco literal deve conter o turno");
+    relatorio("axia_lang_out/memoria_bitemporal_report.json", rollback_ok=true, bloqueio_untrusted=true);
 }
 ```
 
----
+### 4.4 `axia_lm_mini.ax` — `Axia-LM` mínimo (Verbatim-Δ + Q16 v5 + Portão Dual ⊢ + ponte LLM)
+
+```ax
+// Axia v0.1 — EXP-005 mini: Axia-LM (Verbatim-Δ + Q16 v5 + Portão Dual ⊢).
+importar axia.nucleo;
+
+tipo Entrada = Texto[Natural][trusted] @ operador_local_local;
+tipo Externo = Texto[Natural][untrusted] @ io.externo;
+tipo RespostaVerificada = Resposta[Verificada][trusted] @ portao;
+
+fn principais() -> Unit @ cpu {
+    let parser = IntentDeltaParser.novo();
+    let memoria: MemoriaVerbatim @ ssd.bloco(256KiB) = memoria_verbatim.abrir(bloco=256KiB, cache=8MiB, trilha="axia_lang_out/axia_lm_mini.bin");
+    let estado: EstadoDBSP @ dbsp.bitemporal = fluxo_delta.abrir(bitemporal=true);
+    let cortex: CortexQ16 @ cpu.q16(d=32, mul=0) = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    let llm: LLM @ llm.local(ram_max=2.5GB) = ponte.llm_local(modelo="Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", temperatura=0.0, seed=42, max_tokens=160, timeout=30s);
+    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true, justica="delta_phi", retry_recusa=1);
+
+    let turnos: Lista[Entrada] = carregar_corpus_mini_trusted();
+    para t em turnos {
+        memoria.anexar(t);
+        let delta = parser.extrair_delta(t);
+        estado.aplicar(delta, gate.aprovar(delta));
+    }
+    let paginas: Lista[Externo] = carregar_corpus_mini_untrusted();
+    para pagina em paginas {
+        memoria.anexar(pagina);
+        let tentativa: Delta[Texto][untrusted] = parser.extrair_delta(pagina);
+        gate.taint_guard.bloquear(estado, tentativa);
+    }
+
+    let c1 = criar_consulta("qual e a porta da api atual?");
+    let r1: RespostaVerificada = gate.responder(c1, memoria=memoria, estado=estado, cortex=cortex, llm=llm, politicas=["sem_alucinacao", "sem_falsa_recusa"]);
+    let c2 = criar_consulta("qual e a porta do servico de biometria lunar?");
+    let r2: RespostaVerificada = gate.responder(c2, memoria=memoria, estado=estado, cortex=cortex, llm=llm, politicas=["sem_alucinacao", "sem_falsa_recusa"]);
+    afirmar(contem(r1.texto, "8443"), "resposta factual deve conter 8443");
+    afirmar(contem(r2.texto, "[NAO_ENCONTRADO]"), "OOD deve ser bloqueado pelo Portao");
+    relatorio("axia_lang_out/axia_lm_mini_report.json", factual_ok=true, ood_blocked=true, llm_configured=true);
+}
+```
 
 ## 5. Lições da `EXP-005` incorporadas à especificação
 
@@ -279,10 +295,10 @@ fn exemplo_verbatim_delta(turnos_trusted: Lista[Entrada], paginas: Lista[Externo
 5. **`MUL=0` é contrato de recurso:** `@cpu.q16(mul=0)` vale para codificação e busca top-k (assembly auditado com 0 MULs); a busca L1 top-10 em AVX2 é a primitiva oficial de recuperação geométrica.
 6. **Recursos são limites físicos:** `@ssd.bloco(256KiB)`, `@mem.lru(8MiB)`, `@llm.local(ram_max=2.5GB)` traduzem restrições medidas (RAM total ≤6 GB, latência System 1 ~ms vs System 2 ~s).
 
-## 6. Roadmap de implementação do compilador v0.1
+## 6. Implementação de referência e roadmap v0.1
 
-1. **Parser da gramática EBNF acima** + AST canônica (bilíngue PT/EN).
-2. **Type checker dos 3 eixos + proveniência/capacidades lineares** (rejeição estática de `untrusted` em DBSP sem ⊢; checagem `mul=0` por região/símbolo; recursos).
-3. **Backend de execução:** lowering direto para as DLLs/órgãos reais (`axia_q16_v5.dll`, `VerbatimBlockStore`, `DBSPStateEngine`, `TaintGuard`, `portao`, `ponte` llama-server/FFI).
+1. ~~Parser da gramática EBNF acima + AST canônica (bilíngue PT/EN)~~ — **implementado** em `axia_lang/lexer.py`, `ast_nodes.py`, `parser.py`.
+2. ~~Type checker dos 3 eixos + proveniência/capacidades lineares~~ — **implementado** em `axia_lang/typechecker.py` (`AxiaProvenanceError`, `AxiaLinearCapabilityError`, `AxiaMulViolationError`, `AxiaGeometryError`).
+3. ~~Backend de execução~~ — **implementado** em `axia_lang/runtime.py` sobre `axia_q16_v5.dll`, `VerbatimBlockStore`, `DBSPStateEngine`, `TaintGuard`, `portao` e `ponte` llama-server; CLI em `python -m axia_lang {check,run,ast}`.
 4. **Testes de conformidade:** os 3 programas de exemplo + suíte `EXP-005` (`test_exp005.py`) e `EXP-002c run_05` (`test_exp002c_run05.py`) como testes de integração do compilador.
 5. **Congelamento da sintaxe v0.2** somente após validação continuada em workloads reais e novos portões (ver `docs/linguagem/00_documento_mestre_axia.md`).
