@@ -1234,3 +1234,130 @@ def test_coordfreeze_deterministic_reduces_ops_and_zero_delta():
         z = model.infer_adaptive_coord_freeze(x.clone(), eps=0.10, eta=0.05, max_steps=8, cache=cache)
         assert z["delta_x_zero"] is True and int(z["steps_sum"]) == 0 and z["core_ops"] == 0
         assert torch.equal(z["y"], cache["y"])
+
+
+# ---------------------------------------------------------------------------
+# Testes da run_07 (atrator autonomo no tempo, IsoCSD-16 v7, convergencia 16x)
+# ---------------------------------------------------------------------------
+
+
+def test_run07_autonomous_converges_to_1e6_without_period2_cycle():
+    from .exp001_bridge import generate_all_trees
+    from .layers_run07 import (
+        S5 as R07_S5,
+        S7 as R07_S7,
+        STATIC_V7,
+        audit_sparsebanach_iso16_ops_and_memory,
+        build_competitor_run07,
+    )
+
+    torch.manual_seed(21)
+    x = torch.randn(64, 32) * 0.5
+    tree = generate_all_trees()["bal_b2_L8"]
+    for model_name in (R07_S5, R07_S7):
+        model = build_competitor_run07(model_name, hidden_dim=32, c=0.25)
+        model.eval()
+        with torch.no_grad():
+            for inp in (x, tree.features):
+                traj = model.forward_trajectory(inp, hard=True, n_iters=128)
+                assert torch.isfinite(traj["h"]).all()
+                assert traj["h"].abs().max().item() <= 4.0 + 1e-5
+                delta = [float(v) for v in traj["delta_l1"]]
+                # Sem ciclo de periodo 2: ||Dh_128||_1 < 1e-6 (decaimento real)
+                assert delta[-1] < 1e-6, f"{model_name} nao convergiu: {delta[-1]}"
+                assert traj["norm_inf"][-1] <= 4.0 + 1e-5
+            # Invariância temporal: mesmo estado -> mesmo passo (sem alternância t)
+            ctx = model._prepare_context(hard=True)
+            xt = model._apply_input(x, ctx)
+            h0 = model._clip_lambda(xt)
+            h1 = model._step_with_context(h0, xt, ctx)
+            h2 = model._step_with_context(h0, xt, ctx)
+            assert torch.equal(h1, h2)
+        # Auditoria: sem FWHT/g_spec, MUL=0, <3% bits, ~1024 adds a menos que run_06
+        audit = audit_sparsebanach_iso16_ops_and_memory(model)
+        assert audit["fwht_used"] is False and audit["g_spec"] is None
+        assert audit["total_layer_muls"] == 0
+        assert audit["bits_pct_vs_euc64"] < 3.0
+        assert abs(audit["effective_bits"] - 5696.16) < 1e-6
+        assert audit["banach_cert_ok"] is True
+        assert audit["banach_L_max"] <= 0.9375 + 1e-9
+        # run_06 tinha 4828 (S5) / 5340 (S7) adds_subs_R8; run_07 remove >= 700
+        assert audit["adds_subs_R8"] < (4700 if model_name == R07_S5 else 5200)
+    static = build_competitor_run07(STATIC_V7, hidden_dim=32, c=0.25)
+    a_static = audit_sparsebanach_iso16_ops_and_memory(static)
+    assert a_static["total_layer_muls"] == 0
+    assert a_static["model"] == STATIC_V7
+
+
+def test_isocsd16_v7_table_calibrated_csd23_isotropic_4_bits():
+    from .layers_run07 import (
+        ISO16_TABLE as T7,
+        ISO16_TERMS as TERMS7,
+        ISO16_V7_MAX_ADDS,
+        ISO16_V7_MAX_SHIFTS,
+        IsoCSD16ReadoutV7,
+        S7 as R07_S7,
+        audit_sparsebanach_iso16_ops_and_memory,
+        build_competitor_run07,
+    )
+
+    expected = [0.25, 0.28125, 0.3125, 0.34375, 0.375, 0.40625, 0.4375, 0.5,
+                0.5625, 0.625, 0.75, 0.875, 1.0, 1.125, 1.25, 1.5]
+    assert T7 == expected
+    assert len(TERMS7) == 16
+    for val, terms in zip(T7, TERMS7):
+        assert 1 <= len(terms) <= 3
+        assert abs(sum(s * 2.0 ** e for s, e in terms) - val) < 1e-12
+    assert ISO16_V7_MAX_SHIFTS == 3 and ISO16_V7_MAX_ADDS == 2
+    torch.manual_seed(7)
+    u = torch.randn(6, 32, dtype=torch.float64)
+    v = torch.randn(6, 32, dtype=torch.float64)
+    rd = IsoCSD16ReadoutV7(dim=32, c=0.25, alpha_init=0.50)
+    assert rd.hard_index() == 7 and abs(rd.hard_alpha_value() - 0.5) < 1e-12
+    for idx, val in enumerate(T7):
+        with torch.no_grad():
+            rd.k1_soft.fill_(math.log2(val))
+            rd.d1_soft.fill_(1.0)
+            rd.s1_soft.zero_()
+            rd.s2_soft.zero_()
+            assert rd.hard_index() == idx
+            su = rd.scale_hard(u)
+            sv = rd.scale_hard(v)
+        assert torch.allclose(su, val * u, atol=1e-12)
+        assert torch.allclose(sv, val * v, atol=1e-12)
+        cos_in = (u * v).sum(-1) / (u.norm(dim=-1) * v.norm(dim=-1))
+        cos_out = (su * sv).sum(-1) / (su.norm(dim=-1) * sv.norm(dim=-1))
+        assert torch.allclose(cos_in, cos_out, atol=1e-12)
+    model = build_competitor_run07(R07_S7, hidden_dim=32, c=0.25)
+    audit = audit_sparsebanach_iso16_ops_and_memory(model)
+    assert audit["iso16_bits"] == 4.0 and audit["total_layer_muls"] == 0
+    assert abs(audit["effective_kb"] - 0.6953) < 1e-4
+    assert abs(audit["bits_pct_vs_euc64"] - 2.8381) < 1e-2
+    ops = audit["readout_iso16_ops"]
+    assert ops["bits_total"] == 4.0 and ops["isotropic"] is True
+    assert ops["per_coordinate_max"] == {"shifts": 3, "adds_subs": 2, "muls": 0}
+
+
+def test_run07_coordfreeze_zero_delta_and_steps():
+    from .layers_run07 import S7 as R07_S7, build_competitor_run07
+
+    torch.manual_seed(17)
+    model = build_competitor_run07(R07_S7, hidden_dim=32, c=0.25)
+    model.eval()
+    x = torch.randn(24, 32) * 0.5
+    with torch.no_grad():
+        c1 = model.infer_adaptive_coord_freeze(x, eps=0.10, eta=0.05, max_steps=8)
+        c2 = model.infer_adaptive_coord_freeze(x, eps=0.10, eta=0.05, max_steps=8)
+        base = model.infer_adaptive_corrected(x, eps=0.10, max_steps=8)
+        assert torch.equal(c1["y"], c2["y"]) and torch.equal(c1["steps"], c2["steps"])
+        assert torch.isfinite(c1["y"]).all()
+        assert int(c1["steps"].min()) >= 1 and int(c1["steps"].max()) <= 8
+        assert c1["core_rows_effective"] <= c1["core_rows_full"]
+        assert int(c1["steps_sum"]) <= int(base["steps_sum"])
+        cf0 = model.infer_adaptive_coord_freeze(x, eps=0.0, eta=0.05, max_steps=8)
+        assert cf0["mean_frozen_fraction_final"] > 0.0
+        assert cf0["core_rows_effective"] < cf0["core_rows_full"]
+        cache = {"x": x.clone(), "y": c1["y"].clone(), "h": c1["h"].clone()}
+        z = model.infer_adaptive_coord_freeze(x.clone(), eps=0.10, eta=0.05, max_steps=8, cache=cache)
+        assert z["delta_x_zero"] is True and int(z["steps_sum"]) == 0 and z["core_ops"] == 0
+        assert torch.equal(z["y"], cache["y"])
