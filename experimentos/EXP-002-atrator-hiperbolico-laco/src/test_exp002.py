@@ -21,6 +21,13 @@ from .layers_run02 import (
     build_competitor_run02,
     corrected_relative_delta_l1,
 )
+from .layers_run03 import (
+    RADIAL_BITS,
+    audit_banach_nl_ops_and_memory,
+    build_competitor_run03,
+    shift_leaky_relu,
+)
+from .train_run03 import normalized_equilibrium_loss
 
 LAMBDA = 4.0
 
@@ -359,3 +366,186 @@ def test_run02_nan_iso_memory_gradients_and_zero_delta():
                 assert torch.isfinite(ad["y"]).all()
                 assert ad["steps"].min().item() >= 1
                 assert ad["steps"].max().item() <= 8
+
+
+# ---------------------------------------------------------------------------
+# Smoke tests obrigatorios da run_03 (Shift-LeakyReLU, Banach-NL, L_eq normalizada)
+# ---------------------------------------------------------------------------
+
+
+def test_shift_leaky_relu_lipschitz_exact_and_zero_mul():
+    # Forward exato: z>=0 -> z; z<0 -> ldexp(z,-2) = 0.25*z
+    z = torch.tensor([-4.0, -1e-6, -0.5, -0.01, 0.0, 0.3, 3.0, 1e6], dtype=torch.float64)
+    out = shift_leaky_relu(z)
+    ref = torch.where(z >= 0, z, torch.ldexp(z, torch.tensor(-2, dtype=torch.int32)))
+    assert torch.equal(out, ref)
+    assert torch.allclose(out[z < 0], 0.25 * z[z < 0])
+    assert torch.allclose(out[z >= 0], z[z >= 0])
+
+    # Lipschitz exatamente 1: 0 <= |sigma(x)-sigma(y)| <= |x-y|
+    torch.manual_seed(11)
+    x = torch.randn(4000, dtype=torch.float64) * 5.0
+    y = torch.randn(4000, dtype=torch.float64) * 5.0
+    din = (x - y).abs()
+    dout = (shift_leaky_relu(x) - shift_leaky_relu(y)).abs()
+    assert torch.all(dout <= din + 1e-12)
+    # atinge 1 (ambos positivos): sigma(x)-sigma(y)=x-y
+    xp = torch.tensor([1.0, 2.5], dtype=torch.float64)
+    yp = torch.tensor([2.0, 0.5], dtype=torch.float64)
+    assert torch.allclose((shift_leaky_relu(xp) - shift_leaky_relu(yp)).abs(), (xp - yp).abs())
+    # no ramo negativo a inclinacao e exatamente 1/4
+    xn = torch.tensor([-3.0, -1.0], dtype=torch.float64)
+    yn = torch.tensor([-1.0, -0.2], dtype=torch.float64)
+    ratio = ((shift_leaky_relu(xn) - shift_leaky_relu(yn)).abs() / (xn - yn).abs())
+    assert torch.allclose(ratio, torch.full_like(ratio, 0.25))
+
+    # Gradiente: 1 em z>0; 0.25 (via ldexp) em z<0; zero multiplicacoes no grafo
+    zg = torch.tensor([-2.0, -0.5, 0.5, 2.0], requires_grad=True)
+    shift_leaky_relu(zg).sum().backward()
+    assert torch.allclose(zg.grad, torch.tensor([0.25, 0.25, 1.0, 1.0]))
+
+    # Auditoria de operacoes/memoria: MUL=0 e iso-memoria exata em d=16/32
+    for d, kb in ((16, 0.3011), (32, 0.7066)):
+        nl = build_competitor_run03("Hyp-T3-Banach-NL-R8", hidden_dim=d, c=0.25)
+        audit_nl = audit_banach_nl_ops_and_memory(nl)
+        assert audit_nl["matrix_muls"] == 0
+        assert audit_nl["scalar_muls"] == 0
+        assert audit_nl["total_layer_muls"] == 0
+        assert audit_nl["sigma_shift_cmps"] == d * 8
+        assert audit_nl["shifts_activation"] == d * 8
+        assert audit_nl["radial_bits"] == 0.0
+        assert audit_nl["shifts_output_scale"] == 0
+        assert audit_nl["effective_kb"] == pytest.approx(kb, abs=1e-3)
+        assert audit_nl["banach_cert_ok"] is True
+
+    nl32 = audit_banach_nl_ops_and_memory(build_competitor_run03("Hyp-T3-Banach-NL-R8", 32, 0.25))
+    rad32_model = build_competitor_run03("Hyp-T3-Banach-NL-Rad-R8", 32, 0.25)
+    rad32 = audit_banach_nl_ops_and_memory(rad32_model)
+    assert rad32["matrix_muls"] == 0 and rad32["scalar_muls"] == 0
+    assert rad32["radial_bits"] == RADIAL_BITS == 5.0
+    assert rad32["shifts_output_scale"] == 1
+    assert rad32["effective_bits"] == nl32["effective_bits"] + 5.0
+    assert rad32["effective_kb"] < 0.03 * 24.5
+    assert -2 <= rad32["radial_k_out"] <= 2
+
+
+def test_banach_nl_contraction_preserved_to_r128_zero_nan_mul_zero():
+    torch.manual_seed(7)
+    d = 32
+    model = build_competitor_run03("Hyp-T3-Banach-NL-R8", hidden_dim=d, c=0.25)
+    # Mesma construcao do teste run_02: n_i=31 => k_max=-5, L_max=31/32,
+    # rho=(1+L)/2=0.984375 (contracao lenta o suficiente para FP32 estrita ate R=128).
+    W = torch.full((d, d), 5.0)
+    for i in range(d):
+        W[i, i] = 0.0
+        if i % 2 == 1:
+            W[i, (i + 1) % d] = -5.0
+    with torch.no_grad():
+        model.shift_core.weight.copy_(W)
+        model.shift_core.log2_scale.fill_(2.0)
+    cert = model.shift_core.banach_certificate()
+    assert abs(cert["L_max"] - 31.0 / 32.0) < 1e-7
+    assert abs(cert["rho_banach"] - 0.984375) < 1e-7
+    audit = audit_banach_nl_ops_and_memory(model, n_iters=128)
+    assert audit["total_layer_muls"] == 0
+
+    # Prova de contracao estrita ate R=128 em FP64 (evita o piso de ULP de FP32,
+    # que estagna a diferenca em ~7e-7 por volta de t=86, sem violar a contracao).
+    import copy
+
+    model64 = copy.deepcopy(model).double()
+    with torch.no_grad():
+        h0 = torch.clamp(torch.randn(2, d, dtype=torch.float64) * 0.5, -2.0, 2.0)
+        hx = torch.clamp(torch.randn(2, d, dtype=torch.float64), -1.0, 1.0)
+        hy = torch.clamp(hx + 0.35, -4.0, 4.0)
+        d_prev = (hx - hy).abs().max().item()
+        assert d_prev > 0.0
+        for t in range(1, 129):
+            nx = model64.step_from_state(hx, h0, hard=True)
+            ny = model64.step_from_state(hy, h0, hard=True)
+            assert torch.isfinite(nx).all() and torch.isfinite(ny).all()
+            assert nx.abs().max().item() <= LAMBDA + 1e-5
+            assert ny.abs().max().item() <= LAMBDA + 1e-5
+            d_new = (nx - ny).abs().max().item()
+            assert d_new < d_prev, f"Contracao NL falhou em t={t}: {d_new} >= {d_prev}"
+            d_prev = d_new
+            hx, hy = nx, ny
+        assert d_prev < 0.02
+
+    # 0 NaN e limite de norma em entradas extremas ate R=128 (hard e soft)
+    torch.manual_seed(17)
+    x_ext = torch.randn(10, 32) * 1e4
+    x_ext[0] = 1e4
+    x_ext[1] = -1e4
+    x_ext[2] = 0.0
+    with torch.no_grad():
+        for hard in (True, False):
+            traj = model.forward_trajectory(x_ext, hard=hard, n_iters=128, collect_states=False)
+            assert torch.isfinite(traj["h"]).all()
+            assert traj["h"].abs().max().item() <= LAMBDA + 1e-5
+            for v in traj["delta_l1"]:
+                assert torch.isfinite(v)
+            y = model.decode(traj["h"], hard=hard)
+            assert torch.isfinite(y).all()
+    # gradiente atraves do laco NL (R=8) sem NaN
+    model.train()
+    x_b = torch.randn(12, 32) * 0.3
+    y_b = model(x_b, hard=False)
+    loss = (y_b * y_b).sum()
+    loss.backward()
+    for p in model.parameters():
+        assert p.grad is not None
+        assert torch.isfinite(p.grad).all()
+    assert model.shift_core.log2_scale.grad is not None
+    assert torch.all(model.shift_core.log2_scale.grad.abs() > 1e-12)
+
+    # NL-Rad: mesmo certificado de Banach no estado h; saida radial finita e MUL=0
+    torch.manual_seed(23)
+    rad = build_competitor_run03("Hyp-T3-Banach-NL-Rad-R8", hidden_dim=16, c=0.5)
+    with torch.no_grad():
+        tr = rad.forward_trajectory(torch.randn(12, 32) * 3.0, hard=True, n_iters=128)
+        assert torch.isfinite(tr["h"]).all()
+        assert tr["h"].abs().max().item() <= LAMBDA + 1e-5
+        yr = rad.decode(tr["h"], hard=True)
+        assert torch.isfinite(yr).all()
+        assert torch.all(math.sqrt(rad.c) * torch.linalg.norm(yr, dim=-1) < 1.0)
+
+
+def test_normalized_eq_loss_scale_invariance_and_stopgrad():
+    # 1) Invariante a escala para ||h||_1 >> 1 (encolher pela metade NAO
+    #    reduz a penalidade pela metade, ao contrario da forma nao normalizada)
+    h_R = torch.tensor([[100.0, 120.0, 80.0]], dtype=torch.float64)
+    h_prev = h_R * 0.9
+    L_full = normalized_equilibrium_loss(h_R, h_prev)
+    L_half = normalized_equilibrium_loss(0.5 * h_R, 0.5 * h_prev)
+    ratio = float((L_half / L_full).item())
+    assert abs(ratio - 1.0) < 0.02, f"L_eq nao invariante a escala: ratio={ratio}"
+    old_full = (h_R - h_prev).abs().sum(dim=-1).mean()
+    old_half = (0.5 * h_R - 0.5 * h_prev).abs().sum(dim=-1).mean()
+    assert abs(float((old_half / old_full).item()) - 0.5) < 1e-9
+
+    # 2) gradiente analitico prova stopgrad no denominador:
+    #    d/dh_R,j [ sum|h_R-h_prev| / (stopgrad(||h_R||_1)+1) ] = sign(diff_j)/den
+    a = torch.tensor([[2.0, 3.0, 4.0, 5.0]], dtype=torch.float64, requires_grad=True)
+    b = torch.tensor([[1.0, 2.0, 1.0, 4.0]], dtype=torch.float64)
+    loss = normalized_equilibrium_loss(a, b)
+    den_expected = float(a.detach().abs().sum().item()) + 1.0
+    num_expected = float((a.detach() - b).abs().sum().item())
+    assert abs(float(loss.item()) - num_expected / den_expected) < 1e-12
+    loss.backward()
+    expected_grad = torch.full_like(a, 1.0 / den_expected)
+    assert torch.allclose(a.grad, expected_grad, atol=1e-12)
+    # se o denominador nao fosse stopgrad, o gradiente incluiria -num*sum/den^2
+    non_sg_grad_j = 1.0 / den_expected - num_expected * 1.0 / (den_expected ** 2)
+    assert abs(float(a.grad[0, 0].item()) - non_sg_grad_j) > 1e-8
+
+    # 3) encolher h pela metade nao reduz falsamente o gradiente (norma grande:
+    #    |grad(0.5 h)| = 1/(0.5||h||+1) ~ 2x |grad(h)| > |grad(h)|)
+    a1 = torch.tensor([[100.0, 120.0, 80.0]], requires_grad=True)
+    normalized_equilibrium_loss(a1, a1.detach() * 0.9).backward()
+    a2 = torch.tensor([[50.0, 60.0, 40.0]], requires_grad=True)
+    normalized_equilibrium_loss(a2, a2.detach() * 0.9).backward()
+    g1 = float(a1.grad.abs().mean().item())
+    g2 = float(a2.grad.abs().mean().item())
+    assert g2 >= 0.9 * g1, f"gradiente encolheu com a norma: g1={g1}, g2={g2}"
+    assert normalized_equilibrium_loss(a1.detach(), a1.detach()).item() == 0.0
