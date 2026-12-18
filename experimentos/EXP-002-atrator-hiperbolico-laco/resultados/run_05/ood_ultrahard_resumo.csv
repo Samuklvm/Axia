@@ -1,0 +1,4 @@
+model,n_execucoes,auc_standard_mean,auc_standard_std,auc_hard_mean,auc_hard_std,auc_ultrahard_mean,auc_ultrahard_std,auc_ultrahard_core_mean,auc_all_mean,auc_subtle_noise_mean,auc_chimera_mean,auc_cross_tree_mean,base_ancestry_error_mean,reduction_ancestry_80_mean,reduction_lca_80_mean,n_passam_D5,fracao_passam_D5
+Hyp-T3-SparseBanach5-IsoCSD-R8,24,1.0,0.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.14290364583333334,0.14266102919586174,0.01511804299501239,0,0.0
+Hyp-T3-SparseBanach7-IsoCSD-R8,24,1.0,0.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.15397135416666666,0.12253358708861788,0.021773348080024627,1,0.041666666666666664
+Hyp-T3-Shift-Static-v5,12,1.0,0.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.055013020833333336,0.6355367126098833,0.13408132249102891,11,0.9166666666666666

@@ -1,0 +1,5 @@
+criterio,confirmado,regra
+A5,False,"Modelo SparseBanach-IsoCSD em d=32 (<3.0% bits, MUL=0): mAP >= 0.93 com std <= 0.06, distorcao <= 0.22, MAE LCA < 0.70, erro base de ancestralidade <= 0.045 e Pareto >= Static-v5 em (mAP, distorcao, ancestralidade, ops efetivas adaptativas d32 eps=0.10)."
+B5,True,"Em R=8->32 e R=8->128: 24/24 execucoes por modelo novo mantem ||h_t||_inf <= Lambda, lambda_hat < 0 e queda media de mAP <= 0.02."
+C5,False,"Economia media >= 30% com queda de mAP <= 0.015, ADDs/SUBs adaptativos competitivos com Static (<= Static-v5), raiz (profundidade 0) < 8 passos e 0 ops em zero-delta."
+D5,False,Portao relacional sobre modelos SparseBanach-IsoCSD em laco: AUROC OOD-UltraHard (subtle_noise + chimera_interp + cross_tree) >= 0.85 e reducao do erro de ancestralidade >= 45% em 80% de cobertura.
