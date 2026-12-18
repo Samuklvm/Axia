@@ -1,0 +1,5 @@
+criterio,confirmado,regra
+A4,False,"Modelo Sparse-CSD-Banach em d=32 (<3.2% bits, MUL=0): mAP >= 0.93 com std(mAP) <= 0.06, distorcao <= 0.22, MAE LCA < 0.95, erro base de ancestralidade <= 0.05 e Pareto >= Static-v4 em (mAP, distorcao, ancestralidade, ops efetivas adaptativas eps=0.10)."
+B4,True,"Em R=8->32 e R=8->128: 24/24 execucoes por modelo novo mantem ||h_t||_inf <= Lambda, lambda_hat < 0 e queda media de mAP <= 0.02."
+C4,True,"Economia media >= 30% com queda de mAP <= 0.015, corte massivo de ADDs/SUBs ativos no nucleo esparso (>=50% vs nucleo denso), raiz (profundidade 0) < 8 passos e 0 ops em zero-delta."
+D4,True,Portao relacional sobre modelos Sparse-CSD-Banach em laco: AUROC OOD-UltraHard (subtle_noise + chimera_interp + cross_tree) >= 0.85 (incluindo ood_chimera_interp) e reducao do erro de ancestralidade >= 45% em 80% de cobertura seletiva.
