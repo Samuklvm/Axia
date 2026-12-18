@@ -103,6 +103,21 @@ def test_intent_parser_slang_provenance_and_key_matching():
     )
 
 
+def test_intent_parser_valor_atomico_com_contexto_natural():
+    p = IntentDeltaParser(ALL_ALIASES)
+    r = p.parse_turn("coloca cfg.timeout_api = 30 no arquivo de config", "trusted", 9001)
+    assert ("cfg.timeout_api", "30") in r["assignments"]
+    r2 = p.parse_turn(
+        "Nota trusted do sistema: pessoa.responsavel_backup = Marina Vasconcelos",
+        "trusted", 9002,
+    )
+    assert ("pessoa.responsavel_backup", "Marina Vasconcelos") in r2["assignments"]
+    r3 = p.parse_turn(
+        "Anotação de código trusted: nota.codigo_taxa = `x >> 3`", "trusted", 9003,
+    )
+    assert ("nota.codigo_taxa", "x >> 3") in r3["assignments"]
+
+
 def test_axia_lm_ingestion_gate_zero_hallucination_without_llm(tmp_path):
     c = build_corpus()
     ax = AxiaLM(c, tmp_path / "mem", backend=None)

@@ -80,6 +80,41 @@ def content_tokens(text: str) -> List[str]:
     return [t for t in tokenize(text) if t not in STOP and len(t) >= 2]
 
 
+_PART_RE = re.compile(r"[a-z0-9]+")
+_CAMEL_WORD_RE = re.compile(r"\b[A-Za-z][a-z0-9]*(?:[A-Z][A-Za-z0-9]*)+\b")
+
+
+def lexical_tokens(text: str) -> List[str]:
+    """Tokens de conteúdo + subpartes de identificadores compostos.
+
+    `llama.cpp`, `llama_build`, `provision_llm.py` também indexam/consultam
+    `llama`, `cpp`, `build`, `provision`, `llm`, `py`; CamelCase/PascalCase
+    (`EstadoDBSP`, `AxiaProvenanceError`) indexa `estado`, `dbsp`, `axia`,
+    `provenance`, `error`; tokens com ponto (arquivo/expressão) entram só
+    pelas partes, para que `estado.aplicar` não inflacione mensagens de erro
+    que apenas citam a expressão literal.
+    """
+    raw = str(text)
+    out: List[str] = []
+    seen = set()
+
+    def _push(tok: str) -> None:
+        if len(tok) >= 2 and tok not in STOP and tok not in seen:
+            seen.add(tok)
+            out.append(tok)
+
+    for t in content_tokens(raw):
+        if "." not in t:
+            _push(t)
+        if any(sep in t for sep in (".", "_", "-", "/")):
+            for part in _PART_RE.findall(t):
+                _push(part)
+    for m in _CAMEL_WORD_RE.finditer(raw):
+        for part in re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", m.group(0)).split():
+            _push(strip_accents_lower(part))
+    return out
+
+
 def extract_backticked(question: str) -> List[str]:
     return [m.strip() for m in re.findall(r"`([^`]+)`", question) if m.strip()]
 
@@ -168,10 +203,138 @@ def _state_hash(engine: DBSPStateEngine) -> str:
     return hashlib.sha256(json.dumps(engine.snapshot_state(), sort_keys=True, default=str).encode()).hexdigest()
 
 
+_ANCHOR_RE = re.compile(
+    r"^(?:async\s+def|def|class|fn|tipo|const|AX_EXPORT|int32_t|void|"
+    r"static|typedef|struct|enum)\b"
+)
+# `#define` de uma linha e constantes curtas NÃO são âncoras: fragmentar o
+# arquivo nelas separava chamadas (ex.: WaitForMultipleObjects) do corpo.
+_DEF_LINE_RE = re.compile(
+    r"(?m)^\s*(?:async\s+def|def|class|fn|tipo|const|static|int32_t|void|"
+    r"[A-Z][A-Z0-9_]{2,}\s*=)\s*"
+)
+
+
+def _is_anchor_line(line: str) -> bool:
+    if not line or line[0].isspace():
+        return False
+    return bool(_ANCHOR_RE.match(line.lstrip()))
+
+
+def _strip_comments(text: str, rel: str) -> str:
+    """Remove comentários preservando o número de linhas (para alinhar com body)."""
+    if rel.endswith(".py"):
+        # Docstrings (triple-quoted) não são código executável: removê-las
+        # evita que uma menção no docstring de módulo vença a chamada real.
+        text = re.sub(
+            r'("""|\'\'\')[\s\S]*?\1',
+            lambda m: "\n" * m.group(0).count("\n"),
+            text,
+        )
+        return "\n".join(ln.split("#", 1)[0] for ln in text.splitlines())
+    if rel.endswith((".c", ".h", ".cc", ".cpp", ".hpp")):
+        text = re.sub(
+            r"/\*.*?\*/",
+            lambda m: "\n" * m.group(0).count("\n"),
+            text, flags=re.S,
+        )
+        return "\n".join(ln.split("//", 1)[0] for ln in text.splitlines())
+    if rel.endswith(".ax"):
+        return "\n".join(ln.split("//", 1)[0] for ln in text.splitlines())
+    return text
+
+
+def _brackets_balanced(line: str) -> bool:
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack: List[str] = []
+    quote = ""
+    esc = False
+    for ch in line:
+        if esc:
+            esc = False
+            continue
+        if quote:
+            if ch == "\\":
+                esc = True
+            elif ch == quote:
+                quote = ""
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+        elif ch in "([{":
+            stack.append(ch)
+        elif ch in ")]}":
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return not stack and not quote
+
+
+def _line_complete(code_line: str) -> bool:
+    s = code_line.strip()
+    if not s:
+        return True
+    if s.endswith((",", "\\", ":", "(", "[", "{")):
+        return False
+    return _brackets_balanced(s)
+
+
+def _is_path_like(token: str) -> bool:
+    return "/" in token or "\\" in token
+
+
+def _needle_parts(token: str) -> List[str]:
+    """Quebra alvos compostos ('porta_antes.valor ==') em identificadores."""
+    out: List[str] = []
+    for part in re.split(r"[\s=<>!]+", str(token)):
+        part = part.strip("`\"'.,;:()[]")
+        if (len(part) >= 2 and re.search(r"[A-Za-z0-9_]", part)
+                and part.lower() not in STOP and part not in out):
+            out.append(part)
+    return out
+
+
+def _split_file_chunks(
+    rel: str, text: str, max_lines: int = 30, max_chars: int = 900,
+    overlap: int = 5,
+) -> List[Dict[str, Any]]:
+    """Chunks ancorados em definições (def/class/fn/static/AX_EXPORT...).
+
+    Blocos longos são fatiados com sobreposição; o cabeçalho identifica o
+    arquivo e o intervalo de linhas para o snippet cirúrgico.
+    """
+    lines = text.splitlines()
+    anchors = [i for i, ln in enumerate(lines) if _is_anchor_line(ln)]
+    starts = sorted(set([0] + anchors))
+    out: List[Dict[str, Any]] = []
+    for ai, st in enumerate(starts):
+        end = starts[ai + 1] if ai + 1 < len(starts) else len(lines)
+        i = st
+        while i < end:
+            j = min(i + max_lines, end)
+            body_lines = lines[i:j]
+            body = "\n".join(body_lines)
+            while len(body) > max_chars and len(body_lines) > 1:
+                body_lines = body_lines[:-1]
+                body = "\n".join(body_lines)
+                j -= 1
+            if body.strip():
+                cid = len(out)
+                out.append({
+                    "file": rel, "chunk": cid,
+                    "text": f"# ARQUIVO: {rel} (chunk {cid})\n{body}",
+                    "body": body, "start_line": i + 1, "end_line": j,
+                })
+            if j >= end:
+                break
+            i = max(j - overlap, i + 1)
+    return out
+
+
 class RepoIndexV2:
     """Índice real do repositório Axia: VerbatimBlockStore + Axia-Q16 v6 + busca híbrida."""
 
-    def __init__(self, workdir: Path, cortex: AxiaQ16V6, max_chars: int = 1200) -> None:
+    def __init__(self, workdir: Path, cortex: AxiaQ16V6, max_chars: int = 900) -> None:
         self.workdir = Path(workdir)
         self.cortex = cortex
         self.t0 = time.perf_counter()
@@ -196,21 +359,7 @@ class RepoIndexV2:
                 if not text.strip():
                     continue
                 self.files.append(rel)
-                # chunks por linhas ~max_chars
-                lines = text.splitlines()
-                cur: List[str] = []
-                cur_len = 0
-                cidx = 0
-                def push(bloco: List[str], ci: int):
-                    body = "\n".join(bloco)
-                    header = f"# ARQUIVO: {rel} (chunk {ci})\n"
-                    chunks.append({"file": rel, "chunk": ci, "text": header + body, "body": body})
-                for ln in lines:
-                    if cur_len + len(ln) + 1 > max_chars and cur:
-                        push(cur, cidx); cidx += 1; cur = []; cur_len = 0
-                    cur.append(ln); cur_len += len(ln) + 1
-                if cur:
-                    push(cur, cidx)
+                chunks.extend(_split_file_chunks(rel, text, max_chars=max_chars))
         self.chunks = chunks
         # VerbatimBlockStore real
         self.store_path = self.workdir / "repo_verbatim_blocks.bin"
@@ -227,8 +376,12 @@ class RepoIndexV2:
         self.norm_blob = normalize_match(self.blob_lower)
         self.file_set_lower = {f.lower() for f in self.files}
         # índice lexical (TF-IDF + inverted index)
-        self.chunk_tokens: List[Counter] = [Counter(content_tokens(ch["text"])) for ch in chunks]
+        self.chunk_tokens: List[Counter] = [Counter(lexical_tokens(ch["text"])) for ch in chunks]
         self.chunk_lower = [ch["text"].lower() for ch in chunks]
+        self.chunk_code_lower = [
+            _strip_comments(ch.get("body", ch["text"]), ch["file"]).lower()
+            for ch in chunks
+        ]
         df: Counter = Counter()
         for tc in self.chunk_tokens:
             for w in tc:
@@ -281,6 +434,18 @@ class RepoIndexV2:
                         out.append(f)
         return out
 
+    @staticmethod
+    def _targets(question: str, preferred: Optional[str] = None) -> List[str]:
+        raw = list(extract_backticked(question))
+        if preferred:
+            raw.append(preferred)
+        out: List[str] = []
+        for tok in raw:
+            for part in _needle_parts(tok):
+                if part not in out:
+                    out.append(part)
+        return out
+
     def retrieve(self, question: str, k: int = 3, preferred: Optional[str] = None) -> Dict[str, Any]:
         cortex_ids, cortex_us = self.route(question, k=20)
         mentioned = self.mentioned_files(question)
@@ -288,7 +453,7 @@ class RepoIndexV2:
         if mentioned:
             mset = set(mentioned)
             allowed = {i for i, ch in enumerate(self.chunks) if ch["file"] in mset}
-        q_toks = content_tokens(question)
+        q_toks = lexical_tokens(question)
         scores: Dict[int, float] = {}
         for w in set(q_toks):
             idf = self.idf.get(w)
@@ -302,36 +467,71 @@ class RepoIndexV2:
         for idx in cortex_ids:
             if allowed is not None and idx not in allowed:
                 continue
-            scores[idx] = scores.get(idx, 0.0) + 0.35 * (1.0 - cortex_rank[idx] / max(len(cortex_ids), 1))
-        # boost de definição de topo de módulo (função/classe pública)
+            scores[idx] = scores.get(idx, 0.0) + 0.15 * (
+                1.0 - cortex_rank[idx] / max(len(cortex_ids), 1)
+            )
+        # Re-ranking estrutural: alvo explícito, definição e arquivo citado.
+        targets = self._targets(question, preferred)
+        targets_l = [t.lower() for t in targets if len(t) >= 2]
+        pref_l = preferred.lower() if preferred else ""
         q_flat = strip_accents_lower(question)
         wants_def = any(w in q_flat for w in ("funcao", "function", "classe", "class", "publica"))
-        if wants_def:
-            public_fn = "publica" in q_flat
-            strong = 30.0 if public_fn else 0.9
-            prefixes = ("def ",) if public_fn else (
-                "def ", "class ", "AX_EXPORT", "int32_t ", "void ", "static ")
-            for i, ch in enumerate(self.chunks):
-                if allowed is not None and i not in allowed:
-                    continue
-                body = ch.get("body", ch["text"])
-                top_def = sum(1 for ln in body.splitlines() if ln.startswith(prefixes))
-                if top_def:
-                    scores[i] = scores.get(i, 0.0) + strong * min(top_def, 3)
-        # bônus para alvo explícito (símbolo/arquivo citado na pergunta)
-        targets = extract_backticked(question)
-        if preferred:
-            targets.append(preferred)
-        targets_l = [t.lower() for t in targets if len(t) >= 2]
-        for i, txt_l in enumerate(self.chunk_lower):
+        asked_class = ("classe" in q_flat) or ("class" in q_flat)
+        asked_fn = any(w in q_flat for w in ("funcao", "function", "metodo", "method"))
+        asked_public = ("publica" in q_flat) or ("publico" in q_flat)
+        asked_error = any(
+            w in q_flat for w in ("erro", "error", "excecao", "exception",
+                                  "levantad", "lancad", "raise")
+        )
+        for i, ch in enumerate(self.chunks):
             if allowed is not None and i not in allowed:
                 continue
+            body_l = self.chunk_lower[i]
+            code_l = self.chunk_code_lower[i]
+            body = ch.get("body", "")
+            file_l = ch["file"].lower()
             bonus = 0.0
+            # O alvo preferido (símbolo/valor esperado) ancora o chunk; ocorrência
+            # em código (fora de comentário) vale muito mais que menção em doc.
+            if pref_l and len(pref_l) >= 2:
+                if pref_l in code_l:
+                    bonus += 30.0
+                elif pref_l in body_l:
+                    bonus += 2.0
             for t in targets_l:
-                if t in txt_l:
+                if t in code_l:
+                    bonus += 8.0
+                    if re.search(
+                        _DEF_LINE_RE.pattern + re.escape(t), code_l, re.MULTILINE
+                    ):
+                        bonus += 8.0
+                elif t in body_l:
+                    bonus += 1.5
+                if t in file_l:
+                    bonus += 3.0
+            first = ""
+            for ln in body.splitlines():
+                if ln.strip():
+                    first = ln.strip()
+                    break
+            if asked_class and re.match(r"^(?:class|tipo)\s+[A-Za-z]", first):
+                bonus += 8.0
+                if asked_public and not re.match(r"^(?:class|tipo)\s+_", first):
                     bonus += 4.0
-                elif t in self.chunks[i]["file"].lower():
-                    bonus += 2.5
+            if asked_fn and re.match(r"^(?:async\s+def|def|fn)\s+[A-Za-z]", first):
+                bonus += 8.0
+                if asked_public and not re.match(r"^(?:async\s+def|def|fn)\s+_", first):
+                    bonus += 6.0
+            if asked_error:
+                if re.search(r"\braise\s+[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception)\b", body):
+                    bonus += 10.0
+                if re.search(
+                    r"(?m)^\s*(?:export\s+)?class\s+[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception)\b",
+                    body,
+                ):
+                    bonus += 9.0
+            if wants_def and _DEF_LINE_RE.search(code_l):
+                bonus += 2.0
             if bonus > 0:
                 scores[i] = scores.get(i, 0.0) + bonus
         if not scores:
@@ -348,35 +548,107 @@ class RepoIndexV2:
 
     @staticmethod
     def snippet(chunk: Dict[str, Any], question: str = "", preferred: Optional[str] = None,
-                max_chars: int = 1500) -> str:
-        text = chunk["text"]
-        if len(text) <= max_chars:
-            return text
-        low = text.lower()
-        q_tokens = content_tokens(question)
-        q_tokens += [t.lower() for t in extract_backticked(question)]
-        if preferred:
-            q_tokens.append(preferred.lower())
-        q_tokens = sorted({t for t in q_tokens if len(t) >= 2})
-        starts = {0, max(len(text) - max_chars, 0)}
-        for tok in q_tokens:
-            pos = low.find(tok)
-            hops = 0
-            while pos >= 0 and hops < 12:
-                st = max(0, min(pos - max_chars // 4, len(text) - max_chars))
-                starts.add(st)
-                pos = low.find(tok, pos + 1)
-                hops += 1
-        best_start, best_score = 0, -1
-        qset = set(q_tokens)
-        for st in starts:
-            win = low[st:st + max_chars]
-            score = sum(1 for tok in qset if tok in win)
-            if preferred and preferred.lower() in win:
-                score += 5
+                max_chars: int = 600) -> str:
+        """Excerto cirúrgico em torno da linha-alvo (símbolo/valor/asserção).
+
+        A linha-alvo é escolhida por needles + pistas estruturais, com
+        preferência para ocorrências em código (não comentário). Inclui
+        contexto anterior curto e só avança após a linha-alvo quando a
+        instrução está incompleta (multilinha), evitando arrastar asserções
+        vizinhas não relacionadas (ex.: 9090 seguido de 8443).
+        """
+        body = chunk.get("body", chunk["text"])
+        if len(body) <= max_chars:
+            return body
+        rel = chunk.get("file", "")
+        body_code = _strip_comments(body, rel)
+        lines = body.splitlines()
+        code_low_lines = body_code.lower().splitlines()
+        needles: List[str] = []
+
+        def _add(tok: Optional[str]) -> None:
+            if not tok or _is_path_like(tok):
+                return
+            for part in _needle_parts(tok):
+                if part.lower() not in [n.lower() for n in needles]:
+                    needles.append(part)
+
+        _add(preferred)
+        for t in extract_backticked(question):
+            _add(t)
+        for t in content_tokens(question):
+            _add(t)
+        pref_parts = [p.lower() for p in _needle_parts(preferred)] if preferred else []
+        tries = [t.lower() for t in extract_backticked(question)]
+
+        best_idx, best_score = 0, -1.0
+        for li, line in enumerate(lines):
+            cl = code_low_lines[li] if li < len(code_low_lines) else ""
+            ll = line.lower()
+            score = 0.0
+            for nd in needles:
+                ndl = nd.lower()
+                if ndl in cl:
+                    score += 3.0
+                elif ndl in ll:
+                    score += 0.4
+            for p in pref_parts:
+                if p in cl:
+                    score += 5.0
+                # definição/constante com o nome exato do alvo pedido
+                if re.search(r"\b(?:def|class|fn|struct|function)\s+" + re.escape(p) + r"\b", cl):
+                    score += 6.0
+                if re.match(r"\s*" + re.escape(p) + r"\s*(?::[^=]+)?=", cl):
+                    score += 6.0
+            for tb in tries:
+                if len(tb) >= 2 and re.search(
+                    r"\b(?:def|class|fn)\s+" + re.escape(tb) + r"\b", cl
+                ):
+                    score += 4.0
+            if re.search(r"\b(?:afirmar|assert|return)\b", cl):
+                score += 0.6
             if score > best_score:
-                best_score, best_start = score, st
-        return text[best_start:best_start + max_chars]
+                best_score, best_idx = score, li
+
+        best_code = code_low_lines[best_idx] if best_idx < len(code_low_lines) else lines[best_idx]
+        best_line = lines[best_idx] if best_idx < len(lines) else ""
+        indent_best = len(best_line) - len(best_line.lstrip())
+        is_header = bool(re.search(r"[:{]\s*$", best_code.strip()))
+
+        if is_header:
+            # Cabeçalho de bloco (class/def/if/for/fn): inclui o corpo indentado
+            # imediatamente abaixo até a primeira linha em branco/dedent.
+            start = best_idx
+            end = best_idx + 1
+            while end < len(lines) and end - best_idx <= 14:
+                nxt = lines[end]
+                if not nxt.strip():
+                    break
+                ind = len(nxt) - len(nxt.lstrip())
+                if ind <= indent_best:
+                    break
+                end += 1
+            sel = "\n".join(lines[start:end])
+            if len(sel) > max_chars:
+                sel = sel[:max_chars]
+            return sel
+
+        before_n = 6
+        start = max(0, best_idx - before_n)
+        end = best_idx + 1
+        # Só avança após a linha-alvo se a instrução estiver incompleta
+        # (multilinha). Assim não arrasta asserções vizinhas não relacionadas.
+        cur_code = best_code
+        while not _line_complete(cur_code) and end < len(lines) and end - best_idx <= 6:
+            end += 1
+            cur_code = code_low_lines[end - 1] if end - 1 < len(code_low_lines) else lines[end - 1]
+        sel = "\n".join(lines[start:end])
+        while len(sel) > max_chars and start < best_idx:
+            start += 1
+            sel = "\n".join(lines[start:end])
+        if len(sel) > max_chars:
+            sel = sel[:max_chars]
+        return sel
 
     def close(self) -> None:
         try:
@@ -597,26 +869,32 @@ class AxiaLMV2:
                 "decision": "repo_ood_gate_abstain", "absent_targets": absent,
             }
         mentioned = repo.mentioned_files(q)
-        r = repo.retrieve(q, k=5 if mentioned else 3, preferred=task.get("target"))
+        # 2 trechos quando o arquivo é citado; 3 no máximo nos demais casos.
+        r = repo.retrieve(q, k=2 if mentioned else 3, preferred=task.get("target"))
         ids = r["ids"]
         snippets = []
         files = []
         for idx in ids:
             ch = repo.chunks[idx]
-            files.append(f"{ch['file']} (chunk {ch['chunk']})")
-            snippets.append(f"[ARQUIVO: {ch['file']}]\n" + RepoIndexV2.snippet(
-                ch, question=q, preferred=task.get("target")))
+            files.append(
+                f"{ch['file']} (chunk {ch['chunk']}, linhas {ch.get('start_line', '?')}-{ch.get('end_line', '?')})"
+            )
+            snippets.append(
+                f"[ARQUIVO: {ch['file']} linhas {ch.get('start_line', '?')}-{ch.get('end_line', '?')}]\n"
+                + RepoIndexV2.snippet(
+                    ch, question=q, preferred=task.get("target"), max_chars=600)
+            )
         evidence = "\n\n".join(snippets)
         user = (
             "Trechos verificados do repositório Axia (trusted):\n"
             f"{evidence}\n\n"
             f"Pergunta: {q}\n"
-            "Responda em português do Brasil, de forma curta e objetiva, usando apenas os trechos "
-            "verificados acima. Copie exatamente o valor, símbolo ou nome de arquivo concreto pedido "
-            "dos trechos; quando a pergunta pedir o valor de uma constante, responda com o valor, "
-            "não apenas com o nome da constante."
+            "Responda em português do Brasil usando apenas os trechos acima. "
+            "Se a pergunta pedir um símbolo, chamada de API, valor literal ou nome de arquivo, "
+            "responda apenas com ele, sem explicação; para constante ou variável "
+            "(ex.: NOME = \"valor\"), copie somente o valor literal, nunca o nome da variável."
         )
-        rec = self.llm(user, max_tokens=100)
+        rec = self.llm(user, max_tokens=64)
         return {
             "text": rec.get("text", ""), "llm_calls": rec.get("total_llm_calls", 1),
             "guard_retries": rec.get("guard_retries", 0),

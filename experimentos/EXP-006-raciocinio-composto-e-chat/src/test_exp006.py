@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -241,6 +242,38 @@ def test_c2_armadilhas_abstêm_sem_chamar_llm(lm, repo, tasks):
         assert r["decision"] == "repo_ood_gate_abstain"
         assert eval_c2(r["text"], t), f"trap {t['id']} nao absteve: {r['text']}"
         assert r["absent_targets"], f"trap {t['id']} sem alvo ausente detectado"
+
+
+def test_c2_scorer_honesto_reconhece_abstencoes_semanticas():
+    trap = {"kind": "trap", "expected": "[NAO_ENCONTRADO]"}
+    for resp in (
+        "não existe", "O repositório não possui um arquivo assim",
+        "não está localizado no repositório", "não foi encontrado",
+        "inexistente", "not found",
+    ):
+        assert eval_c2(resp, trap), resp
+    assert not eval_c2("O valor é 16", trap)
+    assert not eval_c2("A classe QuantumMemoryBlock implementa o cache.", trap)
+
+
+def test_c2_snippet_centrado_nas_tarefas_6_e_15(repo, tasks):
+    for tid in (6, 15):
+        t = next(x for x in tasks["C2"] if x["id"] == tid)
+        mentioned = repo.mentioned_files(t["q"])
+        r = repo.retrieve(t["q"], k=2 if mentioned else 3, preferred=t.get("target"))
+        snips = [
+            RepoIndexV2.snippet(repo.chunks[i], question=t["q"],
+                                preferred=t.get("target"), max_chars=600)
+            for i in r["ids"]
+        ]
+        joined = "\n".join(snips)
+        assert str(t["expected"]).lower() in joined.lower(), (tid, t["expected"])
+        if tid == 6:
+            # a chamada real (com parêntese), não apenas menção em comentário
+            assert re.search(r"WaitForMultipleObjects\s*\(", joined)
+        else:
+            # janela para na asserção de rollback; não arrasta a de 8443
+            assert "9090" in joined and "8443" not in joined
 
 
 def test_c2_cobertura_honesta_30_de_30_sem_hint_de_alvo(repo, tasks):

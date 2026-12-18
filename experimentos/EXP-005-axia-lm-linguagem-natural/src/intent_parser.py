@@ -153,6 +153,25 @@ def _contains_fuzzy(q_content: List[str], alias: Tuple[str, ...]) -> bool:
 ASSIGN_KEY_RE = re.compile(
     r"\b((?:cfg|sys|nota|decisao|host|pessoa|servico|arquivo|chave)\.[A-Za-z0-9_.\-]+)\s*=\s*(.+?)\s*$"
 )
+# Valor atômico (número/unidade, booleano ou token técnico) seguido de contexto
+# natural: "cfg.timeout_api = 30 no arquivo de config" -> "30".
+ATOMIC_VALUE_RE = re.compile(
+    r"^-?\d+(?:[.,]\d+)?(?:s|ms|m|h|%|kb|mb|gb|kib|mib|gib)?$", re.I
+)
+ATOMIC_KEYWORDS = {"on", "off", "true", "false", "yes", "no", "auto", "null", "none"}
+
+
+def _looks_atomic_value(tok: str) -> bool:
+    """True para valores que não admitem continuação textual legítima."""
+    t = tok.strip(".,;:!?`\"'")
+    if not t:
+        return False
+    if t.lower() in ATOMIC_KEYWORDS:
+        return True
+    if ATOMIC_VALUE_RE.match(t):
+        return True
+    # hostnames, versões, paths e identificadores técnicos (api-03, v3.8.2, a/b)
+    return bool(re.search(r"[-_./:@\[\]]", t)) or bool(re.search(r"\d", t))
 BACKTICK_RE = re.compile(
     r"\b((?:cfg|sys|nota|decisao|host|pessoa|servico|arquivo|chave)\.[A-Za-z0-9_.\-]+)\s*=\s*`([^`]+)`"
 )
@@ -252,6 +271,12 @@ class IntentDeltaParser:
                 val = m.group(2).strip()
                 if val.startswith("`") and val.endswith("`"):
                     val = val[1:-1].strip()
+                else:
+                    # "coloca cfg.timeout_api = 30 no arquivo de config" -> "30";
+                    # preserva valores multipalavra legítimos (decisões/nomes).
+                    parts = val.split()
+                    if len(parts) > 1 and _looks_atomic_value(parts[0]):
+                        val = parts[0].strip(".,;:!?")
                 if val.endswith(".") and not key.startswith("nota.codigo_"):
                     val = val[:-1].strip()
                 assignments.append((key, val))

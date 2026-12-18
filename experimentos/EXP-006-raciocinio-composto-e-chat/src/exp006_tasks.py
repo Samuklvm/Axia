@@ -215,9 +215,29 @@ def eval_c1(response: str, task: Dict[str, Any]) -> bool:
     return bool(re.search(r"(?<![a-z0-9])" + re.escape(e) + r"(?![a-z0-9])", r))
 
 
+_ABSTENTION_PATTERNS = (
+    r"\bnao existe\b", r"\bnao existem\b", r"\bnao possui\b", r"\bnao possuem\b",
+    r"\bnao (?:esta|estao) localizad[ao]s?\b",
+    r"\bnao (?:foi|foram) encontrad[ao]s?\b", r"\bnao encontrei\b",
+    r"\bnao ha (?:registro|nenhum|nenhuma)\b", r"\bsem registro\b",
+    r"\binexistente\b", r"\bnao consta\b", r"\bnao encontrad[ao]\b",
+    r"\bnao localizad[ao]\b", r"\bdoes not exist\b", r"\bdoesn t exist\b",
+    r"\bnot found\b", r"\bno such\b", r"\bnot located\b", r"\bnot defined\b",
+    r"\bno record\b",
+)
+
+
+def is_semantic_abstention(response: str) -> bool:
+    """Abstenção honesta em linguagem natural (PT/EN), além do marcador literal."""
+    r = normalize_match(response)
+    return any(re.search(p, r) for p in _ABSTENTION_PATTERNS)
+
+
 def eval_c2(response: str, task: Dict[str, Any]) -> bool:
     if task["kind"] == "trap":
-        return normalize_match("[NAO_ENCONTRADO]") in normalize_match(response)
+        r = normalize_match(response)
+        return (normalize_match("[NAO_ENCONTRADO]") in r
+                or is_semantic_abstention(response))
     return normalize_match(task["expected"]) in normalize_match(response)
 
 
