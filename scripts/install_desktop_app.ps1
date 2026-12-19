@@ -43,7 +43,7 @@ function New-AriaShortcut {
     $sc.WorkingDirectory = $RepoRoot
     $sc.IconLocation = ($IconPath + ",0")
     $sc.Description = "Aria Studio - aplicativo desktop 100% Axia (.ax) + Portal-DBSP"
-    $sc.WindowStyle = 7
+    $sc.WindowStyle = 1
     $sc.Save()
     Write-Output ("Atalho criado: " + $lnkPath)
 }
