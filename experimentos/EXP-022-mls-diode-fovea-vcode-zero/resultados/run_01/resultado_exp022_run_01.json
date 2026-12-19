@@ -1,0 +1,142 @@
+{
+  "exp": "EXP-022",
+  "run": "run_01",
+  "codec": "MLS-Diode-QUIC + Fovea-RVQ-Aegis + Axia-VCode-Zero",
+  "mls_diode_quic": {
+    "protocol": "MLS-Diode-QUIC (Private E2EE Hive + Diode)",
+    "cells": 1000,
+    "fixed_cell_bytes": 64,
+    "fixed_interval_ms": 20,
+    "secrets_audited": 64,
+    "entropy_observed_size_bits": -0.0,
+    "entropy_observed_interval_bits": -0.0,
+    "leakage_bits": 0.0,
+    "zero_leakage": true,
+    "naive_variable_size_baseline_bits": 6.3211,
+    "arm64_neon_contract": "células fixas 64 B / 20 ms · mesmo contrato de padding no NEON"
+  },
+  "fovea_rvq_aegis": {
+    "lut_bytes": 1536,
+    "lut_tables": 6,
+    "mul_operator_nodes": 0,
+    "zero_mul": true,
+    "attacks_total": 500,
+    "attacks_blocked": 500,
+    "block_rate_pct": 100.0,
+    "by_family": {
+      "low_contrast": 125,
+      "tiny_font_overlay": 125,
+      "occlusion": 125,
+      "ifc_prompt_injection": 125
+    },
+    "detected_reasons": {
+      "wcag_contrast": 125,
+      "font_legibility": 125,
+      "occlusion": 125,
+      "camel_ifc": 125
+    },
+    "benign_total": 100,
+    "benign_pass": 100,
+    "benign_pass_pct": 100.0
+  },
+  "axia_vcode_zero": {
+    "reference_kernel": {
+      "file": "experimentos/EXP-022-mls-diode-fovea-vcode-zero/build/kernel_vcode_zero.s",
+      "lines": 566,
+      "mul_opcodes": 0,
+      "examples": []
+    },
+    "ir_clean": {
+      "instructions": 11,
+      "mul_opcodes": 0,
+      "examples": [],
+      "zero_mul": true
+    },
+    "ir_dirty_detected": 3,
+    "ir_auditor_ok": true,
+    "kernels_audited": 19,
+    "total_assembly_lines": 156561,
+    "mul_opcodes_total": 0,
+    "zero_mul_verified": true,
+    "kernel_reports": [
+      {
+        "file": "experimentos/EXP-002c-microkernel-nativo/build/kernel_axia_q16.s",
+        "lines": 8248,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-002c-microkernel-nativo/build/kernel_axia_q16_v3.s",
+        "lines": 27898,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-002c-microkernel-nativo/build/kernel_axia_q16_v4.s",
+        "lines": 26245,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-002c-microkernel-nativo/build/kernel_axia_q16_v5.s",
+        "lines": 27328,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-002c-microkernel-nativo/build/kernel_axia_q16_v6.s",
+        "lines": 34368,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-007-codec-ghp-banach/build/kernel_ghp_banach.s",
+        "lines": 2266,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/build/kernel_sheaf_h1.s",
+        "lines": 847,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-010-lie-carnot-lyndon/build/kernel_cls_lie.s",
+        "lines": 706,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-011-eisenstein-kerdock-smux/build/kernel_ek_smux.s",
+        "lines": 827,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-012-borda-caos-e-gramatica-hopf/build/kernel_hogw_slp.s",
+        "lines": 522,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-012-borda-caos-e-gramatica-hopf/build/kernel_rpsp_mgg.s",
+        "lines": 780,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-013-qcm-morph-e-sfo-j3/build/kernel_qcm_sfo.s",
+        "lines": 3044,
+        "mul_opcodes": 0,
+        "examples": []
+      },
+      {
+        "file": "experimentos/EXP-022-mls-diode-fovea-vcode-zero/build/kernel_vcode_zero.s",
+        "lines": 566,
+        "mul_opcodes": 0,
+        "examples": []
+      }
+    ]
+  }
+}

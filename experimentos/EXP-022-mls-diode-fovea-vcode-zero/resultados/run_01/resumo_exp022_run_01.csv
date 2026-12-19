@@ -1,0 +1,7 @@
+metrica,valor
+diode_leakage_bits,0.0
+fovea_lut_bytes,1536
+fovea_zero_mul,True
+fovea_block_rate_pct,100.0
+vcode_kernels_audited,19
+vcode_mul_opcodes_total,0

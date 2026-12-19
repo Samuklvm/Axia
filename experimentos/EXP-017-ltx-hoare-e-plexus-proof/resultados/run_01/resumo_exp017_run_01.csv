@@ -1,0 +1,7 @@
+metrica,valor
+mul_instructions_total,0
+puct_ns_per_call,9.749
+cusum_mean_delay,2.31
+bloom_latency_ms,0.00228
+copycats_detected,6
+swarm_peak_mib,171.94

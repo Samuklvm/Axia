@@ -1,0 +1,8 @@
+metrica,valor
+mul_instructions_total,0
+processed_tokens,10000000
+rss_final_mib,15.98
+peak_final_mib,15.98
+tokens_per_s,276330115.0
+max_rel_error_pct,0.001
+flood_max_shift,2

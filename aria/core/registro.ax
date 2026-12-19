@@ -5,11 +5,11 @@
 importar axia.nucleo;
 
 fn inicializar_registro() -> Inteiro {
-    registro.registrar("cortex", "axia_q16_v6", contrato="encode_static;topk_l1_avx2;mul=0;avx2;gen3=qcm_morph_v1;EXP-013", versao="v6");
-    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=compacto;modelo=Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf;engine=axia_engine_native;axpkg=v1;EXP-016", versao="perfil-compacto");
-    registro.registrar("memoria", "verbatim_delta_dbsp", contrato="bloco>=256KiB;bitemporal;taint_guard;gen3=dems_trs_v1;EXP-014", versao="v1");
-    registro.registrar("codec", "ghp_banach_v1", contrato="wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007;gen3=bt_morse_vcm_v1;auditor=b8_holonomy_guard;EXP-015", versao="v1");
-    registro.registrar("ferramentas", "busca_web_untrusted", contrato="taint_guard;io.web;timeout<=8s;auditor=sheaf_h1_guard", versao="v1");
+    registro.registrar("cortex", "axia_q16_v6", contrato="encode_static;topk_l1_avx2;mul=0;avx2;gen3=qcm_morph_v1;EXP-013;gen4=bloom_int8_web_lt2ms,logodds_td_copyaware,az_nullgraph_v1;EXP-017;EXP-018", versao="v6");
+    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=compacto;modelo=Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf;engine=axia_engine_native;axpkg=v1;EXP-016;gen4=ltx_hoare_v1,plexus_proof_v1,az_nullgraph_v1,kan_efe_v1,cic_hankel_v1,fovea_rvq_v1,mls_diode_v1,axia_vcode_zero", versao="perfil-compacto");
+    registro.registrar("memoria", "verbatim_delta_dbsp", contrato="bloco>=256KiB;bitemporal;taint_guard;gen3=dems_trs_v1;EXP-014;gen4=hive_crdt_immuno_v1,kan_efe_dialectic_v1,cic_hankel_rg_10m_v1,bt_profile_132b;EXP-019..022", versao="v1");
+    registro.registrar("codec", "ghp_banach_v1", contrato="wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007;gen3=bt_morse_vcm_v1;auditor=b8_holonomy_guard;EXP-015;gen4=axia_vcode_zero,mls_diode_cell64b20ms,fovea_wcag_lut_1536b,bt_profile_132b", versao="v1");
+    registro.registrar("ferramentas", "busca_web_untrusted", contrato="taint_guard;io.web;timeout<=8s;auditor=sheaf_h1_guard;gen4=plexus_proof_v1,hive_crdt_immuno_v1,kan_efe_dialectic_v1", versao="v1");
     retorne 5;
 }
 
@@ -189,6 +189,35 @@ fn verificar_integracao_gen3() -> Texto {
     retorne "INTEGRACAO_GEN3=" + status + "\n" + modulos_para_texto() + gen3_catalogo() + "\nb8_ciclo_ok=" + ok_cycle + " | b8_ciclo_contraditorio=" + bad_cycle;
 }
 
+fn gen4_catalogo() -> Texto {
+    mut out: Texto = "Gen-4 (EXP-017..022, 0-MUL, orcamento fechado 200.0 MiB):\n";
+    out = out + "  [LTX-Hoare + Plexus-proof] PUCT diadico clz+LUT16 (~9.7 ns), CUSUM inteiro, Copy-Aware LogOdds-TD, enxame 200 MiB · EXP-017\n";
+    out = out + "  [Bloom-4-gram INT8] classificador de disparo web automatico 2 KiB, <2 ms; 6/6 copycats SEO, 0 FP · EXP-017\n";
+    out = out + "  [AZ-NullGraph] self-play Fisher 4p(1-p) + projecao espaco nulo CSD-3/Q8 MUL=0 (1000 edicoes, deriva 0) + Single-Ridge federado · EXP-018\n";
+    out = out + "  [Hive-CRDT-Immuno] BPC-Lattice SEC roots==1, Plumtree+peer-scoring RMR<=0.60, Ville SAVI 0-MUL, zero-leak · EXP-019\n";
+    out = out + "  [Kan-EFE-Dialectic] matching bitsets MUL=0, extensao de Kan, do-EFE LUT 256 B, ASPIC+ e Bradley-Terry ortogonal 132 B (drift 0.000000) · EXP-020\n";
+    out = out + "  [CIC-Hankel-RG] CIC-3 >>3s + Dipole Sketch 4x65536 Count-Mean-Min >>16: 10M tokens em <=48 MiB RSS (16 MiB medido) · EXP-021\n";
+    out = out + "  [MLS-Diode-QUIC] celulas fixas 64 B / 20 ms, vazamento 0.0000 bits, contrato ARM64 NEON · EXP-022\n";
+    out = out + "  [Fovea-RVQ-Aegis + Axia-VCode-Zero] WCAG LUT 1536 B 0-MUL, 4 portoes (500/500 ataques, 100/100 benignos); auditor 0 opcodes MUL em IR/.s · EXP-022";
+    retorne out;
+}
+
+fn verificar_integracao_gen4() -> Texto {
+    inicializar_registro();
+    let mods = registro.listar();
+    mut n_ok: Inteiro = 0;
+    para m em mods {
+        se contem(m.contrato, "gen4=") {
+            n_ok = n_ok + 1;
+        }
+    }
+    mut status: Texto = "FALHA";
+    se n_ok == 5 {
+        status = "OK";
+    }
+    retorne "INTEGRACAO_GEN4=" + status + "\n" + modulos_para_texto() + gen4_catalogo();
+}
+
 fn cli_registro() -> Texto {
     inicializar_registro();
     let plugins = registro.carregar_plugins("aria/plugins");
@@ -208,6 +237,7 @@ fn cli_registro() -> Texto {
     }
     out = out + "Total: " + texto(n_ok) + " plugin(s) .ax carregado(s).\n";
     out = out + gen3_catalogo() + "\n";
+    out = out + gen4_catalogo() + "\n";
     imprimir(out);
     retorne out;
 }

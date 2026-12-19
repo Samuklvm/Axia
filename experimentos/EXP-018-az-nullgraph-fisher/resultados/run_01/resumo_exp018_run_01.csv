@@ -1,0 +1,7 @@
+metrica,valor
+fisher_info_gain_static,1.554
+fisher_info_gain_azr,1.5
+nullspace_max_drift,0.0
+csd3_zero_mul_core,True
+fused_mse,9.080937
+fused_vs_pooled_ratio,1.0
