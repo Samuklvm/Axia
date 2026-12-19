@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.2.0-alpha</b> · 自律 Aria、6 段階の思考深度、アンチスロップなエディトリアル UI、<b>Portal-Atmos ΔΦ</b> MUL=0。</p>
+<p align="center">現行リリース：<b>v0.2.1-alpha</b> · 自律 Aria、6 段階の思考深度、アンチスロップなエディトリアル UI、<b>Portal-Atmos ΔΦ</b> MUL=0。</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>デスクトップアプリ + WebView2 ウィンドウ"]
-        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 テーマ · 41 状態 · 35 アクション · 1 アトモスフィア"]
+        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 テーマ · 48 状態 · 38 アクション · 1 アトモスフィア"]
         D -->|portal.servir + .ax ハンドラ| U
     end
 
@@ -68,14 +68,22 @@ flowchart TD
 
 ---
 
-## 刷新された Aria Studio（v0.2.0-alpha）
+## 刷新された Aria Studio（v0.2.1-alpha）
+
+### v0.2.1-alpha の新機能
+
+- **Nexo 風フレームレスウィンドウ + 本物の Win32 アイコン：** 44px の単一トップバーがウィンドウバーそのもの（`pywebview-drag-region`/`no-drag`）、アクティブセッション名、ライブ RAM/LLM ピル、`Ctrl K` ショートカット、インスペクタ、`window.janela.*` ブリッジ経由のネイティブ `— □ ×` コントロール；`LoadImageW` + `WM_SETICON` + `SetClassLongPtrW` と専用 AppUserModelID でマルチサイズアイコンを適用；シネマティックヴェール + 読みやすいすりガラス回答（AA/AAA）。
+- **ループしない Aria と `Web: Auto`：** 反ループサンプリング（`repeat_penalty 1.18`、`repeat_last_n 128`、`frequency_penalty 0.25`、`presence_penalty 0.15`、`temperature 0.45`、`top_p 0.90`）と決定論的 n-gram ≥ 4× 反復ガード；外部事実は自動ウェブ検索（`/` も「pesquise」も不要）、挨拶・ローカル記憶・内部コードでは無効；正規 URL/タイトルで重複排除、最大 4 ソース・コンテキスト ≤ 1.200 文字、回答に生の `Fontes web consultadas` ブロックなし；外部話題でリポジトリコード参照ゼロ。
+- **プラグ可能な Reasoner：** モジュールタブで `Compacto (1.5B · ~1.2 GB)` と `Inteligente (3B/4B Q4 · ~2.3–2.8 GB)` を切替；`.gguf` が `.cache_models/` にあれば自動有効化、なければ 1 行のダウンロードコマンドを表示。
+- **Portal-Atmos ΔΦ v2：** Q8.8 サイン LUT `Int16Array(256)` と MUL=0 物理、32×32 オフスクリーンスプライトのホタル 18 匹、上部 42% の空にゆっくり瞬く星 28 個、`ResizeObserver`/DPR、`dt` 33 ms クランプ、アンチエッジ `scale(1.02)`、`visibilitychange`/`blur` で Δ=0 休止。
+
 
 - **強制コマンド不要の真の自律性：** `.ax` の自然ルーティングが会話・信頼済みメモリ・ウェブ検索・ローカルツール・ローカル LLM を自律選択；**文脈的検索リライト**は会話の実トピックを継承（例：「Claude Opus 5.5」の後に「todos ai sao confiaveis kkkkk pode prosseguir」と言うと正しいトピックを検索し、無関係な語を混ぜず、≤ 2 語のクエリのみマージ）；リポジトリ検索は repo/Axia の話題時のみ有効（通常会話に README/コードを注入しない）；新規セッションでトピックとソースをクリア；実 `llm_dormindo`/`llm_ram_mb` テレメトリがトップバーのピルと `/api/status` を駆動。
 - **自然な信頼済みメモリ：** 「lembre que...」「esqueça...」、自然な訂正・ロールバックが正しい DBSP キー（`cfg.porta_api`、`cfg.timeout_api`、`sys.policy`、`pessoa.*`、`nota.*`）として保存され、ユーザー要求時に前バージョンを復元。
 - **6 段階の思考深度：** 標準（自動適応）、低（1 パス）、中（拡張 Verbatim-Δ コンテキスト + チェック）、高（実検索 + 計画 + 2 パス）、極高（草案 → `Sheaf-⊢`/DBSP 監査 → 洗練、2 パス）、最大（検索 + 分解 + 草案 + 監査 + 批評 + 修復、LLM 4 パス）で、タイムラインに実ステップを表示し、`.ax` で書かれた決定論的 `Sheaf-⊢` 監査を備えます。
 - **ガード付き自律ツール：** ワークスペースのファイル読み取り、安全なローカルコマンド（≤ 60 s）、隔離された `http(s)` ページ読み取り、URL オープン、モジュール一覧；TaintGuard がツール実行前にインジェクションを遮断。
 - **アンチスロップのエディトリアル UI：** テキストを完全選択可能（`user-select: text` + WebView2 `text_select=True`）、楽観的送信で即時「Pensando...」バブルを表示し `/api/progress` ポーリングで実段階を更新、回答とコードブロックにコピーボタン、スリムなサイドバー（「Modos Rápidos」なし）、既定で閉じたガラスドロワー式インスペクタ、ミニマルなトップバー、`740 px` 読書幅と `line-height: 1.68`、控えめなタイムライン（`✦ 要約 ▾`）、ピル型コンポーザ（深度 / Web / アトモスフィア / 送信）。
-- **Portal-Atmos ΔΦ（`0` MUL、`0` WebGL）：** `.ax` の宣言的 `atmosfera CampoNoturno { ... }` ブロックを **Canvas2D + CSS GPU** にコンパイルし、[`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg)（1376×768）を背景に使用；固定小数点整数ビットシフト物理（`mul0_ponto_fixo`、`mul0PhysicsStep` に `*` なし）、26 パーティクル・52 スター、`visibilitychange`/`blur` で実際に休止（`Δ=0` フレーム）し `focus` で再開、認知反応（thinking、深度、ウェブパルス、TaintGuard リップル）と 3 モード：**Viva**（ライブ）、**Estático**（静的）、**Pergaminho**（羊皮紙）。
+- **Portal-Atmos ΔΦ（`0` MUL、`0` WebGL）：** `.ax` の宣言的 `atmosfera CampoNoturno { ... }` ブロックを **Canvas2D + CSS GPU** にコンパイルし、[`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg)（1376×768）を背景に使用；固定小数点整数ビットシフト物理（`mul0_ponto_fixo`、`mul0PhysicsStep` に `*` なし）、18 匹のホタル（32×32 スプライト）と 28 個の星（Q8.8 LUT）、`visibilitychange`/`blur` で実際に休止（`Δ=0` フレーム）し `focus` で再開、認知反応（thinking、深度、ウェブパルス、TaintGuard リップル）と 3 モード：**Viva**（ライブ）、**Estático**（静的）、**Pergaminho**（羊皮紙）。
 
 ---
 
@@ -104,9 +112,9 @@ flowchart TD
 | パス | 役割 |
 | --- | --- |
 | [`axia_lang/`](axia_lang/) | **言語ホスト：** コンパイラ（`lexer`、`parser`、`ast_nodes` に `atmosfera`）、静的検証器（`typechecker`：プロヴェナンス、線形 `ProvaPortao`、`@no_mul`、幾何、`Portal` + アトモスフィア検証）、ランタイム（`runtime.py` に `sistema.progresso`/`get_progress`）、Portal コンパイラ（[`portal_compiler.py`](axia_lang/portal_compiler.py)：Portal-Atmos ΔΦ MUL=0、楽観的送信、進捗ポーリング、コピー）、CLI（[`cli.py`](axia_lang/cli.py)）、最小標準ライブラリ（[`stdlib/`](axia_lang/stdlib/)）：`janela`（`text_select=True`）、`portal`、`portal_server`（安全な `/assets/` + `/api/progress`）、`rede`、`sistema`、`semver`、`registro`、`llama-server` ドライバ、ウェブ検索。 |
-| [`aria/`](aria/) | **Aria Studio アプリ、100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（デスクトップ入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（エディトリアル Portal：ウォームグラファイト + エディトリアル羊皮紙、**2 テーマ · 41 状態 · 35 アクション · 1 アトモスフィア**、[`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 上の Portal-Atmos ΔΦ、6 段階深度セレクタ、楽観的送信 + ライブ Pensando バブル、選択可能テキスト、コピー付き Markdown、`untrusted→sanitized` ソースカード、控えめなタイムライン、ガラスドロワー式メモリ/シールド/システム/モジュール＆更新インスペクタ + `.ax` ソースビューア）、[`core/registro.ax`](aria/core/registro.ax)（5 スロット）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然ルーティング、文脈検索、自然な信頼済みメモリ、ツール）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/)、Python 互換シム（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
+| [`aria/`](aria/) | **Aria Studio アプリ、100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（デスクトップ入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（エディトリアル Portal：ウォームグラファイト + エディトリアル羊皮紙、**2 テーマ · 48 状態 · 38 アクション · 1 アトモスフィア**、[`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 上の Portal-Atmos ΔΦ、6 段階深度セレクタ、楽観的送信 + ライブ Pensando バブル、選択可能テキスト、コピー付き Markdown、`untrusted→sanitized` ソースカード、控えめなタイムライン、ガラスドロワー式メモリ/シールド/システム/モジュール＆更新インスペクタ + `.ax` ソースビューア）、[`core/registro.ax`](aria/core/registro.ax)（5 スロット）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然ルーティング、文脈検索、自然な信頼済みメモリ、ツール）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/)、Python 互換シム（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
 | [`experimentos/`](experimentos/README.md) | 監査済み科学ラボ `EXP-001`〜`EXP-006` とコーデック `EXP-007`、`EXP-009`、`EXP-010`、`EXP-011`、`EXP-012`（仮説、ソース、生の `run_XX/` 結果、結論）。**歴史的 SHA-256 完全性を保持**（`run_01` 未変更）。 |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理論 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.2.0-alpha.md`](docs/RELEASE_NOTES_v0.2.0-alpha.md)。 |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理論 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.2.1-alpha.md`](docs/RELEASE_NOTES_v0.2.1-alpha.md)。 |
 | [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔離実行の統一テストランナー）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（サイレント Windows ショートカット）、[`check_readme_links.py`](scripts/check_readme_links.py)（4 README のリンク検証）。 |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | パッケージングと `axia` / `aria` CLI。 |
 
@@ -157,7 +165,7 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 
 ## 要件、正直な制限、透明性
 
-- **状態：** プレアルファ **`v0.2.0-alpha`**。言語、検証器、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
+- **状態：** プレアルファ **`v0.2.1-alpha`**。言語、検証器、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
 - **ブートストラップホスト：** コンパイラ/検証器/ランタイムは Python 3.10+、マイクロカーネルは C AVX2（Windows x64 DLL）。Linux/macOS では NumPy Q16.16 フォールバックがビット一致で動作しますが低速です。ネイティブ C ビルドは Windows x64 対応済みです。
 - **デスクトップアプリ：** `pywebview` がある場合 `janela.abrir` は WebView2 を使用し、ない場合は自動的に既定ブラウザへフォールバックします（CI では `--app`/`--headless`）。Electron ゼロ、Node/npm ゼロ。
 - **ローカル LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（約 0.99 GB）は `.cache_models/` に配置（バージョン管理外、`.gguf` は未追跡）。モデルがない場合アプリは決定論的 System 1 で動作し、`--no-llm` は正直に棄権します（0 幻覚）。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "axia-lang"
-version = "0.2.0-alpha"
+version = "0.2.1-alpha"
 description = "Axia (.ax): linguagem com 0-MUL, geometria hiperbólica, proveniência trusted/untrusted, ProvaPortao linear e UI declarativa Portal; Aria Studio é o app desktop 100% escrito em Axia."
 readme = "README.md"
 requires-python = ">=3.10"

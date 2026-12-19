@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.2.0-alpha</b> · 自主 Aria、6 级思考深度、反 slop 编辑级 UI 与 <b>Portal-Atmos ΔΦ</b> MUL=0。</p>
+<p align="center">当前版本：<b>v0.2.1-alpha</b> · 自主 Aria、6 级思考深度、反 slop 编辑级 UI 与 <b>Portal-Atmos ΔΦ</b> MUL=0。</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>桌面应用 + WebView2 窗口"]
-        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 主题 · 41 状态 · 35 动作 · 1 氛围"]
+        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 主题 · 48 状态 · 38 动作 · 1 氛围"]
         D -->|portal.servir + .ax 处理器| U
     end
 
@@ -68,14 +68,22 @@ flowchart TD
 
 ---
 
-## 焕新的 Aria Studio（v0.2.0-alpha）
+## 焕新的 Aria Studio（v0.2.1-alpha）
+
+### v0.2.1-alpha 新特性
+
+- **Nexo 风格无边框窗口 + 真实 Win32 图标：** 44px 唯一顶栏即窗口栏（`pywebview-drag-region`/`no-drag`），当前会话标题、实时 RAM/LLM 胶囊、`Ctrl K` 快捷键、检查器与通过 `window.janela.*` 桥接的原生 `— □ ×` 控件；通过 `LoadImageW` + `WM_SETICON` + `SetClassLongPtrW` 和独立 AppUserModelID 应用多尺寸图标；电影感遮罩 + 可读磨砂玻璃回答（AA/AAA）。
+- **无循环 Aria 与 `Web: Auto`：** 反循环采样（`repeat_penalty 1.18`、`repeat_last_n 128`、`frequency_penalty 0.25`、`presence_penalty 0.15`、`temperature 0.45`、`top_p 0.90`）及确定性 n-gram ≥ 4× 重复保护；外部事实自动网页搜索（无需 `/` 或“pesquise”），对问候/本地记忆/内部代码不触发；按规范 URL/标题去重，最多 4 个来源，上下文 ≤ 1.200 字符，回答中不含原始 `Fontes web consultadas` 块；外部主题零仓库代码引用。
+- **可插拔 Reasoner：** 模块标签页可在 `Compacto (1.5B · ~1.2 GB)` 与 `Inteligente (3B/4B Q4 · ~2.3–2.8 GB)` 间切换；若 `.gguf` 存在于 `.cache_models/` 则自动启用，否则显示单行下载命令。
+- **Portal-Atmos ΔΦ v2：** Q8.8 正弦 LUT `Int16Array(256)` 与 MUL=0 物理，18 只萤火虫（32×32 离屏精灵）、28 颗慢闪星（顶部 42% 天空）、`ResizeObserver`/DPR、`dt` 限制 33 ms、防边缘 `scale(1.02)` 及 `visibilitychange`/`blur` Δ=0 休眠。
+
 
 - **真正的自主性，无需强制命令：** `.ax` 自然路由自动在对话、可信记忆、网页搜索、本地工具与本地 LLM 之间决策；**上下文搜索重写**继承对话的真实主题（例如在“Claude Opus 5.5”之后说“todos ai sao confiaveis kkkkk pode prosseguir”会检索正确主题，不混入随机词，且仅对 ≤ 2 个词的查询合并）；只在仓库/Axia 话题启用仓库检索（绝不把 README/代码注入普通聊天）；新会话清空主题与来源；真实的 `llm_dormindo`/`llm_ram_mb` 遥测驱动顶栏胶囊与 `/api/status`。
 - **自然可信记忆：** “lembre que...”、“esqueça...”、自然纠正与回滚会写成正确的 DBSP 键（`cfg.porta_api`、`cfg.timeout_api`、`sys.policy`、`pessoa.*`、`nota.*`），并在用户要求时恢复上一版本。
 - **6 级思考深度：** 标准（自适应）、低（1 次）、中（扩展 Verbatim-Δ 上下文 + 检查）、高（真实检索 + 计划 + 2 次）、极高（草稿 → `Sheaf-⊢`/DBSP 审计 → 精炼，2 次）与最高（检索 + 分解 + 草稿 + 审计 + 批评 + 修复，4 次 LLM），时间线展示真实步骤，并配有以 `.ax` 编写的确定性 `Sheaf-⊢` 审计。
 - **带防护的自主工具：** 读取工作区文件、安全本地命令（≤ 60 s）、隔离读取 `http(s)` 页面、打开 URL 与列出模块；TaintGuard 在任何工具运行前拦截注入。
 - **反 slop 编辑级 UI：** 文本 100% 可选（`user-select: text` + WebView2 `text_select=True`），乐观发送即时显示“Pensando...”气泡并通过 `/api/progress` 轮询真实阶段，回答与代码块均带复制按钮，精简侧栏（无“Modos Rápidos”），玻璃抽屉检查器默认收起，极简顶栏，`740 px` 阅读列宽与 `line-height: 1.68`，超克制时间线（`✦ 摘要 ▾`）与胶囊输入区（深度 / Web / 氛围 / 发送）。
-- **Portal-Atmos ΔΦ（`0` MUL，`0` WebGL）：** `.ax` 声明式 `atmosfera CampoNoturno { ... }` 块编译为 **Canvas2D + CSS GPU**，背景为 [`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg)（1376×768）；定点整数位运算物理（`mul0_ponto_fixo`，`mul0PhysicsStep` 无 `*`），26 个粒子、52 颗星，`visibilitychange`/`blur` 真正休眠（`Δ=0` 帧）并在 `focus` 恢复，认知响应（thinking、深度、网页脉冲、TaintGuard 涟漪）与三种模式：**Viva**（动态）、**Estático**（静态）与 **Pergaminho**（羊皮纸）。
+- **Portal-Atmos ΔΦ（`0` MUL，`0` WebGL）：** `.ax` 声明式 `atmosfera CampoNoturno { ... }` 块编译为 **Canvas2D + CSS GPU**，背景为 [`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg)（1376×768）；定点整数位运算物理（`mul0_ponto_fixo`，`mul0PhysicsStep` 无 `*`），18 只萤火虫（32×32 精灵）和 28 颗星（Q8.8 LUT），`visibilitychange`/`blur` 真正休眠（`Δ=0` 帧）并在 `focus` 恢复，认知响应（thinking、深度、网页脉冲、TaintGuard 涟漪）与三种模式：**Viva**（动态）、**Estático**（静态）与 **Pergaminho**（羊皮纸）。
 
 ---
 
@@ -104,9 +112,9 @@ flowchart TD
 | 路径 | 作用 |
 | --- | --- |
 | [`axia_lang/`](axia_lang/) | **语言宿主：** 编译器（`lexer`、`parser`、`ast_nodes` 含 `atmosfera`）、静态验证器（`typechecker`：来源追踪、线性 `ProvaPortao`、`@no_mul`、几何、`Portal` + 氛围验证）、运行时（`runtime.py` 含 `sistema.progresso`/`get_progress`）、Portal 编译器（[`portal_compiler.py`](axia_lang/portal_compiler.py)：Portal-Atmos ΔΦ MUL=0、乐观发送、进度轮询、复制）、CLI（[`cli.py`](axia_lang/cli.py)）与最小标准库（[`stdlib/`](axia_lang/stdlib/)）：`janela`（`text_select=True`）、`portal`、`portal_server`（安全 `/assets/` + `/api/progress`）、`rede`、`sistema`、`semver`、`registro`、`llama-server` 驱动与网页搜索。 |
-| [`aria/`](aria/) | **Aria Studio 应用，100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（桌面入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（编辑级 Portal：暖石墨深色 + 编辑羊皮纸浅色，**2 主题 · 41 状态 · 35 动作 · 1 氛围**，基于 [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 的 Portal-Atmos ΔΦ，6 级深度选择器，乐观发送 + 实时 Pensando 气泡，可选文本，带复制的 Markdown，`untrusted→sanitized` 来源卡片，克制时间线与玻璃抽屉式记忆/护盾/系统/模块与更新检查器 + `.ax` 源码查看器）、[`core/registro.ax`](aria/core/registro.ax)（5 插槽）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然路由、上下文搜索、自然可信记忆、工具）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/) 及 Python 兼容垫片（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
+| [`aria/`](aria/) | **Aria Studio 应用，100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（桌面入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（编辑级 Portal：暖石墨深色 + 编辑羊皮纸浅色，**2 主题 · 48 状态 · 38 动作 · 1 氛围**，基于 [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 的 Portal-Atmos ΔΦ，6 级深度选择器，乐观发送 + 实时 Pensando 气泡，可选文本，带复制的 Markdown，`untrusted→sanitized` 来源卡片，克制时间线与玻璃抽屉式记忆/护盾/系统/模块与更新检查器 + `.ax` 源码查看器）、[`core/registro.ax`](aria/core/registro.ax)（5 插槽）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然路由、上下文搜索、自然可信记忆、工具）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/) 及 Python 兼容垫片（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
 | [`experimentos/`](experimentos/README.md) | 经审计的科学实验室 `EXP-001` 至 `EXP-006` 以及编解码器 `EXP-007`、`EXP-009`、`EXP-010`、`EXP-011`、`EXP-012`（假设、源码、原始 `run_XX/` 结果、结论）。**历史 SHA-256 完整性得到保留**（`run_01` 未改动）。 |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) 与 [`RELEASE_NOTES_v0.2.0-alpha.md`](docs/RELEASE_NOTES_v0.2.0-alpha.md)。 |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) 与 [`RELEASE_NOTES_v0.2.1-alpha.md`](docs/RELEASE_NOTES_v0.2.1-alpha.md)。 |
 | [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔离式统一测试运行器）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（静默 Windows 快捷方式）、[`check_readme_links.py`](scripts/check_readme_links.py)（校验 4 份 README 链接）。 |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | 打包与 `axia` / `aria` 命令行工具。 |
 
@@ -157,7 +165,7 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.2.0-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.2.1-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。

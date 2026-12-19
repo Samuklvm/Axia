@@ -1047,7 +1047,7 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                             texto(conteudo="Pergaminho");
                         }
                     }
-                    texto(conteudo="Axia v0.2 · .ax", classe="side-version");
+                    texto(conteudo="Axia v0.2.1-alpha · .ax", classe="side-version");
                 }
             }
 

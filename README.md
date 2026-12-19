@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>A linguagem com aritmética 0-MUL, proveniência formal e UI declarativa — e o primeiro aplicativo desktop real escrito 100% em Axia.</b></p>
-<p align="center">Release atual: <b>v0.2.0-alpha</b> · Aria autônoma, 6 níveis de profundidade, UI editorial anti-slop e <b>Portal-Atmos ΔΦ</b> MUL=0.</p>
+<p align="center">Release atual: <b>v0.2.1-alpha</b> · Aria autônoma, 6 níveis de profundidade, UI editorial anti-slop e <b>Portal-Atmos ΔΦ</b> MUL=0.</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>app desktop + janela WebView2"]
-        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 temas · 41 estados · 35 ações · 1 atmosfera"]
+        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 temas · 48 estados · 38 ações · 1 atmosfera"]
         D -->|portal.servir + manipulador .ax| U
     end
 
@@ -68,14 +68,22 @@ flowchart TD
 
 ---
 
-## Aria Studio renovada (v0.2.0-alpha)
+## Aria Studio renovada (v0.2.1-alpha)
+
+### Novidades v0.2.1-alpha
+
+- **Janela frameless estilo Nexo + ícone Win32 real:** barra superior única de 44px que é a barra da janela (`pywebview-drag-region`/`no-drag`), título curto da sessão ativa, pílula viva de RAM/LLM, atalho `Ctrl K`, inspetor e controles nativos `— □ ×` via bridge `window.janela.*`; ícone multi-tamanho aplicado com `LoadImageW` + `WM_SETICON` + `SetClassLongPtrW` e AppUserModelID próprio; véu cinematográfico + respostas em vidro fosco legível (AA/AAA).
+- **Aria sem loop e com `Web: Auto`:** amostragem anti-loop (`repeat_penalty 1.18`, `repeat_last_n 128`, `frequency_penalty 0.25`, `presence_penalty 0.15`, `temperature 0.45`, `top_p 0.90`) e guarda determinística de n-gramas repetidos ≥ 4×; pesquisa web automática para fatos externos (sem `/` nem "pesquise"), bloqueada para saudações/memória/código interno; dedup por URL canônica/título, até 4 fontes em contexto ≤ 1.200 chars e zero blocos crus `Fontes web consultadas` na resposta; zero referências de código do repo para assuntos externos.
+- **Reasoner plugável:** seletor na aba Módulos entre `Compacto (1.5B · ~1,2 GB)` e `Inteligente (3B/4B Q4 · ~2,3–2,8 GB)` com ativação automática se o `.gguf` existir em `.cache_models/` ou comando de 1 linha para download opcional.
+- **Portal-Atmos ΔΦ v2:** LUT de seno Q8.8 `Int16Array(256)` com física MUL=0, 18 vaga-lumes em sprites offscreen 32×32, 28 estrelas lentas no céu (42% superiores), `ResizeObserver`/DPR, `dt` limitado a 33 ms, `scale(1.02)` anti-borda e hibernação Δ=0 em `visibilitychange`/`blur`.
+
 
 - **Autonomia real, sem comandos obrigatórios:** o roteamento natural em `.ax` decide sozinho entre conversa, memória trusted, busca web, ferramentas locais e LLM local; a **reescrita contextual de busca** herda o tópico real da conversa (ex.: depois de "Claude Opus 5.5", "todos ai sao confiaveis kkkkk pode prosseguir" pesquisa o tópico certo, sem misturar termos aleatórios e só faz merge em consultas com ≤ 2 termos); o retrieval de repositório só é ativado em conversa sobre o repo/Axia (nunca injeta README/código em papo comum); nova sessão limpa tópico e fontes; a telemetria real `llm_dormindo`/`llm_ram_mb` alimenta a pílula da topbar e `/api/status`.
 - **Memória natural trusted:** "lembre que...", "esqueça...", correções e rollback por linguagem natural viram fatos DBSP nas chaves certas (`cfg.porta_api`, `cfg.timeout_api`, `sys.policy`, `pessoa.*`, `nota.*`), com restauração da versão anterior quando pedido.
 - **6 níveis de profundidade de pensamento:** Padrão (auto-adaptativo), Baixo (1 passada), Médio (contexto Verbatim-Δ ampliado + checagem), Alto (retrieval real + plano + 2 passadas), Extremamente Alto (rascunho → auditoria `Sheaf-⊢`/DBSP → refinamento, 2 passadas) e Máximo (recuperação + decomposição + rascunho + auditoria + crítica + reparo, 4 passadas LLM), com passos reais na timeline e auditoria determinística `Sheaf-⊢` escrita em `.ax`.
 - **Ferramentas autônomas com guarda:** leitura de arquivos do workspace, comandos locais seguros (≤ 60 s), leitura de páginas `http(s)` em quarentena, abertura de URLs e listagem de módulos; o TaintGuard bloqueia injeções antes de qualquer ferramenta.
 - **UI editorial anti-slop:** texto 100% selecionável (`user-select: text` + `text_select=True` no WebView2), envio otimista instantâneo com bolha "Pensando..." e estágio real via polling `/api/progress`, botão de copiar em respostas e blocos de código, sidebar enxuta sem "Modos Rápidos", inspetor em gaveta de vidro recolhido por padrão, topbar minimalista, mensagens em coluna de leitura de `740 px` com `line-height: 1.68`, timeline ultra-discreta (`✦ resumo ▾`) e composer em pílula (Profundidade / Web / Atmosfera / enviar).
-- **Portal-Atmos ΔΦ (`0` MUL, `0` WebGL):** bloco declarativo `atmosfera CampoNoturno { ... }` em `.ax` compilado para **Canvas2D + CSS GPU** sobre [`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) (1376×768); física inteira em ponto fixo com bit-shifts (`mul0_ponto_fixo`, `mul0PhysicsStep` sem `*`), 26 partículas e 52 estrelas, hibernação real em `visibilitychange`/`blur` (`Δ=0` quadros) com retomada em `focus`, reatividade cognitiva (thinking, profundidade, pulso web e ripple do TaintGuard) e três modos: **Viva**, **Estático** e **Pergaminho**.
+- **Portal-Atmos ΔΦ (`0` MUL, `0` WebGL):** bloco declarativo `atmosfera CampoNoturno { ... }` em `.ax` compilado para **Canvas2D + CSS GPU** sobre [`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) (1376×768); física inteira em ponto fixo com bit-shifts (`mul0_ponto_fixo`, `mul0PhysicsStep` sem `*`), 18 vaga-lumes (sprites 32×32) e 28 estrelas na LUT Q8.8, hibernação real em `visibilitychange`/`blur` (`Δ=0` quadros) com retomada em `focus`, reatividade cognitiva (thinking, profundidade, pulso web e ripple do TaintGuard) e três modos: **Viva**, **Estático** e **Pergaminho**.
 
 ---
 
@@ -104,9 +112,9 @@ Tabela 100% honesta: resultados negativos e parciais são registrados com o mesm
 | Caminho | Função |
 | --- | --- |
 | [`axia_lang/`](axia_lang/) | **Host da linguagem:** compilador (`lexer`, `parser`, `ast_nodes` com `atmosfera`), verificador estático (`typechecker`: proveniência, `ProvaPortao` linear, `@no_mul`, geometria, `Portal` + validação de atmosfera), runtime (`runtime.py` com `sistema.progresso`/`get_progress`), compilador Portal ([`portal_compiler.py`](axia_lang/portal_compiler.py): Portal-Atmos ΔΦ MUL=0, envio otimista, polling de progresso, cópia), CLI ([`cli.py`](axia_lang/cli.py)) e stdlib mínima ([`stdlib/`](axia_lang/stdlib/)): `janela` (`text_select=True`), `portal`, `portal_server` (`/assets/` seguro + `/api/progress`), `rede`, `sistema`, `semver`, `registro`, driver `llama-server` e busca web. |
-| [`aria/`](aria/) | **Aplicativo Aria Studio 100% em `.ax`:** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax) (entrada desktop), [`ui/aria_studio.ax`](aria/ui/aria_studio.ax) (Portal editorial: Grafite Quente + Pergaminho, **2 temas · 41 estados · 35 ações · 1 atmosfera**, Portal-Atmos ΔΦ sobre [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg), seletor de 6 níveis de profundidade, envio otimista + bolha Pensando ao vivo, texto selecionável, markdown com cópia, fontes `untrusted→sanitizado`, timeline discreta e inspetor em gaveta de vidro Memória/Escudo/Sistema/Módulos & Updates + fonte `.ax`), [`core/registro.ax`](aria/core/registro.ax) (5 slots), [`core/agente_aria.ax`](aria/core/agente_aria.ax) (roteamento natural, busca contextual, memória natural trusted, ferramentas), [`core/atualizador.ax`](aria/core/atualizador.ax), [`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax), [`assets/aria_icon.ico`](aria/assets/aria_icon.ico), [`tests/`](aria/tests/) e shims de compatibilidade Python (`web_ui.py`, `web_search.py`, `llm_runtime.py`). |
+| [`aria/`](aria/) | **Aplicativo Aria Studio 100% em `.ax`:** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax) (entrada desktop), [`ui/aria_studio.ax`](aria/ui/aria_studio.ax) (Portal editorial: Grafite Quente + Pergaminho, **2 temas · 48 estados · 38 ações · 1 atmosfera**, Portal-Atmos ΔΦ sobre [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg), seletor de 6 níveis de profundidade, envio otimista + bolha Pensando ao vivo, texto selecionável, markdown com cópia, fontes `untrusted→sanitizado`, timeline discreta e inspetor em gaveta de vidro Memória/Escudo/Sistema/Módulos & Updates + fonte `.ax`), [`core/registro.ax`](aria/core/registro.ax) (5 slots), [`core/agente_aria.ax`](aria/core/agente_aria.ax) (roteamento natural, busca contextual, memória natural trusted, ferramentas), [`core/atualizador.ax`](aria/core/atualizador.ax), [`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax), [`assets/aria_icon.ico`](aria/assets/aria_icon.ico), [`tests/`](aria/tests/) e shims de compatibilidade Python (`web_ui.py`, `web_search.py`, `llm_runtime.py`). |
 | [`experimentos/`](experimentos/README.md) | Laboratório científico auditado `EXP-001` a `EXP-006` e codecs `EXP-007`, `EXP-009`, `EXP-010`, `EXP-011`, `EXP-012` (hipóteses, fontes, resultados brutos `run_XX/`, conclusões). **Integridade histórica SHA-256 preservada** (`run_01` intocado). |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md), [`diario_pesquisa.md`](docs/diario_pesquisa.md), [`constantes_invariantes.md`](docs/constantes_invariantes.md), teoria formal [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md), [`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md), [`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md) (Axia + Portal + stdlib), [`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) e [`RELEASE_NOTES_v0.2.0-alpha.md`](docs/RELEASE_NOTES_v0.2.0-alpha.md). |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md), [`diario_pesquisa.md`](docs/diario_pesquisa.md), [`constantes_invariantes.md`](docs/constantes_invariantes.md), teoria formal [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md), [`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md), [`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md) (Axia + Portal + stdlib), [`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) e [`RELEASE_NOTES_v0.2.1-alpha.md`](docs/RELEASE_NOTES_v0.2.1-alpha.md). |
 | [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py) (suíte única isolada), [`install_desktop_app.ps1`](scripts/install_desktop_app.ps1) (atalhos Windows silenciosos), [`check_readme_links.py`](scripts/check_readme_links.py) (valida links dos 4 READMEs). |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | Empacotamento e CLIs `axia` / `aria`. |
 
@@ -157,7 +165,7 @@ texto_seguro(baixar_update()); // OK: escapado/sanitizado
 
 ## Requisitos, Limitações Honestas & Transparência
 
-- **Estado:** pré-alpha **`v0.2.0-alpha`**. A linguagem, o verificador e o app desktop são reais e testados, mas a sintaxe/ABI ainda podem evoluir antes do `v1.0`.
+- **Estado:** pré-alpha **`v0.2.1-alpha`**. A linguagem, o verificador e o app desktop são reais e testados, mas a sintaxe/ABI ainda podem evoluir antes do `v1.0`.
 - **Host de bootstrap:** compilador/verificador/runtime em Python 3.10+ e microkernels em C AVX2 (DLLs Windows x64). Em Linux/macOS o fallback NumPy Q16.16 é bit-a-bit equivalente, porém mais lento; compilação C nativa está pronta para Windows x64.
 - **App desktop:** `janela.abrir` usa WebView2 via `pywebview` quando instalado; sem ele há fallback automático para navegador padrão (`--app`/`--headless` para CI). Zero Electron, zero Node/npm.
 - **LLM local:** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` (~0,99 GB) vive em `.cache_models/` (nunca versionado; nenhum `.gguf` rastreado). Sem o modelo, o app opera em System 1 determinístico e `--no-llm` responde com abstenção honesta (0 alucinação).

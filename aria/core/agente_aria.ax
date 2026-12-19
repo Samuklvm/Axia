@@ -637,7 +637,7 @@ fn conversa_natural(intencao: Texto, estado: EstadoDBSP, llm: LLM, caixa: Caixa)
     }
     se intencao == "identidade" {
         se v == 0 {
-            retorne "sou a Aria, a assistente local que mora no Aria Studio (Axia v0.1). falo direto, tenho opinião própria e só acordo o LLM local quando o papo pede. como você quer me chamar?";
+            retorne "sou a Aria, a assistente local que mora no Aria Studio (Axia v0.2.1-alpha). falo direto, tenho opinião própria e só acordo o LLM local quando o papo pede. como você quer me chamar?";
         }
         se v == 1 {
             retorne "Aria, prazer — rodo 100% em Axia (.ax) aqui no seu PC, com memória trusted e um escudo contra injeção. e você, quem é?";
