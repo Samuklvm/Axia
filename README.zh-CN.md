@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.2.1-alpha</b> · 自主 Aria、6 级思考深度、反 slop 编辑级 UI 与 <b>Portal-Atmos ΔΦ</b> MUL=0。</p>
+<p align="center">当前版本：<b>v0.3.0-alpha</b> · 平台级 Aria Studio（SSE+Stop、`.ax` Artifacts、Ctrl+K）、Win32 最大化修复至 <code>rcWork</code> 与 <b>Axia Gen-3 AVX2 0-MUL</b>。</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>桌面应用 + WebView2 窗口"]
-        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 主题 · 48 状态 · 38 动作 · 1 氛围"]
+        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 主题 · 77 状态 · 55 动作 · 1 氛围"]
         D -->|portal.servir + .ax 处理器| U
     end
 
@@ -68,24 +68,19 @@ flowchart TD
 
 ---
 
-## 焕新的 Aria Studio（v0.2.1-alpha）
+## 平台级 Aria Studio（v0.3.0-alpha）
 
-### v0.2.1-alpha 新特性
+### v0.3.0-alpha 新特性
 
-- **Nexo 风格无边框窗口 + 真实 Win32 图标：** 44px 唯一顶栏即窗口栏（`pywebview-drag-region`/`no-drag`），当前会话标题、实时 RAM/LLM 胶囊、`Ctrl K` 快捷键、检查器与通过 `window.janela.*` 桥接的原生 `— □ ×` 控件；通过 `LoadImageW` + `WM_SETICON` + `SetClassLongPtrW` 和独立 AppUserModelID 应用多尺寸图标；电影感遮罩 + 可读磨砂玻璃回答（AA/AAA）。
-- **无循环 Aria 与 `Web: Auto`：** 反循环采样（`repeat_penalty 1.18`、`repeat_last_n 128`、`frequency_penalty 0.25`、`presence_penalty 0.15`、`temperature 0.45`、`top_p 0.90`）及确定性 n-gram ≥ 4× 重复保护；外部事实自动网页搜索（无需 `/` 或“pesquise”），对问候/本地记忆/内部代码不触发；按规范 URL/标题去重，最多 4 个来源，上下文 ≤ 1.200 字符，回答中不含原始 `Fontes web consultadas` 块；外部主题零仓库代码引用。
-- **可插拔 Reasoner：** 模块标签页可在 `Compacto (1.5B · ~1.2 GB)` 与 `Inteligente (3B/4B Q4 · ~2.3–2.8 GB)` 间切换；若 `.gguf` 存在于 `.cache_models/` 则自动启用，否则显示单行下载命令。
-- **Portal-Atmos ΔΦ v2：** Q8.8 正弦 LUT `Int16Array(256)` 与 MUL=0 物理，18 只萤火虫（32×32 离屏精灵）、28 颗慢闪星（顶部 42% 天空）、`ResizeObserver`/DPR、`dt` 限制 33 ms、防边缘 `scale(1.02)` 及 `visibilitychange`/`blur` Δ=0 休眠。
-
-
-- **真正的自主性，无需强制命令：** `.ax` 自然路由自动在对话、可信记忆、网页搜索、本地工具与本地 LLM 之间决策；**上下文搜索重写**继承对话的真实主题（例如在“Claude Opus 5.5”之后说“todos ai sao confiaveis kkkkk pode prosseguir”会检索正确主题，不混入随机词，且仅对 ≤ 2 个词的查询合并）；只在仓库/Axia 话题启用仓库检索（绝不把 README/代码注入普通聊天）；新会话清空主题与来源；真实的 `llm_dormindo`/`llm_ram_mb` 遥测驱动顶栏胶囊与 `/api/status`。
-- **自然可信记忆：** “lembre que...”、“esqueça...”、自然纠正与回滚会写成正确的 DBSP 键（`cfg.porta_api`、`cfg.timeout_api`、`sys.policy`、`pessoa.*`、`nota.*`），并在用户要求时恢复上一版本。
-- **6 级思考深度：** 标准（自适应）、低（1 次）、中（扩展 Verbatim-Δ 上下文 + 检查）、高（真实检索 + 计划 + 2 次）、极高（草稿 → `Sheaf-⊢`/DBSP 审计 → 精炼，2 次）与最高（检索 + 分解 + 草稿 + 审计 + 批评 + 修复，4 次 LLM），时间线展示真实步骤，并配有以 `.ax` 编写的确定性 `Sheaf-⊢` 审计。
-- **带防护的自主工具：** 读取工作区文件、安全本地命令（≤ 60 s）、隔离读取 `http(s)` 页面、打开 URL 与列出模块；TaintGuard 在任何工具运行前拦截注入。
-- **反 slop 编辑级 UI：** 文本 100% 可选（`user-select: text` + WebView2 `text_select=True`），乐观发送即时显示“Pensando...”气泡并通过 `/api/progress` 轮询真实阶段，回答与代码块均带复制按钮，精简侧栏（无“Modos Rápidos”），玻璃抽屉检查器默认收起，极简顶栏，`740 px` 阅读列宽与 `line-height: 1.68`，超克制时间线（`✦ 摘要 ▾`）与胶囊输入区（深度 / Web / 氛围 / 发送）。
-- **Portal-Atmos ΔΦ（`0` MUL，`0` WebGL）：** `.ax` 声明式 `atmosfera CampoNoturno { ... }` 块编译为 **Canvas2D + CSS GPU**，背景为 [`aria/assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg)（1376×768）；定点整数位运算物理（`mul0_ponto_fixo`，`mul0PhysicsStep` 无 `*`），18 只萤火虫（32×32 精灵）和 28 颗星（Q8.8 LUT），`visibilitychange`/`blur` 真正休眠（`Δ=0` 帧）并在 `focus` 恢复，认知响应（thinking、深度、网页脉冲、TaintGuard 涟漪）与三种模式：**Viva**（动态）、**Estático**（静态）与 **Pergaminho**（羊皮纸）。
-
----
+- **平台级 Aria Studio：** 编辑级字体（Plus Jakarta Sans / Instrument Sans / Segoe UI Variable Display + Inter / Geist + JetBrains Mono）、15px/1.72 阅读栏（`max-width: 760px`）、`rgba(11, 16, 28, 0.72)` + `blur(20px)` 玻璃回答卡片、夜间蓝缎面用户气泡、紧凑来源标签与 `Axia v0.3.0-alpha · .ax` 分段页脚。
+- **SSE 流式 + 真正停止：** `POST /api/chat/stream` 推送 `stage`（真实进度）、`delta`（逐词增量）、`artifact`（≥40 字符代码块）、`sources`（去重 ≤4）和 `done`；`■ 停止` 按钮（或 `Esc`）通过 `AbortController`/`window.__stopStreaming()` 中止，界面不冻结。
+- **一键编辑、重新生成与可信记忆：** 每条消息支持复制、编辑并重发（`/api/edit_resend`）、重新生成（`/api/regenerate`）、保存可信记忆与差异（`/api/save_memory`）、撤销（`/api/undo_last`），任意代码块可 `Abrir como Artifact`。
+- **完整会话与附件：** 侧栏按 **今天 / 昨天 / 更早** 分组，支持搜索、置顶、重命名、导出 `.md`/`.json` 和删除（`/api/session/*`）；附件支持 `+`、拖放和可移除标签（`/api/attach`、`/api/attach/remove`），覆盖 `.ax`、`.py`、`.c`、`.md`、`.txt`、`.json`、`.csv`、`.pdf` 与图片。
+- **`.ax` Artifacts 与 Ctrl+K 命令面板：** Artifact 面板含 **代码**（原生语法高亮 + 行号）、`sandbox` iframe **预览** 和 **运行**（`/api/artifacts/run-ax` 真正调用 `axia check` / `axia run` 并返回输出和退出码）；**Ctrl+K** 搜索会话、DBSP 事实、模块、文件与动作；`/` 与 `@` 自动补全；快捷键 `Ctrl+N`、`Ctrl+K`、`Ctrl+B`、`Esc`。
+- **自然 Aria 不暴露遥测：** 问候与日常对话不再提及 RAM、MB/GB、休眠、`System 1/2`、DBSP 或 TaintGuard；旧回答中的 `Fontes web consultadas` 块会被自动清理和去重。
+- **Win32 最大化修复（`rcWork`）：** `MonitorFromWindow` + `GetMonitorInfoW`（`rcWork`）+ `SetWindowPos` 使最大化窗口在任意显示器上尊重任务栏；还原时恢复之前的矩形，切换 DWM 圆角（`DWMWA_WINDOW_CORNER_PREFERENCE`），双击顶栏最大化/还原。
+- **Axia Gen-3 形式化与本地硅验证（0-MUL）：** [`docs/teoria/08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md) 形式化后参数架构（`2T` 投影到 `200 MiB`：胚胎 `44 MiB` + 热缓存 `96 MiB` + Runtime/KV/L2-Morph `60 MiB`；`358.10× × 76.09× = 27.248×` → 有效 `0.000587 bpw`，明确为**解析投影**）；[`EXP-013`](experimentos/EXP-013-qcm-morph-e-sfo-j3/)、[`EXP-014`](experimentos/EXP-014-dems-trs-hopfield-sobol/)、[`EXP-015`](experimentos/EXP-015-bt-morse-vcm-e-6-niveis/) 在本地 AVX2 上以 `mul_instructions_total = 0` 验证 4 个原语：QCM-Morph（秩 `128/128`，2 步 MSE 下降 `100%`）、SFO-J3（Singer `PG(2,32)` 精确 `45.4 B` = `0.000325 bpw`、Fano、240 Coxeter 根、5/5 Catalan 无位置编码、`J3(O)` Jordan 恒等式精确）、DEMS-TRS（10% 噪声下 recall `100%`，`1024×256b` 桶 `1.62 µs`，Sobol `L=256` 时 `RMSE 0.001925`，相对 PRNG 增益 `18.43×`，自推测误差 `0%`、加速 `1.712×`）和 BT-Morse-VCM（Bruhat-Tits `T2` 在 `200,000` 三元组中 `0` 违反，`T²` 上 Forman Morse `2400 → 4` 临界胞、Betti `(1,2,1)`、`B8` 和乐 `0/100` 且矛盾检测 `100%`、真实 `256 KiB` 分页 p50 `0.028 ms`/p95 `0.062 ms` 且 `0%` 停顿、6 级控制器 `1000` 查询 `0` 违反）。`registro.ax` 在 5 个槽位集成 `qcm_morph_v1`、`dems_trs_v1`、`bt_morse_vcm_v1` 与 `b8_holonomy_guard`，自动 `Padrão` 控制器使用 Gen-3 信号（QCM `128/128`、DEMS 覆盖、B8 和乐）在 6 级间选择。
+- **Axia + Aria 单一 `.exe` 安装器：** `Axia-Aria-Setup-v0.3.0-alpha.exe`（附于 Release）是基于 IExpress 的自解压包，内置 Python 3.12.10 及离线 `numpy`、`psutil`、`requests`、`pywebview` 6.2.1；按用户安装到 `%LOCALAPPDATA%\Programs\Axia`，生成原生 `axia.exe`/`aria.exe` 启动器、`Aria Studio` 快捷方式（桌面 + 开始菜单）、将 CLI 加入 PATH 并包含卸载器。可复现脚本：[`scripts/build_installer.ps1`](scripts/build_installer.ps1)。
 
 ## 科学方法与真实审计成绩（门 1–7）
 
@@ -112,15 +107,17 @@ flowchart TD
 | 路径 | 作用 |
 | --- | --- |
 | [`axia_lang/`](axia_lang/) | **语言宿主：** 编译器（`lexer`、`parser`、`ast_nodes` 含 `atmosfera`）、静态验证器（`typechecker`：来源追踪、线性 `ProvaPortao`、`@no_mul`、几何、`Portal` + 氛围验证）、运行时（`runtime.py` 含 `sistema.progresso`/`get_progress`）、Portal 编译器（[`portal_compiler.py`](axia_lang/portal_compiler.py)：Portal-Atmos ΔΦ MUL=0、乐观发送、进度轮询、复制）、CLI（[`cli.py`](axia_lang/cli.py)）与最小标准库（[`stdlib/`](axia_lang/stdlib/)）：`janela`（`text_select=True`）、`portal`、`portal_server`（安全 `/assets/` + `/api/progress`）、`rede`、`sistema`、`semver`、`registro`、`llama-server` 驱动与网页搜索。 |
-| [`aria/`](aria/) | **Aria Studio 应用，100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（桌面入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（编辑级 Portal：暖石墨深色 + 编辑羊皮纸浅色，**2 主题 · 48 状态 · 38 动作 · 1 氛围**，基于 [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 的 Portal-Atmos ΔΦ，6 级深度选择器，乐观发送 + 实时 Pensando 气泡，可选文本，带复制的 Markdown，`untrusted→sanitized` 来源卡片，克制时间线与玻璃抽屉式记忆/护盾/系统/模块与更新检查器 + `.ax` 源码查看器）、[`core/registro.ax`](aria/core/registro.ax)（5 插槽）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然路由、上下文搜索、自然可信记忆、工具）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/) 及 Python 兼容垫片（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
-| [`experimentos/`](experimentos/README.md) | 经审计的科学实验室 `EXP-001` 至 `EXP-006` 以及编解码器 `EXP-007`、`EXP-009`、`EXP-010`、`EXP-011`、`EXP-012`（假设、源码、原始 `run_XX/` 结果、结论）。**历史 SHA-256 完整性得到保留**（`run_01` 未改动）。 |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) 与 [`RELEASE_NOTES_v0.2.1-alpha.md`](docs/RELEASE_NOTES_v0.2.1-alpha.md)。 |
-| [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔离式统一测试运行器）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（静默 Windows 快捷方式）、[`check_readme_links.py`](scripts/check_readme_links.py)（校验 4 份 README 链接）。 |
+| [`aria/`](aria/) | **Aria Studio 应用，100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（桌面入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（编辑级 Portal：暖石墨深色 + 编辑羊皮纸浅色，**2 主题 · 77 状态 · 55 动作 · 1 氛围**，基于 [`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 的 Portal-Atmos ΔΦ，6 级深度选择器，乐观发送 + 实时 Pensando 气泡，可选文本，带复制的 Markdown，`untrusted→sanitized` 来源卡片，克制时间线与玻璃抽屉式记忆/护盾/系统/模块与更新检查器 + `.ax` 源码查看器）、[`core/registro.ax`](aria/core/registro.ax)（5 插槽）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然路由、上下文搜索、自然可信记忆、工具）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/) 及 Python 兼容垫片（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
+| [`experimentos/`](experimentos/README.md) | 经审计的科学实验室 `EXP-001` 至 `EXP-015`（假设、源码、原始 `run_XX/` 结果、结论）：门 `EXP-001..006`、第 1/2 代编解码器 `EXP-007/009/010/011/012` 以及 Gen-3 原语 `EXP-013/014/015`（0-MUL AVX2 本地硅验证）。**历史 SHA-256 完整性得到保留**（`run_01` 未改动；71 个历史文件 + 9 个新文件 = 80）。 |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md), [`08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md) 与 [`RELEASE_NOTES_v0.3.0-alpha.md`](docs/RELEASE_NOTES_v0.3.0-alpha.md)。 |
+| [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔离式统一测试运行器）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（静默 Windows 快捷方式）、[`check_readme_links.py`](scripts/check_readme_links.py)（校验 4 份 README 链接）。、[`build_installer.ps1`](scripts/build_installer.ps1)（通过 IExpress 生成 Axia+Aria 单一 `.exe` 安装器） |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | 打包与 `axia` / `aria` 命令行工具。 |
 
 ---
 
 ## 2 分钟快速开始（桌面应用与 `.ax` 编译器）
+
+**单一 Windows 安装器（`.exe`）**：从 [v0.3.0-alpha Release](https://github.com/Samuklvm/Axia/releases/tag/v0.3.0-alpha) 下载 `Axia-Aria-Setup-v0.3.0-alpha.exe`（Axia CLI + Aria Studio，内置 Python 3.12、快捷方式、PATH 与卸载器）；从源码开发请使用下方快速开始。
 
 ```powershell
 # 1) 安装（Python 3.10+；Windows x64 以使用 AVX2 DLL/WebView2）
@@ -165,28 +162,33 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.2.1-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.3.0-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。
 - **门 1 与门 2：** 仍为 **部分/研究中**（见表格）；门 3、4、5、6、7 已凭可复现产物确认。
-- **科学完整性：** 历史 `EXP-001..EXP-006` 与 `EXP-007/009/010/011/012` 的 `resultados/run_01` 结果通过 SHA-256 保留（71 个文件，聚合哈希 `dda5e523…b1007b`）；新运行使用 `run_02+`，绝不覆盖历史。
-- **路线图：** 原生 `Axia Engine`（替代 LLM 驱动）、将 `EXP-007/009/010/011/012` 编解码器集成到推理路径、更多几何算子、`.ax` *自举* 编译器、跨平台 WebView/portal 以及面向 `v1.0` 的签名打包。
+- **科学完整性：** `EXP-001..EXP-012` 的 71 个 `resultados/run_01` 历史文件保持不变（聚合哈希 `dda5e523…b1007b`）；加上 `EXP-013..015` 的 9 个新产物，`resultados/run_01` 共 **80 个文件**（聚合哈希 `96f3197d…3a45f5`，相对 HEAD 0 改动）；未跟踪任何 `.gguf`。
+- **路线图：** 将 Gen-3 原语 `EXP-013/014/015` 扩展到分页 `2T` 基底、原生 `Axia Engine`（替代 LLM 驱动）、更多几何算子、`.ax` *自举* 编译器、跨平台 WebView/portal 以及面向 `v1.0` 的签名打包。
 
 
 
 ---
 
-## 第一代与第二代认知编解码器（本地 0-MUL 硅验证 — `EXP-007..012`）
+## 认知编解码器 — 3 代（本地 0-MUL 硅验证 `EXP-007..015` vs. `2T` 投影）
 
-| 实验 | 编解码器 | 0-MUL `.s` | 真实结果（`run_01`） |
-| --- | --- | ---: | --- |
-| [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach（Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`） | `0` | Wavelet 误差 `0`；Golay 729 码字 / `d_min=5` / 表 `2005 B`（`2.14 KiB` L1）；`bpw` **0.4542**（无 k_b）/ **0.5792**（含 k_b 4 bits）< `0.9063`；余弦 `0.8951`；400 块（`442.12 µs/块`；Wavelet `14.48 µs`） |
-| [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | 2,000 次查询（`1200/500/300`）：H1 AUROC **1.0** / ε_xtalk **1.0**；p50 **7.2 µs**（`<10 µs`），p95 **13.3 µs**；5 次 REM-ΔW 合并保持 Banach 证书 `True`，遗忘率 `0.00%`，TaintGuard `ok` |
-| [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ（Lie/Lyndon-Hall） | `0` | `sl32` 饱和 **100.0%**（`rank 1023/dim 1023`）；`det=1`；Q16 可逆误差 `0`；Lyndon-Hall 增益 `1.24e18×`（MSE `1243585350.66 → 0.0`）；字典 `1536 B`（`1.50 KiB`）；`bpw=0.1885` |
-| [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX（Eisenstein/Kerdock/IHT） | `0` | Eisenstein 增益 **`+3.403 dB`**（SQNR `10.453` vs `7.049 dB`）；MUB `m=3/7/9` 相干性 `1.0`；安全区 `L≤0.16` 最小余弦 **1.0**（`bpw 0.1904–0.1976`）；`L=0.32` 崩溃余弦 `0.0`；ε_xtalk AUROC **0.9959** |
-| [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ（MGG/Pontryagin/tANS）+ HOGW-ΔΦ（SLP/Walsh/Hopf） | `0` | RPSP：MGG 矩阵 `0 B`，tANS 开销 `0.037 bpw`；混沌边缘 NARMA-10/20 增益 **98.8% / 99.13%**（MSE `0.014198/0.030564`），窗口外退化；HOGW：32×32 SLP 误差 **`0`**，密度 `0.0625 bpw`，`1024` vs `2048` 次加法，**`12.06 µs` vs CSR `322.91 µs`**（`~26.8×`），Walsh `100.0%`，Hopf 64 次回滚后误差 `0.0` |
+> **认识论诚实：** 下表为**本地硅实测**（AVX2，`run_01`）。`2T em 200 MiB` 架构（`27.248×`、`0.000587 bpw`）是 [`docs/teoria/08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md) 中形式化的**解析投影**——`EXP-013..015` 测量的是孤立的 Gen-3 原语，而非已训练的 2 万亿参数模型。
 
-5 个实验（`EXP-007/009/010/011/012`）的所有 C/AVX2 内核均通过 `mul_instructions_total == 0` 审计（`imul/mul/pmul*/vpmul*/vfmadd* = 0`，JSON/CSV 产物位于 `resultados/run_01/`）；`aria/core/registro.ax` 将 `codec=ghp_banach_v1` 与 `sheaf_h1_guard` 接入门 `⊢`。
+| 代 | 实验 | 编解码器 / 原语 | 0-MUL `.s` | 实测结果（`run_01`） |
+| --- | --- | --- | ---: | --- |
+| Gen-1/2 | [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach（Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`） | `0` | Wavelet 误差 `0`；Golay 729 码字 / `d_min=5` / 表 `2005 B`（`2.14 KiB` L1）；`bpw` **0.4542**（无 k_b）/ **0.5792**（4 位 k_b）< `0.9063`；余弦 `0.8951`；400 块（`442.12 µs/块`；Wavelet `14.48 µs`） |
+| Gen-1/2 | [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | 2,000 查询（`1200/500/300`）：H1 AUROC **1.0** / ε_xtalk **1.0**；p50 **7.2 µs**（`<10 µs`）、p95 **13.3 µs**；5 次 REM-ΔW 合并 Banach 证书 `True`、遗忘率 `0.00%`、TaintGuard `ok` |
+| Gen-1/2 | [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ（Lie/Lyndon-Hall） | `0` | `sl32` 饱和 **100.0%**（`rank 1023/dim 1023`）；`det=1`；Q16 可逆误差 `0`；Lyndon-Hall 增益 `1.24e18×`（MSE `1243585350.66 → 0.0`）；字典 `1536 B`（`1.50 KiB`）；`bpw=0.1885` |
+| Gen-1/2 | [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX（Eisenstein/Kerdock/IHT） | `0` | Eisenstein 增益 **`+3.403 dB`**（SQNR `10.453` vs `7.049 dB`）；MUB `m=3/7/9` 相干性 `1.0`；安全域 `L≤0.16` 最小余弦 **1.0**（`bpw 0.1904–0.1976`）；`L=0.32` 崩溃余弦 `0.0`；ε_xtalk AUROC **0.9959** |
+| Gen-1/2 | [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ（MGG/Pontryagin/tANS）+ HOGW-ΔΦ（SLP/Walsh/Hopf） | `0` | RPSP：MGG 矩阵 `0 B`、tANS 开销 `0.037 bpw`；混沌边缘 NARMA-10/20 增益 **98.8% / 99.13%**（MSE `0.014198/0.030564`），窗外退化；HOGW：32×32 SLP 误差 **`0`**、密度 `0.0625 bpw`、`1024` vs `2048` 次加法、**`12.06 µs` vs CSR `322.91 µs`**（`~26.8×`）、Walsh `100.0%`、Hopf 64 次回滚后误差 `0.0` |
+| **Gen-3** | [`EXP-013`](experimentos/EXP-013-qcm-morph-e-sfo-j3/) | QCM-Morph（EP-Δ Q4.12 + Ammann-Beenker）+ SFO-J3 | `0` | Ammann-Beenker `32 B` Q0.32；秩 **`128/128`**，2 步 MSE 下降 **`100%`**，5/20/40% 红队噪声与 SNR 门；Singer `PG(2,32)` 精确 **`45.4 B`（`0.000325 bpw`）**；Fano `64 B`；240 Coxeter；5/5 Catalan 无位置编码；`J3(O)` Jordan 残差 `0` |
+| **Gen-3** | [`EXP-014`](experimentos/EXP-014-dems-trs-hopfield-sobol/) | DEMS-TRS（稠密 Hopfield + Sobol + BCKW） | `0` | DEMS `16,384×64b` 在 10% 噪声下 recall **`100%`**；`1024×256b` 桶 **`1.62 µs`**（`≤2 µs`）；3D Sobol 256 通道：`L=256` 时 `RMSE 0.001925`，相对 PRNG 增益 **`18.43×`**；TRS 自推测误差 `0%`，加速 **`1.712×`** |
+| **Gen-3** | [`EXP-015`](experimentos/EXP-015-bt-morse-vcm-e-6-niveis/) | BT-Morse-VCM（Bruhat-Tits `T2` + Morse + `B8` + 6 级） | `0` | Bruhat-Tits `Q2^4`：`200,000` 三元组 `0` 违反；Forman Morse `T²` `2400→4` 临界胞（`600×`），Betti `(1,2,1)`，χ=0；`B8` `100/100` 循环和乐 `0` 且矛盾检测 `100%`；`256 KiB` 分页：p50 `0.028 ms`、p95 `0.062 ms`、停顿 `0%`（1 ms 阈值）；6 级：`1,000` 查询 `0` 单调性/安全性违反 |
+
+所有实验（`EXP-007/009/010/011/012/013/014/015`）的 C/AVX2 内核均通过 `mul_instructions_total == 0` 审计（`imul/mul/pmul*/vpmul*/vfmadd* = 0`，JSON/CSV 产物位于 `resultados/run_01/`）。`aria/core/registro.ax` 集成 `codec=ghp_banach_v1`、`sheaf_h1_guard` 以及 Gen-3 模块 `qcm_morph_v1`、`dems_trs_v1`、`bt_morse_vcm_v1` 与 `b8_holonomy_guard`。
 
 <p align="center"><sub>Axia · Aria Studio · ΔΦ 微积分 —— 0-MUL、形式化来源追踪、编译期验证与可复现研究。</sub></p>

@@ -1497,7 +1497,7 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                             texto(conteudo="Claro");
                         }
                     }
-                    texto(conteudo="Axia v0.3.0 · .ax", classe="side-version");
+                    texto(conteudo="Axia v0.3.0-alpha · .ax", classe="side-version");
                 }
             }
 

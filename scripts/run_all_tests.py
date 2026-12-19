@@ -29,7 +29,7 @@ from typing import Dict, List, Tuple
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE_DIRS = {
     ".venv", "venv", "__pycache__", ".git", ".cache_models", ".pytest_cache",
-    "build", "resultados", "axia_lang_out", ".axia_chat", "node_modules",
+    "build", "dist", "resultados", "axia_lang_out", ".axia_chat", "node_modules",
 }
 SUMMARY_RE = re.compile(
     r"(\d+)\s+(passed|failed|skipped|errors?|xfailed|xpassed)"

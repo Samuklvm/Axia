@@ -1,0 +1,130 @@
+# Instalador do pacote Axia + Aria Studio (executado pelo SFX IExpress)
+# Instala Python embutido + axia_lang + aria em %LOCALAPPDATA%\Programs\Axia,
+# cria atalhos (Aria Studio no Desktop/Menu Iniciar, Axia CLI e Desinstalar)
+# e adiciona <installdir>\bin ao PATH do usuario.
+param(
+    [string]$InstallDir = "",
+    [string]$DesktopDir = "",
+    [string]$StartMenuDir = "",
+    [switch]$NoShortcuts,
+    [switch]$NoPath,
+    [switch]$KeepExtract
+)
+
+$ErrorActionPreference = "Stop"
+$Version = "0.3.0-alpha"
+if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
+if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
+if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }
+if (-not $DesktopDir -and $env:AXIA_DESKTOP_DIR) { $DesktopDir = $env:AXIA_DESKTOP_DIR }
+if (-not $StartMenuDir -and $env:AXIA_STARTMENU_DIR) { $StartMenuDir = $env:AXIA_STARTMENU_DIR }
+if (-not $InstallDir) {
+    if ($env:AXIA_INSTALL_DIR) { $InstallDir = $env:AXIA_INSTALL_DIR }
+    else { $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\Axia" }
+}
+if (-not $DesktopDir) { $DesktopDir = [Environment]::GetFolderPath("Desktop") }
+if (-not $StartMenuDir) { $StartMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "Axia" }
+
+$Here = $PSScriptRoot
+$PayloadZip = Join-Path $Here "payload.zip"
+if (-not (Test-Path $PayloadZip)) { throw "payload.zip nao encontrado em $Here" }
+
+Write-Host ""
+Write-Host "============================================================"
+Write-Host "  Instalador Axia + Aria Studio v$Version"
+Write-Host "============================================================"
+Write-Host "Destino: $InstallDir"
+Write-Host ""
+
+# Fecha instancias do app rodando a partir do destino antigo (se houver)
+try {
+    $oldPrefix = ($InstallDir.TrimEnd('\') + '\').ToLower()
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.CommandLine -and ($_.CommandLine.ToLower().Contains($oldPrefix + 'app\aria\app\aria_desktop.ax') -or $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($oldPrefix))
+    } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+} catch { }
+
+$Tmp = Join-Path $Here "extract"
+if (Test-Path $Tmp) { Remove-Item -Recurse -Force $Tmp }
+Write-Host "[1/4] Extraindo arquivos..."
+Expand-Archive -Path $PayloadZip -DestinationPath $Tmp -Force
+
+New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+foreach ($d in @("python", "app", "bin")) {
+    $src = Join-Path $Tmp $d
+    $dst = Join-Path $InstallDir $d
+    if (-not (Test-Path $src)) { throw "payload incompleto: falta $d" }
+    if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+    Copy-Item -Recurse -Force $src $dst
+    Write-Host "[2/4] Instalado: $d"
+}
+
+# Valida a instalacao (Python embutido + axia_lang + aria + dependencias)
+Write-Host "[3/4] Validando Python embutido e pacotes..."
+$Py = Join-Path $InstallDir "python\python.exe"
+& $Py -c "import axia_lang, aria, numpy, psutil, requests, webview; print('OK Python', __import__('sys').version.split()[0], '| Axia', axia_lang.__version__, '| Aria', aria.__version__)"
+if ($LASTEXITCODE -ne 0) { throw "falha ao validar a instalacao embutida (codigo $LASTEXITCODE)" }
+$Entry = Join-Path $InstallDir "app\aria\app\aria_desktop.ax"
+if (-not (Test-Path $Entry)) { throw "entrada do Aria Studio ausente: $Entry" }
+
+if (-not $NoShortcuts) {
+    Write-Host "[4/4] Criando atalhos e registrando PATH..."
+    $Wsh = New-Object -ComObject WScript.Shell
+    function New-Sc {
+        param([string]$LnkPath, [string]$Target, [string]$Args, [string]$WorkDir, [string]$Icon, [string]$Desc)
+        $dir = Split-Path -Parent $LnkPath
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+        $sc = $Wsh.CreateShortcut($LnkPath)
+        $sc.TargetPath = $Target
+        if ($Args) { $sc.Arguments = $Args }
+        if ($WorkDir) { $sc.WorkingDirectory = $WorkDir }
+        if ($Icon) { $sc.IconLocation = ($Icon + ",0") }
+        if ($Desc) { $sc.Description = $Desc }
+        $sc.WindowStyle = 1
+        $sc.Save()
+    }
+    $AriaExe = Join-Path $InstallDir "bin\aria.exe"
+    $AxiaExe = Join-Path $InstallDir "bin\axia.exe"
+    $Icon = Join-Path $InstallDir "app\aria\assets\aria_icon.ico"
+    $WorkApp = Join-Path $InstallDir "app"
+    New-Sc -LnkPath (Join-Path $DesktopDir "Aria Studio.lnk") -Target $AriaExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Aria Studio - app desktop 100% Axia (.ax) + Axia Gen-3"
+    New-Sc -LnkPath (Join-Path $StartMenuDir "Aria Studio.lnk") -Target $AriaExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Aria Studio - app desktop 100% Axia (.ax)"
+    New-Sc -LnkPath (Join-Path $StartMenuDir "Axia (CLI).lnk") -Target $AxiaExe -Args "" -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Axia CLI (.ax): axia check | axia run | axia build-portal"
+    $Uninst = Join-Path $InstallDir "app\scripts\uninstall_axia.ps1"
+    $PsExe = Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.exe"
+    New-Sc -LnkPath (Join-Path $StartMenuDir "Desinstalar Axia.lnk") -Target $PsExe -Args ('-NoProfile -ExecutionPolicy Bypass -File "' + $Uninst + '"') -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Desinstalar Axia + Aria Studio"
+    Write-Host "      Atalhos: $DesktopDir\Aria Studio.lnk | $StartMenuDir"
+
+    if (-not $NoPath) {
+        $BinDir = Join-Path $InstallDir "bin"
+        $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+        if (-not $UserPath) { $UserPath = "" }
+        $parts = @($UserPath -split ";" | Where-Object { $_ -and $_.Trim() -ne "" })
+        $already = $false
+        foreach ($p in $parts) { if ($p.TrimEnd('\').ToLower() -eq $BinDir.TrimEnd('\').ToLower()) { $already = $true } }
+        if (-not $already) {
+            $newPath = (($parts + @($BinDir)) -join ";")
+            [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
+            Write-Host "      PATH do usuario: + $BinDir"
+        } else {
+            Write-Host "      PATH do usuario: $BinDir ja estava presente"
+        }
+    }
+} else {
+    Write-Host "[4/4] Atalhos/PATH ignorados (-NoShortcuts)."
+}
+
+if (-not $KeepExtract) {
+    Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+}
+
+Write-Host ""
+Write-Host "============================================================"
+Write-Host "  Axia + Aria Studio v$Version instalados com sucesso!"
+Write-Host "  Pasta:   $InstallDir"
+Write-Host "  Aria:    $InstallDir\bin\aria.exe  (atalho 'Aria Studio')"
+Write-Host "  Axia:    $InstallDir\bin\axia.exe  (nova janela: axia --help)"
+Write-Host "  Modelo:  opcional em $InstallDir\app\.cache_models\*.gguf"
+Write-Host "============================================================"
+Write-Host ""
+exit 0

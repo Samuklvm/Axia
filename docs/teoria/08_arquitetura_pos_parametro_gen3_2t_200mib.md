@@ -87,9 +87,9 @@ verificada em bases inteiras Q16 com `0` MUL (multiplicações por $\tfrac12$ im
 $$s(x,p_m) = \operatorname{popcnt}\bigl(\neg(x\oplus p_m)\bigr) = N - \operatorname{popcnt}(x\oplus p_m),$$
 
 e o recall usa limiar deslocado (`>>`). Para $N=64$ bits e $M=16.384$ padrões (`128 KiB`), exige-se **recall $\ge 99{,}5\%$ com `10%` de ruído** e latência de balde de `1.024` chaves de 256 bits **$\le 2\ \mu s$**.
-- **Bit-Streams Determinísticos de Sobol 2D/3D:** sequências $(t,s)$-sobol com matrizes de direção inteiras para $s\in\{2,3\}$ e $L\in\{32,64,128,256,512\}$ amostras; `256` pistas processadas em um único registrador YMM (`8` lanes de 32 bits por pista). A construção usa apenas `XOR` e shifts; comparação contra PRNG de mesma taxa deve mostrar ganho de **`~5×–6×`** na redução de variância e **RMSE $\le 0{,}011$ em $L=256$**.
+- **Bit-Streams Determinísticos de Sobol 2D/3D:** sequências $(t,s)$-sobol com matrizes de direção inteiras para $s\in\{2,3\}$ e $L\in\{32,64,128,256,512\}$ amostras; `256` pistas processadas em um único registrador YMM (`8` lanes de 32 bits por pista). A construção usa apenas `XOR` e shifts; no experimento `EXP-014` (`run_01`, função suave 3D $f(x_0,x_1,x_2)=x_0+x_1^2+x_2^3$ com rotações digitais de Cranley-Patterson), o ganho medido contra PRNG de mesma taxa foi de **`18,43×`** em $L=256$ (`6,85×` em $L=32$ até `32,07×` em $L=512$) com **RMSE $0{,}001925$ em $L=256$** ($\le 0{,}011$); o ganho depende da regularidade da função integrada.
 - **Redutor BCKW/TRS determinístico:** sistema de reescrita combinatória de base `B, C, K, W` com estratégia normalizadora convergente; cada passo é uma permutação/duplicação estrutural (`0` MUL).
-- **Auto-especulação:** o controlador dispara a profundidade `Baixo` como especulação e, quando o auditor Sheaf/TRS detecta incerteza, escala para `Alto`/`Máximo`; mede-se erro de decisão **`0,00%`** e ganho combinado de velocidade (trabalho útil / tempo total).
+- **Auto-especulação:** o controlador dispara a profundidade `Baixo` como especulação e, quando o auditor Sheaf/TRS detecta incerteza, escala para `Alto`/`Máximo`; em `EXP-014` (`run_01`), 1.000 consultas estratificadas resultaram em erro de decisão **`0,00%`**, taxa de escalonamento `16,8%` e ganho combinado de velocidade (trabalho útil / tempo total) de **`1,712×`** (`2.000 → 1.168` passadas).
 
 ### 2.4 `BT-Morse-VCM` — Árvore Ultramétrica de Bruhat-Tits $\mathcal{T}_2$ + Morse de Forman + Fibrado $B_8$
 
@@ -107,8 +107,10 @@ com **`0` violações** e latência em nanossegundos.
 $$\beta_0=1,\quad \beta_1=2,\quad \beta_2=1,\quad \chi=\beta_0-\beta_1+\beta_2=0,$$
 
 e redução de **`600×`** (`2400 → 4`) no complexo homotopicamente equivalente.
-- **Fibrado Principal Discreto $B_8$:** cada aresta carrega um elemento do grupo de octônios unitários/discreto $B_8$ em `4 B` (total `128 B` para o grafo de auditoria). A holonomia de cada ciclo é o produto ordenado das arestas; em `100/100` ciclos consistentes a curvatura é **`0`**; ao injetar uma contradição lógica não-abeliana, a holonomia detecta **`100%`** dos casos.
-- **Paginação real:** benchmark em blocos contíguos de `256 KiB` sobre arquivo temporário no SSD local (removido ao final), medindo latência p50/p95 e taxa de stall; simulação do controlador de 6 níveis sobre `1.000` consultas estratificadas.
+
+- **Fibrado Principal Discreto $B_8$:** cada aresta carrega um elemento do grupo de octônios unitários/discreto $B_8$ em `4 B` (total `128 B` para o grafo de auditoria). A holonomia de cada ciclo é o produto ordenado das arestas; em `100/100` ciclos consistentes a curvatura é **`0`**; ao injetar `100` contradições lógicas não-abelianas, a holonomia detecta **`100%`** dos casos (grafo de auditoria com 8 vértices, 32 arestas de `4 B` = `128 B`).
+- **Paginação real:** benchmark em `EXP-015` (`run_01`) com `600` leituras de blocos contíguos de `256 KiB` sobre arquivo temporário de `32 MiB` no SSD local (removido ao final): p50 **`0,028 ms`**, p95 **`0,062 ms`**, p99 **`0,071 ms`** e stall `0,0%` acima de `1,0 ms` (contrato $\le 0{,}44\%$).
+- **Controlador de 6 níveis:** simulação em `EXP-015` sobre `1.000` consultas estratificadas: distribuição `L0=4, L1=352, L2=376, L3=43, L4=97, L5=128`, **`0` violações de monotonicidade** e **`0` violações de segurança** (225 consultas de risco crítico corretamente elevadas a $\ge L_4$), média de `1,528` passadas LLM.
 
 ---
 
@@ -141,11 +143,11 @@ e a lei de segurança: se $r(q) > \rho_{\mathrm{crit}}$ ou $h(q) < h_{\min}$, en
 
 | Vetor de ataque / falha | Primitiva testada | Critério de aprovação | Critério de falsificação |
 | --- | --- | --- | --- |
-| Ruído aditivo `5% / 20% / 40%` no Embrião | `QCM-Morph` | MSE cai $\ge 90\%$ em $\le 16$ passos com portão SNR | MSE não cai ou posto $<128/128$ |
+| Ruído aditivo `5% / 20% / 40%` no Embrião | `QCM-Morph` | MSE cai `100%` em `2` passos (alvo $\ge 90\%$ em $\le 16$), red-team 5/20/40% com SNR 16,9/9,8/7,0 dB aprovado | MSE não cai ou posto $<128/128$ |
 | Contradição de incidência / paridade | `SFO-J3` | $A^\top A = qI+J$ exato e separação `5/5` Catalan sem posição | qualquer erro de incidência ou colapso de separação |
 | Identidade de Jordan não associativa | `SFO-J3` ($J_3(\mathbb{O})$) | resíduo inteiro `0` em Q16 | resíduo diferente de zero |
 | Ruído `10%` em `M=16.384` padrões | `DEMS-TRS` | recall $\ge 99{,}5\%$; balde `1.024×256b` $\le 2\ \mu s$ | recall menor ou latência acima |
-| Sequência de baixa discrepância vs PRNG | `DEMS-TRS` (Sobol) | ganho `~5–6×`, RMSE $\le 0{,}011$ em $L=256$ | ganho nulo ou RMSE acima |
+| Sequência de baixa discrepância vs PRNG | `DEMS-TRS` (Sobol) | ganho `18,43×` vs PRNG e RMSE `0,001925` em $L=256$ (alvo $\le 0{,}011$) | ganho nulo ou RMSE acima |
 | Contradição lógica não-abeliana | `BT-Morse-VCM` ($B_8$) | holonomia `0/100` ciclos consistentes e `100%` detecção na injeção | falso negativo ou falso positivo |
 | Violação ultramétrica | `BT-Morse-VCM` ($\mathcal{T}_2$) | `0` violações em $d_2(x,z)\le\max\{d_2(x,y),d_2(y,z)\}$ | qualquer violação |
 | Colapso topológico incorreto | `BT-Morse-VCM` (Morse) | `4` células críticas, $\beta=(1,2,1)$, $\chi=0$, redução `600×` | Betti ou contagem divergente |
