@@ -129,15 +129,15 @@ def test_self_update_connectors_allowlist_sha256_e_relaunch(tmp_path):
 
     # allowlist: só assets oficiais da Release
     assert sis.baixar_arquivo("https://evil.example/installer.exe", ".aria/updates/x.exe", workdir=tmp_path) is False
-    assert sis.baixar_arquivo("http://github.com/Samuklvm/Axia/releases/download/v0.4.0-alpha/x.exe", ".aria/updates/x.exe", workdir=tmp_path) is False
+    assert sis.baixar_arquivo("http://github.com/Samuklvm/Axia/releases/download/v0.4.1-alpha/x.exe", ".aria/updates/x.exe", workdir=tmp_path) is False
     # criar diretório confinado ao workdir
     assert sis.criar_diretorio(".aria/updates", workdir=tmp_path) is True
     assert (tmp_path / ".aria" / "updates").is_dir()
     assert sis.criar_diretorio("../../fora", workdir=tmp_path) is False
     # sha256 de arquivo dentro do workdir
     f = tmp_path / ".aria" / "updates" / "payload.bin"
-    f.write_bytes(b"axia-v0.4.0-alpha")
-    assert sis.sha256_arquivo(".aria/updates/payload.bin", workdir=tmp_path) == hashlib.sha256(b"axia-v0.4.0-alpha").hexdigest()
+    f.write_bytes(b"axia-v0.4.1-alpha")
+    assert sis.sha256_arquivo(".aria/updates/payload.bin", workdir=tmp_path) == hashlib.sha256(b"axia-v0.4.1-alpha").hexdigest()
     assert sis.sha256_arquivo("../fora.bin", workdir=tmp_path) == ""
     assert sis.modo_instalacao(workdir=tmp_path) == "codigo-fonte"
     # instalador de atualização instalado inclui relançamento automático
@@ -169,18 +169,25 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
     from axia_lang.runtime import run_program
     from axia_lang.stdlib import rede as rede_stdlib
 
-    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.4.0-alpha.md").read_text(encoding="utf-8")
+    # notas históricas da v0.4.0 continuam preservadas em 4 idiomas
+    old_notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.4.0-alpha.md").read_text(encoding="utf-8")
+    for lang in ("pt", "en", "zh-CN", "ja"):
+        assert f"<!-- lang:{lang} -->" in old_notes and f"<!-- /lang:{lang} -->" in old_notes
+    assert "Axia Geração 4" in old_notes and "Generation 4" in old_notes and "第四代" in old_notes and "第 4 世代" in old_notes
+    # notas atuais v0.4.1 em 4 idiomas (fallback local offline)
+    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.4.1-alpha.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
-    assert "Axia Geração 4" in notes and "Generation 4" in notes and "第四代" in notes and "第 4 世代" in notes
-    # fallback local offline: o app lê as notas embutidas nos 4 idiomas
+    for token in ("Padrão de Excelência", "Excellence Standard", "卓越标准", "優秀基準", "Cérebros Locais", "60–120 FPS"):
+        assert token in notes, token
+    # fallback local offline: o app lê as notas embutidas nos 4 idiomas da versão atual
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT", lambda url, timeout: "")
     prog = parse_file(ARIA_DIR / "core" / "atualizador.ax")
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.4.0-alpha" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.4.1-alpha" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
-    assert "Geração 4" in d["notas_pt"] and "Generation 4" in d["notas_en"]
-    assert "第四代" in d["notas_zh"] and "第 4 世代" in d["notas_ja"]
+    assert "Padrão de Excelência" in d["notas_pt"] and "Excellence Standard" in d["notas_en"]
+    assert "卓越标准" in d["notas_zh"] and "優秀基準" in d["notas_ja"]

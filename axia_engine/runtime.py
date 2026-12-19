@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
+import psutil
 
 from axia_forge.axpkg import AxpkgReader, AxpkgWriter, PAGE_SIZE
 
@@ -223,8 +224,9 @@ class AxiaEngine:
             raise ValueError(f"tensores ausentes no .axpkg: {missing[:6]}")
         self._kv_k = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int32) for _ in range(self.L)]
         self._kv_v = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int32) for _ in range(self.L)]
-        self._ref_k = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
-        self._ref_v = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
+        # KV de referência (numpy int64) alocado sob demanda só em reference_forward()/testes
+        self._ref_k = None
+        self._ref_v = None
         self.kv_len = 0
         self.matvec_calls = 0
         self.tokenizer_roundtrip = None
@@ -238,8 +240,8 @@ class AxiaEngine:
     def reset_kv(self) -> None:
         self._kv_k = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int32) for _ in range(self.L)]
         self._kv_v = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int32) for _ in range(self.L)]
-        self._ref_k = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
-        self._ref_v = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
+        self._ref_k = None
+        self._ref_v = None
         self.kv_len = 0
 
     # ---------------- forward nativo (C/AVX2) ----------------
@@ -364,6 +366,10 @@ class AxiaEngine:
         tid = int(token_id) % max(1, len(self.vocab) or self.V)
         if tid >= self.V:
             tid = tid % self.V
+        if (self._ref_k is None or self._ref_v is None or len(self._ref_k) != self.L
+                or self._ref_k[0].shape[0] != self.max_seq):
+            self._ref_k = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
+            self._ref_v = [np.zeros((self.max_seq, self.kv_dim), dtype=np.int64) for _ in range(self.L)]
         emb = self.reader.get_tensor("ax.token_emb").astype(np.int64)
         x = self._shl(emb[tid], int(self.shifts.get("ax.token_emb", 0)))
         group = self.H // self.KVH
@@ -520,23 +526,36 @@ class AxiaEngine:
         return done
 
     def benchmark(self, new_tokens: int = 16, repeats: int = 3, seed: int = 42) -> Dict[str, Any]:
+        proc = psutil.Process()
+        rss0_mb = float(proc.memory_info().rss) / (1024.0 * 1024.0)
+        peak_rss_mb = rss0_mb
         runs = []
         for r in range(int(repeats)):
             self.matvec_calls = 0
             t0 = time.perf_counter()
             res = self.generate("axia", max_new_tokens=int(new_tokens), seed=seed + r)
             dt = (time.perf_counter() - t0) * 1000.0
+            rss_mb = float(proc.memory_info().rss) / (1024.0 * 1024.0)
+            peak_rss_mb = max(peak_rss_mb, rss_mb)
             runs.append({"ms": dt, "tokens": len(res.get("tokens") or []),
                          "tokens_per_s": (len(res.get("tokens") or []) / (dt / 1000.0)) if dt > 0 else 0.0,
-                         "matvec_calls": self.matvec_calls})
+                         "matvec_calls": self.matvec_calls, "rss_mb": rss_mb})
         runs_sorted = sorted(runs, key=lambda x: x["ms"])
         med = runs_sorted[len(runs_sorted) // 2]
+        rss_now_mb = float(proc.memory_info().rss) / (1024.0 * 1024.0)
+        peak_rss_mb = max(peak_rss_mb, rss_now_mb)
+        audit = dict(self.native.audit)
+        zero_mul = bool(audit.get("zero_mul_matvec", audit.get("mul_in_matvec_functions") == 0))
         return {
             "new_tokens": int(new_tokens), "repeats": int(repeats), "runs": runs,
             "median_ms": med["ms"], "median_tokens_per_s": med["tokens_per_s"],
             "median_ms_per_token": (med["ms"] / max(1, med["tokens"])),
             "matvec_calls_per_token": (med["matvec_calls"] / max(1, med["tokens"])),
-            "native_audit": self.native.audit, "cache_stats": self.reader.cache_stats(),
+            "rss_mb": rss_now_mb, "baseline_rss_mb": rss0_mb, "peak_rss_mb": peak_rss_mb,
+            "axpkg_bytes": int(self.axpkg_path.stat().st_size) if self.axpkg_path.exists() else 0,
+            "model_arch": str(self.cfg.get("arch", "")),
+            "zero_mul_matvec": zero_mul,
+            "native_audit": audit, "cache_stats": self.reader.cache_stats(),
         }
 
     def close(self) -> None:

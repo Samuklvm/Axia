@@ -3075,6 +3075,57 @@ fn alternar_llm(estado: EstadoDBSP, gate: Portao, llm: LLM, caixa: Caixa) -> Tex
 }
 
 // ----------------------------------------------- modulos / updates (.ax)
+fn cerebros_comandos_json() -> Texto {
+    let c1: Texto = json_obj(
+        "titulo", "Forjar Qwen2.5-3B-Instruct (T3 0-MUL · .axpkg)",
+        "descricao", "Baixa o modelo aberto do Hugging Face e converte para .axpkg canônico do Axia Engine com codec t3.",
+        "comando", "hf download Qwen/Qwen2.5-3B-Instruct --local-dir .cache_models/Qwen2.5-3B-Instruct && axia forge convert .cache_models/Qwen2.5-3B-Instruct --out .cache_models/qwen25-3b-instruct-t3.axpkg --codec t3"
+    );
+    let c2: Texto = json_obj(
+        "titulo", "Forjar Qwen3-4B abliterated (T3 0-MUL · .axpkg)",
+        "descricao", "Baixa a variante abliterated e forja o .axpkg local com codec t3 para o Axia Engine nativo.",
+        "comando", "hf download huihui-ai/Qwen3-4B-abliterated --local-dir .cache_models/Qwen3-4B-abliterated && axia forge convert .cache_models/Qwen3-4B-abliterated --out .cache_models/qwen3-4b-abliterated-t3.axpkg --codec t3"
+    );
+    retorne json_lista([c1, c2]);
+}
+
+fn cerebros_locais_json(caixa: Caixa) -> Texto {
+    let arquivos = sistema.listar_arquivos(".cache_models", ".axpkg");
+    let ativo: Texto = caixa.obter("cerebro_local_ativo");
+    mut itens: Lista[Texto] = [];
+    para nome em arquivos {
+        let caminho: Texto = ".cache_models/" + nome;
+        mut status: Texto = "pronto para ativar";
+        se ativo != "" && ativo == nome {
+            status = "ativo";
+        }
+        let item = json_obj(
+            "nome", nome, "caminho", caminho, "status", status,
+            "ativar_cmd", "axia engine chat " + caminho + " --prompt \"axia\" --max-new 16",
+            "bench_cmd", "axia engine bench " + caminho + " --tokens 8 --repeats 2"
+        );
+        itens = itens + [item];
+    }
+    retorne json_lista(itens);
+}
+
+fn ativar_cerebro_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
+    se nome == "" || contem_literal(nome, "/") || contem_literal(nome, "\\") || contem_literal(nome, "..") || !termina_com(nome, ".axpkg") {
+        retorne json_obj("ok", falso, "erro", "nome de cérebro .axpkg inválido");
+    }
+    let caminho: Texto = ".cache_models/" + nome;
+    se !sistema.arquivo_existe(caminho) {
+        retorne json_obj("ok", falso, "erro", "arquivo .axpkg não encontrado em .cache_models/");
+    }
+    caixa.guardar("cerebro_local_ativo", nome);
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "ativo", nome,
+                       "mensagem", "Cérebro local .axpkg pronto para uso no Axia Engine: " + caminho);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
 fn modulos_json(estado: EstadoDBSP, gate: Portao, llm: LLM, caixa: Caixa) -> Texto {
     initializar_registro_se_preciso();
     mut itens: Lista[Texto] = [];
@@ -3086,9 +3137,14 @@ fn modulos_json(estado: EstadoDBSP, gate: Portao, llm: LLM, caixa: Caixa) -> Tex
         itens = itens + [item];
     }
     let mods_json = json_lista(itens);
+    let cerebros_json = cerebros_locais_json(caixa);
+    let comandos_json = cerebros_comandos_json();
     let ui = montar_ui(estado, llm, gate, caixa);
     mut out = json_obj("ok", verdadeiro, "total", contar_lista(itens));
     out = json_inserir(out, "modulos", mods_json);
+    out = json_inserir(out, "cerebros_locais", cerebros_json);
+    out = json_inserir(out, "cerebros_comandos", comandos_json);
+    out = json_inserir(out, "cerebro_ativo", "\"" + json_escapar(caixa.obter("cerebro_local_ativo")) + "\"");
     out = json_inserir(out, "ui", ui);
     retorne out;
 }
@@ -3765,6 +3821,9 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
     }
     se contem(rota, "/api/modules") {
         retorne modulos_json(estado, gate, llm, caixa);
+    }
+    se contem(rota, "/api/cerebro/ativar") {
+        retorne ativar_cerebro_json(corpo, estado, llm, gate, caixa);
     }
     se contem(rota, "/api/update/check") {
         retorne update_check_json(estado, llm, gate, caixa);

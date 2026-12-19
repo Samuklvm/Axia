@@ -16,7 +16,7 @@ from typing import Any, Dict, List
 import psutil
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AXIA_VERSION = "0.4.0-alpha"
+AXIA_VERSION = "0.4.1-alpha"
 
 
 def versao() -> str:

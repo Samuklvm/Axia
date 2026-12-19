@@ -147,11 +147,14 @@ portal AriaStudio {
     estado_ui ultimo_modelo: Texto = "System 1";
     estado_ui modulos: Lista[Texto] = [];
     estado_ui modulos_total: Inteiro = 0;
+    estado_ui cerebros_locais: Lista[Texto] = [];
+    estado_ui cerebros_comandos: Lista[Texto] = [];
+    estado_ui cerebro_ativo: Texto = "";
     estado_ui update_texto: Texto = "";
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.4.0-alpha";
+    estado_ui update_atual: Texto = "0.4.1-alpha";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";
@@ -494,6 +497,9 @@ portal AriaStudio {
         ao_sucesso {
             definir modulos = resposta.modulos;
             definir modulos_total = resposta.total;
+            definir cerebros_locais = resposta.cerebros_locais;
+            definir cerebros_comandos = resposta.cerebros_comandos;
+            definir cerebro_ativo = resposta.cerebro_ativo;
         }
     }
 
@@ -1612,6 +1618,12 @@ button:active, .ax-botao:active { transform: scale(0.97); }
 .code-refs-titulo { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-right: 4px; }
 .code-refs-lista { display: flex; flex-wrap: wrap; gap: 6px; }
 .code-refs-chip { font-family: var(--fonte-mono); font-size: 10.5px; line-height: 1.35; color: var(--text-secondary); background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 2px 7px; }
+
+/* Cérebros Locais (.axpkg & Abliterated) */
+.cerebros-list, .cerebros-comandos { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.cerebro-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: rgba(11, 16, 29, 0.72); }
+.cerebro-card .modulo-contrato { margin: 0; }
+.cerebro-cmd { margin: 2px 0 0; font-family: var(--fonte-mono); font-size: 10.5px; }
 """;
 
     // =====================================================================
@@ -2408,6 +2420,35 @@ button:active, .ax-botao:active { transform: scale(0.97); }
                         }
                     }
                     texto(conteudo="Nenhum módulo carregado ainda. Clique em Listar módulos.", classe="muted", visivel_se=modulos.length == 0);
+
+                    texto(conteudo="Cérebros Locais (.axpkg & Abliterated)", classe="panel-title");
+                    texto(conteudo="Arquivos .axpkg em .cache_models/ prontos para ativar no Axia Engine nativo 0-MUL (T3_DYADIC_LUT, codec t3).", classe="muted");
+                    linha(classe="update-actions") {
+                        botao(classe="toggle", ao_clicar=@carregar_modulos) {
+                            icone(nome="layers");
+                            texto(conteudo="Atualizar cérebros locais");
+                        }
+                        texto(conteudo="ativo: " + cerebro_ativo, classe="muted", visivel_se=cerebro_ativo != "");
+                    }
+                    lista(origem=cerebros_locais, como=cerebro, classe="cerebros-list") {
+                        coluna(classe="cerebro-card") {
+                            linha(classe="modulo-head") {
+                                pilula(conteudo=".axpkg", classe="modulo-slot");
+                                texto(conteudo=cerebro.nome, classe="modulo-prov");
+                            }
+                            texto(conteudo=cerebro.caminho + " · " + cerebro.status, classe="modulo-contrato");
+                            codigo(conteudo=cerebro.ativar_cmd, copiar=true, classe="source-code cerebro-cmd");
+                            texto(conteudo="bench: " + cerebro.bench_cmd, classe="muted");
+                        }
+                    }
+                    texto(conteudo="Nenhum .axpkg em .cache_models/ ainda. Forje um cérebro local com os comandos 1-clique abaixo.", classe="muted", visivel_se=cerebros_locais.length == 0);
+                    lista(origem=cerebros_comandos, como=item_comando, classe="cerebros-comandos") {
+                        coluna(classe="cerebro-card") {
+                            texto(conteudo=item_comando.titulo, classe="modulo-prov");
+                            texto(conteudo=item_comando.descricao, classe="modulo-contrato");
+                            codigo(conteudo=item_comando.comando, copiar=true, classe="source-code cerebro-cmd");
+                        }
+                    }
 
                     texto(conteudo="Updates & Novidades (aria/core/atualizador.ax)", classe="panel-title");
                     linha(classe="update-actions") {

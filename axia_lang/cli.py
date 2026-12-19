@@ -185,15 +185,52 @@ def cmd_forge(args: argparse.Namespace) -> int:
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return 0
     if args.forge_cmd == "convert":
-        from axia_forge.converter import convert_safetensors_to_axpkg
+        from axia_forge.converter import (
+            build_canonical_config_from_hf, convert_hf_to_axia_engine_axpkg,
+            convert_safetensors_to_axpkg, resolve_codec,
+        )
         from axia_forge.abliterate import abliterate_safetensors_file
         model = {}
         tokenizer = {}
+        hf_cfg = None
+        hf_cfg_path = None
         if args.model_json:
             model = json.loads(Path(args.model_json).read_text(encoding="utf-8"))
         if args.tokenizer_json:
             tokenizer = json.loads(Path(args.tokenizer_json).read_text(encoding="utf-8"))
-        shards = [Path(x) for x in args.inputs]
+        if getattr(args, "hf_config", None):
+            hf_cfg_path = Path(args.hf_config)
+            hf_cfg = json.loads(hf_cfg_path.read_text(encoding="utf-8"))
+        shards = []
+        for x in args.inputs:
+            p = Path(x)
+            if p.is_dir():
+                shards.extend(sorted(p.glob("*.safetensors")))
+                cfgp = p / "config.json"
+                if hf_cfg is None and cfgp.is_file():
+                    hf_cfg_path = cfgp
+                    hf_cfg = json.loads(cfgp.read_text(encoding="utf-8"))
+            elif p.suffix.lower() == ".json":
+                if hf_cfg is None:
+                    hf_cfg_path = p
+                    hf_cfg = json.loads(p.read_text(encoding="utf-8"))
+            else:
+                shards.append(p)
+        codec_name = getattr(args, "codec", None)
+        if codec_name:
+            resolve_codec(codec_name)  # valida cedo (q8|t3|ghp|q16)
+        arch = getattr(args, "arch", "auto") or "auto"
+        if hf_cfg is None and isinstance(model, dict) and ("architectures" in model or "model_type" in model):
+            hf_cfg = model
+        canonical = False
+        if hf_cfg is not None and arch != "raw":
+            try:
+                build_canonical_config_from_hf(hf_cfg)
+                canonical = True
+            except Exception:
+                if arch == "axia-engine":
+                    raise
+                canonical = False
         if args.abliterate_direction:
             import numpy as np
             direction = np.load(args.abliterate_direction)
@@ -205,7 +242,22 @@ def cmd_forge(args: argparse.Namespace) -> int:
                 abliterate_safetensors_file(s, direction, out_path=dst, lam=float(args.lam))
                 new_shards.append(dst)
             shards = new_shards
-        res = convert_safetensors_to_axpkg(shards, args.out, model=model, tokenizer=tokenizer)
+        if canonical:
+            res = convert_hf_to_axia_engine_axpkg(
+                shards, args.out, hf_config=hf_cfg,
+                hf_config_path=str(hf_cfg_path) if hf_cfg_path else None,
+                tokenizer=tokenizer or None, codec=codec_name or "t3",
+                page_size=getattr(args, "page_size", None),
+            )
+            summary = {k: res.get(k) for k in (
+                "out_path", "total_size", "data_offset", "page_size", "tensors", "codecs",
+                "source_bytes", "compression_ratio", "sha256", "lm_head_tied", "t3_params",
+                "linear_params", "embed_shift", "codec_requested", "codec_dense", "config", "skipped",
+            )}
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+            return 0
+        res = convert_safetensors_to_axpkg(shards, args.out, model=model, tokenizer=tokenizer,
+                                           codec=codec_name)
         summary = {k: res[k] for k in ("out_path", "total_size", "data_offset", "page_size",
                                        "tensors", "moe_tensors", "dense_tensors", "codecs", "sha256")}
         print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -279,6 +331,11 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--abliterate-direction", default=None)
     pc.add_argument("--abliterated-dir", default=None)
     pc.add_argument("--lam", type=float, default=1.0)
+    pc.add_argument("--codec", default=None, help="codec denso: t3 (T3_DYADIC_LUT) | q8 | ghp | q16")
+    pc.add_argument("--arch", default="auto", choices=["auto", "axia-engine", "raw"],
+                    help="auto detecta config HF Llama/Qwen e gera .axpkg canônico axia_engine_v1")
+    pc.add_argument("--hf-config", default=None, help="config.json HF (Llama/Qwen2/Qwen3) para conversão canônica")
+    pc.add_argument("--page-size", type=int, default=None, help="tamanho de página do .axpkg (potência de dois; HF default 16384)")
     pc.set_defaults(func=cmd_forge)
     pi = fs.add_parser("inspect", help="inspeciona header, manifesto, codecs e páginas de um .axpkg")
     pi.add_argument("file")

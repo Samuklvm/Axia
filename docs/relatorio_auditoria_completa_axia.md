@@ -677,3 +677,34 @@ Todos os kernels C/AVX2 foram compilados com `ziglang cc -O3 -march=native -shar
 - **Suíte final:** `python scripts/run_all_tests.py` → **`238 passed, 0 failed, 6 skipped, 0 errors` em 55 arquivos | RESULTADO: 100% VERDE**.
 - **Integridade:** 71 arquivos históricos `EXP-001..015` em `resultados/run_01/**` intactos (agregado `dda5e523ef00f0306ccd977b5b46d256aaa0d3f17b6643dae8a013de60b1007b`); 101 arquivos totais em `resultados/run_01` (agregado `b5f38f1e352bf1d383081e676f658a529956c4c4d549ba04022c86cbb8920135`, 0 alterados vs HEAD); `gguf_tracked = []`; `.axpkg`/`.safetensors` ignorados e não rastreados; zero `llama-server` órfão.
 - **Publicação:** commit de release `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Aria Studio refinada`, tag anotada `v0.4.0-alpha`, `git push origin main --follow-tags`; GitHub Release `v0.4.0-alpha` publicada via API com o corpo multilíngue de `docs/RELEASE_NOTES_v0.4.0-alpha.md` em https://github.com/Samuklvm/Axia/releases/tag/v0.4.0-alpha.
+
+
+---
+
+## 17. v0.4.1-alpha — Design System GPU-puro, Padrão de Excelência anti-slop e prova real HF → Axia Engine
+
+### 17.1 Bloco 1 — UI 60–120 FPS (`2392080`)
+- `aria/ui/aria_studio.ax`: zero `transition: all`; propriedades animadas restritas a `transform`, `opacity`, `background-color`, `border-color`; hover tátil `140ms var(--ease-micro)` + `:active scale(0.97)`.
+- Superfícies de mensagem (`.aria-body`, `.aria-card`, `.user-bubble`, `.thinking-bubble`) sem `backdrop-filter` (`rgba(9, 13, 24, 0.84)`, borda `rgba(148, 163, 184, 0.14)`, sombra `inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(2,6,18,0.28)`); `blur(16px)` apenas em Composer Dock, popover `•••`, modal `Ctrl+K` e Gaveta do Inspetor.
+- `contain: layout style paint` em `.msg-row`; `@keyframes msgEnter` (`240ms var(--ease-out-expo)`) só em mensagens novas; gavetas/Artifacts `translate3d(100%,0,0) → translate3d(0,0,0)` em `280ms var(--ease-drawer)` sem animar `width`/`margin-right`; tokens `:root` completos.
+- Canvas `Portal-Atmos` 30 FPS (`FRAME_INTERVAL_MS = 33`), pausa por scroll ativo (debounce 150 ms) e por gaveta/modal; SSE `delta` atualiza só o nó de texto da bolha ativa; rodapé da sidebar visível (`100vh`, lista flex, rodapé `12px 14px 16px`), cartão Aria `760px/16px/18px 22px`, topbar 28px, scrollbar 5px transparente em repouso.
+
+### 17.2 Bloco 2 — `padrao_excelencia.ax` e conversa limpa (`52ca6d5`)
+- Histórico ao LLM em array estruturado de roles (`system` + `user/assistant`), últimos 6 turnos (12 mensagens), sanitização de legado (`Referências de código`, `Auditoria Sheaf`, `Conclusão Sheaf`, `Crítica:`, `[1]..[6]`) em `.ax` e Python; backend monta `messages` `[system, user, assistant, ..., user]`.
+- `code_refs` apenas no campo estruturado (resposta e Linha do Tempo); `tema_repositorio` só com pedido explícito de inspeção de código/arquivos do projeto; saudação/conversa geral `code_refs == []`.
+- `aria/core/padrao_excelencia.ax`: `detectar_pedido_construcao` (UI/Código/Arquitetura/casual), `expandir_briefing_excelencia` (briefing silencioso por domínio), `auditar_qualidade_saida` (TODO, FIXME, Lorem ipsum, `...resto`, `implemente aqui`, `transition: all`, código truncado; níveis Médio..Máximo) e até 1 refinamento silencioso com etapa `Refino de Excelência · OK`, sem vazar `Auditoria:`/`Crítica:`; `limpar_resposta_llm` preserva indentação de código; registro `anti_slop=padrao_excelencia_v1`; documentação `docs/aria/padrao_excelencia_anti_slop.md`.
+- Testes novos: `aria/tests/test_padrao_excelencia.py` e `aria/tests/test_aria_clean_conversation.py`.
+
+### 17.3 Bloco 3 — prova real e Cérebros Locais (`0.4.1-alpha`)
+- Conversor canônico HF (`LlamaForCausalLM`/`Qwen2ForCausalLM`/`Qwen3ForCausalLM`) em `axia_forge/converter.py`: mapeamento para `ax.*`, `T3_DYADIC_LUT` nas lineares (`--codec t3`), `Q8_EMBED` diádico nos embeddings, RMSNorm Q6, `lm_head` empatado, páginas de 16 KiB na conversão HF; CLI `axia forge convert ... --codec t3 --arch auto|axia-engine|raw [--hf-config] [--page-size]`.
+- `AxiaEngine.benchmark` reporta `rss_mb`, `peak_rss_mb`, `axpkg_bytes` e `zero_mul_matvec`; KV de referência numpy alocado só em `reference_forward()`.
+- Prova real: `hf-internal-testing/tiny-random-LlamaForCausalLM` → `.cache_models/aria_native_v1.axpkg` (`966,672` B, `21` tensores, codecs `{"T3_DYADIC_LUT": 15, "Q8_EMBED": 6}`, páginas `16384` B): compressão **4.27×**, **137.48 tok/s**, RSS **37.9 MB** (pico **37.9 MB**), `zero_mul_matvec=true`, `mul_in_matvec_functions=0`, `mul_instructions_total=0`; artefatos em `experimentos/EXP-016-axia-forge-e-engine-nativo/resultados/run_02_real_model/` (JSON, CSV, PNG, `conclusao_run_02.md`). `run_01` intocado.
+- UI: seção **Cérebros Locais (.axpkg & Abliterated)** na aba Módulos listando `.axpkg` de `.cache_models/` (`cerebros_locais`, `ativar_cmd`, `bench_cmd`) e comandos 1-clique para forjar Qwen2.5-3B-Instruct e Qwen3-4B abliterated (`--codec t3`); rota `POST /api/cerebro/ativar`; bump `0.4.1-alpha` em `pyproject.toml`, `axia_lang/__init__.py`, `aria/__init__.py`, `axia_lang/stdlib/sistema.py`, `aria/ui/aria_studio.ax`, `aria/app/aria_desktop.ax`, `aria/web_ui.py`; notas 4 idiomas `docs/RELEASE_NOTES_v0.4.1-alpha.md`; READMEs 4 idiomas atualizados.
+
+
+### 17.4 Validação final (v0.4.1-alpha)
+
+- **Suíte completa:** `python scripts/run_all_tests.py` → **`253 passed, 0 failed, 6 skipped, 0 errors` em 57 arquivos | `RESULTADO: 100% VERDE`** (`490.94 s`).
+- **Links dos READMEs:** `python scripts/check_readme_links.py` → `4 READMEs | 332 links relativos | 0 quebrados | 0 erro(s) estruturais`.
+- **Integridade:** 101 arquivos `resultados/run_01/**` com agregado `b5f38f1e352bf1d383081e676f658a529956c4c4d549ba04022c86cbb8920135`; `run01_all_unchanged = true`; `0` arquivos `.gguf`/`.axpkg`/`.safetensors` rastreados no git (pesos apenas em `.cache_models/`, ignorado).
+- **Publicação:** commits `2392080` (Bloco 1), `52ca6d5` (Bloco 2) e release commit `release: v0.4.1-alpha - UI 60-120fps, padrao_excelencia.ax anti-slop, fix roles e prova real Axia Engine`; tag anotada `v0.4.1-alpha`; Release publicada no GitHub com as notas em 4 idiomas (`docs/RELEASE_NOTES_v0.4.1-alpha.md`).

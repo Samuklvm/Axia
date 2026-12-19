@@ -122,3 +122,24 @@ Compilado com `python -m ziglang cc -O3 -march=native -shared -o build/axia_engi
 1. O motor nativo implementa Transformer completo em aritmética inteira `0-MUL` com aproximações diádicas explícitas de RMSNorm, RoPE, softmax e SwiGLU; não é bit-equivalente a um Transformer FP16 de referência.
 2. `EXP-016` prova o pipeline completo com um Transformer sintético pequeno (arquitetura `axia_engine_v1`, pesos determinísticos) e testa o conversor/abliteration em `.safetensors` sintéticos; modelos abertos reais em `.cache_models/` podem ser convertidos pelas receitas de nuvem, mas nenhum peso é commitado.
 3. `Q8_EMBED` é quantização inteira de 8 bits com deslocamento diádico; a perda de qualidade em modelos grandes depende de calibração/abliteration e deve ser medida por avaliação a jusante.
+
+
+---
+
+## 4. Conversão canônica HuggingFace → Axia Engine (v0.4.1-alpha)
+
+O conversor `convert_hf_to_axia_engine_axpkg` (`axia_forge/converter.py`) lê shards `.safetensors` de modelos Llama/Qwen2/Qwen3 em streaming e escreve um `.axpkg` v1 já no contrato canônico `axia_engine_v1`:
+
+| Tensor HF | Tensor canônico | Codec / escala |
+| --- | --- | --- |
+| `model.embed_tokens.weight` | `ax.token_emb` | `Q8_EMBED` diádico (`shift = 12 - shift_q`) |
+| `model.layers.{i}.self_attn.{q,k,v,o}_proj.weight` | `ax.layers.{i}.{wq,wk,wv,wo}` | `T3_DYADIC_LUT` (ternário 2-bit, `shift = -e`, `W ≈ 2^e·T`) |
+| `model.layers.{i}.mlp.{gate,up,down}_proj.weight` | `ax.layers.{i}.{w_gate,w_up,w_down}` | `T3_DYADIC_LUT` |
+| `model.layers.{i}.{input_layernorm,post_attention_layernorm}.weight` | `attn_norm` / `ffn_norm` | `Q8_EMBED` Q6 (`64 = 1.0`) |
+| `model.norm.weight` | `ax.final_norm` | Q6 int8 |
+| `lm_head.weight` (ou empatado com embedding) | `ax.lm_head` | `T3_DYADIC_LUT` ou `Q8_EMBED` (tied) |
+
+- `--codec t3` (alias `t3` → `T3_DYADIC_LUT`), `--arch auto|axia-engine|raw`, `--hf-config config.json` e `--page-size` (default HF `16384` B para reduzir padding de alinhamento; o default histórico do `AxpkgWriter` continua `262144` B).
+- Uso: `axia forge convert .cache_models/<modelo> --out .cache_models/aria_native_v1.axpkg --codec t3` e `axia engine bench .cache_models/aria_native_v1.axpkg --tokens 8 --repeats 2`.
+- Prova real `EXP-016 run_02_real_model` (`hf-internal-testing/tiny-random-LlamaForCausalLM`): compressão **4.27×** (`4,131,280` B → `966,672` B), **137.48 tok/s**, RSS **37.9 MB** (pico **37.9 MB**), `zero_mul_matvec=true`, `mul_in_matvec_functions=0`. O benchmark nativo agora reporta `rss_mb`, `peak_rss_mb`, `axpkg_bytes` e `zero_mul_matvec`; o KV de referência numpy só é alocado em `reference_forward()`.
+- A decodificação em produção usa o `AxiaEngine` nativo; o `run_01` continua sendo a prova de equivalência bit-a-bit com a referência `int64` no Transformer sintético.

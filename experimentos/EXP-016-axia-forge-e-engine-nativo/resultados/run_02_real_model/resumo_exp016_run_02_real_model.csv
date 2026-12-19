@@ -1,0 +1,2 @@
+model_repo,source_bytes,axpkg_bytes,compression_ratio,new_tokens,repeats,median_ms,median_tokens_per_s,median_ms_per_token,rss_mb,peak_rss_mb,zero_mul_matvec,mul_instructions_total,mul_in_matvec_functions,forge_s,bench_s
+hf-internal-testing/tiny-random-LlamaForCausalLM,4131280,966672,4.2737,16,3,116.38,137.4801,7.2738,37.88,37.88,true,0,0,0.226,0.592

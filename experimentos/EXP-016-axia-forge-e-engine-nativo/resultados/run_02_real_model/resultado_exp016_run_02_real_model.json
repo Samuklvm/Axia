@@ -1,0 +1,200 @@
+{
+  "experiment": "EXP-016",
+  "run": "run_02_real_model",
+  "timestamp_utc": "2026-12-19T19:36:31.942374+00:00",
+  "model": {
+    "repo": "hf-internal-testing/tiny-random-LlamaForCausalLM",
+    "local_dir": ".cache_models/tiny-random-LlamaForCausalLM",
+    "architecture": [
+      "LlamaForCausalLM"
+    ],
+    "model_type": "llama",
+    "source_bytes": 4131280,
+    "source_safetensors_sha256": "49c20f32c6c597480fcaec5df2f86c645eabea765cbea1e67886dbae45e5c992",
+    "hf_config": {
+      "_name_or_path": "HuggingFaceM4/tiny-random-LlamaForCausalLM",
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "attention_bias": false,
+      "attention_dropout": 0.0,
+      "bos_token_id": 0,
+      "eos_token_id": 1,
+      "hidden_act": "silu",
+      "hidden_size": 16,
+      "initializer_range": 0.02,
+      "intermediate_size": 64,
+      "max_position_embeddings": 2048,
+      "model_type": "llama",
+      "num_attention_heads": 4,
+      "num_hidden_layers": 2,
+      "num_key_value_heads": 4,
+      "pad_token_id": -1,
+      "pretraining_tp": 1,
+      "rms_norm_eps": 1e-06,
+      "rope_scaling": null,
+      "rope_theta": 10000.0,
+      "tie_word_embeddings": false,
+      "torch_dtype": "float32",
+      "transformers_version": "4.38.0.dev0",
+      "use_cache": true,
+      "vocab_size": 32000
+    }
+  },
+  "forge": {
+    "out_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\.cache_models\\aria_native_v1.axpkg",
+    "total_size": 966672,
+    "data_offset": 16384,
+    "page_size": 16384,
+    "tensors": 21,
+    "codecs": {
+      "T3_DYADIC_LUT": 15,
+      "Q8_EMBED": 6
+    },
+    "source_bytes": 4131280,
+    "compression_ratio": 4.273714351920817,
+    "sha256": "3dd12a98d1a8863a386bb03aac8ca5a547dbb4b57ae5124c29c471a0865e28c3",
+    "lm_head_tied": false,
+    "t3_params": 520192,
+    "linear_params": 520192,
+    "embed_shift": 1,
+    "codec_requested": "t3",
+    "codec_dense": "T3_DYADIC_LUT",
+    "config": {
+      "arch": "axia_engine_v1",
+      "vocab_size": 32000,
+      "d_model": 16,
+      "n_layers": 2,
+      "n_heads": 4,
+      "n_kv_heads": 4,
+      "ffn_dim": 64,
+      "max_seq": 1024,
+      "attention_score_shift": 22,
+      "rope_theta": 10000.0,
+      "tie_word_embeddings": false,
+      "source_architectures": [
+        "LlamaForCausalLM"
+      ],
+      "source_model_type": "llama",
+      "source_max_position_embeddings": 2048,
+      "head_dim": 4,
+      "kv_dim": 16
+    },
+    "skipped": []
+  },
+  "axpkg": {
+    "path": ".cache_models/aria_native_v1.axpkg",
+    "bytes": 966672,
+    "sha256": "3dd12a98d1a8863a386bb03aac8ca5a547dbb4b57ae5124c29c471a0865e28c3",
+    "page_size": 16384,
+    "tensors": 21,
+    "codecs": {
+      "T3_DYADIC_LUT": 15,
+      "Q8_EMBED": 6
+    },
+    "data_offset": 16384,
+    "global_sha256": "3dd12a98d1a8863a386bb03aac8ca5a547dbb4b57ae5124c29c471a0865e28c3"
+  },
+  "compression": {
+    "source_bytes": 4131280,
+    "axpkg_bytes": 966672,
+    "ratio": 4.273714351920817
+  },
+  "engine": {
+    "new_tokens": 16,
+    "repeats": 3,
+    "runs": [
+      {
+        "ms": 125.6786000012653,
+        "tokens": 16,
+        "tokens_per_s": 127.3088656289847,
+        "matvec_calls": 285,
+        "rss_mb": 37.55078125
+      },
+      {
+        "ms": 112.63800000597257,
+        "tokens": 16,
+        "tokens_per_s": 142.0479766965998,
+        "matvec_calls": 285,
+        "rss_mb": 37.84765625
+      },
+      {
+        "ms": 116.38049999601208,
+        "tokens": 16,
+        "tokens_per_s": 137.4800761343031,
+        "matvec_calls": 285,
+        "rss_mb": 37.87890625
+      }
+    ],
+    "median_ms": 116.38049999601208,
+    "median_tokens_per_s": 137.4800761343031,
+    "median_ms_per_token": 7.273781249750755,
+    "matvec_calls_per_token": 17.8125,
+    "rss_mb": 37.87890625,
+    "baseline_rss_mb": 34.42578125,
+    "peak_rss_mb": 37.87890625,
+    "axpkg_bytes": 966672,
+    "model_arch": "axia_engine_v1",
+    "zero_mul_matvec": true,
+    "native_audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_engine\\build\\axia_engine_avx2.s",
+      "asm_lines": 8959,
+      "mul_instructions_total": 0,
+      "mul_examples": [],
+      "mul_in_matvec_functions": 0,
+      "matvec_functions": [
+        "axia_matvec_q8",
+        "axia_matvec_q8_add"
+      ],
+      "zero_mul_assembly": true,
+      "zero_mul_matvec": true,
+      "avx2_ymm_lines": 207,
+      "vpaddd_mentions": 20,
+      "vpmovsxbd_mentions": 5,
+      "dll_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_engine\\build\\axia_engine_avx2.dll",
+      "source": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_engine\\csrc\\axia_engine_avx2.c"
+    },
+    "cache_stats": {
+      "pages_loaded": 59,
+      "hits": 3304,
+      "misses": 59,
+      "evictions": 0,
+      "hot_pages": 59,
+      "max_hot_pages": 256,
+      "hot_bytes": 966656,
+      "max_hot_mib": 4.0,
+      "page_size": 16384
+    }
+  },
+  "metrics": {
+    "tokens_per_s": 137.4800761343031,
+    "ms_per_token": 7.273781249750755,
+    "median_ms": 116.38049999601208,
+    "rss_mb": 37.87890625,
+    "peak_rss_mb": 37.87890625,
+    "baseline_rss_mb": 34.42578125,
+    "compression_ratio": 4.273714351920817,
+    "zero_mul_matvec": true,
+    "zero_mul_assembly": true,
+    "mul_instructions_total": 0,
+    "mul_in_matvec_functions": 0,
+    "asm_lines": 8959,
+    "matvec_calls_per_token": 17.8125
+  },
+  "timings_s": {
+    "forge": 0.22605660000408534,
+    "bench": 0.5922986999939894
+  },
+  "commands": {
+    "forge": "python -m axia_lang forge convert .cache_models/tiny-random-LlamaForCausalLM --out .cache_models/aria_native_v1.axpkg --codec t3",
+    "bench": "python -m axia_lang engine bench .cache_models/aria_native_v1.axpkg --tokens 16 --repeats 3 --hot-mib 4"
+  },
+  "zero_mul_matvec": true,
+  "zero_mul": true,
+  "no_weights_committed": true,
+  "notes": [
+    "Pesos vivem apenas em .cache_models/ (ignorado pelo git); o .axpkg não é versionado.",
+    "T3_DYADIC_LUT ternariza as lineares (W ≈ 2^e * T) com escala diádica e shift de matvec 0-MUL.",
+    "O tokenizer embutido é byte_fallback do Axia Engine; qualidade linguística não é o objeto desta prova."
+  ]
+}

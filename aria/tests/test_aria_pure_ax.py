@@ -91,6 +91,14 @@ def test_aria_studio_compila_portal_com_aba_modulos_e_updates():
     assert prog.portals and prog.portals[0].name == "AriaStudio"
     actions = [a.name for a in prog.portals[0].actions]
     assert "carregar_modulos" in actions and "verificar_updates" in actions and "aba_modulos" in actions
+    from axia_lang.portal_compiler import compile_portal_program
+    src_ui = (ARIA_DIR / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
+    comp = compile_portal_program(prog, source=src_ui, source_name=str(ARIA_DIR / "ui" / "aria_studio.ax"))
+    html_ui, css_ui = comp["files"]["index.html"], comp["files"]["portal.css"]
+    for tok in ("Cérebros Locais (.axpkg", "Abliterated)", "cerebros_locais", "cerebros_comandos",
+                "cerebro.ativar_cmd", "cerebro.bench_cmd", "cerebro_ativo"):
+        assert tok in html_ui, tok
+    assert ".cerebro-card {" in css_ui and ".cerebros-comandos {" in css_ui
 
 
 # ---------------------------------------------------------------------------
@@ -254,9 +262,18 @@ def test_headless_rollback_dbsp_e_soneca_e_modulos_ax(desktop_app):
     assert por_slot["reasoner"]["provedor"] == "llama_server_lazy"
     assert por_slot["ferramentas"]["provedor"] == "diagnostico_ram"
     assert "plugin_diagnostico_ram.ax" in por_slot["ferramentas"]["origem"]
+    # Cérebros Locais (.axpkg & Abliterated): lista .cache_models/*.axpkg + comandos 1-clique
+    import json as _json
+    assert isinstance(mods.get("cerebros_locais"), list)
+    assert isinstance(mods.get("cerebros_comandos"), list) and len(mods["cerebros_comandos"]) >= 2
+    assert "cerebro_ativo" in mods
+    blob = _json.dumps(mods["cerebros_comandos"], ensure_ascii=False)
+    for tok in ("Qwen2.5-3B-Instruct", "Qwen3-4B", "abliterated", "axia forge convert", "--codec t3", ".cache_models/"):
+        assert tok in blob, tok
+    assert all("ativar_cmd" in c and "bench_cmd" in c for c in mods["cerebros_locais"])
 
     upd = requests.get(base + "/api/update", timeout=10).json()
-    assert upd["ok"] is True and "atual=0.4.0-alpha" in upd["texto"]
+    assert upd["ok"] is True and "atual=0.4.1-alpha" in upd["texto"]
 
     # Modo Soneca (LLM desligado no modo headless): rotas respondem 200
     sl = requests.post(base + "/api/sleep", json={}, timeout=10)
@@ -282,13 +299,13 @@ def test_atualizador_ax_untrusted_nao_quebra_nem_vaza_proveniencia(monkeypatch):
     rt.close()
     out = str(val)
     assert "ATUALIZACAO_DISPONIVEL" in out
-    assert "atual=0.4.0-alpha" in out and "ultima=v0.9.0" in out and "nova=sim" in out
+    assert "atual=0.4.1-alpha" in out and "ultima=v0.9.0" in out and "nova=sim" in out
     assert "<script>" not in out and "<b>" not in out
     assert "git pull --ff-only" in out  # comando manual; nunca executado
 
     # mesma versao -> ATUALIZADO
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT",
-                        lambda url, timeout: json.dumps({"tag_name": "v0.4.0-alpha", "body": "ok"}))
+                        lambda url, timeout: json.dumps({"tag_name": "v0.4.1-alpha", "body": "ok"}))
     val2, rt2 = run_program(prog, workdir=REPO_ROOT, entry="verificar_atualizacao")
     rt2.close()
     assert str(val2).startswith("ATUALIZADO") and "nova=nao" in str(val2)
