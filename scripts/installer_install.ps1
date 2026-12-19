@@ -12,7 +12,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Version = "0.3.0-alpha"
+$Version = "0.4.0-alpha"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }

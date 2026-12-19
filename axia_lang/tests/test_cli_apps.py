@@ -72,7 +72,7 @@ def test_aria_cli_help_e_modules_update_check_e_chat_help():
     # aria update --check -> roda aria/core/atualizador.ax (offline deterministico)
     ru = _run("aria", ["update", "--check"], env={"ARIA_WEB_OFFLINE": "1"})
     assert ru.returncode == 0, ru.stderr
-    assert "atual=0.3.0-alpha" in ru.stdout
+    assert "atual=0.4.0-alpha" in ru.stdout
     assert "SEM_CONEXAO" in ru.stdout
 
     # aria chat --help

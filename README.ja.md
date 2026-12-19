@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.3.0-alpha</b> · プラットフォーム水準の Aria Studio（SSE+Stop、`.ax` Artifacts、Ctrl+K）、Win32 最大化を <code>rcWork</code> に修正、<b>Axia Gen-3 AVX2 0-MUL</b>。</p>
+<p align="center">現行リリース：<b>v0.4.0-alpha</b> · <b>Axia 第 4 世代</b>正式リリース（EXP-017..022）、<b>Axia-Forge</b>（`.axpkg` v1 + Abliteration）、ネイティブ C/AVX2 0-MUL <b>Axia Engine</b>、4 言語の更新ニュース画面と自己更新を備えた反スロップ <b>Aria Studio</b>。</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>デスクトップアプリ + WebView2 ウィンドウ"]
-        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 テーマ · 77 状態 · 55 アクション · 1 アトモスフィア"]
+        U["aria_studio.ax<br/>Portal DBSP + Portal-Atmos ΔΦ<br/>2 テーマ · 100 状態 · 64 アクション · 1 アトモスフィア"]
         D -->|portal.servir + .ax ハンドラ| U
     end
 
@@ -68,19 +68,16 @@ flowchart TD
 
 ---
 
-## プラットフォーム水準の Aria Studio（v0.3.0-alpha）
+## 刷新された Aria Studio + Axia 第 4 世代（v0.4.0-alpha）
 
-### v0.3.0-alpha の新機能
+### v0.4.0-alpha の新機能
 
-- **プラットフォーム水準の Aria Studio：** エディトリアル書体（Plus Jakarta Sans / Instrument Sans / Segoe UI Variable Display + Inter / Geist + JetBrains Mono）、15px/1.72・`max-width: 760px` の読書カラム、`rgba(11, 16, 28, 0.72)` + `blur(20px)` のガラス回答カード、夜紺のサテン調ユーザーバブル、コンパクトなソースチップ、`Axia v0.3.0-alpha · .ax` のセグメントフッター。
-- **SSE ストリーミング + 本物の停止：** `POST /api/chat/stream` が `stage`（実進捗）、`delta`（増分トークン）、`artifact`（40 文字以上のコードブロック）、`sources`（重複排除 ≤4）、`done` を送出。`■ 停止`（または `Esc`）は `AbortController`/`window.__stopStreaming()` で中断し UI を固めません。
-- **編集・再生成・信頼済みメモリをワンクリック：** メッセージごとにコピー、編集して再送（`/api/edit_resend`）、再生成（`/api/regenerate`）、差分付き信頼済みメモリ保存（`/api/save_memory`）、元に戻す（`/api/undo_last`）、コードブロックの `Abrir como Artifact`。
-- **完全なセッション管理と添付：** サイドバーを **今日 / 昨日 / それ以前** にグループ化し、検索、上部固定、名前変更、`.md`/`.json` エクスポート、削除（`/api/session/*`）。添付は `+`・ドラッグ＆ドロップ・削除可能チップ（`/api/attach`、`/api/attach/remove`）で `.ax`、`.py`、`.c`、`.md`、`.txt`、`.json`、`.csv`、`.pdf`、画像に対応。
-- **`.ax` Artifacts と Ctrl+K パレット：** Artifact パネルは **コード**（ネイティブ構文ハイライト + 行番号）、`sandbox` iframe **プレビュー**、**実行**（`/api/artifacts/run-ax` が実際に `axia check` / `axia run` を実行し出力と終了コードを返す）。**Ctrl+K** は会話・DBSP 事実・モジュール・ファイル・アクションを検索。`/` と `@` の自動補完、`Ctrl+N`・`Ctrl+K`・`Ctrl+B`・`Esc`。
-- **テレメトリを語らない自然な Aria：** 挨拶や雑談で RAM、MB/GB、スリープ、`System 1/2`、DBSP、TaintGuard を一切言及しません。旧回答の `Fontes web consultadas` ブロックは自動で除去・重複排除されます。
-- **Win32 最大化を `rcWork` に修正：** `MonitorFromWindow` + `GetMonitorInfoW`（`rcWork`）+ `SetWindowPos` により、任意のモニタでタスクバーを避けて作業領域に最大化。復元時は以前の矩形に戻し、DWM 角丸（`DWMWA_WINDOW_CORNER_PREFERENCE`）を切替、トップバーのダブルクリックで最大化/復元。
-- **Axia Gen-3 の形式化とローカルシリコン測定（0-MUL）：** [`docs/teoria/08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md) がポストパラメータ構成を形式化（`2T` を `200 MiB` に投影：胚 `44 MiB` + ホットキャッシュ `96 MiB` + Runtime/KV/L2-Morph `60 MiB`、`358.10× × 76.09× = 27.248×` → 実効 `0.000587 bpw`、明示的に**解析的投影**）。[`EXP-013`](experimentos/EXP-013-qcm-morph-e-sfo-j3/)、[`EXP-014`](experimentos/EXP-014-dems-trs-hopfield-sobol/)、[`EXP-015`](experimentos/EXP-015-bt-morse-vcm-e-6-niveis/) がローカル AVX2 で 4 プリミティブを `mul_instructions_total = 0` で実証：QCM-Morph（ランク `128/128`、2 ステップで MSE `100%` 低下）、SFO-J3（Singer `PG(2,32)` を `45.4 B` = `0.000325 bpw` で厳密検証、Fano、240 Coxeter ルート、位置埋め込みなしで Catalan 5/5、`J3(O)` Jordan 恒等式厳密）、DEMS-TRS（10% ノイズで recall `100%`、`1024×256b` バケット `1.62 µs`、Sobol `L=256` で `RMSE 0.001925`、PRNG 比 `18.43×`、自己推測エラー `0%`・高速化 `1.712×`）、BT-Morse-VCM（Bruhat-Tits `T2` は `200,000` 三つ組で `0` 違反、`T²` の Forman Morse は `2400 → 4` 臨界セル、Betti `(1,2,1)`、`B8` ホロノミー `0/100` かつ矛盾検出 `100%`、実 `256 KiB` ページング p50 `0.028 ms`/p95 `0.062 ms`・ストール `0%`、6 レベル制御器は `1000` クエリで `0` 違反）。`registro.ax` は 5 スロットに `qcm_morph_v1`、`dems_trs_v1`、`bt_morse_vcm_v1`、`b8_holonomy_guard` を統合し、自動 `Padrão` 制御器は Gen-3 信号（QCM `128/128`、DEMS カバレッジ、B8 ホロノミー）で 6 レベルを選択します。
-- **Axia + Aria 単一 `.exe` インストーラー：** `Axia-Aria-Setup-v0.3.0-alpha.exe`（Release に添付）は Python 3.12.10 とオフラインの `numpy`、`psutil`、`requests`、`pywebview` 6.2.1 を内蔵した IExpress SFX。`%LOCALAPPDATA%\Programs\Axia` にユーザー単位で導入し、ネイティブ `axia.exe`/`aria.exe` ランチャー、`Aria Studio` ショートカット（デスクトップ + スタートメニュー）、CLI の PATH 追加、アンインストーラーを含みます。再現スクリプト：[`scripts/build_installer.ps1`](scripts/build_installer.ps1)。
+- **漏洩のない Aria の発話：** `sanitizar_resposta_final` が回答前に `Auditoria Sheaf…`、`Conclusão Sheaf…`、`Crítica:`、`Erro omissão:`、`Afirmação nula:`、`Fontes úteis:`、`Referências arquivos:` を除去（コードブロック フェンス内コードは保持）。推論と監査は折りたたみタイムラインのみに出力。人間的なプロンプト：自然・直接・一貫したポルトガル語で、「双時間バージョン」「Google Cloud」を捏造せず RAM/休眠 LLM に言及しません。
+- **反スロップ徹底再設計（100% `.ax`）：** 回答上部の 4 つのテキストボタンをフッターの境界線なし `15×15` SVG アイコンバーに変更（不透明度 `0.45 → 1.0` hover）。サイドバー `•••` は**本物のフローティングポップオーバー**（`position: fixed`、`z-index: 999`、すりガラス、深い影、外側クリック/Esc で閉じる）。サイドバーフッター（`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`）は `padding-bottom: 14px` で常時表示。Aria カードは `rgba(10, 15, 28, 0.78)` ガラス + `blur(22px)`・上部ハイライト・`20px 24px` パディング。タイムラインの可読ピル `rgba(186, 230, 253, 0.85)`、コンポーザー Dock も洗練。
+- **4 言語の更新ニュース画面 + 自動自己更新：** エディトリアルな「更新ニュース」モーダルに **Português / English / 中文 / 日本語** タブ、ステータス、`再確認`・`GitHub で見る`・`今すぐ更新して再起動`。起動時に自動検出（`GET /api/update/check`）し新バージョンがあれば画面を表示。`POST /api/update/apply` は公式 Release のインストーラのみ許可リストでダウンロードし、`SHA256SUMS.txt` と **SHA-256** を照合、インストール版では自動再起動付きでインストーラをスケジュール（`AXIA_INSTALL_RELAUNCH=1`）、クリーンなソースツリーでは `git pull --ff-only`。不一致はインストールを中止。
+- **Axia-Forge（`.axpkg` v1 + Abliteration + ストリーミング変換）：** `AXPK\x01` ヘッダ、JSON マニフェスト + 内蔵トークナイザ、グローバル/テンソル SHA-256、整列した連続 `256 KiB` ページ、ストリーミング `AxpkgWriter` と `max_hot_mib` を守る LRU `AxpkgReader`。コーデック `Q8_EMBED`、`T3_DYADIC_LUT`、`GHP_BANACH_V1`、`Q16_FIXED`。外科的 Abliteration `W' = W - λ r rᵀW`（残差 `≈ 1e-16 < 1e-5`、直交エネルギー保持 `100%`）、シャード単位 `Safetensors → .axpkg`（稠密 + MoE）、クラウドレシピ [`axia_forge/cloud_recipes/`](axia_forge/cloud_recipes/)。CLI `axia forge convert/inspect`。
+- **ネイティブ C/AVX2 `0-MUL` Axia Engine（`EXP-016`）：** [`axia_engine/csrc/axia_engine_avx2.c`](axia_engine/csrc/axia_engine_avx2.c) を `ziglang cc -O3 -march=native` でビルド。`.s` 全体で **`mul_instructions_total = 0`**（`axia_matvec_q8`/`axia_matvec_q8_add` を含む）かつ AVX2 使用。完全 Transformer：`Q8_EMBED`、二進 RMSNorm/RoPE/SwiGLU、GQA + 固定 KV キャッシュ、`256 KiB` LRU ページング、反ループサンプリング、キャンセル可能ストリーミング。logits は参照とビット一致（`max_abs_diff = 0`）、証明用 Transformer で `~511 tokens/s`。`registro.ax` に `engine=axia_engine_native;axpkg=v1;EXP-016`。CLI `axia engine bench/chat`。
+- **第 4 世代完全版（`EXP-017`..`EXP-022`）を `registro.ax` に統合：** **`EXP-017` LTX-Hoare + Plexus-⊢**（二進 PUCT `~9.7 ns`、CUSUM `0` 誤警報/遅延 `2.3`、`2 KiB` Bloom-4-gram INT8 `~0.0023 ms` で `6/6` copycats/`0` FP、Copy-Aware LogOdds-TD、`200.0 MiB` スウォーム）；**`EXP-018` AZ-NullGraph**（Fisher `4p(1−p)` `+55%`、CSD-3/Q8 零空間 `0-MUL` で `1,000` 編集・ドリフト `0`、連合 Single-Ridge 崩壊なし）；**`EXP-019` Hive-CRDT-Immuno**（`128` ノード、`30%` churn、`45%` ビザンチン、`roots == 1`、偽造 `0`、RMR `~0.41`、`0-MUL` Ville SAVI `100%`、ゼロリーク）；**`EXP-020` Kan-EFE-Dialectic**（`0-MUL` ビットセット、Kan、`256 B` do-EFE LUT、ASPIC+、直交 `132 B` Bradley-Terry 事実ドリフト `0.000000`）；**`EXP-021` CIC-Hankel-RG**（CIC-3 + `4×65,536` Dipole Sketch、`10,000,000` tokens、RSS/ピーク `≈16 MiB ≤48 MiB`、`0 MUL`、Verbatim-Δ ドリルダウン `0.001%`）；**`EXP-022` MLS-Diode-QUIC + Fovea-RVQ-Aegis + Axia-VCode-Zero**（`64 B/20 ms` セルで `0.0000 bits`、`1,536 B` WCAG LUT が攻撃 `500/500` 遮断・良性 `100/100` 通過、IR/`.s` に `MUL` オペコード `0`）。理論：[`docs/teoria/09_arquitetura_axia_geracao4.md`](docs/teoria/09_arquitetura_axia_geracao4.md)、形式：[`docs/arquitetura/09_formato_axpkg_e_engine.md`](docs/arquitetura/09_formato_axpkg_e_engine.md)、リリースノート：[`docs/RELEASE_NOTES_v0.4.0-alpha.md`](docs/RELEASE_NOTES_v0.4.0-alpha.md)。
 
 ## 科学的手法と正直な監査スコア（ゲート 1–7）
 
@@ -107,9 +104,11 @@ flowchart TD
 | パス | 役割 |
 | --- | --- |
 | [`axia_lang/`](axia_lang/) | **言語ホスト：** コンパイラ（`lexer`、`parser`、`ast_nodes` に `atmosfera`）、静的検証器（`typechecker`：プロヴェナンス、線形 `ProvaPortao`、`@no_mul`、幾何、`Portal` + アトモスフィア検証）、ランタイム（`runtime.py` に `sistema.progresso`/`get_progress`）、Portal コンパイラ（[`portal_compiler.py`](axia_lang/portal_compiler.py)：Portal-Atmos ΔΦ MUL=0、楽観的送信、進捗ポーリング、コピー）、CLI（[`cli.py`](axia_lang/cli.py)）、最小標準ライブラリ（[`stdlib/`](axia_lang/stdlib/)）：`janela`（`text_select=True`）、`portal`、`portal_server`（安全な `/assets/` + `/api/progress`）、`rede`、`sistema`、`semver`、`registro`、`llama-server` ドライバ、ウェブ検索。 |
-| [`aria/`](aria/) | **Aria Studio アプリ、100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（デスクトップ入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（エディトリアル Portal：ウォームグラファイト + エディトリアル羊皮紙、**2 テーマ · 77 状態 · 55 アクション · 1 アトモスフィア**、[`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 上の Portal-Atmos ΔΦ、6 段階深度セレクタ、楽観的送信 + ライブ Pensando バブル、選択可能テキスト、コピー付き Markdown、`untrusted→sanitized` ソースカード、控えめなタイムライン、ガラスドロワー式メモリ/シールド/システム/モジュール＆更新インスペクタ + `.ax` ソースビューア）、[`core/registro.ax`](aria/core/registro.ax)（5 スロット）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然ルーティング、文脈検索、自然な信頼済みメモリ、ツール）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/)、Python 互換シム（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
-| [`experimentos/`](experimentos/README.md) | 監査済み科学ラボ `EXP-001`〜`EXP-015`（仮説、ソース、生の `run_XX/` 結果、結論）：ゲート `EXP-001..006`、第 1/2 世代コーデック `EXP-007/009/010/011/012`、Gen-3 プリミティブ `EXP-013/014/015`（0-MUL AVX2 ローカルシリコン検証）。**歴史的 SHA-256 完全性を保持**（`run_01` 未変更、歴史 71 ファイル + 新規 9 ファイル = 80）。 |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理論 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md), [`08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.3.0-alpha.md`](docs/RELEASE_NOTES_v0.3.0-alpha.md)。 |
+| [`axia_forge/`](axia_forge/) | **Axia-Forge：** `.axpkg` v1 バイナリ形式（`256 KiB` ページ、LRU、SHA-256、0-MUL コーデック）、外科的 Abliteration、ストリーミング `Safetensors → .axpkg` 変換器（稠密 + MoE）、クラウドレシピ（`cloud_recipes/`）。 |
+| [`axia_engine/`](axia_engine/) | **ネイティブ C/AVX2 0-MUL Axia Engine：** 監査済み `csrc/axia_engine_avx2.c` カーネル（`.s` の MUL 命令 `0`）、`.axpkg` ランタイム完全 Transformer（Q8_EMBED、二進 RMSNorm/RoPE/SwiGLU、GQA + KV キャッシュ、LRU、反ループ、ストリーミング/キャンセル）、ビット一致 numpy `int64` 参照。 |
+| [`aria/`](aria/) | **Aria Studio アプリ、100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)（デスクトップ入口）、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（エディトリアル Portal：ウォームグラファイト + エディトリアル羊皮紙、**2 テーマ · 100 状態 · 64 アクション · 1 アトモスフィア**、[`assets/biome-flowers.jpg`](aria/assets/biome-flowers.jpg) 上の Portal-Atmos ΔΦ、6 段階深度セレクタ、楽観的送信 + ライブ Pensando バブル、選択可能テキスト、コピー付き Markdown、`untrusted→sanitized` ソースカード、控えめなタイムライン、ガラスドロワー式メモリ/シールド/システム/モジュール＆更新インスペクタ + `.ax` ソースビューア）、[`core/registro.ax`](aria/core/registro.ax)（5 スロット）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)（自然ルーティング、文脈検索、自然な信頼済みメモリ、ツール）、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/)、Python 互換シム（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
+| [`experimentos/`](experimentos/README.md) | 監査済み科学ラボ `EXP-001`〜`EXP-022`（仮説、ソース、生の `run_XX/` 結果、結論）：ゲート `EXP-001..006`、第 1/2 世代コーデック `EXP-007..012`、Gen-3 プリミティブ `EXP-013..015`、Axia-Forge/Engine `EXP-016`、第 4 世代 `EXP-017..022`（0-MUL シリコン/シミュレーション）。**歴史的 SHA-256 完全性を保持**（`EXP-001..015` の 71 ファイル不変、`dda5e523…b1007b`、`run_01` 合計 101 ファイル、集約 `b5f38f1e…920135`）。 |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理論 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md), [`08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md)、[`09`](docs/teoria/09_arquitetura_axia_geracao4.md)（第 4 世代）、[`09_formato_axpkg_e_engine`](docs/arquitetura/09_formato_axpkg_e_engine.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.4.0-alpha.md`](docs/RELEASE_NOTES_v0.4.0-alpha.md)。 |
 | [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔離実行の統一テストランナー）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（サイレント Windows ショートカット）、[`check_readme_links.py`](scripts/check_readme_links.py)（4 README のリンク検証）。、[`build_installer.ps1`](scripts/build_installer.ps1)（IExpress による Axia+Aria 単一 `.exe` インストーラー生成） |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | パッケージングと `axia` / `aria` CLI。 |
 
@@ -117,7 +116,7 @@ flowchart TD
 
 ## 2 分クイックスタート（デスクトップアプリと `.ax` コンパイラ）
 
-**Windows 単一インストーラー（`.exe`）**：[v0.3.0-alpha Release](https://github.com/Samuklvm/Axia/releases/tag/v0.3.0-alpha) から `Axia-Aria-Setup-v0.3.0-alpha.exe` を入手してください（Axia CLI + Aria Studio、Python 3.12 内蔵、ショートカット、PATH、アンインストーラー付き）。ソースから開発する場合は下記クイックスタートを使用してください。
+**自動更新（4 言語）：** Aria は起動時に新しい Release を検出し、SHA-256 検証付き自己更新のニュース画面を表示します。ソースから開発する場合は下記クイックスタートを使用してください。
 
 ```powershell
 # 1) インストール（Python 3.10+、AVX2 DLL/WebView2 用に Windows x64）
@@ -162,19 +161,19 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 
 ## 要件、正直な制限、透明性
 
-- **状態：** プレアルファ **`v0.3.0-alpha`**。言語、検証器、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
+- **状態：** プレアルファ **`v0.4.0-alpha`**。言語、検証器、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
 - **ブートストラップホスト：** コンパイラ/検証器/ランタイムは Python 3.10+、マイクロカーネルは C AVX2（Windows x64 DLL）。Linux/macOS では NumPy Q16.16 フォールバックがビット一致で動作しますが低速です。ネイティブ C ビルドは Windows x64 対応済みです。
 - **デスクトップアプリ：** `pywebview` がある場合 `janela.abrir` は WebView2 を使用し、ない場合は自動的に既定ブラウザへフォールバックします（CI では `--app`/`--headless`）。Electron ゼロ、Node/npm ゼロ。
 - **ローカル LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（約 0.99 GB）は `.cache_models/` に配置（バージョン管理外、`.gguf` は未追跡）。モデルがない場合アプリは決定論的 System 1 で動作し、`--no-llm` は正直に棄権します（0 幻覚）。
 - **ゲート 1 と 2：** **部分達成/研究中** のままです（表参照）。ゲート 3、4、5、6、7 は再現可能な成果物とともに確認済みです。
-- **科学的完全性：** `EXP-001..EXP-012` の `resultados/run_01` 歴史ファイル 71 件は不変です（集約 `dda5e523…b1007b`）。`EXP-013..015` の新規 9 成果物を加えると `resultados/run_01` は **80 ファイル**（集約 `96f3197d…3a45f5`、HEAD 比 0 変更）。`.gguf` は未追跡です。
-- **ロードマップ：** Gen-3 プリミティブ `EXP-013/014/015` のページング `2T` 基盤への拡張、ネイティブ `Axia Engine`（LLM ドライバ置換）、追加の幾何演算子、`.ax` セルフホストコンパイラ、クロスプラットフォーム WebView/Portal、`v1.0` 向け署名パッケージング。
+- **科学的完全性：** `EXP-001..EXP-012` の `resultados/run_01` 歴史ファイル 71 件は不変（集約 `dda5e523…b1007b`）。`EXP-013..022` を加えると `resultados/run_01` は **101 ファイル**（集約 `b5f38f1e…920135`、HEAD 比 0 変更）。`.gguf`、`.axpkg`、`.safetensors` は未追跡です。
+- **ロードマップ：** Axia Engine をデフォルトの `.axpkg` reasoner に定着、第 4 世代の拡張（`Plexus-⊢`、`Hive-CRDT`、`CIC-Hankel` の 100M tokens、`Fovea-RVQ` 本番化）、`.ax` セルフホストコンパイラ、クロスプラットフォームパッケージング、署名済み `v1.0` リリース。
 
 
 
 ---
 
-## コグニティブコーデック — 3 世代（ローカル 0-MUL シリコン `EXP-007..015` vs. `2T` 投影）
+## コグニティブコーデック — 4 世代（ローカル 0-MUL シリコン `EXP-007..015` vs. `2T` 投影）
 
 > **認識論的誠実性：** 下の表は**ローカルシリコン実測**（AVX2、`run_01`）です。`2T in 200 MiB` 構成（`27.248×`、`0.000587 bpw`）は [`docs/teoria/08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md) で形式化された**解析的投影**であり、`EXP-013..015` は孤立した Gen-3 プリミティブを測定するもので、学習済み 2 兆パラメータモデルではありません。
 
@@ -189,6 +188,14 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 | **Gen-3** | [`EXP-014`](experimentos/EXP-014-dems-trs-hopfield-sobol/) | DEMS-TRS（稠密 Hopfield + Sobol + BCKW） | `0` | DEMS `16,384×64b` は 10% ノイズで recall **`100%`**；`1024×256b` バケット **`1.62 µs`**（`≤2 µs`）；3D Sobol 256 レーン：`L=256` で `RMSE 0.001925`、PRNG 比 **`18.43×`**；TRS 自己推測エラー `0%`、高速化 **`1.712×`** |
 | **Gen-3** | [`EXP-015`](experimentos/EXP-015-bt-morse-vcm-e-6-niveis/) | BT-Morse-VCM（Bruhat-Tits `T2` + Morse + `B8` + 6 レベル） | `0` | Bruhat-Tits `Q2^4`：`200,000` 三つ組で `0` 違反；Forman Morse `T²` `2400→4` 臨界セル（`600×`）、Betti `(1,2,1)`、χ=0；`B8` `100/100` サイクルでホロノミー `0`・矛盾検出 `100%`；`256 KiB` ページング：p50 `0.028 ms`、p95 `0.062 ms`、ストール `0%`（1 ms 閾値）；6 レベル：`1,000` クエリで `0` 単調性/安全性違反 |
 
-全実験（`EXP-007/009/010/011/012/013/014/015`）の C/AVX2 カーネルは `mul_instructions_total == 0` を監査済み（`imul/mul/pmul*/vpmul*/vfmadd* = 0`、JSON/CSV 成果物は `resultados/run_01/`）。`aria/core/registro.ax` が `codec=ghp_banach_v1`、`sheaf_h1_guard`、Gen-3 モジュール `qcm_morph_v1`、`dems_trs_v1`、`bt_morse_vcm_v1`、`b8_holonomy_guard` を統合します。
+| **Gen-3/4** | [`EXP-016`](experimentos/EXP-016-axia-forge-e-engine-nativo/) | Axia-Forge（`.axpkg` v1 + Abliteration）+ Axia Engine C/AVX2 0-MUL | `0` | 4 codec ラウンドトリップ OK、`256 KiB` ページ整列、abliteration 残差 `≈1e-16`・直交 `100%`、稠密+MoE 変換、Engine `~511 tokens/s`、logits `max_abs_diff=0` |
+| **Gen-4** | [`EXP-017`](experimentos/EXP-017-ltx-hoare-e-plexus-proof/) | LTX-Hoare + Plexus-⊢（二進 PUCT、CUSUM、Bloom INT8、LogOdds-TD） | `0` | PUCT `~9.7 ns`、CUSUM `0` FA/遅延 `2.3`；Bloom `2 KiB` `~0.0023 ms`、`6/6` copycats/`0` FP；`200.0 MiB` スウォーム（ピーク `171.9`） |
+| **Gen-4** | [`EXP-018`](experimentos/EXP-018-az-nullgraph-fisher/) | AZ-NullGraph（Fisher 自己対戦 + CSD-3/Q8 + Single-Ridge） | `0` | Fisher 静的比 `+55%`；`1,000` 回 CSD-3/Q8 `0-MUL` 編集ドリフト `0.0`；連合 `fused/pooled MSE = 1.000` |
+| **Gen-4** | [`EXP-019`](experimentos/EXP-019-hive-crdt-immuno/) | Hive-CRDT-Immuno（BPC-Lattice SEC、Plumtree、Ville SAVI） | `0` | `128` ノード、`30%` churn、`45%` ビザンチン：`roots=1`、偽造 `0`、RMR `~0.41`、Ville `100%`、リーク `0` |
+| **Gen-4** | [`EXP-020`](experimentos/EXP-020-kan-efe-dialectic/) | Kan-EFE-Dialectic（ビットセット、Kan、do-EFE LUT、ASPIC+、BT 132 B） | `0` | `864` ビットセット一致；Kan OK；`256 B` LUT；討論 `100%`；Bradley-Terry `132 B` 事実ドリフト `0.000000` |
+| **Gen-4** | [`EXP-021`](experimentos/EXP-021-cic-hankel-rg/) | CIC-Hankel-RG（CIC-3 + `4×65,536` Dipole Sketch） | `0` | `10,000,000` tokens、RSS/ピーク `≈16 MiB ≤48 MiB`、Verbatim-Δ ドリルダウン `0.001%`、`+100K` フラッド shift `≤2` |
+| **Gen-4** | [`EXP-022`](experimentos/EXP-022-mls-diode-fovea-vcode-zero/) | MLS-Diode-QUIC + Fovea-RVQ-Aegis + Axia-VCode-Zero | `0` | `64 B/20 ms` セル → `0.0000 bits`；`1,536 B` WCAG LUT `500/500` 攻撃/`100/100` 良性；IR/`.s` に `MUL` オペコード `0` |
+
+全実験（`EXP-007/009/010/011/012/013/014/015/016/017/021/022`）の C/AVX2 カーネルは `mul_instructions_total == 0` を監査済み（`imul/mul/pmul*/vpmul*/vfmadd* = 0`、JSON/CSV/PNG 成果物は `resultados/run_01/`）。`aria/core/registro.ax` が `codec=ghp_banach_v1`、`sheaf_h1_guard`、Gen-3 モジュール（`qcm_morph_v1`、`dems_trs_v1`、`bt_morse_vcm_v1`、`b8_holonomy_guard`）、`engine=axia_engine_native`、Gen-4 モジュール（`ltx_hoare_v1`、`plexus_proof_v1`、`bloom_int8_web_lt2ms`、`logodds_td_copyaware`、`az_nullgraph_v1`、`hive_crdt_immuno_v1`、`kan_efe_dialectic_v1`、`cic_hankel_rg_10m_v1`、`fovea_rvq_v1`、`mls_diode_v1`、`axia_vcode_zero`、`bt_profile_132b`）を統合します。
 
 <p align="center"><sub>Axia · Aria Studio · ΔΦ 計算 —— 0-MUL、形式的プロヴェナンス、コンパイル時検証、再現可能な研究。</sub></p>

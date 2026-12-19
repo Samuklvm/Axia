@@ -163,3 +163,24 @@ def test_endpoints_update_offline_e_ui_no_app(monkeypatch):
     # HTML malicioso é sanitizado nas notas (sem tags/comentários)
     mal = json.dumps({"body": "<!-- lang:pt --><script>alert(1)</script>**ok**<!-- /lang:pt -->", "assets": []})
     assert "<script>" not in rede_stdlib.notas_release(mal, "pt") and "**ok**" in rede_stdlib.notas_release(mal, "pt")
+
+def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
+    from axia_lang.parser import parse_file
+    from axia_lang.runtime import run_program
+    from axia_lang.stdlib import rede as rede_stdlib
+
+    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.4.0-alpha.md").read_text(encoding="utf-8")
+    for lang in ("pt", "en", "zh-CN", "ja"):
+        assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
+    assert "Axia Geração 4" in notes and "Generation 4" in notes and "第四代" in notes and "第 4 世代" in notes
+    # fallback local offline: o app lê as notas embutidas nos 4 idiomas
+    monkeypatch.setattr(rede_stdlib, "_TRANSPORT", lambda url, timeout: "")
+    prog = parse_file(ARIA_DIR / "core" / "atualizador.ax")
+    val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
+    rt.close()
+    d = json.loads(str(val))
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.4.0-alpha" and d["nova"] is False
+    for k in ("pt", "en", "zh", "ja"):
+        assert len(d["notas_" + k]) > 100, k
+    assert "Geração 4" in d["notas_pt"] and "Generation 4" in d["notas_en"]
+    assert "第四代" in d["notas_zh"] and "第 4 世代" in d["notas_ja"]
