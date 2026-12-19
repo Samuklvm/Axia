@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axia-lang"
+version = "0.1.0"
+description = "Axia (.ax): linguagem com 0-MUL, geometria hiperbólica, proveniência trusted/untrusted, ProvaPortao linear e UI declarativa Portal; Aria Studio é o app desktop 100% escrito em Axia."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Axia / Aria" }]
+dependencies = [
+  "numpy>=1.26.0",
+  "psutil>=7.0.0",
+  "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+desktop = ["pywebview>=5.0"]
+dev = [
+  "pytest>=8.0.0",
+  "matplotlib>=3.8.0",
+  "pandas>=2.2.0",
+  "scipy>=1.12.0",
+  "scikit-learn>=1.4.0",
+  "torch>=2.2.0",
+]
+all = [
+  "pywebview>=5.0",
+  "pytest>=8.0.0",
+  "matplotlib>=3.8.0",
+  "pandas>=2.2.0",
+  "scipy>=1.12.0",
+  "scikit-learn>=1.4.0",
+  "torch>=2.2.0",
+]
+
+[project.scripts]
+axia = "axia_lang.cli:main"
+aria = "aria.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["axia_lang*", "aria*"]
+
+[tool.setuptools.package-data]
+aria = [
+  "ui/*.ax",
+  "app/*.ax",
+  "core/*.ax",
+  "plugins/*.ax",
+  "assets/*",
+]
+axia_lang = ["examples/*.ax"]
+
+[tool.pytest.ini_options]
+testpaths = ["axia_lang/tests", "aria/tests"]

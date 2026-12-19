@@ -144,6 +144,21 @@ def cmd_ui(args: argparse.Namespace) -> int:
     return int(web_ui_main(argv) or 0)
 
 
+def cmd_app(args: argparse.Namespace) -> int:
+    """`axia app`: abre o App Desktop Aria Studio (aria/app/aria_desktop.ax)."""
+    import os
+    import subprocess
+    repo_root = Path(__file__).resolve().parents[1]
+    entry = repo_root / "aria" / "app" / "aria_desktop.ax"
+    if not entry.exists():
+        print(f"app .ax nao encontrado: {entry}", file=sys.stderr)
+        return 2
+    if getattr(args, "headless", False):
+        os.environ["ARIA_HEADLESS"] = "1"
+    cmd = [sys.executable, "-m", "axia_lang", "run", str(entry), "--workdir", str(repo_root)]
+    return int(subprocess.call(cmd, cwd=str(repo_root)))
+
+
 def cmd_chat(args: argparse.Namespace) -> int:
     try:
         from .chat_cli import main as chat_main
@@ -186,6 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p.add_argument("--out", default=str(Path.cwd() / "axia_lang_out" / "portal"))
     p.set_defaults(func=cmd_build_portal)
+    p = sub.add_parser("app", help="abre o App Desktop Aria Studio (aria/app/aria_desktop.ax, 100% .ax)")
+    p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
+    p.set_defaults(func=cmd_app)
     p = sub.add_parser("ui", help="abre a Aria Studio (Portal-DBSP) no navegador")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")

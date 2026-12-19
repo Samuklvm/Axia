@@ -36,3 +36,8 @@ axia_lang_out/
 # Aria: sessao local, build da UI e logs de runtime
 .aria/
 aria/ui/build/
+
+# Python packaging
+*.egg-info/
+dist/
+.build/
