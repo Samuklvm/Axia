@@ -1263,6 +1263,53 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
   });
 
   __ATMOS_JS__
+  /* -------------------- janela frameless (controles nativos) -------------------- */
+  window.janela = window.janela || {
+    minimizar: function () {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.minimizar) {
+        return window.pywebview.api.minimizar();
+      }
+      return null;
+    },
+    alternar_maximizar: function () {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.alternar_maximizar) {
+        return window.pywebview.api.alternar_maximizar();
+      }
+      return null;
+    },
+    fechar: function () {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.fechar) {
+        return window.pywebview.api.fechar();
+      }
+      try { window.close(); } catch (e) {}
+      return null;
+    }
+  };
+  function bindNativeShell() {
+    function focusComposer() {
+      const inp = document.querySelector(".composer-input");
+      if (inp) { try { inp.focus(); if (inp.select) inp.select(); } catch (e) {} }
+    }
+    function bind(id, fn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { fn(); } catch (e) {}
+      });
+    }
+    bind("win-min", function () { if (window.janela && window.janela.minimizar) window.janela.minimizar(); });
+    bind("win-max", function () { if (window.janela && window.janela.alternar_maximizar) window.janela.alternar_maximizar(); });
+    bind("win-close", function () { if (window.janela && window.janela.fechar) window.janela.fechar(); });
+    bind("btn-atalho-busca", focusComposer);
+    document.addEventListener("keydown", function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && String(ev.key || "").toLowerCase() === "k") {
+        ev.preventDefault();
+        focusComposer();
+      }
+    });
+  }
   /* ------------------------------ boot ------------------------------ */
   function boot() {
     const html = document.documentElement;
@@ -1271,6 +1318,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     applyTheme(store.get("tema"));
     const root = document.getElementById("portal-root") || document.body;
     hydrateTree(root, {}, []);
+    bindNativeShell();
     setupAutoScroll(root);
     setupAtmos(store);
     refreshStats();

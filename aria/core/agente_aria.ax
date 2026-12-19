@@ -200,6 +200,26 @@ fn garantir_sessao_ativa(caixa: Caixa, mensagem: Texto) -> Texto {
     retorne id;
 }
 
+fn titulo_sessao_ativa(caixa: Caixa) -> Texto {
+    let sid: Texto = caixa.obter("sessao_ativa");
+    se sid == "" {
+        retorne "Nova conversa";
+    }
+    let idx: Texto = sistema.ler_dados(SESSOES_INDEX);
+    se idx != "" {
+        let linhas = dividir(idx, "\n");
+        para ln em linhas {
+            se ln != "" && contem_literal(ln, sid) {
+                let tit: Texto = json_campo(ln, "titulo");
+                se tit != "" {
+                    retorne subtexto(tit, 0, 38);
+                }
+            }
+        }
+    }
+    retorne "Conversa ativa";
+}
+
 fn inicializar_sessoes(caixa: Caixa) -> Inteiro {
     se caixa.obter("sessoes_init") == "1" {
         retorne 0;
@@ -258,7 +278,7 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
         "avx_badge", "0 MUL · AVX2",
         "dbsp_hash", h, "dbsp_hash_curto", sub_hash(h, 12),
         "taint_sha", h, "taint_total", caixa.total("taint_log"), "taint_ok", verdadeiro,
-        "sessao_ativa", caixa.obter("sessao_ativa"), "status_texto", status, "portal_info", portal_info,
+        "sessao_ativa", caixa.obter("sessao_ativa"), "sessao_titulo", titulo_sessao_ativa(caixa), "status_texto", status, "portal_info", portal_info,
         "profundidade", prof_ui, "profundidade_label", rotulo_nivel(prof_ui),
         "ultimo_modelo", caixa.obter("ultimo_modelo")
     );
