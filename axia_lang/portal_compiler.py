@@ -343,6 +343,10 @@ _ICON_PATHS: Dict[str, str] = {
     "book": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     "x": '<path d="M18 6L6 18M6 6l12 12"/>',
     "trash": '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+    "edit": '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    "pin": '<path d="M12 17v5"/><path d="M9 10.76V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5.76l2 2.24v2H7v-2l2-2.24z"/>',
+    "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+    "more": '<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
     "refresh": '<path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><path d="M21 3v5h-5"/>',
     "layers": '<path d="M12 2l10 5-10 5L2 7l10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
     "lock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -1274,7 +1278,11 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       const mdEl = bodyEl.querySelector(".aria-resposta");
       const text = mdEl ? (mdEl.innerText || mdEl.textContent || "") : "";
       const old = ca.textContent;
-      const done = () => { ca.textContent = "Copiado!"; setTimeout(() => { ca.textContent = old || "Copiar"; }, 1100); };
+      const iconMode = !!ca.querySelector(".ax-icone");
+      const done = () => {
+        if (iconMode) { ca.classList.add("is-ok"); setTimeout(() => { ca.classList.remove("is-ok"); }, 1100); }
+        else { ca.textContent = "Copiado!"; setTimeout(() => { ca.textContent = old || "Copiar"; }, 1100); }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
       } else { fallbackCopy(text); done(); }
@@ -1457,6 +1465,8 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       if (key === "escape") {
         if (window.__ariaAbort) { try { window.__stopStreaming(); } catch (e) {} ev.preventDefault(); return; }
         if (store.get("paleta_aberta")) { closePalette(); return; }
+        if (store.get("sessao_menu_aberta")) { store.apply({ sessao_menu_aberta: false }); ev.preventDefault(); return; }
+        if (store.get("update_modal_aberto")) { store.apply({ update_modal_aberto: false }); ev.preventDefault(); return; }
         if (store.get("artifact_aberto")) { store.apply({ artifact_aberto: false }); return; }
         if (store.get("editando_ativo")) { store.apply({ editando_ativo: false }); return; }
         if (store.get("autocomplete_aberto")) { store.apply({ autocomplete_aberto: false }); return; }
@@ -1476,12 +1486,33 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       if (stopBtn) { ev.preventDefault(); window.__stopStreaming(); return; }
       const fileBtn = t.closest("#btn-anexar");
       if (fileBtn) { ev.preventDefault(); fileInput.click(); return; }
+      const popOpenNow = !!store.get("sessao_menu_aberta");
+      const menuBtn = t.closest(".session-menu-btn");
+      if (menuBtn) {
+        const wrap = menuBtn.closest(".session-wrap");
+        const sid = wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "";
+        const tit = wrap ? ((wrap.querySelector(".session-title") || {}).textContent || "").trim() : "";
+        store.apply({ sessao_menu_aberta: true, sessao_menu_id: sid, sessao_menu_titulo: tit || "Conversa" });
+        const r = menuBtn.getBoundingClientRect();
+        setTimeout(() => {
+          const pop = document.querySelector(".session-popover");
+          if (pop) {
+            const w = pop.offsetWidth || 220, h = pop.offsetHeight || 220;
+            const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+            const top = Math.max(48, Math.min(r.bottom + 6, window.innerHeight - h - 8));
+            pop.style.left = left + "px"; pop.style.top = top + "px";
+          }
+        }, 20);
+        ev.preventDefault(); return;
+      }
+      if (popOpenNow && !t.closest(".session-popover")) { store.apply({ sessao_menu_aberta: false }); }
       const copyUser = t.closest(".copy-user-msg");
       if (copyUser) {
         const row = copyUser.closest(".msg-row"); const md = row ? row.querySelector(".ax-markdown") : null;
         const txt = md ? (md.innerText || md.textContent || "") : "";
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt)); else fallbackCopy(txt);
-        copyUser.textContent = "Copiado!"; setTimeout(() => { copyUser.textContent = "Copiar"; }, 1000);
+        if (copyUser.querySelector(".ax-icone")) { copyUser.classList.add("is-ok"); setTimeout(() => copyUser.classList.remove("is-ok"), 1000); }
+        else { copyUser.textContent = "Copiado!"; setTimeout(() => { copyUser.textContent = "Copiar"; }, 1000); }
         ev.preventDefault(); return;
       }
       const editBtn = t.closest(".edit-msg-btn");
@@ -1504,7 +1535,8 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
         const bodyEl = saveMem.closest(".aria-body"); const md = bodyEl ? bodyEl.querySelector(".aria-resposta") : null;
         store.apply({ memoria_texto: md ? (md.innerText || md.textContent || "") : "" });
         runAction("salvar_memoria", {});
-        saveMem.textContent = "Salvo!"; setTimeout(() => { saveMem.textContent = "Salvar na Memória"; }, 1200);
+        if (saveMem.querySelector(".ax-icone")) { saveMem.classList.add("is-ok"); setTimeout(() => saveMem.classList.remove("is-ok"), 1200); }
+        else { saveMem.textContent = "Salvo!"; setTimeout(() => { saveMem.textContent = "Salvar na Memória"; }, 1200); }
         ev.preventDefault(); return;
       }
       const artOpen = t.closest("[data-artifact-open], .open-artifact-msg-btn");
@@ -1574,24 +1606,63 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       }
       const renBtn = t.closest(".session-rename-btn");
       if (renBtn) {
-        const wrap = renBtn.closest(".session-wrap");
-        const sid = wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "";
-        const tit = wrap ? ((wrap.querySelector(".session-title") || {}).textContent || "").trim() : "";
-        store.apply({ renomeando_sessao: sid, renomeando_titulo: tit });
-        setTimeout(() => { const inp = wrap ? wrap.querySelector("input") : null; if (inp) { inp.focus(); inp.select && inp.select(); } }, 40);
+        const inPop = !!renBtn.closest(".session-popover");
+        const wrap = inPop ? null : renBtn.closest(".session-wrap");
+        const sid = inPop ? String(store.get("sessao_menu_id") || "") : (wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "");
+        const tit = inPop ? String(store.get("sessao_menu_titulo") || "") : (wrap ? ((wrap.querySelector(".session-title") || {}).textContent || "").trim() : "");
+        store.apply({ renomeando_sessao: sid, renomeando_titulo: tit, sessao_menu_aberta: false });
+        setTimeout(() => {
+          const target = wrap || Array.from(document.querySelectorAll(".session-wrap")).find((w) => (((w.querySelector(".session-id") || {}).textContent || "").trim() === sid));
+          const inp = target ? target.querySelector("input") : null;
+          if (inp) { inp.focus(); inp.select && inp.select(); }
+        }, 60);
         ev.preventDefault(); return;
       }
       const expBtn = t.closest(".session-export-md, .session-export-json");
       if (expBtn) {
-        const wrap = expBtn.closest(".session-wrap");
-        const sid = wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "";
+        const inPop = !!expBtn.closest(".session-popover");
+        const wrap = inPop ? null : expBtn.closest(".session-wrap");
+        const sid = inPop ? String(store.get("sessao_menu_id") || "") : (wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "");
         const fmt = expBtn.classList.contains("session-export-json") ? "json" : "md";
+        if (inPop) store.apply({ sessao_menu_aberta: false });
         const r = await api("POST", "/api/session/export", { sessao_id: sid, formato: fmt });
         if (r.ok && r.data && r.data.ok) downloadText(r.data.arquivo || ("aria_" + sid + "." + fmt), r.data.conteudo || "", r.data.mime);
         ev.preventDefault(); return;
       }
+      const popItem = t.closest(".session-pop-item");
+      if (popItem) {
+        if (!popItem.classList.contains("session-rename-btn") && !popItem.classList.contains("session-export-md") && !popItem.classList.contains("session-export-json")) {
+          setTimeout(() => store.apply({ sessao_menu_aberta: false }), 30);
+        }
+        return;
+      }
       const soft = t.closest(".palette-overlay");
       if (soft && t === soft) { closePalette(); ev.preventDefault(); return; }
+      const updSoft = t.closest(".update-overlay");
+      if (updSoft && t === updSoft) { store.apply({ update_modal_aberto: false }); ev.preventDefault(); return; }
+    });
+
+    // tela de novidades/update: auto-abertura quando há nova versão + link GitHub
+    try {
+      const maybeOpenUpdate = () => {
+        if (store.get("update_nova") === true && store.get("update_status") === "disponivel" && !store.get("update_modal_aberto")) {
+          try {
+            if (sessionStorage.getItem("aria_update_auto_visto") === "1") return;
+            sessionStorage.setItem("aria_update_auto_visto", "1");
+          } catch (e) {}
+          store.apply({ update_modal_aberto: true });
+        }
+      };
+      store.subscribe(["update_nova", "update_status"], maybeOpenUpdate);
+      setTimeout(maybeOpenUpdate, 2200);
+    } catch (e) {}
+    document.addEventListener("click", (ev) => {
+      const t = ev.target;
+      if (t && t.closest && t.closest(".update-github-btn")) {
+        const url = String(store.get("update_html_url") || "");
+        if (url && /^https:\/\/github\.com\/Samuklvm\/Axia\/releases\//.test(url)) window.open(url, "_blank", "noopener");
+        ev.preventDefault();
+      }
     });
 
     // autocomplete opcional `/` e `@` no composer

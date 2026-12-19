@@ -131,7 +131,7 @@ def test_aria_studio_ax_check_e_tipografia_editorial_completa():
     assert ".sources > .ax-fonte:nth-child(n+5)" in css
     assert ".ax-fonte.source-card::before" in css and ".ax-fonte-snippet { display: none; }" in css
     # rodapé segmentado + versão + topbar/composer
-    assert "Axia v0.3.0" in html and ">Claro<" in html and "Viva" in html and "Estático" in html
+    assert "Axia v0.4.0-alpha" in html and ">Claro<" in html and "Viva" in html and "Estático" in html
     assert "Web: Auto" in html and "Web: Off" in html
     assert "Enter envia" not in html  # hint poluído removido do composer
     assert 'id="btn-anexar"' in html and 'id="btn-parar"' in html and "■" in html

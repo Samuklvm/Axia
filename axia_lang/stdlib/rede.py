@@ -158,6 +158,76 @@ def sanitizar_texto(valor: Any) -> str:
     return s[:600]
 
 
+def sanitizar_notas(valor: Any) -> str:
+    """Sanitiza notas de release (untrusted -> trusted), preservando quebras de linha Markdown."""
+    s = "" if valor is None else str(valor)
+    s = s.replace("\r\n", "\n").replace("\r", "\n")
+    s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+    s = re.sub(r"<[^>]*>", "", s)
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", s)
+    s = re.sub(r"[ \t]+\n", "\n", s)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()[:12000]
+
+
+RELEASE_URL_PREFIX = "https://github.com/Samuklvm/Axia/releases/"
+RELEASE_DOWNLOAD_PREFIX = "https://github.com/Samuklvm/Axia/releases/download/"
+
+
+def _release_json_dict(bruto_json: Any) -> Dict[str, Any]:
+    try:
+        data = json.loads(str(bruto_json))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def notas_release(bruto_json: Any, idioma: str = "pt") -> str:
+    """Extrai e sanitiza a secao de notas da Release no idioma pedido (pt/en/zh-CN/ja)."""
+    data = _release_json_dict(bruto_json)
+    body = str(data.get("body") or "")
+    idi = str(idioma or "pt").strip()
+    m0 = f"<!-- lang:{idi} -->"
+    m1 = f"<!-- /lang:{idi} -->"
+    sec = ""
+    i0 = body.find(m0)
+    if i0 >= 0:
+        i1 = body.find(m1, i0 + len(m0))
+        if i1 >= 0:
+            sec = body[i0 + len(m0):i1]
+    if not sec and idi == "pt":
+        sec = body
+    return sanitizar_notas(sec)
+
+
+def asset_release(bruto_json: Any, prefixo: str = "Axia-Aria-Setup-") -> str:
+    """Devolve JSON {nome,url} do primeiro asset da Release que comeca com o prefixo (URL allowlist)."""
+    data = _release_json_dict(bruto_json)
+    assets = data.get("assets")
+    if not isinstance(assets, list):
+        return json.dumps({"nome": "", "url": ""}, ensure_ascii=False)
+    pref = str(prefixo or "")
+    for a in assets:
+        if not isinstance(a, dict):
+            continue
+        nome = str(a.get("name") or "")
+        if not pref or not nome.startswith(pref):
+            continue
+        if "/" in nome or "\\" in nome or ".." in nome:
+            continue
+        url = str(a.get("browser_download_url") or "")
+        if not url.startswith(RELEASE_DOWNLOAD_PREFIX):
+            continue
+        return json.dumps({"nome": nome, "url": url}, ensure_ascii=False)
+    return json.dumps({"nome": "", "url": ""}, ensure_ascii=False)
+
+
+def html_release(bruto_json: Any) -> str:
+    data = _release_json_dict(bruto_json)
+    url = str(data.get("html_url") or "").strip()
+    return url if url.startswith(RELEASE_URL_PREFIX) else ""
+
+
 def inteiro(valor: Any) -> int:
     try:
         return int(float(str(valor).strip() or 0))
@@ -168,5 +238,6 @@ def inteiro(valor: Any) -> int:
 __all__ = [
     "MAX_TIMEOUT_S", "buscar_web", "ler_pagina", "inteiro", "json_campo", "json_escapar",
     "json_inserir", "json_lista", "json_obj", "obter_json",
-    "reset_http_transport", "sanitizar_texto", "set_http_transport",
+    "reset_http_transport", "sanitizar_notas", "sanitizar_texto", "set_http_transport",
+    "notas_release", "asset_release", "html_release", "RELEASE_URL_PREFIX", "RELEASE_DOWNLOAD_PREFIX",
 ]

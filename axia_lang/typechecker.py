@@ -1233,6 +1233,10 @@ class TypeChecker:
                     params=[TypeParam(kind="type", type=TypeExpr(base="Json"))],
                     resources=["io.web"],
                 )
+            if method in ("sanitizar_notas", "notas_release", "asset_release", "html_release"):
+                for a in call.args:
+                    self.infer_expr(a.value, ctx)
+                return TypeInfo("Texto", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de rede: {method}", call)
         # ---- stdlib desktop: axia.sistema / semver / janela / portal / registro ----
         if ns == "sistema":
@@ -1244,6 +1248,10 @@ class TypeChecker:
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
             if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora", "data_hoje", "data_ontem", "caminho_absoluto"):
                 return TypeInfo("Texto", provenance="trusted")
+            if method in ("modo_instalacao", "sha256_arquivo"):
+                return TypeInfo("Texto", provenance="trusted")
+            if method in ("criar_diretorio", "baixar_arquivo", "iniciar_atualizador_instalado"):
+                return TypeInfo("Booleano", provenance="trusted")
             if method == "arquivo_existe":
                 for a in call.args:
                     self.infer_expr(a.value, ctx)

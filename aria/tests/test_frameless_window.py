@@ -148,7 +148,7 @@ def test_ui_barra_unica_44px_controles_nativos_veu_e_contraste():
     assert 'id="btn-inspetor"' in html and "btn-inspetor" in html
     assert "tb-session-title" in html and "Core " in html and "LLM " in html
     assert "topbar-title" not in html  # topbar antiga removida
-    assert "Axia v0.3.0-alpha · .ax" in html
+    assert "Axia v0.4.0-alpha · .ax" in html
     for ch in ("—", "□", "×"):
         assert ch in html
 

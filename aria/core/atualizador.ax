@@ -1,8 +1,11 @@
-// Aria — Verificador Seguro de Updates em Axia (.ax)
+// Aria — Verificador e Atualizador Seguro de Updates em Axia (.ax)
 // Consulta a API publica de Releases do GitHub via rede.obter_json(...), que
-// retorna estaticamente Texto[Json][untrusted] @ io.web. O conteudo externo
-// NUNCA e executado nem baixado automaticamente: apenas lido, sanitizado e
-// comparado com semver.eh_mais_nova. Comando de atualizacao e manual/seguro.
+// retorna estaticamente Texto[Json][untrusted] @ io.web. O conteudo externo e
+// lido, sanitizado e comparado com semver.eh_mais_nova. Notas de release em
+// 4 idiomas (pt / en / zh-CN / ja) sao extraidas por marcadores <!-- lang:xx -->
+// e sanitizadas por rede.sanitizar_notas (sem HTML, preservando Markdown).
+// O download do instalador oficial so ocorre por acao explicita, com allowlist
+// de URL e verificacao SHA-256 antes de executar (ver agente_aria.ax).
 importar axia.nucleo;
 
 fn verificar_atualizacao() -> Texto {
@@ -28,6 +31,113 @@ fn verificar_atualizacao() -> Texto {
         nova_txt = "sim";
     }
     retorne status + "|atual=" + atual + "|ultima=" + tag + "|nova=" + nova_txt + "|changelog=" + changelog + "|comando=" + comando;
+}
+
+// ---------------------------------------------------------------------------
+// Notas multilíngues (4 idiomas) + metadados de assets da Release
+// ---------------------------------------------------------------------------
+fn comeca_com_texto(t: Texto, prefixo: Texto) -> Booleano {
+    retorne tamanho_texto(t) >= tamanho_texto(prefixo) && subtexto(t, 0, tamanho_texto(prefixo)) == prefixo;
+}
+
+fn extrair_nota_idioma(bruto: Texto, idioma: Texto) -> Texto {
+    let m0: Texto = "<!-- lang:" + idioma + " -->";
+    let m1: Texto = "<!-- /lang:" + idioma + " -->";
+    let i0: Inteiro = indice_de(bruto, m0);
+    se i0 < 0 {
+        retorne "";
+    }
+    let inicio: Inteiro = i0 + tamanho_texto(m0);
+    let resto: Texto = subtexto(bruto, inicio, tamanho_texto(bruto));
+    let i1: Inteiro = indice_de(resto, m1);
+    se i1 < 0 {
+        retorne "";
+    }
+    retorne rede.sanitizar_notas(subtexto(resto, 0, i1));
+}
+
+fn notas_locais_atuais() -> Texto {
+    let caminho: Texto = "docs/RELEASE_NOTES_v" + sistema.versao() + ".md";
+    retorne sistema.ler_texto(caminho);
+}
+
+fn json_update_offline(status: Texto, mensagem: Texto) -> Texto {
+    let atual: Texto = sistema.versao();
+    let local: Texto = notas_locais_atuais();
+    mut pt: Texto = extrair_nota_idioma(local, "pt");
+    mut en: Texto = extrair_nota_idioma(local, "en");
+    mut zh: Texto = extrair_nota_idioma(local, "zh-CN");
+    mut ja: Texto = extrair_nota_idioma(local, "ja");
+    se pt == "" {
+        pt = rede.sanitizar_notas(local);
+    }
+    se en == "" {
+        en = pt;
+    }
+    se zh == "" {
+        zh = pt;
+    }
+    se ja == "" {
+        ja = pt;
+    }
+    retorne json_obj(
+        "ok", verdadeiro, "status", status, "atual", atual, "ultima", atual, "nova", falso,
+        "nome", "Axia v" + atual, "html_url", "",
+        "notas_pt", pt, "notas_en", en, "notas_zh", zh, "notas_ja", ja,
+        "asset_nome", "", "asset_url", "", "sums_url", "", "fonte", "local",
+        "mensagem", mensagem
+    );
+}
+
+fn verificar_update_json() -> Texto {
+    let atual: Texto = sistema.versao();
+    let url: Texto = "https://api.github.com/repos/samuklvm/axia/releases/latest";
+    let bruto: Texto[Json][untrusted] = rede.obter_json(url, timeout=5s);
+    se bruto == "" {
+        retorne json_update_offline("offline", "Sem conexão com o GitHub — mostrando as novidades desta versão.");
+    }
+    let tag_bruta: Texto[Natural][untrusted] = json_campo(bruto, "tag_name");
+    se tag_bruta == "" {
+        retorne json_update_offline("sem_release", "A Release não retornou tag_name; dado externo ignorado com segurança.");
+    }
+    let tag: Texto = sanitizar_texto(tag_bruta);
+    let nova: Booleano = semver.eh_mais_nova(atual, tag_bruta);
+    mut pt: Texto = rede.notas_release(bruto, "pt");
+    mut en: Texto = rede.notas_release(bruto, "en");
+    mut zh: Texto = rede.notas_release(bruto, "zh-CN");
+    mut ja: Texto = rede.notas_release(bruto, "ja");
+    se pt == "" {
+        pt = rede.notas_release(bruto, "pt");
+    }
+    se en == "" {
+        en = pt;
+    }
+    se zh == "" {
+        zh = pt;
+    }
+    se ja == "" {
+        ja = pt;
+    }
+    let nome: Texto = sanitizar_texto(json_campo(bruto, "name"));
+    let html_url: Texto = rede.html_release(bruto);
+    let asset_info: Texto = rede.asset_release(bruto, "Axia-Aria-Setup-");
+    let asset_nome: Texto = sanitizar_texto(json_campo(asset_info, "nome"));
+    let asset_url: Texto = sanitizar_texto(json_campo(asset_info, "url"));
+    let sums_info: Texto = rede.asset_release(bruto, "SHA256SUMS");
+    let sums_url: Texto = sanitizar_texto(json_campo(sums_info, "url"));
+    mut status: Texto = "atualizado";
+    mut mensagem: Texto = "Você está na versão mais recente — Axia v" + atual + ".";
+    se nova {
+        status = "disponivel";
+        mensagem = "Nova versão " + tag + " disponível. Atualize com verificação SHA-256 e reinício automático.";
+    }
+    retorne json_obj(
+        "ok", verdadeiro, "status", status, "atual", atual, "ultima", tag, "nova", nova,
+        "nome", nome, "html_url", html_url,
+        "notas_pt", pt, "notas_en", en, "notas_zh", zh, "notas_ja", ja,
+        "asset_nome", asset_nome, "asset_url", asset_url, "sums_url", sums_url,
+        "fonte", "github", "mensagem", mensagem
+    );
 }
 
 fn cli_atualizador() -> Texto {

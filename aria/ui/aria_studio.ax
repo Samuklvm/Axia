@@ -148,6 +148,26 @@ portal AriaStudio {
     estado_ui modulos: Lista[Texto] = [];
     estado_ui modulos_total: Inteiro = 0;
     estado_ui update_texto: Texto = "";
+    estado_ui update_modal_aberto: Booleano = false;
+    estado_ui update_idioma: Texto = "pt";
+    estado_ui update_status: Texto = "nao_verificado";
+    estado_ui update_atual: Texto = "0.4.0-alpha";
+    estado_ui update_ultima: Texto = "";
+    estado_ui update_nova: Booleano = false;
+    estado_ui update_nome: Texto = "";
+    estado_ui update_html_url: Texto = "";
+    estado_ui update_notas_pt: Texto = "";
+    estado_ui update_notas_en: Texto = "";
+    estado_ui update_notas_zh: Texto = "";
+    estado_ui update_notas_ja: Texto = "";
+    estado_ui update_mensagem: Texto = "";
+    estado_ui update_fonte: Texto = "";
+    estado_ui update_asset_nome: Texto = "";
+    estado_ui update_asset_url: Texto = "";
+    estado_ui update_sums_url: Texto = "";
+    estado_ui update_verificando: Booleano = false;
+    estado_ui update_aplicando: Booleano = false;
+    estado_ui update_progresso: Texto = "";
     estado_ui sessoes_hoje: Lista[Texto] = [];
     estado_ui sessoes_ontem: Lista[Texto] = [];
     estado_ui sessoes_anteriores: Lista[Texto] = [];
@@ -162,6 +182,9 @@ portal AriaStudio {
     estado_ui memoria_texto: Texto = "";
     estado_ui renomeando_sessao: Texto = "";
     estado_ui renomeando_titulo: Texto = "";
+    estado_ui sessao_menu_aberta: Booleano = false;
+    estado_ui sessao_menu_id: Texto = "";
+    estado_ui sessao_menu_titulo: Texto = "";
     estado_ui artifact_aberto: Booleano = false;
     estado_ui artifact_titulo: Texto = "Artifact";
     estado_ui artifact_linguagem: Texto = "texto";
@@ -383,7 +406,7 @@ portal AriaStudio {
 
     acao alternar_fixar_sessao [trusted] metodo="POST" rota="/api/session/pin" {
         corpo {
-            sessao_id: sessao.id
+            sessao_id: sessao_menu_id
         }
         ao_sucesso {
             mesclar resposta.ui;
@@ -392,7 +415,7 @@ portal AriaStudio {
 
     acao excluir_sessao [trusted] metodo="POST" rota="/api/session/delete" {
         corpo {
-            sessao_id: sessao.id
+            sessao_id: sessao_menu_id
         }
         ao_sucesso {
             mesclar resposta.ui;
@@ -518,6 +541,76 @@ portal AriaStudio {
     acao verificar_updates [trusted] metodo="GET" rota="/api/update" {
         ao_sucesso {
             definir update_texto = resposta.texto;
+        }
+    }
+
+    acao verificar_update_auto [trusted] metodo="GET" rota="/api/update/check" inicial=true {
+        ao_sucesso {
+            mesclar resposta.ui;
+        }
+    }
+
+    acao verificar_update_agora [trusted] metodo="GET" rota="/api/update/check" {
+        executar {
+            definir update_verificando = true;
+            definir update_progresso = "Consultando GitHub Releases e notas em 4 idiomas...";
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir update_modal_aberto = true;
+            definir update_verificando = false;
+            definir update_progresso = "";
+        }
+    }
+
+    acao abrir_novidades [trusted] {
+        executar {
+            definir update_modal_aberto = true;
+        }
+    }
+
+    acao fechar_novidades [trusted] {
+        executar {
+            definir update_modal_aberto = false;
+        }
+    }
+
+    acao atualizar_idioma_pt [trusted] {
+        executar {
+            definir update_idioma = "pt";
+        }
+    }
+
+    acao atualizar_idioma_en [trusted] {
+        executar {
+            definir update_idioma = "en";
+        }
+    }
+
+    acao atualizar_idioma_zh [trusted] {
+        executar {
+            definir update_idioma = "zh-CN";
+        }
+    }
+
+    acao atualizar_idioma_ja [trusted] {
+        executar {
+            definir update_idioma = "ja";
+        }
+    }
+
+    acao aplicar_update_agora [trusted] metodo="POST" rota="/api/update/apply" {
+        corpo {
+            confirmar: verdadeiro
+        }
+        executar {
+            definir update_aplicando = true;
+            definir update_progresso = "Baixando instalador oficial e verificando SHA-256...";
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir update_aplicando = false;
+            definir update_progresso = "";
         }
     }
 
@@ -1298,6 +1391,114 @@ body.artifact-open .workspace { margin-right: min(48vw, 680px); transition: marg
 .palette-hint { font-family: var(--fonte-mono); font-size: 9.5px; color: rgba(148, 163, 184, 0.65); }
 body.dragging-files::after { content: "Solte os arquivos para anexar na conversa"; position: fixed; inset: 14px; z-index: 95; display: flex; align-items: center; justify-content: center; border-radius: 22px; border: 2px dashed rgba(103, 232, 249, 0.55); background: rgba(8, 12, 22, 0.72); color: #E0F2FE; font-family: var(--fonte-display); font-size: 18px; pointer-events: none; }
 @media (max-width: 980px) { body.artifact-open .workspace { margin-right: 0; } .artifact-panel { width: 94vw; } }
+
+/* =====================================================================
+   v0.4.0 — ACABAMENTO DE ESTÚDIO EDITORIAL + ANTI-SLOP DEFINITIVO
+   ===================================================================== */
+.aria-body { background: rgba(10, 15, 28, 0.78) !important; -webkit-backdrop-filter: blur(22px) saturate(1.18) !important; backdrop-filter: blur(22px) saturate(1.18) !important; border: 1px solid rgba(148, 163, 184, 0.14) !important; border-top-color: rgba(255, 255, 255, 0.12) !important; border-radius: 20px !important; padding: 20px 24px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 48px rgba(0, 0, 0, 0.26) !important; }
+.aria-avatar { width: 26px; height: 26px; flex: none; margin-top: 4px; padding: 3px; border-radius: 9px; color: #7DD3FC; background: rgba(103, 232, 249, 0.07); border: 1px solid rgba(103, 232, 249, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); opacity: .92; }
+[data-tema="Pergaminho"] .aria-body { background: rgba(255, 255, 255, 0.86) !important; border-color: rgba(15, 118, 110, 0.16) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 34px rgba(31, 30, 28, 0.08) !important; }
+.answer-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.answer-autor { font-weight: 650; font-size: 12.5px; letter-spacing: -0.01em; }
+.answer-hora { font-family: var(--fonte-mono); font-size: 10px; color: rgba(148, 163, 184, 0.72); }
+.msg-icon-bar { display: flex; align-items: center; gap: 2px; margin-top: 8px; opacity: 0.45; transition: opacity 160ms ease; }
+.msg-row:hover .msg-icon-bar, .msg-icon-bar:focus-within { opacity: 1; }
+.msg-icon-bar .msg-action, .msg-icon-bar .copy-answer, .msg-icon-btn { width: 27px; height: 27px; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; color: rgba(203, 213, 225, 0.76) !important; display: inline-flex; align-items: center; justify-content: center; font-size: 0 !important; transition: color 140ms ease, background 140ms ease, transform 140ms ease; }
+.msg-icon-bar .msg-action .ax-icone, .msg-icon-bar .copy-answer .ax-icone, .msg-icon-btn .ax-icone { width: 15px !important; height: 15px !important; display: block; }
+.msg-icon-bar .msg-action:hover, .msg-icon-bar .copy-answer:hover, .msg-icon-btn:hover { color: #E0F2FE !important; background: rgba(103, 232, 249, 0.09) !important; transform: translateY(-1px); }
+.msg-icon-bar .msg-action.is-ok, .msg-icon-bar .copy-answer.is-ok, .msg-icon-btn.is-ok { color: #5EEAD4 !important; }
+.user-wrap .msg-icon-bar { justify-content: flex-end; margin-top: 5px; }
+.aria-actions { margin-top: 10px; }
+.timeline { margin: 2px 0 9px; }
+.timeline summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: rgba(186, 230, 253, 0.08); border: 1px solid rgba(186, 230, 253, 0.16); color: rgba(186, 230, 253, 0.85) !important; font-size: 10.5px; font-weight: 550; opacity: 1 !important; list-style: none; }
+.timeline summary:hover { background: rgba(186, 230, 253, 0.14); color: #E0F2FE !important; }
+.timeline[open] { margin-top: 4px; border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 14px; padding: 9px 12px; background: rgba(8, 12, 22, 0.42); }
+.timeline-steps .step-nome { color: #DCEBFA; }
+.timeline-steps .step-detalhe { color: rgba(186, 197, 214, 0.86); }
+
+/* Sidebar: rodapé Viva/Estático/Claro + versão 100% visível, sem corte */
+.sidebar { height: 100% !important; max-height: 100% !important; min-height: 0 !important; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0 !important; }
+.sidebar .session-list { flex: 0 1 auto; min-height: 0; max-height: 29vh; }
+.side-spacer { flex: 1 1 auto; min-height: 8px; }
+.side-footer { flex: 0 0 auto; margin-top: 0; padding: 11px 2px 14px 2px !important; padding-bottom: 14px !important; gap: 10px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
+.side-version { font-size: 10px !important; color: rgba(148, 163, 184, 0.82) !important; line-height: 1.4; padding-bottom: 2px; white-space: nowrap; }
+.fundo-row { width: 100%; box-sizing: border-box; padding: 3px; }
+.fundo-btn { padding: 6px 4px !important; min-width: 0; }
+
+/* Composer dock refinado */
+.composer { box-shadow: 0 20px 52px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important; border-color: rgba(148, 163, 184, 0.18) !important; background: rgba(9, 13, 23, 0.82) !important; }
+.composer:focus-within { border-color: rgba(103, 232, 249, 0.42) !important; box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.09), 0 22px 58px rgba(0, 0, 0, 0.38) !important; }
+.composer-bar { gap: 5px; }
+.composer-bar .toggle { padding: 4px 9px; font-size: 10.5px; gap: 4px; }
+.composer-bar .toggle .ax-icone { width: 13px; height: 13px; }
+.composer-icon-btn { width: 28px; height: 28px; }
+.send-btn, .stop-btn { width: 34px; height: 34px; }
+
+/* Menu ••• da sidebar como popover flutuante real em vidro fosco */
+.session-menu-btn { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: rgba(148, 163, 184, 0.72); font-size: 13px; letter-spacing: 1px; transition: background 140ms ease, color 140ms ease; }
+.session-menu-btn:hover { color: #E0F2FE; background: rgba(103, 232, 249, 0.10); }
+.session-tools { display: none !important; }
+.session-popover { position: fixed; left: 240px; top: 96px; z-index: 999; min-width: 212px; display: flex; flex-direction: column; gap: 2px; padding: 7px; border-radius: 15px; background: rgba(10, 14, 24, 0.88); -webkit-backdrop-filter: blur(26px) saturate(1.35); backdrop-filter: blur(26px) saturate(1.35); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+[data-tema="Pergaminho"] .session-popover { background: rgba(252, 250, 247, 0.94); border-color: rgba(15, 118, 110, 0.18); }
+.session-pop-menu-title { font-family: var(--fonte-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(148, 163, 184, 0.72); padding: 4px 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; border-bottom: 1px solid rgba(148, 163, 184, 0.10); margin-bottom: 3px; }
+.session-pop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: #E2E8F0; font-size: 12px; font-weight: 500; text-align: left; transition: background 130ms ease, color 130ms ease; }
+.session-pop-item .ax-icone { width: 15px; height: 15px; opacity: 0.82; flex: none; }
+.session-pop-item:hover { background: rgba(103, 232, 249, 0.11); color: #FFFFFF; }
+.session-pop-item.danger { color: #FDA4AF; border-top: 1px solid rgba(148, 163, 184, 0.10); border-radius: 0 0 9px 9px; margin-top: 3px; padding-top: 9px; }
+.session-pop-item.danger:hover { background: rgba(244, 63, 94, 0.12); color: #FECDD3; }
+
+/* =====================================================================
+   v0.4.0 — TELA DE NOVIDADES / ATUALIZAÇÃO AUTOMÁTICA (clean, editorial)
+   ===================================================================== */
+.update-pill { position: relative; }
+.update-dot { width: 7px; height: 7px; border-radius: 50%; background: #5EEAD4; box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.18); margin-left: 2px; }
+.update-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: center; justify-content: center; padding: 28px 18px; background: rgba(4, 7, 14, 0.62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.update-modal { width: min(780px, 94vw); max-height: 86vh; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 18px; border-radius: 22px; background: rgba(10, 14, 25, 0.92); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 32px 90px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+[data-tema="Pergaminho"] .update-modal { background: rgba(252, 250, 247, 0.96); border-color: rgba(15, 118, 110, 0.16); }
+.update-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.update-head-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.update-spark { width: 34px; height: 34px; flex: none; padding: 8px; border-radius: 11px; color: #0B1220; background: linear-gradient(135deg, #7DD3FC, #5EEAD4); box-shadow: 0 10px 26px rgba(94, 234, 212, 0.18); }
+.update-title-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.update-title { font-family: var(--fonte-display); font-size: 19px; font-weight: 700; letter-spacing: -0.025em; color: #F1F5F9; }
+[data-tema="Pergaminho"] .update-title { color: #1C1917; }
+.update-sub { font-size: 11.5px; line-height: 1.5; color: rgba(186, 197, 214, 0.82); }
+.update-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.update-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 650; letter-spacing: 0.01em; border: 1px solid rgba(148, 163, 184, 0.18); }
+.update-status-pill.ok { color: #99F6E4; background: rgba(94, 234, 212, 0.09); border-color: rgba(94, 234, 212, 0.24); }
+.update-status-pill.new { color: #BAE6FD; background: rgba(103, 232, 249, 0.10); border-color: rgba(103, 232, 249, 0.28); }
+.update-status-pill.off { color: #CBD5E1; background: rgba(148, 163, 184, 0.08); border-color: rgba(148, 163, 184, 0.18); }
+.update-status-pill.err { color: #FDA4AF; background: rgba(244, 63, 94, 0.10); border-color: rgba(244, 63, 94, 0.28); }
+.update-version-chip { font-family: var(--fonte-mono); font-size: 10px; color: rgba(148, 163, 184, 0.85); padding: 3px 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.06); border: 1px solid rgba(148, 163, 184, 0.12); }
+.update-version-chip.destaque { color: #BAE6FD; border-color: rgba(103, 232, 249, 0.24); background: rgba(103, 232, 249, 0.07); }
+.update-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid rgba(148, 163, 184, 0.10); border-bottom: 1px solid rgba(148, 163, 184, 0.10); }
+.update-lang-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(148, 163, 184, 0.06); border: 1px solid rgba(148, 163, 184, 0.12); }
+.update-lang-btn { border: 0; background: transparent; color: rgba(203, 213, 225, 0.72); font-size: 11px; font-weight: 600; padding: 5px 11px; border-radius: 999px; transition: all 140ms ease; }
+.update-lang-btn:hover { color: #E0F2FE; }
+.update-lang-btn.ativo { color: #06131C; background: linear-gradient(135deg, #7DD3FC, #5EEAD4); }
+.update-toolbar-actions { display: flex; align-items: center; gap: 6px; }
+.update-toolbar-actions .toggle { padding: 5px 10px; font-size: 10.5px; gap: 5px; }
+.update-toolbar-actions .ax-icone { width: 13px; height: 13px; }
+.update-notes { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 6px 4px 2px; scrollbar-width: thin; -webkit-user-select: text; user-select: text; }
+.update-notes-md { max-width: none; font-size: 13.5px; line-height: 1.68; color: #DDE5F0; }
+.update-notes-md h1, .update-notes-md h2 { font-family: var(--fonte-display); letter-spacing: -0.02em; margin: 4px 0 10px; color: #F8FAFC; }
+.update-notes-md h1 { font-size: 20px; }
+.update-notes-md h2 { font-size: 16px; margin-top: 16px; padding-top: 4px; }
+.update-notes-md h3 { font-size: 13.5px; margin: 12px 0 5px; color: #BAE6FD; }
+.update-notes-md ul, .update-notes-md ol { padding-left: 20px; margin: 6px 0 10px; }
+.update-notes-md li { margin: 4px 0; }
+.update-notes-md code { font-family: var(--fonte-mono); font-size: 11.5px; color: #A5F3FC; background: rgba(103, 232, 249, 0.07); border: 1px solid rgba(103, 232, 249, 0.12); border-radius: 5px; padding: 1px 4px; }
+.update-notes-md table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+.update-notes-md th, .update-notes-md td { border-bottom: 1px solid rgba(148, 163, 184, 0.12); padding: 6px 8px; text-align: left; vertical-align: top; }
+.update-notes-md a { color: #7DD3FC; text-decoration: underline; text-underline-offset: 2px; }
+.update-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
+.update-foot-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+.update-progresso { font-family: var(--fonte-mono); font-size: 10.5px; color: #BAE6FD; }
+.update-fineprint { font-size: 10.5px; line-height: 1.5; color: rgba(148, 163, 184, 0.72); }
+.update-foot-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.update-primary { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 700; color: #06131C; background: linear-gradient(135deg, #7DD3FC, #5EEAD4); box-shadow: 0 12px 28px rgba(94, 234, 212, 0.20); transition: transform 140ms ease, box-shadow 140ms ease; }
+.update-primary:hover { transform: translateY(-1px); box-shadow: 0 16px 34px rgba(94, 234, 212, 0.28); }
+.update-primary .ax-icone { width: 14px; height: 14px; }
+.update-primary.ocupado { opacity: 0.72; pointer-events: none; background: rgba(148, 163, 184, 0.16); color: #CBD5E1; box-shadow: none; }
 """;
 
     // =====================================================================
@@ -1330,6 +1531,11 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                 botao(classe="pill kbd-pill no-drag", id="btn-atalho-busca", dica="Busca e comandos (⌘K / Ctrl K)") {
                     icone(nome="search");
                     texto(conteudo="Ctrl K", classe="kbd-label");
+                }
+                botao(classe="pill kbd-pill no-drag update-pill", id="btn-updates", dica="Novidades e atualizações", ao_clicar=@abrir_novidades) {
+                    icone(nome="sparkles");
+                    texto(conteudo="Novidades", classe="kbd-label");
+                    pilula(classe="update-dot", visivel_se=update_nova == true);
                 }
                 botao(classe="icon-btn no-drag", id="btn-inspetor", dica="Abrir Inspetor Axia", ao_clicar=@alternar_inspetor) {
                     icone(nome="panel-right");
@@ -1374,23 +1580,6 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                                 texto(conteudo="•••");
                             }
                         }
-                        coluna(classe="session-tools") {
-                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
-                                texto(conteudo="Fixar");
-                            }
-                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
-                                texto(conteudo="Renomear");
-                            }
-                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
-                                texto(conteudo=".md");
-                            }
-                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
-                                texto(conteudo=".json");
-                            }
-                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
-                                texto(conteudo="Excluir");
-                            }
-                        }
                         linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
                             campo(classe="session-rename-input", modelo=renomeando_titulo, placeholder="Nome da conversa", linhas=1);
                             botao(classe="session-tool", ao_clicar=@salvar_renomear_sessao) {
@@ -1413,23 +1602,6 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                             }
                             botao(classe="session-menu-btn", dica="Opções da conversa") {
                                 texto(conteudo="•••");
-                            }
-                        }
-                        coluna(classe="session-tools") {
-                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
-                                texto(conteudo="Fixar");
-                            }
-                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
-                                texto(conteudo="Renomear");
-                            }
-                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
-                                texto(conteudo=".md");
-                            }
-                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
-                                texto(conteudo=".json");
-                            }
-                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
-                                texto(conteudo="Excluir");
                             }
                         }
                         linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
@@ -1456,23 +1628,6 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                                 texto(conteudo="•••");
                             }
                         }
-                        coluna(classe="session-tools") {
-                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
-                                texto(conteudo="Fixar");
-                            }
-                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
-                                texto(conteudo="Renomear");
-                            }
-                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
-                                texto(conteudo=".md");
-                            }
-                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
-                                texto(conteudo=".json");
-                            }
-                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
-                                texto(conteudo="Excluir");
-                            }
-                        }
                         linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
                             campo(classe="session-rename-input", modelo=renomeando_titulo, placeholder="Nome da conversa", linhas=1);
                             botao(classe="session-tool", ao_clicar=@salvar_renomear_sessao) {
@@ -1497,7 +1652,7 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                             texto(conteudo="Claro");
                         }
                     }
-                    texto(conteudo="Axia v0.3.0-alpha · .ax", classe="side-version");
+                    texto(conteudo="Axia v0.4.0-alpha · .ax", classe="side-version");
                 }
             }
 
@@ -1568,12 +1723,12 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                                 cartao(classe="user-bubble") {
                                     markdown(conteudo=msg.conteudo);
                                 }
-                                linha(classe="msg-actions user-actions") {
-                                    botao(classe="msg-action copy-user-msg", dica="Copiar mensagem") {
-                                        texto(conteudo="Copiar");
+                                linha(classe="msg-actions user-actions msg-icon-bar") {
+                                    botao(classe="msg-action msg-icon-btn copy-user-msg", dica="Copiar mensagem") {
+                                        icone(nome="copy");
                                     }
-                                    botao(classe="msg-action edit-msg-btn", dica="Editar e reenviar") {
-                                        texto(conteudo="Editar");
+                                    botao(classe="msg-action msg-icon-btn edit-msg-btn", dica="Editar e reenviar") {
+                                        icone(nome="edit");
                                     }
                                 }
                             }
@@ -1584,18 +1739,6 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                                 linha(classe="answer-meta") {
                                     texto(conteudo="Aria", classe="answer-autor");
                                     texto(conteudo=msg.quando, classe="answer-hora");
-                                    botao(classe="copy-answer", dica="Copiar Markdown da resposta") {
-                                        texto(conteudo="Copiar");
-                                    }
-                                    botao(classe="msg-action regenerate-btn", dica="Regenerar resposta") {
-                                        texto(conteudo="Regenerar");
-                                    }
-                                    botao(classe="msg-action save-memory-btn", dica="Salvar na Memória trusted") {
-                                        texto(conteudo="Salvar na Memória");
-                                    }
-                                    botao(classe="msg-action open-artifact-msg-btn", dica="Abrir como Artifact") {
-                                        texto(conteudo="Artifact");
-                                    }
                                 }
                                 detalhes(classe="timeline", resumo="✦ " + msg.resumo_passos + " ▾") {
                                     lista(origem=msg.passos, como=passo, classe="timeline-steps") {
@@ -1610,6 +1753,20 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                                 markdown(conteudo=msg.conteudo, classe="aria-resposta");
                                 lista(origem=msg.fontes, como=fonte, classe="sources", visivel_se=msg.fontes.length > 0) {
                                     cartao_fonte(url=fonte.url, titulo=fonte.titulo, snippet=fonte.snippet, classe="source-card");
+                                }
+                                linha(classe="msg-actions aria-actions msg-icon-bar") {
+                                    botao(classe="msg-action msg-icon-btn copy-answer", dica="Copiar Markdown da resposta") {
+                                        icone(nome="copy");
+                                    }
+                                    botao(classe="msg-action msg-icon-btn regenerate-btn", dica="Regenerar resposta") {
+                                        icone(nome="refresh");
+                                    }
+                                    botao(classe="msg-action msg-icon-btn save-memory-btn", dica="Salvar na Memória trusted") {
+                                        icone(nome="database");
+                                    }
+                                    botao(classe="msg-action msg-icon-btn open-artifact-msg-btn", dica="Abrir como Artifact") {
+                                        icone(nome="code");
+                                    }
                                 }
                             }
                         }
@@ -1837,6 +1994,110 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                 }
             }
 
+            // Tela de novidades de atualização (4 idiomas) + self-update automático
+            painel(classe="update-overlay", visivel_se=update_modal_aberto == true) {
+                coluna(classe="update-modal") {
+                    linha(classe="update-head") {
+                        linha(classe="update-head-title") {
+                            icone(nome="sparkles", classe="update-spark");
+                            coluna(classe="update-title-wrap") {
+                                texto(conteudo="Novidades da atualização", classe="update-title");
+                                texto(conteudo="Axia v" + update_atual + " · " + update_mensagem, classe="update-sub");
+                            }
+                        }
+                        botao(classe="icon-btn", id="btn-fechar-update", dica="Fechar novidades (Esc)", ao_clicar=@fechar_novidades) {
+                            icone(nome="x");
+                        }
+                    }
+                    linha(classe="update-status-row") {
+                        pilula(conteudo="Atualizado", classe="update-status-pill ok", visivel_se=update_status == "atualizado");
+                        pilula(conteudo="Nova versão disponível", classe="update-status-pill new", visivel_se=update_status == "disponivel");
+                        pilula(conteudo="Sem conexão · notas locais", classe="update-status-pill off", visivel_se=update_status == "offline");
+                        pilula(conteudo="Release sem tag válida", classe="update-status-pill off", visivel_se=update_status == "sem_release");
+                        pilula(conteudo="Verificando...", classe="update-status-pill off", visivel_se=update_status == "nao_verificado");
+                        pilula(conteudo="Instalando atualização...", classe="update-status-pill new", visivel_se=update_status == "instalando");
+                        pilula(conteudo="Falha na atualização", classe="update-status-pill err", visivel_se=update_status == "erro");
+                        texto(conteudo="Atual v" + update_atual, classe="update-version-chip");
+                        texto(conteudo="Disponível v" + update_ultima, classe="update-version-chip destaque", visivel_se=update_nova == true);
+                    }
+                    linha(classe="update-toolbar") {
+                        linha(classe="update-lang-tabs") {
+                            botao(classe="update-lang-btn", classe_se="ativo:update_idioma == 'pt'", dica="Português (Brasil)", ao_clicar=@atualizar_idioma_pt) {
+                                texto(conteudo="Português");
+                            }
+                            botao(classe="update-lang-btn", classe_se="ativo:update_idioma == 'en'", dica="English", ao_clicar=@atualizar_idioma_en) {
+                                texto(conteudo="English");
+                            }
+                            botao(classe="update-lang-btn", classe_se="ativo:update_idioma == 'zh-CN'", dica="中文 (简体)", ao_clicar=@atualizar_idioma_zh) {
+                                texto(conteudo="中文");
+                            }
+                            botao(classe="update-lang-btn", classe_se="ativo:update_idioma == 'ja'", dica="日本語", ao_clicar=@atualizar_idioma_ja) {
+                                texto(conteudo="日本語");
+                            }
+                        }
+                        linha(classe="update-toolbar-actions") {
+                            botao(classe="toggle update-verify-btn", dica="Consultar GitHub Releases agora", ao_clicar=@verificar_update_agora) {
+                                icone(nome="refresh");
+                                texto(conteudo="Verificar novamente");
+                            }
+                            botao(classe="toggle update-github-btn", dica="Abrir a Release no GitHub", visivel_se=update_html_url != "") {
+                                icone(nome="globe");
+                                texto(conteudo="Ver no GitHub");
+                            }
+                        }
+                    }
+                    coluna(classe="update-notes") {
+                        markdown(conteudo=update_notas_pt, classe="update-notes-md", visivel_se=update_idioma == "pt");
+                        markdown(conteudo=update_notas_en, classe="update-notes-md", visivel_se=update_idioma == "en");
+                        markdown(conteudo=update_notas_zh, classe="update-notes-md", visivel_se=update_idioma == "zh-CN");
+                        markdown(conteudo=update_notas_ja, classe="update-notes-md", visivel_se=update_idioma == "ja");
+                    }
+                    linha(classe="update-foot") {
+                        coluna(classe="update-foot-info") {
+                            texto(conteudo=update_progresso, classe="update-progresso", visivel_se=update_progresso != "");
+                            texto(conteudo="Download oficial do GitHub verificado por SHA-256 · instalação e reinício automáticos ao confirmar.", classe="update-fineprint");
+                        }
+                        linha(classe="update-foot-actions") {
+                            botao(classe="toggle", ao_clicar=@fechar_novidades) {
+                                texto(conteudo="Depois");
+                            }
+                            botao(classe="update-primary", ao_clicar=@aplicar_update_agora, visivel_se=update_nova == true) {
+                                icone(nome="download");
+                                texto(conteudo="Atualizar e reiniciar");
+                            }
+                            botao(classe="update-primary ocupado", visivel_se=update_aplicando == true) {
+                                texto(conteudo="Atualizando...");
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Menu flutuante (popover) das conversas — vidro fosco, fixed, z-index 999
+            painel(classe="session-popover", visivel_se=sessao_menu_aberta == true) {
+                texto(conteudo=sessao_menu_titulo, classe="session-pop-menu-title");
+                botao(classe="session-pop-item session-pop-pin", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
+                    icone(nome="pin");
+                    texto(conteudo="Fixar no topo");
+                }
+                botao(classe="session-pop-item session-rename-btn", dica="Renomear conversa") {
+                    icone(nome="edit");
+                    texto(conteudo="Renomear");
+                }
+                botao(classe="session-pop-item session-export-md", dica="Exportar Markdown") {
+                    icone(nome="download");
+                    texto(conteudo="Exportar .md");
+                }
+                botao(classe="session-pop-item session-export-json", dica="Exportar JSON") {
+                    icone(nome="download");
+                    texto(conteudo="Exportar .json");
+                }
+                botao(classe="session-pop-item danger session-pop-delete", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
+                    icone(nome="trash");
+                    texto(conteudo="Excluir");
+                }
+            }
+
             // -------------------------------------------------------------
             // INSPECTOR AXIA — gaveta recolhida por padrão
 
@@ -2029,14 +2290,18 @@ body.dragging-files::after { content: "Solte os arquivos para anexar na conversa
                     }
                     texto(conteudo="Nenhum módulo carregado ainda. Clique em Listar módulos.", classe="muted", visivel_se=modulos.length == 0);
 
-                    texto(conteudo="Verificador Seguro de Updates (aria/core/atualizador.ax)", classe="panel-title");
+                    texto(conteudo="Updates & Novidades (aria/core/atualizador.ax)", classe="panel-title");
                     linha(classe="update-actions") {
+                        botao(classe="toggle", ao_clicar=@abrir_novidades) {
+                            icone(nome="sparkles");
+                            texto(conteudo="Abrir tela de novidades");
+                        }
                         botao(classe="toggle", ao_clicar=@verificar_updates) {
                             icone(nome="refresh");
-                            texto(conteudo="Verificar updates");
+                            texto(conteudo="Verificar updates (CLI)");
                         }
-                        texto(conteudo="somente leitura · nunca baixa nem executa", classe="muted");
                     }
+                    texto(conteudo="Detecção automática ao abrir · notas em 4 idiomas · download oficial com SHA-256 e reinício automático", classe="muted");
                     texto(conteudo=update_texto, classe="update-box", visivel_se=update_texto != "");
 
                     detalhes(classe="source-details", resumo="Ver código-fonte .ax rodando (aria_studio.ax)") {

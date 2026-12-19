@@ -118,6 +118,13 @@ if (-not $KeepExtract) {
     Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }
 
+if ($env:AXIA_INSTALL_RELAUNCH -eq "1") {
+    try {
+        Start-Process -FilePath (Join-Path $InstallDir "bin\aria.exe") -WorkingDirectory (Join-Path $InstallDir "app") | Out-Null
+        Write-Host "Aria Studio relancado automaticamente apos a atualizacao."
+    } catch { }
+}
+
 Write-Host ""
 Write-Host "============================================================"
 Write-Host "  Axia + Aria Studio v$Version instalados com sucesso!"

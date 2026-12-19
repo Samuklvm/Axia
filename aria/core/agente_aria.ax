@@ -373,6 +373,11 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
     let rint_disp: Booleano = json_campo(rinfo, "inteligente_disponivel") == "true";
     let rdown: Texto = json_campo(rinfo, "download_cmd");
     let portal_info: Texto = "Portal-DBSP · Aria Studio";
+    mut upd_status: Texto = caixa.obter("update_status");
+    se upd_status == "" { upd_status = "nao_verificado"; }
+    mut upd_ultima: Texto = caixa.obter("update_ultima");
+    se upd_ultima == "" { upd_ultima = sistema.versao(); }
+    let upd_nova: Booleano = caixa.obter("update_nova") == "sim";
     mut ui = json_obj(
         "reasoner_perfil", rperfil, "reasoner_rotulo", rrotulo, "reasoner_modelo", rmodelo,
         "reasoner_inteligente_disponivel", rint_disp, "reasoner_download_cmd", rdown,
@@ -385,7 +390,16 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
         "taint_sha", h, "taint_total", caixa.total("taint_log"), "taint_ok", verdadeiro,
         "sessao_ativa", caixa.obter("sessao_ativa"), "sessao_titulo", titulo_sessao_ativa(caixa), "status_texto", status, "portal_info", portal_info,
         "profundidade", prof_ui, "profundidade_label", rotulo_nivel(prof_ui),
-        "ultimo_modelo", caixa.obter("ultimo_modelo")
+        "ultimo_modelo", caixa.obter("ultimo_modelo"),
+        "update_status", upd_status, "update_atual", sistema.versao(), "update_ultima", upd_ultima,
+        "update_nova", upd_nova, "update_nome", caixa.obter("update_nome"),
+        "update_html_url", caixa.obter("update_html_url"),
+        "update_notas_pt", caixa.obter("update_notas_pt"), "update_notas_en", caixa.obter("update_notas_en"),
+        "update_notas_zh", caixa.obter("update_notas_zh"), "update_notas_ja", caixa.obter("update_notas_ja"),
+        "update_asset_nome", caixa.obter("update_asset_nome"), "update_asset_url", caixa.obter("update_asset_url"),
+        "update_sums_url", caixa.obter("update_sums_url"), "update_fonte", caixa.obter("update_fonte"),
+        "update_mensagem", caixa.obter("update_mensagem"),
+        "update_verificando", falso, "update_aplicando", falso
     );
     ui = json_inserir(ui, "dbsp_fatos", fatos_json);
     ui = json_inserir(ui, "dbsp_versoes", versoes_json);
@@ -402,11 +416,96 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
 }
 
 // ----------------------------------------------- finalizacao de respostas
+// ---------------------------------------------------------------------------
+// Higiene da fala final: raciocínio/auditoria interna nunca vaza para o chat
+// ---------------------------------------------------------------------------
+fn aparar_prefixo_md(l0: Texto) -> Texto {
+    mut l: Texto = l0;
+    para k em [0, 1, 2, 3, 4, 5] {
+        se tamanho_texto(l) > 0 {
+            let c: Texto = subtexto(l, 0, 1);
+            se c == " " || c == "\t" || c == "_" || c == "*" || c == "-" || c == "#" || c == ">" {
+                l = subtexto(l, 1, tamanho_texto(l));
+            }
+        }
+    }
+    retorne l;
+}
+
+fn comeca_com_algum(t: Texto, prefixos: Lista[Texto]) -> Booleano {
+    para p em prefixos {
+        se tamanho_texto(t) >= tamanho_texto(p) && subtexto(t, 0, tamanho_texto(p)) == p {
+            retorne verdadeiro;
+        }
+    }
+    retorne falso;
+}
+
+fn linha_eh_vazamento_auditoria(linha: Texto) -> Booleano {
+    let l: Texto = minusculo(aparar_prefixo_md(linha));
+    let prefixos: Lista[Texto] = ["auditoria sheaf", "conclusão sheaf", "conclusao sheaf", "crítica:", "critica:", "erro omissão:", "erro omissao:", "afirmação nula:", "afirmacao nula:", "fontes úteis:", "fontes uteis:", "referências arquivos:", "referencias arquivos:", "verificação sheaf", "verificacao sheaf", "verificação completa (dbsp", "verificacao completa (dbsp", "verificação determinística", "verificacao deterministica"];
+    retorne comeca_com_algum(l, prefixos);
+}
+
+fn sanitizar_resposta_final(txt: Texto) -> Texto {
+    let linhas = dividir(txt, "\n");
+    mut mant: Lista[Texto] = [];
+    mut em_codigo: Booleano = falso;
+    mut descartando: Booleano = falso;
+    para linha em linhas {
+        mut manter: Booleano = verdadeiro;
+        se contem_literal(linha, "```") {
+            em_codigo = !em_codigo;
+            descartando = falso;
+        } senao se !em_codigo {
+            se descartando {
+                let limpa: Texto = aparar_prefixo_md(linha);
+                se tamanho_texto(limpa) == 0 {
+                    descartando = falso;
+                } senao se linha_eh_vazamento_auditoria(linha) {
+                    manter = falso;
+                } senao {
+                    let c0: Texto = subtexto(linha, 0, 1);
+                    se c0 == "-" || c0 == "*" || c0 == " " || c0 == "[" || c0 == "1" || c0 == "2" || c0 == "3" {
+                        manter = falso;
+                    } senao {
+                        descartando = falso;
+                    }
+                }
+            } senao se linha_eh_vazamento_auditoria(linha) {
+                manter = falso;
+                descartando = verdadeiro;
+            }
+        }
+        se manter {
+            mant = mant + [linha];
+        }
+    }
+    mut out: Texto = juntar_lista(mant, "\n");
+    let marcas: Lista[Texto] = ["auditoria sheaf", "_auditoria sheaf", "_verificação sheaf", "_verificacao sheaf", "conclusão sheaf", "conclusao sheaf", "fontes úteis:", "fontes uteis:", "referências arquivos:", "referencias arquivos:"];
+    para m em marcas {
+        let idx: Inteiro = indice_de(minusculo(out), m);
+        se idx >= 0 {
+            out = subtexto(out, 0, idx);
+        }
+    }
+    para k em [0, 1, 2, 3] {
+        out = substituir(out, "\n\n\n", "\n\n");
+        se termina_com(out, "\n") || termina_com(out, " ") || termina_com(out, "_") {
+            out = subtexto(out, 0, tamanho_texto(out) - 1);
+        }
+    }
+    se out == "" {
+        retorne "Não consegui montar uma resposta confiável agora; tente reformular a pergunta.";
+    }
+    retorne out;
+}
+
 fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
                   parser: Parser, resposta: Texto, sistema_nome: Texto,
                   passos: Lista[Texto], fontes: Lista[Texto], t0: Real) -> Texto {
     sistema.progresso("Escrevendo...", "montando resposta final e telemetria");
-    let resposta_limpa: Texto = cortar_loop_repeticao(resposta);
+    let resposta_limpa: Texto = sanitizar_resposta_final(cortar_loop_repeticao(resposta));
     let total_ms: Real = sistema.tempo_ms() - t0;
     mut nivel_ef: Texto = caixa.obter("nivel_efetivo");
     se nivel_ef == "" {
@@ -462,7 +561,7 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
 }
 
 // ----------------------------------------------- personalidade e roteamento natural
-const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Aria, uma IA local que mora no Aria Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil como uma amiga: curta (1 a 3 frases), casual, sincera, com opinião própria e bom humor leve — nunca como atendente. Nunca escreva 'Aria:' no começo nem chame o usuário de 'operador'; não use listas, títulos, *ações* nem diagramas Mermaid sem pedido; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Aria Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, llama-server) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar. Regras de conversa: responda como uma parceira natural, simpática e direta, focada no que o usuário disse; NUNCA mencione RAM, MB, GB, 'LLM dormindo', soneca, System 1/2, DBSP, TaintGuard, 0 MUL ou métricas técnicas a menos que o usuário pergunte explicitamente sobre memória, desempenho, RAM ou status técnico.";
+const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Aria, uma IA local que mora no Aria Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil como uma amiga: curta (1 a 3 frases), casual, sincera, com opinião própria e bom humor leve — nunca como atendente. Nunca escreva 'Aria:' no começo nem chame o usuário de 'operador'; não use listas, títulos, *ações* nem diagramas Mermaid sem pedido; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Aria Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, llama-server) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar. Regras de conversa: responda como uma parceira natural, simpática e direta, focada no que o usuário disse; NUNCA mencione RAM, MB, GB, 'LLM dormindo', soneca, System 1/2, DBSP, TaintGuard, 0 MUL ou métricas técnicas a menos que o usuário pergunte explicitamente sobre memória, desempenho, RAM ou status técnico. Responda em português natural, direto, inteligente e coerente com o que o usuário disse; nunca invente 'versões bitemporais' ou 'Google Cloud', nunca cite RAM/LLM dormindo e nunca inclua notas internas de auditoria, crítica, fontes úteis ou referências de arquivos no texto final.";
 
 fn contar_atributos(itens: Lista[Registro]) -> Inteiro {
     mut n: Inteiro = 0;
@@ -2321,9 +2420,6 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         let t_sh: Real = sistema.tempo_ms() - ts0;
         let sh_det: Texto = "TaintGuard ativo (" + texto(caixa.total("taint_log")) + " evento(s)) · Sheaf-⊢ H1=" + json_campo(audit_m, "h1") + " · consistência=" + json_campo(audit_m, "score") + "/100 · contradições=" + json_campo(audit_m, "contradicoes");
         passos = passos + [passo_json("TaintGuard + Sheaf-⊢", sh_det, t_sh, "guard")];
-        se inteiro(json_campo(audit_m, "contradicoes")) > 0 {
-            txt_m = txt_m + "\n\n_Verificação Sheaf-⊢ (DBSP): " + json_campo(audit_m, "flags") + "._";
-        }
         resposta = txt_m;
         sistema_nome = sistema_nome + " + Sheaf-⊢";
         retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
@@ -2390,9 +2486,6 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         let t_ver: Real = sistema.tempo_ms() - tv0;
         let ver_det: Texto = "Sheaf-⊢ H1=" + json_campo(audit_a, "h1") + " · consistência=" + json_campo(audit_a, "score") + "/100 · fatos DBSP conferidos=" + texto(n_fatos) + " · contradições=" + json_campo(audit_a, "contradicoes");
         passos = passos + [passo_json("Verificação determinística", ver_det, t_ver, "guard")];
-        se inteiro(json_campo(audit_a, "contradicoes")) > 0 {
-            txt_a = txt_a + "\n\n_Verificação determinística (DBSP): " + json_campo(audit_a, "flags") + "._";
-        }
         resposta = txt_a;
         sistema_nome = sistema_nome + " + Sheaf-⊢";
         retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
@@ -2419,9 +2512,9 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
                 let aud_det: Texto = "H1=" + json_campo(audit_d, "h1") + " · consistência=" + json_campo(audit_d, "score") + "/100 · contradições DBSP=" + json_campo(audit_d, "contradicoes") + " · flags=" + json_campo(audit_d, "flags");
                 passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_det, t_aud, "guard")];
                 let tf0: Real = sistema.tempo_ms();
-                let refine_user: Texto = "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_e + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_d, "flags") + " (H1=" + json_campo(audit_d, "h1") + ")\nRefine o rascunho corrigindo contradições e mantendo só o que é sustentado por DBSP/código/fontes; cite fontes web [n] e referências arquivo:linha quando usar. Resposta refinada final:";
+                let refine_user: Texto = "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_e + "\nNotas internas de verificação (NUNCA escreva estas notas, rótulos de auditoria, crítica ou referências de arquivos na resposta): " + json_campo(audit_d, "flags") + "\nReveja internamente o rascunho, corrija contradições e devolva apenas a resposta final ao usuário, em português natural, direto, inteligente e coerente com o que o usuário perguntou. Se citar fontes web, use [n]; não inclua títulos de auditoria, crítica ou lista de referências. Resposta final:";
                 progresso_llm(llm, "Refinando...");
-                let ref_bruto = llm.chat(sys_e + "\nVocê está refinando um rascunho com autocrítica; devolva apenas a resposta final refinada, em português do Brasil.", refine_user, temperatura=0.45, max_tokens=950, historico=hist4, top_p=0.9);
+                let ref_bruto = llm.chat(sys_e + "\nVocê está refinando um rascunho internamente; devolva apenas a resposta final ao usuário, em português natural e direto, sem citar auditoria, crítica ou notas internas.", refine_user, temperatura=0.45, max_tokens=950, historico=hist4, top_p=0.9);
                 let t_ref: Real = sistema.tempo_ms() - tf0;
                 let ref_limpo: Texto = limpar_resposta_llm(ref_bruto);
                 passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "refinamento", 2, 2, 950, falso, dormia_ini), t_ref, "llm")];
@@ -2473,9 +2566,6 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         let n_refs_e: Inteiro = contar_refs(refs_codigo);
         let cit_e: Texto = "Sheaf-⊢ H1=" + json_campo(audit_f, "h1") + " · consistência=" + json_campo(audit_f, "score") + "/100 · fontes web=" + texto(n_fontes) + " · referências de código=" + texto(n_refs_e);
         passos = passos + [passo_json("Citações e Sheaf-⊢ (final)", cit_e, t_af, "guard")];
-        se inteiro(json_campo(audit_f, "contradicoes")) > 0 {
-            txt_e = txt_e + "\n\n_Auditoria Sheaf-⊢ (DBSP): " + json_campo(audit_f, "flags") + "._";
-        }
         resposta = txt_e;
         sistema_nome = sistema_nome + " + Sheaf-⊢";
         retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
@@ -2511,14 +2601,14 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_x_det, t3, "guard")];
         let t40: Real = sistema.tempo_ms();
         progresso_llm(llm, "Criticando...");
-        let crit_bruto = llm.chat("Você é um crítico rigoroso contra alucinação. Dado pergunta, rascunho e auditoria, liste em até 3 itens curtos erros, omissões ou afirmações não sustentadas. Não reescreva a resposta.", "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_x + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_x, "flags") + " (H1=" + json_campo(audit_x, "h1") + ")\nCrítica curta:", temperatura=0.45, max_tokens=950, historico=hist2, top_p=0.9);
+        let crit_bruto = llm.chat("Você é um revisor rigoroso contra alucinação. Dado pergunta, rascunho e notas internas, liste em até 3 itens curtos erros, omissões ou afirmações não sustentadas. Não reescreva a resposta; este texto é interno e não será mostrado ao usuário.", "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_x + "\nNotas internas: " + json_campo(audit_x, "flags") + "\nApontamentos internos (não copiar):", temperatura=0.45, max_tokens=950, historico=hist2, top_p=0.9);
         let t4: Real = sistema.tempo_ms() - t40;
         critica_x = limpar_resposta_llm(crit_bruto);
         passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "crítica", 3, 4, 950, falso, dormia_ini), t4, "llm")];
         let t50: Real = sistema.tempo_ms();
-        let rep_user: Texto = "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:\n" + rascunho_x + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_x, "flags") + "\nCrítica:\n" + critica_x + "\nReescreva a resposta final corrigindo os problemas apontados, citando fontes [n] e referências arquivo:linha quando usar. Resposta final em português do Brasil:";
+        let rep_user: Texto = "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:\n" + rascunho_x + "\nNotas internas de verificação (NUNCA copie): " + json_campo(audit_x, "flags") + "\nApontamentos internos para corrigir (NUNCA copie):\n" + critica_x + "\nReescreva a resposta final corrigindo os problemas apontados e devolva apenas a resposta final limpa ao usuário, em português natural, direto, inteligente e coerente com a pergunta, sem incluir auditoria, crítica, notas internas, fontes úteis ou referências de arquivos. Se citar fontes web, use [n]. Resposta final:";
         progresso_llm(llm, "Refinando...");
-        let rep_bruto = llm.chat(sys_x + "\nFaça o reparo final após a crítica; devolva apenas a resposta final.", rep_user, temperatura=0.45, max_tokens=950, historico=hist2, top_p=0.9);
+        let rep_bruto = llm.chat(sys_x + "\nFaça o reparo final internamente; devolva apenas a resposta final ao usuário, em português natural, direto e coerente, sem auditoria, crítica ou notas internas.", rep_user, temperatura=0.45, max_tokens=950, historico=hist2, top_p=0.9);
         let t5: Real = sistema.tempo_ms() - t50;
         let rep_limpo: Texto = limpar_resposta_llm(rep_bruto);
         passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "reparo final", 4, 4, 950, falso, dormia_ini), t5, "llm")];
@@ -2575,9 +2665,6 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     let n_refs_x: Inteiro = contar_refs(refs_codigo);
     let ver_detx: Texto = "Sheaf-⊢ H1=" + json_campo(audit_fx, "h1") + " · consistência=" + json_campo(audit_fx, "score") + "/100 · fatos DBSP conferidos=" + texto(n_fatos) + " · contradições=" + json_campo(audit_fx, "contradicoes") + " · fontes web=" + texto(n_fontes) + " · referências de código=" + texto(n_refs_x);
     passos = passos + [passo_json("Verificação completa final", ver_detx, t_verx, "guard")];
-    se inteiro(json_campo(audit_fx, "contradicoes")) > 0 {
-        txt_x = txt_x + "\n\n_Verificação completa (DBSP/Sheaf-⊢): " + json_campo(audit_fx, "flags") + "._";
-    }
     resposta = txt_x;
     sistema_nome = sistema_nome + " + Sheaf-⊢";
     retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
@@ -2711,6 +2798,129 @@ fn initializar_registro_se_preciso() -> Inteiro {
 fn update_json() -> Texto {
     let r = verificar_atualizacao();
     retorne json_obj("ok", verdadeiro, "resultado", r, "texto", r);
+}
+
+// ---------------------- Tela de novidades + atualização automática segura ----------------------
+fn update_guardar_info(caixa: Caixa, info: Texto) -> Unit {
+    caixa.guardar("update_status", json_campo(info, "status"));
+    caixa.guardar("update_atual", json_campo(info, "atual"));
+    caixa.guardar("update_ultima", json_campo(info, "ultima"));
+    mut nova_txt: Texto = "nao";
+    se json_campo(info, "nova") == "true" {
+        nova_txt = "sim";
+    }
+    caixa.guardar("update_nova", nova_txt);
+    caixa.guardar("update_nome", json_campo(info, "nome"));
+    caixa.guardar("update_html_url", json_campo(info, "html_url"));
+    caixa.guardar("update_notas_pt", json_campo(info, "notas_pt"));
+    caixa.guardar("update_notas_en", json_campo(info, "notas_en"));
+    caixa.guardar("update_notas_zh", json_campo(info, "notas_zh"));
+    caixa.guardar("update_notas_ja", json_campo(info, "notas_ja"));
+    caixa.guardar("update_asset_nome", json_campo(info, "asset_nome"));
+    caixa.guardar("update_asset_url", json_campo(info, "asset_url"));
+    caixa.guardar("update_sums_url", json_campo(info, "sums_url"));
+    caixa.guardar("update_fonte", json_campo(info, "fonte"));
+    caixa.guardar("update_mensagem", json_campo(info, "mensagem"));
+}
+
+fn update_check_json(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    sistema.progresso("Verificando atualizações...", "GitHub Releases · notas em 4 idiomas");
+    let info: Texto = verificar_update_json();
+    update_guardar_info(caixa, info);
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "status", json_campo(info, "status"),
+                       "atual", json_campo(info, "atual"), "ultima", json_campo(info, "ultima"),
+                       "nova", json_campo(info, "nova") == "true");
+    out = json_inserir(out, "info", info);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn update_resposta_json(ok: Booleano, status: Texto, msg: Texto,
+                        estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    caixa.guardar("update_status", status);
+    caixa.guardar("update_mensagem", msg);
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", ok, "status", status, "mensagem", msg);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn hash_na_sums(sums_txt: Texto, nome_asset: Texto) -> Texto {
+    let linhas = dividir(sums_txt, "\n");
+    mut achado: Texto = "";
+    para ln em linhas {
+        se achado == "" {
+            let i: Inteiro = indice_de(ln, nome_asset);
+            se i >= 0 && tamanho_texto(ln) >= 64 {
+                let cand: Texto = minusculo(subtexto(ln, 0, 64));
+                achado = cand;
+            }
+        }
+    }
+    retorne achado;
+}
+
+fn nome_update_seguro(nome: Texto) -> Booleano {
+    se nome == "" {
+        retorne falso;
+    }
+    se indice_de(nome, "/") >= 0 || indice_de(nome, "\\") >= 0 || indice_de(nome, "..") >= 0 {
+        retorne falso;
+    }
+    retorne verdadeiro;
+}
+
+fn update_aplicar_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let info: Texto = verificar_update_json();
+    update_guardar_info(caixa, info);
+    let status_info: Texto = json_campo(info, "status");
+    se json_campo(info, "nova") != "true" {
+        retorne update_resposta_json(falso, status_info, "Você já está na versão mais recente — nada a atualizar.", estado, llm, gate, caixa);
+    }
+    let asset_nome: Texto = sanitizar_texto(json_campo(info, "asset_nome"));
+    let asset_url: Texto = sanitizar_texto(json_campo(info, "asset_url"));
+    let sums_url: Texto = sanitizar_texto(json_campo(info, "sums_url"));
+    se !nome_update_seguro(asset_nome) || asset_url == "" || sums_url == "" {
+        retorne update_resposta_json(falso, "erro", "A Release não trouxe instalador oficial com SHA256SUMS verificável; atualização automática recusada por segurança.", estado, llm, gate, caixa);
+    }
+    sistema.progresso("Baixando atualização...", asset_nome);
+    se !sistema.criar_diretorio(".aria/updates") {
+        retorne update_resposta_json(falso, "erro", "Não foi possível preparar a pasta local de atualizações.", estado, llm, gate, caixa);
+    }
+    let dest: Texto = ".aria/updates/" + asset_nome;
+    let sums_dest: Texto = ".aria/updates/SHA256SUMS.txt";
+    se !sistema.baixar_arquivo(asset_url, dest, timeout=120s) {
+        retorne update_resposta_json(falso, "erro", "Falha ao baixar o instalador oficial (rede/allowlist). Nada foi executado.", estado, llm, gate, caixa);
+    }
+    sistema.progresso("Verificando integridade...", "SHA-256 do instalador vs SHA256SUMS.txt");
+    se !sistema.baixar_arquivo(sums_url, sums_dest, timeout=30s) {
+        retorne update_resposta_json(falso, "erro", "Falha ao baixar SHA256SUMS.txt; instalação cancelada por segurança.", estado, llm, gate, caixa);
+    }
+    let sums_txt: Texto = sistema.ler_texto(sums_dest);
+    let esperado: Texto = hash_na_sums(sums_txt, asset_nome);
+    let real: Texto = minusculo(sistema.sha256_arquivo(dest));
+    se tamanho_texto(esperado) != 64 || esperado != real {
+        retorne update_resposta_json(falso, "erro", "SHA-256 divergente do publicado em SHA256SUMS.txt; instalação cancelada.", estado, llm, gate, caixa);
+    }
+    let modo: Texto = sistema.modo_instalacao();
+    se modo == "instalado" {
+        let agendou: Booleano = sistema.iniciar_atualizador_instalado(dest);
+        se agendou {
+            retorne update_resposta_json(verdadeiro, "instalando", "Atualização baixada e verificada (SHA-256 OK). O instalador vai fechar e reabrir a Aria automaticamente em instantes.", estado, llm, gate, caixa);
+        }
+        retorne update_resposta_json(falso, "erro", "Não foi possível agendar o instalador oficial.", estado, llm, gate, caixa);
+    }
+    // Checkout do código-fonte: self-update seguro via git ff-only (somente árvore limpa)
+    let st = sistema.executar_comando("git status --porcelain", timeout=15s);
+    se sanitizar_texto(texto(st.saida)) != "" {
+        retorne update_resposta_json(falso, "erro", "Há alterações locais não commitadas; atualização automática do código-fonte cancelada por segurança.", estado, llm, gate, caixa);
+    }
+    let pl = sistema.executar_comando("git pull --ff-only", timeout=120s);
+    se inteiro(pl.codigo) == 0 {
+        retorne update_resposta_json(verdadeiro, "atualizado", "Código-fonte atualizado com git pull --ff-only. Feche e reabra o app para aplicar a nova versão.", estado, llm, gate, caixa);
+    }
+    retorne update_resposta_json(falso, "erro", "git pull --ff-only falhou; atualização não aplicada.", estado, llm, gate, caixa);
 }
 
 fn source_ax_json() -> Texto {
@@ -3250,6 +3460,12 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
     }
     se contem(rota, "/api/modules") {
         retorne modulos_json(estado, gate, llm, caixa);
+    }
+    se contem(rota, "/api/update/check") {
+        retorne update_check_json(estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/update/apply") {
+        retorne update_aplicar_json(corpo, estado, llm, gate, caixa);
     }
     se contem(rota, "/api/update") {
         retorne update_json();

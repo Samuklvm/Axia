@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -138,6 +139,133 @@ def ler_config(caminho: str, workdir: Any = None) -> Dict[str, Any]:
         return {}
 
 
+UPDATE_URL_PREFIX = "https://github.com/Samuklvm/Axia/releases/download/"
+
+
+def _base_update(workdir: Any = None) -> Path:
+    base = Path(workdir).resolve() if workdir is not None else REPO_ROOT.resolve()
+    return base
+
+
+def _dentro(base: Path, alvo: Path) -> bool:
+    try:
+        alvo.resolve().relative_to(base.resolve())
+        return True
+    except Exception:
+        return False
+
+
+def modo_instalacao(workdir: Any = None) -> str:
+    """Detecta se o app roda de instalador (.exe) ou de checkout do codigo-fonte."""
+    base = _base_update(workdir)
+    for cand in (REPO_ROOT / "INSTALLER_VERSION.txt", base / "INSTALLER_VERSION.txt"):
+        if cand.is_file():
+            return "instalado"
+    return "codigo-fonte"
+
+
+def criar_diretorio(caminho: str, workdir: Any = None) -> bool:
+    try:
+        base = _base_update(workdir)
+        p = Path(str(caminho))
+        alvo = (p if p.is_absolute() else (base / p))
+        if not _dentro(base, alvo):
+            return False
+        alvo.mkdir(parents=True, exist_ok=True)
+        return True
+    except Exception:
+        return False
+
+
+def baixar_arquivo(url: str, destino: str, timeout: float = 60.0, workdir: Any = None) -> bool:
+    """Conector minimo de atualizacao: baixa asset oficial da Release (allowlist estrita)."""
+    u = str(url or "").strip()
+    if not u.startswith(UPDATE_URL_PREFIX):
+        return False
+    if os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+        return False
+    base = _base_update(workdir)
+    p = Path(str(destino))
+    alvo = (p if p.is_absolute() else (base / p))
+    if not _dentro(base, alvo):
+        return False
+    try:
+        import requests
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        tmp = alvo.with_suffix(alvo.suffix + ".part")
+        total = 0
+        with requests.get(u, timeout=max(5.0, min(float(timeout), 300.0)), stream=True,
+                          headers={"User-Agent": "AxiaUpdater/0.4"}) as r:
+            if r.status_code >= 400:
+                return False
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(chunk_size=256 * 1024):
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > 256 * 1024 * 1024:
+                        break
+                    f.write(chunk)
+        if total <= 0 or total > 256 * 1024 * 1024:
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
+            return False
+        tmp.replace(alvo)
+        return True
+    except Exception:
+        try:
+            tmp.unlink()
+        except Exception:
+            pass
+        return False
+
+
+def sha256_arquivo(caminho: str, workdir: Any = None) -> str:
+    try:
+        base = _base_update(workdir)
+        p = Path(str(caminho))
+        alvo = (p if p.is_absolute() else (base / p))
+        if not _dentro(base, alvo) or not alvo.is_file():
+            return ""
+        h = hashlib.sha256()
+        with open(alvo, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:
+        return ""
+
+
+def iniciar_atualizador_instalado(caminho_exe: str, workdir: Any = None) -> bool:
+    """Agenda o instalador oficial (SFX) em segundo plano; o instalador fecha o app e reabre."""
+    if modo_instalacao(workdir) != "instalado":
+        return False
+    try:
+        base = _base_update(workdir)
+        p = Path(str(caminho_exe))
+        exe = (p if p.is_absolute() else (base / p)).resolve()
+        if not _dentro(base, exe) or not exe.is_file() or exe.suffix.lower() != ".exe":
+            return False
+        root_app = REPO_ROOT if (REPO_ROOT / "INSTALLER_VERSION.txt").is_file() else base
+        install_dir = root_app.parent
+        env = os.environ.copy()
+        env["AXIA_INSTALL_DIR"] = str(install_dir)
+        env["AXIA_INSTALL_SILENT"] = "1"
+        env["AXIA_INSTALL_NO_PATH"] = "1"
+        env["AXIA_INSTALL_RELAUNCH"] = "1"
+        flags = 0
+        if os.name == "nt":
+            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        cmd = f'timeout /t 2 /nobreak >nul & start "" "{exe}"'
+        subprocess.Popen(["cmd.exe", "/c", cmd], cwd=str(install_dir), env=env,
+                         creationflags=flags, close_fds=True)
+        return True
+    except Exception:
+        return False
+
+
 def ler_texto(caminho: str, workdir: Any = None) -> str:
     p = resolver_caminho(caminho, workdir)
     try:
@@ -218,5 +346,6 @@ def executar_comando(comando: str, timeout_s: float = 15.0) -> Dict[str, Any]:
 __all__ = [
     "AXIA_VERSION", "REPO_ROOT", "commit_git", "executar_comando", "hora",
     "ler_config", "ler_texto", "ram_processo_mb", "resolver_caminho",
-    "tempo_ms", "versao",
+    "tempo_ms", "versao", "modo_instalacao", "criar_diretorio", "baixar_arquivo",
+    "sha256_arquivo", "iniciar_atualizador_instalado", "UPDATE_URL_PREFIX",
 ]

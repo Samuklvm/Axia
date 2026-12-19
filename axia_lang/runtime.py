@@ -974,7 +974,11 @@ class Runtime:
                                            "caixa": lambda: CaixaRuntime()}),
             "rede": Namespace("rede", {"buscar_web": self._rede_buscar_web,
                                        "ler_pagina": self._rede_ler_pagina,
-                                       "obter_json": self._rede_obter_json}),
+                                       "obter_json": self._rede_obter_json,
+            "sanitizar_notas": self._rede_sanitizar_notas,
+            "notas_release": self._rede_notas_release,
+            "asset_release": self._rede_asset_release,
+            "html_release": self._rede_html_release}),
             "sistema": Namespace("sistema", {
                 "ram_atual": self._sistema_ram_atual,
                 "versao": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["versao"]).versao(),
@@ -984,6 +988,11 @@ class Runtime:
                 "arquivo_existe": self._sistema_arquivo_existe,
                 "listar_arquivos": self._sistema_listar_arquivos,
                 "cortar_loop_repeticao": self._sistema_cortar_loop_repeticao,
+                "modo_instalacao": self._sistema_modo_instalacao,
+                "criar_diretorio": self._sistema_criar_diretorio,
+                "baixar_arquivo": self._sistema_baixar_arquivo,
+                "sha256_arquivo": self._sistema_sha256_arquivo,
+                "iniciar_atualizador_instalado": self._sistema_iniciar_atualizador_instalado,
                 "data_hoje": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["data_hoje"]).data_hoje(),
                 "data_ontem": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["data_ontem"]).data_ontem(),
                 "apagar_dados": self._sistema_apagar_dados,
@@ -1227,6 +1236,22 @@ class Runtime:
         from .stdlib.rede import obter_json
         return obter_json(str(url), float(timeout))
 
+    def _rede_sanitizar_notas(self, texto: Any) -> str:
+        from .stdlib.rede import sanitizar_notas
+        return sanitizar_notas(texto)
+
+    def _rede_notas_release(self, bruto_json: Any, idioma: Any = "pt") -> str:
+        from .stdlib.rede import notas_release
+        return notas_release(bruto_json, str(idioma or "pt"))
+
+    def _rede_asset_release(self, bruto_json: Any, prefixo: Any = "Axia-Aria-Setup-") -> str:
+        from .stdlib.rede import asset_release
+        return asset_release(bruto_json, str(prefixo or ""))
+
+    def _rede_html_release(self, bruto_json: Any) -> str:
+        from .stdlib.rede import html_release
+        return html_release(bruto_json)
+
     def _sistema_ram_atual(self) -> Dict[str, Any]:
         from .stdlib.sistema import ram_processo_mb
         core = ram_processo_mb()
@@ -1272,6 +1297,26 @@ class Runtime:
     def _sistema_cortar_loop_repeticao(self, texto: Any) -> str:
         from .stdlib.sistema import cortar_loop_repeticao
         return cortar_loop_repeticao("" if texto is None else str(texto))
+
+    def _sistema_modo_instalacao(self) -> str:
+        from .stdlib.sistema import modo_instalacao
+        return modo_instalacao(self.workdir)
+
+    def _sistema_criar_diretorio(self, caminho: Any) -> bool:
+        from .stdlib.sistema import criar_diretorio
+        return bool(criar_diretorio(str(caminho), self.workdir))
+
+    def _sistema_baixar_arquivo(self, url: Any, destino: Any, timeout: Any = 60.0) -> bool:
+        from .stdlib.sistema import baixar_arquivo
+        return bool(baixar_arquivo(str(url), str(destino), float(timeout), self.workdir))
+
+    def _sistema_sha256_arquivo(self, caminho: Any) -> str:
+        from .stdlib.sistema import sha256_arquivo
+        return sha256_arquivo(str(caminho), self.workdir)
+
+    def _sistema_iniciar_atualizador_instalado(self, caminho: Any) -> bool:
+        from .stdlib.sistema import iniciar_atualizador_instalado
+        return bool(iniciar_atualizador_instalado(str(caminho), self.workdir))
 
     def _sistema_ler_dados(self, caminho: Any) -> str:
         p = Path(str(caminho))
