@@ -1,0 +1,13 @@
+metrica,valor
+mul_instructions_total,0
+mul_in_matvec_functions,0
+zero_mul_assembly,True
+codecs_all_ok,True
+page_alignment_ok,True
+abliteration_residual,1.0375892893493318e-16
+abliteration_orth_pct,100.0
+lru_hits,1
+lru_evictions,12
+engine_equivalent_exact,True
+engine_median_tokens_per_s,511.1837417747419
+engine_median_ms_per_token,1.956243750100839

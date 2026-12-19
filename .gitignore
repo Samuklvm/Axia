@@ -28,6 +28,9 @@ build/
 # Large local model caches (never commit GGUF / LLM weights)
 .cache_models/
 *.gguf
+*.axpkg
+*.safetensors
+*.axpkg.part
 
 # Saidas de execucoes .ax / chat
 axia_lang_out/

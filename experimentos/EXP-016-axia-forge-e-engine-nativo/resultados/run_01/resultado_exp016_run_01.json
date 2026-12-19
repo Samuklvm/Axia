@@ -1,0 +1,252 @@
+{
+  "exp": "EXP-016",
+  "run": "run_01",
+  "forge_engine": "Axia-Forge .axpkg v1 + Axia Engine C/AVX2 0-MUL",
+  "forge": {
+    "codecs_roundtrip_ok": {
+      "Q8_EMBED": true,
+      "T3_DYADIC_LUT": true,
+      "GHP_BANACH_V1": true,
+      "Q16_FIXED": true
+    },
+    "codecs_all_ok": true,
+    "page_size": 262144,
+    "page_alignment_ok": true,
+    "conversion": {
+      "tensors": 7,
+      "moe_tensors": 3,
+      "dense_tensors": 4,
+      "layers_moe": [
+        0
+      ],
+      "codecs": {
+        "Q8_EMBED": 6,
+        "Q16_FIXED": 1
+      },
+      "total_size": 1843200,
+      "data_offset": 262144,
+      "page_size": 262144,
+      "source_bytes": 52204,
+      "sha256": "8930c67cf65a242eec5d3bd0306e9022ec8b55f05cdb983a0d7582e7d97e9bbc"
+    },
+    "lru_reader": {
+      "max_hot_mib": 0.5,
+      "stats_after_1pass": {
+        "pages_loaded": 1,
+        "hits": 0,
+        "misses": 1,
+        "evictions": 0,
+        "hot_pages": 1,
+        "max_hot_pages": 2,
+        "hot_bytes": 262144,
+        "max_hot_mib": 0.5,
+        "page_size": 262144
+      },
+      "stats_after_2pass": {
+        "pages_loaded": 14,
+        "hits": 1,
+        "misses": 14,
+        "evictions": 12,
+        "hot_pages": 2,
+        "max_hot_pages": 2,
+        "hot_bytes": 524288,
+        "max_hot_mib": 0.5,
+        "page_size": 262144
+      },
+      "evictions_happened": true,
+      "hits_happened": true
+    },
+    "tamper_detected": true,
+    "abliteration": {
+      "matrix_shape": [
+        64,
+        72
+      ],
+      "lambda": 1.0,
+      "residual_ratio": 1.0375892893493318e-16,
+      "proj_norm_before": 8.761027473651497,
+      "proj_norm_after": 9.09034827035603e-16,
+      "orthogonal_energy_preserved_pct": 100.0,
+      "residual_ok": true,
+      "orthogonal_ok": true,
+      "preserved_pct": 100.0,
+      "streaming_file_ok": true,
+      "streaming_modified": 3,
+      "streaming_max_residual": 1.405889478732105e-16,
+      "streaming_min_orth_pct": 100.0
+    }
+  },
+  "engine": {
+    "axpkg": {
+      "path_name": "toy_transformer.axpkg",
+      "total_size": 5509120,
+      "tensors": 21,
+      "data_pages": 21,
+      "page_size": 262144,
+      "data_offset": 262144,
+      "page_alignment_ok": true,
+      "global_sha256": "e80e070d5158d3fbc6af5c537d54f460706a5c038214afc50c7d68862e2c68df"
+    },
+    "native_audit": {
+      "asm_lines": 8959,
+      "mul_instructions_total": 0,
+      "mul_in_matvec_functions": 0,
+      "zero_mul_assembly": true,
+      "zero_mul_matvec": true,
+      "avx2_ymm_lines": 207,
+      "vpaddd_mentions": 20,
+      "vpmovsxbd_mentions": 5,
+      "matvec_functions": [
+        "axia_matvec_q8",
+        "axia_matvec_q8_add"
+      ]
+    },
+    "equivalence": {
+      "prompt": "axia",
+      "tokens": [
+        0,
+        23,
+        8,
+        0
+      ],
+      "exact_all": true,
+      "max_abs_diff": 0,
+      "positions": [
+        {
+          "pos": 0,
+          "token": 0,
+          "max_abs_diff": 0,
+          "logits_head": [
+            -206,
+            474,
+            -500,
+            -733
+          ]
+        },
+        {
+          "pos": 1,
+          "token": 23,
+          "max_abs_diff": 0,
+          "logits_head": [
+            -577,
+            53,
+            652,
+            175
+          ]
+        },
+        {
+          "pos": 2,
+          "token": 8,
+          "max_abs_diff": 0,
+          "logits_head": [
+            -4,
+            -313,
+            -104,
+            497
+          ]
+        },
+        {
+          "pos": 3,
+          "token": 0,
+          "max_abs_diff": 0,
+          "logits_head": [
+            -204,
+            480,
+            -496,
+            -730
+          ]
+        }
+      ],
+      "cache_after_equiv": {
+        "pages_loaded": 168,
+        "hits": 0,
+        "misses": 168,
+        "evictions": 152,
+        "hot_pages": 16,
+        "max_hot_pages": 16,
+        "hot_bytes": 4194304,
+        "max_hot_mib": 4.0,
+        "page_size": 262144
+      }
+    },
+    "generation": {
+      "tokens": [
+        31,
+        19,
+        38,
+        39,
+        41,
+        61,
+        6,
+        7,
+        33,
+        59,
+        45,
+        60
+      ],
+      "text": "5t,!-\ngh7\")'",
+      "deterministic_same_seed": true,
+      "cancelled_after_tokens": 3,
+      "cancelled": true,
+      "anti_loop_detector_ok": true
+    },
+    "benchmark": {
+      "median_ms": 31.299900001613423,
+      "median_tokens_per_s": 511.1837417747419,
+      "median_ms_per_token": 1.956243750100839,
+      "matvec_calls_per_token": 17.8125,
+      "runs": [
+        {
+          "ms": 30.948500003432855,
+          "tokens": 16,
+          "tokens_per_s": 516.9878991946381,
+          "matvec_calls": 285
+        },
+        {
+          "ms": 31.30639999289997,
+          "tokens": 16,
+          "tokens_per_s": 511.0776072505515,
+          "matvec_calls": 285
+        },
+        {
+          "ms": 31.299900001613423,
+          "tokens": 16,
+          "tokens_per_s": 511.1837417747419,
+          "matvec_calls": 285
+        }
+      ]
+    },
+    "lru_final": {
+      "pages_loaded": 2121,
+      "hits": 0,
+      "misses": 2121,
+      "evictions": 2105,
+      "hot_pages": 16,
+      "max_hot_pages": 16,
+      "hot_bytes": 4194304,
+      "max_hot_mib": 4.0,
+      "page_size": 262144
+    },
+    "real_open_model": {
+      "safetensors_in_cache_models": [],
+      "gguf_in_cache_models": [
+        "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf"
+      ],
+      "note": "GGUF nao e convertido pelo conversor Safetensors; nenhum peso e commitado."
+    }
+  },
+  "summary": {
+    "mul_instructions_total": 0,
+    "mul_in_matvec_functions": 0,
+    "zero_mul_assembly": true,
+    "codecs_all_ok": true,
+    "page_alignment_ok": true,
+    "abliteration_residual": 1.0375892893493318e-16,
+    "abliteration_orth_pct": 100.0,
+    "lru_hits": 1,
+    "lru_evictions": 12,
+    "engine_equivalent_exact": true,
+    "engine_median_tokens_per_s": 511.1837417747419,
+    "engine_median_ms_per_token": 1.956243750100839
+  }
+}

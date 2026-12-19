@@ -177,6 +177,68 @@ def cmd_chat(args: argparse.Namespace) -> int:
     return int(chat_main(argv) or 0)
 
 
+def cmd_forge(args: argparse.Namespace) -> int:
+    import json
+    if args.forge_cmd == "inspect":
+        from axia_forge.axpkg import inspect_axpkg
+        info = inspect_axpkg(args.file)
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0
+    if args.forge_cmd == "convert":
+        from axia_forge.converter import convert_safetensors_to_axpkg
+        from axia_forge.abliterate import abliterate_safetensors_file
+        model = {}
+        tokenizer = {}
+        if args.model_json:
+            model = json.loads(Path(args.model_json).read_text(encoding="utf-8"))
+        if args.tokenizer_json:
+            tokenizer = json.loads(Path(args.tokenizer_json).read_text(encoding="utf-8"))
+        shards = [Path(x) for x in args.inputs]
+        if args.abliterate_direction:
+            import numpy as np
+            direction = np.load(args.abliterate_direction)
+            out_dir = Path(args.abliterated_dir or (Path(args.out).parent / "abliterated_shards"))
+            out_dir.mkdir(parents=True, exist_ok=True)
+            new_shards = []
+            for s in shards:
+                dst = out_dir / s.name
+                abliterate_safetensors_file(s, direction, out_path=dst, lam=float(args.lam))
+                new_shards.append(dst)
+            shards = new_shards
+        res = convert_safetensors_to_axpkg(shards, args.out, model=model, tokenizer=tokenizer)
+        summary = {k: res[k] for k in ("out_path", "total_size", "data_offset", "page_size",
+                                       "tensors", "moe_tensors", "dense_tensors", "codecs", "sha256")}
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+    raise SystemExit("subcomando forge invalido")
+
+
+def cmd_engine(args: argparse.Namespace) -> int:
+    import json
+    from axia_engine.runtime import AxiaEngine
+    with AxiaEngine(args.model, max_hot_mib=float(args.hot_mib)) as eng:
+        if args.engine_cmd == "bench":
+            res = eng.benchmark(new_tokens=int(args.tokens), repeats=int(args.repeats), seed=int(args.seed))
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.engine_cmd == "chat":
+            if args.no_stream:
+                res = eng.generate(args.prompt, max_new_tokens=int(args.max_new), seed=int(args.seed),
+                                   top_k=int(args.top_k), stream=False)
+                print(res.get("text", ""))
+                print(json.dumps({k: res.get(k) for k in ("tokens", "elapsed_ms", "tokens_per_s", "cancelled", "anti_loop_events")}, ensure_ascii=False))
+            else:
+                for ev in eng.generate(args.prompt, max_new_tokens=int(args.max_new), seed=int(args.seed),
+                                       top_k=int(args.top_k), stream=True):
+                    if ev.get("type") == "token":
+                        print(ev.get("piece", ""), end="", flush=True)
+                    elif ev.get("type") == "done":
+                        print()
+                        print(json.dumps({k: ev.get(k) for k in ("tokens", "elapsed_ms", "tokens_per_s", "cancelled", "anti_loop_events")}, ensure_ascii=False))
+            return 0
+    raise SystemExit("subcomando engine invalido")
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="axia", description="Axia v0.1 — compilador, verificador e runtime executavel")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -207,6 +269,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
     p.add_argument("--no-llm", action="store_true", help="inicia explicitamente sem LLM local")
     p.set_defaults(func=cmd_app)
+    p = sub.add_parser("forge", help="Axia-Forge: converte .safetensors em .axpkg v1 e inspeciona")
+    fs = p.add_subparsers(dest="forge_cmd", required=True)
+    pc = fs.add_parser("convert", help="converte shards .safetensors em .axpkg v1 (streaming)")
+    pc.add_argument("inputs", nargs="+")
+    pc.add_argument("--out", required=True)
+    pc.add_argument("--model-json", default=None)
+    pc.add_argument("--tokenizer-json", default=None)
+    pc.add_argument("--abliterate-direction", default=None)
+    pc.add_argument("--abliterated-dir", default=None)
+    pc.add_argument("--lam", type=float, default=1.0)
+    pc.set_defaults(func=cmd_forge)
+    pi = fs.add_parser("inspect", help="inspeciona header, manifesto, codecs e páginas de um .axpkg")
+    pi.add_argument("file")
+    pi.set_defaults(func=cmd_forge)
+    p = sub.add_parser("engine", help="Axia Engine nativo C/AVX2 0-MUL para modelos .axpkg")
+    es = p.add_subparsers(dest="engine_cmd", required=True)
+    pb = es.add_parser("bench", help="benchmark de inferência nativa")
+    pb.add_argument("model")
+    pb.add_argument("--tokens", type=int, default=16)
+    pb.add_argument("--repeats", type=int, default=2)
+    pb.add_argument("--seed", type=int, default=42)
+    pb.add_argument("--hot-mib", type=float, default=4.0)
+    pb.set_defaults(func=cmd_engine)
+    pch = es.add_parser("chat", help="geração de texto streaming com cancelamento")
+    pch.add_argument("model")
+    pch.add_argument("--prompt", default="axia")
+    pch.add_argument("--max-new", type=int, default=24)
+    pch.add_argument("--seed", type=int, default=42)
+    pch.add_argument("--top-k", type=int, default=8)
+    pch.add_argument("--hot-mib", type=float, default=4.0)
+    pch.add_argument("--no-stream", action="store_true")
+    pch.set_defaults(func=cmd_engine)
     p = sub.add_parser("ui", help="abre a Aria Studio (Portal-DBSP) no navegador")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")

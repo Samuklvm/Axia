@@ -6,7 +6,7 @@ importar axia.nucleo;
 
 fn inicializar_registro() -> Inteiro {
     registro.registrar("cortex", "axia_q16_v6", contrato="encode_static;topk_l1_avx2;mul=0;avx2;gen3=qcm_morph_v1;EXP-013", versao="v6");
-    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=compacto;modelo=Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", versao="perfil-compacto");
+    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=compacto;modelo=Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf;engine=axia_engine_native;axpkg=v1;EXP-016", versao="perfil-compacto");
     registro.registrar("memoria", "verbatim_delta_dbsp", contrato="bloco>=256KiB;bitemporal;taint_guard;gen3=dems_trs_v1;EXP-014", versao="v1");
     registro.registrar("codec", "ghp_banach_v1", contrato="wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007;gen3=bt_morse_vcm_v1;auditor=b8_holonomy_guard;EXP-015", versao="v1");
     registro.registrar("ferramentas", "busca_web_untrusted", contrato="taint_guard;io.web;timeout<=8s;auditor=sheaf_h1_guard", versao="v1");
@@ -171,6 +171,7 @@ fn gen3_catalogo() -> Texto {
     out = out + "  [memoria] dems_trs_v1 · DEMS 2^Delta XNOR+popcnt + Sobol 256 vias + TRS BCKW · EXP-014\n";
     out = out + "  [codec] bt_morse_vcm_v1 · Bruhat-Tits T2 + Morse Forman 600x + paginacao 256 KiB · EXP-015\n";
     out = out + "  [codec] b8_holonomy_guard · fibrado B8 4B/aresta; holonomia 0 em ciclos consistentes e 100% deteccao de contradicao";
+    out = out + "\n  [reasoner] axia_engine_native · Axia Engine C/AVX2 0-MUL + Axia-Forge .axpkg v1 (paginas 256 KiB, LRU, abliteration) · EXP-016";
     retorne out;
 }
 
