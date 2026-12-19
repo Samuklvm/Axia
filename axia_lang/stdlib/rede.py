@@ -222,6 +222,37 @@ def asset_release(bruto_json: Any, prefixo: str = "Axia-Aria-Setup-") -> str:
     return json.dumps({"nome": "", "url": ""}, ensure_ascii=False)
 
 
+def release_mais_recente(bruto_json: Any) -> str:
+    """Aceita objeto de release ou lista /releases e devolve o JSON do release de maior semver (inclui prereleases)."""
+    try:
+        data = json.loads(str(bruto_json))
+    except Exception:
+        return ""
+    if isinstance(data, dict):
+        return json.dumps(data, ensure_ascii=False)
+    if not isinstance(data, list):
+        return ""
+    def _key(rel: Dict[str, Any]):
+        tag = str(rel.get("tag_name") or "").strip().lstrip("vV")
+        main = tag.split("-", 1)[0]
+        nums = []
+        for part in main.split("."):
+            try:
+                nums.append(int(re.sub(r"[^0-9].*$", "", part) or 0))
+            except Exception:
+                nums.append(0)
+        while len(nums) < 3:
+            nums.append(0)
+        pre = tag.split("-", 1)[1] if "-" in tag else ""
+        # estável (sem sufixo) > prerelease para o mesmo número; alpha/beta lexical
+        return (nums[0], nums[1], nums[2], 1 if not pre else 0, pre)
+    rels = [r for r in data if isinstance(r, dict) and not r.get("draft")]
+    if not rels:
+        return ""
+    best = max(rels, key=_key)
+    return json.dumps(best, ensure_ascii=False)
+
+
 def html_release(bruto_json: Any) -> str:
     data = _release_json_dict(bruto_json)
     url = str(data.get("html_url") or "").strip()
@@ -239,5 +270,5 @@ __all__ = [
     "MAX_TIMEOUT_S", "buscar_web", "ler_pagina", "inteiro", "json_campo", "json_escapar",
     "json_inserir", "json_lista", "json_obj", "obter_json",
     "reset_http_transport", "sanitizar_notas", "sanitizar_texto", "set_http_transport",
-    "notas_release", "asset_release", "html_release", "RELEASE_URL_PREFIX", "RELEASE_DOWNLOAD_PREFIX",
+    "notas_release", "asset_release", "html_release", "release_mais_recente", "RELEASE_URL_PREFIX", "RELEASE_DOWNLOAD_PREFIX",
 ]

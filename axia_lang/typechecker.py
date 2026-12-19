@@ -1233,7 +1233,7 @@ class TypeChecker:
                     params=[TypeParam(kind="type", type=TypeExpr(base="Json"))],
                     resources=["io.web"],
                 )
-            if method in ("sanitizar_notas", "notas_release", "asset_release", "html_release"):
+            if method in ("sanitizar_notas", "notas_release", "asset_release", "html_release", "release_mais_recente"):
                 for a in call.args:
                     self.infer_expr(a.value, ctx)
                 return TypeInfo("Texto", provenance="trusted")

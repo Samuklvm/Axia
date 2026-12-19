@@ -978,7 +978,8 @@ class Runtime:
             "sanitizar_notas": self._rede_sanitizar_notas,
             "notas_release": self._rede_notas_release,
             "asset_release": self._rede_asset_release,
-            "html_release": self._rede_html_release}),
+            "html_release": self._rede_html_release,
+            "release_mais_recente": self._rede_release_mais_recente}),
             "sistema": Namespace("sistema", {
                 "ram_atual": self._sistema_ram_atual,
                 "versao": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["versao"]).versao(),
@@ -1251,6 +1252,10 @@ class Runtime:
     def _rede_html_release(self, bruto_json: Any) -> str:
         from .stdlib.rede import html_release
         return html_release(bruto_json)
+
+    def _rede_release_mais_recente(self, bruto_json: Any) -> str:
+        from .stdlib.rede import release_mais_recente
+        return release_mais_recente(bruto_json)
 
     def _sistema_ram_atual(self) -> Dict[str, Any]:
         from .stdlib.sistema import ram_processo_mb

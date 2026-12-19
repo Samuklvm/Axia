@@ -91,12 +91,17 @@ fn json_update_offline(status: Texto, mensagem: Texto) -> Texto {
 
 fn verificar_update_json() -> Texto {
     let atual: Texto = sistema.versao();
-    let url: Texto = "https://api.github.com/repos/samuklvm/axia/releases/latest";
-    let bruto: Texto[Json][untrusted] = rede.obter_json(url, timeout=5s);
-    se bruto == "" {
+    // /releases (lista) inclui prereleases (alpha/beta); escolhemos o maior semver via conector seguro
+    let url: Texto = "https://api.github.com/repos/samuklvm/axia/releases?per_page=20";
+    let lista_raw: Texto[Json][untrusted] = rede.obter_json(url, timeout=5s);
+    se lista_raw == "" {
         retorne json_update_offline("offline", "Sem conexão com o GitHub — mostrando as novidades desta versão.");
     }
-    let tag_bruta: Texto[Natural][untrusted] = json_campo(bruto, "tag_name");
+    let bruto: Texto = rede.release_mais_recente(lista_raw);
+    se bruto == "" {
+        retorne json_update_offline("sem_release", "A lista de Releases não retornou tag_name; dado externo ignorado com segurança.");
+    }
+    let tag_bruta: Texto = json_campo(bruto, "tag_name");
     se tag_bruta == "" {
         retorne json_update_offline("sem_release", "A Release não retornou tag_name; dado externo ignorado com segurança.");
     }
