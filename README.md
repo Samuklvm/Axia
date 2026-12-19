@@ -153,4 +153,20 @@ texto_seguro(baixar_update()); // OK: escapado/sanitizado
 - **Integridade científica:** resultados históricos `EXP-001..EXP-006/resultados/run_01` são preservados por SHA-256; novos runs usam `run_02+` e nunca sobrescrevem história.
 - **Roadmap (`EXP-007+`):** codecs sub-bit / patches diferenciais `ΔW`, `Axia Engine` nativo (substituindo o driver LLM), operadores geométricos adicionais, compilador *self-hosted* em `.ax`, WebView/portal multi-plataforma e empacotamento assinado para Release `v1.0`.
 
+
+
+---
+
+## Codecs Cognitivos Geração 1 & 2 (silício local 0-MUL — `EXP-007..012`)
+
+| Exp | Codec | 0-MUL `.s` | Resultado real (`run_01`) |
+| --- | --- | ---: | --- |
+| [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach (Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`) | `0` | erro de reconstrução Wavelet `0`; Golay 729/d_min=5; `bpw` **0.4542** (sem k_b) / **0.5792** (com k_b) < `0,9063` |
+| [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | AUROC **1.0** / ε_xtalk **1.0**; p50 **7.2 µs**; 5 merges com certificado de Banach e esquecimento `0%` |
+| [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ (Lie/Lyndon-Hall) | `0` | saturação `sl32` **100.0%**; `det=1`; reversão `0`; `bpw=0.1885` |
+| [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX (Eisenstein/Kerdock/IHT) | `0` | ganho Eisenstein `+3.403 dB`; cosseno zona segura **1.0**; colapso em `L=0,32`; AUROC ε_xtalk **0.9959** |
+| [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ (MGG/Pontryagin/tANS) + HOGW-ΔΦ (SLP/Walsh/Hopf) | `0` | ganho NARMA-10/20 **98.8% / 99.13%** na borda do caos; SLP erro `0`, `12.06 µs` vs CSR `322.91 µs`; Hopf erro `0` |
+
+Todos os kernels C/AVX2 foram auditados com `mul_instructions_total == 0` (`imul/mul/pmul*/vpmul*/vfmadd* = 0`). `aria/core/registro.ax` pluga `codec=ghp_banach_v1` e `sheaf_h1_guard` no Portão `⊢`.
+
 <p align="center"><sub>Axia · Aria Studio · Cálculo ΔΦ — 0-MUL, proveniência formal, verificação em tempo de compilação e pesquisa reproduzível.</sub></p>

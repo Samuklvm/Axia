@@ -1,0 +1,24 @@
+trilha,metrica,valor
+RPSP,NARMA-10,"{""mse_por_rho"": {""0.42"": 0.000518, ""0.88"": 0.000171, ""1.33"": 0.00019}, ""static_mlp_ternary_iso_bit_mse"": 0.014198, ""ganho_borda_caos_pct"": 98.8, ""degradacao_fora_janela"": true}"
+RPSP,NARMA-20,"{""mse_por_rho"": {""0.42"": 0.000579, ""0.88"": 0.000265, ""1.33"": 0.000293}, ""static_mlp_ternary_iso_bit_mse"": 0.030564, ""ganho_borda_caos_pct"": 99.13, ""degradacao_fora_janela"": true}"
+RPSP,controle_iid_estatico,"{""mse_por_rho"": {""0.42"": 0.98558, ""0.88"": 0.95043, ""1.33"": 1.016555}, ""static_mse"": 0.917985, ""reservatorio_vence"": false}"
+RPSP,mgg_matriz_bytes,0
+RPSP,tans_supermask_overhead_bpw,0.037
+RPSP,tans_overhead_le_0_05,True
+HOGW,slp_layers,32
+HOGW,slp_width,32
+HOGW,slp_terms_per_row,2
+HOGW,density_bpw,0.0625
+HOGW,slp_error_numerico_exato,0
+HOGW,slp_operacoes_soma,1024
+HOGW,csr_operacoes_soma,2048
+HOGW,slp_tempo_us,12.06
+HOGW,csr_tempo_us,322.91
+HOGW,slp_mais_rapido_que_csr,True
+HOGW,menos_somas_que_csr,True
+HOGW,walsh_paridade_exata_pct,100.0
+HOGW,walsh_10_paridades_exatas,100
+HOGW,dyadic_max_error,0.00194
+HOGW,chebyshev_max_error,0.00049
+HOGW,hopf_rollback_erro_q16_apos_64,0.0
+HOGW,hopf_under_1e_3,True

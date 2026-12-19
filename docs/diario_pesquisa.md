@@ -200,3 +200,13 @@
 - **Reorganizacao (`9e4ded5`):** `pyproject.toml` com extras `[desktop]`/`[dev]`, consoles `axia` e `aria`; `pip install -e ".[desktop]"` validado no `.venv`; `aria modules`, `aria update --check`, `axia check aria/app/aria_desktop.ax` operacionais.
 - **Documentacao:** 4 READMEs completos e sincronizados (PT/EN/ZH-CN/JA) com botoes de idioma, diagrama Mermaid, placar honesto dos Portoes 1–7, guia do repositorio e quickstart; `scripts/check_readme_links.py` valida 192 links relativos com 0 quebrados. Especificacao `01`, relatorio de auditoria e diario atualizados.
 - **Estado:** suite completa 100% verde; integridade SHA-256 dos resultados historicos preservada; nenhum `.gguf` rastreado; pronto para a Release **v0.1.0**.
+
+
+---
+
+## 2026-12-18 | Sessao #18 - Codecs Gen-1/Gen-2 em silicio local (EXP-007/009/010/011/012) + conversa natural da Aria
+
+- **Bloco 1 (conversa natural):** `aria/core/agente_aria.ax` ganhou `classificar_rota` (System 1 apenas para `/...`, escritas/leituras DBSP exatas e ataques TaintGuard; toda conversa natural -> `auto_wake_system2`), `montar_contexto`/`montar_historico` (RAM, fatos, módulos, 8 trocas), personalidade concisa e fallback natural sem template repetido; UI mostra "Acordando LLM local (~1,3 s)..." e pílula `LLM Ativo · X,XX GB`; teste live real aprovado com respostas distintas para duas perguntas naturais.
+- **Bloco 2:** formalizados `docs/teoria/06` (Wyner-Ziv `0,9063 bpw`, GHP-Banach `0,457/0,577 bpw`, WZ-ΔΦ, Sheaf-⊢) e `docs/teoria/07` (CLS-Lie, EK-SMUX, RPSP MGG/Pontryagin/tANS, HOGW SLP/Walsh/Hopf, orçamento `0,1128 bpw = 141,9×`).
+- **Bloco 3:** `EXP-007` GHP-Banach 0-MUL: Wavelet 5/3 reversão erro `0`, Golay `[11,6,5]_3` 729 palavras `d_min=5`, `bpw=0.4542/0.5792`, assembly `0` MUL. `EXP-009` Sheaf-⊢ 0-MUL: AUROC `1.0/1.0`, p50 `7.2 µs`, 5 patches REM-ΔW com certificado intacto e esquecimento `0.00%`. Plugados em `registro.ax` (`codec=ghp_banach_v1`) e no Escudo.
+- **Bloco 4:** `EXP-010` CLS-Lie 0-MUL: saturação `sl32` `100.0%`, `det=1`, reversão `0`, ganho Lyndon-Hall `>=1,8×`, `bpw=0.1885`. `EXP-011` EK-SMUX 0-MUL: ganho Eisenstein `+3.403 dB`, cosseno zona segura `1.0`, colapso `L=0.32` cosseno `0.0`, AUROC xtalk `0.9959`. `EXP-012` 0-MUL: RPSP ganhos `98.8%/99.13%`, HOGW SLP erro `0`, `12.06 µs` vs CSR `322.91 µs`, Walsh `100%`, Hopf erro `0.0`.

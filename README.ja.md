@@ -153,4 +153,20 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 - **科学的完全性：** 過去の `EXP-001..EXP-006/resultados/run_01` は SHA-256 で保持され、新しい実行は `run_02+` を使用し履歴を上書きしません。
 - **ロードマップ（`EXP-007+`）：** サブビットコーデック / 差分 `ΔW` パッチ、ネイティブ `Axia Engine`（LLM ドライバ置換）、追加の幾何演算子、`.ax` セルフホストコンパイラ、クロスプラットフォーム WebView/Portal、`v1.0` 向け署名パッケージング。
 
+
+
+---
+
+## 第 1・第 2 世代コグニティブコーデック（ローカル 0-MUL シリコン検証 — `EXP-007..012`）
+
+| 実験 | コーデック | 0-MUL `.s` | 実測結果（`run_01`） |
+| --- | --- | ---: | --- |
+| [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach（Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`） | `0` | Wavelet 再構成誤差 `0`；Golay 729 / d_min=5；`bpw` **0.4542** / **0.5792** < `0.9063` |
+| [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | AUROC **1.0** / ε_xtalk **1.0**；p50 **7.2 µs**；5 回マージで Banach 証明書維持・忘却率 `0%` |
+| [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ（Lie/Lyndon-Hall） | `0` | `sl32` 飽和 **100.0%**；`det=1`；可逆誤差 `0`；`bpw=0.1885` |
+| [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX（Eisenstein/Kerdock/IHT） | `0` | Eisenstein 利得 `+3.403 dB`；安全域コサイン **1.0**；`L=0.32` で崩壊；ε_xtalk AUROC **0.9959** |
+| [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ（MGG/Pontryagin/tANS）+ HOGW-ΔΦ（SLP/Walsh/Hopf） | `0` | カオス縁 NARMA-10/20 利得 **98.8% / 99.13%**；SLP 誤差 `0`、`12.06 µs` vs CSR `322.91 µs`；Hopf 誤差 `0` |
+
+全 C/AVX2 カーネルは `mul_instructions_total == 0` を監査済み。`aria/core/registro.ax` が `codec=ghp_banach_v1` と `sheaf_h1_guard` をゲート `⊢` に接続します。
+
 <p align="center"><sub>Axia · Aria Studio · ΔΦ 計算 —— 0-MUL、形式的プロヴェナンス、コンパイル時検証、再現可能な研究。</sub></p>

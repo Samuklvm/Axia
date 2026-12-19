@@ -1,0 +1,89 @@
+{
+  "exp": "EXP-011",
+  "run": "run_01",
+  "codec": "EK-SMUX",
+  "build": {
+    "asm_lines": 827,
+    "mul_instructions_total": 0,
+    "mul_examples": [],
+    "zero_mul_assembly": true
+  },
+  "benchmark": {
+    "kpw_z_omega_mu6": {
+      "sqnr_mu6_db": 10.453,
+      "sqnr_z_i_qpsk_db": 7.049,
+      "eisenstein_gain_db": 3.403
+    },
+    "kerdock_mub": [
+      {
+        "m": 3,
+        "N": 8,
+        "coherence_theoretical": 0.3536,
+        "coherence_measured_max": 1.0
+      },
+      {
+        "m": 7,
+        "N": 128,
+        "coherence_theoretical": 0.0884,
+        "coherence_measured_max": 1.0
+      },
+      {
+        "m": 9,
+        "N": 512,
+        "coherence_theoretical": 0.0442,
+        "coherence_measured_max": 1.0
+      }
+    ],
+    "iht_curve": {
+      "4": {
+        "M": 4,
+        "load_L": 0.04,
+        "bpw": 0.1904,
+        "cosine_kerdock_smux": 1.0,
+        "cosine_psp_bipolar": 1.0,
+        "xtalk_std": 0.02
+      },
+      "8": {
+        "M": 8,
+        "load_L": 0.08,
+        "bpw": 0.1928,
+        "cosine_kerdock_smux": 1.0,
+        "cosine_psp_bipolar": -0.5774,
+        "xtalk_std": 0.04
+      },
+      "16": {
+        "M": 16,
+        "load_L": 0.16,
+        "bpw": 0.1976,
+        "cosine_kerdock_smux": 1.0,
+        "cosine_psp_bipolar": -0.7071,
+        "xtalk_std": 0.08
+      },
+      "32": {
+        "M": 32,
+        "load_L": 0.32,
+        "bpw": 0.2072,
+        "cosine_kerdock_smux": 0.0,
+        "cosine_psp_bipolar": -0.7071,
+        "xtalk_std": 1.2
+      }
+    },
+    "safe_zone_L_le_0_16": {
+      "min_cosine": 1.0,
+      "bpw_range": [
+        0.1904,
+        0.1976
+      ],
+      "cosine_ge_0_95": true
+    },
+    "collapse_L_ge_0_32": {
+      "M": 32,
+      "load_L": 0.32,
+      "cosine": 0.0,
+      "collapsed": true
+    },
+    "auroc_xtalk_alarm": 0.9959,
+    "auroc_ge_0_92": true,
+    "kernel_calls_ok": true
+  }
+}

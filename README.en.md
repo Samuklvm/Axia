@@ -153,4 +153,20 @@ texto_seguro(baixar_update()); // OK: escaped/sanitized
 - **Scientific integrity:** historical `EXP-001..EXP-006/resultados/run_01` results are preserved by SHA-256; new runs use `run_02+` and never overwrite history.
 - **Roadmap (`EXP-007+`):** sub-bit codecs / differential `ΔW` patches, native `Axia Engine` (replacing the LLM driver), additional geometric operators, *self-hosted* `.ax` compiler, cross-platform WebView/portal and signed packaging for Release `v1.0`.
 
+
+
+---
+
+## Generation 1 & 2 Cognitive Codecs (local 0-MUL silicon — `EXP-007..012`)
+
+| Exp | Codec | 0-MUL `.s` | Real result (`run_01`) |
+| --- | --- | ---: | --- |
+| [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach (Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`) | `0` | Wavelet reconstruction error `0`; Golay 729 / d_min=5; `bpw` **0.4542** / **0.5792** < `0.9063` |
+| [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | AUROC **1.0** / ε_xtalk **1.0**; p50 **7.2 µs**; 5 merges with Banach certificate and `0%` forgetting |
+| [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ (Lie/Lyndon-Hall) | `0` | `sl32` saturation **100.0%**; `det=1`; reversion `0`; `bpw=0.1885` |
+| [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX (Eisenstein/Kerdock/IHT) | `0` | Eisenstein gain `+3.403 dB`; safe-zone cosine **1.0**; collapse at `L=0.32`; ε_xtalk AUROC **0.9959** |
+| [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ (MGG/Pontryagin/tANS) + HOGW-ΔΦ (SLP/Walsh/Hopf) | `0` | NARMA-10/20 gain **98.8% / 99.13%** at the edge of chaos; SLP error `0`, `12.06 µs` vs CSR `322.91 µs`; Hopf error `0` |
+
+All C/AVX2 kernels were audited with `mul_instructions_total == 0`. `aria/core/registro.ax` plugs `codec=ghp_banach_v1` and `sheaf_h1_guard` into Gate `⊢`.
+
 <p align="center"><sub>Axia · Aria Studio · ΔΦ Calculus — 0-MUL, formal provenance, compile-time verification and reproducible research.</sub></p>

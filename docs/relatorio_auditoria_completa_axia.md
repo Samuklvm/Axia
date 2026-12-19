@@ -471,3 +471,20 @@ A suíte completa totaliza **104 testes em 17 arquivos**, todos verdes via runne
 - Suite completa (`python scripts/run_all_tests.py`): **100% verde** (offline; testes live opcionais pulados).
 - Integridade historica: **0 alteracoes** em `experimentos/*/resultados/run_01` (SHA-256 preservado); nenhum `.gguf` rastreado.
 - Portoes: 3, 4, 5, 6 e 7 **confirmados**; Portoes 1 e 2 **parciais/em pesquisa** (conforme tabela honesta dos READMEs).
+
+
+---
+
+## 10. Codecs Cognitivos Geração 1 & 2 em Silício Local (EXP-007, EXP-009, EXP-010, EXP-011, EXP-012)
+
+Todos os kernels C/AVX2 foram compilados com `ziglang cc -O3 -march=native -shared`, tiveram o disassembly `.s` auditado com **`mul_instructions_total == 0`** (`0` `imul/mul/pmul*/vpmul*/vfmadd*`) e foram executados na CPU local (Ryzen 5 5600GT). Artefatos JSON/CSV/PNG em `experimentos/EXP-*/resultados/run_01/`.
+
+| Exp | Codec / módulo | 0-MUL assembly | Métricas reais (run_01) |
+| --- | --- | ---: | --- |
+| `EXP-007` | GHP-Banach (Wavelet 5/3 + FWHT + Golay [11,6,5]_3) | `0` | Wavelet reversão erro `0`; Golay `729` palavras, `d_min=5`; **`bpw` sem k_b `0.4542`**, **com k_b 4 bits `0.5792`** (< 0,9063); cosine `0.8951`, MSE `4528153361.15`; vs FP16 `16`, Q4 `4`, Zstd-est `25.3429` |
+| `EXP-009` | Sheaf-⊢ H1 2-ádico + CoFact + REM-ΔW | `0` | 2.000 consultas: AUROC `1.0`, AUROC `ε_xtalk` `1.0`; latência p50 **`7.2 µs`** (< 10 µs); 5 merges REM-ΔW: Certificado de Banach `True`, esquecimento `0.00%` (< 1,5%) |
+| `EXP-010` | CLS-ΔΦ cisalhamentos Lie/Lyndon-Hall | `0` | Saturação `sl32` profundidade 4 **`100.0%`**; reversão 64 comutadores erro Q16 `0`; `det = 1`; ganho Lyndon-Hall vs V1-only `1.2435853506562499e+18×` (MSE V1 `1243585350.66` vs Lyndon `0.0`); dicionário `1536 B` (1,50 KiB); **`bpw = 0.1885`** |
+| `EXP-011` | EK-SMUX Eisenstein/Kerdock/IHT diádica | `0` | Ganho SQNR $\mathbb{Z}[\omega]$ vs $\mathbb{Z}[i]$ `+3.403 dB`; coerência MUB `m=3:1.0 (teor 0.3536), m=7:1.0 (teor 0.0884), m=9:1.0 (teor 0.0442)`; zona segura $L\le0.16$: cosseno mínimo **`1.0`** (`≥0,95`), bpw `0.1904–0.1976`; colapso $L=0.32$: cosseno `0.0`; **AUROC `ε_xtalk = 0.9959`** |
+| `EXP-012` | RPSP-ΔΦ (MGG/Pontryagin/tANS) + HOGW-ΔΦ (SLP/Walsh/Hopf) | `0` | RPSP: 0 bytes de matriz, overhead tANS `0.037 bpw`; NARMA-10 ganho **`98.8%`**, NARMA-20 **`99.13%`** na borda do caos (`ρ=0,88`), degradação fora da janela `ρ∈{0,42,1,33}`; HOGW: SLP 32 camadas erro numérico **`0`**, densidade `0.0625 bpw` (≤0,15), `12.06 µs` vs CSR `322.91 µs` (`True`), Walsh paridade `100.0%` exata, Hopf rollback erro `0.0` após 64 reversões |
+
+**Integração Aria:** `aria/core/registro.ax` passou a plugar `codec = ghp_banach_v1` (contrato `wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007`) e `sheaf_h1_guard` como auditor cohomológico no contrato de `ferramentas`/`TaintGuard`, exibido na aba **Escudo** e **Módulos** da Aria Studio.

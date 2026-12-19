@@ -153,4 +153,20 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 - **科学完整性：** 历史 `EXP-001..EXP-006/resultados/run_01` 结果通过 SHA-256 保留；新运行使用 `run_02+`，绝不覆盖历史。
 - **路线图（`EXP-007+`）：** 亚位编码 / 差分 `ΔW` 补丁、原生 `Axia Engine`（替代 LLM 驱动）、更多几何算子、`.ax` *自举* 编译器、跨平台 WebView/portal 以及面向 `v1.0` 的签名打包。
 
+
+
+---
+
+## 第一代与第二代认知编解码器（本地 0-MUL 硅验证 — `EXP-007..012`）
+
+| 实验 | 编解码器 | 0-MUL `.s` | 真实结果（`run_01`） |
+| --- | --- | ---: | --- |
+| [`EXP-007`](experimentos/EXP-007-codec-ghp-banach/) | GHP-Banach（Wavelet 5/3 + FWHT + Golay `[11,6,5]_3`） | `0` | Wavelet 重构误差 `0`；Golay 729 / d_min=5；`bpw` **0.4542** / **0.5792** < `0.9063` |
+| [`EXP-009`](experimentos/EXP-009-sheaf-cohomologia-e-rem-delta/) | Sheaf-⊢ H1 + CoFact + REM-ΔW | `0` | AUROC **1.0** / ε_xtalk **1.0**；p50 **7.2 µs**；5 次合并保持 Banach 证书且遗忘率 `0%` |
+| [`EXP-010`](experimentos/EXP-010-lie-carnot-lyndon/) | CLS-ΔΦ（Lie/Lyndon-Hall） | `0` | `sl32` 饱和 **100.0%**；`det=1`；可逆误差 `0`；`bpw=0.1885` |
+| [`EXP-011`](experimentos/EXP-011-eisenstein-kerdock-smux/) | EK-SMUX（Eisenstein/Kerdock/IHT） | `0` | Eisenstein 增益 `+3.403 dB`；安全区余弦 **1.0**；`L=0.32` 崩溃；ε_xtalk AUROC **0.9959** |
+| [`EXP-012`](experimentos/EXP-012-borda-caos-e-gramatica-hopf/) | RPSP-ΔΦ（MGG/Pontryagin/tANS）+ HOGW-ΔΦ（SLP/Walsh/Hopf） | `0` | 混沌边缘 NARMA-10/20 增益 **98.8% / 99.13%**；SLP 误差 `0`，`12.06 µs` vs CSR `322.91 µs`；Hopf 误差 `0` |
+
+所有 C/AVX2 内核均通过 `mul_instructions_total == 0` 审计；`aria/core/registro.ax` 将 `codec=ghp_banach_v1` 与 `sheaf_h1_guard` 接入门 `⊢`。
+
 <p align="center"><sub>Axia · Aria Studio · ΔΦ 微积分 —— 0-MUL、形式化来源追踪、编译期验证与可复现研究。</sub></p>

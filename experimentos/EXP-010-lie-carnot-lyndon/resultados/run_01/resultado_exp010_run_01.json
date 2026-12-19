@@ -1,0 +1,26 @@
+{
+  "exp": "EXP-010",
+  "run": "run_01",
+  "codec": "CLS-ΔΦ",
+  "build": {
+    "asm_lines": 706,
+    "mul_instructions_total": 0,
+    "mul_examples": [],
+    "zero_mul_assembly": true
+  },
+  "benchmark": {
+    "sl32_saturation_rank": 1023,
+    "sl32_dim": 1023,
+    "sl32_saturation_pct": 100.0,
+    "reversion_error_q16": 0,
+    "determinant_exact": 1,
+    "determinant_equiv_1": true,
+    "lyndon_gain_vs_v1only": 1.2435853506562499e+18,
+    "v1only_mse": 1243585350.66,
+    "lyndon_mse": 0.0,
+    "dictionary_bytes": 1536,
+    "bpw": 0.1885,
+    "n_commutators": 64,
+    "commutators_reverted": 16
+  }
+}
