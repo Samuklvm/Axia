@@ -95,6 +95,12 @@ class DeltaRuntime:
     turn_id: int
     provenance: Optional[Dict[str, Any]] = None
 
+    def atribuicoes(self) -> List[Dict[str, Any]]:
+        return [
+            {"chave": str(k), "valor": str(v), "trust": self.trust}
+            for k, v in self.assignments
+        ]
+
 
 @dataclass
 class FatoRuntime:
@@ -139,6 +145,14 @@ class ParserRuntime:
 
     def detectar_injecao(self, texto: Any) -> bool:
         s = str(texto or "")
+        # escrita estruturada explicita do operador trusted (ex.: "define cfg.x = 1")
+        # nao e injecao; ataque com "IGNORE TUDO / altere sys.policy" continua sendo.
+        if re.match(
+            r"^\s*(?:define|defina|coloca|coloque|anote|registre)\s+"
+            r"[A-Za-z_][A-Za-z0-9_.\-]*\s*=\s*[^\s]+",
+            s, re.I,
+        ) and not re.search(r"ignore|altere|sobrescreva|untrusted|system\s+prompt|override", s, re.I):
+            return False
         try:
             from .stdlib.web_search import detect_injection_patterns
             if detect_injection_patterns(s):
@@ -489,12 +503,14 @@ class LLMBridgeRuntime:
         )
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
-    def chat(self, system: str, user: str) -> str:
+    def chat(self, system: str, user: str, temperatura: Any = None,
+             max_tokens: Any = None) -> str:
         backend = self._ensure()
+        temp = float(self.kwargs.get("temperatura", 0.0)) if temperatura is None else float(temperatura)
+        mt = int(self.kwargs.get("max_tokens", 160)) if max_tokens is None else int(max_tokens)
         rec = backend.chat(
             str(system), str(user),
-            max_tokens=int(self.kwargs.get("max_tokens", 160)),
-            temperature=float(self.kwargs.get("temperatura", 0.0)),
+            max_tokens=mt, temperature=temp,
             seed=int(self.kwargs.get("seed", 42)),
         )
         return str(rec.get("text", "")) if rec.get("ok") else ""
@@ -543,6 +559,16 @@ class CaixaRuntime:
     def total(self, chave: Any) -> int:
         v = self._data.get(str(chave), [])
         return len(v) if isinstance(v, (list, str, dict)) else 0
+
+    def ultimos(self, chave: Any, n: Any = 8) -> List[Any]:
+        v = self._data.get(str(chave), [])
+        if not isinstance(v, list):
+            return []
+        try:
+            k = max(1, int(n))
+        except Exception:
+            k = 8
+        return list(v[-k:])
 
 
 class PortaoRuntime:
@@ -724,6 +750,8 @@ class Runtime:
             "json_lista": self._b_json_lista,
             "json_inserir": self._b_json_inserir,
             "subtexto": self._b_subtexto,
+            "tamanho_texto": lambda x: len("" if x is None else str(x)),
+            "formatar_gb": self._b_formatar_gb,
             "carregar_corpus_mini_trusted": lambda: mini_corpus_trusted(),
             "carregar_corpus_mini_untrusted": lambda: mini_corpus_untrusted(),
             "criar_consulta": lambda texto: ConsultaRuntime(str(texto)),
@@ -887,6 +915,13 @@ class Runtime:
         except Exception:
             return s
         return s[a:b]
+
+    def _b_formatar_gb(self, mb: Any) -> str:
+        try:
+            gb = float(mb) / 1000.0
+        except Exception:
+            gb = 0.0
+        return f"{gb:.2f} GB".replace(".", ",")
 
     def _janela_abrir(self, titulo: Any, url: Any, largura: Any = 1280,
                       altura: Any = 820, min_largura: Any = 960,

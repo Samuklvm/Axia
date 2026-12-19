@@ -1354,6 +1354,14 @@ class TypeChecker:
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Texto", provenance="trusted")
+        if name == "tamanho_texto":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Inteiro", provenance="trusted")
+        if name == "formatar_gb":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Texto", provenance="trusted")
         raise AxiaTypeError(f"funcao global desconhecida: {name}", call)
 
     def _infer_taint_call(self, method: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
@@ -1393,6 +1401,17 @@ class TypeChecker:
 
     def _infer_method_call(self, rt: TypeInfo, method: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
         pos = _pos_args(call)
+        # Delta (atributos com proveniencia propagada)
+        if rt.base == "Delta":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "atribuicoes":
+                prov = rt.provenance or "trusted"
+                elem = TypeExpr(base="Registro", provenance=prov, resources=list(rt.resources))
+                return TypeInfo("Lista", provenance=prov,
+                                params=[TypeParam(kind="type", type=elem)],
+                                resources=list(rt.resources))
+            raise AxiaTypeError(f"metodo desconhecido de Delta: {method}", call)
         # EstadoDBSP
         if rt.base == "EstadoDBSP":
             if method == "aplicar":
@@ -1558,6 +1577,8 @@ class TypeChecker:
             if method in ("obter", "listar_json"):
                 return TypeInfo("Texto", provenance="trusted")
             if method == "listar":
+                return TypeInfo("Lista", provenance="trusted")
+            if method == "ultimos":
                 return TypeInfo("Lista", provenance="trusted")
             if method == "total":
                 return TypeInfo("Inteiro", provenance="trusted")

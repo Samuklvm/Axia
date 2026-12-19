@@ -155,6 +155,8 @@ def cmd_app(args: argparse.Namespace) -> int:
         return 2
     if getattr(args, "headless", False):
         os.environ["ARIA_HEADLESS"] = "1"
+    if getattr(args, "no_llm", False):
+        os.environ["ARIA_LLM_DISABLED"] = "1"
     cmd = [sys.executable, "-m", "axia_lang", "run", str(entry), "--workdir", str(repo_root)]
     return int(subprocess.call(cmd, cwd=str(repo_root)))
 
@@ -203,6 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_build_portal)
     p = sub.add_parser("app", help="abre o App Desktop Aria Studio (aria/app/aria_desktop.ax, 100% .ax)")
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
+    p.add_argument("--no-llm", action="store_true", help="inicia explicitamente sem LLM local")
     p.set_defaults(func=cmd_app)
     p = sub.add_parser("ui", help="abre a Aria Studio (Portal-DBSP) no navegador")
     p.add_argument("--port", type=int, default=8765)

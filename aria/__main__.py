@@ -44,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("app", help="abre o App Desktop Aria Studio (aria/app/aria_desktop.ax)")
     p.add_argument("--no-browser", action="store_true", help="repassa fallback sem abrir navegador")
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
+    p.add_argument("--no-llm", action="store_true", help="inicia explicitamente sem LLM local (System 1 natural)")
     p.set_defaults(func=_cmd_app)
 
     p = sub.add_parser("modules", help="lista os 5 slots e carrega plugins .ax (aria/core/registro.ax)")
@@ -72,6 +73,8 @@ def build_parser() -> argparse.ArgumentParser:
 def _cmd_app(args: argparse.Namespace) -> int:
     if getattr(args, "headless", False):
         os.environ["ARIA_HEADLESS"] = "1"
+    if getattr(args, "no_llm", False):
+        os.environ["ARIA_LLM_DISABLED"] = "1"
     return _run_ax("aria/app/aria_desktop.ax")
 
 

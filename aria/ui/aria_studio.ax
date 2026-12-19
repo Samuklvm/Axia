@@ -836,7 +836,8 @@ button { cursor: pointer; }
                         pilula(classe="thinking-dot");
                         pilula(classe="thinking-dot d2");
                         pilula(classe="thinking-dot d3");
-                        texto(conteudo="Aria está raciocinando…", classe="thinking-text");
+                        texto(conteudo="Acordando LLM local (~1,3 s)...", classe="thinking-text", visivel_se=llm_dormindo);
+                        texto(conteudo="Aria está raciocinando…", classe="thinking-text", visivel_se=!llm_dormindo);
                     }
                 }
 
