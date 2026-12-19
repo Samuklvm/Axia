@@ -1,12 +1,17 @@
-"""Testes do roteamento conversacional natural da Aria (Bloco 1).
+"""Testes da conversa natural da Aria (Axia .ax).
 
-- Conversa natural ("e ai aria, como ta?", "voce consegue conversar?") roteia
-  para `auto_wake_system2` (nunca o template fixo de boas-vindas), com
-  fallback natural e variado quando o LLM está explicitamente desligado;
+- Conversa social/opinião (saudação, "consegue conversar?", auto-exame,
+  feedback de corte/robótica, visão da Axia, identidade) é respondida na hora
+  em `.ax` (System 1 conversa natural), com variação, dados reais e sem
+  recitar relatório de módulos/RAM nem acordar o LLM.
+- Perguntas abertas (piada, opinião sobre tema livre, código) continuam
+  roteando para `auto_wake_system2` (Lazy System 2), com fallback natural
+  quando o LLM está desligado.
 - System 1 intercepta APENAS comandos `/...`, escritas/leituras DBSP e
-  ataques (TaintGuard), sem acordar o LLM;
-- teste live real (ARIA_TEST_LIVE_CONV=1): duas perguntas naturais distintas
-  acordam o Lazy System 2 e recebem respostas naturais diferentes.
+  ataques (TaintGuard).
+- teste live real (ARIA_TEST_LIVE_CONV=1): saudação NÃO acorda o LLM; pergunta
+  aberta acorda o Lazy System 2, recebe resposta natural sem prefixo
+  "Aria:" e sem corte no meio da frase, com continuidade multi-turno.
 """
 
 from __future__ import annotations
@@ -95,27 +100,129 @@ def _chat(base: str, msg: str, web: bool = False):
     return r.json()
 
 
-def test_natural_messages_route_auto_wake_system2_not_static_template(app_no_llm):
+def test_conversa_natural_ax_sem_robotica_sem_corte_e_sem_dump(app_no_llm):
     base = app_no_llm
+
+    # saudação: natural, curta, com estado real, sem "Olá, operador" nem relatório
     d1 = _chat(base, "e ai aria, como ta?")
+    assert d1["ok"] is True
+    assert d1["rota"] == "conversa_natural" and d1["decisao"] == "conversa_natural_ax"
+    assert d1["sistema"].startswith("System 1")
+    assert all(p["nome"] != "LLM Local" for p in d1["passos"])
+    r1 = d1["resposta"]
+    assert len(r1) > 30 and "MB" in r1
+    assert "operador" not in r1.lower()
+    assert "módulos ativos:" not in r1.lower() and "cortex=" not in r1.lower()
+    assert "Dicas: /pense" not in r1 and "/pense <pergunta>" not in r1
+    assert "https://" not in r1 and "http://" not in r1
+
+    # capacidade de conversar: resposta própria, distinta
     d2 = _chat(base, "voce consegue conversar?")
-    assert d1["ok"] is True and d2["ok"] is True
-    assert d1["rota"] == "auto_wake_system2", d1.get("rota")
-    assert d2["rota"] == "auto_wake_system2", d2.get("rota")
-    # LLM desligado explicitamente neste teste -> fallback natural, sem acordar
-    assert d1["decisao"] == "auto_wake_system2_no_llm"
-    assert d2["decisao"] == "auto_wake_system2_no_llm"
-    # respostas naturais, distintas, e nunca o template fixo de ajuda
-    assert d1["resposta"] != d2["resposta"]
-    for d in (d1, d2):
-        assert "Dicas: /pense" not in d["resposta"]
-        assert "/pense <pergunta>" not in d["resposta"]
-        assert len(d["resposta"]) > 40
-    assert "Opa!" in d1["resposta"] and "Aria" in d1["resposta"]
-    assert "Consigo" in d2["resposta"]
-    # nenhum passo de LLM real (desligado) e status continua dormindo
+    assert d2["rota"] == "conversa_natural" and d2["decisao"] == "conversa_natural_ax"
+    r2 = d2["resposta"]
+    assert r2 != r1 and ("consigo" in r2.lower() or "claro" in r2.lower())
+    assert "Dicas: /pense" not in r2 and "operador" not in r2.lower()
+    assert all(p["nome"] != "LLM Local" for p in d2["passos"])
+
+    # auto-exame com opinião (o caso que antes virava "Olá, operador! RAM ... módulos ...")
+    pergunta = ("opa aria, e ai?demrou pra te codar, mais deve estar funcionando kkkkkk, "
+                "enfim, da uma examina no seu sistema e me diz oq vc acha")
+    d3 = _chat(base, pergunta)
+    assert d3["rota"] == "conversa_natural" and d3["decisao"] == "conversa_natural_ax"
+    r3 = d3["resposta"]
+    assert len(r3) > 100
+    assert "operador" not in r3.lower() and "olá, operador" not in r3.lower()
+    assert "módulos ativos são:" not in r3.lower() and "cortex=axia_q16_v6" not in r3.lower()
+    assert any(k in r3.lower() for k in ("curto", "gosto", "orgulho", "opinião", "acho", "gostando"))
+    assert any(k in r3.lower() for k in ("codec", "0 mul", "ghp_banach", "módulos"))
+    assert "Mermaid" not in r3
+    assert "Fiz um diagnóstico" not in r3
+
+    # feedback de corte: explica o limite de 90 tokens e garante que não corta mais
+    d4 = _chat(base, "erhm, a sua resposta cortou aqui no chat")
+    assert d4["rota"] == "conversa_natural" and d4["decisao"] == "conversa_natural_ax"
+    r4 = d4["resposta"]
+    assert "90" in r4 and ("token" in r4.lower() or "limite" in r4.lower())
+    assert "operador" not in r4.lower() and "cortex=" not in r4.lower()
+
+    # feedback de estilo robótico
+    d5 = _chat(base, "nossa, que respostas roboticas")
+    assert d5["rota"] == "conversa_natural"
+    r5 = d5["resposta"].lower()
+    assert any(k in r5 for k in ("robótica", "robô", "gente", "humano", "atendente"))
+    assert "módulos ativos:" not in r5
+
+    # visão geral da Axia: precisa, curta, em texto (sem Mermaid) e sem acordar LLM
+    d6 = _chat(base, "me explica rapidinho como funciona a arquitetura da Axia")
+    assert d6["rota"] == "conversa_natural" and d6["decisao"] == "conversa_natural_ax"
+    r6 = d6["resposta"]
+    assert "0-MUL" in r6 and ".ax" in r6 and ("Portal" in r6 or "proveniência" in r6)
+    assert "Mermaid" not in r6 and "operador" not in r6.lower()
+    assert all(p["nome"] != "LLM Local" for p in d6["passos"])
+
+    # identidade
+    d7 = _chat(base, "Olá, quem é você?")
+    assert d7["rota"] == "conversa_natural" and d7["sistema"].startswith("System 1")
+    assert "Aria" in d7["resposta"] and "operador" not in d7["resposta"].lower()
+
+    # o texto salvo na UI é exatamente a resposta completa (nada truncado em 240)
+    assert d3["ui"]["mensagens"][-1]["conteudo"] == r3
+    assert len(d3["ui"]["mensagens"][-1]["conteudo"]) == len(r3)
+
+    # pergunta aberta (não é conversa social): roteia auto_wake_system2; sem LLM -> fallback natural
+    d8 = _chat(base, "me conta uma piada")
+    assert d8["rota"] == "auto_wake_system2"
+    assert d8["decisao"] == "auto_wake_system2_no_llm"
+    assert "Dicas: /pense" not in d8["resposta"]
+    assert "operador" not in d8["resposta"].lower()
+    assert any(p["nome"] == "LLM Local" for p in d8["passos"])
     st = requests.get(base + "/api/status", timeout=10).json()
     assert st["llm"]["sleeping"] is True and st["llm"]["enabled"] is False
+
+
+def test_ui_compilada_autoscroll_robusto_e_chat_sem_corte(app_no_llm):
+    base = app_no_llm
+    js = requests.get(base + "/portal.js", timeout=10).text
+    for needle in ("pinAutoScroll", "setupAutoScroll", "ResizeObserver", "__autoPinned",
+                   "pinAutoScroll(sc, true)", "setupAutoScroll(root)"):
+        assert needle in js, needle
+    css = requests.get(base + "/portal.css", timeout=10).text
+    assert "scroll-behavior: smooth" not in css
+    assert ".chat-scroll" in css
+    ini = css.find(".chat-scroll {")
+    regra = css[ini:css.find("}", ini)]
+    assert "min-height: 0" in regra and "overflow-y: auto" in regra
+    assert "padding: 26px 24px 34px" in regra
+    html = requests.get(base + "/", timeout=10).text
+    assert 'data-autoscroll="1"' in html and "chat-scroll" in html
+
+
+def test_helpers_historico_multiturno_e_corte_em_frase_completa():
+    from axia_lang.runtime import _historico_para_mensagens
+    from axia_lang.stdlib.llm_driver import _aparar_corte_incompleto
+
+    hist = (
+        "Operador: oi aria\n"
+        "Aria: oi! tudo bem?\n"
+        "Operador: me explica X\n"
+        "Aria: Aria: X é assim.\n"
+        "Operador: e o resto?\n"
+    )
+    msgs = _historico_para_mensagens(hist)
+    assert [m["role"] for m in msgs] == ["user", "assistant", "user", "assistant"]
+    assert msgs[0]["content"] == "oi aria"
+    assert msgs[1]["content"] == "oi! tudo bem?"
+    assert msgs[3]["content"] == "X é assim."
+
+    # histórico vazio ou só com pergunta pendente não entra como turno inválido
+    assert _historico_para_mensagens("") == []
+    assert _historico_para_mensagens("Operador: sozinho") == []
+
+    # corte por limite de tokens sempre termina em frase completa
+    assert _aparar_corte_incompleto("Uma frase completa. Outra frase pela met") == "Uma frase completa."
+    assert _aparar_corte_incompleto("Terminou certo!") == "Terminou certo!"
+    cortado = _aparar_corte_incompleto("sem pontuacao nenhuma aqui e continua")
+    assert cortado.endswith("…") and not cortado.endswith(" continua")
 
 
 def test_system1_commands_dbsp_e_taintguard_nao_acordam_llm(app_no_llm):
@@ -176,28 +283,44 @@ def test_web_toggle_aciona_busca_untrusted_sem_alucinacao_offline(app_no_llm):
     os.environ.get("ARIA_TEST_LIVE_CONV", "") != "1",
     reason="teste live real do auto-wake: use ARIA_TEST_LIVE_CONV=1 (acorda llama-server ~1GB)",
 )
-def test_live_auto_wake_system2_respostas_naturais_distintas(tmp_path):
+def test_live_social_nao_acorda_llm_e_pergunta_aberta_acorda_system2(tmp_path):
     from axia_lang.stdlib.llm_driver import DEFAULT_MODEL, DEFAULT_SERVER
     if not DEFAULT_MODEL.exists() or not DEFAULT_SERVER.exists():
         pytest.skip("modelo/llama-server ausente para teste live")
     proc, url, stop_file = _start_headless(tmp_path, disable_llm=False)
     try:
-        d1 = _chat(url, "e ai aria, como ta?")
-        d2 = _chat(url, "voce consegue conversar?")
-        assert d1["rota"] == "auto_wake_system2" and d2["rota"] == "auto_wake_system2"
-        assert d1["sistema"] == "System 2" and d2["sistema"] == "System 2"
-        assert d1["decisao"] == "auto_wake_system2"
-        assert d1["resposta"].strip() != d2["resposta"].strip()
-        for d in (d1, d2):
-            assert "Dicas: /pense" not in d["resposta"]
-            assert len(d["resposta"].strip()) >= 3
+        # papo social: resposta natural em .ax, sem acordar o LLM (economia de RAM)
+        g = _chat(url, "e ai aria, como ta?")
+        assert g["rota"] == "conversa_natural" and g["decisao"] == "conversa_natural_ax"
+        assert g["sistema"].startswith("System 1")
+        assert "MB" in g["resposta"] and "operador" not in g["resposta"].lower()
+        st0 = requests.get(url + "/api/status", timeout=10).json()
+        assert st0["llm"]["sleeping"] is True and st0["llm"]["awake"] is False
+        assert st0["ram"]["llm_mb"] < 100.0
+
+        # pergunta aberta: acorda o Lazy System 2 e recebe resposta natural sem prefixo
+        d1 = _chat(url, "o que voce acha de cafe?")
+        assert d1["rota"] == "auto_wake_system2" and d1["decisao"] == "auto_wake_system2"
+        assert d1["sistema"] == "System 2"
+        r1 = d1["resposta"].strip()
+        assert len(r1) >= 8
+        assert not r1.lower().startswith("aria:") and "operador" not in r1.lower()
+        assert "Dicas: /pense" not in r1 and "```mermaid" not in r1.lower()
+        assert d1["ui"]["mensagens"][-1]["conteudo"] == r1
         llm_steps = [p for p in d1["passos"] if p["nome"] == "LLM Local"]
         assert llm_steps and "auto_wake_system2" in llm_steps[0]["detalhe"]
+
+        # continuidade multi-turno real (histórico em mensagens, não em texto solto)
+        d2 = _chat(url, "e cafe com leite, voce gosta?")
+        assert d2["rota"] == "auto_wake_system2" and d2["sistema"] == "System 2"
+        r2 = d2["resposta"].strip()
+        assert len(r2) >= 8 and r2 != r1
+        assert not r2.lower().startswith("aria:") and "operador" not in r2.lower()
+
         st = requests.get(url + "/api/status", timeout=10).json()
         assert st["llm"]["awake"] is True and st["llm"]["sleeping"] is False
         assert st["ram"]["llm_mb"] > 500.0
-        assert st["ui"]["llm_dormindo"] is False
-        assert "Ativo" in st["ui"]["ram_llm_mb"]
+        assert st["ui"]["llm_dormindo"] is False and "Ativo" in st["ui"]["ram_llm_mb"]
         sl = requests.post(url + "/api/sleep", json={}, timeout=20).json()
         assert sl["ok"] is True and sl["sleeping"] is True
     finally:

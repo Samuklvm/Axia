@@ -1208,8 +1208,10 @@ class TypeChecker:
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
             if method == "ler_config":
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
-            if method in ("versao", "commit_git", "ler_texto", "hora"):
+            if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora"):
                 return TypeInfo("Texto", provenance="trusted")
+            if method == "salvar_dados":
+                return TypeInfo("Booleano", provenance="trusted")
             if method == "tempo_ms":
                 return TypeInfo("Real", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de sistema: {method}", call)
@@ -1313,7 +1315,7 @@ class TypeChecker:
             return TypeInfo("Lista", provenance="untrusted", params=[TypeParam(kind="type", type=TypeExpr(base="Texto", params=[TypeParam(kind="type", type=TypeExpr(base="Natural"))], provenance="untrusted"))])
         if name == "criar_consulta":
             return TypeInfo("Consulta", proxy="Consulta", provenance="trusted")
-        if name in ("contem", "nao_contem"):
+        if name in ("contem", "nao_contem", "contem_literal"):
             args = _pos_args(call)
             if len(args) != 2:
                 raise AxiaTypeError(f"{name} espera 2 argumentos", call)
@@ -1354,6 +1356,27 @@ class TypeChecker:
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Texto", provenance="trusted")
+        if name == "substituir":
+            args = _pos_args(call)
+            if len(args) != 3:
+                raise AxiaTypeError("substituir espera (texto, antigo, novo)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "termina_com":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("termina_com espera (texto, sufixo)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Booleano", provenance="trusted")
+        if name == "dividir":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("dividir espera (texto, separador)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Lista", provenance="trusted", params=[TypeParam(kind="type", type=TypeExpr(base="Texto", provenance="trusted"))])
         if name == "tamanho_texto":
             for a in call.args:
                 self.infer_expr(a.value, ctx)

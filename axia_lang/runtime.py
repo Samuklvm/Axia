@@ -433,6 +433,44 @@ class CortexRuntime:
         return [int(v) for v in ids]
 
 
+def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str, str]]:
+    """Converte o historico textual do DBSP (`Operador:`/`Aria:`) em mensagens de chat."""
+    if historico is None:
+        return []
+    if isinstance(historico, (list, tuple)):
+        out: List[Dict[str, str]] = []
+        for item in historico:
+            if (isinstance(item, dict) and item.get("role") in ("user", "assistant")
+                    and str(item.get("content") or "").strip()):
+                out.append({"role": str(item["role"]), "content": str(item["content"]).strip()})
+        return out[-limite:]
+    msgs: List[Dict[str, str]] = []
+    for linha in str(historico).splitlines():
+        s = linha.strip()
+        if s.startswith("Operador: "):
+            conteudo = s[len("Operador: "):].strip()
+            if conteudo:
+                msgs.append({"role": "user", "content": conteudo})
+        elif s.startswith("Aria: "):
+            conteudo = s[len("Aria: "):].strip()
+            if conteudo.startswith("Aria:"):
+                conteudo = conteudo[len("Aria:"):].strip()
+            if conteudo:
+                msgs.append({"role": "assistant", "content": conteudo})
+    # Garante alternancia valida: comeca com user e termina antes do novo user.
+    limpo: List[Dict[str, str]] = []
+    for m in msgs[-limite:]:
+        if limpo and limpo[-1]["role"] == m["role"]:
+            limpo[-1] = m
+        else:
+            limpo.append(m)
+    while limpo and limpo[0]["role"] == "assistant":
+        limpo = limpo[1:]
+    while limpo and limpo[-1]["role"] == "user":
+        limpo = limpo[:-1]
+    return limpo
+
+
 class LLMBridgeRuntime:
     """Driver llama-server local (AriaLLMRuntime) com Modo Soneca sob demanda.
 
@@ -504,14 +542,18 @@ class LLMBridgeRuntime:
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def chat(self, system: str, user: str, temperatura: Any = None,
-             max_tokens: Any = None) -> str:
+             max_tokens: Any = None, historico: Any = None,
+             top_p: Any = None, seed: Any = None) -> str:
         backend = self._ensure()
         temp = float(self.kwargs.get("temperatura", 0.0)) if temperatura is None else float(temperatura)
         mt = int(self.kwargs.get("max_tokens", 160)) if max_tokens is None else int(max_tokens)
+        hist = _historico_para_mensagens(historico)
+        tp = 1.0 if top_p is None else float(top_p)
+        sd = int(self.kwargs.get("seed", 42)) if seed is None else int(seed)
         rec = backend.chat(
             str(system), str(user),
-            max_tokens=mt, temperature=temp,
-            seed=int(self.kwargs.get("seed", 42)),
+            max_tokens=mt, temperature=temp, top_p=tp, seed=sd,
+            history=hist,
         )
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
@@ -741,6 +783,7 @@ class Runtime:
             "print": self._b_imprimir,
             "contem": self._b_contem,
             "nao_contem": self._b_nao_contem,
+            "contem_literal": lambda texto, trecho: ("" if trecho is None else str(trecho)) in ("" if texto is None else str(texto)),
             "texto": lambda x: str(x),
             "inteiro": self._b_inteiro,
             "sanitizar_texto": self._b_sanitizar_texto,
@@ -750,6 +793,9 @@ class Runtime:
             "json_lista": self._b_json_lista,
             "json_inserir": self._b_json_inserir,
             "subtexto": self._b_subtexto,
+            "substituir": self._b_substituir,
+            "dividir": self._b_dividir,
+            "termina_com": lambda texto, sufixo: str(texto).endswith(str(sufixo)),
             "tamanho_texto": lambda x: len("" if x is None else str(x)),
             "formatar_gb": self._b_formatar_gb,
             "carregar_corpus_mini_trusted": lambda: mini_corpus_trusted(),
@@ -773,6 +819,8 @@ class Runtime:
                 "commit_git": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["commit_git"]).commit_git(),
                 "ler_config": self._sistema_ler_config,
                 "ler_texto": self._sistema_ler_texto,
+                "ler_dados": self._sistema_ler_dados,
+                "salvar_dados": self._sistema_salvar_dados,
                 "tempo_ms": self._sistema_tempo_ms,
                 "hora": self._sistema_hora,
             }),
@@ -916,6 +964,17 @@ class Runtime:
             return s
         return s[a:b]
 
+    def _b_substituir(self, texto: Any, antigo: Any, novo: Any) -> str:
+        return ("" if texto is None else str(texto)).replace(
+            "" if antigo is None else str(antigo), "" if novo is None else str(novo))
+
+    def _b_dividir(self, texto: Any, separador: Any) -> List[str]:
+        s = "" if texto is None else str(texto)
+        sep = "" if separador is None else str(separador)
+        if sep == "":
+            return [s]
+        return s.split(sep)
+
     def _b_formatar_gb(self, mb: Any) -> str:
         try:
             gb = float(mb) / 1000.0
@@ -1018,6 +1077,28 @@ class Runtime:
     def _sistema_ler_texto(self, caminho: Any) -> str:
         from .stdlib.sistema import ler_texto
         return ler_texto(str(caminho), self.workdir)
+
+    def _sistema_ler_dados(self, caminho: Any) -> str:
+        p = Path(str(caminho))
+        if not p.is_absolute():
+            p = self.workdir / p
+        try:
+            return p.read_text(encoding="utf-8")
+        except Exception:
+            return ""
+
+    def _sistema_salvar_dados(self, caminho: Any, conteudo: Any) -> bool:
+        p = Path(str(caminho))
+        if not p.is_absolute():
+            p = self.workdir / p
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_suffix(p.suffix + ".tmp")
+            tmp.write_text("" if conteudo is None else str(conteudo), encoding="utf-8")
+            tmp.replace(p)
+            return True
+        except Exception:
+            return False
 
     def _sistema_tempo_ms(self) -> float:
         from .stdlib.sistema import tempo_ms

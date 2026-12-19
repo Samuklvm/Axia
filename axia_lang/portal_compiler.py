@@ -970,6 +970,41 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
   }
 
   /* ------------------------------ hidratação ------------------------------ */
+  function pinAutoScroll(sc, force) {
+    if (!sc) return;
+    if (force !== false) sc.__autoPinned = true;
+    const pin = () => {
+      if (sc.__autoPinned !== false) sc.scrollTop = sc.scrollHeight;
+    };
+    pin();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => { pin(); requestAnimationFrame(pin); });
+    }
+    if (typeof setTimeout === "function") setTimeout(pin, 80);
+  }
+  function setupAutoScroll(root) {
+    const nodes = [];
+    if (root && root.matches && root.matches("[data-autoscroll]")) nodes.push(root);
+    if (root && root.querySelectorAll) {
+      root.querySelectorAll("[data-autoscroll]").forEach((n) => nodes.push(n));
+    }
+    nodes.forEach((sc) => {
+      if (sc.__autoScrollReady) return;
+      sc.__autoScrollReady = true;
+      sc.__autoPinned = true;
+      sc.addEventListener("scroll", () => {
+        const nearBottom = (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 48;
+        sc.__autoPinned = nearBottom;
+      }, { passive: true });
+      if (typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(() => {
+          if (sc.__autoPinned) sc.scrollTop = sc.scrollHeight;
+        });
+        Array.from(sc.children).forEach((ch) => ro.observe(ch));
+        sc.__autoScrollRO = ro;
+      }
+    });
+  }
   function autoResize(el) {
     if (!el || el.tagName !== "TEXTAREA") return;
     el.style.height = "auto";
@@ -1112,7 +1147,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       });
       store.stats.renders += 1;
       const sc = container.closest("[data-autoscroll]");
-      if (sc) sc.scrollTop = sc.scrollHeight;
+      if (sc) pinAutoScroll(sc, true);
     };
     if (deps.length) parentUnsubs.push(store.subscribe(deps, render));
     render();
@@ -1206,6 +1241,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     applyTheme(store.get("tema"));
     const root = document.getElementById("portal-root") || document.body;
     hydrateTree(root, {}, []);
+    setupAutoScroll(root);
     refreshStats();
     const A = __ACTIONS_JSON__;
     Object.keys(A).forEach((name) => {

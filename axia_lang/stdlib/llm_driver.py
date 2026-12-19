@@ -107,6 +107,25 @@ def _supported_flags(server_exe: Path) -> set:
     return flags
 
 
+def _aparar_corte_incompleto(texto: str) -> str:
+    """Se a geracao bateu no limite de tokens, fecha no ultimo fim de frase.
+
+    Evita mostrar resposta cortada no meio da palavra/frase no chat.
+    """
+    t = str(texto or "").rstrip()
+    if not t:
+        return t
+    if t[-1] in ".!?…\"')]}":
+        return t
+    corte = max(t.rfind("."), t.rfind("!"), t.rfind("?"), t.rfind("…"))
+    if corte >= max(12, len(t) // 3):
+        return t[: corte + 1].rstrip()
+    esp = t.rfind(" ")
+    if esp >= 12:
+        return t[:esp].rstrip() + "…"
+    return t
+
+
 class AriaLLMRuntime:
     """Cliente llama-server com Modo Soneca (Lazy System 2)."""
 
@@ -392,15 +411,19 @@ class AriaLLMRuntime:
         seed: Optional[int] = None,
         timeout_s: Optional[float] = None,
         retries: int = 1,
+        history: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         if self._closed:
             raise RuntimeError("runtime ja encerrado")
         self.wake()
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for item in (history or []):
+            if (isinstance(item, dict) and item.get("role") in ("user", "assistant")
+                    and str(item.get("content") or "").strip()):
+                messages.append({"role": str(item["role"]), "content": str(item["content"])})
+        messages.append({"role": "user", "content": user_prompt})
         payload = {
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
             "temperature": float(temperature),
             "top_p": float(top_p),
             "seed": int(self.seed if seed is None else seed),
@@ -420,6 +443,12 @@ class AriaLLMRuntime:
                 data = r.json()
                 choice = data["choices"][0]
                 text = str(choice["message"].get("content") or "").strip()
+                finish = choice.get("finish_reason")
+                truncated = False
+                if finish == "length":
+                    aparado = _aparar_corte_incompleto(text)
+                    truncated = aparado != text
+                    text = aparado
                 usage = data.get("usage") or {}
                 comp = int(usage.get("completion_tokens", 0) or 0)
                 prompt_t = int(usage.get("prompt_tokens", 0) or 0)
@@ -428,7 +457,7 @@ class AriaLLMRuntime:
                     "prompt_tokens": prompt_t, "completion_tokens": comp,
                     "total_tokens": int(usage.get("total_tokens", prompt_t + comp) or (prompt_t + comp)),
                     "tokens_per_s": float(comp / dt) if dt > 0 else 0.0,
-                    "finish_reason": choice.get("finish_reason"),
+                    "finish_reason": finish, "truncated_by_limit": truncated,
                     "timeout": False, "error": None,
                 }
                 self.calls.append({
@@ -503,5 +532,5 @@ class AriaLLMRuntime:
 
 __all__ = [
     "AriaLLMRuntime", "DEFAULT_MODEL", "DEFAULT_SERVER", "MAX_THREADS",
-    "free_port", "sha256_file_stream",
+    "_aparar_corte_incompleto", "free_port", "sha256_file_stream",
 ]

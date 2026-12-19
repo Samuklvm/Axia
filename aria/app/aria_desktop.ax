@@ -36,6 +36,7 @@ fn principais() -> Unit @ cpu {
 
     // Estado persistente do Portal + servidor HTTP/JSON roteando /api/* para .ax
     let caixa = portal.caixa();
+    inicializar_sessoes(caixa);
     let servidor: ServidorPortal = portal.servir(
         "aria/ui/aria_studio.ax",
         porta=0,
