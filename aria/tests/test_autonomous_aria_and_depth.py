@@ -194,12 +194,17 @@ def test_roteamento_autonomo_sem_comandos_chat_memoria_web_codigo_taintguard(app
     url = _chat(base, "abre https://example.com", depth="padrao")
     assert url["rota"] == "web" and "Página Web [untrusted] + TaintGuard" in _steps(url)
 
-    # 4) código do repositório só quando é sobre a Axia/Aria/repo
-    repo_q = _chat(base, "me explica rapidinho como funciona a arquitetura da Axia", depth="padrao")
+    # 4) recuperador de código só roda com pedido explícito de inspeção de código/arquivos do projeto
+    repo_q = _chat(base, "inspeciona o código do projeto: me explica rapidinho como funciona a arquitetura da Axia", depth="padrao")
     assert repo_q["rota"] == "auto_wake_system2" and repo_q["profundidade_efetiva"] in ("medio", "alto")
     st_repo = _steps(repo_q)
     assert "Recuperação (código + memória)" in st_repo
     assert "portal_compiler.py" in st_repo["Recuperação (código + memória)"]["detalhe"] or "agente_aria.ax" in st_repo["Recuperação (código + memória)"]["detalhe"]
+    # pergunta conceitual sobre a Axia sem pedido explícito de inspeção não aciona o recuperador
+    conceitual = _chat(base, "me explica rapidinho como funciona a arquitetura da Axia", depth="padrao")
+    assert "Recuperação (código + memória)" not in _steps(conceitual)
+    assert conceitual["code_refs"] == []
+    assert "Referências de código" not in conceitual["resposta"]
 
     # NUNCA injeta README/código em conversa que não é do repositório (mesmo em nível Alto)
     bio = _chat(base, "Explique em detalhes como funciona a fotossíntese e a respiração celular", depth="alto")

@@ -540,10 +540,19 @@ class AriaLLMRuntime:
             raise RuntimeError("runtime ja encerrado")
         self.wake()
         messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
-        for item in (history or []):
-            if (isinstance(item, dict) and item.get("role") in ("user", "assistant")
-                    and str(item.get("content") or "").strip()):
-                messages.append({"role": str(item["role"]), "content": str(item["content"])})
+        try:
+            from ..runtime import _historico_para_mensagens, _sanitizar_conteudo_historico
+            hist_itens = _historico_para_mensagens(history) if history else []
+        except Exception:
+            hist_itens = [h for h in (history or []) if isinstance(h, dict)]
+            _sanitizar_conteudo_historico = None  # type: ignore[assignment]
+        for item in hist_itens:
+            if isinstance(item, dict) and item.get("role") in ("system", "user", "assistant"):
+                content = str(item.get("content") or "")
+                if _sanitizar_conteudo_historico is not None:
+                    content = _sanitizar_conteudo_historico(content)
+                if content.strip():
+                    messages.append({"role": str(item["role"]), "content": content})
         messages.append({"role": "user", "content": user_prompt})
         payload = {
             "messages": messages,

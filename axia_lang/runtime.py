@@ -433,42 +433,218 @@ class CortexRuntime:
         return [int(v) for v in ids]
 
 
+_HISTORICO_MAX_TURNOS = 6
+_HISTORICO_MAX_MENSAGENS = _HISTORICO_MAX_TURNOS * 2
+
+_PADROES_VAZAMENTO_HISTORICO = (
+    "auditoria sheaf", "conclusão sheaf", "conclusao sheaf", "crítica:", "critica:",
+    "erro omissão:", "erro omissao:", "afirmação nula:", "afirmacao nula:",
+    "fontes úteis:", "fontes uteis:", "referências arquivos:", "referencias arquivos:",
+    "referências de código", "referencias de codigo", "referências de codigo", "referencias de código",
+    "referência de código", "referencia de codigo",
+    "verificação sheaf", "verificacao sheaf", "verificação completa (dbsp", "verificacao completa (dbsp",
+    "verificação determinística", "verificacao deterministica",
+)
+
+_MARCAS_CORTE_INLINE_HISTORICO = (
+    "auditoria sheaf", "conclusão sheaf", "conclusao sheaf", "crítica:", "critica:",
+    "referências de código", "referencias de codigo", "referências de codigo", "referencias de código",
+    "referência de código", "referencia de codigo",
+)
+
+
+def _linha_eh_vazamento_historico(linha: str) -> bool:
+    limpa = linha.strip().strip("_*#>- \t").strip().lower()
+    return any(limpa.startswith(p) for p in _PADROES_VAZAMENTO_HISTORICO)
+
+
+def _limpar_citacoes_historicas(linha: str) -> str:
+    linha = re.sub(r"\[\s*[1-6]\s*\]", "", linha)
+    linha = re.sub(r"[ \t]{2,}", " ", linha)
+    linha = re.sub(r"\s+([.,;:!?])", r"\1", linha)
+    return linha.rstrip()
+
+
+def _sanitizar_conteudo_historico(texto: Any) -> str:
+    """Sanitiza conteúdo de histórico legado.
+
+    Remove Referências de código, Auditoria Sheaf, Conclusão Sheaf, Crítica: e
+    marcadores [1]..[6] fora de blocos de código, preservando o restante do texto.
+    """
+    s = "" if texto is None else str(texto)
+    if not s.strip():
+        return ""
+    linhas: List[str] = []
+    em_codigo = False
+    descartando = False
+    for linha in s.splitlines():
+        manter = True
+        linha_final = linha
+        if "```" in linha:
+            em_codigo = not em_codigo
+            descartando = False
+        elif not em_codigo:
+            if descartando:
+                limpa = linha.strip().strip("_*#>- \t").strip()
+                if not limpa:
+                    descartando = False
+                elif _linha_eh_vazamento_historico(linha):
+                    manter = False
+                elif linha[:1] in "-* 123456789[":
+                    manter = False
+                else:
+                    descartando = False
+            elif _linha_eh_vazamento_historico(linha):
+                manter = False
+                descartando = True
+            if manter:
+                low = linha_final.lower()
+                corte = -1
+                for marca in _MARCAS_CORTE_INLINE_HISTORICO:
+                    idx = low.find(marca)
+                    if idx >= 0 and (corte < 0 or idx < corte):
+                        corte = idx
+                if corte >= 0:
+                    antes = linha_final[:corte].strip().strip("_*#>- \t").strip()
+                    if not antes:
+                        manter = False
+                    else:
+                        linha_final = _limpar_citacoes_historicas(linha_final[:corte])
+                else:
+                    linha_final = _limpar_citacoes_historicas(linha_final)
+        if manter:
+            linhas.append(linha_final)
+    out = "\n".join(linhas).strip("\n")
+    for _ in range(3):
+        if out[:5].lower() == "aria:":
+            out = out[5:].lstrip()
+    out = re.sub(r"\n{3,}", "\n\n", out).strip()
+    return out
+
+
+def _mensagens_de_lista_historico(itens: Any) -> List[Dict[str, str]]:
+    out: List[Dict[str, str]] = []
+    for item in (itens or []):
+        if not isinstance(item, dict):
+            continue
+        role_raw = str(item.get("role") or item.get("papel") or "").strip().lower()
+        if role_raw in ("user", "usuario", "usuário", "operador"):
+            role = "user"
+        elif role_raw in ("assistant", "aria"):
+            role = "assistant"
+        elif role_raw == "system":
+            role = "system"
+        else:
+            continue
+        bruto = item.get("content") if "content" in item else item.get("conteudo")
+        conteudo = _sanitizar_conteudo_historico(bruto)
+        if conteudo:
+            out.append({"role": role, "content": conteudo})
+    return out
+
+
+def _normalizar_alternancia_historico(msgs: List[Dict[str, str]], limite: int) -> List[Dict[str, str]]:
+    validos = [m for m in msgs if m.get("role") in ("system", "user", "assistant") and m.get("content")]
+    if not validos:
+        return []
+    if limite > 0:
+        validos = validos[-limite:]
+    limpo: List[Dict[str, str]] = []
+    last_ua: Optional[Dict[str, str]] = None
+    for m in validos:
+        if m["role"] == "system":
+            limpo.append({"role": "system", "content": m["content"]})
+            continue
+        if last_ua is not None and last_ua["role"] == m["role"]:
+            for idx in range(len(limpo) - 1, -1, -1):
+                if limpo[idx] is last_ua:
+                    limpo[idx] = {"role": m["role"], "content": m["content"]}
+                    last_ua = limpo[idx]
+                    break
+        else:
+            novo = {"role": m["role"], "content": m["content"]}
+            limpo.append(novo)
+            last_ua = novo
+    # histórico válido começa com user (system é preservado)
+    for idx, m in enumerate(limpo):
+        if m["role"] == "system":
+            continue
+        if m["role"] == "assistant":
+            limpo.pop(idx)
+        break
+    # remove user pendente no final: a pergunta atual entra separada no payload
+    while True:
+        ultimo_ua = None
+        for m in reversed(limpo):
+            if m["role"] != "system":
+                ultimo_ua = m
+                break
+        if ultimo_ua is not None and ultimo_ua["role"] == "user":
+            for idx in range(len(limpo) - 1, -1, -1):
+                if limpo[idx] is ultimo_ua:
+                    limpo.pop(idx)
+                    break
+        else:
+            break
+    out: List[Dict[str, str]] = []
+    last_role = ""
+    for m in limpo:
+        if m["role"] == "system":
+            out.append(m)
+            continue
+        if m["role"] == last_role:
+            continue
+        out.append(m)
+        last_role = m["role"]
+    return out
+
+
 def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str, str]]:
-    """Converte o historico textual do DBSP (`Operador:`/`Aria:`) em mensagens de chat."""
+    """Converte histórico (array estruturado de roles ou texto legado) em mensagens limpas.
+
+    - array/JSON de objetos {role, content} com roles system/user/assistant;
+    - texto legado "Operador:/Aria:" é sanitizado (Referências de código, Auditoria Sheaf,
+      Conclusão Sheaf, Crítica:, [1]..[6]) e limitado aos últimos 6 turnos (12 mensagens).
+    """
     if historico is None:
         return []
+    try:
+        max_msgs = int(limite)
+    except Exception:
+        max_msgs = _HISTORICO_MAX_MENSAGENS
+    if max_msgs < 1:
+        max_msgs = 1
+    if max_msgs > _HISTORICO_MAX_MENSAGENS:
+        max_msgs = _HISTORICO_MAX_MENSAGENS
     if isinstance(historico, (list, tuple)):
-        out: List[Dict[str, str]] = []
-        for item in historico:
-            if (isinstance(item, dict) and item.get("role") in ("user", "assistant")
-                    and str(item.get("content") or "").strip()):
-                out.append({"role": str(item["role"]), "content": str(item["content"]).strip()})
-        return out[-limite:]
+        return _normalizar_alternancia_historico(_mensagens_de_lista_historico(historico), max_msgs)
+    texto = str(historico).strip()
+    if not texto:
+        return []
+    if texto.startswith("["):
+        try:
+            data = json.loads(texto)
+        except Exception:
+            data = None
+        if isinstance(data, list):
+            return _normalizar_alternancia_historico(_mensagens_de_lista_historico(data), max_msgs)
     msgs: List[Dict[str, str]] = []
-    for linha in str(historico).splitlines():
+    for linha in texto.splitlines():
         s = linha.strip()
-        if s.startswith("Operador: "):
-            conteudo = s[len("Operador: "):].strip()
+        low = s.lower()
+        role = ""
+        if low.startswith("operador:") or low.startswith("operador :") or low.startswith("usuário:") \
+                or low.startswith("usuario:") or low.startswith("user:"):
+            role = "user"
+        elif low.startswith("aria:") or low.startswith("assistant:"):
+            role = "assistant"
+        if role:
+            conteudo = s.split(":", 1)[1].strip() if ":" in s else ""
             if conteudo:
-                msgs.append({"role": "user", "content": conteudo})
-        elif s.startswith("Aria: "):
-            conteudo = s[len("Aria: "):].strip()
-            if conteudo.startswith("Aria:"):
-                conteudo = conteudo[len("Aria:"):].strip()
-            if conteudo:
-                msgs.append({"role": "assistant", "content": conteudo})
-    # Garante alternancia valida: comeca com user e termina antes do novo user.
-    limpo: List[Dict[str, str]] = []
-    for m in msgs[-limite:]:
-        if limpo and limpo[-1]["role"] == m["role"]:
-            limpo[-1] = m
-        else:
-            limpo.append(m)
-    while limpo and limpo[0]["role"] == "assistant":
-        limpo = limpo[1:]
-    while limpo and limpo[-1]["role"] == "user":
-        limpo = limpo[:-1]
-    return limpo
+                limpo = _sanitizar_conteudo_historico(conteudo)
+                if limpo:
+                    msgs.append({"role": role, "content": limpo})
+    return _normalizar_alternancia_historico(msgs, max_msgs)
 
 
 class LLMBridgeRuntime:

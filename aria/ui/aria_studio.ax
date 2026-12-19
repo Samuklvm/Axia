@@ -1606,6 +1606,12 @@ button:active, .ax-botao:active { transform: scale(0.97); }
 *:hover::-webkit-scrollbar-thumb, .chat-scroll:hover::-webkit-scrollbar-thumb, .sidebar:hover::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); }
 .chat-scroll { scrollbar-color: transparent transparent; }
 .chat-scroll:hover { scrollbar-color: rgba(148, 163, 184, 0.28) transparent; }
+
+/* Referências de código: somente no campo estruturado code_refs (Linha do Tempo), nunca no texto */
+.code-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+.code-refs-titulo { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-right: 4px; }
+.code-refs-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.code-refs-chip { font-family: var(--fonte-mono); font-size: 10.5px; line-height: 1.35; color: var(--text-secondary); background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 2px 7px; }
 """;
 
     // =====================================================================
@@ -1854,6 +1860,12 @@ button:active, .ax-botao:active { transform: scale(0.97); }
                                             texto(conteudo=passo.nome, classe="step-nome");
                                             texto(conteudo=passo.detalhe, classe="step-detalhe");
                                             pilula(conteudo=passo.tempo, classe="step-tempo");
+                                        }
+                                    }
+                                    linha(classe="code-refs", visivel_se=msg.code_refs.length > 0) {
+                                        texto(conteudo="Referências de código", classe="code-refs-titulo");
+                                        lista(origem=msg.code_refs, como=ref, classe="code-refs-lista") {
+                                            texto(conteudo=ref, classe="code-refs-chip");
                                         }
                                     }
                                 }

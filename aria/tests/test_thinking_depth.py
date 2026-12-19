@@ -222,8 +222,8 @@ def test_padrao_auto_roteia_system1_simples_tecnico_e_sheaf(app_offline):
     assert "→ Médio" in st["Profundidade"]["detalhe"]
     assert "desligado" in _llm_steps(d_med)[0]["detalhe"]
 
-    # pergunta técnica complexa -> Alto (recuperação real + verificação determinística)
-    d_high = _chat(base, "me explica passo a passo como funciona a arquitetura do compilador da Axia e o Sheaf-⊢?", depth="padrao")
+    # pergunta técnica complexa -> Alto (pedido explícito de inspeção de código: recuperação real + verificação)
+    d_high = _chat(base, "inspeciona o código do projeto: me explica passo a passo como funciona o portal_compiler e o Sheaf-⊢?", depth="padrao")
     assert d_high["profundidade_efetiva"] == "alto"
     st = _steps(d_high)
     assert "Recuperação (código + memória)" in st
@@ -296,7 +296,10 @@ def test_seis_niveis_passos_reais_verificacao_citacoes_taintguard_e_threads(app_
     det_cit = se["Citações e Sheaf-⊢ (final)"]["detalhe"]
     m_refs = re.search(r"referências de código=(\d+)", det_cit)
     assert m_refs and int(m_refs.group(1)) > 0 and "Sheaf-⊢ H1=" in det_cit
-    assert "**Referências de código (repositório):**" in de["resposta"]
+    # referências de código só no campo estruturado code_refs (Linha do Tempo), nunca no texto
+    assert "Referências de código" not in de["resposta"]
+    assert isinstance(de["code_refs"], list) and len(de["code_refs"]) == int(m_refs.group(1)) > 0
+    assert de["ui"]["mensagens"][-1]["code_refs"] == de["code_refs"]
     assert len(de["ui"]["mensagens"][-1]["passos"]) == len(de["passos"])
     # múltiplas consultas web (2) executadas de verdade quando Web ligado (offline => 0 fontes, sem alucinação)
     de_w = _chat(base, "pesquise na web sobre " + q, depth="extremo", web=True)
@@ -323,7 +326,9 @@ def test_seis_niveis_passos_reais_verificacao_citacoes_taintguard_e_threads(app_
     assert "fatos DBSP conferidos=3" in det_fx and "Sheaf-⊢ H1=" in det_fx
     m_refs = re.search(r"referências de código=(\d+)", det_fx)
     assert m_refs and int(m_refs.group(1)) > 0
-    assert "**Referências de código (repositório):**" in dx["resposta"]
+    assert "Referências de código" not in dx["resposta"]
+    assert isinstance(dx["code_refs"], list) and len(dx["code_refs"]) == int(m_refs.group(1))
+    assert dx["ui"]["mensagens"][-1]["code_refs"] == dx["code_refs"]
     # todos os passos aparecem na Linha do Tempo Colapsável (mensagem salva tem a lista completa)
     msg_ui = dx["ui"]["mensagens"][-1]
     assert len(msg_ui["passos"]) == len(dx["passos"]) >= 7
