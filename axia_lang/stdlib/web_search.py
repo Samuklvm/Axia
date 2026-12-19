@@ -23,6 +23,7 @@ Segurança (proveniência):
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import html
 import json
@@ -300,6 +301,124 @@ _VOID_TAGS = {
 }
 
 
+class _BingParser(HTMLParser):
+    """Extrai resultados organicos do HTML do Bing (li.b_algo > h2 > a + p)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.items: List[Dict[str, str]] = []
+        self._in_item = False
+        self._in_h2 = False
+        self._in_a = False
+        self._in_p = False
+        self._buf: List[str] = []
+        self._url = ""
+        self._title = ""
+        self._snippet = ""
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        cls = ad.get("class", "")
+        if t == "li" and "b_algo" in cls.split():
+            self._in_item = True
+            self._in_h2 = self._in_a = self._in_p = False
+            self._url = ""
+            self._title = ""
+            self._snippet = ""
+            self._buf = []
+            return
+        if not self._in_item:
+            return
+        if t == "h2":
+            self._in_h2 = True
+        elif t == "a" and self._in_h2 and not self._in_a:
+            href = ad.get("href", "").strip()
+            if href.startswith("http://") or href.startswith("https://"):
+                self._in_a = True
+                self._url = href
+                self._buf = []
+        elif t == "p" and not self._in_p and not self._in_a:
+            self._in_p = True
+            self._buf = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_item and (self._in_a or self._in_p):
+            self._buf.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if not self._in_item:
+            return
+        if t == "a" and self._in_a:
+            self._title = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            self._in_a = False
+            self._buf = []
+        elif t == "h2" and self._in_h2:
+            self._in_h2 = False
+        elif t == "p" and self._in_p:
+            self._snippet = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            self._in_p = False
+            self._buf = []
+        elif t == "li":
+            if self._url and self._title:
+                self.items.append({"titulo": self._title, "url": self._url, "snippet": self._snippet})
+            self._in_item = False
+            self._in_h2 = self._in_a = self._in_p = False
+            self._buf = []
+
+
+def _decode_bing_href(href: str) -> str:
+    h = str(href or "").strip()
+    if "bing.com/ck/a" not in h:
+        return h
+    try:
+        qs = parse_qs(urlparse(h).query)
+        u = (qs.get("u") or [""])[0]
+        if u.startswith("a1"):
+            b = u[2:]
+            b += "=" * (-len(b) % 4)
+            dec = base64.urlsafe_b64decode(b).decode("utf-8", errors="replace")
+            if dec.startswith("http://") or dec.startswith("https://"):
+                return dec
+    except Exception:
+        pass
+    return h
+
+
+def _parse_bing_html(page: str) -> List[Dict[str, str]]:
+    p = _BingParser()
+    try:
+        p.feed(page or "")
+        p.close()
+    except Exception:
+        pass
+    out: List[Dict[str, str]] = []
+    for it in p.items:
+        if it.get("titulo") and it.get("url"):
+            it = dict(it)
+            it["url"] = _decode_bing_href(it["url"])
+            out.append(it)
+    return out[:10]
+
+
+_STOP_QUERY = set("""a o as os um uma uns umas de do da dos das em no na nos nas por pelo pela pelos pelas para pra pro com sem sobre entre ate e ou mas que qual quais como onde quando porque pq se ja nao sim muito mais menos pouco todo toda todos todas isso isto esse essa este esta aquilo vo neg vou vc voce voces meu minha seu sua nosso nossa teu tua eu tu ele ela eles elas ser estar ter fazer poder querer ir vir ficar dar dizer falar pesquisar pesquisa pesquise busca buscar busque procura procurar encontre encontrar me te lhe ajuda ajudar favor obrigado obrigada agora atualmente hoje novo nova novas novos coisa coisas algo tudo nada tambem so apenas mesmo propria proprio proprio propria assunto inteirar aprende aprender saber quiser pode pode vontade impedir atrapalhar vezes tipo la ai aqui entao bem bom boa ainda depois antes durante oq the an of to in on for and or with what how why when where who is are be this that from about web internet online""".split())
+
+
+def _simplify_query(q: str) -> str:
+    s = strip_accents_lower(str(q or ""))
+    s = re.sub(r"/web\b", " ", s)
+    toks = re.findall(r"[a-z0-9][a-z0-9._+-]*", s)
+    keep: List[str] = []
+    for t in toks:
+        tt = t.strip("._+-")
+        if len(tt) < 2 or tt in _STOP_QUERY:
+            continue
+        if tt not in keep:
+            keep.append(tt)
+    return " ".join(keep[:8])
+
+
 class _CleanTextParser(HTMLParser):
     """Remove script/style/nav/menu/footer/aside/forms e ruído por classe/id."""
 
@@ -409,6 +528,7 @@ class WebSearchClient:
             offline = os.environ.get("ARIA_WEB_OFFLINE", "") == "1"
         self.offline = bool(offline)
         self.last_provider = ""
+        self.last_query = ""
         self.errors: List[str] = []
 
     def _get(
@@ -449,6 +569,21 @@ class WebSearchClient:
             raise RuntimeError("ddg_lite_sem_resultados")
         return [
             WebResult(titulo=r["titulo"], url=r["url"], snippet=r["snippet"], provider="duckduckgo_lite")
+            for r in items[: self.max_results]
+        ]
+
+    def _search_bing(self, query: str) -> List[WebResult]:
+        status, raw, hdrs = self._get(
+            "https://www.bing.com/search",
+            params={"q": query, "setlang": "pt-BR", "cc": "BR"},
+        )
+        if status >= 400:
+            raise RuntimeError(f"bing_http_{status}")
+        items = _parse_bing_html(_decode_body(raw, hdrs))
+        if not items:
+            raise RuntimeError("bing_sem_resultados")
+        return [
+            WebResult(titulo=r["titulo"], url=r["url"], snippet=r["snippet"], provider="bing")
             for r in items[: self.max_results]
         ]
 
@@ -519,18 +654,25 @@ class WebSearchClient:
         providers = (
             ("duckduckgo_html", self._search_ddg_html),
             ("duckduckgo_lite", self._search_ddg_lite),
+            ("bing", self._search_bing),
             ("ddgs", self._search_ddgs),
             ("wikipedia", self._search_wikipedia),
         )
-        for name, fn in providers:
-            try:
-                results = fn(q)
-                if results:
-                    self.last_provider = results[0].provider or name
-                    return results[:limit]
-                self.errors.append(f"{name}:vazio")
-            except Exception as exc:
-                self.errors.append(f"{name}:{type(exc).__name__}:{exc}")
+        candidates = [q]
+        simple = _simplify_query(q)
+        if simple and strip_accents_lower(simple) != strip_accents_lower(q):
+            candidates.append(simple)
+        for cand in candidates:
+            for name, fn in providers:
+                try:
+                    results = fn(cand)
+                    if results:
+                        self.last_provider = results[0].provider or name
+                        self.last_query = cand
+                        return results[:limit]
+                    self.errors.append(f"{name}:vazio")
+                except Exception as exc:
+                    self.errors.append(f"{name}:{type(exc).__name__}:{exc}")
         return []
 
     # ------------------------------------------------------------------ página

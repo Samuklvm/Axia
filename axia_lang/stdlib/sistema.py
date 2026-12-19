@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -76,7 +79,62 @@ def ram_processo_mb() -> float:
         return 0.0
 
 
+def executar_comando(comando: str, timeout_s: float = 15.0) -> Dict[str, Any]:
+    """Executa um comando local no workspace do repositorio (<=60 s, saida limitada).
+
+    Ferramenta de host minima para a Aria usar comandos/ferramentas por conta
+    propria. O bloqueio de comandos destrutivos e a decisao de executar ficam
+    na logica .ax (aria/core/agente_aria.ax).
+    """
+    cmd = str(comando or "").strip()
+    t0 = time.perf_counter()
+    out: Dict[str, Any] = {
+        "ok": False, "codigo": -1, "comando": cmd, "saida": "", "erro": "",
+        "ms": 0.0, "timeout": False,
+    }
+    if not cmd:
+        out["erro"] = "comando vazio"
+        return out
+    try:
+        tmo = max(1.0, min(float(timeout_s or 15.0), 60.0))
+    except Exception:
+        tmo = 15.0
+    py_dir = Path(sys.executable).resolve().parent
+    py_exe = py_dir / "python.exe"
+    if not py_exe.exists():
+        py_exe = Path(sys.executable)
+    cmd_exec = cmd
+    m = re.match(r"^python3?(\s+.*)?$", cmd, flags=re.I | re.S)
+    if m:
+        cmd_exec = f'"{py_exe}"' + (m.group(1) or "")
+    env = dict(os.environ)
+    env["PATH"] = str(py_dir) + os.pathsep + env.get("PATH", "")
+    env["PYTHONIOENCODING"] = "utf-8"
+    cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    try:
+        r = subprocess.run(
+            cmd_exec, shell=True, cwd=str(REPO_ROOT), env=env,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=tmo, creationflags=cflags,
+        )
+        out["ok"] = r.returncode == 0
+        out["codigo"] = int(r.returncode)
+        out["saida"] = (r.stdout or "")[:4000]
+        out["erro"] = (r.stderr or "")[:2000]
+    except subprocess.TimeoutExpired as exc:
+        out["timeout"] = True
+        out["codigo"] = -1
+        out["erro"] = f"timeout apos {tmo:.0f}s"
+        saida = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
+        out["saida"] = saida[:1500]
+    except Exception as exc:
+        out["erro"] = f"{type(exc).__name__}: {exc}"
+    out["ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+    return out
+
+
 __all__ = [
-    "AXIA_VERSION", "REPO_ROOT", "commit_git", "hora", "ler_config",
-    "ler_texto", "ram_processo_mb", "resolver_caminho", "tempo_ms", "versao",
+    "AXIA_VERSION", "REPO_ROOT", "commit_git", "executar_comando", "hora",
+    "ler_config", "ler_texto", "ram_processo_mb", "resolver_caminho",
+    "tempo_ms", "versao",
 ]

@@ -65,6 +65,33 @@ def buscar_web(consulta: str, limite: int = 5, timeout: float = 8.0) -> List[Dic
         return []
 
 
+def ler_pagina(url: str, timeout: float = 8.0) -> Dict[str, Any]:
+    """Le uma pagina publica http(s) e devolve texto limpo (<=256 KiB, untrusted)."""
+    u = str(url or "").strip()
+    out: Dict[str, Any] = {"ok": False, "url": u, "titulo": "", "texto": "", "bytes": 0, "error": None}
+    if not re.match(r"^https?://", u, re.I):
+        out["error"] = "url_invalida"
+        return out
+    if os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+        out["error"] = "offline"
+        return out
+    try:
+        from .web_search import WebSearchClient, MAX_TIMEOUT_S
+        client = WebSearchClient(timeout_s=max(0.5, min(float(timeout), MAX_TIMEOUT_S)))
+        rec = client.fetch_clean_page(u)
+        if rec.get("ok"):
+            out.update({
+                "ok": True, "url": rec.get("url", u),
+                "titulo": rec.get("titulo", ""), "texto": rec.get("texto", ""),
+                "bytes": int(rec.get("bytes", 0) or 0), "error": None,
+            })
+        else:
+            out["error"] = rec.get("error") or "fetch_falhou"
+    except Exception as exc:
+        out["error"] = f"{type(exc).__name__}: {exc}"
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Helpers JSON usados por programas .ax
 # ---------------------------------------------------------------------------
@@ -139,7 +166,7 @@ def inteiro(valor: Any) -> int:
 
 
 __all__ = [
-    "MAX_TIMEOUT_S", "buscar_web", "inteiro", "json_campo", "json_escapar",
+    "MAX_TIMEOUT_S", "buscar_web", "ler_pagina", "inteiro", "json_campo", "json_escapar",
     "json_inserir", "json_lista", "json_obj", "obter_json",
     "reset_http_transport", "sanitizar_texto", "set_http_transport",
 ]
