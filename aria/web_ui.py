@@ -1383,6 +1383,23 @@ class AriaStudioHandler(BaseHTTPRequestHandler):
                 self._serve_file("manifest.json", "application/json; charset=utf-8")
             elif path == "/favicon.ico":
                 self._send_bytes(204, b"", "image/x-icon")
+            elif path.startswith("/assets/"):
+                name = path[len("/assets/"):]
+                if (not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$", name or "")
+                        or ".." in name):
+                    self._send_json(404, {"ok": False, "erro": "asset invalido"})
+                else:
+                    ap = ARIA_UI_DIR.parent / "assets" / name
+                    if not ap.exists() or not ap.is_file():
+                        self._send_json(404, {"ok": False, "erro": f"asset ausente: {name}"})
+                    else:
+                        ctype = {
+                            ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                            ".png": "image/png", ".webp": "image/webp",
+                            ".svg": "image/svg+xml", ".ico": "image/x-icon",
+                        }.get(ap.suffix.lower(), "application/octet-stream")
+                        self._send_bytes(200, ap.read_bytes(), ctype,
+                                         {"Cache-Control": "public, max-age=3600"})
             elif path == "/api/status":
                 qs = parse_qs(parsed.query)
                 if "delta_skipped" in qs:

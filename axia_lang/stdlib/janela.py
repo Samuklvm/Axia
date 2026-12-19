@@ -57,6 +57,7 @@ def abrir(
             str(titulo), str(url),
             width=int(largura), height=int(altura),
             min_size=(int(min_largura), int(min_altura)),
+            text_select=True,
         )
         try:
             if icone and Path(str(icone)).exists():

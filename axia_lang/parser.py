@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, List, Optional
 
 from .ast_nodes import (
-    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
+    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, AtmosferaDecl, BinOp, Block,
     Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
     ImportDecl, LetStmt, ListLiteral, Literal, Member, ObjectEntry, Param,
     Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
@@ -491,6 +491,8 @@ class PortalParserMixin:
         kw = PORTAL_KEYWORDS.get(word)
         if kw == "THEME":
             portal.themes.append(self.parse_theme())
+        elif kw == "ATMOSPHERE":
+            portal.atmosferas.append(self.parse_atmosphere())
         elif kw == "UI_STATE":
             portal.states.append(self.parse_ui_state())
         elif kw == "VIEW":
@@ -509,7 +511,7 @@ class PortalParserMixin:
             self.expect("SEMI")
         else:
             raise AxiaParseError(
-                "item de portal desconhecido (use tema/estado_ui/visao/acao/estilo)", self.cur)
+                "item de portal desconhecido (use tema/atmosfera/estado_ui/visao/acao/estilo)", self.cur)
 
     def parse_portal(self) -> PortalDecl:
         tok = self.expect("IDENT", "portal")
@@ -545,6 +547,23 @@ class PortalParserMixin:
         self.expect("RBRACE")
         mode = str(tokens.get("modo", tokens.get("mode", "dark"))).lower()
         return ThemeDecl(**self._span(tok), name=name, mode=mode, tokens=tokens)
+
+    def parse_atmosphere(self) -> AtmosferaDecl:
+        tok = self.advance()  # atmosfera/atmosphere
+        name = self.expect("IDENT", "nome da atmosfera").value
+        self.expect("LBRACE")
+        config: dict = {}
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco atmosfera sem '}' de fechamento", tok)
+            key = self.parse_dotted_name()
+            if not (self.match("COLON") or self.match("EQ")):
+                raise AxiaParseError("esperado ':' apos chave da atmosfera", self.cur)
+            value = self.parse_literal_value()
+            self.expect("SEMI")
+            config[key] = value
+        self.expect("RBRACE")
+        return AtmosferaDecl(**self._span(tok), name=name, config=config)
 
     def parse_ui_state(self) -> UIStateDecl:
         tok = self.advance()  # estado_ui/ui_state
@@ -747,6 +766,7 @@ class PortalParserMixin:
 # Mistura os métodos do dialeto Portal no Parser (mesma instância/estado).
 for _name in (
     "_path_to_expr", "_parse_portal_item", "parse_portal", "parse_theme",
+    "parse_atmosphere",
     "parse_ui_state", "parse_view", "parse_view_element", "parse_view_value",
     "parse_object_block", "parse_action_stmt_block", "parse_action",
 ):

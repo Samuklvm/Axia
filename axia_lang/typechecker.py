@@ -457,7 +457,7 @@ class TypeChecker:
 
     def check_portal(self, portal: PortalDecl) -> Dict[str, Any]:
         stats: Dict[str, Any] = {
-            "nome": portal.name, "temas": 0, "estados": 0, "acoes": 0,
+            "nome": portal.name, "temas": 0, "atmosferas": 0, "estados": 0, "acoes": 0,
             "visoes": 0, "nos": 0, "tokens_design": 0,
             "checks_proveniencia": 0, "checks_portao": 0,
             "tema_padrao": portal.default_theme or "",
@@ -524,6 +524,38 @@ class TypeChecker:
                 f"tema_padrao '{portal.default_theme}' nao existe (temas: {sorted(theme_names)})", portal)
         if not portal.default_theme:
             stats["tema_padrao"] = portal.themes[0].name
+
+        # atmosfera declarativa (Portal-Atmos): fundo vivo MUL=0
+        atmos_names = set()
+        for at in getattr(portal, "atmosferas", []) or []:
+            if not at.name:
+                raise AxiaTypeError("atmosfera sem nome", at)
+            if at.name in atmos_names:
+                raise AxiaTypeError(f"atmosfera duplicada: {at.name}", at)
+            atmos_names.add(at.name)
+            cfg = at.config or {}
+            if "imagem" in cfg:
+                img = cfg["imagem"]
+                if not isinstance(img, str) or not img.strip():
+                    raise AxiaTypeError(f"atmosfera '{at.name}': imagem deve ser arquivo texto", at)
+                if ".." in img or "/" in img or "\\" in img or "://" in img or not img.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    raise AxiaTypeError(f"atmosfera '{at.name}': imagem invalida {img!r}", at)
+            fis = cfg.get("fisica", "mul0_ponto_fixo")
+            if not isinstance(fis, str) or fis not in ("mul0_ponto_fixo", "mul0", "none"):
+                raise AxiaTypeError(f"atmosfera '{at.name}': fisica invalida {fis!r} (use mul0_ponto_fixo)", at)
+            if "hibernar_zero_delta" in cfg and not isinstance(cfg["hibernar_zero_delta"], bool):
+                raise AxiaTypeError(f"atmosfera '{at.name}': hibernar_zero_delta deve ser booleano", at)
+            for nk, lo, hi in (("particulas", 0, 64), ("estrelas", 0, 140), ("parallax_px", 0, 8)):
+                if nk in cfg:
+                    vv = cfg[nk]
+                    if isinstance(vv, bool) or not isinstance(vv, (int, float)) or not (lo <= vv <= hi):
+                        raise AxiaTypeError(f"atmosfera '{at.name}': {nk} fora do intervalo [{lo},{hi}]", at)
+            for ck in ("cor_ouro", "cor_ciano"):
+                if ck in cfg:
+                    cv = cfg[ck]
+                    if not isinstance(cv, str) or not cv.strip().startswith("#"):
+                        raise AxiaTypeError(f"atmosfera '{at.name}': {ck} deve ser hex #RRGGBB", at)
+            stats["atmosferas"] += 1
 
         # estado_ui reativo
         self.portal_state_types = {}
@@ -1216,6 +1248,8 @@ class TypeChecker:
                 return TypeInfo("Booleano", provenance="trusted")
             if method == "executar_comando":
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
+            if method == "progresso":
+                return TypeInfo("Unit", provenance="trusted")
             if method == "tempo_ms":
                 return TypeInfo("Real", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de sistema: {method}", call)

@@ -761,6 +761,8 @@ class Runtime:
         self.workdir = Path(workdir) if workdir else Path.cwd()
         self.workdir.mkdir(parents=True, exist_ok=True)
         self.audit: Dict[str, Any] = {"runtime": "axia_lang v0.1", "workdir": str(self.workdir)}
+        self._progress_lock = threading.Lock()
+        self._progress: Dict[str, Any] = {"etapa": "", "detalhe": "", "seq": 0, "ts": 0.0}
         self.scopes: List[Dict[str, Any]] = [{}]
         self.functions: Dict[str, FnDecl] = {f.name: f for f in program.functions}
         self.reports: List[Dict[str, Any]] = []
@@ -825,6 +827,7 @@ class Runtime:
                 "ler_dados": self._sistema_ler_dados,
                 "salvar_dados": self._sistema_salvar_dados,
                 "executar_comando": self._sistema_executar_comando,
+                "progresso": self._sistema_progresso,
                 "tempo_ms": self._sistema_tempo_ms,
                 "hora": self._sistema_hora,
             }),
@@ -1111,6 +1114,18 @@ class Runtime:
     def _sistema_executar_comando(self, comando: Any, timeout: Any = 15.0) -> Dict[str, Any]:
         from .stdlib.sistema import executar_comando
         return executar_comando(str(comando), float(timeout))
+
+    def _sistema_progresso(self, etapa: Any, detalhe: Any = "") -> None:
+        with self._progress_lock:
+            seq = int(self._progress.get("seq", 0) or 0) + 1
+            self._progress = {
+                "etapa": str(etapa or ""), "detalhe": str(detalhe or ""),
+                "seq": seq, "ts": time.time(),
+            }
+
+    def get_progress(self) -> Dict[str, Any]:
+        with self._progress_lock:
+            return dict(self._progress)
 
     def _sistema_tempo_ms(self) -> float:
         from .stdlib.sistema import tempo_ms

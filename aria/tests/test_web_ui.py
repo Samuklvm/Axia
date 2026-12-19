@@ -13,6 +13,7 @@ hash SHA-256 do DBSP inalterado e 0% de alucinação em web offline.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import threading
 from pathlib import Path
@@ -290,3 +291,47 @@ def test_sleep_wake_toggle_sessions_and_errors(server):
     nfp = _post(base, "/api/rota-inexistente", {})
     assert nfp.status_code == 404
     assert _get(base, "/api/health").status_code == 200
+
+# ---------------------------------------------------------------------------
+# Bloco 2 — Redesign editorial + Portal-Atmos ΔΦ + fluxo otimista
+# ---------------------------------------------------------------------------
+def test_portal_atmos_editorial_ux_assets_biome_e_fluxo_otimista(server):
+    _srv, base = server
+    html = _get(base, "/").text
+    css = _get(base, "/portal.css").text
+    js = _get(base, "/portal.js").text
+
+    # atmosfera declarada em .ax compilada para Canvas2D+CSS, sem WebGL
+    assert 'id="atmos-root"' in html and 'id="atmos-canvas"' in html
+    assert 'data-atmos="CampoNoturno"' in html
+    assert "--atmos-img: url('/assets/biome-flowers.jpg')" in css
+    assert "backdrop-filter: blur(18px)" in css and "rgba(10, 14, 24, 0.62)" in css
+    assert "mul0PhysicsStep" in js and ">>" in js
+    assert "visibilitychange" in js and "cancelAnimationFrame" in js and "window.__atmos" in js
+    assert "getContext(\"webgl" not in js.lower()
+
+    # seleção de texto liberada explicitamente no palco/mensagens/código/fontes/timeline
+    assert "user-select: text" in css and "-webkit-user-select: text" in css
+    for sel in (".ax-markdown", ".msg-row", ".aria-body", ".chat-scroll", ".user-bubble", ".timeline",
+                ".ax-fonte.source-card", ".ax-markdown .md-code pre"):
+        m = re.search(r"(?m)^" + re.escape(sel) + r"\s*\{([^}]*)\}", css, re.S)
+        assert m and "user-select: text" in m.group(1), sel
+
+    # envio otimista instantâneo + indicador vivo (polling /api/progress) + copiar resposta
+    assert "otimista" in js and "_bodyOpt" in js and "_msgOpt" in js
+    assert "startProgressPolling" in js and "/api/progress" in js and "progresso_etapa" in js
+    assert "Pensando..." in html and "thinking-bubble" in html and "thinking-etapa" in html
+    assert "copy-answer" in html and "aria-resposta" in html and "fallbackCopy" in js
+
+    # seletor de profundidade (6 níveis) e inspetor recolhido por padrão
+    for rot in ("Padrão", "Baixo", "Médio", "Alto", "Extremamente Alto", "Máximo"):
+        assert rot in html
+    assert re.search(r'"inspetor_aberto"\s*:\s*false', js)
+    assert "Profundidade: Padrão ▾" in html
+
+    # rota real do asset biome-flowers.jpg (arte padrão do Portal-Atmos)
+    r = _get(base, "/assets/biome-flowers.jpg")
+    assert r.status_code == 200
+    assert r.headers.get("Content-Type", "").startswith("image/jpeg")
+    assert r.content[:2] == b"\xff\xd8" and len(r.content) > 10000
+    assert _get(base, "/assets/nao-existe.jpg").status_code == 404

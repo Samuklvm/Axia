@@ -7,6 +7,7 @@ apenas faz o socket HTTP e a serialização JSON de fronteira.
 from __future__ import annotations
 
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +23,11 @@ _CONTENT_TYPES = {
     "portal_delta.js": "application/javascript; charset=utf-8",
     "manifest.json": "application/json; charset=utf-8",
 }
+_ASSET_TYPES = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+}
+_ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 
 
 def _compile_portal_memory(ax_path: Path) -> Dict[str, Any]:
@@ -72,6 +78,41 @@ class _PortalHandler(BaseHTTPRequestHandler):
             return
         self._send(200, text.encode("utf-8"), _CONTENT_TYPES.get(name, "text/plain; charset=utf-8"))
 
+    def _serve_asset(self, portal: "ServidorPortalRuntime", name: str) -> None:
+        if not _ASSET_NAME_RE.match(name or "") or ".." in name:
+            self._send_json(404, {"ok": False, "erro": "asset invalido"})
+            return
+        candidates = []
+        ax_path = getattr(portal, "ax_path", None)
+        if ax_path is not None:
+            try:
+                candidates.append(Path(ax_path).resolve().parent.parent / "assets")
+            except Exception:
+                pass
+        candidates.append(Path(__file__).resolve().parents[2] / "aria" / "assets")
+        fp = None
+        for base in candidates:
+            cand = base / name
+            if cand.exists() and cand.is_file():
+                fp = cand
+                break
+        if fp is None:
+            self._send_json(404, {"ok": False, "erro": f"asset ausente: {name}"})
+            return
+        raw = fp.read_bytes()
+        ctype = _ASSET_TYPES.get(fp.suffix.lower(), "application/octet-stream")
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(raw)
+            except Exception:
+                pass
+
     def _handle_api(self, portal: "ServidorPortalRuntime", method: str) -> None:
         parsed = urlparse(self.path)
         rota = parsed.path + (("?" + parsed.query) if parsed.query else "")
@@ -120,6 +161,19 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 self._serve_file(portal, "manifest.json")
             elif path == "/favicon.ico":
                 self._send(204, b"", "image/x-icon")
+            elif path.startswith("/assets/"):
+                self._serve_asset(portal, path[len("/assets/"):])
+            elif path == "/api/progress":
+                prog = {}
+                try:
+                    if hasattr(portal.work, "get_progress"):
+                        prog = portal.work.get_progress() or {}
+                except Exception:
+                    prog = {}
+                payload = {"ok": True, "etapa": str(prog.get("etapa", "") or ""),
+                           "detalhe": str(prog.get("detalhe", "") or ""),
+                           "seq": int(prog.get("seq", 0) or 0)}
+                self._send_json(200, payload)
             elif path.startswith("/api/"):
                 self._handle_api(portal, "GET")
             else:

@@ -356,10 +356,18 @@ class ViewDecl(Node):
 
 
 @dataclass
+class AtmosferaDecl(Node):
+    """Motor de fundo vivo declarativo (Portal-Atmos ?): imagem/fisica MUL=0."""
+    name: str = ""
+    config: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class PortalDecl(Node):
     name: str = ""
     default_theme: Optional[str] = None
     themes: List[ThemeDecl] = field(default_factory=list)
+    atmosferas: List[AtmosferaDecl] = field(default_factory=list)
     styles: List[str] = field(default_factory=list)
     states: List[UIStateDecl] = field(default_factory=list)
     actions: List[ActionDecl] = field(default_factory=list)

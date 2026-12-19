@@ -827,6 +827,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
   const store = new PortalDBSP(INITIAL_STATE);
   window.__portalStore = store;
   window.__portalRuntime = { domPatches: 0, domSkipped: 0 };
+  const ATMOS_CONFIG = __ATMOS_CONFIG__;
 
   try {
     const busca = new URLSearchParams(window.location.search).get("tema");
@@ -1169,6 +1170,21 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       return { ok: false, status: 0, data: {}, error: String(e) };
     }
   }
+  function startProgressPolling() {
+    let stopped = false;
+    const tick = async () => {
+      if (stopped) return;
+      try {
+        const r = await api("GET", "/api/progress");
+        if (r && r.ok && r.data && r.data.etapa) {
+          store.apply({ progresso_etapa: String(r.data.etapa), progresso_detalhe: String(r.data.detalhe || "") });
+        }
+      } catch (e) {}
+    };
+    tick();
+    const id = setInterval(tick, 160);
+    return () => { stopped = true; clearInterval(id); };
+  }
   __ACTIONS_JS__
 
   async function runAction(name, ctx) {
@@ -1207,6 +1223,19 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       ev.preventDefault();
       return;
     }
+    const ca = ev.target.closest ? ev.target.closest(".copy-answer") : null;
+    if (ca) {
+      const bodyEl = ca.closest(".aria-body") || ca.closest(".msg-row") || document;
+      const mdEl = bodyEl.querySelector(".aria-resposta");
+      const text = mdEl ? (mdEl.innerText || mdEl.textContent || "") : "";
+      const old = ca.textContent;
+      const done = () => { ca.textContent = "Copiado!"; setTimeout(() => { ca.textContent = old || "Copiar"; }, 1100); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+      ev.preventDefault();
+      return;
+    }
     const el = ev.target.closest ? ev.target.closest("[data-action]") : null;
     if (el) {
       ev.preventDefault();
@@ -1233,6 +1262,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     if (el) runAction(el.getAttribute("data-focus-action"), el.__scopeObj || {});
   });
 
+  __ATMOS_JS__
   /* ------------------------------ boot ------------------------------ */
   function boot() {
     const html = document.documentElement;
@@ -1242,6 +1272,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     const root = document.getElementById("portal-root") || document.body;
     hydrateTree(root, {}, []);
     setupAutoScroll(root);
+    setupAtmos(store);
     refreshStats();
     const A = __ACTIONS_JSON__;
     Object.keys(A).forEach((name) => {
@@ -1295,6 +1326,485 @@ def _theme_css(portal: PortalDecl) -> str:
     return "\n".join(lines) + "\n"
 
 
+PORTAL_ATMOS_JS = r'''/* Portal-Atmos ΔΦ — micro-motor Canvas2D + CSS GPU (zero WebGL; física MUL=0 em ponto fixo Q8) */
+function setupAtmos(store) {
+  const root = document.getElementById("atmos-root");
+  const cfg = (typeof ATMOS_CONFIG !== "undefined") ? ATMOS_CONFIG : null;
+  const stub = {
+    mul0: true, mode: "off", paused: true, frames: 0, particles: 0, stars: 0,
+    avgFrameMs: 0, hibernating: true, hiddenPauses: 0
+  };
+  if (!root || !cfg || cfg.ativo === false) {
+    window.__atmos = {
+      stats: function () { return Object.assign({}, stub); },
+      setMode: function () {}, setThinking: function () {}, setDepth: function () {},
+      pulseWeb: function () {}, shieldRipple: function () {}, config: cfg || null
+    };
+    return;
+  }
+  const canvas = document.getElementById("atmos-canvas");
+  const art = root.querySelector(".atmos-art");
+  const ctx = canvas ? canvas.getContext("2d", { alpha: true, desynchronized: true }) : null;
+  const docEl = document.documentElement;
+  const N_PART = Math.max(0, Math.min(64, Number(cfg.particulas == null ? 26 : cfg.particulas) | 0));
+  const N_STARS = Math.max(0, Math.min(140, Number(cfg.estrelas == null ? 48 : cfg.estrelas) | 0));
+  const PARALLAX = Math.max(0, Math.min(8, Number(cfg.parallax_px == null ? 3 : cfg.parallax_px)));
+  const COR_OURO = cfg.cor_ouro || "#FDE68A";
+  const COR_CIANO = cfg.cor_ciano || "#67E8F9";
+  const COR_ESTRELA = cfg.cor_estrela || "#E0F2FE";
+  const MASK = 1023;
+  const SIN = new Int16Array(1024);
+  for (let i = 0; i < 1024; i++) SIN[i] = Math.round(Math.sin((i / 1024) * Math.PI * 2) * 256);
+
+  /* FISICA MUL0: apenas somas, subtracoes e bit-shifts (>>) em ponto fixo Q8.
+     Sem operador de multiplicacao dentro desta funcao (auditavel por teste). */
+  function mul0PhysicsStep(p, w256, top256, span256, mouseX, mouseY, boost) {
+    p.phase = (p.phase + p.dphase + boost) & 1023;
+    const oscX = SIN[(p.phase + p.off) & 1023] >> 1;
+    const oscY = SIN[(p.phase + p.off + 256) & 1023] >> 2;
+    p.x = p.x + p.vx + oscX;
+    p.y = p.y + p.vy + oscY;
+    if (p.x < 0) p.x = p.x + w256;
+    else if (p.x >= w256) p.x = p.x - w256;
+    if (p.y < top256) p.y = p.y + span256;
+    else if (p.y >= top256 + span256) p.y = p.y - span256;
+    const px = p.x >> 8;
+    const py = p.y >> 8;
+    const dx = px - mouseX;
+    const dy = py - mouseY;
+    const adx = dx < 0 ? -dx : dx;
+    const ady = dy < 0 ? -dy : dy;
+    if (adx < 92 && ady < 92) {
+      if (dx > 0) p.vx = p.vx + 8;
+      else if (dx < 0) p.vx = p.vx - 8;
+      if (dy > 0) p.vy = p.vy + 8;
+      else if (dy < 0) p.vy = p.vy - 8;
+    }
+    p.vx = p.vx - (p.vx >> 6);
+    p.vy = p.vy - (p.vy >> 6);
+    if (p.vx > 96) p.vx = 96;
+    if (p.vx < -96) p.vx = -96;
+    if (p.vy > 96) p.vy = 96;
+    if (p.vy < -96) p.vy = -96;
+    return (px << 16) | (py & 65535);
+  }
+
+  let W = 0, H = 0, DPR = 1, rafId = 0;
+  let mode = "viva", paused = true, thinking = false, depthLevel = 1;
+  let frames = 0, avgFrameMs = 0, hiddenPauses = 0, lastT = 0, lastDraw = 0;
+  let wavePhase = 0, skyPhase = 0, webPulse = 0, shieldPulse = 0;
+  let pausedByVisibility = false, pausedByBlur = false;
+  let mouseX = 0, mouseY = 0, targetMX = 0, targetMY = 0;
+  let lastPointerX = 0, lastPointerY = 0;
+  const particles = [];
+  const stars = [];
+  const constellations = [
+    [0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12, 13]
+  ];
+  let glowGold = null, glowCyan = null, waveGradA = null, waveGradB = null, pulseGrad = null;
+
+  function makeGlowSprite(hex) {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const g = c.getContext("2d");
+    if (!g) return c;
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, hex);
+    grd.addColorStop(0.28, hex + "B8");
+    grd.addColorStop(0.62, hex + "36");
+    grd.addColorStop(1, hex + "00");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function depthOf(name) {
+    if (name === "medio") return 2;
+    if (name === "alto") return 3;
+    if (name === "extremo") return 4;
+    if (name === "maximo") return 5;
+    return 1;
+  }
+  function setDepth(d) { depthLevel = depthOf(d); }
+  function setThinking(v, d) { thinking = !!v; if (d) setDepth(d); }
+
+  function buildGradients() {
+    if (!ctx) return;
+    waveGradA = ctx.createLinearGradient(0, H * 42 / 100, 0, H);
+    waveGradA.addColorStop(0, "rgba(103,232,249,0)");
+    waveGradA.addColorStop(0.45, "rgba(103,232,249,0.085)");
+    waveGradA.addColorStop(1, "rgba(62,196,222,0.02)");
+    waveGradB = ctx.createLinearGradient(0, H * 52 / 100, 0, H);
+    waveGradB.addColorStop(0, "rgba(125,211,252,0)");
+    waveGradB.addColorStop(0.5, "rgba(94,234,212,0.055)");
+    waveGradB.addColorStop(1, "rgba(129,140,248,0.015)");
+    pulseGrad = ctx.createLinearGradient(0, 0, W, 0);
+    pulseGrad.addColorStop(0, "rgba(103,232,249,0)");
+    pulseGrad.addColorStop(0.5, "rgba(103,232,249,0.75)");
+    pulseGrad.addColorStop(1, "rgba(253,230,138,0)");
+  }
+
+  function initWorld() {
+    W = Math.max(320, window.innerWidth || 1280);
+    H = Math.max(240, window.innerHeight || 820);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (canvas) {
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+    }
+    if (ctx) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildGradients();
+    glowGold = makeGlowSprite(COR_OURO);
+    glowCyan = makeGlowSprite(COR_CIANO);
+    particles.length = 0;
+    const top = Math.floor(H * 0.30);
+    const span = Math.max(120, H - top - Math.floor(H * 0.05));
+    for (let i = 0; i < N_PART; i++) {
+      const gold = (i % 5) < 3;
+      const x = Math.floor(Math.random() * (W - 40)) + 20;
+      const y = top + Math.floor(Math.random() * span);
+      particles.push({
+        x: x << 8, y: y << 8,
+        vx: (Math.floor(Math.random() * 120) - 60) | 0,
+        vy: (Math.floor(Math.random() * 76) - 38) | 0,
+        phase: (Math.floor(Math.random() * 1024)) | 0,
+        dphase: 2 + (i & 3),
+        off: (Math.floor(Math.random() * 1024)) | 0,
+        gold: gold, sprite: gold ? glowGold : glowCyan,
+        size: 10 + (i % 7),
+        trailX: [x, x, x, x, x, x, x, x],
+        trailY: [y, y, y, y, y, y, y, y]
+      });
+    }
+    stars.length = 0;
+    for (let i = 0; i < N_STARS; i++) {
+      const sx = Math.floor(Math.random() * W);
+      const sy = Math.floor(Math.random() * Math.max(80, Math.floor(H * 0.44)));
+      stars.push({
+        x: sx, y: sy,
+        phase: (Math.floor(Math.random() * 1024)) | 0,
+        dphase: 1 + (i % 3),
+        size: 1 + (i % 3 === 0 ? 1 : 0),
+        big: (i % 11) === 0
+      });
+    }
+  }
+
+  function drawWaves() {
+    if (!ctx) return;
+    for (let band = 0; band < 2; band++) {
+      ctx.beginPath();
+      const base = Math.floor(H * (band === 0 ? 0.56 : 0.68));
+      const amp = band === 0 ? 16 : 22;
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W + 48; x += 48) {
+        const idx = (wavePhase + (x >> 2) + (band << 8)) & MASK;
+        const y = base + (SIN[idx] >> 4) + ((SIN[(idx + 300) & MASK] * amp) >> 12);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = band === 0 ? waveGradA : waveGradB;
+      ctx.globalAlpha = 0.85 + (thinking ? 0.2 : 0) + (depthLevel * 0.02);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawStars() {
+    if (!ctx) return;
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const tw = (SIN[(s.phase + skyPhase) & MASK] >> 8) + 128;
+      const alpha = 38 + (tw >> 2) + (thinking ? 34 : 0);
+      ctx.globalAlpha = Math.min(235, alpha) / 255;
+      ctx.fillStyle = COR_ESTRELA;
+      if (s.big) {
+        ctx.fillRect(s.x - 1, s.y - 1, 3, 3);
+        ctx.globalAlpha *= 0.35;
+        ctx.fillRect(s.x - 3, s.y, 7, 1);
+        ctx.fillRect(s.x, s.y - 3, 1, 7);
+      } else {
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+      }
+      s.phase = (s.phase + s.dphase) & MASK;
+    }
+    const beat = (frames >> 4) + (depthLevel << 1) + (thinking ? 5 : 0);
+    for (let c = 0; c < constellations.length; c++) {
+      const set = constellations[c];
+      const pulse = ((beat + c * 7) & 31) < 9;
+      ctx.strokeStyle = pulse ? "rgba(125,211,252,0.42)" : "rgba(125,211,252,0.12)";
+      ctx.lineWidth = pulse ? 1.2 : 0.8;
+      ctx.beginPath();
+      for (let k = 0; k < set.length; k++) {
+        const st = stars[set[k] % Math.max(1, stars.length)];
+        if (!st) continue;
+        if (k === 0) ctx.moveTo(st.x, st.y); else ctx.lineTo(st.x, st.y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawParticles(mousePixelX, mousePixelY) {
+    if (!ctx) return;
+    const top256 = Math.floor(H * 24 / 100) << 8;
+    const span256 = Math.max(120, Math.floor(H * 70 / 100)) << 8;
+    const w256 = W << 8;
+    const boost = (depthLevel << 1) + (thinking ? 6 : 0);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      mul0PhysicsStep(p, w256, top256, span256, mousePixelX, mousePixelY, boost);
+      for (let t = 7; t > 0; t--) {
+        p.trailX[t] = p.trailX[t - 1];
+        p.trailY[t] = p.trailY[t - 1];
+      }
+      const px = p.x >> 8, py = p.y >> 8;
+      p.trailX[0] = px; p.trailY[0] = py;
+      const tw = ((SIN[(p.phase + 512) & MASK] >> 8) + 128);
+      const alpha = (110 + (tw >> 1) + (thinking ? 34 : 0) + (depthLevel << 3)) / 320;
+      ctx.strokeStyle = p.gold ? "rgba(253,230,138,0.26)" : "rgba(103,232,249,0.26)";
+      ctx.lineWidth = 1.1;
+      ctx.globalAlpha = Math.min(1, alpha * 0.78);
+      ctx.beginPath();
+      ctx.moveTo(p.trailX[7], p.trailY[7]);
+      for (let t = 6; t >= 0; t--) ctx.lineTo(p.trailX[t], p.trailY[t]);
+      ctx.stroke();
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.drawImage(p.sprite, px - (p.size >> 1), py - (p.size >> 1), p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPulses() {
+    if (!ctx) return;
+    if (webPulse > 0) {
+      const prog = 1 - (webPulse / 96);
+      const hx = Math.floor(W * prog);
+      const hy = Math.floor(H * 0.47);
+      ctx.strokeStyle = pulseGrad || "rgba(103,232,249,0.7)";
+      ctx.lineWidth = 2.2;
+      ctx.globalAlpha = Math.min(1, webPulse / 48);
+      ctx.beginPath();
+      ctx.moveTo(0, hy);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      ctx.globalAlpha = Math.min(0.8, webPulse / 70);
+      ctx.beginPath();
+      ctx.arc(hx, hy, 46 + (96 - webPulse), 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(103,232,249,0.32)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      webPulse = webPulse - 1;
+    }
+    if (shieldPulse > 0) {
+      const prog = 1 - (shieldPulse / 84);
+      const cx = Math.floor(W * 0.5), cy = Math.floor(H * 0.40);
+      const r = 40 + Math.floor(prog * 240);
+      ctx.globalAlpha = Math.min(0.85, shieldPulse / 60);
+      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = "rgba(94,234,212,0.75)";
+      ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
+      ctx.strokeStyle = "rgba(244,63,94,0.55)";
+      ctx.beginPath(); ctx.arc(cx, cy, r + 18, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+      shieldPulse = shieldPulse - 1;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFrame(mousePixelX, mousePixelY) {
+    if (!ctx) return;
+    const t0 = performance.now();
+    ctx.clearRect(0, 0, W, H);
+    drawWaves();
+    drawStars();
+    drawParticles(mousePixelX, mousePixelY);
+    drawPulses();
+    wavePhase = (wavePhase + (thinking ? 4 : 2) + depthLevel) & MASK;
+    skyPhase = (skyPhase + (thinking ? 4 : 2) + depthLevel) & MASK;
+    const used = performance.now() - t0;
+    avgFrameMs = avgFrameMs === 0 ? used : (avgFrameMs * 0.92 + used * 0.08);
+    frames++;
+    if (art) {
+      const lim = PARALLAX;
+      const tx = (mouseX < -1 ? -1 : mouseX > 1 ? 1 : mouseX) * lim;
+      const ty = (mouseY < -1 ? -1 : mouseY > 1 ? 1 : mouseY) * lim;
+      art.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(1.045)";
+    }
+  }
+
+  function loop(now) {
+    rafId = 0;
+    if (paused || mode !== "viva") return;
+    const interval = thinking ? 16 : 32;
+    if (lastDraw && (now - lastDraw) < interval) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    const dt = lastDraw ? Math.min(64, now - lastDraw) : 16;
+    lastDraw = now;
+    if (pausedByVisibility || pausedByBlur) return;
+    const bx = Math.max(1, W), by = Math.max(1, H);
+    const mx = Math.floor(W * 0.5 + mouseX * W * 0.45);
+    const my = Math.floor(H * 0.5 + mouseY * H * 0.45);
+    drawFrame(mx, my);
+    if (dt > 0) {
+      const k = Math.min(1, dt / 48);
+      mouseX = mouseX + (targetMX - mouseX) * k * 0.12;
+      mouseY = mouseY + (targetMY - mouseY) * k * 0.12;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      try { cancelAnimationFrame(rafId); } catch (e) {}
+      rafId = 0;
+    }
+  }
+
+  function startLoop() {
+    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur) return;
+    if (!rafId) {
+      lastDraw = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function applyMode(next) {
+    mode = next || "viva";
+    docEl.setAttribute("data-atmos-modo", mode);
+    root.setAttribute("data-modo", mode);
+    if (mode !== "viva") {
+      paused = true;
+      stopLoop();
+      if (ctx) ctx.clearRect(0, 0, W, H);
+    } else {
+      paused = false;
+      startLoop();
+    }
+  }
+
+  function pauseByHibernation(reason) {
+    if (paused) return;
+    paused = true;
+    stopLoop();
+    root.setAttribute("data-hibernando", "1");
+    if (reason === "hidden") pausedByVisibility = true;
+    if (reason === "blur") pausedByBlur = true;
+    hiddenPauses++;
+  }
+
+  function resumeFromHibernation() {
+    if (document.hidden || pausedByVisibility || pausedByBlur) return;
+    if (mode !== "viva") return;
+    if (paused) {
+      paused = false;
+      root.setAttribute("data-hibernando", "0");
+      lastDraw = 0;
+      startLoop();
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseByHibernation("hidden");
+    else { pausedByVisibility = false; resumeFromHibernation(); }
+  });
+  window.addEventListener("blur", function () { pauseByHibernation("blur"); });
+  window.addEventListener("focus", function () { pausedByBlur = false; resumeFromHibernation(); });
+  window.addEventListener("pointermove", function (ev) {
+    if (!W || !H) return;
+    targetMX = ((ev.clientX << 1) - W) / W;
+    targetMY = ((ev.clientY << 1) - H) / H;
+  }, { passive: true });
+  window.addEventListener("resize", function () {
+    initWorld();
+    if (!paused) { paused = false; startLoop(); }
+  });
+
+  function syncAtmosMode() {
+    const ativa = (store && store.get) ? (store.get("atmosfera_ativa") !== false) : true;
+    const modo = ((store && store.get && store.get("atmosfera_modo")) || cfg.modo_padrao || "viva");
+    if (!ativa) {
+      applyMode(modo === "pergaminho" ? "pergaminho" : "estatico");
+    } else {
+      applyMode(modo === "pergaminho" ? "viva" : modo);
+    }
+  }
+  initWorld();
+  syncAtmosMode();
+  if (store && store.get) {
+    setDepth(store.get("profundidade") || "padrao");
+    let lastFontesSig = JSON.stringify(store.get("fontes_ultima") || []);
+    let lastTaint = Number(store.get("taint_total") || 0);
+    store.subscribe(["atmosfera_modo"], syncAtmosMode);
+    store.subscribe(["atmosfera_ativa"], syncAtmosMode);
+    store.subscribe(["pensando"], function () {
+      thinking = !!store.get("pensando");
+      setDepth(store.get("profundidade") || "padrao");
+    });
+    store.subscribe(["profundidade"], function () { setDepth(store.get("profundidade") || "padrao"); });
+    store.subscribe(["fontes_ultima"], function () {
+      const arr = store.get("fontes_ultima") || [];
+      const sig = JSON.stringify(arr);
+      if (Array.isArray(arr) && arr.length > 0 && sig !== lastFontesSig) pulseWeb();
+      lastFontesSig = sig;
+    });
+    store.subscribe(["taint_total"], function () {
+      const v = Number(store.get("taint_total") || 0);
+      if (v > lastTaint) shieldRipple();
+      lastTaint = v;
+    });
+  }
+
+  window.__atmos = {
+    config: cfg,
+    stats: function () {
+      return {
+        mul0: true, mode: mode, paused: paused || mode !== "viva",
+        hibernating: paused || mode !== "viva", frames: frames,
+        particles: particles.length, stars: stars.length,
+        avgFrameMs: avgFrameMs, hiddenPauses: hiddenPauses,
+        depthLevel: depthLevel, thinking: thinking, webPulse: webPulse, shieldPulse: shieldPulse
+      };
+    },
+    setMode: applyMode,
+    setThinking: setThinking,
+    setDepth: setDepth,
+    pulseWeb: function () { webPulse = 96; },
+    shieldRipple: function () { shieldPulse = 84; }
+  };
+}
+'''
+
+PORTAL_ATMOS_CSS = r'''/* Portal-Atmos DeltaPhi — fundo vivo (Canvas2D + CSS GPU, zero WebGL, MUL=0 na fisica) */
+.atmos-root { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(1200px 600px at 50% 8%, rgba(30,41,59,0.9), #070b14 70%), linear-gradient(180deg, #060912 0%, #0a1220 55%, #071018 100%); }
+.atmos-fundo { position: absolute; inset: 0;
+  background: radial-gradient(900px 440px at 50% 28%, rgba(56,189,248,0.12), transparent 68%), radial-gradient(700px 360px at 78% 70%, rgba(129,140,248,0.10), transparent 70%), linear-gradient(180deg, #060a13 0%, #0a1524 58%, #061019 100%); }
+.atmos-art { position: absolute; inset: -2%; background-image: var(--atmos-img, none); background-position: center center; background-size: cover; background-repeat: no-repeat;
+  opacity: .86; filter: brightness(.78) saturate(1.08) contrast(1.02); transform: translate3d(0,0,0) scale(1.045); will-change: transform; transition: opacity .5s ease, filter .5s ease; }
+.atmos-root.sem-imagem .atmos-art { opacity: 0; }
+.atmos-nevoa { position: absolute; left: 50%; top: 4%; width: 72vw; height: 52vh; margin-left: -36vw; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(125,211,252,0.16) 0%, rgba(129,140,248,0.08) 42%, rgba(15,23,42,0) 72%);
+  filter: blur(10px); opacity: .75; transform-origin: 50% 50%; animation: atmosNebula 26s ease-in-out infinite; pointer-events: none; }
+.atmos-brilho { position: absolute; left: -10%; right: -10%; bottom: -8%; height: 58%;
+  background: radial-gradient(ellipse at 50% 74%, rgba(94,234,212,0.16) 0%, rgba(56,189,248,0.08) 38%, rgba(15,23,42,0) 72%);
+  mix-blend-mode: screen; opacity: .65; animation: atmosBloom 18s ease-in-out infinite; pointer-events: none; }
+.atmos-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.atmos-vinheta { position: absolute; inset: 0; background: radial-gradient(120% 92% at 50% 42%, transparent 44%, rgba(4,8,16,0.44) 78%, rgba(2,5,10,0.78) 100%); pointer-events: none; }
+@keyframes atmosNebula { 0%, 100% { opacity: .55; transform: translate3d(0,0,0) scale(1); } 50% { opacity: .86; transform: translate3d(1.4%, -0.8%, 0) scale(1.055); } }
+@keyframes atmosBloom { 0%, 100% { opacity: .48; transform: translate3d(-1.2%, 0, 0) scale(1); } 50% { opacity: .76; transform: translate3d(1.2%, -1.4%, 0) scale(1.035); } }
+html[data-atmos-modo="estatico"] .atmos-canvas { display: none; }
+html[data-atmos-modo="estatico"] .atmos-nevoa, html[data-atmos-modo="estatico"] .atmos-brilho { animation: none; }
+html[data-atmos-modo="estatico"] .atmos-art { transform: none; }
+html[data-atmos-modo="pergaminho"] .atmos-root { display: none; }
+@media (prefers-reduced-motion: reduce) { .atmos-nevoa, .atmos-brilho { animation: none; } }
+'''
+
+
 def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str, Dict[str, Any]]:
     cg = ActionCodegen(state_names)
     funcs: List[str] = []
@@ -1310,11 +1820,17 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
         periodo = attrs.get("periodo", attrs.get("intervalo_ms", attrs.get("period_ms", 0)))
         inicial = bool(attrs.get("inicial", False))
         ocupado = attrs.get("ocupado")
+        otimista = bool(attrs.get("otimista", False))
+        ao_vivo = bool(attrs.get("ao_vivo", False))
+        campo = str(attrs.get("campo") or "entrada")
+        lista = str(attrs.get("lista") or "mensagens")
         meta[act.name] = {
             "rota": rota, "metodo": metodo,
             "periodo": int(periodo) if isinstance(periodo, (int, float)) and not isinstance(periodo, bool) else 0,
             "inicial": inicial,
             "ocupado": ocupado if isinstance(ocupado, str) else None,
+            "otimista": otimista, "ao_vivo": ao_vivo,
+            "campo": campo, "lista": lista,
         }
         lines: List[str] = [f"  {json.dumps(act.name)}: async function(ctx) {{"]
         for js_line in cg.stmts(act.executar):
@@ -1327,19 +1843,48 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 body_js = f"{{ {entries} }}"
             else:
                 body_js = "undefined"
-            lines.append(
-                f'    const resposta = await api({json.dumps(metodo)}, {json.dumps(rota)}, {body_js});'
-            )
-            lines.append("    if (resposta.ok) {")
-            for js_line in cg.stmts(act.ao_sucesso):
-                lines.append("      " + js_line)
-            lines.append("    } else {")
-            for js_line in cg.stmts(act.ao_erro):
-                lines.append("      " + js_line)
-            lines.append(
-                f'      console.warn("rota falhou", {json.dumps(rota)}, resposta.status);'
-            )
-            lines.append("    }")
+            if otimista:
+                lines.append(f"    const _bodyOpt = {body_js};")
+                lines.append(f"    const _msgOpt = String(store.get({json.dumps(campo)}) || \"\").trim();")
+                lines.append("    let _pararPoll = null;")
+                lines.append("    if (_msgOpt) {")
+                lines.append(f"      const _arr = Array.isArray(store.get({json.dumps(lista)})) ? store.get({json.dumps(lista)}).slice() : [];")
+                lines.append(
+                    "      store.apply({ " + json.dumps(campo) + ": \"\", "
+                    "progresso_etapa: \"Entendendo contexto...\", "
+                    "progresso_detalhe: \"preparando contexto e memória\", "
+                    + json.dumps(lista) + ": _arr.concat([{ id: \"u_opt\", papel: \"usuario\", conteudo: _msgOpt, quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]) });"
+                )
+                if ao_vivo:
+                    lines.append("      _pararPoll = startProgressPolling();")
+                lines.append("    }")
+                lines.append("    try {")
+                lines.append(f"      const resposta = await api({json.dumps(metodo)}, {json.dumps(rota)}, _bodyOpt);")
+                lines.append("      if (resposta.ok) {")
+                for js_line in cg.stmts(act.ao_sucesso):
+                    lines.append("        " + js_line)
+                lines.append("      } else {")
+                for js_line in cg.stmts(act.ao_erro):
+                    lines.append("        " + js_line)
+                lines.append(f'        console.warn("rota falhou", {json.dumps(rota)}, resposta.status);')
+                lines.append("      }")
+                lines.append("    } finally {")
+                lines.append("      if (_pararPoll) _pararPoll();")
+                lines.append("    }")
+            else:
+                lines.append(
+                    f'    const resposta = await api({json.dumps(metodo)}, {json.dumps(rota)}, {body_js});'
+                )
+                lines.append("    if (resposta.ok) {")
+                for js_line in cg.stmts(act.ao_sucesso):
+                    lines.append("      " + js_line)
+                lines.append("    } else {")
+                for js_line in cg.stmts(act.ao_erro):
+                    lines.append("      " + js_line)
+                lines.append(
+                    f'      console.warn("rota falhou", {json.dumps(rota)}, resposta.status);'
+                )
+                lines.append("    }")
         lines.append("  },")
         funcs.append("\n".join(lines))
     actions_js = "const ACTIONS = {\n" + "\n".join(funcs) + "\n};"
@@ -1370,21 +1915,54 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
     title = portal.name or "Axia Portal"
     theme_names = [th.name for th in portal.themes]
     default_theme = portal.default_theme or theme_names[0]
+    atmos_cfg = None
+    if getattr(portal, "atmosferas", None):
+        at0 = portal.atmosferas[0]
+        c0 = dict(at0.config or {})
+        par = c0.get("parallax_px", 3)
+        atmos_cfg = {
+            "ativo": True,
+            "nome": at0.name,
+            "imagem": str(c0.get("imagem", "biome-flowers.jpg")),
+            "fisica": str(c0.get("fisica", "mul0_ponto_fixo")),
+            "hibernar_zero_delta": bool(c0.get("hibernar_zero_delta", True)),
+            "particulas": int(c0.get("particulas", 26)),
+            "estrelas": int(c0.get("estrelas", 48)),
+            "parallax_px": par if isinstance(par, int) and not isinstance(par, bool) else float(par),
+            "modo_padrao": str(c0.get("modo_padrao", "viva")),
+            "cor_ouro": str(c0.get("cor_ouro", "#FDE68A")),
+            "cor_ciano": str(c0.get("cor_ciano", "#67E8F9")),
+            "cor_estrela": str(c0.get("cor_estrela", "#E0F2FE")),
+            "mul0": True,
+            "css_gpu": True,
+            "webgl": False,
+        }
+    atmos_html = ""
+    if atmos_cfg:
+        atmos_html = (
+            f'<div id="atmos-root" class="atmos-root" data-atmos="{_attr_escape(atmos_cfg["nome"])}" data-modo="viva" aria-hidden="true">'
+            '<div class="atmos-fundo"></div><div class="atmos-art"></div><div class="atmos-nevoa"></div>'
+            '<div class="atmos-brilho"></div><canvas id="atmos-canvas" class="atmos-canvas"></canvas>'
+            '<div class="atmos-vinheta"></div></div>\n'
+        )
     html = (
         "<!doctype html>\n"
-        f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}">\n'
+        f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}" data-atmos-modo="{_attr_escape(atmos_cfg["modo_padrao"]) if atmos_cfg else "off"}">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{html_escape(title)}</title>\n"
         '<link rel="stylesheet" href="portal.css">\n'
         "</head>\n<body>\n"
+        f'{atmos_html}'
         f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
         '<script src="portal_delta.js"></script>\n'
         '<script src="portal.js"></script>\n'
         "</body>\n</html>\n"
     )
     css = _theme_css(portal) + BASE_CSS + "\n/* Estilos declarados no .ax */\n" + "\n\n".join(portal.styles) + "\n"
+    if atmos_cfg:
+        css += "\n/* Portal-Atmos deltaPhi */\n:root { --atmos-img: url('/assets/" + atmos_cfg["imagem"] + "'); }\n" + PORTAL_ATMOS_CSS + "\n"
     actions_js, actions_meta = _generate_actions_js(portal, state_names)
     portal_js = (
         PORTAL_JS_TEMPLATE
@@ -1393,6 +1971,8 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
         .replace("__ACTIONS_META__", _js_json(actions_meta))
         .replace("__ACTIONS_JS__", actions_js)
         .replace("__ACTIONS_JSON__", _js_json(actions_meta))
+        .replace("__ATMOS_CONFIG__", _js_json(atmos_cfg))
+        .replace("__ATMOS_JS__", PORTAL_ATMOS_JS)
     )
     # templates das demais visoes (opcional, uso futuro)
     extra_templates = []
@@ -1414,6 +1994,7 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
         "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest() if source else "",
         "themes": theme_names,
         "default_theme": default_theme,
+        "atmosfera": atmos_cfg,
         "states": initial_state,
         "views": [v.name for v in portal.views],
         "root_view": view.name,

@@ -77,6 +77,7 @@ PORTAL_KEYWORDS: Dict[str, str] = {
     "visao": "VIEW", "view": "VIEW",
     "acao": "ACTION", "action": "ACTION",
     "estilo": "STYLE", "style": "STYLE",
+    "atmosfera": "ATMOSPHERE", "atmosphere": "ATMOSPHERE",
     "definir": "SET", "set": "SET",
     "anexar": "APPEND", "append": "APPEND",
     "limpar": "CLEAR", "clear": "CLEAR",

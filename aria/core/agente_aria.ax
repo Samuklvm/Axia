@@ -276,6 +276,7 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
 fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
                   parser: Parser, resposta: Texto, sistema_nome: Texto,
                   passos: Lista[Texto], fontes: Lista[Texto], t0: Real) -> Texto {
+    sistema.progresso("Escrevendo...", "montando resposta final e telemetria");
     let total_ms: Real = sistema.tempo_ms() - t0;
     mut nivel_ef: Texto = caixa.obter("nivel_efetivo");
     se nivel_ef == "" {
@@ -415,6 +416,14 @@ fn resposta_natural_sem_llm(mensagem: Texto, estado: EstadoDBSP) -> Texto {
         retorne "meu LLM local tá desligado agora (modo --no-llm), então não vou fingir ajuda de código aberta. mas posso te mostrar meu próprio núcleo em aria/core/agente_aria.ax, os módulos ativos ou os " + nf + " fatos trusted da memória — o que você prefere?";
     }
     retorne "meu LLM local tá desligado agora (sem acordar o modelo), então não vou simular uma resposta aberta pra essa. mas posso falar do sistema, listar módulos ou consultar os " + nf + " fatos trusted da memória — quer seguir por algum desses?";
+}
+
+fn progresso_llm(llm: LLM, etapa: Texto) -> Unit {
+    se llm.esta_dormindo() {
+        sistema.progresso("Acordando motor...", "carregando LLM local · llama-server np=1 · threads=6");
+    } senao {
+        sistema.progresso(etapa, "LLM local · inferência em andamento");
+    }
 }
 
 fn contem_algum(msg: Texto, termos: Lista[Texto]) -> Booleano {
@@ -767,6 +776,7 @@ fn pontuar_complexidade(mensagem: Texto) -> Inteiro {
 
 fn resolver_nivel_auto(mensagem: Texto, estado: EstadoDBSP) -> Texto {
     let p: Inteiro = pontuar_complexidade(mensagem);
+    sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
     let sh: Texto = sheaf_auditar(estado, mensagem, 0);
     let score: Inteiro = inteiro(json_campo(sh, "score"));
     mut nivel: Texto = "baixo";
@@ -1534,6 +1544,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     }
     caixa.anexar("mensagens", json_obj("id", "u", "papel", "usuario", "conteudo", mensagem, "quando", hora_msg));
     caixa.anexar("dialogo", "Operador: " + subtexto(sanitizar_texto(mensagem), 0, 360));
+    sistema.progresso("Entendendo contexto...", "rota=" + rota + " · profundidade=" + rotulo_nivel(profundidade));
 
     mut passos: Lista[Texto] = [];
     mut fontes: Lista[Texto] = [];
@@ -1773,6 +1784,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             caixa.guardar("decisao_atual", "comando_bloqueado");
             retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
         }
+        sistema.progresso("Executando ferramenta...", "comando local: " + cmd_auto);
         let tc0: Real = sistema.tempo_ms();
         let res_cmd = sistema.executar_comando(cmd_auto, timeout=60s);
         let t_cmd: Real = sistema.tempo_ms() - tc0;
@@ -1799,6 +1811,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     } senao se url_web == "" {
         let arq_auto: Texto = detectar_arquivo_repo(mensagem);
         se arq_auto != "" {
+            sistema.progresso("Executando ferramenta...", "lendo arquivo do repositório: " + arq_auto);
             let ta0: Real = sistema.tempo_ms();
             let conteudo_arq: Texto = sistema.ler_texto(arq_auto);
             let t_arq: Real = sistema.tempo_ms() - ta0;
@@ -1820,6 +1833,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     mut lista_fontes: Texto = "";
     mut n_consultas_web: Inteiro = 0;
     se usar_web {
+        sistema.progresso("Pesquisando...", "consultando web [untrusted] com quarentena TaintGuard");
         let tw0: Real = sistema.tempo_ms();
         se url_web != "" {
             n_consultas_web = 1;
@@ -1926,6 +1940,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         mut txt_b: Texto = "";
         let tlb0: Real = sistema.tempo_ms();
         se disp {
+            progresso_llm(llm, "Escrevendo...");
             let bruto_b = llm.chat(sys_base, mensagem + "\n(Responda direto e curto, em 1 a 2 frases, sem lista.)", temperatura=0.7, max_tokens=128, historico=hist8, top_p=0.9);
             let t_llm_b: Real = sistema.tempo_ms() - tlb0;
             let limpo_b: Texto = limpar_resposta_llm(bruto_b);
@@ -1978,6 +1993,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         let tlm0: Real = sistema.tempo_ms();
         se disp {
             let sys_m: Texto = sys_base + "\nResponda em português do Brasil, de forma natural e objetiva (até 4 frases). Se houver fontes web numeradas [1], [2]..., cite-as. Não invente fatos fora do contexto.";
+            progresso_llm(llm, "Escrevendo...");
             let bruto_m = llm.chat(sys_m, mensagem, temperatura=0.7, max_tokens=224, historico=hist6, top_p=0.9);
             let t_llm_m: Real = sistema.tempo_ms() - tlm0;
             let limpo_m: Texto = limpar_resposta_llm(bruto_m);
@@ -2021,6 +2037,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         }
         txt_m = anexar_fontes_se_faltar(txt_m, lista_fontes);
         let ts0: Real = sistema.tempo_ms();
+        sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
         let audit_m = sheaf_auditar(estado, txt_m, n_fontes);
         let t_sh: Real = sistema.tempo_ms() - ts0;
         let sh_det: Texto = "TaintGuard ativo (" + texto(caixa.total("taint_log")) + " evento(s)) · Sheaf-⊢ H1=" + json_campo(audit_m, "h1") + " · consistência=" + json_campo(audit_m, "score") + "/100 · contradições=" + json_campo(audit_m, "contradicoes");
@@ -2039,11 +2056,13 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         se disp {
             let sys_a: Texto = sys_base;
             let tp0: Real = sistema.tempo_ms();
+            progresso_llm(llm, "Planejando...");
             let plano_bruto = llm.chat(sys_a + "\nFaça um plano interno conciso (2 a 4 tópicos), sem responder ao usuário ainda.", "Pergunta: " + mensagem + "\nPlano interno conciso:", temperatura=0.4, max_tokens=72, historico=hist4, top_p=0.9);
             let t_plan: Real = sistema.tempo_ms() - tp0;
             let plano: Texto = limpar_resposta_llm(plano_bruto);
             passos = passos + [passo_json("LLM Local", detalhe_llm_call("Alto", "plano interno", 1, 2, 72, verdadeiro, dormia_ini), t_plan, "llm")];
             let tf0: Real = sistema.tempo_ms();
+            progresso_llm(llm, "Escrevendo...");
             let final_bruto = llm.chat(sys_a + "\nUse o plano interno e o contexto para responder em português do Brasil, objetivamente, sem citar o plano como texto interno. Confira números/fatos contra o DBSP.", "Pergunta: " + mensagem + "\nPlano interno:\n" + plano + "\nResposta final:", temperatura=0.6, max_tokens=224, historico=hist4, top_p=0.9);
             let t_fin: Real = sistema.tempo_ms() - tf0;
             let final_limpo: Texto = limpar_resposta_llm(final_bruto);
@@ -2087,6 +2106,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         }
         txt_a = anexar_fontes_se_faltar(txt_a, lista_fontes);
         let tv0: Real = sistema.tempo_ms();
+        sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
         let audit_a = sheaf_auditar(estado, txt_a, n_fontes);
         let t_ver: Real = sistema.tempo_ms() - tv0;
         let ver_det: Texto = "Sheaf-⊢ H1=" + json_campo(audit_a, "h1") + " · consistência=" + json_campo(audit_a, "score") + "/100 · fatos DBSP conferidos=" + texto(n_fatos) + " · contradições=" + json_campo(audit_a, "contradicoes");
@@ -2107,18 +2127,21 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         se disp {
             let td0: Real = sistema.tempo_ms();
             let draft_user: Texto = "Pergunta: " + mensagem + "\n(Se houver fontes web numeradas, cite [n]; se usar código, cite arquivo:linha.)\nRascunho objetivo:";
+            progresso_llm(llm, "Escrevendo...");
             let draft_bruto = llm.chat(sys_e + "\nFaça um rascunho objetivo da resposta (até 5 frases), sem se preocupar ainda com polimento.", draft_user, temperatura=0.6, max_tokens=192, historico=hist4, top_p=0.9);
             let t_draft: Real = sistema.tempo_ms() - td0;
             rascunho_e = limpar_resposta_llm(draft_bruto);
             passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "rascunho", 1, 2, 192, verdadeiro, dormia_ini), t_draft, "llm")];
             se rascunho_e != "" {
                 let ta0: Real = sistema.tempo_ms();
+                sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
                 let audit_d = sheaf_auditar(estado, rascunho_e, n_fontes);
                 let t_aud: Real = sistema.tempo_ms() - ta0;
                 let aud_det: Texto = "H1=" + json_campo(audit_d, "h1") + " · consistência=" + json_campo(audit_d, "score") + "/100 · contradições DBSP=" + json_campo(audit_d, "contradicoes") + " · flags=" + json_campo(audit_d, "flags");
                 passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_det, t_aud, "guard")];
                 let tf0: Real = sistema.tempo_ms();
                 let refine_user: Texto = "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_e + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_d, "flags") + " (H1=" + json_campo(audit_d, "h1") + ")\nRefine o rascunho corrigindo contradições e mantendo só o que é sustentado por DBSP/código/fontes; cite fontes web [n] e referências arquivo:linha quando usar. Resposta refinada final:";
+                progresso_llm(llm, "Refinando...");
                 let ref_bruto = llm.chat(sys_e + "\nVocê está refinando um rascunho com autocrítica; devolva apenas a resposta final refinada, em português do Brasil.", refine_user, temperatura=0.6, max_tokens=224, historico=hist4, top_p=0.9);
                 let t_ref: Real = sistema.tempo_ms() - tf0;
                 let ref_limpo: Texto = limpar_resposta_llm(ref_bruto);
@@ -2165,6 +2188,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         }
         txt_e = anexar_referencias(txt_e, lista_fontes, refs_codigo, "extremo");
         let tfe0: Real = sistema.tempo_ms();
+        sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
         let audit_f = sheaf_auditar(estado, txt_e, n_fontes);
         let t_af: Real = sistema.tempo_ms() - tfe0;
         let n_refs_e: Inteiro = contar_refs(refs_codigo);
@@ -2186,6 +2210,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     mut txt_x: Texto = "";
     se disp {
         let t10: Real = sistema.tempo_ms();
+        progresso_llm(llm, "Planejando...");
         let dec_bruto = llm.chat("Você decompõe perguntas em sub-perguntas objetivas, sem responder. Responda só com a lista numerada, em português do Brasil.", "Pergunta: " + mensagem + "\nSub-perguntas (2 a 4):", temperatura=0.3, max_tokens=72, historico=hist2, top_p=0.9);
         let t1: Real = sistema.tempo_ms() - t10;
         subqs = limpar_resposta_llm(dec_bruto);
@@ -2194,22 +2219,26 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             subqs = decompor_deterministico(mensagem);
         }
         let t20: Real = sistema.tempo_ms();
+        progresso_llm(llm, "Escrevendo...");
         let draft_bruto = llm.chat(sys_x + "\nResponda às sub-perguntas de forma estruturada e concisa (rascunho auditável, até 6 frases).", "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:", temperatura=0.6, max_tokens=192, historico=hist2, top_p=0.9);
         let t2: Real = sistema.tempo_ms() - t20;
         rascunho_x = limpar_resposta_llm(draft_bruto);
         passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "rascunho", 2, 4, 192, falso, dormia_ini), t2, "llm")];
         let t30: Real = sistema.tempo_ms();
+        sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
         let audit_x = sheaf_auditar(estado, rascunho_x, n_fontes);
         let t3: Real = sistema.tempo_ms() - t30;
         let aud_x_det: Texto = "H1=" + json_campo(audit_x, "h1") + " · consistência=" + json_campo(audit_x, "score") + "/100 · contradições DBSP=" + json_campo(audit_x, "contradicoes") + " · flags=" + json_campo(audit_x, "flags");
         passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_x_det, t3, "guard")];
         let t40: Real = sistema.tempo_ms();
+        progresso_llm(llm, "Criticando...");
         let crit_bruto = llm.chat("Você é um crítico rigoroso contra alucinação. Dado pergunta, rascunho e auditoria, liste em até 3 itens curtos erros, omissões ou afirmações não sustentadas. Não reescreva a resposta.", "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_x + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_x, "flags") + " (H1=" + json_campo(audit_x, "h1") + ")\nCrítica curta:", temperatura=0.3, max_tokens=96, historico=hist2, top_p=0.9);
         let t4: Real = sistema.tempo_ms() - t40;
         critica_x = limpar_resposta_llm(crit_bruto);
         passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "crítica", 3, 4, 96, falso, dormia_ini), t4, "llm")];
         let t50: Real = sistema.tempo_ms();
         let rep_user: Texto = "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:\n" + rascunho_x + "\nAuditoria Sheaf-⊢/DBSP: " + json_campo(audit_x, "flags") + "\nCrítica:\n" + critica_x + "\nReescreva a resposta final corrigindo os problemas apontados, citando fontes [n] e referências arquivo:linha quando usar. Resposta final em português do Brasil:";
+        progresso_llm(llm, "Refinando...");
         let rep_bruto = llm.chat(sys_x + "\nFaça o reparo final após a crítica; devolva apenas a resposta final.", rep_user, temperatura=0.6, max_tokens=240, historico=hist2, top_p=0.9);
         let t5: Real = sistema.tempo_ms() - t50;
         let rep_limpo: Texto = limpar_resposta_llm(rep_bruto);
@@ -2261,6 +2290,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     }
     txt_x = anexar_referencias(txt_x, lista_fontes, refs_codigo, "maximo");
     let tver0: Real = sistema.tempo_ms();
+    sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
     let audit_fx = sheaf_auditar(estado, txt_x, n_fontes);
     let t_verx: Real = sistema.tempo_ms() - tver0;
     let n_refs_x: Inteiro = contar_refs(refs_codigo);
