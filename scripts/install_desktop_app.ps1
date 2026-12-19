@@ -21,32 +21,35 @@ if (-not (Test-Path $Entry)) { throw "Entrada .ax nao encontrada: $Entry" }
 $Py = Join-Path $RepoRoot ".venv\Scripts\pythonw.exe"
 if (-not (Test-Path $Py)) {
     $cmd = Get-Command pythonw.exe -ErrorAction SilentlyContinue
-    if ($cmd) { $Py = $cmd.Source } else {
+    if ($cmd) {
+        $Py = $cmd.Source
+    } else {
         $cmd2 = Get-Command python.exe -ErrorAction SilentlyContinue
         if ($cmd2) { $Py = $cmd2.Source } else { throw "python/pythonw nao encontrado" }
     }
 }
 if (-not (Test-Path $IconPath)) { $IconPath = Join-Path $RepoRoot "aria\assets\aria_icon.svg" }
 
-$Arguments = "-m axia_lang run `"$Entry`" --workdir `"$RepoRoot`""
+$Arguments = '-m axia_lang run "' + $Entry + '" --workdir "' + $RepoRoot + '"'
 $Wsh = New-Object -ComObject WScript.Shell
 
-function New-AriaShortcut([string]$Dir, [string]$Name) {
+function New-AriaShortcut {
+    param([string]$Dir, [string]$Name)
     if (-not (Test-Path $Dir)) { New-Item -ItemType Directory -Path $Dir -Force | Out-Null }
-    $lnkPath = Join-Path $Dir "$Name.lnk"
+    $lnkPath = Join-Path $Dir ($Name + ".lnk")
     $sc = $Wsh.CreateShortcut($lnkPath)
     $sc.TargetPath = $Py
     $sc.Arguments = $Arguments
     $sc.WorkingDirectory = $RepoRoot
-    $sc.IconLocation = "$IconPath,0"
-    $sc.Description = "Aria Studio — aplicativo desktop 100% Axia (.ax) + Portal-DBSP"
+    $sc.IconLocation = ($IconPath + ",0")
+    $sc.Description = "Aria Studio - aplicativo desktop 100% Axia (.ax) + Portal-DBSP"
     $sc.WindowStyle = 7
     $sc.Save()
-    Write-Output "Atalho criado: $lnkPath"
+    Write-Output ("Atalho criado: " + $lnkPath)
 }
 
-New-AriaShortcut $DesktopDir "Aria Studio"
+New-AriaShortcut -Dir $DesktopDir -Name "Aria Studio"
 if (-not $NoStartMenu) {
-    New-AriaShortcut $StartMenuDir "Aria Studio"
+    New-AriaShortcut -Dir $StartMenuDir -Name "Aria Studio"
 }
-Write-Output "Pronto. Execute o atalho 'Aria Studio' (roda: `"$Py`" $Arguments)."
+Write-Output ("Pronto. Execute o atalho 'Aria Studio' (roda: " + $Py + " " + $Arguments + ").")

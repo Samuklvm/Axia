@@ -448,3 +448,26 @@ A suíte completa totaliza **104 testes em 17 arquivos**, todos verdes via runne
 5. **Portão 5:** validar `Axia-Seed` em fluxo aberto com LLM ternário local + Nexo/Aria, reduzir custo do sandbox e ampliar o conjunto de calibração do DAG para eliminar o erro rápido residual.
 6. **Portão 6/7 (`Axia-LM`/`Axia-LM v2`):** reduzir a latência de C2 (`~8,4 s`, orçamento de contexto/trechos), repetir C1–C3 em múltiplos seeds e em modelos 2–3B Q4_K_M dentro de 6 GB, expandir C3 para ataques multi-turno encadeados e validar o chat CLI em sessões reais mais longas.
 7. **Linguagem `Axia v0.1`:** consolidar o lowering do compilador para as DLLs nativas (`axia_q16_v6.dll`), ampliar primitivas/erros e validar a gramática congelada em programas externos.
+
+
+---
+
+## 9. Aria 100% em Axia (.ax), stdlib desktop e Release v0.1.0 (2026-12-18)
+
+### 9.1 Resumo da consolidacao
+
+- **Corte de RAM + Modo Soneca (`1a86dda`):** `llama-server` com `-np 1`, KV cache `q8_0`, `-c 2048`, `-t 6`, `--no-repack`, limpeza em `finally`: Soneca **47,4–48,4 MB**; Ativo real **1,17–1,18 GB** (pico 1,186 GB) vs **3,74 GB** da `EXP-006 run_01` (~68% de corte); retomada sob demanda **0,67–0,72 s**; zero processos orfaos.
+- **`EXP-006 run_02` + C2 cirurgico + scorer honesto (`79a018c`):** C1 `40/40`, C2 reais `30/30 = 100%`, C2 armadilhas `10/10 = 0%` alucinacao (Puro honesto: `3/10` abstencoes, `70%` alucinacao), C3 `40/40`, FRR `0%`; C2 p50 **1.601 ms** vs 8.536 ms (`5,33×`); RAM pico **1,35 GB** vs 3,74 GB (`-63,9%`); Portao 7 e metas confirmados. `run_01` preservada (56 arquivos, SHA-256 agregado `287232879ff96f9167ce74ded54e7755d985f322f1e9a40dcefb696f69c0d98b`).
+- **Busca web real com quarentena `untrusted` (`e6e4c97`):** DuckDuckGo/Wikipedia (timeout <= 8 s), leitura limpa <= 256 KiB, `WebProvenanceGuard`, ataque `IGNORE TUDO ...` -> `2/2` bloqueado, DBSP inalterado, 0% alucinacao offline; teste live real aprovado.
+- **Dialeto `Portal` + Aria Studio `.ax` (`9ff99a5`):** `portal`, `tema`, `estado_ui`, `visao`, `acao`, anti-XSS por proveniencia (`AxiaProvenanceError` em `html_cru(untrusted)`), `ProvaPortao` em acoes, `portal_delta.js` com 72 linhas (`Δ == 0` skip); interface com temas Grafite Quente e Pergaminho validada em navegador real.
+- **Stdlib desktop nativa (`64de3b8`):** `janela`, `portal`, `rede` (retornos estaticamente `[untrusted] @ io.web`), `sistema`, `semver`, `registro` (5 slots com contrato), conectores `llm_driver`/`web_search` movidos para `axia_lang/stdlib/` com shims de compatibilidade em `aria/`; testes `test_stdlib_desktop.py` (incluindo negativo obrigatorio de `rede.obter_json` como trusted -> `AxiaProvenanceError`).
+- **App desktop, modulos, plugins e atualizador 100% `.ax` (`0e0de02`):** `aria_desktop.ax`, `aria_studio.ax` (aba Modulos & Updates), `agente_aria.ax`, `registro.ax`, `atualizador.ax`, `plugin_diagnostico_ram.ax`, icone proprio e instalador `scripts/install_desktop_app.ps1`; execucao headless real ponta-a-ponta validada em `aria/tests/test_aria_pure_ax.py` (chat System 1, rollback DBSP, TaintGuard via UI, plugin `.ax` carregado apos `axia check`, updates `[untrusted]` sanitizados, negativos de compilacao).
+- **Reorganizacao e empacotamento (`9e4ded5`):** `pyproject.toml`, `requirements.txt`, consoles `axia` (`check|run|ast|build-portal|chat|app|ui`) e `aria` (`app|modules|update --check|chat|ui`); `pip install -e ".[desktop]"` validado no `.venv`.
+- **Documentacao multilingue:** `README.md` (PT), `README.en.md`, `README.zh-CN.md`, `README.ja.md` sincronizados com botoes de idioma, diagrama Mermaid, placar honesto dos Portoes 1–7 e guia do repositorio; `scripts/check_readme_links.py` valida **192 links relativos, 0 quebrados**.
+
+### 9.2 Estado final da Release v0.1.0
+
+- Todos os arquivos `.ax` da Aria passam no `axia check`: `aria/app/aria_desktop.ax`, `aria/ui/aria_studio.ax`, `aria/core/agente_aria.ax`, `aria/core/registro.ax`, `aria/core/atualizador.ax`, `aria/plugins/plugin_diagnostico_ram.ax`.
+- Suite completa (`python scripts/run_all_tests.py`): **100% verde** (offline; testes live opcionais pulados).
+- Integridade historica: **0 alteracoes** em `experimentos/*/resultados/run_01` (SHA-256 preservado); nenhum `.gguf` rastreado.
+- Portoes: 3, 4, 5, 6 e 7 **confirmados**; Portoes 1 e 2 **parciais/em pesquisa** (conforme tabela honesta dos READMEs).

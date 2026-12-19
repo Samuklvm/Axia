@@ -302,3 +302,47 @@ fn principais() -> Unit @ cpu {
 3. ~~Backend de execução~~ — **implementado** em `axia_lang/runtime.py` sobre `axia_q16_v5.dll`, `VerbatimBlockStore`, `DBSPStateEngine`, `TaintGuard`, `portao` e `ponte` llama-server; CLI em `python -m axia_lang {check,run,ast}`.
 4. **Testes de conformidade:** os 3 programas de exemplo + suíte `EXP-005` (`test_exp005.py`) e `EXP-002c run_05` (`test_exp002c_run05.py`) como testes de integração do compilador.
 5. **Congelamento da sintaxe v0.2** somente após validação continuada em workloads reais e novos portões (ver `docs/linguagem/00_documento_mestre_axia.md`).
+
+
+---
+
+## 7. Dialeto declarativo `Portal` (Camada +5: DBSP -> Web Incremental)
+
+Implementado em `axia_lang/lexer.py`, `ast_nodes.py`, `parser.py`, `typechecker.py` e `axia_lang/portal_compiler.py` (CLI `axia build-portal <arquivo.ax> --out <dir>` e `axia check`):
+
+- **Primitivas:** `portal NomeApp { ... }` (com `tema_padrao`), `tema Nome { modo: dark|light; cor.*; fonte.*; raio.*; sombra.*; espaco.*; linha; leitura; transicao; }` (tokens de design tipados), `estado_ui nome: Tipo = literal;`, `visao Nome(params) { ... }` com elementos `coluna`, `linha`, `painel`, `cartao`, `texto`, `botao`, `campo`, `lista`, `codigo`, `pilula`, `divisor`, `icone`, `markdown`, `detalhes`, `texto_seguro`, `cartao_fonte`, `html_cru`, acoes `@acao` e rotas `/api/...`, e `estilo` (CSS cru em string tripla).
+- **Verificacoes estaticas ineditas:**
+  1. **Anti-XSS por proveniencia:** dado `Texto[...][untrusted]` (ex.: `@ io.web`) em `html_cru(...)` ou em elemento nao sanitizado falha com `AxiaProvenanceError`; somente `texto_seguro(...)` / `cartao_fonte(...)` aceitam `[untrusted]` (sempre escapados no runtime).
+  2. **ProvaPortao em acao de UI:** acao marcada `[untrusted]` nao pode invocar `estado.aplicar(...)` sem `ProvaPortao` (`AxiaProvenanceError`); acao `[trusted]` sem prova falha com `AxiaLinearCapabilityError`.
+  3. **Temas/estados/acoes:** valida modo `dark|light`, grupos de tokens (`cor`, `fonte`, `raio`, `sombra`, `espaco`), literais iniciais serializaveis, rotas `/api/...`, referencias `@acao` existentes e escopo de variaveis de loop.
+- **Saida do compilador:** `index.html`, `portal.css` (variaveis por `[data-tema="..."]` + CSS base + estilos do `.ax`), `portal.js` (controlador gerado: binds, listas, markdown seguro, acoes), `portal_delta.js` (**72 linhas < 150**, zero dependencias, `PortalDBSP` mantem store reativo por chaves e pula `Δ == 0`, com contador de deltas/DOM poupados) e `manifest.json`.
+- **Runtime Portal-DBSP:** `Δ == 0` nao notifica subscribers nem toca no DOM; apenas nos cujo delta mudou recebem patch minimo (`textContent`/atributos/lista).
+
+## 8. Biblioteca padrao desktop (`axia_lang/stdlib/`)
+
+Primitivas minimas do host expostas ao typechecker/runtime (sem novas palavras-chave na gramatica):
+
+| Namespace / funcao | Assinatura estatica | Notas |
+| --- | --- | --- |
+| `janela.abrir` | `(titulo, url, largura=1280, altura=820, min_largura=960, min_altura=640, icone="...") -> Texto` | WebView2 via `pywebview`; fallback navegador/headless (`ARIA_HEADLESS=1`, `ARIA_STUDIO_URL_FILE`/`STOP_FILE`); `finally` do runtime para servidor e LLM. |
+| `portal.servir` | `(arquivo_ax, porta=0, manipulador="fn_ax", ...contexto) -> ServidorPortal` | Valida (`check_program`), compila Portal em memoria, sobe `ThreadingHTTPServer` em `127.0.0.1` e roteia `/api/*` para uma funcao `.ax` do mesmo Runtime (bind por nome de parametro). Metodos: `url()`, `porta()`, `parar()`, `rodando()`. |
+| `portal.caixa` | `() -> Caixa` | Store chave-valor do host para estado persistente entre requests `.ax` (`guardar`, `obter`, `anexar`, `listar`, `listar_json`, `limpar`, `total`). |
+| `rede.buscar_web` | `(consulta, limite=5, timeout=8s) -> Lista[Registro][untrusted] @ io.web` | DuckDuckGo HTML/Lite -> `ddgs` -> Wikipedia; offline devolve `[]`. |
+| `rede.obter_json` | `(url, timeout=5s) -> Texto[Json][untrusted] @ io.web` | HTTP GET; qualquer uso como `trusted` ou em `fluxo_delta`/`html_cru` falha com `AxiaProvenanceError`. |
+| `sistema.ram_atual` | `() -> Registro` | `core_mb`, `llm_mb`, `total_mb`, `sleeping`, `llm_enabled`. |
+| `sistema.versao` / `commit_git` / `ler_config` / `ler_texto` / `tempo_ms` / `hora` | `Texto` / `Registro` / `Real` | Host somente leitura/local. |
+| `semver.eh_mais_nova` | `(atual: Texto, remota: Texto) -> Booleano` | Aceita `remota` `[untrusted]` (operacao pura) e devolve Booleano trusted. |
+| `registro.registrar` / `trocar` | `(slot, provedor, contrato="...", versao="") -> Inteiro` | 5 slots: `cortex`, `reasoner`, `memoria`, `codec`, `ferramentas`; slot/contrato literais validados e argumentos `[untrusted]` rejeitados. |
+| `registro.carregar_plugins` | `(diretorio) -> Lista[Registro]` | Executa `parse_file` + `check_program` (mesmas regras do `axia check`) em cada `*.ax`; so carrega e chama `registrar_plugin()` se valido. |
+| `registro.listar` / `ativo` / `slot_valido` | `Lista[Registro]` / `Texto` / `Booleano` | Consulta dos provedores ativos. |
+| Globais auxiliares | `json_campo` (propaga proveniencia), `json_escapar`, `json_obj`, `json_lista`, `json_inserir`, `sanitizar_texto` (remove tags/controle), `inteiro`, `subtexto`, `texto`, `contem` | `&&`/`||` adicionados como operadores booleanos; `importar aria.core.x;` resolve e mescla modulos locais `.ax` (funcoes `principais` importadas sao ignoradas). |
+
+## 9. Aplicativo Desktop Aria Studio 100% em Axia
+
+- `aria/app/aria_desktop.ax`: inicializa parser/estado/portao/memoria/cortex v6/ponte LLM, semeia fatos trusted, carrega registro + plugins, chama `portal.servir("aria/ui/aria_studio.ax", ..., manipulador="manipular_api", ...)`, abre `janela.abrir(...)` e encerra servidor/LLM ao fechar.
+- `aria/core/agente_aria.ax`: orquestrador `.ax` com `responder_mensagem`, `testar_untrusted`, `fazer_rollback`, `dormir_llm`, `acordar_llm`, `modulos_json`, `update_json`, `status_json`, `estado_dbsp_json`, `source_ax_json` e roteador `manipular_api`.
+- `aria/core/registro.ax`: 5 slots evolutivos + carga de `aria/plugins/*.ax` verificada.
+- `aria/core/atualizador.ax`: le GitHub Releases via `rede.obter_json` `[untrusted]`, sanitiza `tag_name`/`body`, compara com `semver.eh_mais_nova` e sugere comando manual; nunca baixa nem executa.
+- `aria/plugins/plugin_diagnostico_ram.ax`: plugin oficial de exemplo (registra `diagnostico_ram` no slot `ferramentas`).
+- `aria/ui/aria_studio.ax`: interface completa em Axia Portal (2 temas tipados, 35 estados, 24 acoes, 266 nos, 66 tokens de design) com abas Memoria/Escudo/Sistema/Modulos & Updates + visualizador do proprio `.ax`.
+- **CLIs:** `aria app`, `aria modules`, `aria update --check`, `aria chat`, `aria ui`; `axia check|run|ast|build-portal|chat|app|ui`.

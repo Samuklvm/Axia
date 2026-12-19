@@ -82,3 +82,22 @@ def test_aria_cli_help_e_modules_update_check_e_chat_help():
     # aria app --help
     ra = _run("aria", ["app", "--help"])
     assert ra.returncode == 0 and "--headless" in ra.stdout
+
+
+def test_install_desktop_app_ps1_cria_atalhos_em_dirs_temporarios(tmp_path):
+    import shutil
+    import pytest
+    if sys.platform != "win32" or shutil.which("powershell") is None:
+        pytest.skip("atalhos .lnk requerem Windows/PowerShell")
+    desk = tmp_path / "Desktop"
+    start = tmp_path / "StartMenu"
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+         str(REPO_ROOT / "scripts" / "install_desktop_app.ps1"),
+         "-DesktopDir", str(desk), "-StartMenuDir", str(start)],
+        cwd=str(REPO_ROOT), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=60,
+    )
+    assert r.returncode == 0, r.stdout + "\n" + r.stderr
+    assert (desk / "Aria Studio.lnk").exists()
+    assert (start / "Aria Studio.lnk").exists()
