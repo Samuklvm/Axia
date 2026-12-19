@@ -1317,7 +1317,7 @@ class AriaStudioHTTPServer(ThreadingHTTPServer):
 
 
 class AriaStudioHandler(BaseHTTPRequestHandler):
-    server_version = "AriaStudio/0.1"
+    server_version = "AriaStudio/0.2"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:  # silencioso
@@ -1422,7 +1422,7 @@ class AriaStudioHandler(BaseHTTPRequestHandler):
                 ]
                 self._send_json(200, {"ok": True, "total": len(mods), "modulos": mods, "ui": engine._ui_state()})
             elif path == "/api/update":
-                txt = "SEM_CONEXAO|atual=0.1.0|ultima=desconhecida|nova=nao|changelog=Verifique manualmente github.com/samuklvm/axia/releases|comando=git pull --ff-only && pip install -e \".[desktop]\""
+                txt = "SEM_CONEXAO|atual=0.2.0-alpha|ultima=desconhecida|nova=nao|changelog=Verifique manualmente github.com/samuklvm/axia/releases|comando=git pull --ff-only && pip install -e \".[desktop]\""
                 self._send_json(200, {"ok": True, "resultado": txt, "texto": txt})
             elif path == "/api/health":
                 self._send_json(200, {"ok": True, "app": engine.portal_name})

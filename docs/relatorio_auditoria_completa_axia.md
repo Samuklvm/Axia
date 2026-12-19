@@ -1,6 +1,7 @@
 # Relatório de Auditoria Completa — Axia: Consolidação dos Portões Matemáticos, Arquiteturais e Epistêmicos
 
-> **Data:** 2026-12-18
+> **Data:** 2026-12-18 (atualizado em 2026-12-19 com a Release `v0.2.0-alpha`)
+> **Atualização 2026-12-19 (Sessões #21–#22):** Aria autônoma (roteamento natural, busca contextual, memória natural trusted, 6 níveis de profundidade), redesign editorial anti-slop da Aria Studio, fundo vivo `Portal-Atmos ΔΦ` MUL=0, documentação multilíngue, consolidação dos codecs `EXP-007/009/010/011/012` e Release `v0.2.0-alpha` — ver Seções 11–13.
 > **Escopo:** Fases 1–5 da madrugada Axia (`EXP-002 run_09`, `EXP-002b run_04`, `EXP-002c run_04`, `EXP-003 run_01`, `EXP-004 run_01`), Segunda madrugada — Etapas 1–3 (`EXP-002c run_05`, `EXP-005 run_01`, especificação executável `Axia v0.1`), Blocos 1–3 de fechamento (`Axia v0.1` executável em `axia_lang/`, `EXP-002c run_06`, `EXP-006 run_01` e CLI `python -m axia_lang chat`) e consolidação global do repositório (Bloco 4).
 > **Princípio de auditoria:** honestidade científica — todo critério é reportado com o valor medido e o veredito real (`CONFIRMADO`, `REFUTADO`, `PARCIAL`), incluindo ressalvas, regressões, bugs corrigidos e limitações de validade. Nenhum resultado é arredondado para cima nem maquiado.
 
@@ -488,3 +489,79 @@ Todos os kernels C/AVX2 foram compilados com `ziglang cc -O3 -march=native -shar
 | `EXP-012` | RPSP-ΔΦ (MGG/Pontryagin/tANS) + HOGW-ΔΦ (SLP/Walsh/Hopf) | `0` | RPSP: 0 bytes de matriz, overhead tANS `0.037 bpw`; NARMA-10 ganho **`98.8%`**, NARMA-20 **`99.13%`** na borda do caos (`ρ=0,88`), degradação fora da janela `ρ∈{0,42,1,33}`; HOGW: SLP 32 camadas erro numérico **`0`**, densidade `0.0625 bpw` (≤0,15), `12.06 µs` vs CSR `322.91 µs` (`True`), Walsh paridade `100.0%` exata, Hopf rollback erro `0.0` após 64 reversões |
 
 **Integração Aria:** `aria/core/registro.ax` passou a plugar `codec = ghp_banach_v1` (contrato `wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007`) e `sheaf_h1_guard` como auditor cohomológico no contrato de `ferramentas`/`TaintGuard`, exibido na aba **Escudo** e **Módulos** da Aria Studio.
+
+---
+
+## 11. Aria Autônoma, Busca Contextual e 6 Níveis de Profundidade (Bloco 1 — 2026-12-19)
+
+### 11.1 O que foi implementado (100% `.ax` em `aria/core/agente_aria.ax`)
+
+- **Roteamento natural sem comandos obrigatórios:** `/comandos` deixaram de ser necessários; pedidos naturais de web, memória, ferramentas e conversa são classificados autonomamente entre System 1 (rotas determinísticas), ferramentas locais e Lazy System 2 (LLM local).
+- **Reescrita contextual de busca:** `extrair_termos_web`, `topico_web_do_contexto`, `detectar_continuacao_web` e `reescrever_consulta_web`. Continuações herdam o tópico real da conversa — caso real auditado: após "Claude Opus 5.5", a mensagem `"todos ai sao confiaveis kkkkk pode prosseguir"` é reescrita para pesquisar o tópico vigente, sem poluir a consulta com palavras soltas; merge de termos só ocorre com `<= 2` termos; `/api/new_session` limpa `topico_web_atual` e `fontes_topicos`.
+- **Memória natural trusted:** `parse_memoria_natural`, `normalizar_chave_memoria`, `detectar_rollback_natural` e `versao_anterior_valor` convertem "lembre que...", "esqueça..." e rollback natural em fatos DBSP nas chaves canônicas (`cfg.porta_api`, `cfg.timeout_api`, `sys.policy`, `pessoa.*`, `nota.*`), com rota `system1_memoria` e rastreamento de `ultima_chave_memoria`/`ultimo_valor_anterior`.
+- **Retrieval limitado ao tema repositório:** `tema_repositorio` só injeta README/código do repositório quando a conversa é sobre o repo/Axia; conversa comum nunca recebe dump de README/código.
+- **Telemetria real de LLM:** `finalizar_chat` expõe `llm_dormindo` e `llm_ram_mb`; a UI e `/api/status` refletem o estado real (Soneca vs Ativo, `-t 6`, `np=1`, KV `q8_0`).
+- **6 níveis de profundidade:** `padrao`, `baixo`, `medio`, `alto`, `extremo`, `maximo`, com passadas reais (1/1/2/2/4), auditoria determinística `Sheaf-⊢` em `.ax` (`sheaf_auditar`) e timeline exibindo somente passos executados.
+
+### 11.2 Testes e validação
+
+- Novo `aria/tests/test_autonomous_aria_and_depth.py` cobrindo roteamento natural, busca contextual (incluindo o caso real acima), memória natural trusted/rollback, ausência de injeção de README/código em conversa não-repo e níveis de profundidade.
+- Live real `ARIA_TEST_LIVE_AUTO=1`: `1 passed`.
+- Suíte completa após o Bloco 1: **`187 passed, 0 failed, 6 skipped` em 35 arquivos**.
+- Commit: `c33ea7f` — `feat(aria): roteamento 100% autonomo, reescrita contextual de busca e 6 niveis de profundidade de pensamento`.
+
+---
+
+## 12. Redesign Editorial, Portal-Atmos ΔΦ MUL=0 e Fluxo Otimista (Bloco 2 — 2026-12-19)
+
+### 12.1 Portal-Atmos ΔΦ (100% `.ax`, Canvas2D + CSS GPU, zero WebGL)
+
+- **Linguagem/compilador:** `AtmosferaDecl` em `ast_nodes.py`; lexer reconhece `atmosfera`/`atmosphere`; parser `parse_atmosphere` integrado ao bloco `portal`; `typechecker` valida imagem (`.jpg/.jpeg/.png/.webp`, sem path/`..`), `fisica` em `mul0_ponto_fixo|mul0|none`, `hibernar_zero_delta` booleano, `particulas` 0–64, `estrelas` 0–140, `parallax_px` 0–8 e cores hex, contabilizando `stats["atmosferas"]`; `sistema.progresso` tipado como `Unit`.
+- **Compilação:** `portal_compiler.py` injeta `#atmos-root`/`#atmos-canvas` no HTML, CSS `ATMOS_CSS` (`--atmos-img: url('/assets/biome-flowers.jpg')`, fallback de gradiente estelar, `will-change: transform`) e motor `PORTAL_ATMOS_JS`; `manifest["atmosfera"]` expõe `ativo`, `nome`, `imagem`, `fisica`, `hibernar_zero_delta`, `particulas`, `estrelas`, `parallax_px`, `modo_padrao`, cores, `mul0: true`, `css_gpu: true`, `webgl: false`.
+- **Arte:** `aria/assets/biome-flowers.jpg` (JPEG real 1376×768, convertido do original `biome-flowers.webp` que foi removido) servido por rota segura `/assets/<nome>` em `axia_lang/stdlib/portal_server.py` (regex de nome, extensões permitidas, cache 3600 s, busca em `aria/assets` e no diretório do app) e rota equivalente em `aria/web_ui.py`.
+- **Física MUL=0:** `mul0PhysicsStep` opera apenas com inteiros e bit-shifts (`>>`, somas/subtrações; auditoria automatizada confirma ausência de `*` no corpo após remover comentários/strings); 26 partículas e 52 estrelas; `window.__atmos.stats()` reporta `mul0: true`, `particles`, `stars`, `avgFrameMs`, `frames`, `hiddenPauses`.
+- **Hibernação Δ=0:** listeners de `visibilitychange`, `blur` e `focus` cancelam/retomam `requestAnimationFrame` via `cancelAnimationFrame`; enquanto oculto/desfocado nenhum quadro é desenhado (`hiddenPauses` incrementa) e a retomada restaura o ciclo.
+- **Reatividade cognitiva:** assinaturas do store disparam `setThinking` (pensando), `setDepth` (profundidade), `pulseWeb` (mudança de `fontes_ultima`) e `shieldRipple` (aumento de `taint_total`); `syncAtmosMode` sincroniza `atmosfera_ativa`/`atmosfera_modo` (Viva, Estático e Pergaminho).
+
+### 12.2 UI editorial anti-slop, seleção de texto e fluxo otimista
+
+- **`aria/ui/aria_studio.ax` reescrito:** **2 temas · 41 estados · 35 ações · 1 atmosfera · 302 nós**; sidebar enxuta sem "Modos Rápidos", topbar minimalista com pílula RAM/LLM clicável, inspetor em gaveta de vidro recolhido por padrão (`inspetor_aberto = false`), mensagens em coluna de leitura `740 px` com `line-height: 1.68`, timeline ultra-discreta (`✦ resumo ▾`) e composer em pílula (Profundidade / Web / Atmosfera / enviar).
+- **Seleção de texto:** `user-select: text` e `-webkit-user-select: text` explícitos em `body`, `.chat-scroll`, `.msg-row`, `.aria-body`, `.user-bubble`, `.ax-markdown`, `.timeline`, `.ax-fonte.source-card`, `.md-code pre`, `.hash-box` e correlatos; `janela.py` passa `text_select=True` ao `webview.create_window`. Camadas decorativas e botões permanecem `user-select: none`.
+- **Envio otimista + estágios reais:** o compilador Portal ganhou a primitiva declarativa `otimista=true ao_vivo=true campo="entrada" lista="mensagens"`: captura `_bodyOpt` antes de limpar `entrada`, aplica a mensagem do usuário imediatamente via `store.apply`, ativa `pensando` e `startProgressPolling()` (`GET /api/progress` a cada 160 ms) com limpeza em `finally`; a bolha "Pensando..." exibe `progresso_etapa`/`progresso_detalhe`. O runtime ganhou `Runtime._progress` (thread-safe), builtin `sistema.progresso(etapa, detalhe)` e `get_progress()`; `/api/progress` no `portal_server.py` lê o progresso sem o `_portal_lock`. `agente_aria.ax` foi instrumentado em ~20 pontos (contexto, web, ferramentas, preparação de LLM, `Sheaf-⊢`, finalização).
+- **Copiar:** botão `.copy-answer` nas respostas (com `fallbackCopy`) e `.md-copy` nos blocos de código.
+- **Compatibilidade:** tokens/testes legados preservados (`#131417`, `#FAF8F5`, `#5EEAD4`, `data-autoscroll="1"`, `pinAutoScroll`, `setupAutoScroll`, padding `.chat-scroll` `26px 24px 34px`, classes/props do seletor de profundidade, ações `carregar_modulos`/`verificar_updates`/`aba_modulos`, `new PortalDBSP(INITIAL_STATE)`).
+
+### 12.3 Validação ao vivo, testes e integridade
+
+- **WebView2/CDP real:** `window.__atmos.stats()` → `mul0:true`, 26 partículas, 52 estrelas, `avgFrameMs ≈ 0.1 ms`; `blur` → `paused:true`, `hibernating:true`, `hiddenPauses` incrementado; `focus` → retomada; Estático pausa canvas e Pergaminho aplica `#FAF8F5`; toggle Viva reativa. Envio otimista exibiu imediatamente a mensagem do usuário e a bolha "Pensando..." com `Entendendo contexto...` → `Acordando motor...` (estágios reais), resposta final com timeline e pílula atualizada para `RAM 124 MB · LLM Ativo · 1,13 GB`; inspetor abriu em gaveta de 396 px e `Testar Untrusted` incrementou `taint_total`; `copy-answer` presente; menu de profundidade alternou para Alto e refletiu `depthLevel` no Atmos. A sessão real do usuário em `.aria/desktop/sessoes/` foi preservada (eventos do teste ao vivo removidos ao final).
+- **Novos testes:** `axia_lang/tests/test_portal_atmos.py` (3 testes) cobrindo parse/validate/compile MUL=0 + hibernação, `aria_studio.ax` (inspetor recolhido, seleção de texto, fluxo otimista, 6 níveis, atmosfera, anti-XSS estático `html_cru(untrusted)`) e servidor (`/assets/biome-flowers.jpg` 200/JPEG, path traversal/inexistente 404, `/api/progress`); novo teste em `aria/tests/test_web_ui.py` cobrindo o mesmo contrato no servidor legado.
+- **Suíte completa após o Bloco 2:** **`191 passed, 0 failed, 6 skipped, 0 errors` em 36 arquivos** (`python scripts/run_all_tests.py`, 100% verde).
+- **Commit:** `ee9c0b5` — `feat(portal+ui): redesign editorial anti-slop da Aria Studio com wallpaper vivo Portal-Atmos MUL=0, envio otimista e selecao de texto`.
+
+---
+
+## 13. Documentação Multilíngue, Integridade e Release v0.2.0-alpha (Bloco 3 — 2026-12-19)
+
+### 13.1 Documentação e versão
+
+- **4 READMEs sincronizados** (`README.md`, `README.en.md`, `README.zh-CN.md`, `README.ja.md`): botões de idioma no topo preservados, linha da release `v0.2.0-alpha`, nova seção **Aria Studio renovada (v0.2.0-alpha)**, placar real dos codecs `EXP-007/009/010/011/012` com números dos JSONs `run_01`, guia do repositório atualizado (incluindo `biome-flowers.jpg` e `RELEASE_NOTES_v0.2.0-alpha.md`) e status/roadmap coerentes.
+- **Validação de links:** `python scripts/check_readme_links.py` → **4 READMEs, 224 links relativos verificados, 0 quebrados, 0 erros estruturais**.
+- **Diário e auditoria:** `docs/diario_pesquisa.md` recebeu as Sessões #21 e #22; este relatório recebeu a atualização de cabeçalho e as Seções 11–13.
+- **Release notes:** `docs/RELEASE_NOTES_v0.2.0-alpha.md` criado com destaques, validação, integridade, commits e link de diff.
+- **Bump de versão:** `0.2.0-alpha` em `pyproject.toml`, `axia_lang/__init__.py`, `aria/__init__.py`, `axia_lang/stdlib/sistema.py` (e fallback em `aria/web_ui.py`); testes de versão em `test_cli_apps.py`, `test_stdlib_desktop.py` e `test_aria_pure_ax.py` atualizados para que o verificador de updates reporte `atual=0.2.0-alpha` e compare corretamente com a tag `v0.2.0-alpha`.
+
+### 13.2 Validação final
+
+- **Suíte completa:** `python scripts/run_all_tests.py` → **`191 passed, 0 failed, 6 skipped, 0 errors` em 36 arquivos | RESULTADO: 100% VERDE** (offline; os 6 skips são testes live opcionais documentados).
+- **Live validações executadas separadamente:** `ARIA_TEST_LIVE_AUTO=1` (1 passed), `ARIA_TEST_LIVE_DEPTH=1` (1 passed, passadas 1/1/2/2/4 e `-t 6`), `ARIA_TEST_LIVE_WEB=1` (1 passed) e validação visual/comportamental ao vivo via WebView2/CDP registrada na Seção 12.3.
+- **`axia check`:** `aria/app/aria_desktop.ax` → OK (91 funções); `aria/ui/aria_studio.ax` → OK (Portal: 2 temas, 41 estados, 35 ações, 1 atmosfera, 302 nós; auditoria OK). `build-portal` + `node --check` em `portal.js` e `portal_delta.js` sem erros de sintaxe.
+- **Integridade SHA-256:** `71` arquivos em `experimentos/EXP-*/resultados/run_01/**`, hash agregado **`dda5e523ef00f0306ccd977b5b46d256aaa0d3f17b6643dae8a013de60b1007b`**, `0` alterados vs. HEAD; `gguf_tracked = []` (nenhum `.gguf` rastreado).
+- **Git:** working tree limpo após o commit de release.
+
+### 13.3 Publicação
+
+- **Commit de release:** `release: v0.2.0-alpha - Aria Studio autonoma, 6 niveis de pensamento e Portal-Atmos MUL=0`.
+- **Tag anotada:** `v0.2.0-alpha` (com os commits `c33ea7f`, `ee9c0b5` e o commit de release).
+- **Push:** `git push origin main --follow-tags` — `main` e a tag `v0.2.0-alpha` enviados para `https://github.com/samuklvm/axia`.
+- **GitHub Release:** `v0.2.0-alpha` publicada como pré-release em https://github.com/Samuklvm/Axia/releases/tag/v0.2.0-alpha com o conteúdo de `docs/RELEASE_NOTES_v0.2.0-alpha.md`.
+

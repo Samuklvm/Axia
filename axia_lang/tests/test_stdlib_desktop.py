@@ -135,7 +135,7 @@ def test_sistema_semver_e_janela_headless_runtime(tmp_path, monkeypatch):
     val, rt = run_program(parse_source(src), workdir=tmp_path)
     rt.close()
     rep = json.loads(out.read_text(encoding="utf-8"))
-    assert rep["versao"] == "0.1.0"
+    assert rep["versao"] == "0.2.0-alpha"
     assert rep["nova"] is True and rep["velha"] is False
     assert rep["janela"] == "headless"
     assert rep["tempo_positivo"] is True

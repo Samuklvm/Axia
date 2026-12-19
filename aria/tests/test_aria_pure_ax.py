@@ -256,7 +256,7 @@ def test_headless_rollback_dbsp_e_soneca_e_modulos_ax(desktop_app):
     assert "plugin_diagnostico_ram.ax" in por_slot["ferramentas"]["origem"]
 
     upd = requests.get(base + "/api/update", timeout=10).json()
-    assert upd["ok"] is True and "atual=0.1.0" in upd["texto"]
+    assert upd["ok"] is True and "atual=0.2.0-alpha" in upd["texto"]
 
     # Modo Soneca (LLM desligado no modo headless): rotas respondem 200
     sl = requests.post(base + "/api/sleep", json={}, timeout=10)
@@ -282,13 +282,13 @@ def test_atualizador_ax_untrusted_nao_quebra_nem_vaza_proveniencia(monkeypatch):
     rt.close()
     out = str(val)
     assert "ATUALIZACAO_DISPONIVEL" in out
-    assert "atual=0.1.0" in out and "ultima=v0.9.0" in out and "nova=sim" in out
+    assert "atual=0.2.0-alpha" in out and "ultima=v0.9.0" in out and "nova=sim" in out
     assert "<script>" not in out and "<b>" not in out
     assert "git pull --ff-only" in out  # comando manual; nunca executado
 
     # mesma versao -> ATUALIZADO
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT",
-                        lambda url, timeout: json.dumps({"tag_name": "v0.1.0", "body": "ok"}))
+                        lambda url, timeout: json.dumps({"tag_name": "v0.2.0-alpha", "body": "ok"}))
     val2, rt2 = run_program(prog, workdir=REPO_ROOT, entry="verificar_atualizacao")
     rt2.close()
     assert str(val2).startswith("ATUALIZADO") and "nova=nao" in str(val2)
