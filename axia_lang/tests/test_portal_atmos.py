@@ -69,6 +69,17 @@ def test_atmosfera_parse_validate_compile_mul0_hibernacao():
                    "cancelAnimationFrame", "hiddenPauses", "setThinking", "setDepth", "pulseWeb",
                    "shieldRipple", "atmosfera_ativa", "__atmos"):
         assert needle in js, needle
+    # Portal-Atmos v2: canvas sincronizado (ResizeObserver/dpr), dt clamp, LUT Q8.8,
+    # clearRect por quadro, sprites offscreen 32x32 e anti-borda scale(1.02)
+    for needle in ("SIN_LUT", "new Int16Array(256)", "& 255", ">> 8", "clearRect",
+                   "ResizeObserver", "canvas.width = Math.floor(w * dpr)",
+                   "canvas.height = Math.floor(h * dpr)",
+                   "ctx.setTransform(dpr, 0, 0, dpr, 0, 0)",
+                   "Math.min(now - last, 33)", "scale(1.02)", "c.width = 32",
+                   "drawImage", "document.addEventListener(\"visibilitychange\""):
+        assert needle in js, needle
+    assert "atmosNebula" not in css  # CSS sem animacoes rodando na hibernacao
+    assert ".atmos-root::after" in (REPO_ROOT / "aria" / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
     # fallback gradiente estelar sempre presente no CSS
     assert ".atmos-fundo" in css and "radial-gradient" in css
 
@@ -105,6 +116,8 @@ def test_aria_studio_ax_check_compila_editorial_e_atmosfera():
     assert man["states"]["profundidade"] == "padrao"
     assert 'id="atmos-root"' in html and 'data-atmos="CampoNoturno"' in html
     assert "biome-flowers.jpg" == man["atmosfera"]["imagem"]
+    assert man["atmosfera"]["particulas"] == 18 and man["atmosfera"]["estrelas"] == 28
+    assert "new Int16Array(256)" in js and "Math.min(now - last, 33)" in js and "scale(1.02)" in js
 
     # (i) selecao de texto explicita no palco/mensagens/codigo/fontes/timeline (CSS + pywebview)
     assert re.search(r"\.ax-markdown\s*\{[^}]*user-select:\s*text", css, re.S)

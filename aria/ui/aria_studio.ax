@@ -88,8 +88,8 @@ portal AriaStudio {
         imagem: "biome-flowers.jpg";
         fisica: "mul0_ponto_fixo";
         hibernar_zero_delta: verdadeiro;
-        particulas: 26;
-        estrelas: 52;
+        particulas: 18;
+        estrelas: 28;
         parallax_px: 3;
         modo_padrao: "viva";
         cor_ouro: "#FDE68A";

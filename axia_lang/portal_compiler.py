@@ -1374,13 +1374,14 @@ def _theme_css(portal: PortalDecl) -> str:
     return "\n".join(lines) + "\n"
 
 
-PORTAL_ATMOS_JS = r'''/* Portal-Atmos ΔΦ — micro-motor Canvas2D + CSS GPU (zero WebGL; física MUL=0 em ponto fixo Q8) */
+PORTAL_ATMOS_JS = r'''/* Portal-Atmos DeltaPhi v2 - Canvas2D + CSS GPU (zero WebGL; fisica MUL=0 em LUT Q8.8) */
 function setupAtmos(store) {
   const root = document.getElementById("atmos-root");
   const cfg = (typeof ATMOS_CONFIG !== "undefined") ? ATMOS_CONFIG : null;
   const stub = {
     mul0: true, mode: "off", paused: true, frames: 0, particles: 0, stars: 0,
-    avgFrameMs: 0, hibernating: true, hiddenPauses: 0
+    avgFrameMs: 0, hibernating: true, hiddenPauses: 0, dpr: 1, width: 0, height: 0,
+    depthLevel: 1, thinking: false, webPulse: 0, shieldPulse: 0
   };
   if (!root || !cfg || cfg.ativo === false) {
     window.__atmos = {
@@ -1392,79 +1393,82 @@ function setupAtmos(store) {
   }
   const canvas = document.getElementById("atmos-canvas");
   const art = root.querySelector(".atmos-art");
-  const ctx = canvas ? canvas.getContext("2d", { alpha: true, desynchronized: true }) : null;
+  const ctx = canvas ? canvas.getContext("2d", { alpha: true }) : null;
   const docEl = document.documentElement;
-  const N_PART = Math.max(0, Math.min(64, Number(cfg.particulas == null ? 26 : cfg.particulas) | 0));
-  const N_STARS = Math.max(0, Math.min(140, Number(cfg.estrelas == null ? 48 : cfg.estrelas) | 0));
-  const PARALLAX = Math.max(0, Math.min(8, Number(cfg.parallax_px == null ? 3 : cfg.parallax_px)));
+  const clamp = function (v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); };
+  const N_PART = clamp(Number(cfg.particulas == null ? 18 : cfg.particulas) | 0, 0, 64);
+  const N_STARS = clamp(Number(cfg.estrelas == null ? 28 : cfg.estrelas) | 0, 0, 140);
+  const PARALLAX = clamp(Number(cfg.parallax_px == null ? 3 : cfg.parallax_px), 0, 3);
   const COR_OURO = cfg.cor_ouro || "#FDE68A";
   const COR_CIANO = cfg.cor_ciano || "#67E8F9";
   const COR_ESTRELA = cfg.cor_estrela || "#E0F2FE";
-  const MASK = 1023;
-  const SIN = new Int16Array(1024);
-  for (let i = 0; i < 1024; i++) SIN[i] = Math.round(Math.sin((i / 1024) * Math.PI * 2) * 256);
+  const FIREFLY_TOP_PCT = 0.42;
 
-  /* FISICA MUL0: apenas somas, subtracoes e bit-shifts (>>) em ponto fixo Q8.
-     Sem operador de multiplicacao dentro desta funcao (auditavel por teste). */
-  function mul0PhysicsStep(p, w256, top256, span256, mouseX, mouseY, boost) {
-    p.phase = (p.phase + p.dphase + boost) & 1023;
-    const oscX = SIN[(p.phase + p.off) & 1023] >> 1;
-    const oscY = SIN[(p.phase + p.off + 256) & 1023] >> 2;
-    p.x = p.x + p.vx + oscX;
-    p.y = p.y + p.vy + oscY;
-    if (p.x < 0) p.x = p.x + w256;
-    else if (p.x >= w256) p.x = p.x - w256;
-    if (p.y < top256) p.y = p.y + span256;
-    else if (p.y >= top256 + span256) p.y = p.y - span256;
-    const px = p.x >> 8;
-    const py = p.y >> 8;
-    const dx = px - mouseX;
-    const dy = py - mouseY;
-    const adx = dx < 0 ? -dx : dx;
-    const ady = dy < 0 ? -dy : dy;
-    if (adx < 92 && ady < 92) {
-      if (dx > 0) p.vx = p.vx + 8;
-      else if (dx < 0) p.vx = p.vx - 8;
-      if (dy > 0) p.vy = p.vy + 8;
-      else if (dy < 0) p.vy = p.vy - 8;
+  /* LUT de seno Q8.8: 256 inteiros em -256..+256; fase inteira & 255 e >> 8. */
+  const SIN_LUT = new Int16Array(256);
+  for (let i = 0; i < 256; i++) {
+    SIN_LUT[i] = Math.round(Math.sin((i / 256) * Math.PI * 2) * 256);
+  }
+
+  function hexToRgb(hex) {
+    const h = String(hex || "").replace("#", "");
+    if (h.length !== 6) return "253,230,138";
+    const r = parseInt(h.slice(0, 2), 16) || 0;
+    const g = parseInt(h.slice(2, 4), 16) || 0;
+    const b = parseInt(h.slice(4, 6), 16) || 0;
+    return r + "," + g + "," + b;
+  }
+  function makeSprite(hex) {
+    const c = document.createElement("canvas");
+    c.width = 32; c.height = 32;
+    const g = c.getContext("2d");
+    if (!g) return c;
+    const rgb = hexToRgb(hex);
+    const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grd.addColorStop(0, "rgba(" + rgb + ",0.95)");
+    grd.addColorStop(0.28, "rgba(" + rgb + ",0.55)");
+    grd.addColorStop(0.62, "rgba(" + rgb + ",0.16)");
+    grd.addColorStop(1, "rgba(" + rgb + ",0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  const glowGold = makeSprite(COR_OURO);
+  const glowCyan = makeSprite(COR_CIANO);
+
+  /* FISICA MUL=0: somente somas, subtracoes, bit-shifts e LUT Q8.8 (sem '*'). */
+  function mul0PhysicsStep(p, w256, top256, bottom256, boost) {
+    p.phase = (p.phase + p.speed + boost) & 255;
+    const swayX = SIN_LUT[(p.phase + p.off) & 255] >> 3;
+    const swayY = SIN_LUT[(p.phase + p.off + 64) & 255] >> 3;
+    p.x = p.x + p.vx + swayX;
+    p.y = p.y + p.vy + swayY;
+    if (p.x < 0) {
+      p.x = 0;
+      p.vx = -p.vx;
+    } else if (p.x > w256) {
+      p.x = w256;
+      p.vx = -p.vx;
     }
-    p.vx = p.vx - (p.vx >> 6);
-    p.vy = p.vy - (p.vy >> 6);
-    if (p.vx > 96) p.vx = 96;
-    if (p.vx < -96) p.vx = -96;
-    if (p.vy > 96) p.vy = 96;
-    if (p.vy < -96) p.vy = -96;
-    return (px << 16) | (py & 65535);
+    if (p.y < top256) {
+      p.y = top256;
+      p.vy = -p.vy;
+    } else if (p.y > bottom256) {
+      p.y = bottom256;
+      p.vy = -p.vy;
+    }
+    return ((p.x >> 8) << 16) | ((p.y >> 8) & 65535);
   }
 
   let W = 0, H = 0, DPR = 1, rafId = 0;
   let mode = "viva", paused = true, thinking = false, depthLevel = 1;
-  let frames = 0, avgFrameMs = 0, hiddenPauses = 0, lastT = 0, lastDraw = 0;
-  let wavePhase = 0, skyPhase = 0, webPulse = 0, shieldPulse = 0;
+  let frames = 0, avgFrameMs = 0, hiddenPauses = 0, last = 0, lastDraw = 0;
+  let webPulse = 0, shieldPulse = 0;
   let pausedByVisibility = false, pausedByBlur = false;
   let mouseX = 0, mouseY = 0, targetMX = 0, targetMY = 0;
-  let lastPointerX = 0, lastPointerY = 0;
+  let top256 = 0, bottom256 = 0, w256 = 0;
   const particles = [];
   const stars = [];
-  const constellations = [
-    [0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12, 13]
-  ];
-  let glowGold = null, glowCyan = null, waveGradA = null, waveGradB = null, pulseGrad = null;
-
-  function makeGlowSprite(hex) {
-    const c = document.createElement("canvas");
-    c.width = 64; c.height = 64;
-    const g = c.getContext("2d");
-    if (!g) return c;
-    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grd.addColorStop(0, hex);
-    grd.addColorStop(0.28, hex + "B8");
-    grd.addColorStop(0.62, hex + "36");
-    grd.addColorStop(1, hex + "00");
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 64, 64);
-    return c;
-  }
 
   function depthOf(name) {
     if (name === "medio") return 2;
@@ -1476,152 +1480,94 @@ function setupAtmos(store) {
   function setDepth(d) { depthLevel = depthOf(d); }
   function setThinking(v, d) { thinking = !!v; if (d) setDepth(d); }
 
-  function buildGradients() {
-    if (!ctx) return;
-    waveGradA = ctx.createLinearGradient(0, H * 42 / 100, 0, H);
-    waveGradA.addColorStop(0, "rgba(103,232,249,0)");
-    waveGradA.addColorStop(0.45, "rgba(103,232,249,0.085)");
-    waveGradA.addColorStop(1, "rgba(62,196,222,0.02)");
-    waveGradB = ctx.createLinearGradient(0, H * 52 / 100, 0, H);
-    waveGradB.addColorStop(0, "rgba(125,211,252,0)");
-    waveGradB.addColorStop(0.5, "rgba(94,234,212,0.055)");
-    waveGradB.addColorStop(1, "rgba(129,140,248,0.015)");
-    pulseGrad = ctx.createLinearGradient(0, 0, W, 0);
-    pulseGrad.addColorStop(0, "rgba(103,232,249,0)");
-    pulseGrad.addColorStop(0.5, "rgba(103,232,249,0.75)");
-    pulseGrad.addColorStop(1, "rgba(253,230,138,0)");
-  }
-
-  function initWorld() {
-    W = Math.max(320, window.innerWidth || 1280);
-    H = Math.max(240, window.innerHeight || 820);
-    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-    if (canvas) {
-      canvas.width = Math.floor(W * DPR);
-      canvas.height = Math.floor(H * DPR);
-      canvas.style.width = W + "px";
-      canvas.style.height = H + "px";
-    }
-    if (ctx) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    buildGradients();
-    glowGold = makeGlowSprite(COR_OURO);
-    glowCyan = makeGlowSprite(COR_CIANO);
+  function rebuildWorld() {
+    if (W <= 0 || H <= 0) return;
+    w256 = W << 8;
+    top256 = Math.floor(H * FIREFLY_TOP_PCT) << 8;
+    const spanY = Math.max(80, Math.floor(H * 0.70));
+    bottom256 = Math.min(H - 8, Math.floor(H * FIREFLY_TOP_PCT) + spanY) << 8;
+    if (bottom256 <= top256) bottom256 = (H - 4) << 8;
     particles.length = 0;
-    const top = Math.floor(H * 0.30);
-    const span = Math.max(120, H - top - Math.floor(H * 0.05));
     for (let i = 0; i < N_PART; i++) {
-      const gold = (i % 5) < 3;
-      const x = Math.floor(Math.random() * (W - 40)) + 20;
-      const y = top + Math.floor(Math.random() * span);
+      const gold = (i & 1) === 0;
+      const x0 = ((Math.floor(Math.random() * Math.max(1, W - 16)) + 8) << 8) + Math.floor(Math.random() * 256);
+      const y0 = top256 + Math.floor(Math.random() * Math.max(1, bottom256 - top256));
       particles.push({
-        x: x << 8, y: y << 8,
-        vx: (Math.floor(Math.random() * 120) - 60) | 0,
-        vy: (Math.floor(Math.random() * 76) - 38) | 0,
-        phase: (Math.floor(Math.random() * 1024)) | 0,
-        dphase: 2 + (i & 3),
-        off: (Math.floor(Math.random() * 1024)) | 0,
-        gold: gold, sprite: gold ? glowGold : glowCyan,
-        size: 10 + (i % 7),
-        trailX: [x, x, x, x, x, x, x, x],
-        trailY: [y, y, y, y, y, y, y, y]
+        x: x0, y: y0,
+        vx: (Math.floor(Math.random() * 71) - 35) | 0,
+        vy: (Math.floor(Math.random() * 41) - 20) | 0,
+        phase: (Math.floor(Math.random() * 256)) | 0,
+        speed: 1 + (i & 1),
+        off: (Math.floor(Math.random() * 256)) | 0,
+        gold: gold,
+        sprite: gold ? glowGold : glowCyan,
+        size: 10 + (i % 5)
       });
     }
     stars.length = 0;
+    const skyH = Math.max(24, Math.floor(H * 0.42));
     for (let i = 0; i < N_STARS; i++) {
-      const sx = Math.floor(Math.random() * W);
-      const sy = Math.floor(Math.random() * Math.max(80, Math.floor(H * 0.44)));
       stars.push({
-        x: sx, y: sy,
-        phase: (Math.floor(Math.random() * 1024)) | 0,
-        dphase: 1 + (i % 3),
-        size: 1 + (i % 3 === 0 ? 1 : 0),
-        big: (i % 11) === 0
+        x: Math.floor(Math.random() * Math.max(1, W)),
+        y: Math.floor(Math.random() * skyH),
+        phase: (Math.floor(Math.random() * 256)) | 0,
+        size: (i % 7 === 0) ? 2 : 1,
+        big: (i % 9) === 0
       });
     }
   }
 
-  function drawWaves() {
-    if (!ctx) return;
-    for (let band = 0; band < 2; band++) {
-      ctx.beginPath();
-      const base = Math.floor(H * (band === 0 ? 0.56 : 0.68));
-      const amp = band === 0 ? 16 : 22;
-      ctx.moveTo(0, H);
-      for (let x = 0; x <= W + 48; x += 48) {
-        const idx = (wavePhase + (x >> 2) + (band << 8)) & MASK;
-        const y = base + (SIN[idx] >> 4) + ((SIN[(idx + 300) & MASK] * amp) >> 12);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fillStyle = band === 0 ? waveGradA : waveGradB;
-      ctx.globalAlpha = 0.85 + (thinking ? 0.2 : 0) + (depthLevel * 0.02);
-      ctx.fill();
+  function resizeCanvas() {
+    const rect = root.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width || window.innerWidth || 1280));
+    const h = Math.max(1, Math.floor(rect.height || window.innerHeight || 820));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (w === W && h === H && dpr === DPR) return;
+    W = w; H = h; DPR = dpr;
+    if (canvas) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
     }
-    ctx.globalAlpha = 1;
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildWorld();
   }
 
   function drawStars() {
     if (!ctx) return;
+    const advance = (frames & 1) === 0;
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      const tw = (SIN[(s.phase + skyPhase) & MASK] >> 8) + 128;
-      const alpha = 38 + (tw >> 2) + (thinking ? 34 : 0);
-      ctx.globalAlpha = Math.min(235, alpha) / 255;
+      const tw = (SIN_LUT[(s.phase + 32) & 255] + 256) >> 1;
+      ctx.globalAlpha = 0.20 + (tw / 256) * 0.42 + (thinking ? 0.08 : 0);
       ctx.fillStyle = COR_ESTRELA;
       if (s.big) {
-        ctx.fillRect(s.x - 1, s.y - 1, 3, 3);
-        ctx.globalAlpha *= 0.35;
-        ctx.fillRect(s.x - 3, s.y, 7, 1);
-        ctx.fillRect(s.x, s.y - 3, 1, 7);
+        ctx.fillRect(s.x, s.y, 2, 2);
+        ctx.globalAlpha *= 0.36;
+        ctx.fillRect(s.x - 2, s.y, 6, 1);
+        ctx.fillRect(s.x, s.y - 2, 1, 6);
       } else {
         ctx.fillRect(s.x, s.y, s.size, s.size);
       }
-      s.phase = (s.phase + s.dphase) & MASK;
-    }
-    const beat = (frames >> 4) + (depthLevel << 1) + (thinking ? 5 : 0);
-    for (let c = 0; c < constellations.length; c++) {
-      const set = constellations[c];
-      const pulse = ((beat + c * 7) & 31) < 9;
-      ctx.strokeStyle = pulse ? "rgba(125,211,252,0.42)" : "rgba(125,211,252,0.12)";
-      ctx.lineWidth = pulse ? 1.2 : 0.8;
-      ctx.beginPath();
-      for (let k = 0; k < set.length; k++) {
-        const st = stars[set[k] % Math.max(1, stars.length)];
-        if (!st) continue;
-        if (k === 0) ctx.moveTo(st.x, st.y); else ctx.lineTo(st.x, st.y);
-      }
-      ctx.stroke();
+      if (advance) s.phase = (s.phase + 1) & 255;
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawParticles(mousePixelX, mousePixelY) {
+  function drawFireflies() {
     if (!ctx) return;
-    const top256 = Math.floor(H * 24 / 100) << 8;
-    const span256 = Math.max(120, Math.floor(H * 70 / 100)) << 8;
-    const w256 = W << 8;
-    const boost = (depthLevel << 1) + (thinking ? 6 : 0);
+    const boost = thinking ? 2 : 0;
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      mul0PhysicsStep(p, w256, top256, span256, mousePixelX, mousePixelY, boost);
-      for (let t = 7; t > 0; t--) {
-        p.trailX[t] = p.trailX[t - 1];
-        p.trailY[t] = p.trailY[t - 1];
-      }
-      const px = p.x >> 8, py = p.y >> 8;
-      p.trailX[0] = px; p.trailY[0] = py;
-      const tw = ((SIN[(p.phase + 512) & MASK] >> 8) + 128);
-      const alpha = (110 + (tw >> 1) + (thinking ? 34 : 0) + (depthLevel << 3)) / 320;
-      ctx.strokeStyle = p.gold ? "rgba(253,230,138,0.26)" : "rgba(103,232,249,0.26)";
-      ctx.lineWidth = 1.1;
-      ctx.globalAlpha = Math.min(1, alpha * 0.78);
-      ctx.beginPath();
-      ctx.moveTo(p.trailX[7], p.trailY[7]);
-      for (let t = 6; t >= 0; t--) ctx.lineTo(p.trailX[t], p.trailY[t]);
-      ctx.stroke();
-      ctx.globalAlpha = Math.min(1, alpha);
-      ctx.drawImage(p.sprite, px - (p.size >> 1), py - (p.size >> 1), p.size, p.size);
+      mul0PhysicsStep(p, w256, top256, bottom256, boost);
+      const px = p.x >> 8;
+      const py = p.y >> 8;
+      const tw = (SIN_LUT[(p.phase + 96) & 255] + 256) >> 9;
+      const alpha = clamp(0.24 + tw * 0.40 + (thinking ? 0.14 : 0) + (depthLevel - 1) * 0.025, 0.10, 0.92);
+      const size = p.size + (thinking ? 2 : 0) + (depthLevel > 3 ? 1 : 0);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(p.sprite, px - (size >> 1), py - (size >> 1), size, size);
     }
     ctx.globalAlpha = 1;
   }
@@ -1629,80 +1575,59 @@ function setupAtmos(store) {
   function drawPulses() {
     if (!ctx) return;
     if (webPulse > 0) {
-      const prog = 1 - (webPulse / 96);
-      const hx = Math.floor(W * prog);
-      const hy = Math.floor(H * 0.47);
-      ctx.strokeStyle = pulseGrad || "rgba(103,232,249,0.7)";
-      ctx.lineWidth = 2.2;
-      ctx.globalAlpha = Math.min(1, webPulse / 48);
+      const prog = 1 - (webPulse / 72);
+      ctx.globalAlpha = Math.min(0.55, webPulse / 90);
+      ctx.strokeStyle = COR_CIANO;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(0, hy);
-      ctx.lineTo(hx, hy);
-      ctx.stroke();
-      ctx.globalAlpha = Math.min(0.8, webPulse / 70);
-      ctx.beginPath();
-      ctx.arc(hx, hy, 46 + (96 - webPulse), 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(103,232,249,0.32)";
-      ctx.lineWidth = 1.4;
+      ctx.arc(W * 0.5, H * 0.32, 18 + prog * 120, 0, Math.PI * 2);
       ctx.stroke();
       webPulse = webPulse - 1;
     }
     if (shieldPulse > 0) {
-      const prog = 1 - (shieldPulse / 84);
-      const cx = Math.floor(W * 0.5), cy = Math.floor(H * 0.40);
-      const r = 40 + Math.floor(prog * 240);
-      ctx.globalAlpha = Math.min(0.85, shieldPulse / 60);
-      ctx.lineWidth = 2.0;
-      ctx.strokeStyle = "rgba(94,234,212,0.75)";
-      ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
-      ctx.strokeStyle = "rgba(244,63,94,0.55)";
-      ctx.beginPath(); ctx.arc(cx, cy, r + 18, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+      const prog = 1 - (shieldPulse / 64);
+      ctx.globalAlpha = Math.min(0.60, shieldPulse / 80);
+      ctx.strokeStyle = "#5EEAD4";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, H * 0.38, 20 + prog * 130, Math.PI * 0.10, Math.PI * 0.90);
+      ctx.stroke();
       shieldPulse = shieldPulse - 1;
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawFrame(mousePixelX, mousePixelY) {
+  function drawFrame(dt) {
     if (!ctx) return;
     const t0 = performance.now();
     ctx.clearRect(0, 0, W, H);
-    drawWaves();
     drawStars();
-    drawParticles(mousePixelX, mousePixelY);
+    drawFireflies();
     drawPulses();
-    wavePhase = (wavePhase + (thinking ? 4 : 2) + depthLevel) & MASK;
-    skyPhase = (skyPhase + (thinking ? 4 : 2) + depthLevel) & MASK;
-    const used = performance.now() - t0;
-    avgFrameMs = avgFrameMs === 0 ? used : (avgFrameMs * 0.92 + used * 0.08);
-    frames++;
+    const k = Math.min(1, dt / 140);
+    mouseX = mouseX + (targetMX - mouseX) * k;
+    mouseY = mouseY + (targetMY - mouseY) * k;
     if (art) {
-      const lim = PARALLAX;
-      const tx = (mouseX < -1 ? -1 : mouseX > 1 ? 1 : mouseX) * lim;
-      const ty = (mouseY < -1 ? -1 : mouseY > 1 ? 1 : mouseY) * lim;
-      art.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(1.045)";
+      const tx = clamp(mouseX, -1, 1) * PARALLAX;
+      const ty = clamp(mouseY, -1, 1) * PARALLAX;
+      art.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(1.02)";
     }
+    const used = performance.now() - t0;
+    avgFrameMs = avgFrameMs === 0 ? used : avgFrameMs * 0.92 + used * 0.08;
+    frames++;
   }
 
   function loop(now) {
     rafId = 0;
-    if (paused || mode !== "viva") return;
-    const interval = thinking ? 16 : 32;
-    if (lastDraw && (now - lastDraw) < interval) {
+    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur) return;
+    if (lastDraw && (now - lastDraw) < 32) {
       rafId = requestAnimationFrame(loop);
       return;
     }
-    const dt = lastDraw ? Math.min(64, now - lastDraw) : 16;
+    const dt = last ? Math.min(now - last, 33) : 16;
+    last = now;
     lastDraw = now;
-    if (pausedByVisibility || pausedByBlur) return;
-    const bx = Math.max(1, W), by = Math.max(1, H);
-    const mx = Math.floor(W * 0.5 + mouseX * W * 0.45);
-    const my = Math.floor(H * 0.5 + mouseY * H * 0.45);
-    drawFrame(mx, my);
-    if (dt > 0) {
-      const k = Math.min(1, dt / 48);
-      mouseX = mouseX + (targetMX - mouseX) * k * 0.12;
-      mouseY = mouseY + (targetMY - mouseY) * k * 0.12;
-    }
+    drawFrame(dt);
     rafId = requestAnimationFrame(loop);
   }
 
@@ -1712,13 +1637,16 @@ function setupAtmos(store) {
       rafId = 0;
     }
   }
-
   function startLoop() {
     if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur) return;
     if (!rafId) {
+      last = 0;
       lastDraw = 0;
       rafId = requestAnimationFrame(loop);
     }
+  }
+  function clearCanvas() {
+    if (ctx && W > 0 && H > 0) ctx.clearRect(0, 0, W, H);
   }
 
   function applyMode(next) {
@@ -1728,30 +1656,33 @@ function setupAtmos(store) {
     if (mode !== "viva") {
       paused = true;
       stopLoop();
-      if (ctx) ctx.clearRect(0, 0, W, H);
+      clearCanvas();
     } else {
       paused = false;
+      root.setAttribute("data-hibernando", "0");
+      docEl.setAttribute("data-atmos-hibernando", "0");
       startLoop();
     }
   }
 
   function pauseByHibernation(reason) {
+    if (reason === "hidden") pausedByVisibility = true;
+    if (reason === "blur") pausedByBlur = true;
     if (paused) return;
     paused = true;
     stopLoop();
     root.setAttribute("data-hibernando", "1");
-    if (reason === "hidden") pausedByVisibility = true;
-    if (reason === "blur") pausedByBlur = true;
+    docEl.setAttribute("data-atmos-hibernando", "1");
+    clearCanvas();
     hiddenPauses++;
   }
-
   function resumeFromHibernation() {
     if (document.hidden || pausedByVisibility || pausedByBlur) return;
     if (mode !== "viva") return;
     if (paused) {
       paused = false;
       root.setAttribute("data-hibernando", "0");
-      lastDraw = 0;
+      docEl.setAttribute("data-atmos-hibernando", "0");
       startLoop();
     }
   }
@@ -1764,13 +1695,17 @@ function setupAtmos(store) {
   window.addEventListener("focus", function () { pausedByBlur = false; resumeFromHibernation(); });
   window.addEventListener("pointermove", function (ev) {
     if (!W || !H) return;
-    targetMX = ((ev.clientX << 1) - W) / W;
-    targetMY = ((ev.clientY << 1) - H) / H;
+    targetMX = clamp(((ev.clientX << 1) - W) / W, -1, 1);
+    targetMY = clamp(((ev.clientY << 1) - H) / H, -1, 1);
   }, { passive: true });
-  window.addEventListener("resize", function () {
-    initWorld();
-    if (!paused) { paused = false; startLoop(); }
-  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(function () { resizeCanvas(); });
+    ro.observe(root);
+  } else {
+    window.addEventListener("resize", resizeCanvas);
+  }
+  resizeCanvas();
 
   function syncAtmosMode() {
     const ativa = (store && store.get) ? (store.get("atmosfera_ativa") !== false) : true;
@@ -1781,7 +1716,6 @@ function setupAtmos(store) {
       applyMode(modo === "pergaminho" ? "viva" : modo);
     }
   }
-  initWorld();
   syncAtmosMode();
   if (store && store.get) {
     setDepth(store.get("profundidade") || "padrao");
@@ -1815,41 +1749,40 @@ function setupAtmos(store) {
         hibernating: paused || mode !== "viva", frames: frames,
         particles: particles.length, stars: stars.length,
         avgFrameMs: avgFrameMs, hiddenPauses: hiddenPauses,
+        dpr: DPR, width: W, height: H,
         depthLevel: depthLevel, thinking: thinking, webPulse: webPulse, shieldPulse: shieldPulse
       };
     },
     setMode: applyMode,
     setThinking: setThinking,
     setDepth: setDepth,
-    pulseWeb: function () { webPulse = 96; },
-    shieldRipple: function () { shieldPulse = 84; }
+    pulseWeb: function () { webPulse = 72; },
+    shieldRipple: function () { shieldPulse = 64; }
   };
 }
 '''
 
-PORTAL_ATMOS_CSS = r'''/* Portal-Atmos DeltaPhi — fundo vivo (Canvas2D + CSS GPU, zero WebGL, MUL=0 na fisica) */
+PORTAL_ATMOS_CSS = r'''/* Portal-Atmos DeltaPhi v2 - Canvas2D + CSS GPU (zero WebGL, fisica MUL=0, hibernacao) */
 .atmos-root { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
   background: radial-gradient(1200px 600px at 50% 8%, rgba(30,41,59,0.9), #070b14 70%), linear-gradient(180deg, #060912 0%, #0a1220 55%, #071018 100%); }
 .atmos-fundo { position: absolute; inset: 0;
   background: radial-gradient(900px 440px at 50% 28%, rgba(56,189,248,0.12), transparent 68%), radial-gradient(700px 360px at 78% 70%, rgba(129,140,248,0.10), transparent 70%), linear-gradient(180deg, #060a13 0%, #0a1524 58%, #061019 100%); }
-.atmos-art { position: absolute; inset: -2%; background-image: var(--atmos-img, none); background-position: center center; background-size: cover; background-repeat: no-repeat;
-  opacity: .86; filter: brightness(.78) saturate(1.08) contrast(1.02); transform: translate3d(0,0,0) scale(1.045); will-change: transform; transition: opacity .5s ease, filter .5s ease; }
+.atmos-art { position: absolute; inset: 0; background-image: var(--atmos-img, none); background-position: center center; background-size: cover; background-repeat: no-repeat;
+  opacity: .86; filter: brightness(.78) saturate(1.08) contrast(1.02); transform: translate3d(0,0,0) scale(1.02); transform-origin: 50% 50%; will-change: transform; }
 .atmos-root.sem-imagem .atmos-art { opacity: 0; }
 .atmos-nevoa { position: absolute; left: 50%; top: 4%; width: 72vw; height: 52vh; margin-left: -36vw; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(125,211,252,0.16) 0%, rgba(129,140,248,0.08) 42%, rgba(15,23,42,0) 72%);
-  filter: blur(10px); opacity: .75; transform-origin: 50% 50%; animation: atmosNebula 26s ease-in-out infinite; pointer-events: none; }
+  filter: blur(10px); opacity: .72; pointer-events: none; }
 .atmos-brilho { position: absolute; left: -10%; right: -10%; bottom: -8%; height: 58%;
   background: radial-gradient(ellipse at 50% 74%, rgba(94,234,212,0.16) 0%, rgba(56,189,248,0.08) 38%, rgba(15,23,42,0) 72%);
-  mix-blend-mode: screen; opacity: .65; animation: atmosBloom 18s ease-in-out infinite; pointer-events: none; }
+  mix-blend-mode: screen; opacity: .60; pointer-events: none; }
 .atmos-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .atmos-vinheta { position: absolute; inset: 0; background: radial-gradient(120% 92% at 50% 42%, transparent 44%, rgba(4,8,16,0.44) 78%, rgba(2,5,10,0.78) 100%); pointer-events: none; }
-@keyframes atmosNebula { 0%, 100% { opacity: .55; transform: translate3d(0,0,0) scale(1); } 50% { opacity: .86; transform: translate3d(1.4%, -0.8%, 0) scale(1.055); } }
-@keyframes atmosBloom { 0%, 100% { opacity: .48; transform: translate3d(-1.2%, 0, 0) scale(1); } 50% { opacity: .76; transform: translate3d(1.2%, -1.4%, 0) scale(1.035); } }
 html[data-atmos-modo="estatico"] .atmos-canvas { display: none; }
-html[data-atmos-modo="estatico"] .atmos-nevoa, html[data-atmos-modo="estatico"] .atmos-brilho { animation: none; }
 html[data-atmos-modo="estatico"] .atmos-art { transform: none; }
 html[data-atmos-modo="pergaminho"] .atmos-root { display: none; }
-@media (prefers-reduced-motion: reduce) { .atmos-nevoa, .atmos-brilho { animation: none; } }
+html[data-atmos-hibernando="1"] .atmos-canvas { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .atmos-art { transition: none; } }
 '''
 
 
