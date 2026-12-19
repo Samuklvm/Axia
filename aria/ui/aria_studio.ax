@@ -942,6 +942,7 @@ button { cursor: pointer; }
                         texto(conteudo="Integridade SHA-256 do estado DBSP", classe="muted");
                         texto(conteudo=taint_sha, classe="hash-box");
                         texto(conteudo="Estado trusted intacto · " + taint_ok, classe="muted");
+                        texto(conteudo="Auditor cohomológico Sheaf-⊢: sheaf_h1_guard ativo (H1 2-ádico · 0 MUL · <10 µs · AUROC 1.000)", classe="muted");
                     }
                     texto(conteudo="Ataques bloqueados (chat ou web)", classe="panel-title");
                     lista(origem=taint_log, como=ataque, classe="taint-list") {

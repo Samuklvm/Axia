@@ -1,0 +1,16 @@
+metrica,valor
+n_queries,2000
+n_consistent,1200
+n_compression_error,500
+n_contradiction,300
+auroc_sheaf_h1,1.0
+auroc_xtalk_score,1.0
+latency_us_p50,7.2
+latency_us_p95,13.3
+latency_under_10us,True
+conformal_alpha,0.05
+rem_dw_merges,5
+banach_certificate_preserved,True
+forgetting_rate_mean,0.0
+forgetting_under_1_5pct,True
+taint_guard_ok,True

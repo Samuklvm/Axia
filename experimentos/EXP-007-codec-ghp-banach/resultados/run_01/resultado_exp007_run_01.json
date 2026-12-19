@@ -1,0 +1,33 @@
+{
+  "exp": "EXP-007",
+  "run": "run_01",
+  "codec": "GHP-Banach",
+  "build": {
+    "asm_lines": 2266,
+    "mul_instructions_total": 0,
+    "mul_examples": [],
+    "zero_mul_assembly": true
+  },
+  "golay": {
+    "n_codewords": 729,
+    "min_distance": 5,
+    "length": 11,
+    "dim": 6,
+    "table_packed_bytes": 2005,
+    "table_kib_L1": 2.14
+  },
+  "benchmark": {
+    "block_size": 56,
+    "bpw_sem_kb": 0.4542,
+    "bpw_com_kb_4bits": 0.5792,
+    "bpw_fp16": 16.0,
+    "bpw_q4": 4.0,
+    "bpw_zstd_estimado": 25.3429,
+    "cosine_mean": 0.8951,
+    "mse_mean": 4528153361.15,
+    "wavelet53_reconstruction_max_error": 0,
+    "wavelet_latency_us_per_block": 14.48,
+    "codec_latency_us_per_block": 442.12,
+    "n_blocks": 400
+  }
+}
