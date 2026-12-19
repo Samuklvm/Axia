@@ -1,0 +1,50 @@
+// Aria — Registro Modular Aberto (5 slots evolutivos) escrito em Axia (.ax)
+// Slots: cortex · reasoner · memoria · codec · ferramentas
+// Plugins locais em aria/plugins/*.ax sao SEMPRE verificados pelo axia check
+// antes de serem carregados.
+importar axia.nucleo;
+
+fn inicializar_registro() -> Inteiro {
+    registro.registrar("cortex", "axia_q16_v6", contrato="encode_static;topk_l1_avx2;mul=0;avx2", versao="v6");
+    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6", versao="lazy-180s");
+    registro.registrar("memoria", "verbatim_delta_dbsp", contrato="bloco>=256KiB;bitemporal;taint_guard", versao="v1");
+    registro.registrar("codec", "reservado_delta_w", contrato="delta_patch;sub_bit;EXP-007+", versao="slot");
+    registro.registrar("ferramentas", "busca_web_untrusted", contrato="taint_guard;io.web;timeout<=8s", versao="v1");
+    retorne 5;
+}
+
+fn modulos_para_texto() -> Texto {
+    let mods = registro.listar();
+    mut out: Texto = "";
+    para m em mods {
+        out = out + "  [" + m.slot + "] " + m.provedor + " · versao=" + m.versao + " · origem=" + m.origem + "\n";
+        out = out + "       contrato: " + m.contrato + "\n";
+    }
+    retorne out;
+}
+
+fn cli_registro() -> Texto {
+    inicializar_registro();
+    let plugins = registro.carregar_plugins("aria/plugins");
+    mut out: Texto = "Aria Studio — Registro Modular (5 slots evolutivos)\n";
+    out = out + modulos_para_texto();
+    out = out + "Plugins locais verificados (axia check antes de carregar):\n";
+    mut n_ok: Inteiro = 0;
+    para p em plugins {
+        out = out + "  " + p.arquivo + " -> " + p.status;
+        se p.status == "ok" {
+            n_ok = n_ok + 1;
+            out = out + " · slot=" + p.slot + " · provedor=" + p.provedor;
+        } senao {
+            out = out + " · erro=" + p.erro;
+        }
+        out = out + "\n";
+    }
+    out = out + "Total: " + texto(n_ok) + " plugin(s) .ax carregado(s).\n";
+    imprimir(out);
+    retorne out;
+}
+
+fn principais() -> Unit @ cpu {
+    let rel = cli_registro();
+}

@@ -107,6 +107,8 @@ PORTAL_ELEMENT_ALIASES: Dict[str, str] = {
 
 def tokenize(source: str) -> List[Token]:
     tokens: List[Token] = []
+    if source.startswith("\ufeff"):
+        source = source[1:]
     i = 0
     n = len(source)
     line = 1

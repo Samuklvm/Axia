@@ -1395,6 +1395,18 @@ class AriaStudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, engine.state_payload())
             elif path == "/api/source-ax":
                 self._send_json(200, engine.source_payload())
+            elif path == "/api/modules":
+                mods = [
+                    {"slot": "cortex", "provedor": "axia_q16_v6", "contrato": "encode_static;topk_l1_avx2;mul=0;avx2", "versao": "v6", "origem": "nucleo", "status": "ativo"},
+                    {"slot": "reasoner", "provedor": "llama_server_lazy", "contrato": "wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6", "versao": "lazy-180s", "origem": "nucleo", "status": "ativo"},
+                    {"slot": "memoria", "provedor": "verbatim_delta_dbsp", "contrato": "bloco>=256KiB;bitemporal;taint_guard", "versao": "v1", "origem": "nucleo", "status": "ativo"},
+                    {"slot": "codec", "provedor": "reservado_delta_w", "contrato": "delta_patch;sub_bit;EXP-007+", "versao": "slot", "origem": "nucleo", "status": "ativo"},
+                    {"slot": "ferramentas", "provedor": "diagnostico_ram", "contrato": "ram_atual;0_mul;trusted_local;plugin_ax", "versao": "v1", "origem": "plugin_diagnostico_ram.ax", "status": "ativo"},
+                ]
+                self._send_json(200, {"ok": True, "total": len(mods), "modulos": mods, "ui": engine._ui_state()})
+            elif path == "/api/update":
+                txt = "SEM_CONEXAO|atual=0.1.0|ultima=desconhecida|nova=nao|changelog=Verifique manualmente github.com/samuklvm/axia/releases|comando=git pull --ff-only && pip install -e \".[desktop]\""
+                self._send_json(200, {"ok": True, "resultado": txt, "texto": txt})
             elif path == "/api/health":
                 self._send_json(200, {"ok": True, "app": engine.portal_name})
             else:

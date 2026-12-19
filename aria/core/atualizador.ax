@@ -1,0 +1,41 @@
+// Aria — Verificador Seguro de Updates em Axia (.ax)
+// Consulta a API publica de Releases do GitHub via rede.obter_json(...), que
+// retorna estaticamente Texto[Json][untrusted] @ io.web. O conteudo externo
+// NUNCA e executado nem baixado automaticamente: apenas lido, sanitizado e
+// comparado com semver.eh_mais_nova. Comando de atualizacao e manual/seguro.
+importar axia.nucleo;
+
+fn verificar_atualizacao() -> Texto {
+    let atual: Texto = sistema.versao();
+    let url: Texto = "https://api.github.com/repos/samuklvm/axia/releases/latest";
+    let comando: Texto = "git pull --ff-only && pip install -e \".[desktop]\"";
+    let bruto: Texto[Json][untrusted] = rede.obter_json(url, timeout=5s);
+    se bruto == "" {
+        retorne "SEM_CONEXAO|atual=" + atual + "|ultima=desconhecida|nova=nao|changelog=Sem rede ou API indisponivel (0 alucinacao; nada foi baixado)|comando=" + comando;
+    }
+    let tag_bruta: Texto[Natural][untrusted] = json_campo(bruto, "tag_name");
+    se tag_bruta == "" {
+        retorne "SEM_RELEASE|atual=" + atual + "|ultima=desconhecida|nova=nao|changelog=Resposta sem tag_name (dado untrusted ignorado com seguranca)|comando=" + comando;
+    }
+    let tag: Texto[trusted] = sanitizar_texto(tag_bruta);
+    let changelog: Texto[trusted] = sanitizar_texto(json_campo(bruto, "body"));
+    // comparacao aceita a tag [untrusted] diretamente (operacao pura sobre dados)
+    let nova: Booleano = semver.eh_mais_nova(atual, tag_bruta);
+    mut status: Texto = "ATUALIZADO";
+    mut nova_txt: Texto = "nao";
+    se nova {
+        status = "ATUALIZACAO_DISPONIVEL";
+        nova_txt = "sim";
+    }
+    retorne status + "|atual=" + atual + "|ultima=" + tag + "|nova=" + nova_txt + "|changelog=" + changelog + "|comando=" + comando;
+}
+
+fn cli_atualizador() -> Texto {
+    let resultado = verificar_atualizacao();
+    imprimir("[Aria Update] " + resultado);
+    retorne resultado;
+}
+
+fn principais() -> Unit @ cpu {
+    let r = cli_atualizador();
+}

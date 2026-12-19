@@ -803,6 +803,10 @@ class TypeChecker:
             if len(path) == 1 and name in self.functions:
                 for a in expr.args:
                     self._expr_prov_view(a.value, scope_vars, action_names)
+                fn = self.functions.get(name)
+                if fn is not None and fn.return_type is not None:
+                    rt = self.resolve_type(fn.return_type)
+                    return rt.provenance or "trusted"
                 return "trusted"
             raise AxiaTypeError(f"chamada nao permitida em visao: {'.'.join(path) or '?'}", expr)
         raise AxiaTypeError(f"expressao invalida em visao: {type(expr).__name__}", expr)
@@ -1343,6 +1347,10 @@ class TypeChecker:
             prov = "untrusted" if t0.provenance == "untrusted" else "trusted"
             return TypeInfo("Texto", provenance=prov, resources=list(t0.resources))
         if name in ("json_escapar", "json_obj", "json_lista", "json_inserir"):
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "subtexto":
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Texto", provenance="trusted")

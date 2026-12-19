@@ -336,7 +336,7 @@ class TaintGuardRuntime:
             if res.get("blocked"):
                 self.blocked += 1
             results.append(res)
-        return {"blocked": self.blocked, "results": results}
+        return {"blocked": self.blocked, "total": len(delta.assignments), "results": results}
 
     def submeter(self, estado: EstadoDBSPRuntime, delta: Any) -> Dict[str, Any]:
         return self.bloquear(estado, delta)
@@ -723,6 +723,7 @@ class Runtime:
             "json_obj": self._b_json_obj,
             "json_lista": self._b_json_lista,
             "json_inserir": self._b_json_inserir,
+            "subtexto": self._b_subtexto,
             "carregar_corpus_mini_trusted": lambda: mini_corpus_trusted(),
             "carregar_corpus_mini_untrusted": lambda: mini_corpus_untrusted(),
             "criar_consulta": lambda texto: ConsultaRuntime(str(texto)),
@@ -878,6 +879,14 @@ class Runtime:
     def _b_json_inserir(self, base_json: Any, chave: Any, raw_json: Any) -> str:
         from .stdlib.rede import json_inserir
         return json_inserir(str(base_json), str(chave), str(raw_json))
+
+    def _b_subtexto(self, texto: Any, inicio: Any, fim: Any) -> str:
+        s = "" if texto is None else str(texto)
+        try:
+            a, b = int(inicio), int(fim)
+        except Exception:
+            return s
+        return s[a:b]
 
     def _janela_abrir(self, titulo: Any, url: Any, largura: Any = 1280,
                       altura: Any = 820, min_largura: Any = 960,

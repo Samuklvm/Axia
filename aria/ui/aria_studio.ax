@@ -116,6 +116,9 @@ portal AriaStudio {
     estado_ui portal_info: Texto = "Aria Studio · Portal-DBSP";
     estado_ui status_texto: Texto = "Servidor local conectado";
     estado_ui ultimo_modelo: Texto = "System 1";
+    estado_ui modulos: Lista[Texto] = [];
+    estado_ui modulos_total: Inteiro = 0;
+    estado_ui update_texto: Texto = "";
 
     // =====================================================================
     // AÇÕES (rotas /api/... e ações locais [trusted])
@@ -183,6 +186,25 @@ portal AriaStudio {
     acao alternar_llm [trusted] metodo="POST" rota="/api/toggle_llm" {
         ao_sucesso {
             mesclar resposta.ui;
+        }
+    }
+
+    acao carregar_modulos [trusted] metodo="GET" rota="/api/modules" inicial=true {
+        ao_sucesso {
+            definir modulos = resposta.modulos;
+            definir modulos_total = resposta.total;
+        }
+    }
+
+    acao verificar_updates [trusted] metodo="GET" rota="/api/update" {
+        ao_sucesso {
+            definir update_texto = resposta.texto;
+        }
+    }
+
+    acao aba_modulos [trusted] {
+        executar {
+            definir inspetor_aba = "modulos";
         }
     }
 
@@ -563,6 +585,16 @@ button { cursor: pointer; }
 .stat-num { font-family: var(--fonte-mono); font-size: 20px; font-weight: 700; color: var(--cor-acento); letter-spacing: -0.03em; }
 .stat-num.ambar { color: var(--cor-ambar); }
 .stat-label { font-size: 10px; color: var(--cor-texto-fraco); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.update-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modulos-list { gap: 8px; }
+.modulo-card { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 13px; border: 1px solid var(--cor-borda); background: var(--cor-cartao); }
+.modulo-head { display: flex; align-items: center; gap: 7px; }
+.modulo-slot { font-family: var(--fonte-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-acento); background: color-mix(in srgb, var(--cor-acento) 11%, transparent); border: 1px solid color-mix(in srgb, var(--cor-acento) 26%, transparent); padding: 2px 7px; border-radius: 999px; }
+.modulo-prov { font-weight: 650; font-size: 12.5px; color: var(--cor-texto); overflow-wrap: anywhere; }
+.modulo-contrato { font-family: var(--fonte-mono); font-size: 10px; color: var(--cor-texto-sec); line-height: 1.45; overflow-wrap: anywhere; }
+.modulo-meta { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--fonte-mono); font-size: 9.5px; color: var(--cor-texto-fraco); }
+.modulo-meta span { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--cor-texto) 5%, transparent); }
+.update-box { font-family: var(--fonte-mono); font-size: 10.5px; line-height: 1.55; color: var(--cor-texto-sec); background: var(--cor-codigo); border: 1px solid var(--cor-borda); border-radius: 11px; padding: 9px 11px; word-break: break-word; overflow-wrap: anywhere; }
 .muted { font-size: 11.5px; color: var(--cor-texto-fraco); padding: 2px 2px; }
 .source-details { border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-cartao); padding: 10px 12px; }
 .source-details summary { cursor: pointer; font-size: 12px; color: var(--cor-texto-sec); font-weight: 600; }
@@ -865,6 +897,10 @@ button { cursor: pointer; }
                         icone(nome="cpu");
                         texto(conteudo="Sistema");
                     }
+                    botao(classe="tab", classe_se="ativo:inspetor_aba == 'modulos'", ao_clicar=@aba_modulos) {
+                        icone(nome="layers");
+                        texto(conteudo="Módulos");
+                    }
                 }
 
                 // Aba 1 — Memória (DBSP)
@@ -968,6 +1004,50 @@ button { cursor: pointer; }
                     }
                     texto(conteudo="Código-fonte da interface (.ax compilado)", classe="panel-title");
                     detalhes(classe="source-details", resumo="Ver aria_studio.ax") {
+                        coluna(classe="source-wrap") {
+                            texto(conteudo=fonte_info, classe="source-info");
+                            codigo(conteudo=fonte_ax, copiar=true, classe="source-code");
+                        }
+                    }
+                }
+
+                // Aba 4 — Módulos & Updates (registro.ax + atualizador.ax + fonte .ax)
+                coluna(classe="panel", visivel_se=inspetor_aba == "modulos") {
+                    texto(conteudo="Registro Modular Aberto (5 slots · aria/core/registro.ax)", classe="panel-title");
+                    linha(classe="update-actions") {
+                        botao(classe="toggle", ao_clicar=@carregar_modulos) {
+                            icone(nome="layers");
+                            texto(conteudo="Listar módulos");
+                        }
+                        texto(conteudo="total: " + modulos_total, classe="muted");
+                    }
+                    lista(origem=modulos, como=modulo, classe="modulos-list") {
+                        coluna(classe="modulo-card") {
+                            linha(classe="modulo-head") {
+                                pilula(conteudo=modulo.slot, classe="modulo-slot");
+                                texto(conteudo=modulo.provedor, classe="modulo-prov");
+                            }
+                            texto(conteudo=modulo.contrato, classe="modulo-contrato");
+                            linha(classe="modulo-meta") {
+                                texto(conteudo="v" + modulo.versao);
+                                texto(conteudo=modulo.origem);
+                                texto(conteudo=modulo.status);
+                            }
+                        }
+                    }
+                    texto(conteudo="Nenhum módulo carregado ainda. Clique em Listar módulos.", classe="muted", visivel_se=modulos.length == 0);
+
+                    texto(conteudo="Verificador Seguro de Updates (aria/core/atualizador.ax)", classe="panel-title");
+                    linha(classe="update-actions") {
+                        botao(classe="toggle", ao_clicar=@verificar_updates) {
+                            icone(nome="refresh");
+                            texto(conteudo="Verificar updates");
+                        }
+                        texto(conteudo="somente leitura · nunca baixa nem executa", classe="muted");
+                    }
+                    texto(conteudo=update_texto, classe="update-box", visivel_se=update_texto != "");
+
+                    detalhes(classe="source-details", resumo="Ver código-fonte .ax rodando (aria_studio.ax)") {
                         coluna(classe="source-wrap") {
                             texto(conteudo=fonte_info, classe="source-info");
                             codigo(conteudo=fonte_ax, copiar=true, classe="source-code");

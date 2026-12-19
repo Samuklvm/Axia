@@ -1,0 +1,25 @@
+// Plugin Oficial 01 — Diagnostico de RAM (100% Axia .ax)
+// Exemplo real de extensao: registra uma ferramenta no slot "ferramentas"
+// sem tocar no nucleo do aplicativo. Verificado pelo axia check antes de carregar.
+importar axia.nucleo;
+
+fn diagnosticar_ram() -> Texto {
+    let ram = sistema.ram_atual();
+    let core = texto(inteiro(ram.core_mb));
+    let llm = texto(inteiro(ram.llm_mb));
+    let total = texto(inteiro(ram.total_mb));
+    mut estado_llm: Texto = "ativo";
+    se ram.sleeping {
+        estado_llm = "dormindo (Modo Soneca)";
+    }
+    retorne "Diagnostico de RAM — Axia Core: " + core + " MB · LLM Local: " + llm + " MB · Total: " + total + " MB · LLM: " + estado_llm;
+}
+
+fn registrar_plugin() -> Unit @ cpu {
+    registro.registrar("ferramentas", "diagnostico_ram", contrato="ram_atual;0_mul;trusted_local;plugin_ax", versao="v1");
+    imprimir("[plugin .ax] " + diagnosticar_ram());
+}
+
+fn principais() -> Unit @ cpu {
+    registrar_plugin();
+}
