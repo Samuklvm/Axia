@@ -55,7 +55,10 @@ KEYWORDS: Dict[str, str] = {
     "falso": "FALSE", "false": "FALSE",
 }
 
-TWO_CHAR = {"==": "EQEQ", "!=": "NEQ", "<=": "LE", ">=": "GE", "->": "ARROW"}
+TWO_CHAR = {
+    "==": "EQEQ", "!=": "NEQ", "<=": "LE", ">=": "GE", "->": "ARROW",
+    "&&": "AND", "||": "OR",
+}
 ONE_CHAR = {
     "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH", "%": "PERCENT",
     "<": "LT", ">": "GT", "=": "EQ", ":": "COLON", ";": "SEMI", ",": "COMMA",

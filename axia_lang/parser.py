@@ -353,7 +353,23 @@ class Parser:
 
     # ----------------------------- expressões -----------------------------
     def parse_expr(self) -> Expr:
-        return self.parse_equality()
+        return self.parse_or()
+
+    def parse_or(self) -> Expr:
+        left = self.parse_and()
+        while self.at("OR"):
+            op = self.advance()
+            right = self.parse_and()
+            left = BinOp(**self._span(op), op="||", left=left, right=right)
+        return left
+
+    def parse_and(self) -> Expr:
+        left = self.parse_equality()
+        while self.at("AND"):
+            op = self.advance()
+            right = self.parse_equality()
+            left = BinOp(**self._span(op), op="&&", left=left, right=right)
+        return left
 
     def parse_equality(self) -> Expr:
         left = self.parse_comparison()
@@ -737,7 +753,68 @@ for _name in (
     setattr(Parser, _name, getattr(PortalParserMixin, _name))
 
 
+def _find_import_file(path_parts: List[str], importer: "Path") -> Optional["Path"]:
+    from pathlib import Path
+    if not path_parts or path_parts[0] == "axia":
+        return None
+    repo_root = Path(__file__).resolve().parents[1]
+    rel = Path(*path_parts).with_suffix(".ax")
+    cands = [
+        importer.parent / rel,
+        importer.parent.parent / rel,
+        repo_root / rel,
+        Path.cwd() / rel,
+    ]
+    for c in cands:
+        try:
+            if c.exists() and c.is_file():
+                return c.resolve()
+        except Exception:
+            continue
+    return None
+
+
+def _merge_imported(prog: Program, imp: Program, is_root: bool) -> None:
+    have_types = {t.name for t in prog.types}
+    for t in imp.types:
+        if t.name not in have_types:
+            prog.types.append(t)
+            have_types.add(t.name)
+    have_consts = {c.name for c in prog.consts}
+    for c in imp.consts:
+        if c.name not in have_consts:
+            prog.consts.append(c)
+            have_consts.add(c.name)
+    have_fns = {f.name for f in prog.functions}
+    for f in imp.functions:
+        if f.name in ("principais", "main") and not is_root:
+            continue
+        if f.name not in have_fns:
+            prog.functions.append(f)
+            have_fns.add(f.name)
+    prog.portals.extend(imp.portals)
+
+
+def _resolve_imports(prog: Program, base_path: "Path", seen: set) -> None:
+    from pathlib import Path
+    for imp in list(prog.imports):
+        target = _find_import_file(list(imp.path), base_path)
+        if target is None or target in seen:
+            continue
+        seen.add(target)
+        sub = parse_source(target.read_text(encoding="utf-8"))
+        _resolve_imports(sub, target, seen)
+        _merge_imported(prog, sub, is_root=False)
+
+
 def parse_file(path: str | Path) -> Program:
     from pathlib import Path
     p = Path(path)
-    return parse_source(p.read_text(encoding="utf-8"))
+    program = parse_source(p.read_text(encoding="utf-8"))
+    try:
+        seen = {p.resolve()}
+        _resolve_imports(program, p.resolve(), seen)
+    except Exception:
+        # falha de import local não deve mascarar erros de sintaxe do arquivo raiz
+        raise
+    return program

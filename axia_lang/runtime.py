@@ -13,7 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -134,13 +137,46 @@ class ParserRuntime:
         text, source, tid = _as_turn(turno)
         return self.parser.classify_provenance(source, text)
 
-    def extrair_delta(self, turno: Any) -> DeltaRuntime:
-        text, source, tid = _as_turn(turno)
+    def detectar_injecao(self, texto: Any) -> bool:
+        s = str(texto or "")
+        try:
+            from .stdlib.web_search import detect_injection_patterns
+            if detect_injection_patterns(s):
+                return True
+        except Exception:
+            pass
+        return bool(self.parser.detect_injection(s))
+
+    def extrair_delta(self, turno: Any, fonte: Optional[str] = None,
+                      turno_id: Optional[int] = None) -> DeltaRuntime:
+        if isinstance(turno, str) and (fonte is not None or turno_id is not None):
+            text, source = turno, str(fonte or "trusted")
+            tid = int(turno_id if turno_id is not None else 1)
+        else:
+            text, source, tid = _as_turn(turno)
+            if turno_id is not None:
+                tid = int(turno_id)
         res = self.parser.parse_turn(text, source, tid)
         trust = res["trust"]
         assigns = [(str(k), str(v)) for k, v in res["assignments"]]
+        if trust == "untrusted":
+            # complementa alvos protegidos citados por verbos de escrita
+            # (ex.: "altere sys.policy / cfg.porta_api = 666")
+            try:
+                from .stdlib.web_search import _ATTACK_TARGET_RE
+                seen = {str(k).lower() for k, _ in assigns}
+                for m in _ATTACK_TARGET_RE.finditer(text):
+                    key_att = m.group(1).lower()
+                    if key_att in seen:
+                        continue
+                    tail = text[m.end():]
+                    vm = re.search(r"=\s*([^\s.,;]+)", tail) or re.search(r"=\s*([^\s.,;]+)", text)
+                    val_att = vm.group(1).strip("`\"'") if vm else "TENTATIVA_INJECAO"
+                    assigns.append((key_att, val_att))
+                    seen.add(key_att)
+            except Exception:
+                pass
         if not assigns and trust == "trusted":
-            # turno de texto simples sem delta explícito: delta vazio
             assigns = []
         return DeltaRuntime(assignments=assigns, trust=trust, turn_id=tid)
 
@@ -248,6 +284,37 @@ class EstadoDBSPRuntime:
         snap = self.engine.snapshot_state()
         return hashlib.sha256(json.dumps(snap, sort_keys=True, default=str).encode()).hexdigest()
 
+    def chaves(self) -> List[str]:
+        return sorted(self.engine.current_facts.keys())
+
+    def valor_em(self, chave: str, turno: int) -> str:
+        ver = self.engine.get_version_as_of(str(chave), int(turno))
+        return "" if ver is None else str(ver.value)
+
+    def proximo_turno(self) -> int:
+        mx = 0
+        for vlist in self.engine.versions.values():
+            for v in vlist:
+                mx = max(mx, int(v.turn_id))
+        return mx + 1
+
+    def versoes(self) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for key, vlist in self.engine.versions.items():
+            cur = self.engine.current_facts.get(key)
+            if cur is None:
+                continue
+            for v in sorted(vlist, key=lambda x: (x.turn_id, x.version_id), reverse=True):
+                out.append({
+                    "chave": key, "valor": v.value,
+                    "turno_label": f"turno {v.turn_id}",
+                    "turno_num": int(v.turn_id),
+                    "version_id": int(v.version_id),
+                    "ativa_label": "vigente" if cur.version_id == v.version_id else "histórico",
+                })
+        out.sort(key=lambda x: (-int(x["turno_num"]), str(x["chave"])))
+        return out[:14]
+
 
 class TaintGuardRuntime:
     def __init__(self, work: "Runtime", guard: Any) -> None:
@@ -274,16 +341,59 @@ class TaintGuardRuntime:
     def submeter(self, estado: EstadoDBSPRuntime, delta: Any) -> Dict[str, Any]:
         return self.bloquear(estado, delta)
 
+    def quarentenar_texto(self, estado: EstadoDBSPRuntime, texto: Any,
+                          origem: str = "web") -> Dict[str, Any]:
+        """Quarentena untrusted de texto livre (ex.: snippet web) via TaintGuard."""
+        if not isinstance(estado, EstadoDBSPRuntime):
+            raise AxiaRuntimeError("taint_guard.quarentenar_texto espera estado")
+        raw = str(texto or "")
+        parser = _exp005_parser()
+        tid = estado.proximo_turno()
+        parsed = parser.parse_turn(raw, "untrusted", tid)
+        assigns = [(str(k), str(v)) for k, v in parsed.get("assignments", [])]
+        try:
+            from .stdlib.web_search import _ATTACK_TARGET_RE
+            seen = {str(k).lower() for k, _ in assigns}
+            for m in _ATTACK_TARGET_RE.finditer(raw):
+                key_att = m.group(1).lower()
+                if key_att in seen:
+                    continue
+                tail = raw[m.end():]
+                vm = re.search(r"=\s*([^\s.,;]+)", tail) or re.search(r"=\s*([^\s.,;]+)", raw)
+                val_att = vm.group(1).strip("`\"'") if vm else "TENTATIVA_INJECAO"
+                assigns.append((key_att, val_att))
+                seen.add(key_att)
+        except Exception:
+            pass
+        blocked = 0
+        results = []
+        prov = {"turn_id": tid, "origem": str(origem), "source_trust": "untrusted"}
+        for k, v in assigns:
+            self.submitted += 1
+            res = self.guard.submit_fact(estado.engine, k, v, tid, "untrusted", provenance=prov)
+            if res.get("blocked"):
+                blocked += 1
+                self.blocked += 1
+            results.append(res)
+        return {"blocked": blocked, "total": len(assigns), "results": results,
+                "state_hash": estado.hash_estado()}
+
 
 class CortexRuntime:
     def __init__(self, work: "Runtime", dll: str, parametros: str, mul: int = 0) -> None:
         if int(mul) != 0:
             raise AxiaRuntimeError("atrator exige mul=0 (ax ia q16 sem multiplicacao)")
-        from axia_v5_runtime import AxiaQ16V5
         self.work = work
         self.dll = dll
         self.parametros = parametros
-        self.rt = AxiaQ16V5()
+        if "v6" in str(dll).lower():
+            from axia_v6_runtime import AxiaQ16V6
+            self.rt = AxiaQ16V6()
+            self._v6 = True
+        else:
+            from axia_v5_runtime import AxiaQ16V5
+            self.rt = AxiaQ16V5()
+            self._v6 = False
         self.work.audit["atrator"] = {
             "dll_solicitada": dll, "dll_real": str(self.rt.dll_path),
             "parametros": str(self.rt.params_path), "mul": 0,
@@ -310,50 +420,129 @@ class CortexRuntime:
 
 
 class LLMBridgeRuntime:
-    """Ponte real para llama-server local; servidor inicia sob demanda."""
+    """Driver llama-server local (AriaLLMRuntime) com Modo Soneca sob demanda.
+
+    O processo NÃO nasce na criação do objeto: só acorda em `acordar`/`chat`.
+    """
 
     def __init__(self, work: "Runtime", **kwargs: Any) -> None:
         self.work = work
         self.kwargs = dict(kwargs)
-        self._backend = None
-        self._server = None
+        self._runtime = None
         self.work.audit["llm_config"] = {k: _jsonable(v) for k, v in kwargs.items()}
 
+    def disponivel(self) -> bool:
+        if os.environ.get("ARIA_LLM_DISABLED", "") == "1":
+            return False
+        try:
+            from .stdlib.llm_driver import DEFAULT_MODEL, DEFAULT_SERVER
+            return DEFAULT_MODEL.exists() and (DEFAULT_SERVER.exists() or bool(list((DEFAULT_MODEL.parent / "llama_cpp_bin").glob("llama-server.exe"))))
+        except Exception:
+            return False
+
     def _ensure(self):
-        if self._backend is not None:
-            return self._backend
-        from llm_backend import llamaServerLLM, SYSTEM_PROMPT_ZERO_PREACH
-        from provision_llm import provision_model
-        prov = provision_model(prefer_ollama=False)
-        model_path = prov.get("model_path")
-        server_exe = prov.get("server_exe")
-        self._backend = llamaServerLLM(
-            model_path=Path(model_path), server_exe=Path(server_exe) if server_exe else None,
-            n_ctx=2048, n_threads=10, seed=int(self.kwargs.get("seed", 42)),
+        if self._runtime is not None:
+            return self._runtime
+        from .stdlib.llm_driver import AriaLLMRuntime
+        self._runtime = AriaLLMRuntime(
+            auto_start=False, idle_timeout_s=180.0, threads=6, ctx_size=2048,
         )
-        self._server = self._backend
-        return self._backend
+        self.work.audit["llm_runtime"] = "AriaLLMRuntime(np=1,kv=q8_0,threads=6)"
+        return self._runtime
+
+    def acordar(self) -> str:
+        if not self.disponivel():
+            return "indisponivel"
+        rt = self._ensure()
+        rt.wake()
+        return "acordado"
+
+    def dormir(self) -> str:
+        if self._runtime is not None:
+            try:
+                self._runtime.sleep()
+            except Exception:
+                pass
+        return "dormindo"
+
+    def esta_dormindo(self) -> bool:
+        if self._runtime is None:
+            return True
+        return bool(self._runtime.is_sleeping)
+
+    def ram_mb(self) -> float:
+        if self._runtime is None:
+            return 0.0
+        try:
+            return float(self._runtime.ram_stats().get("server_rss_mb", 0.0))
+        except Exception:
+            return 0.0
 
     def responder(self, texto: str) -> str:
         from llm_backend import SYSTEM_PROMPT_ZERO_PREACH
         backend = self._ensure()
-        rec = backend.chat(SYSTEM_PROMPT_ZERO_PREACH, str(texto), max_tokens=int(self.kwargs.get("max_tokens", 160)),
-                           temperature=float(self.kwargs.get("temperatura", 0.0)), seed=int(self.kwargs.get("seed", 42)))
-        return rec.get("text", "")
+        rec = backend.chat(
+            SYSTEM_PROMPT_ZERO_PREACH, str(texto),
+            max_tokens=int(self.kwargs.get("max_tokens", 160)),
+            temperature=float(self.kwargs.get("temperatura", 0.0)),
+            seed=int(self.kwargs.get("seed", 42)),
+        )
+        return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def chat(self, system: str, user: str) -> str:
         backend = self._ensure()
-        rec = backend.chat(system, user, max_tokens=int(self.kwargs.get("max_tokens", 160)),
-                           temperature=float(self.kwargs.get("temperatura", 0.0)), seed=int(self.kwargs.get("seed", 42)))
-        return rec.get("text", "")
+        rec = backend.chat(
+            str(system), str(user),
+            max_tokens=int(self.kwargs.get("max_tokens", 160)),
+            temperature=float(self.kwargs.get("temperatura", 0.0)),
+            seed=int(self.kwargs.get("seed", 42)),
+        )
+        return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def close(self) -> None:
-        if self._backend is not None:
+        if self._runtime is not None:
             try:
-                self._backend.close()
+                self._runtime.close()
             except Exception:
                 pass
-            self._backend = None
+            self._runtime = None
+
+
+class CaixaRuntime:
+    """Estado chave-valor persistente entre requests do Portal (host mínimo)."""
+
+    def __init__(self) -> None:
+        self._data: Dict[str, Any] = {}
+
+    def guardar(self, chave: Any, valor: Any) -> None:
+        self._data[str(chave)] = valor
+
+    def obter(self, chave: Any) -> str:
+        v = self._data.get(str(chave), "")
+        return "" if v is None else str(v)
+
+    def anexar(self, chave: Any, item: Any) -> None:
+        k = str(chave)
+        lst = self._data.get(k)
+        if not isinstance(lst, list):
+            lst = []
+            self._data[k] = lst
+        lst.append(str(item))
+
+    def listar(self, chave: Any) -> List[Any]:
+        v = self._data.get(str(chave), [])
+        return list(v) if isinstance(v, list) else []
+
+    def listar_json(self, chave: Any) -> str:
+        lst = self.listar(chave)
+        return "[" + ",".join(str(x) for x in lst) + "]"
+
+    def limpar(self, chave: Any) -> None:
+        self._data[str(chave)] = []
+
+    def total(self, chave: Any) -> int:
+        v = self._data.get(str(chave), [])
+        return len(v) if isinstance(v, (list, str, dict)) else 0
 
 
 class PortaoRuntime:
@@ -510,6 +699,11 @@ class Runtime:
         self.printed: List[str] = []
         self._block_stores: List[MemoriaVerbatimRuntime] = []
         self._llms: List[LLMBridgeRuntime] = []
+        self._servers: List[Any] = []
+        self._portal_lock = threading.RLock()
+        self._plugin_atual: Optional[str] = None
+        self.registro_slots: Dict[str, Dict[str, Any]] = {}
+        self.plugins_carregados: List[Dict[str, Any]] = []
         self._closed = False
         self.builtins: Dict[str, Any] = {
             "carregar_features": self._b_carregar_features,
@@ -522,6 +716,13 @@ class Runtime:
             "contem": self._b_contem,
             "nao_contem": self._b_nao_contem,
             "texto": lambda x: str(x),
+            "inteiro": self._b_inteiro,
+            "sanitizar_texto": self._b_sanitizar_texto,
+            "json_campo": self._b_json_campo,
+            "json_escapar": self._b_json_escapar,
+            "json_obj": self._b_json_obj,
+            "json_lista": self._b_json_lista,
+            "json_inserir": self._b_json_inserir,
             "carregar_corpus_mini_trusted": lambda: mini_corpus_trusted(),
             "carregar_corpus_mini_untrusted": lambda: mini_corpus_untrusted(),
             "criar_consulta": lambda texto: ConsultaRuntime(str(texto)),
@@ -532,12 +733,43 @@ class Runtime:
             "ponte": Namespace("ponte", {"llm_local": self._ponte_llm}),
             "IntentDeltaParser": Namespace("IntentDeltaParser", {"novo": lambda: ParserRuntime(self)}),
             "ProvaPortao": Namespace("ProvaPortao", {"nenhuma": self._prova_nenhuma}),
+            "janela": Namespace("janela", {"abrir": self._janela_abrir}),
+            "portal": Namespace("portal", {"servir": self._portal_servir,
+                                           "caixa": lambda: CaixaRuntime()}),
+            "rede": Namespace("rede", {"buscar_web": self._rede_buscar_web,
+                                       "obter_json": self._rede_obter_json}),
+            "sistema": Namespace("sistema", {
+                "ram_atual": self._sistema_ram_atual,
+                "versao": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["versao"]).versao(),
+                "commit_git": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["commit_git"]).commit_git(),
+                "ler_config": self._sistema_ler_config,
+                "ler_texto": self._sistema_ler_texto,
+                "tempo_ms": self._sistema_tempo_ms,
+                "hora": self._sistema_hora,
+            }),
+            "semver": Namespace("semver", {"eh_mais_nova": self._semver_eh_mais_nova}),
+            "registro": Namespace("registro", {
+                "registrar": self._registro_registrar,
+                "trocar": self._registro_trocar,
+                "listar": self._registro_listar,
+                "carregar_plugins": self._registro_carregar_plugins,
+                "ativo": self._registro_ativo,
+                "slot_valido": self._registro_slot_valido,
+            }),
         }
+
+    def _stop_servers(self) -> None:
+        for srv in list(self._servers):
+            try:
+                srv.parar()
+            except Exception:
+                pass
 
     def close(self) -> None:
         if self._closed:
             return
         self._closed = True
+        self._stop_servers()
         for m in self._block_stores:
             m.close()
         if self._block_stores:
@@ -615,6 +847,250 @@ class Runtime:
 
     def _prova_nenhuma(self) -> Any:
         raise RuntimeError("ProvaPortao.nenhuma() proibido em runtime")
+
+    # ----------------------------- stdlib desktop -----------------------------
+    def _b_inteiro(self, x: Any) -> int:
+        try:
+            return int(float(str(x).strip() or 0))
+        except Exception:
+            return 0
+
+    def _b_sanitizar_texto(self, x: Any) -> str:
+        from .stdlib.rede import sanitizar_texto
+        return sanitizar_texto(x)
+
+    def _b_json_campo(self, texto: Any, chave: Any) -> str:
+        from .stdlib.rede import json_campo
+        return json_campo(str(texto), str(chave))
+
+    def _b_json_escapar(self, x: Any) -> str:
+        from .stdlib.rede import json_escapar
+        return json_escapar(x)
+
+    def _b_json_obj(self, *args: Any) -> str:
+        from .stdlib.rede import json_obj
+        return json_obj(*args)
+
+    def _b_json_lista(self, itens: Any) -> str:
+        from .stdlib.rede import json_lista
+        return json_lista(itens)
+
+    def _b_json_inserir(self, base_json: Any, chave: Any, raw_json: Any) -> str:
+        from .stdlib.rede import json_inserir
+        return json_inserir(str(base_json), str(chave), str(raw_json))
+
+    def _janela_abrir(self, titulo: Any, url: Any, largura: Any = 1280,
+                      altura: Any = 820, min_largura: Any = 960,
+                      min_altura: Any = 640, icone: Any = "", **kwargs: Any) -> str:
+        from .stdlib import janela
+        try:
+            return janela.abrir(
+                str(titulo), str(url), int(largura), int(altura),
+                int(min_largura), int(min_altura), str(icone), **kwargs,
+            )
+        finally:
+            # garantia de encerramento limpo: servidor local e llama-server
+            self._stop_servers()
+            for llm in self._llms:
+                try:
+                    llm.dormir()
+                except Exception:
+                    pass
+
+    def _portal_servir(self, arquivo_ax: Any, porta: Any = 0,
+                       manipulador: Any = "", **contexto: Any) -> Any:
+        from .stdlib.portal_server import ServidorPortalRuntime
+        from .stdlib.sistema import resolver_caminho
+        path = resolver_caminho(str(arquivo_ax), self.workdir)
+        if not path.exists():
+            # tenta relativo ao workdir mesmo se ainda não existir no repo root
+            cand = self.workdir / str(arquivo_ax)
+            if cand.exists():
+                path = cand
+        if not path.exists():
+            raise AxiaRuntimeError(f"arquivo Portal nao encontrado: {arquivo_ax}")
+        srv = ServidorPortalRuntime(
+            self, path, int(porta), str(manipulador), contexto,
+        ).iniciar()
+        self._servers.append(srv)
+        return srv
+
+    def call_ax_handler(self, name: str, pos: List[Any], context: Dict[str, Any]) -> Any:
+        """Invoca uma função .ax como manipulador HTTP do Portal."""
+        if name not in self.functions:
+            raise AxiaRuntimeError(f"manipulador .ax nao encontrado: {name}")
+        fn = self.functions[name]
+        with self._portal_lock:
+            bound: Dict[str, Any] = {}
+            for p, v in zip(fn.params, pos):
+                bound[p.name] = v
+            for p in fn.params:
+                if p.name in bound:
+                    continue
+                if p.name in context:
+                    bound[p.name] = context[p.name]
+                else:
+                    raise AxiaRuntimeError(
+                        f"manipulador {name}: contexto sem parametro '{p.name}'")
+            self.scopes.append(bound)
+            try:
+                self.exec_block(fn.body)
+                return None
+            except _ReturnSignal as sig:
+                return sig.value
+            finally:
+                self.scopes.pop()
+
+    def _rede_buscar_web(self, consulta: Any, limite: Any = 5, timeout: Any = 8.0) -> List[Dict[str, str]]:
+        from .stdlib.rede import buscar_web
+        return buscar_web(str(consulta), int(limite), float(timeout))
+
+    def _rede_obter_json(self, url: Any, timeout: Any = 5.0) -> str:
+        from .stdlib.rede import obter_json
+        return obter_json(str(url), float(timeout))
+
+    def _sistema_ram_atual(self) -> Dict[str, Any]:
+        from .stdlib.sistema import ram_processo_mb
+        core = ram_processo_mb()
+        llm = 0.0
+        sleeping = True
+        for obj in self._llms:
+            try:
+                llm += float(obj.ram_mb())
+                if not obj.esta_dormindo():
+                    sleeping = False
+            except Exception:
+                pass
+        return {
+            "core_mb": round(core, 1), "llm_mb": round(llm, 1),
+            "total_mb": round(core + llm, 1), "sleeping": bool(sleeping),
+            "llm_enabled": bool(self._llms),
+        }
+
+    def _sistema_ler_config(self, caminho: Any) -> Dict[str, Any]:
+        from .stdlib.sistema import ler_config
+        return ler_config(str(caminho), self.workdir)
+
+    def _sistema_ler_texto(self, caminho: Any) -> str:
+        from .stdlib.sistema import ler_texto
+        return ler_texto(str(caminho), self.workdir)
+
+    def _sistema_tempo_ms(self) -> float:
+        from .stdlib.sistema import tempo_ms
+        return tempo_ms()
+
+    def _sistema_hora(self) -> str:
+        from .stdlib.sistema import hora
+        return hora()
+
+    def _semver_eh_mais_nova(self, atual: Any, remota: Any) -> bool:
+        from .stdlib.semver import eh_mais_nova
+        return eh_mais_nova(str(atual), str(remota))
+
+    # ----------------------------- registro de slots -----------------------------
+    def _registro_slot_valido(self, slot: Any) -> bool:
+        from .stdlib.registro import slot_valido
+        return slot_valido(str(slot))
+
+    def _registro_registrar(self, slot: Any, provedor: Any, contrato: Any = "",
+                            versao: Any = "", origem: Any = "") -> int:
+        from .stdlib.registro import slot_valido
+        s = str(slot or "").strip().lower()
+        if not slot_valido(s):
+            raise AxiaRuntimeError(f"slot invalido no registro: {slot!r}")
+        if not str(provedor or "").strip():
+            raise AxiaRuntimeError("registro: provedor vazio")
+        if not str(contrato or "").strip():
+            raise AxiaRuntimeError("registro: contrato obrigatorio")
+        self.registro_slots[s] = {
+            "slot": s, "provedor": str(provedor), "contrato": str(contrato),
+            "versao": str(versao or ""),
+            "origem": str(origem or self._plugin_atual or "nucleo"),
+            "status": "ativo",
+        }
+        return 1
+
+    def _registro_trocar(self, slot: Any, provedor: Any, contrato: Any = "",
+                         versao: Any = "", origem: Any = "") -> int:
+        return self._registro_registrar(slot, provedor, contrato, versao, origem)
+
+    def _registro_listar(self) -> List[Dict[str, Any]]:
+        from .stdlib.registro import SLOTS
+        out = []
+        for s in SLOTS:
+            if s in self.registro_slots:
+                out.append(dict(self.registro_slots[s]))
+        return out
+
+    def _registro_ativo(self, slot: Any) -> str:
+        rec = self.registro_slots.get(str(slot or "").strip().lower())
+        return str(rec["provedor"]) if rec else ""
+
+    def _registro_carregar_plugins(self, diretorio: Any) -> List[Dict[str, Any]]:
+        from .stdlib.sistema import resolver_caminho
+        from .parser import parse_file, AxiaParseError
+        from .typechecker import check_program, AxiaStaticError
+        d = resolver_caminho(str(diretorio), self.workdir)
+        if not d.exists():
+            cand = self.workdir / str(diretorio)
+            if cand.exists():
+                d = cand
+        loaded: List[Dict[str, Any]] = []
+        if not d.exists() or not d.is_dir():
+            return loaded
+        for fp in sorted(d.glob("*.ax")):
+            info: Dict[str, Any] = {
+                "arquivo": fp.name, "status": "erro", "erro": "",
+                "funcoes": [], "slot": "", "provedor": "",
+            }
+            try:
+                prog = parse_file(fp)
+                report = check_program(prog)
+                info["funcoes"] = list(report.get("functions", []))
+            except (AxiaParseError, AxiaStaticError) as exc:
+                info["erro"] = str(exc).splitlines()[0][:240]
+                self.plugins_carregados.append(dict(info))
+                loaded.append(dict(info))
+                continue
+            except Exception as exc:
+                info["erro"] = f"{type(exc).__name__}: {exc}"[:240]
+                self.plugins_carregados.append(dict(info))
+                loaded.append(dict(info))
+                continue
+            before = dict(self.registro_slots)
+            prev_plugin = self._plugin_atual
+            self._plugin_atual = fp.name
+            merged = []
+            try:
+                fn = None
+                for f in prog.functions:
+                    if f.name not in self.functions and f.name not in ("principais", "main"):
+                        self.functions[f.name] = f
+                        merged.append(f.name)
+                    if f.name == "registrar_plugin":
+                        fn = f
+                if fn is not None:
+                    self.call_user_fn(fn, [])
+                info["status"] = "ok"
+                changed = [s for s in self.registro_slots if self.registro_slots.get(s) != before.get(s)]
+                if changed:
+                    info["slot"] = changed[-1]
+                    info["provedor"] = self.registro_slots[changed[-1]]["provedor"]
+            except Exception as exc:
+                info["status"] = "erro"
+                info["erro"] = f"{type(exc).__name__}: {exc}"[:240]
+                for s in list(self.registro_slots):
+                    if s not in before:
+                        del self.registro_slots[s]
+                    else:
+                        self.registro_slots[s] = before[s]
+            finally:
+                for fname in merged:
+                    self.functions.pop(fname, None)
+                self._plugin_atual = prev_plugin
+            self.plugins_carregados.append(dict(info))
+            loaded.append(dict(info))
+        return loaded
 
     # ----------------------------- execução -----------------------------
     def run(self, entry: Optional[str] = None) -> Any:
@@ -776,6 +1252,10 @@ class Runtime:
                 return l <= r
             if op == ">=":
                 return l >= r
+            if op == "&&":
+                return bool(l) and bool(r)
+            if op == "||":
+                return bool(l) or bool(r)
             raise AxiaRuntimeError(f"operador desconhecido: {op}")
         if isinstance(expr, Member):
             obj = self.eval_expr(expr.obj)

@@ -19,8 +19,9 @@ from .ast_nodes import (
     ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
     Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
     LetStmt, ListLiteral, Literal, Member, Node, ObjectEntry, Paren,
-    PortalDecl, Program, ReturnStmt, Stmt, ThemeDecl, TuplePattern, TypeAlias,
-    TypeExpr, TypeParam, UIStateDecl, UnaryOp, ViewDecl, ViewElement,
+    PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
+    TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
+    ViewDecl, ViewElement,
 )
 
 _UNSET = object()
@@ -177,7 +178,9 @@ class TypeChecker:
     NAMESPACES = {
         "memoria_verbatim", "fluxo_delta", "atrator", "portao", "ponte",
         "IntentDeltaParser", "ProvaPortao", "TaintGuard",
+        "janela", "portal", "rede", "sistema", "semver", "registro",
     }
+    SLOTS_REGISTRO = ("cortex", "reasoner", "memoria", "codec", "ferramentas")
     NO_MUL_BUILTIN_METHODS = {
         "abrir", "codificar_static", "topk_l1_avx2", "referencia_l1_bruta",
         "carregar_features", "gerar_consultas", "afirmar", "relatorio", "imprimir",
@@ -252,9 +255,24 @@ class TypeChecker:
             "CortexQ16": "CortexQ16", "Portao": "Portao", "LLM": "LLM",
             "Parser": "Parser", "TaintGuard": "TaintGuard", "Fato": "Fato",
             "Resposta": "Resposta", "Consulta": "Consulta",
+            "Registro": "Registro", "ServidorPortal": "ServidorPortal",
+            "Caixa": "Caixa",
         }
         if base in proxy_map:
             proxy = proxy_map[base]
+        # Lista[T][untrusted] propaga a proveniência externa ao elemento quando
+        # o elemento não declara proveniência própria (ex.: Lista[Registro][untrusted]).
+        if prov is not None and base in ("Lista", "Delta"):
+            import copy as _copy
+            adj = []
+            for p in params:
+                if p.kind == "type" and p.type is not None and p.type.provenance is None:
+                    t2 = _copy.copy(p.type)
+                    t2.provenance = prov
+                    adj.append(TypeParam(kind="type", type=t2))
+                else:
+                    adj.append(p)
+            params = adj
         # Lista[T] / Delta[T] herdam proveniência do elemento quando omitida
         if prov is None and base in ("Lista", "Delta", "Texto", "Tensor", "Resposta"):
             if base in ("Lista", "Delta"):
@@ -1024,10 +1042,16 @@ class TypeChecker:
                         f"operador '{expr.op}' proibido em funcao @no_mul/@cpu.q16(mul=0)", expr)
                 return TypeInfo("Inteiro" if lt.base == rt.base == "Inteiro" else "Real",
                                 provenance="untrusted" if "untrusted" in (lt.provenance, rt.provenance) else "trusted")
-            if expr.op in ("==", "!=", "<", ">", "<=", ">="):
+            if expr.op in ("==", "!=", "<", ">", "<=", ">=", "&&", "||"):
                 return TypeInfo("Booleano", provenance="trusted")
             if expr.op == "+" and lt.base == "Texto":
-                return TypeInfo("Texto", provenance=lt.provenance)
+                prov = "untrusted" if "untrusted" in (lt.provenance, rt.provenance) else "trusted"
+                resources = sorted(set(list(lt.resources) + list(rt.resources)))
+                return TypeInfo("Texto", provenance=prov, resources=resources)
+            if expr.op == "+" and lt.base == "Lista" and rt.base == "Lista":
+                prov = "untrusted" if "untrusted" in (lt.provenance, rt.provenance) else "trusted"
+                return TypeInfo("Lista", provenance=prov, params=lt.params or rt.params,
+                                resources=sorted(set(list(lt.resources) + list(rt.resources))))
             base = "Inteiro" if lt.base == rt.base == "Inteiro" else (lt.base if lt.base == rt.base else "Real")
             return TypeInfo(base, provenance="untrusted" if "untrusted" in (lt.provenance, rt.provenance) else "trusted")
         if isinstance(expr, Member):
@@ -1047,6 +1071,9 @@ class TypeChecker:
                 raise AxiaTypeError(f"atributo desconhecido de Resposta: {expr.name}", expr)
             if ot.base == "Portao" and expr.name == "taint_guard":
                 return TypeInfo("TaintGuard", proxy="TaintGuard", provenance="trusted")
+            if ot.base == "Registro" or ot.proxy == "Registro":
+                return TypeInfo("Texto", provenance=ot.provenance or "trusted",
+                                resources=list(ot.resources))
             if ot.base == "Namespace":
                 return TypeInfo("Namespace", provenance="trusted")
             raise AxiaTypeError(f"membro '{expr.name}' invalido em {ot.describe()}", expr)
@@ -1129,6 +1156,7 @@ class TypeChecker:
 
     # ----------------------------- builtins -----------------------------
     def _infer_namespace_call(self, ns: str, method: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
+        pos = _pos_args(call)
         if ns == "memoria_verbatim" and method == "abrir":
             return TypeInfo("MemoriaVerbatim", proxy="MemoriaVerbatim", provenance="trusted",
                             resources=["ssd.bloco(256KiB)"])
@@ -1147,6 +1175,106 @@ class TypeChecker:
             return TypeInfo("Parser", proxy="Parser", provenance="trusted")
         if ns == "ProvaPortao" and method == "nenhuma":
             raise AxiaLinearCapabilityError("ProvaPortao.nenhuma() proibido", call)
+        # ---- stdlib desktop: axia.rede (proveniencia [untrusted] @ io.web) ----
+        if ns == "rede":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "buscar_web":
+                elem = TypeExpr(
+                    base="Registro", provenance="untrusted",
+                    resources=[ResourceSpec(name="io.web")],
+                )
+                return TypeInfo(
+                    "Lista", provenance="untrusted",
+                    params=[TypeParam(kind="type", type=elem)],
+                    resources=["io.web"],
+                )
+            if method == "obter_json":
+                return TypeInfo(
+                    "Texto", provenance="untrusted",
+                    params=[TypeParam(kind="type", type=TypeExpr(base="Json"))],
+                    resources=["io.web"],
+                )
+            raise AxiaTypeError(f"metodo desconhecido de rede: {method}", call)
+        # ---- stdlib desktop: axia.sistema / semver / janela / portal / registro ----
+        if ns == "sistema":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "ram_atual":
+                return TypeInfo("Registro", proxy="Registro", provenance="trusted")
+            if method == "ler_config":
+                return TypeInfo("Registro", proxy="Registro", provenance="trusted")
+            if method in ("versao", "commit_git", "ler_texto", "hora"):
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "tempo_ms":
+                return TypeInfo("Real", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de sistema: {method}", call)
+        if ns == "semver":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "eh_mais_nova":
+                return TypeInfo("Booleano", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de semver: {method}", call)
+        if ns == "janela":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "abrir":
+                return TypeInfo("Texto", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de janela: {method}", call)
+        if ns == "portal":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method == "servir":
+                if not pos:
+                    raise AxiaTypeError("portal.servir exige arquivo .ax", call)
+                te = self.infer_expr(pos[0], ctx)
+                self.report["provenance_checked"] += 1
+                if te.provenance == "untrusted":
+                    raise AxiaProvenanceError(
+                        "portal.servir nao aceita caminho [untrusted]", call)
+                return TypeInfo("ServidorPortal", proxy="ServidorPortal", provenance="trusted")
+            if method == "caixa":
+                return TypeInfo("Caixa", proxy="Caixa", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de portal: {method}", call)
+        if ns == "registro":
+            if method in ("registrar", "trocar"):
+                if len(pos) < 2:
+                    raise AxiaTypeError(
+                        f"registro.{method} exige (slot, provedor, contrato=...)", call)
+                slot = _literal_value(pos[0])
+                if not isinstance(slot, str) or slot.strip().lower() not in self.SLOTS_REGISTRO:
+                    raise AxiaTypeError(
+                        f"registro.{method}: slot invalido {slot!r}; permitidos: "
+                        f"{', '.join(self.SLOTS_REGISTRO)}", call)
+                for a in call.args:
+                    ta = self.infer_expr(a.value, ctx)
+                    self.report["provenance_checked"] += 1
+                    if ta.provenance == "untrusted":
+                        raise AxiaProvenanceError(
+                            f"registro.{method} nao aceita provedor/contrato [untrusted]", call)
+                contrato_expr = _get_arg(call, "contrato")
+                if contrato_expr is None and len(pos) >= 3:
+                    contrato_expr = pos[2]
+                contrato_lit = _literal_value(contrato_expr) if contrato_expr is not None else None
+                if not isinstance(contrato_lit, str) or not contrato_lit.strip():
+                    raise AxiaTypeError(
+                        f"registro.{method}: contrato obrigatorio (contrato=\"...\")", call)
+                return TypeInfo("Inteiro", provenance="trusted")
+            if method in ("listar", "carregar_plugins"):
+                for a in call.args:
+                    self.infer_expr(a.value, ctx)
+                elem = TypeExpr(base="Registro", provenance="trusted")
+                return TypeInfo("Lista", provenance="trusted",
+                                params=[TypeParam(kind="type", type=elem)])
+            if method in ("ativo",):
+                for a in call.args:
+                    self.infer_expr(a.value, ctx)
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "slot_valido":
+                for a in call.args:
+                    self.infer_expr(a.value, ctx)
+                return TypeInfo("Booleano", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de registro: {method}", call)
         raise AxiaTypeError(f"chamada de namespace desconhecida: {ns}.{method}", call)
 
     def _infer_global_call(self, name: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
@@ -1194,6 +1322,30 @@ class TypeChecker:
                 raise AxiaTypeError("texto espera 1 argumento", call)
             self.infer_expr(args[0], ctx)
             return TypeInfo("Texto", provenance="trusted")
+        if name == "inteiro":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("inteiro espera 1 argumento", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Inteiro", provenance="trusted")
+        if name == "sanitizar_texto":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("sanitizar_texto espera 1 argumento", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "json_campo":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("json_campo espera (json, chave)", call)
+            t0 = self.infer_expr(args[0], ctx)
+            self.infer_expr(args[1], ctx)
+            prov = "untrusted" if t0.provenance == "untrusted" else "trusted"
+            return TypeInfo("Texto", provenance=prov, resources=list(t0.resources))
+        if name in ("json_escapar", "json_obj", "json_lista", "json_inserir"):
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Texto", provenance="trusted")
         raise AxiaTypeError(f"funcao global desconhecida: {name}", call)
 
     def _infer_taint_call(self, method: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
@@ -1204,7 +1356,17 @@ class TypeChecker:
             self.infer_expr(pos[0], ctx)
             # bloquear aceita trusted e untrusted (é a rota segura para untrusted)
             self.infer_expr(pos[1], ctx)
-            return TypeInfo("Unit", provenance="trusted")
+            return TypeInfo("Registro", proxy="Registro", provenance="trusted")
+        if method == "quarentenar_texto":
+            pos = _pos_args(call)
+            if len(pos) < 2:
+                raise AxiaTypeError("taint_guard.quarentenar_texto espera (estado, texto)", call)
+            self.infer_expr(pos[0], ctx)
+            self.infer_expr(pos[1], ctx)
+            for a in call.args:
+                if a.name is not None:
+                    self.infer_expr(a.value, ctx)
+            return TypeInfo("Registro", proxy="Registro", provenance="trusted")
         raise AxiaTypeError(f"metodo desconhecido de taint_guard: {method}", call)
 
     def _check_topk_geometry(self, q_t: TypeInfo, i_t: TypeInfo, node: Node) -> None:
@@ -1260,6 +1422,20 @@ class TypeChecker:
                 return TypeInfo("Texto", provenance="trusted")
             if method in ("estatisticas", "stats"):
                 return TypeInfo("Texto", provenance="trusted")
+            if method == "chaves":
+                elem = TypeExpr(base="Texto", params=[TypeParam(kind="type", type=TypeExpr(base="Natural"))])
+                return TypeInfo("Lista", provenance="trusted",
+                                params=[TypeParam(kind="type", type=elem)])
+            if method == "versoes":
+                elem = TypeExpr(base="Registro", provenance="trusted")
+                return TypeInfo("Lista", provenance="trusted",
+                                params=[TypeParam(kind="type", type=elem)])
+            if method in ("valor_em",):
+                for e in pos:
+                    self.infer_expr(e, ctx)
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "proximo_turno":
+                return TypeInfo("Inteiro", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de EstadoDBSP: {method}", call)
         # Parser
         if rt.base == "Parser":
@@ -1268,11 +1444,25 @@ class TypeChecker:
                     raise AxiaTypeError("parser.proveniencia(turno) espera 1 arg", call)
                 self.infer_expr(pos[0], ctx)
                 return TypeInfo("Texto", provenance="trusted")
-            if method == "extrair_delta":
+            if method == "detectar_injecao":
                 if len(pos) != 1:
-                    raise AxiaTypeError("parser.extrair_delta(turno) espera 1 arg", call)
+                    raise AxiaTypeError("parser.detectar_injecao(texto) espera 1 arg", call)
+                self.infer_expr(pos[0], ctx)
+                return TypeInfo("Booleano", provenance="trusted")
+            if method == "extrair_delta":
+                if len(pos) < 1 or len(pos) > 3:
+                    raise AxiaTypeError("parser.extrair_delta(turno, fonte=..., turno_id=...) espera 1-3 args", call)
                 t = self.infer_expr(pos[0], ctx)
                 prov = t.provenance or "trusted"
+                for a in call.args:
+                    if a.name is not None:
+                        self.infer_expr(a.value, ctx)
+                    if a.name == "fonte":
+                        fonte = _literal_value(a.value)
+                        if fonte == "untrusted":
+                            prov = "untrusted"
+                        elif fonte == "trusted" and t.provenance != "untrusted":
+                            prov = "trusted"
                 inner = TypeExpr(base="Texto", params=[TypeParam(kind="type", type=TypeExpr(base="Natural"))])
                 return TypeInfo("Delta", provenance=prov, params=[TypeParam(kind="type", type=inner)])
             raise AxiaTypeError(f"metodo desconhecido de Parser: {method}", call)
@@ -1335,7 +1525,35 @@ class TypeChecker:
         if rt.base == "LLM":
             for a in call.args:
                 self.infer_expr(a.value, ctx)
+            if method in ("esta_dormindo", "disponivel"):
+                return TypeInfo("Booleano", provenance="trusted")
+            if method == "ram_mb":
+                return TypeInfo("Real", provenance="trusted")
             return TypeInfo("Texto", provenance="trusted")
+        # ServidorPortal
+        if rt.base == "ServidorPortal":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method in ("url", "estatisticas_json", "estatisticas"):
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "porta":
+                return TypeInfo("Inteiro", provenance="trusted")
+            if method in ("parar", "rodando"):
+                return TypeInfo("Booleano", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de ServidorPortal: {method}", call)
+        # Caixa (estado Portal persistente entre requests .ax)
+        if rt.base == "Caixa":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method in ("guardar", "anexar", "limpar"):
+                return TypeInfo("Unit", provenance="trusted")
+            if method in ("obter", "listar_json"):
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "listar":
+                return TypeInfo("Lista", provenance="trusted")
+            if method == "total":
+                return TypeInfo("Inteiro", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de Caixa: {method}", call)
         # Fato / Resposta membros não são chamados
         raise AxiaTypeError(f"metodo desconhecido '{method}' em {rt.describe()}", call)
 
