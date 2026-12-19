@@ -984,6 +984,10 @@ class Runtime:
                 "arquivo_existe": self._sistema_arquivo_existe,
                 "listar_arquivos": self._sistema_listar_arquivos,
                 "cortar_loop_repeticao": self._sistema_cortar_loop_repeticao,
+                "data_hoje": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["data_hoje"]).data_hoje(),
+                "data_ontem": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["data_ontem"]).data_ontem(),
+                "apagar_dados": self._sistema_apagar_dados,
+                "caminho_absoluto": self._sistema_caminho_absoluto,
                 "ler_dados": self._sistema_ler_dados,
                 "salvar_dados": self._sistema_salvar_dados,
                 "executar_comando": self._sistema_executar_comando,
@@ -1257,6 +1261,14 @@ class Runtime:
         from .stdlib.sistema import listar_arquivos
         return listar_arquivos(str(diretorio), str(extensao or ""), self.workdir)
 
+    def _sistema_caminho_absoluto(self, caminho: Any) -> str:
+        from .stdlib.sistema import caminho_absoluto
+        return caminho_absoluto(str(caminho), self.workdir)
+
+    def _sistema_apagar_dados(self, caminho: Any) -> bool:
+        from .stdlib.sistema import apagar_dados
+        return bool(apagar_dados(str(caminho), self.workdir))
+
     def _sistema_cortar_loop_repeticao(self, texto: Any) -> str:
         from .stdlib.sistema import cortar_loop_repeticao
         return cortar_loop_repeticao("" if texto is None else str(texto))
@@ -1294,6 +1306,9 @@ class Runtime:
                 "etapa": str(etapa or ""), "detalhe": str(detalhe or ""),
                 "seq": seq, "ts": time.time(),
             }
+
+    def set_progress(self, etapa: Any, detalhe: Any = "") -> None:
+        self._sistema_progresso(etapa, detalhe)
 
     def get_progress(self) -> Dict[str, Any]:
         with self._progress_lock:

@@ -22,6 +22,43 @@ def versao() -> str:
     return AXIA_VERSION
 
 
+def caminho_absoluto(caminho: str, workdir: Any = None) -> str:
+    try:
+        p = Path(str(caminho))
+        if p.is_absolute():
+            return str(p)
+        base = Path(workdir) if workdir is not None else REPO_ROOT
+        return str((base / p).resolve())
+    except Exception:
+        return str(caminho)
+
+
+def data_hoje() -> str:
+    from datetime import date
+    return date.today().isoformat()
+
+
+def data_ontem() -> str:
+    from datetime import date, timedelta
+    return (date.today() - timedelta(days=1)).isoformat()
+
+
+def apagar_dados(caminho: str, workdir: Any = None) -> bool:
+    """Conector minimo: apaga arquivo de dados dentro do workdir/repo."""
+    try:
+        p = Path(str(caminho))
+        if p.is_absolute():
+            cand = p
+        else:
+            cand = (Path(workdir) / p) if workdir is not None and (Path(workdir) / p).exists() else (REPO_ROOT / p)
+        if cand.is_file():
+            cand.unlink()
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def cortar_loop_repeticao(texto: str) -> str:
     """Guarda anti-loop determinístico pós-geração (n-gramas repetidos >= 4x)."""
     from .llm_driver import _cortar_loop_repeticao

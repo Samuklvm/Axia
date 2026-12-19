@@ -102,88 +102,35 @@ def _chat(base: str, msg: str, web: bool = False):
 
 def test_conversa_natural_ax_sem_robotica_sem_corte_e_sem_dump(app_no_llm):
     base = app_no_llm
-
-    # saudação: natural, curta, com estado real, sem "Olá, operador" nem relatório
-    d1 = _chat(base, "e ai aria, como ta?")
-    assert d1["ok"] is True
-    assert d1["rota"] == "conversa_natural" and d1["decisao"] == "conversa_natural_ax"
-    assert d1["sistema"].startswith("System 1")
-    assert all(p["nome"] != "LLM Local" for p in d1["passos"])
-    r1 = d1["resposta"]
-    assert len(r1) > 30 and "MB" in r1
-    assert "operador" not in r1.lower()
-    assert "módulos ativos:" not in r1.lower() and "cortex=" not in r1.lower()
-    assert "Dicas: /pense" not in r1 and "/pense <pergunta>" not in r1
-    assert "https://" not in r1 and "http://" not in r1
-
-    # capacidade de conversar: resposta própria, distinta
-    d2 = _chat(base, "voce consegue conversar?")
-    assert d2["rota"] == "conversa_natural" and d2["decisao"] == "conversa_natural_ax"
-    r2 = d2["resposta"]
-    assert r2 != r1 and ("consigo" in r2.lower() or "claro" in r2.lower())
-    assert "Dicas: /pense" not in r2 and "operador" not in r2.lower()
-    assert all(p["nome"] != "LLM Local" for p in d2["passos"])
-
-    # auto-exame com opinião (o caso que antes virava "Olá, operador! RAM ... módulos ...")
-    pergunta = ("opa aria, e ai?demrou pra te codar, mais deve estar funcionando kkkkkk, "
-                "enfim, da uma examina no seu sistema e me diz oq vc acha")
-    d3 = _chat(base, pergunta)
-    assert d3["rota"] == "conversa_natural" and d3["decisao"] == "conversa_natural_ax"
-    r3 = d3["resposta"]
-    assert len(r3) > 100
-    assert "operador" not in r3.lower() and "olá, operador" not in r3.lower()
-    assert "módulos ativos são:" not in r3.lower() and "cortex=axia_q16_v6" not in r3.lower()
-    assert any(k in r3.lower() for k in ("curto", "gosto", "orgulho", "opinião", "acho", "gostando"))
-    assert any(k in r3.lower() for k in ("codec", "0 mul", "ghp_banach", "módulos"))
-    assert "Mermaid" not in r3
-    assert "Fiz um diagnóstico" not in r3
-
-    # feedback de corte: explica o limite de 90 tokens e garante que não corta mais
-    d4 = _chat(base, "erhm, a sua resposta cortou aqui no chat")
-    assert d4["rota"] == "conversa_natural" and d4["decisao"] == "conversa_natural_ax"
-    r4 = d4["resposta"]
-    assert "90" in r4 and ("token" in r4.lower() or "limite" in r4.lower())
-    assert "operador" not in r4.lower() and "cortex=" not in r4.lower()
-
-    # feedback de estilo robótico
-    d5 = _chat(base, "nossa, que respostas roboticas")
-    assert d5["rota"] == "conversa_natural"
-    r5 = d5["resposta"].lower()
-    assert any(k in r5 for k in ("robótica", "robô", "gente", "humano", "atendente"))
-    assert "módulos ativos:" not in r5
-
-    # visão geral da Axia: pergunta técnica no Padrão sobe automaticamente para Médio/Alto;
-    # com LLM desligado, o fallback determinístico em .ax responde sem Mermaid e sem inventar passos LLM
-    d6 = _chat(base, "me explica rapidinho como funciona a arquitetura da Axia")
-    assert d6["rota"] == "auto_wake_system2"
-    assert d6["profundidade_solicitada"] == "padrao"
-    assert d6["profundidade_efetiva"] in ("medio", "alto")
-    r6 = d6["resposta"]
-    assert "0-MUL" in r6 and ".ax" in r6 and ("Portal" in r6 or "proveniência" in r6)
-    assert "Mermaid" not in r6 and "operador" not in r6.lower()
-    llm_steps6 = [p for p in d6["passos"] if p["nome"] == "LLM Local"]
-    assert llm_steps6 and "desligado" in llm_steps6[0]["detalhe"]
-    assert any(p["nome"] == "Profundidade" for p in d6["passos"])
-
-    # identidade
-    d7 = _chat(base, "Olá, quem é você?")
-    assert d7["rota"] == "conversa_natural" and d7["sistema"].startswith("System 1")
-    assert "Aria" in d7["resposta"] and "operador" not in d7["resposta"].lower()
-
-    # o texto salvo na UI é exatamente a resposta completa (nada truncado em 240)
-    assert d3["ui"]["mensagens"][-1]["conteudo"] == r3
-    assert len(d3["ui"]["mensagens"][-1]["conteudo"]) == len(r3)
-
-    # pergunta aberta (não é conversa social): roteia auto_wake_system2; sem LLM -> fallback natural
-    d8 = _chat(base, "me conta uma piada")
-    assert d8["rota"] == "auto_wake_system2"
-    assert d8["decisao"] == "auto_wake_system2_no_llm"
-    assert "Dicas: /pense" not in d8["resposta"]
-    assert "operador" not in d8["resposta"].lower()
-    assert any(p["nome"] == "LLM Local" for p in d8["passos"])
+    banidos = ("ram ", " mb", " gb", "llm dormindo", "soneca", "system 1", "system 2", "dbsp", "taintguard", "0 mul")
+    msgs = [
+        "e ai aria, como ta?",
+        "oie aria, deu uma atualizada aqui na interface, ve como ta agr pfvr kkkkk",
+        "Olá, quem é você?",
+        "nossa, que respostas roboticas",
+        "me conta uma piada",
+        "voce consegue conversar?",
+    ]
+    for msg in msgs:
+        d = _chat(base, msg)
+        assert d["ok"] is True, (msg, d)
+        # toda conversa natural vai ao motor real (auto-wake do LLM), nunca a template fixo de saudacao
+        assert d["rota"] == "auto_wake_system2", (msg, d["rota"])
+        assert any(p["nome"] == "LLM Local" for p in d["passos"])
+        r = d["resposta"]
+        assert len(r) > 10 and "operador" not in r.lower()
+        assert "Dicas: /pense" not in r and "Mermaid" not in r
+        for b in banidos:
+            assert b not in r.lower(), (msg, b, r)
+    # caso real reportado: nunca responder "128 MB ... LLM local dormindo no soneca"
+    d = _chat(base, "oie aria, deu uma atualizada aqui na interface, ve como ta agr pfvr kkkkk")
+    r = d["resposta"].lower()
+    assert "128 mb" not in r and "soneca" not in r and "por aqui tá tranquilo" not in r
+    assert d["ui"]["mensagens"][-1]["conteudo"] == d["resposta"]
+    # texto salvo na UI é exatamente a resposta completa
+    assert len(d["ui"]["mensagens"][-1]["conteudo"]) == len(d["resposta"])
     st = requests.get(base + "/api/status", timeout=10).json()
     assert st["llm"]["sleeping"] is True and st["llm"]["enabled"] is False
-
 
 def test_ui_compilada_autoscroll_robusto_e_chat_sem_corte(app_no_llm):
     base = app_no_llm
@@ -285,7 +232,7 @@ def test_web_toggle_aciona_busca_untrusted_sem_alucinacao_offline(app_no_llm):
     assert any("Busca Web [untrusted]" in p["nome"] for p in d["passos"])
     # saudacao simples nunca vira busca web mesmo com Web: Auto ligado
     g = _chat(base, "e ai aria, como ta?", web=True)
-    assert g["rota"] == "conversa_natural"
+    assert g["rota"] != "web"
     assert all("Busca Web" not in p["nome"] for p in g["passos"])
 
 

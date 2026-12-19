@@ -152,8 +152,10 @@ def test_roteamento_autonomo_sem_comandos_chat_memoria_web_codigo_taintguard(app
 
     # 1) papo normal sem barra: saudação natural; pergunta geral acorda System 2 (aqui LLM off -> fallback honesto)
     hi = _chat(base, "e ai aria, como ta?", depth="padrao")
-    assert hi["rota"] == "conversa_natural" and hi["decisao"] == "conversa_natural_ax"
-    assert all(p["nome"] != "LLM Local" for p in hi["passos"])
+    assert hi["rota"] == "auto_wake_system2"
+    assert any(p["nome"] == "LLM Local" and "desligado" in p["detalhe"] for p in hi["passos"])
+    for b in ("ram ", " mb", "soneca", "llm dormindo", "system 1", "system 2", "dbsp", "taintguard"):
+        assert b not in hi["resposta"].lower()
     op = _chat(base, "o que voce acha de cafe?", depth="padrao")
     assert op["rota"] == "auto_wake_system2"
     assert any(p["nome"] == "LLM Local" for p in op["passos"])

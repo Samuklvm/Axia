@@ -189,6 +189,108 @@ def _apply_window_icon(hwnd: int, icon_path: str) -> bool:
         return False
 
 
+# Win32 janela: maximizar SEMPRE em rcWork (respeita a taskbar), nunca fullscreen
+_SWP_NOZORDER = 0x0004
+_SWP_NOACTIVATE = 0x0010
+_MONITOR_DEFAULTTONEAREST = 2
+_DWMWA_WINDOW_CORNER_PREFERENCE = 33
+_DWMWCP_DONOTROUND = 1
+_DWMWCP_ROUND = 2
+
+
+class _RECT(ctypes.Structure):
+    _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long)]
+
+
+class _MONITORINFO(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_ulong), ("rcMonitor", _RECT),
+                ("rcWork", _RECT), ("dwFlags", ctypes.c_ulong)]
+
+
+def _get_window_rect(hwnd: int) -> tuple[int, int, int, int] | None:
+    if sys.platform != "win32" or not hwnd:
+        return None
+    try:
+        user32 = ctypes.windll.user32
+        rect = _RECT()
+        if not user32.GetWindowRect(ctypes.c_void_p(int(hwnd)), ctypes.byref(rect)):
+            return None
+        return (int(rect.left), int(rect.top), int(rect.right), int(rect.bottom))
+    except Exception:
+        return None
+
+
+def _get_work_area(hwnd: int) -> tuple[int, int, int, int] | None:
+    """Retorna rcWork (area util do monitor, excluindo a barra de tarefas)."""
+    if sys.platform != "win32" or not hwnd:
+        return None
+    try:
+        user32 = ctypes.windll.user32
+        user32.MonitorFromWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        user32.MonitorFromWindow.restype = ctypes.c_void_p
+        user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(_MONITORINFO)]
+        user32.GetMonitorInfoW.restype = ctypes.c_int
+        hmon = user32.MonitorFromWindow(ctypes.c_void_p(int(hwnd)), _MONITOR_DEFAULTTONEAREST)
+        if not hmon:
+            return None
+        mi = _MONITORINFO()
+        mi.cbSize = ctypes.sizeof(_MONITORINFO)
+        if not user32.GetMonitorInfoW(hmon, ctypes.byref(mi)):
+            return None
+        rw = mi.rcWork
+        return (int(rw.left), int(rw.top), int(rw.right), int(rw.bottom))
+    except Exception:
+        return None
+
+
+def _set_window_rect(hwnd: int, rect: tuple[int, int, int, int]) -> bool:
+    if sys.platform != "win32" or not hwnd:
+        return False
+    try:
+        left, top, right, bottom = (int(v) for v in rect)
+        width = max(1, right - left)
+        height = max(1, bottom - top)
+        user32 = ctypes.windll.user32
+        user32.SetWindowPos.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+            ctypes.c_int, ctypes.c_int, ctypes.c_uint,
+        ]
+        user32.SetWindowPos.restype = ctypes.c_int
+        return bool(user32.SetWindowPos(
+            ctypes.c_void_p(int(hwnd)), None, left, top, width, height,
+            _SWP_NOZORDER | _SWP_NOACTIVATE,
+        ))
+    except Exception:
+        return False
+
+
+def _set_rounded_corners(hwnd: int, maximized: bool = False) -> bool:
+    """Cantos arredondados nativos do Windows 11 (DwmSetWindowAttribute)."""
+    if sys.platform != "win32" or not hwnd:
+        return False
+    try:
+        dwm = ctypes.windll.dwmapi
+        pref = ctypes.c_int(_DWMWCP_DONOTROUND if maximized else _DWMWCP_ROUND)
+        res = dwm.DwmSetWindowAttribute(
+            ctypes.c_void_p(int(hwnd)), _DWMWA_WINDOW_CORNER_PREFERENCE,
+            ctypes.byref(pref), ctypes.sizeof(pref),
+        )
+        return int(res) == 0
+    except Exception:
+        return False
+
+
+def _maximize_to_work_area(hwnd: int) -> tuple[bool, tuple[int, int, int, int] | None, tuple[int, int, int, int] | None]:
+    """Posiciona a janela em rcWork; retorna (ok, rect_anterior, rect_work)."""
+    prev = _get_window_rect(hwnd)
+    work = _get_work_area(hwnd)
+    if work is None:
+        return False, prev, None
+    ok = _set_window_rect(hwnd, work)
+    return ok, prev, work
+
+
 class JanelaBridge:
     """API nativa exposta ao JS como `window.pywebview.api` / `window.janela`."""
 
@@ -197,6 +299,7 @@ class JanelaBridge:
         self._title = str(title or "")
         self._icon = str(icon or "")
         self._maximized = False
+        self._restore_rect: tuple[int, int, int, int] | None = None
         self._hwnd = 0
 
     def attach(self, window: Any) -> None:
@@ -228,12 +331,24 @@ class JanelaBridge:
         hwnd = self._resolve_hwnd()
         if sys.platform == "win32" and hwnd:
             try:
-                user32 = ctypes.windll.user32
-                user32.IsZoomed.argtypes = [ctypes.c_void_p]
-                zoomed = bool(user32.IsZoomed(ctypes.c_void_p(hwnd)))
-                user32.ShowWindow(ctypes.c_void_p(hwnd), _SW_RESTORE if zoomed else _SW_MAXIMIZE)
-                self._maximized = not zoomed
-                return "restaurada" if zoomed else "maximizada"
+                if self._maximized:
+                    # restaurar exatamente ao retangulo salvo
+                    target = self._restore_rect or _get_window_rect(hwnd)
+                    if target is not None:
+                        _set_window_rect(hwnd, target)
+                    else:
+                        ctypes.windll.user32.ShowWindow(ctypes.c_void_p(hwnd), _SW_RESTORE)
+                    self._maximized = False
+                    self._restore_rect = None
+                    _set_rounded_corners(hwnd, maximized=False)
+                    return "restaurada"
+                # maximizar ocupando rcWork (exclui a barra de tarefas; nunca fullscreen)
+                ok, prev, work = _maximize_to_work_area(hwnd)
+                if ok and work is not None:
+                    self._restore_rect = prev
+                    self._maximized = True
+                    _set_rounded_corners(hwnd, maximized=True)
+                    return "maximizada"
             except Exception:
                 pass
         w = self._window
@@ -314,6 +429,7 @@ def abrir(
                     if hwnd:
                         bridge._hwnd = hwnd
                         _apply_window_icon(hwnd, icon_path)
+                        _set_rounded_corners(hwnd, maximized=False)
                 except Exception:
                     pass
 
@@ -346,4 +462,4 @@ def abrir(
             return "fallback_navegador"
 
 
-__all__ = ["abrir", "JanelaBridge", "APP_USER_MODEL_ID"]
+__all__ = ["abrir", "JanelaBridge", "APP_USER_MODEL_ID", "_get_work_area", "_get_window_rect", "_set_window_rect", "_set_rounded_corners", "_maximize_to_work_area"]

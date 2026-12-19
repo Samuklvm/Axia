@@ -898,7 +898,48 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       (m, label, url) => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + "</a>");
     return t;
   }
+  function sanitizeLegacySources(src) {
+    let s = String(src == null ? "" : src);
+    // remove bloco legado "Fontes web consultadas" e listas de fontes duplicadas
+    s = s.replace(/\n{0,2}\*\*Fontes web consultadas[\s\S]*$/i, "");
+    s = s.replace(/\n{0,2}Fontes web consultadas[\s\S]*$/i, "");
+    const seen = new Set();
+    const out = [];
+    for (const ln of s.split("\n")) {
+      const trimmed = ln.trim();
+      const isSrc = /^\[\d+\]\s+.*\]\(https?:\/\//i.test(trimmed) || /^\[\d+\]\s+https?:\/\//i.test(trimmed);
+      if (isSrc) {
+        const key = trimmed.replace(/^\[\d+\]\s*/, "").replace(/\s+/g, " ").toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
+      out.push(ln);
+    }
+    return out.join("\n");
+  }
+  function highlightCode(raw, lang) {
+    const l = String(lang || "").toLowerCase().trim();
+    const kw = {
+      ax: /\b(fn|let|mut|se|senao|para|em|retorne|importar|portal|tema|estado_ui|visao|acao|executar|ao_sucesso|ao_erro|verdadeiro|falso|afirmar|relatorio|enquanto)\b/g,
+      py: /\b(def|class|return|if|elif|else|for|while|in|import|from|as|with|try|except|finally|lambda|True|False|None|and|or|not|async|await|yield|pass|raise)\b/g,
+      c: /\b(int|void|char|float|double|long|short|unsigned|signed|const|static|if|else|for|while|return|struct|typedef|sizeof|uint8_t|uint16_t|uint32_t|uint64_t|int32_t|int64_t|__m256i|__m128i)\b/g,
+      js: /\b(const|let|var|function|return|if|else|for|while|new|class|async|await|try|catch|finally|throw|typeof|instanceof|true|false|null|undefined|import|export|from)\b/g,
+      json: /\b(true|false|null)\b/g,
+      sh: /\b(if|then|else|fi|for|do|done|while|echo|export|cd|python|pip|git|aria|axia|powershell|pwsh)\b/g,
+    };
+    const pat = kw[l] || kw.ax;
+    let h = esc(raw);
+    const store = [];
+    const stash = (cls, txt) => { const i = store.push('<span class="hl-' + cls + '">' + txt + "</span>") - 1; return "\u0000" + i + "\u0000"; };
+    h = h.replace(/(&quot;|&#39;|`)([\s\S]*?)\1/g, (m) => stash("str", m));
+    h = h.replace(/(#|\/\/)[^\n]*/g, (m) => stash("com", m));
+    h = h.replace(/\b\d+(?:\.\d+)?\b/g, (m) => stash("num", m));
+    h = h.replace(pat, (m) => stash("kw", m));
+    h = h.replace(/\u0000(\d+)\u0000/g, (m, i) => store[Number(i)] || "");
+    return h;
+  }
   function renderMarkdown(src) {
+    src = sanitizeLegacySources(src);
     const lines = String(src == null ? "" : src).replace(/\r/g, "").split("\n");
     const out = [];
     let i = 0;
@@ -906,14 +947,18 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     while (i < lines.length) {
       const line = lines[i];
       if (/^```/.test(line)) {
-        const lang = esc((line.slice(3).trim() || "texto"));
+        const langRaw = (line.slice(3).trim() || "texto").toLowerCase();
+        const lang = esc(langRaw);
         const buf = [];
         i += 1;
         while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i += 1; }
         i += 1;
-        out.push('<div class="md-code"><div class="md-code-bar"><span class="md-code-lang">' + lang +
-          '</span><button type="button" class="md-copy" data-copy="1">Copiar</button></div><pre><code>' +
-          esc(buf.join("\n")) + "</code></pre></div>");
+        const codeText = buf.join("\n");
+        const isArtifact = codeText.length >= 40 && /^(ax|axia|py|python|c|cpp|js|javascript|ts|typescript|html|svg|json|md|markdown|bash|sh|powershell|css)$/.test(langRaw);
+        const artBtn = isArtifact ? '<button type="button" class="md-artifact" data-artifact-open="1">Abrir como Artifact</button>' : "";
+        out.push('<div class="md-code' + (isArtifact ? " is-artifact" : "") + '" data-lang="' + lang + '"><div class="md-code-bar"><span class="md-code-lang">' + lang +
+          '</span><span class="md-code-actions">' + artBtn + '<button type="button" class="md-copy" data-copy="1">Copiar</button></span></div><pre><code class="hl hl-' +
+          lang + '">' + highlightCode(codeText, langRaw) + "</code></pre></div>");
         continue;
       }
       if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
@@ -1262,6 +1307,320 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     if (el) runAction(el.getAttribute("data-focus-action"), el.__scopeObj || {});
   });
 
+
+  /* ---------------------- Aria Studio plataforma: streaming stop, ações, artifacts, palette, anexos ---------------------- */
+  window.__ariaAbort = null;
+  window.__stopStreaming = function () {
+    try { if (window.__ariaAbort) window.__ariaAbort.abort(); } catch (e) {}
+  };
+  function downloadText(filename, text, mime) {
+    try {
+      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename || "download.txt";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 400);
+    } catch (e) {}
+  }
+  function cleanSourceChips(root) {
+    (root || document).querySelectorAll(".sources").forEach((box) => {
+      const seen = new Set();
+      let kept = 0;
+      Array.from(box.querySelectorAll(".ax-fonte")).forEach((a) => {
+        const href = (a.getAttribute("href") || "").trim();
+        const title = ((a.querySelector(".ax-fonte-titulo") || {}).textContent || "").trim().toLowerCase();
+        const key = href || title;
+        if (!key || seen.has(key) || kept >= 4) { a.style.display = "none"; return; }
+        seen.add(key); kept += 1;
+        a.classList.add("source-chip");
+      });
+    });
+  }
+  function setupStudioMechanics(store) {
+    if (window.__studioMechanicsReady) return;
+    window.__studioMechanicsReady = true;
+    const ACCEPT_ANEXOS = ".ax,.py,.c,.md,.txt,.json,.csv,.pdf,image/*";
+    window.__ariaAcceptAnexos = ACCEPT_ANEXOS;
+
+    // fontes compactas: dedup + limite 4 também em mensagens antigas
+    setTimeout(() => cleanSourceChips(document), 60);
+    try { store.subscribe(["mensagens"], () => setTimeout(() => cleanSourceChips(document), 30)); } catch (e) {}
+
+    // artifact panel: alterna layout dividido e renderiza preview seguro
+    function renderArtifact() {
+      const aberto = !!store.get("artifact_aberto");
+      document.body.classList.toggle("artifact-open", aberto);
+      const lang = String(store.get("artifact_linguagem") || "texto").toLowerCase();
+      const code = String(store.get("artifact_codigo") || "");
+      const codeEl = document.querySelector(".artifact-code code");
+      const lines = document.getElementById("artifact-lines");
+      if (codeEl) codeEl.innerHTML = highlightCode(code, lang);
+      if (lines) lines.textContent = code.split("\n").map((_, i) => String(i + 1)).join("\n");
+      const host = document.getElementById("artifact-preview");
+      if (host) {
+        const aba = String(store.get("artifact_aba") || "codigo");
+        if (aba !== "preview") { host.innerHTML = ""; return; }
+        host.innerHTML = "";
+        if (lang === "html" || lang === "htm" || lang === "svg") {
+          const ifr = document.createElement("iframe");
+          ifr.setAttribute("sandbox", "");
+          ifr.className = "artifact-iframe";
+          ifr.srcdoc = lang === "svg" ? '<!doctype html><html><body style="margin:0;background:#0b111c;display:flex;align-items:center;justify-content:center;height:100vh">' + code + "</body></html>" : code;
+          host.appendChild(ifr);
+        } else if (lang === "md" || lang === "markdown") {
+          const d = document.createElement("div"); d.className = "ax-markdown artifact-md"; d.innerHTML = renderMarkdown(code); host.appendChild(d);
+        } else if (lang === "json") {
+          const pre2 = document.createElement("pre"); pre2.className = "artifact-json"; pre2.innerHTML = highlightCode(code, "json"); host.appendChild(pre2);
+        } else if (lang === "csv") {
+          const rows = code.split(/\r?\n/).filter(Boolean).map((r) => r.split(","));
+          const tbl = document.createElement("table"); tbl.className = "md-table";
+          rows.forEach((cells, ri) => { const tr = document.createElement("tr"); cells.forEach((c) => { const td = document.createElement(ri === 0 ? "th" : "td"); td.textContent = c.trim(); tr.appendChild(td); }); tbl.appendChild(tr); });
+          host.appendChild(tbl);
+        } else {
+          const pre2 = document.createElement("pre"); pre2.className = "artifact-json"; pre2.innerHTML = highlightCode(code, lang); host.appendChild(pre2);
+        }
+      }
+    }
+    ["artifact_aberto", "artifact_codigo", "artifact_linguagem", "artifact_aba"].forEach((k) => {
+      try { store.subscribe([k], renderArtifact); } catch (e) {}
+    });
+    renderArtifact();
+
+    function openArtifact(title, lang, code) {
+      store.apply({ artifact_aberto: true, artifact_titulo: title || "Artifact", artifact_linguagem: lang || "texto", artifact_codigo: code || "", artifact_aba: "codigo", artifact_saida: "" });
+    }
+    window.__openArtifact = openArtifact;
+
+    // input file escondido para anexos (+ e drag/drop)
+    let fileInput = document.getElementById("aria-file-input");
+    if (!fileInput) {
+      fileInput = document.createElement("input");
+      fileInput.type = "file"; fileInput.id = "aria-file-input"; fileInput.multiple = true;
+      fileInput.accept = ACCEPT_ANEXOS; fileInput.style.display = "none";
+      document.body.appendChild(fileInput);
+    }
+    fileInput.addEventListener("change", () => { handleFiles(fileInput.files); fileInput.value = ""; });
+    function handleFiles(files) {
+      Array.from(files || []).forEach((f) => {
+        const isImg = String(f.type || "").indexOf("image/") === 0;
+        const isPdf = f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf";
+        const reader = new FileReader();
+        reader.onload = async () => {
+          let conteudo = "";
+          if (isImg || isPdf) conteudo = String(reader.result || "");
+          else conteudo = String(reader.result || "").slice(0, 600000);
+          const r = await api("POST", "/api/attach", { nome: f.name, tipo: f.type || "application/octet-stream", tamanho: f.size, conteudo: conteudo, binario: isImg || isPdf });
+          if (r && r.ok && r.data && r.data.ui) store.apply(r.data.ui);
+        };
+        if (isImg || isPdf) reader.readAsDataURL(f); else reader.readAsText(f);
+      });
+    }
+    window.addEventListener("dragover", (ev) => { ev.preventDefault(); document.body.classList.add("dragging-files"); });
+    window.addEventListener("dragleave", (ev) => { if (!ev.relatedTarget) document.body.classList.remove("dragging-files"); });
+    window.addEventListener("drop", (ev) => {
+      ev.preventDefault(); document.body.classList.remove("dragging-files");
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) handleFiles(ev.dataTransfer.files);
+    });
+
+    // paleta Ctrl+K: busca incremental
+    let palTimer = null;
+    try {
+      store.subscribe(["paleta_busca"], (v) => {
+        if (!store.get("paleta_aberta")) return;
+        clearTimeout(palTimer);
+        palTimer = setTimeout(() => {
+          const fn = ACTIONS["carregar_paleta"];
+          if (fn) Promise.resolve(fn({})).catch(() => {});
+        }, 120);
+      });
+    } catch (e) {}
+    function openPalette() {
+      store.apply({ paleta_aberta: true });
+      setTimeout(() => {
+        const inp = document.querySelector(".palette-input");
+        if (inp) { inp.focus(); if (inp.select) inp.select(); }
+        const fn = ACTIONS["carregar_paleta"];
+        if (fn) Promise.resolve(fn({})).catch(() => {});
+      }, 30);
+    }
+    function closePalette() { store.apply({ paleta_aberta: false }); }
+    window.__openPalette = openPalette;
+
+    // atalhos globais + duplo clique na topbar + Esc
+    document.addEventListener("keydown", (ev) => {
+      const key = String(ev.key || "").toLowerCase();
+      if ((ev.ctrlKey || ev.metaKey) && key === "k") { ev.preventDefault(); openPalette(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && key === "n") { ev.preventDefault(); runAction("nova_conversa", {}); return; }
+      if ((ev.ctrlKey || ev.metaKey) && key === "b") { ev.preventDefault(); runAction("alternar_sidebar", {}); return; }
+      if (key === "escape") {
+        if (window.__ariaAbort) { try { window.__stopStreaming(); } catch (e) {} ev.preventDefault(); return; }
+        if (store.get("paleta_aberta")) { closePalette(); return; }
+        if (store.get("artifact_aberto")) { store.apply({ artifact_aberto: false }); return; }
+        if (store.get("editando_ativo")) { store.apply({ editando_ativo: false }); return; }
+        if (store.get("autocomplete_aberto")) { store.apply({ autocomplete_aberto: false }); return; }
+      }
+    });
+    const bar = document.querySelector(".topbar.window-bar");
+    if (bar) bar.addEventListener("dblclick", (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("button, .pill, .kbd-pill, .win-controls")) return;
+      if (window.janela && window.janela.alternar_maximizar) window.janela.alternar_maximizar();
+    });
+
+    // clique global: ações ricas em mensagens, artifacts, sessões, paleta e autocomplete
+    document.addEventListener("click", async (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const stopBtn = t.closest("#btn-parar, .stop-btn");
+      if (stopBtn) { ev.preventDefault(); window.__stopStreaming(); return; }
+      const fileBtn = t.closest("#btn-anexar");
+      if (fileBtn) { ev.preventDefault(); fileInput.click(); return; }
+      const copyUser = t.closest(".copy-user-msg");
+      if (copyUser) {
+        const row = copyUser.closest(".msg-row"); const md = row ? row.querySelector(".ax-markdown") : null;
+        const txt = md ? (md.innerText || md.textContent || "") : "";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt)); else fallbackCopy(txt);
+        copyUser.textContent = "Copiado!"; setTimeout(() => { copyUser.textContent = "Copiar"; }, 1000);
+        ev.preventDefault(); return;
+      }
+      const editBtn = t.closest(".edit-msg-btn");
+      if (editBtn) {
+        const row = editBtn.closest(".msg-row"); const rows = Array.from(document.querySelectorAll(".msg-row"));
+        const idx = rows.indexOf(row); const md = row ? row.querySelector(".ax-markdown") : null;
+        store.apply({ editando_ativo: true, editando_indice: idx, editando_texto: md ? (md.innerText || md.textContent || "") : "" });
+        setTimeout(() => { const inp = document.querySelector(".edit-input"); if (inp) inp.focus(); }, 40);
+        ev.preventDefault(); return;
+      }
+      const regenBtn = t.closest(".regenerate-btn");
+      if (regenBtn) {
+        const row = regenBtn.closest(".msg-row"); const rows = Array.from(document.querySelectorAll(".msg-row"));
+        store.apply({ regen_indice: rows.indexOf(row) });
+        runAction("regenerar_resposta", {});
+        ev.preventDefault(); return;
+      }
+      const saveMem = t.closest(".save-memory-btn");
+      if (saveMem) {
+        const bodyEl = saveMem.closest(".aria-body"); const md = bodyEl ? bodyEl.querySelector(".aria-resposta") : null;
+        store.apply({ memoria_texto: md ? (md.innerText || md.textContent || "") : "" });
+        runAction("salvar_memoria", {});
+        saveMem.textContent = "Salvo!"; setTimeout(() => { saveMem.textContent = "Salvar na Memória"; }, 1200);
+        ev.preventDefault(); return;
+      }
+      const artOpen = t.closest("[data-artifact-open], .open-artifact-msg-btn");
+      if (artOpen) {
+        if (artOpen.classList.contains("open-artifact-msg-btn")) {
+          const bodyEl = artOpen.closest(".aria-body"); const md = bodyEl ? bodyEl.querySelector(".aria-resposta") : null;
+          let txt = md ? (md.textContent || "") : "";
+          const m = txt.match(/```([A-Za-z0-9_+.-]*)\n([\s\S]*?)```/);
+          if (m) openArtifact((m[1] || "texto").toUpperCase() + " · Artifact", (m[1] || "texto").toLowerCase(), m[2].trim());
+          else openArtifact("Resposta · Markdown", "md", md ? (md.innerText || md.textContent || "") : txt);
+        } else {
+          const box = artOpen.closest(".md-code"); const code = box ? box.querySelector("code") : null;
+          const lang = box ? (box.getAttribute("data-lang") || "texto") : "texto";
+          openArtifact(String(lang).toUpperCase() + " · Artifact", lang, code ? (code.textContent || "") : "");
+        }
+        ev.preventDefault(); return;
+      }
+      const artDl = t.closest(".artifact-download-btn");
+      if (artDl) {
+        const lang = String(store.get("artifact_linguagem") || "txt");
+        const ext = ({ python: "py", py: "py", ax: "ax", axia: "ax", javascript: "js", js: "js", html: "html", svg: "svg", markdown: "md", md: "md", json: "json", c: "c", csv: "csv", bash: "sh", sh: "sh" })[lang] || "txt";
+        downloadText("artifact." + ext, String(store.get("artifact_codigo") || ""), "text/plain;charset=utf-8");
+        ev.preventDefault(); return;
+      }
+      const artCopy = t.closest(".artifact-copy-btn");
+      if (artCopy) {
+        const txt = String(store.get("artifact_codigo") || "");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt)); else fallbackCopy(txt);
+        artCopy.textContent = "Copiado!"; setTimeout(() => { artCopy.textContent = "Copiar"; }, 1000);
+        ev.preventDefault(); return;
+      }
+      const palItem = t.closest(".palette-item");
+      if (palItem) {
+        const idx = Array.from(document.querySelectorAll(".palette-item")).indexOf(palItem);
+        const arr = Array.isArray(store.get("paleta_resultados")) ? store.get("paleta_resultados") : [];
+        const item = arr[idx];
+        closePalette();
+        if (item) {
+          if (item.acao === "sessao") {
+            const r = await api("POST", "/api/session", { sessao_id: item.valor });
+            if (r.ok && r.data && r.data.ui) store.apply(r.data.ui);
+          } else if (item.acao === "depth") {
+            const n = "definir_profundidade_" + item.valor;
+            if (ACTIONS[n]) runAction(n, {});
+          } else if (item.acao === "tema") {
+            runAction(item.valor === "Pergaminho" ? "tema_claro" : "tema_escuro", {});
+          } else if (item.acao === "inspetor") {
+            if (!store.get("inspetor_aberto")) runAction("alternar_inspetor", {});
+          } else if (item.acao === "modulos") {
+            if (!store.get("inspetor_aberto")) runAction("alternar_inspetor", {});
+            runAction("aba_modulos", {});
+          } else if (item.acao === "nova_conversa") {
+            runAction("nova_conversa", {});
+          } else {
+            store.apply({ entrada: String(item.valor || item.titulo || "") });
+            setTimeout(() => { const inp = document.querySelector(".composer-input"); if (inp) inp.focus(); }, 30);
+          }
+        }
+        ev.preventDefault(); return;
+      }
+      const acItem = t.closest(".autocomplete-item");
+      if (acItem) {
+        const txt = acItem.getAttribute("data-value") || acItem.textContent || "";
+        store.apply({ entrada: txt, autocomplete_aberto: false });
+        setTimeout(() => { const inp = document.querySelector(".composer-input"); if (inp) { inp.focus(); inp.setSelectionRange(txt.length, txt.length); } }, 20);
+        ev.preventDefault(); return;
+      }
+      const renBtn = t.closest(".session-rename-btn");
+      if (renBtn) {
+        const wrap = renBtn.closest(".session-wrap");
+        const sid = wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "";
+        const tit = wrap ? ((wrap.querySelector(".session-title") || {}).textContent || "").trim() : "";
+        store.apply({ renomeando_sessao: sid, renomeando_titulo: tit });
+        setTimeout(() => { const inp = wrap ? wrap.querySelector("input") : null; if (inp) { inp.focus(); inp.select && inp.select(); } }, 40);
+        ev.preventDefault(); return;
+      }
+      const expBtn = t.closest(".session-export-md, .session-export-json");
+      if (expBtn) {
+        const wrap = expBtn.closest(".session-wrap");
+        const sid = wrap ? ((wrap.querySelector(".session-id") || {}).textContent || "").trim() : "";
+        const fmt = expBtn.classList.contains("session-export-json") ? "json" : "md";
+        const r = await api("POST", "/api/session/export", { sessao_id: sid, formato: fmt });
+        if (r.ok && r.data && r.data.ok) downloadText(r.data.arquivo || ("aria_" + sid + "." + fmt), r.data.conteudo || "", r.data.mime);
+        ev.preventDefault(); return;
+      }
+      const soft = t.closest(".palette-overlay");
+      if (soft && t === soft) { closePalette(); ev.preventDefault(); return; }
+    });
+
+    // autocomplete opcional `/` e `@` no composer
+    const composer = document.querySelector(".composer-input");
+    if (composer) {
+      let acTimer = null;
+      composer.addEventListener("input", () => {
+        const val = String(composer.value || "");
+        clearTimeout(acTimer);
+        acTimer = setTimeout(async () => {
+          if (val.startsWith("/")) {
+            const q = val.slice(1).toLowerCase();
+            const slash = ["/profundidade padrao", "/profundidade baixo", "/profundidade medio", "/profundidade alto", "/profundidade extremo", "/profundidade maximo", "/web ", "/estado", "/modulos", "/dormir", "/ajuda"];
+            store.apply({ autocomplete_aberto: true, autocomplete_opcoes: slash.filter((s) => !q || s.slice(1).startsWith(q)) });
+          } else if (/(^|\s)@[^\s]*$/.test(val)) {
+            const q = val.split("@").pop().toLowerCase();
+            const r = await api("POST", "/api/palette", { q: q });
+            const arr = (r.ok && r.data && Array.isArray(r.data.resultados)) ? r.data.resultados : [];
+            const opts = arr.filter((x) => x.acao === "arquivo" || x.acao === "fato").slice(0, 8).map((x) => "@" + String(x.valor || x.titulo || ""));
+            store.apply({ autocomplete_aberto: opts.length > 0, autocomplete_opcoes: opts });
+          } else if (store.get("autocomplete_aberto")) {
+            store.apply({ autocomplete_aberto: false, autocomplete_opcoes: [] });
+          }
+        }, 110);
+      });
+    }
+    window.__handleFiles = handleFiles;
+  }
+
   __ATMOS_JS__
   /* -------------------- janela frameless (controles nativos) -------------------- */
   window.janela = window.janela || {
@@ -1302,11 +1661,11 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     bind("win-min", function () { if (window.janela && window.janela.minimizar) window.janela.minimizar(); });
     bind("win-max", function () { if (window.janela && window.janela.alternar_maximizar) window.janela.alternar_maximizar(); });
     bind("win-close", function () { if (window.janela && window.janela.fechar) window.janela.fechar(); });
-    bind("btn-atalho-busca", focusComposer);
+    bind("btn-atalho-busca", function () { if (window.__openPalette) window.__openPalette(); });
     document.addEventListener("keydown", function (ev) {
       if ((ev.ctrlKey || ev.metaKey) && String(ev.key || "").toLowerCase() === "k") {
         ev.preventDefault();
-        focusComposer();
+        if (window.__openPalette) window.__openPalette();
       }
     });
   }
@@ -1319,6 +1678,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     const root = document.getElementById("portal-root") || document.body;
     hydrateTree(root, {}, []);
     bindNativeShell();
+    setupStudioMechanics(store);
     setupAutoScroll(root);
     setupAtmos(store);
     refreshStats();
@@ -1805,6 +2165,8 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
         ao_vivo = bool(attrs.get("ao_vivo", False))
         campo = str(attrs.get("campo") or "entrada")
         lista = str(attrs.get("lista") or "mensagens")
+        stream = bool(attrs.get("stream", False))
+        rota_stream = str(attrs.get("rota_stream") or attrs.get("stream_route") or "")
         meta[act.name] = {
             "rota": rota, "metodo": metodo,
             "periodo": int(periodo) if isinstance(periodo, (int, float)) and not isinstance(periodo, bool) else 0,
@@ -1812,6 +2174,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
             "ocupado": ocupado if isinstance(ocupado, str) else None,
             "otimista": otimista, "ao_vivo": ao_vivo,
             "campo": campo, "lista": lista,
+            "stream": stream, "rota_stream": rota_stream,
         }
         lines: List[str] = [f"  {json.dumps(act.name)}: async function(ctx) {{"]
         for js_line in cg.stmts(act.executar):
@@ -1824,7 +2187,71 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 body_js = f"{{ {entries} }}"
             else:
                 body_js = "undefined"
-            if otimista:
+            if otimista and stream and rota_stream:
+                lines.append(f"    const _bodyOpt = {body_js};")
+                lines.append(f"    const _msgOpt = String(store.get({json.dumps(campo)}) || \"\").trim();")
+                lines.append("    if (!_msgOpt) return;")
+                lines.append(f"    const _arr = Array.isArray(store.get({json.dumps(lista)})) ? store.get({json.dumps(lista)}).slice() : [];")
+                lines.append(
+                    "    store.apply({ " + json.dumps(campo) + ": \"\", pensando: true, parando: false, resposta_stream: \"\", fontes_stream: [], "
+                    "progresso_etapa: \"Entendendo contexto...\", progresso_detalhe: \"preparando contexto e memória\", "
+                    + json.dumps(lista) + ": _arr.concat([{ id: \"u_opt\", papel: \"usuario\", conteudo: _msgOpt, quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]) });"
+                )
+                lines.append("    const _ctrl = new AbortController();")
+                lines.append("    window.__ariaAbort = _ctrl;")
+                lines.append("    let _acc = \"\";")
+                lines.append("    let _final = null;")
+                lines.append("    try {")
+                lines.append(f"      const _r = await fetch({json.dumps(rota_stream)}, {{ method: {json.dumps(metodo)}, headers: {{ \"Content-Type\": \"application/json\" }}, body: JSON.stringify(_bodyOpt), signal: _ctrl.signal }});")
+                lines.append("      if (!_r.ok || !_r.body) throw new Error(\"stream_http_\" + _r.status);")
+                lines.append("      const _reader = _r.body.getReader(); const _dec = new TextDecoder(); let _buf = \"\";")
+                lines.append("      while (true) {")
+                lines.append("        const _rd = await _reader.read();")
+                lines.append("        if (_rd.done) break;")
+                lines.append("        _buf += _dec.decode(_rd.value, { stream: true });")
+                lines.append("        const _parts = _buf.split(\"\\n\\n\"); _buf = _parts.pop() || \"\";")
+                lines.append("        for (const _part of _parts) {")
+                lines.append("          let _ev = \"message\"; const _dl = [];")
+                lines.append("          for (const _ln of _part.split(\"\\n\")) {")
+                lines.append("            if (_ln.indexOf(\"event:\") === 0) _ev = _ln.slice(6).trim();")
+                lines.append("            else if (_ln.indexOf(\"data:\") === 0) _dl.push(_ln.slice(5).trim());")
+                lines.append("          }")
+                lines.append("          if (!_dl.length) continue;")
+                lines.append("          let _d = {}; try { _d = JSON.parse(_dl.join(\"\\n\")); } catch (e) {}")
+                lines.append("          if (_ev === \"stage\") store.apply({ progresso_etapa: String(_d.etapa || \"\"), progresso_detalhe: String(_d.detalhe || \"\") });")
+                lines.append("          else if (_ev === \"delta\") { _acc += String(_d.delta || \"\"); store.apply({ resposta_stream: _acc }); }")
+                lines.append("          else if (_ev === \"sources\") store.apply({ fontes_stream: Array.isArray(_d.fontes) ? _d.fontes : [] });")
+                lines.append("          else if (_ev === \"artifact\") store.apply({ artifact_titulo: String(_d.titulo || \"Artifact\"), artifact_linguagem: String(_d.linguagem || \"texto\"), artifact_codigo: String(_d.codigo || \"\"), artifact_aberto: false });")
+                lines.append("          else if (_ev === \"done\") _final = _d;")
+                lines.append("        }")
+                lines.append("      }")
+                lines.append("      if (_final && _final.ok && _final.resposta) {")
+                lines.append("        const resposta = { ok: true, status: 200, data: _final.resposta };")
+                for js_line in cg.stmts(act.ao_sucesso):
+                    lines.append("        " + js_line)
+                lines.append("        store.apply({ resposta_stream: \"\", fontes_stream: [], parando: false });")
+                lines.append("      } else {")
+                lines.append("        const resposta = { ok: false, status: 500, data: (_final && _final.erro) ? { ok: false, erro: _final.erro } : {} };")
+                for js_line in cg.stmts(act.ao_erro):
+                    lines.append("        " + js_line)
+                lines.append("        store.apply({ resposta_stream: \"\", pensando: false, parando: false });")
+                lines.append("      }")
+                lines.append("    } catch (_e) {")
+                lines.append("      const _aborted = _e && (_e.name === \"AbortError\" || String(_e).toLowerCase().indexOf(\"abort\") >= 0);")
+                lines.append("      if (_aborted) {")
+                lines.append("        let _msgs = Array.isArray(store.get(" + json.dumps(lista) + ")) ? store.get(" + json.dumps(lista) + ").slice() : [];")
+                lines.append("        const _parcial = _acc && _acc.trim();")
+                lines.append("        if (_parcial) _msgs = _msgs.concat([{ id: \"a_parcial\", papel: \"aria\", conteudo: _acc, sistema: \"Interrompido\", resumo_passos: \"Interrompido pelo usuário\", passos: [], fontes: store.get(\"fontes_stream\") || [], quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]);")
+                lines.append("        store.apply({ " + json.dumps(lista) + ": _msgs, resposta_stream: \"\", pensando: false, parando: false, progresso_etapa: \"Interrompido\", progresso_detalhe: \"geração cancelada pelo usuário — texto parcial mantido\" });")
+                lines.append("      } else {")
+                for js_line in cg.stmts(act.ao_erro):
+                    lines.append("        " + js_line)
+                lines.append("        store.apply({ resposta_stream: \"\", pensando: false, parando: false, progresso_etapa: \"Erro\", progresso_detalhe: String(_e && _e.message || _e) });")
+                lines.append("      }")
+                lines.append("    } finally {")
+                lines.append("      if (window.__ariaAbort === _ctrl) window.__ariaAbort = null;")
+                lines.append("    }")
+            elif otimista:
                 lines.append(f"    const _bodyOpt = {body_js};")
                 lines.append(f"    const _msgOpt = String(store.get({json.dumps(campo)}) || \"\").trim();")
                 lines.append("    let _pararPoll = null;")

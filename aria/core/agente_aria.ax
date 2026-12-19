@@ -138,6 +138,44 @@ fn sessoes_json() -> Texto {
     retorne "[" + juntar_lista(itens, ",") + "]";
 }
 
+fn sessoes_filtradas_json(grupo: Texto) -> Texto {
+    let bruto: Texto = sistema.ler_dados(SESSOES_INDEX);
+    se bruto == "" {
+        retorne "[]";
+    }
+    let hoje: Texto = sistema.data_hoje();
+    let ontem: Texto = sistema.data_ontem();
+    let linhas = dividir(bruto, "\n");
+    mut fixadas: Lista[Texto] = [];
+    mut normais: Lista[Texto] = [];
+    para ln em linhas {
+        se ln != "" {
+            let dia: Texto = json_campo(ln, "dia");
+            mut g: Texto = "anteriores";
+            se dia != "" && dia == hoje {
+                g = "hoje";
+            } senao se dia != "" && dia == ontem {
+                g = "ontem";
+            }
+            se g == grupo {
+                se json_campo(ln, "fixada") == "true" {
+                    fixadas = fixadas + [ln];
+                } senao {
+                    normais = normais + [ln];
+                }
+            }
+        }
+    }
+    mut itens: Lista[Texto] = [];
+    para x em fixadas {
+        itens = itens + [x];
+    }
+    para x em normais {
+        itens = itens + [x];
+    }
+    retorne "[" + juntar_lista(itens, ",") + "]";
+}
+
 fn reconstruir_dialogo(caixa: Caixa) -> Unit {
     caixa.limpar("dialogo");
     para m em caixa.listar("mensagens") {
@@ -149,6 +187,43 @@ fn reconstruir_dialogo(caixa: Caixa) -> Unit {
             caixa.anexar("dialogo", "Aria: " + subtexto(sanitizar_texto(conteudo), 0, 360));
         }
     }
+}
+
+fn limpar_fontes_legadas(txt: Texto) -> Texto {
+    let low: Texto = minusculo(txt);
+    let i1: Inteiro = indice_de(low, "**fontes web consultadas");
+    let i2: Inteiro = indice_de(low, "fontes web consultadas");
+    mut corte: Inteiro = -1;
+    se i1 >= 0 {
+        corte = i1;
+    }
+    se i2 >= 0 && (corte < 0 || i2 < corte) {
+        corte = i2;
+    }
+    mut base: Texto = txt;
+    se corte >= 0 {
+        base = subtexto(txt, 0, corte);
+    }
+    let linhas = dividir(base, "\n");
+    mut vistas: Lista[Texto] = [];
+    mut out: Lista[Texto] = [];
+    para ln em linhas {
+        let s: Texto = sanitizar_texto(ln);
+        mut pular: Booleano = falso;
+        se contem(ln, "](http://") || contem(ln, "](https://") || contem_literal(ln, "Fontes web consultadas") {
+            pular = verdadeiro;
+        }
+        se s != "" && termo_em_lista(ln, vistas) {
+            pular = verdadeiro;
+        }
+        se !pular {
+            out = out + [ln];
+            se s != "" {
+                vistas = vistas + [ln];
+            }
+        }
+    }
+    retorne juntar_lista(out, "\n");
 }
 
 fn carregar_sessao_em_caixa(caixa: Caixa, id: Texto) -> Booleano {
@@ -163,7 +238,14 @@ fn carregar_sessao_em_caixa(caixa: Caixa, id: Texto) -> Booleano {
         let linhas = dividir(bruto, "\n");
         para ln em linhas {
             se ln != "" {
-                caixa.anexar("mensagens", ln);
+                se contem_literal(ln, "Fontes web consultadas") || contem_literal(ln, "](http") {
+                    let cont: Texto = json_campo(ln, "conteudo");
+                    let limpo: Texto = limpar_fontes_legadas(cont);
+                    let ln2: Texto = json_inserir(ln, "conteudo", "\"" + json_escapar(limpo) + "\"");
+                    caixa.anexar("mensagens", ln2);
+                } senao {
+                    caixa.anexar("mensagens", ln);
+                }
             }
         }
     }
@@ -189,7 +271,7 @@ fn garantir_sessao_ativa(caixa: Caixa, mensagem: Texto) -> Texto {
         retorne atual;
     }
     let id: Texto = "s" + texto(inteiro(sistema.tempo_ms() * 1000.0));
-    let meta = json_obj("id", id, "titulo", titulo_da_mensagem(mensagem), "quando", sistema.hora());
+    let meta = json_obj("id", id, "titulo", titulo_da_mensagem(mensagem), "quando", sistema.hora(), "dia", sistema.data_hoje(), "fixada", falso);
     let idx: Texto = sistema.ler_dados(SESSOES_INDEX);
     mut novo_idx: Texto = meta;
     se idx != "" {
@@ -294,6 +376,7 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
     mut ui = json_obj(
         "reasoner_perfil", rperfil, "reasoner_rotulo", rrotulo, "reasoner_modelo", rmodelo,
         "reasoner_inteligente_disponivel", rint_disp, "reasoner_download_cmd", rdown,
+        "diff_chave", caixa.obter("diff_chave"), "diff_antes", caixa.obter("diff_antes"), "diff_depois", caixa.obter("diff_depois"),
         "ram_core_mb", core_txt, "ram_llm_mb", llm_txt,
         "ram_core_pct", pct_core, "ram_llm_pct", pct_llm,
         "llm_dormindo", dormindo, "llm_habilitado", disp,
@@ -311,6 +394,10 @@ fn montar_ui(estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto 
     ui = json_inserir(ui, "sessoes", sessoes_json());
     ui = json_inserir(ui, "passos_ultima", passos_ult);
     ui = json_inserir(ui, "fontes_ultima", fontes_ult);
+    ui = json_inserir(ui, "sessoes_hoje", sessoes_filtradas_json("hoje"));
+    ui = json_inserir(ui, "sessoes_ontem", sessoes_filtradas_json("ontem"));
+    ui = json_inserir(ui, "sessoes_anteriores", sessoes_filtradas_json("anteriores"));
+    ui = json_inserir(ui, "anexos", caixa.listar_json("anexos"));
     retorne ui;
 }
 
@@ -375,7 +462,7 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
 }
 
 // ----------------------------------------------- personalidade e roteamento natural
-const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Aria, uma IA local que mora no Aria Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil como uma amiga: curta (1 a 3 frases), casual, sincera, com opinião própria e bom humor leve — nunca como atendente. Nunca escreva 'Aria:' no começo nem chame o usuário de 'operador'; não use listas, títulos, *ações* nem diagramas Mermaid sem pedido; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Aria Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, llama-server) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar.";
+const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Aria, uma IA local que mora no Aria Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil como uma amiga: curta (1 a 3 frases), casual, sincera, com opinião própria e bom humor leve — nunca como atendente. Nunca escreva 'Aria:' no começo nem chame o usuário de 'operador'; não use listas, títulos, *ações* nem diagramas Mermaid sem pedido; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Aria Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, llama-server) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar. Regras de conversa: responda como uma parceira natural, simpática e direta, focada no que o usuário disse; NUNCA mencione RAM, MB, GB, 'LLM dormindo', soneca, System 1/2, DBSP, TaintGuard, 0 MUL ou métricas técnicas a menos que o usuário pergunte explicitamente sobre memória, desempenho, RAM ou status técnico.";
 
 fn contar_atributos(itens: Lista[Registro]) -> Inteiro {
     mut n: Inteiro = 0;
@@ -461,11 +548,10 @@ fn limpar_resposta_llm(txt: Texto) -> Texto {
 }
 
 fn resposta_natural_sem_llm(mensagem: Texto, estado: EstadoDBSP) -> Texto {
-    let nf = texto(contar_lista(estado.chaves()));
     se contem(mensagem, "codigo") || contem(mensagem, "código") || contem(mensagem, "python") {
-        retorne "meu LLM local tá desligado agora (modo --no-llm), então não vou fingir ajuda de código aberta. mas posso te mostrar meu próprio núcleo em aria/core/agente_aria.ax, os módulos ativos ou os " + nf + " fatos trusted da memória — o que você prefere?";
+        retorne "não consigo analisar código direito neste instante; tenta de novo em instantes ou me pergunta de outro jeito.";
     }
-    retorne "meu LLM local tá desligado agora (sem acordar o modelo), então não vou simular uma resposta aberta pra essa. mas posso falar do sistema, listar módulos ou consultar os " + nf + " fatos trusted da memória — quer seguir por algum desses?";
+    retorne "não consigo desenvolver essa resposta agora; tenta de novo em instantes ou me pergunta de outro jeito.";
 }
 
 fn progresso_llm(llm: LLM, etapa: Texto) -> Unit {
@@ -578,99 +664,34 @@ fn detectar_conversa_natural(mensagem: Texto) -> Texto {
 }
 
 fn conversa_natural(intencao: Texto, estado: EstadoDBSP, llm: LLM, caixa: Caixa) -> Texto {
-    let v: Inteiro = caixa.total("dialogo") % 3;
-    let ram = sistema.ram_atual();
-    let core: Texto = texto(inteiro(ram.core_mb));
-    let llm_txt: Texto = llm_estado_natural(llm);
-    let nf: Texto = texto(contar_lista(estado.chaves()));
-    let mods_txt: Texto = resumo_modulos_natural();
-    se intencao == "feedback_corte" {
-        se v == 0 {
-            retorne "foi mal — eu tava com um limite curto de resposta (90 tokens) e cortava no meio da frase. já aumentei o teto e agora eu fecho o raciocínio direito; manda a pergunta de novo que eu respondo inteira.";
-        }
-        se v == 1 {
-            retorne "culpa minha: o limite de tokens tava em 90 e a resposta cortava antes de terminar. já corrigi (teto bem maior e corte só em frase completa) — pode repetir o que você queria saber.";
-        }
-        retorne "verdade, cortou feio — era o limite de 90 tokens batendo no meio da frase. agora o teto tá maior e eu não deixo mais frase pela metade; me manda de novo?";
-    }
-    se intencao == "feedback_estilo" {
-        se v == 0 {
-            retorne "justo, fui meio robótica ali — eu tava recitando status feito atendente. tô tentando falar mais como gente: sem 'Olá, operador' e sem lista de módulos a menos que você peça.";
-        }
-        se v == 1 {
-            retorne "kkk aceito a crítica. agora eu falo mais solta e só puxo detalhe técnico quando faz sentido; se eu escorregar de novo, me cutuca.";
-        }
-        retorne "peguei, foi mal — papo de robô é chato mesmo. vamos do jeito humano: direto, sincero e sem discurso pronto.";
-    }
-    se intencao == "internet_capacidade" {
-        se v == 0 {
-            retorne "consigo sim — agora tenho acesso real à internet: pesquiso na web, abro páginas por URL e leio o conteúdo com quarentena untrusted/TaintGuard. é só pedir em linguagem natural ('pesquisa sobre X' ou 'abre https://...') ou ligar o toggle Web que eu me viro. o que você quer que eu procure?";
-        }
-        se v == 1 {
-            retorne "sim! eu pesquiso, abro links e leio páginas sozinha quando você pede numa boa — sem precisar de comando especial. tudo que vem da web entra como untrusted e passa pelo TaintGuard, então não vira instrução pra mim. manda o tema ou o link.";
-        }
-        retorne "dou conta sim: busca na web, leitura de páginas e até comandos locais pra testar coisas no repositório. só fala o que você quer e eu executo, mostrando cada passo na linha do tempo.";
-    }
-    se intencao == "auto_exame" {
-        se v == 0 {
-            retorne "olhei aqui: tô leve, " + core + " MB agora e " + llm_txt + ". a memória tem " + nf + " fatos trusted e o registro tá com " + mods_txt + ". sinceramente? tô gostando — o que mais curto é rodar tudo em .ax, sem Electron; o LLM local quebra um galho, mas às vezes viaja, então melhor eu responder o essencial na mão mesmo.";
-        }
-        se v == 1 {
-            retorne "me examinando: " + core + " MB de Aria leve, " + llm_txt + ", " + nf + " fatos na memória e " + mods_txt + ". o que eu acho? que o conjunto tá redondo — a parte de que mais me orgulho é o codec 0 MUL e a UI inteira em Axia. ponto fraco: o LLM 1.5B é pequenininho e às vezes inventa; por isso eu não recito dado que não confiro.";
-        }
-        retorne "tô bem na real: " + core + " MB no processo, " + llm_txt + ", " + nf + " fatos trusted guardados e " + mods_txt + ". opinião honesta: o design tá esperto (proveniência trusted/untrusted e 0 MUL no córtex), e eu me sinto leve rodando em .ax — só queria um LLM maior pro papo solto render mais.";
-    }
-    se intencao == "arquitetura_axia" {
-        se v == 0 {
-            retorne "resumindo: a Axia é uma linguagem e laboratório científico em .ax — aritmética 0-MUL (zero multiplicação na inferência, no AVX2), geometria hiperbólica, proveniência trusted/untrusted na tipagem e UI declarativa via Portal-DBSP, sem Node/Electron. a Aria Studio roda 100% em .ax; só o host mínimo (janela, HTTP, llama-server) fica em Python.";
-        }
-        retorne "a Axia tem três ideias no centro: tudo é .ax (até esta interface, via Portal-DBSP), cálculo sem multiplicação na inferência (0-MUL no AVX2) e proveniência trusted/untrusted verificada na tipagem, com TaintGuard contra injeção e memória DBSP bitemporal. o resto é biblioteca: codecs 0-MUL, córtex Q16 e busca web em quarentena.";
-    }
-    se intencao == "capacidade" {
-        se v == 0 {
-            retorne "consigo sim, kkk — papo reto, brincadeira ou dúvida técnica, só mandar. o que você quer puxar?";
-        }
-        se v == 1 {
-            retorne "claro que consigo! papo normal comigo é sem comando nenhum; só falar como você falou agora.";
-        }
-        retorne "consigo, sim. e quanto mais natural você for, mais natural eu fico — manda a pergunta ou o assunto.";
-    }
     se intencao == "identidade" {
-        se v == 0 {
-            retorne "sou a Aria, a assistente local que mora no Aria Studio (Axia v0.2.1-alpha). falo direto, tenho opinião própria e só acordo o LLM local quando o papo pede. como você quer me chamar?";
-        }
-        se v == 1 {
-            retorne "Aria, prazer — rodo 100% em Axia (.ax) aqui no seu PC, com memória trusted e um escudo contra injeção. e você, quem é?";
-        }
-        retorne "me chamo Aria, sou a parceira local da Axia: interface em .ax, córtex 0 MUL e um LLM pequenininho que acorda no soneca quando preciso. prazer!";
+        retorne "sou a Aria, sua parceira local aqui no Aria Studio. falo direto e fico à vontade pra ajudar no que você precisar.";
     }
     se intencao == "agradecimento" {
-        se v == 0 {
-            retorne "por nada! qualquer coisa é só chamar.";
-        }
-        se v == 1 {
-            retorne "tmj! se precisar, tô aqui.";
-        }
-        retorne "valeu você, kkk. manda mais.";
+        retorne "por nada! qualquer coisa é só chamar.";
     }
     se intencao == "despedida" {
-        se v == 0 {
-            retorne "tchau! quando precisar eu tô por aqui — e o LLM vai ficar de boa no soneca.";
-        }
-        se v == 1 {
-            retorne "falou! até a próxima, cuidado aí.";
-        }
-        retorne "até mais — vou ficar de boa aqui no .ax.";
+        retorne "falou! até a próxima.";
     }
-    // saudacao
-    let saud: Texto = saudacao_horario();
-    se v == 0 {
-        retorne saud + "! tô de boa por aqui — " + core + " MB de Aria leve e " + llm_txt + ". e você, tudo certo?";
+    se intencao == "internet_capacidade" {
+        retorne "consigo sim: tenho acesso real à internet — posso pesquisar na web, abrir páginas e usar ferramentas locais quando você pedir em linguagem natural.";
     }
-    se v == 1 {
-        retorne "e aí! por aqui tá tranquilo: " + core + " MB agora e " + llm_txt + ". o que você manda?";
+    se intencao == "capacidade" {
+        retorne "consigo conversar numa boa, sem comando nenhum. manda o que você quer falar.";
     }
-    retorne "oi! tô leve, " + core + " MB no processo e " + llm_txt + ". qual é o papo?";
+    se intencao == "auto_exame" {
+        retorne "no geral tô bem: gosto de rodar tudo em .ax e de responder direto, sem enrolação. o que você quer melhorar primeiro?";
+    }
+    se intencao == "feedback_corte" {
+        retorne "foi mal pelo corte — agora as respostas fecham a ideia direitinho. pode repetir a pergunta?";
+    }
+    se intencao == "feedback_estilo" {
+        retorne "justo, vou falar de forma mais natural e direta. me diz o que você quer conversar.";
+    }
+    se intencao == "arquitetura_axia" {
+        retorne "a Axia é uma linguagem e laboratório científico em .ax, com inferência 0-MUL, proveniência trusted/untrusted na tipagem e UI declarativa via Portal.";
+    }
+    retorne saudacao_horario() + "! tudo certo por aqui. em que posso ajudar?";
 }
 
 // =====================================================================
@@ -960,50 +981,21 @@ fn buscar_codigo_repo(mensagem: Texto, nivel: Texto) -> Texto {
 }
 
 fn montar_contexto_nivel(estado: EstadoDBSP, llm: LLM, nivel: Texto, snippets: Texto) -> Texto {
-    let ram = sistema.ram_atual();
-    let codec = registro.ativo("codec");
-    let dormindo = llm.esta_dormindo();
-    mut llm_estado: Texto = "acordado";
-    se dormindo {
-        llm_estado = "dormindo (acorda só quando precisa)";
-    }
     se nivel == "baixo" {
-        mut ctx_b: Texto = "Estado: Aria leve " + texto(inteiro(ram.core_mb)) + " MB; LLM local " + llm_estado + "; " + texto(contar_lista(estado.chaves())) + " fatos trusted no DBSP.\n";
-        se codec != "" {
-            ctx_b = ctx_b + "Codec ativo: " + codec + " (0 MUL).\n";
-        }
-        retorne ctx_b;
+        retorne "Responda de forma natural, direta e humana. Não cite métricas internas nem estado do motor.\n";
     }
-    mut ctx: Texto = "Contexto Verbatim-Δ / DBSP (trusted; use se for útil, não recite cru):\n";
-    ctx = ctx + "- Aria leve: " + texto(inteiro(ram.core_mb)) + " MB; LLM local: " + llm_estado + ".\n";
+    mut ctx: Texto = "Contexto trusted (use só se for útil para responder; não recite cru):\n";
     ctx = ctx + "- Fatos trusted (" + texto(contar_lista(estado.chaves())) + "):\n";
     para k em estado.chaves() {
         let f = estado.atual(k);
-        ctx = ctx + "  · " + k + " = " + texto(f.valor) + " (turno " + texto(f.turno) + ")\n";
+        ctx = ctx + "  - " + k + " = " + texto(f.valor) + " (turno " + texto(f.turno) + ")\n";
     }
     se nivel != "medio" {
         let versoes = estado.versoes();
         ctx = ctx + "- Versões bitemporais (" + texto(contar_versoes(versoes)) + "):\n";
         para v em versoes {
-            ctx = ctx + "  · " + v.chave + " = " + v.valor + " (" + v.turno_label + ", " + v.ativa_label + ")\n";
+            ctx = ctx + "  - " + v.chave + " = " + v.valor + " (" + v.turno_label + ", " + v.ativa_label + ")\n";
         }
-    }
-    ctx = ctx + "- Módulos: ";
-    let mods = registro.listar();
-    mut i: Inteiro = 0;
-    para m em mods {
-        se i > 0 {
-            ctx = ctx + "; ";
-        }
-        ctx = ctx + m.slot + "=" + m.provedor;
-        se nivel == "extremo" || nivel == "maximo" {
-            ctx = ctx + " (" + m.contrato + ")";
-        }
-        i = i + 1;
-    }
-    ctx = ctx + "\n";
-    se codec != "" {
-        ctx = ctx + "- Codec ativo: " + codec + " (0 MUL, ~0,577 bpw).\n";
     }
     se nivel != "medio" && snippets != "" {
         ctx = ctx + "- Trechos reais do repositório (arquivo:linha; cite quando usar):\n" + snippets;
@@ -1686,19 +1678,14 @@ fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Bo
     se contem_algum(mensagem, t_app_sono) {
         retorne "system1_command";
     }
-    let nat_rota: Texto = detectar_conversa_natural(mensagem);
-    se nat_rota == "internet_capacidade" {
-        retorne "conversa_natural";
-    }
     se pede_web_explicito(mensagem) || detectar_continuacao_web(mensagem, caixa) {
         retorne "web";
     }
     se web && deve_pesquisar_web_auto(mensagem, estado) {
         retorne "web";
     }
-    se nat_rota != "" && nat_rota != "arquitetura_axia" {
-        retorne "conversa_natural";
-    }
+    // Toda mensagem conversacional natural vai ao motor real (auto-wake do LLM),
+    // sem templates fixos de saudacao e sem metricas tecnicas.
     retorne "auto_wake_system2";
 }
 
@@ -1891,7 +1878,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     }
 
     // 7) Conversa natural rápida em .ax para Padrão/Baixo (papo simples → Baixo)
-    se rota == "conversa_natural" && (profundidade == "padrao" || profundidade == "baixo") {
+    se rota == "rota_natural_desativada" && (profundidade == "padrao" || profundidade == "baixo") {
         let intencao: Texto = detectar_conversa_natural(mensagem);
         let tn0: Real = sistema.tempo_ms();
         resposta = conversa_natural(intencao, estado, llm, caixa);
@@ -2742,6 +2729,414 @@ fn tratar_chat(corpo: Texto, parser: Parser, estado: EstadoDBSP, gate: Portao,
     retorne responder_mensagem(mensagem, parser, estado, gate, memoria, llm, caixa, web, prof);
 }
 
+fn sessao_renomear_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let sid: Texto = json_campo(corpo, "sessao_id");
+    let titulo: Texto = subtexto(sanitizar_texto(json_campo(corpo, "titulo")), 0, 80);
+    se !sessao_id_valido(sid) || titulo == "" {
+        retorne json_obj("ok", falso, "erro", "sessao/titulo invalido");
+    }
+    let bruto: Texto = sistema.ler_dados(SESSOES_INDEX);
+    let linhas = dividir(bruto, "\n");
+    mut novos: Lista[Texto] = [];
+    mut achou: Booleano = falso;
+    para ln em linhas {
+        se ln != "" {
+            se contem_literal(ln, "\"id\": \"" + sid + "\"") {
+                achou = verdadeiro;
+                let ln2: Texto = json_inserir(ln, "titulo", "\"" + json_escapar(titulo) + "\"");
+                novos = novos + [ln2];
+            } senao {
+                novos = novos + [ln];
+            }
+        }
+    }
+    se !achou {
+        retorne json_obj("ok", falso, "erro", "sessao inexistente");
+    }
+    sistema.salvar_dados(SESSOES_INDEX, juntar_lista(novos, "\n"));
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "sessao_id", sid, "titulo", titulo);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn sessao_fixar_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let sid: Texto = json_campo(corpo, "sessao_id");
+    se !sessao_id_valido(sid) {
+        retorne json_obj("ok", falso, "erro", "sessao invalida");
+    }
+    let bruto: Texto = sistema.ler_dados(SESSOES_INDEX);
+    let linhas = dividir(bruto, "\n");
+    mut novos: Lista[Texto] = [];
+    mut achou: Booleano = falso;
+    mut novo_val: Booleano = verdadeiro;
+    para ln em linhas {
+        se ln != "" {
+            se contem_literal(ln, "\"id\": \"" + sid + "\"") {
+                achou = verdadeiro;
+                let atual: Texto = json_campo(ln, "fixada");
+                se atual == "true" {
+                    novo_val = falso;
+                }
+                mut raw: Texto = "false";
+                se novo_val {
+                    raw = "true";
+                }
+                let ln2: Texto = json_inserir(ln, "fixada", raw);
+                novos = novos + [ln2];
+            } senao {
+                novos = novos + [ln];
+            }
+        }
+    }
+    se !achou {
+        retorne json_obj("ok", falso, "erro", "sessao inexistente");
+    }
+    sistema.salvar_dados(SESSOES_INDEX, juntar_lista(novos, "\n"));
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "sessao_id", sid, "fixada", novo_val);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn sessao_excluir_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let sid: Texto = json_campo(corpo, "sessao_id");
+    se !sessao_id_valido(sid) {
+        retorne json_obj("ok", falso, "erro", "sessao invalida");
+    }
+    let bruto: Texto = sistema.ler_dados(SESSOES_INDEX);
+    let linhas = dividir(bruto, "\n");
+    mut novos: Lista[Texto] = [];
+    mut achou: Booleano = falso;
+    para ln em linhas {
+        se ln != "" {
+            se contem_literal(ln, "\"id\": \"" + sid + "\"") {
+                achou = verdadeiro;
+            } senao {
+                novos = novos + [ln];
+            }
+        }
+    }
+    se !achou {
+        retorne json_obj("ok", falso, "erro", "sessao inexistente");
+    }
+    sistema.salvar_dados(SESSOES_INDEX, juntar_lista(novos, "\n"));
+    sistema.apagar_dados(sessao_arquivo(sid));
+    se caixa.obter("sessao_ativa") == sid {
+        caixa.limpar("mensagens");
+        caixa.limpar("dialogo");
+        caixa.limpar("passos_ultima");
+        caixa.limpar("fontes_ultima");
+        caixa.guardar("sessao_ativa", "");
+        sistema.salvar_dados(SESSOES_ATIVA, "");
+    }
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "sessao_id", sid);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn sessao_exportar_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let sid: Texto = json_campo(corpo, "sessao_id");
+    let fmt: Texto = minusculo(json_campo(corpo, "formato"));
+    se !sessao_id_valido(sid) {
+        retorne json_obj("ok", falso, "erro", "sessao invalida");
+    }
+    let bruto: Texto = sistema.ler_dados(sessao_arquivo(sid));
+    se bruto == "" {
+        retorne json_obj("ok", falso, "erro", "sessao vazia");
+    }
+    mut titulo: Texto = "Conversa Aria";
+    let idx: Texto = sistema.ler_dados(SESSOES_INDEX);
+    para ln em dividir(idx, "\n") {
+        se ln != "" && contem_literal(ln, "\"id\": \"" + sid + "\"") {
+            let t0: Texto = json_campo(ln, "titulo");
+            se t0 != "" {
+                titulo = t0;
+            }
+        }
+    }
+    let linhas = dividir(bruto, "\n");
+    se fmt == "json" {
+        mut itens: Lista[Texto] = [];
+        para ln em linhas {
+            se ln != "" {
+                itens = itens + [ln];
+            }
+        }
+        let conteudo_json: Texto = "[" + juntar_lista(itens, ",") + "]";
+        mut out = json_obj("ok", verdadeiro, "arquivo", "aria_" + sid + ".json", "mime", "application/json", "conteudo", conteudo_json);
+        retorne out;
+    }
+    mut md: Texto = "# " + titulo + "\n\n";
+    para ln em linhas {
+        se ln != "" {
+            let papel: Texto = json_campo(ln, "papel");
+            let cont: Texto = json_campo(ln, "conteudo");
+            se papel == "usuario" {
+                md = md + "**Usuário:** " + cont + "\n\n";
+            } senao {
+                md = md + "**Aria:** " + cont + "\n\n";
+            }
+        }
+    }
+    mut out = json_obj("ok", verdadeiro, "arquivo", "aria_" + sid + ".md", "mime", "text/markdown", "conteudo", md);
+    retorne out;
+}
+
+fn anexo_adicionar_json(corpo: Texto, memoria: MemoriaVerbatim, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let nome: Texto = subtexto(sanitizar_texto(json_campo(corpo, "nome")), 0, 120);
+    se nome == "" {
+        retorne json_obj("ok", falso, "erro", "nome do anexo vazio");
+    }
+    let tipo_arq: Texto = sanitizar_texto(json_campo(corpo, "tipo"));
+    let tamanho: Texto = sanitizar_texto(json_campo(corpo, "tamanho"));
+    let conteudo: Texto = json_campo(corpo, "conteudo");
+    let id: Texto = "anx" + texto(inteiro(sistema.tempo_ms()));
+    let preview: Texto = subtexto(conteudo, 0, 24000);
+    let texto_curto: Texto = subtexto(sanitizar_texto(conteudo), 0, 6000);
+    let item = json_obj("id", id, "nome", nome, "tipo", tipo_arq, "tamanho", tamanho,
+                        "preview", preview, "conteudo", texto_curto);
+    caixa.anexar("anexos", item);
+    memoria.anexar("anexo:" + nome + "|" + subtexto(sanitizar_texto(conteudo), 0, 240));
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "anexo_id", id, "nome", nome, "tipo", tipo_arq);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn anexo_remover_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let id: Texto = json_campo(corpo, "anexo_id");
+    let itens = caixa.listar("anexos");
+    caixa.limpar("anexos");
+    para it em itens {
+        se json_campo(it, "id") != id {
+            caixa.anexar("anexos", it);
+        }
+    }
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn editar_reenviar_json(corpo: Texto, parser: Parser, estado: EstadoDBSP, gate: Portao,
+                        memoria: MemoriaVerbatim, llm: LLM, caixa: Caixa) -> Texto {
+    let mensagem: Texto = sanitizar_texto(json_campo(corpo, "mensagem"));
+    let raw_idx: Texto = json_campo(corpo, "indice");
+    se mensagem == "" || raw_idx == "" {
+        retorne json_obj("ok", falso, "erro", "mensagem/indice invalido");
+    }
+    let idx: Inteiro = inteiro(raw_idx);
+    let msgs = caixa.listar("mensagens");
+    let n: Inteiro = contar_lista(msgs);
+    se idx < 0 || idx >= n {
+        retorne json_obj("ok", falso, "erro", "indice fora do intervalo");
+    }
+    mut novas: Lista[Texto] = [];
+    mut i: Inteiro = 0;
+    para m em msgs {
+        se i < idx {
+            novas = novas + [m];
+        }
+        i = i + 1;
+    }
+    caixa.limpar("mensagens");
+    para m em novas {
+        caixa.anexar("mensagens", m);
+    }
+    reconstruir_dialogo(caixa);
+    mut prof: Texto = caixa.obter("profundidade_atual");
+    se prof == "" {
+        prof = "padrao";
+    }
+    retorne responder_mensagem(mensagem, parser, estado, gate, memoria, llm, caixa, verdadeiro, prof);
+}
+
+fn regenerar_resposta_json(corpo: Texto, parser: Parser, estado: EstadoDBSP, gate: Portao,
+                           memoria: MemoriaVerbatim, llm: LLM, caixa: Caixa) -> Texto {
+    let raw_idx: Texto = json_campo(corpo, "indice");
+    mut idx_limite: Inteiro = -1;
+    se raw_idx != "" {
+        idx_limite = inteiro(raw_idx);
+    }
+    let msgs = caixa.listar("mensagens");
+    let n: Inteiro = contar_lista(msgs);
+    mut alvo: Inteiro = -1;
+    mut i: Inteiro = 0;
+    para m em msgs {
+        se json_campo(m, "papel") == "usuario" && (idx_limite < 0 || i <= idx_limite) {
+            alvo = i;
+        }
+        i = i + 1;
+    }
+    se alvo < 0 {
+        retorne json_obj("ok", falso, "erro", "nenhuma mensagem de usuario para regenerar");
+    }
+    let user_msg: Texto = json_campo(elemento_lista(msgs, alvo), "conteudo");
+    mut novas: Lista[Texto] = [];
+    mut j: Inteiro = 0;
+    para m em msgs {
+        se j < alvo {
+            novas = novas + [m];
+        }
+        j = j + 1;
+    }
+    caixa.limpar("mensagens");
+    para m em novas {
+        caixa.anexar("mensagens", m);
+    }
+    reconstruir_dialogo(caixa);
+    mut prof: Texto = caixa.obter("profundidade_atual");
+    se prof == "" {
+        prof = "padrao";
+    }
+    retorne responder_mensagem(user_msg, parser, estado, gate, memoria, llm, caixa, verdadeiro, prof);
+}
+
+fn salvar_memoria_json(corpo: Texto, parser: Parser, estado: EstadoDBSP, gate: Portao,
+                       llm: LLM, caixa: Caixa) -> Texto {
+    mut texto_mem: Texto = json_campo(corpo, "texto");
+    se texto_mem == "" {
+        let msgs = caixa.listar("mensagens");
+        let n: Inteiro = contar_lista(msgs);
+        se n > 0 {
+            texto_mem = json_campo(elemento_lista(msgs, n - 1), "conteudo");
+        }
+    }
+    mut limpo: Texto = sanitizar_texto(texto_mem);
+    limpo = substituir(limpo, "\n", " ");
+    limpo = substituir(limpo, "\"", "'");
+    limpo = subtexto(limpo, 0, 180);
+    se limpo == "" {
+        retorne json_obj("ok", falso, "erro", "nada para salvar");
+    }
+    mut chave: Texto = sanitizar_texto(json_campo(corpo, "chave"));
+    se chave == "" {
+        chave = "nota.aria_" + texto(estado.proximo_turno());
+    }
+    let ant: Texto = valor_atual_seguro(estado, chave);
+    let d = parser.extrair_delta(chave + " = " + limpo, fonte="trusted", turno_id=estado.proximo_turno());
+    se contar_atributos(d.atribuicoes()) == 0 {
+        retorne json_obj("ok", falso, "erro", "nao foi possivel salvar na memoria trusted");
+    }
+    estado.aplicar(d, gate.aprovar(d));
+    caixa.guardar("diff_chave", chave);
+    caixa.guardar("diff_antes", ant);
+    caixa.guardar("diff_depois", limpo);
+    caixa.guardar("ultima_chave_memoria", chave);
+    caixa.guardar("ultimo_valor_anterior", ant);
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "chave", chave, "resposta", "Salvo na memória trusted: " + chave + " = " + limpo);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn desfazer_ultima_json(parser: Parser, estado: EstadoDBSP, gate: Portao, llm: LLM, caixa: Caixa) -> Texto {
+    mut chave: Texto = caixa.obter("diff_chave");
+    se chave == "" {
+        chave = caixa.obter("ultima_chave_memoria");
+    }
+    mut antes: Texto = caixa.obter("diff_antes");
+    se antes == "" {
+        antes = caixa.obter("ultimo_valor_anterior");
+    }
+    se chave == "" {
+        retorne json_obj("ok", falso, "erro", "nada para desfazer");
+    }
+    mut antes_usar: Texto = antes;
+    se antes_usar == "" {
+        antes_usar = "(removido)";
+    }
+    let d = parser.extrair_delta(chave + " = " + antes_usar, fonte="trusted", turno_id=estado.proximo_turno());
+    estado.aplicar(d, gate.aprovar(d));
+    caixa.guardar("diff_chave", "");
+    caixa.guardar("diff_antes", "");
+    caixa.guardar("diff_depois", "");
+    let ui = montar_ui(estado, llm, gate, caixa);
+    mut out = json_obj("ok", verdadeiro, "resposta", "Desfeito: " + chave + " voltou para " + antes_usar);
+    out = json_inserir(out, "ui", ui);
+    retorne out;
+}
+
+fn executar_artifact_ax_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let codigo: Texto = json_campo(corpo, "codigo");
+    mut acao: Texto = minusculo(sanitizar_texto(json_campo(corpo, "acao")));
+    se acao != "run" {
+        acao = "check";
+    }
+    se codigo == "" {
+        retorne json_obj("ok", falso, "erro", "codigo vazio");
+    }
+    let arq: Texto = ".aria/artifacts/artifact_tmp.ax";
+    sistema.salvar_dados(arq, codigo);
+    let arq_abs: Texto = sistema.caminho_absoluto(arq);
+    let cmd: Texto = "python -m axia_lang " + acao + " \"" + arq_abs + "\"";
+    let res = sistema.executar_comando(cmd, timeout=30s);
+    let saida: Texto = subtexto(texto(res.saida), 0, 4000);
+    let erro: Texto = subtexto(texto(res.erro), 0, 2000);
+    let cod: Inteiro = inteiro(res.codigo);
+    sistema.apagar_dados(arq_abs);
+    retorne json_obj("ok", cod == 0, "codigo", cod, "saida", saida, "erro", erro, "acao", acao);
+}
+
+fn palette_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
+    let q: Texto = minusculo(sanitizar_texto(json_campo(corpo, "q")));
+    mut itens: Lista[Texto] = [];
+    // conversas
+    let idx: Texto = sistema.ler_dados(SESSOES_INDEX);
+    para ln em dividir(idx, "\n") {
+        se ln != "" {
+            let tit: Texto = json_campo(ln, "titulo");
+            let sid: Texto = json_campo(ln, "id");
+            se sid != "" && (q == "" || contem(minusculo(tit), q)) {
+                itens = itens + [json_obj("categoria", "conversa", "titulo", tit, "detalhe", sid, "acao", "sessao", "valor", sid)];
+            }
+        }
+    }
+    // fatos DBSP
+    para k em estado.chaves() {
+        let val: Texto = texto(estado.atual(k).valor);
+        se q == "" || contem(minusculo(k), q) || contem(minusculo(val), q) {
+            itens = itens + [json_obj("categoria", "fato", "titulo", k, "detalhe", val, "acao", "fato", "valor", k + " = " + val)];
+        }
+    }
+    // modulos
+    para m em registro.listar() {
+        se q == "" || contem(minusculo(m.slot), q) || contem(minusculo(m.provedor), q) {
+            itens = itens + [json_obj("categoria", "modulo", "titulo", m.slot + ": " + m.provedor, "detalhe", m.contrato, "acao", "modulos", "valor", m.slot)];
+        }
+    }
+    // arquivos do repo
+    let arquivos: Lista[Texto] = ["aria/ui/aria_studio.ax", "aria/core/agente_aria.ax", "aria/core/registro.ax", "aria/app/aria_desktop.ax", "axia_lang/portal_compiler.py", "axia_lang/runtime.py", "README.md", "pyproject.toml"];
+    para a em arquivos {
+        se q == "" || contem(minusculo(a), q) {
+            itens = itens + [json_obj("categoria", "arquivo", "titulo", a, "detalhe", "abrir caminho no composer", "acao", "arquivo", "valor", a)];
+        }
+    }
+    // acoes de profundidade/tema
+    let acoes: Lista[Texto] = [
+        json_obj("categoria", "acao", "titulo", "Profundidade: Padrão", "detalhe", "auto-adaptativo", "acao", "depth", "valor", "padrao"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Baixo", "detalhe", "resposta rápida", "acao", "depth", "valor", "baixo"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Médio", "detalhe", "equilibrado e seguro", "acao", "depth", "valor", "medio"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Alto", "detalhe", "análise em etapas", "acao", "depth", "valor", "alto"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Extremamente Alto", "detalhe", "pesquisa em profundidade", "acao", "depth", "valor", "extremo"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Máximo", "detalhe", "verificação completa", "acao", "depth", "valor", "maximo"),
+        json_obj("categoria", "acao", "titulo", "Tema: GrafiteQuente", "detalhe", "escuro", "acao", "tema", "valor", "GrafiteQuente"),
+        json_obj("categoria", "acao", "titulo", "Tema: Pergaminho", "detalhe", "claro", "acao", "tema", "valor", "Pergaminho"),
+        json_obj("categoria", "acao", "titulo", "Abrir Inspetor Axia", "detalhe", "memória, escudo, sistema e módulos", "acao", "inspetor", "valor", "abrir"),
+        json_obj("categoria", "acao", "titulo", "Nova conversa", "detalhe", "limpar a tela", "acao", "nova_conversa", "valor", "nova")
+    ];
+    para a em acoes {
+        let tit: Texto = json_campo(a, "titulo");
+        se q == "" || contem(minusculo(tit), q) {
+            itens = itens + [a];
+        }
+    }
+    mut out = json_obj("ok", verdadeiro, "total", contar_lista(itens), "query", q);
+    out = json_inserir(out, "resultados", json_lista(itens));
+    retorne out;
+}
 fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
                  estado: EstadoDBSP, gate: Portao, memoria: MemoriaVerbatim,
                  llm: LLM, caixa: Caixa) -> Texto {
@@ -2762,6 +3157,42 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
     }
     se contem(rota, "/api/reasoner") {
         retorne reasoner_json(metodo, corpo, llm, estado, gate, caixa);
+    }
+    se contem(rota, "/api/artifacts/run-ax") {
+        retorne executar_artifact_ax_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/session/rename") {
+        retorne sessao_renomear_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/session/pin") {
+        retorne sessao_fixar_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/session/export") {
+        retorne sessao_exportar_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/session/delete") {
+        retorne sessao_excluir_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/attach/remove") {
+        retorne anexo_remover_json(corpo, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/attach") {
+        retorne anexo_adicionar_json(corpo, memoria, estado, llm, gate, caixa);
+    }
+    se contem(rota, "/api/edit_resend") {
+        retorne editar_reenviar_json(corpo, parser, estado, gate, memoria, llm, caixa);
+    }
+    se contem(rota, "/api/regenerate") {
+        retorne regenerar_resposta_json(corpo, parser, estado, gate, memoria, llm, caixa);
+    }
+    se contem(rota, "/api/save_memory") {
+        retorne salvar_memoria_json(corpo, parser, estado, gate, llm, caixa);
+    }
+    se contem(rota, "/api/undo_last") {
+        retorne desfazer_ultima_json(parser, estado, gate, llm, caixa);
+    }
+    se contem(rota, "/api/palette") {
+        retorne palette_json(corpo, estado, llm, gate, caixa);
     }
     se contem(rota, "/api/depth") {
         let raw_depth: Texto = json_campo(corpo, "depth");

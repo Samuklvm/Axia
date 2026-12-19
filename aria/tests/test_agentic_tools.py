@@ -166,11 +166,12 @@ def test_internet_linguagem_natural_url_e_html_capability_offline(app_offline):
     base = app_offline
     h0 = requests.get(base + "/api/state", timeout=10).json()["hash"]
 
-    # capacidade de internet (resposta natural em .ax, sem acordar LLM)
+    # capacidade de internet: conversa natural vai ao auto-wake (fallback limpo offline)
     cap = _chat(base, "voce conseguiria acessar a internet e aprende por conta propria mais sobre programacao?")
-    assert cap["rota"] == "conversa_natural" and cap["decisao"] == "conversa_natural_ax"
+    assert cap["rota"] == "auto_wake_system2"
     assert "internet" in cap["resposta"].lower() and ("pesquis" in cap["resposta"].lower() or "abro" in cap["resposta"].lower())
-    assert all(p["nome"] != "LLM Local" for p in cap["passos"])
+    assert any(p["nome"] == "LLM Local" and "desligado" in p["detalhe"] for p in cap["passos"])
+    assert all(p["nome"] != "Ferramenta: comando local" for p in cap["passos"])
 
     # pedido natural de pesquisa vira rota web mesmo com toggle Web desligado,
     # e a consulta longa é simplificada (sem /web e sem palavras vazias)

@@ -1242,7 +1242,7 @@ class TypeChecker:
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
             if method == "ler_config":
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
-            if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora"):
+            if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora", "data_hoje", "data_ontem", "caminho_absoluto"):
                 return TypeInfo("Texto", provenance="trusted")
             if method == "arquivo_existe":
                 for a in call.args:
@@ -1252,6 +1252,10 @@ class TypeChecker:
                 for a in call.args:
                     self.infer_expr(a.value, ctx)
                 return TypeInfo("Texto", provenance="trusted")
+            if method == "apagar_dados":
+                for a in call.args:
+                    self.infer_expr(a.value, ctx)
+                return TypeInfo("Booleano", provenance="trusted")
             if method == "listar_arquivos":
                 for a in call.args:
                     self.infer_expr(a.value, ctx)

@@ -148,6 +148,35 @@ portal AriaStudio {
     estado_ui modulos: Lista[Texto] = [];
     estado_ui modulos_total: Inteiro = 0;
     estado_ui update_texto: Texto = "";
+    estado_ui sessoes_hoje: Lista[Texto] = [];
+    estado_ui sessoes_ontem: Lista[Texto] = [];
+    estado_ui sessoes_anteriores: Lista[Texto] = [];
+    estado_ui anexos: Lista[Texto] = [];
+    estado_ui resposta_stream: Texto = "";
+    estado_ui fontes_stream: Lista[Texto] = [];
+    estado_ui parando: Booleano = false;
+    estado_ui editando_ativo: Booleano = false;
+    estado_ui editando_indice: Inteiro = -1;
+    estado_ui editando_texto: Texto = "";
+    estado_ui regen_indice: Inteiro = -1;
+    estado_ui memoria_texto: Texto = "";
+    estado_ui renomeando_sessao: Texto = "";
+    estado_ui renomeando_titulo: Texto = "";
+    estado_ui artifact_aberto: Booleano = false;
+    estado_ui artifact_titulo: Texto = "Artifact";
+    estado_ui artifact_linguagem: Texto = "texto";
+    estado_ui artifact_codigo: Texto = "";
+    estado_ui artifact_aba: Texto = "codigo";
+    estado_ui artifact_saida: Texto = "";
+    estado_ui artifact_saida_ok: Booleano = true;
+    estado_ui paleta_aberta: Booleano = false;
+    estado_ui paleta_busca: Texto = "";
+    estado_ui paleta_resultados: Lista[Texto] = [];
+    estado_ui autocomplete_aberto: Booleano = false;
+    estado_ui autocomplete_opcoes: Lista[Texto] = [];
+    estado_ui diff_chave: Texto = "";
+    estado_ui diff_antes: Texto = "";
+    estado_ui diff_depois: Texto = "";
 
     // =====================================================================
     // AÇÕES (rotas /api/... e ações locais [trusted])
@@ -165,18 +194,22 @@ portal AriaStudio {
         }
     }
 
-    acao enviar_mensagem [trusted] metodo="POST" rota="/api/chat" ocupado="pensando" otimista=true ao_vivo=true campo="entrada" lista="mensagens" {
+    acao enviar_mensagem [trusted] metodo="POST" rota="/api/chat" rota_stream="/api/chat/stream" stream=true ocupado="pensando" otimista=true ao_vivo=true campo="entrada" lista="mensagens" {
         corpo {
             mensagem: entrada,
             web: web_ativo,
-            depth: profundidade
+            depth: profundidade,
+            anexos: anexos
         }
         ao_sucesso {
             mesclar resposta.ui;
             definir menu_profundidade_aberto = false;
+            definir resposta_stream = "";
+            definir fontes_stream = [];
         }
         ao_erro {
             definir status_texto = "Falha ao contatar o servidor local";
+            definir pensando = false;
         }
     }
 
@@ -283,6 +316,154 @@ portal AriaStudio {
     acao alternar_llm [trusted] metodo="POST" rota="/api/toggle_llm" {
         ao_sucesso {
             mesclar resposta.ui;
+        }
+    }
+
+    acao carregar_paleta [trusted] metodo="POST" rota="/api/palette" {
+        corpo {
+            q: paleta_busca
+        }
+        ao_sucesso {
+            definir paleta_resultados = resposta.resultados;
+        }
+    }
+
+    acao fechar_paleta [trusted] {
+        executar {
+            definir paleta_aberta = false;
+        }
+    }
+
+    acao cancelar_edicao [trusted] {
+        executar {
+            definir editando_ativo = false;
+            definir editando_indice = -1;
+            definir editando_texto = "";
+        }
+    }
+
+    acao enviar_edicao [trusted] metodo="POST" rota="/api/edit_resend" {
+        corpo {
+            indice: editando_indice,
+            mensagem: editando_texto
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir editando_ativo = false;
+            definir editando_indice = -1;
+            definir editando_texto = "";
+        }
+    }
+
+    acao regenerar_resposta [trusted] metodo="POST" rota="/api/regenerate" {
+        corpo {
+            indice: regen_indice
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir regen_indice = -1;
+        }
+    }
+
+    acao salvar_memoria [trusted] metodo="POST" rota="/api/save_memory" {
+        corpo {
+            texto: memoria_texto
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir memoria_texto = "";
+        }
+    }
+
+    acao desfazer_ultima_alteracao [trusted] metodo="POST" rota="/api/undo_last" {
+        ao_sucesso {
+            mesclar resposta.ui;
+        }
+    }
+
+    acao alternar_fixar_sessao [trusted] metodo="POST" rota="/api/session/pin" {
+        corpo {
+            sessao_id: sessao.id
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+        }
+    }
+
+    acao excluir_sessao [trusted] metodo="POST" rota="/api/session/delete" {
+        corpo {
+            sessao_id: sessao.id
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+        }
+    }
+
+    acao salvar_renomear_sessao [trusted] metodo="POST" rota="/api/session/rename" {
+        corpo {
+            sessao_id: renomeando_sessao,
+            titulo: renomeando_titulo
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir renomeando_sessao = "";
+            definir renomeando_titulo = "";
+        }
+    }
+
+    acao remover_anexo [trusted] metodo="POST" rota="/api/attach/remove" {
+        corpo {
+            anexo_id: anexo.id
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+        }
+    }
+
+    acao fechar_artifact [trusted] {
+        executar {
+            definir artifact_aberto = false;
+        }
+    }
+
+    acao artifact_aba_codigo [trusted] {
+        executar {
+            definir artifact_aba = "codigo";
+        }
+    }
+
+    acao artifact_aba_preview [trusted] {
+        executar {
+            definir artifact_aba = "preview";
+        }
+    }
+
+    acao artifact_aba_executar [trusted] {
+        executar {
+            definir artifact_aba = "executar";
+            definir artifact_saida = "";
+        }
+    }
+
+    acao executar_artifact_check [trusted] metodo="POST" rota="/api/artifacts/run-ax" {
+        corpo {
+            codigo: artifact_codigo,
+            acao: "check"
+        }
+        ao_sucesso {
+            definir artifact_saida = resposta.saida + resposta.erro;
+            definir artifact_saida_ok = resposta.ok;
+        }
+    }
+
+    acao executar_artifact_run [trusted] metodo="POST" rota="/api/artifacts/run-ax" {
+        corpo {
+            codigo: artifact_codigo,
+            acao: "run"
+        }
+        ao_sucesso {
+            definir artifact_saida = resposta.saida + resposta.erro;
+            definir artifact_saida_ok = resposta.ok;
         }
     }
 
@@ -965,6 +1146,161 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
 """;
 
     // =====================================================================
+    // ESTILO PREMIUM (v0.3.0) - tipografia editorial, vidro, chips, composer, artifacts
+    // =====================================================================
+    estilo """
+:root {
+  --fonte-display: 'Plus Jakarta Sans', 'Instrument Sans', 'Segoe UI Variable Display', 'Inter', system-ui, sans-serif;
+  --fonte-sans: 'Inter', 'Geist', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+html[data-tema], html[data-tema="GrafiteQuente"], html[data-tema="Pergaminho"] {
+  --fonte-display: 'Plus Jakarta Sans', 'Instrument Sans', 'Segoe UI Variable Display', 'Inter', system-ui, sans-serif;
+  --fonte-sans: 'Inter', 'Geist', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+html[data-tema] body, .ax-markdown, .composer-input { font-family: 'Inter', 'Geist', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+html[data-tema] body { font-size: 15px; }
+.hero-title, .tb-app-name, .inspector-title, .artifact-title, .palette-titulo, .brand-name,
+.ax-markdown h1, .ax-markdown h2, .ax-markdown h3 { font-family: 'Plus Jakarta Sans', 'Instrument Sans', 'Segoe UI Variable Display', 'Inter', system-ui, sans-serif !important; }
+.hero-title, .tb-app-name, .inspector-title, .artifact-title, .palette-titulo, .brand-name { font-family: var(--fonte-display); letter-spacing: -0.025em; font-weight: 650; }
+.hero-sub { font-size: 14.5px; line-height: 1.72; color: rgba(226, 232, 240, 0.80); }
+.tb-app-name { font-size: 13px; font-weight: 700; }
+.tb-session-title { font-size: 11.5px; max-width: 300px; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, #000 82%, transparent 100%); }
+.msg-list { max-width: 760px; gap: 28px; }
+.aria-row { max-width: 760px; }
+.thinking { max-width: 760px; }
+.ax-markdown { font-size: 15px; line-height: 1.72; max-width: 760px; color: #E8EDF5; }
+.ax-markdown p { margin: 0 0 12px; }
+.ax-markdown h1, .ax-markdown h2, .ax-markdown h3 { font-family: var(--fonte-display); letter-spacing: -0.02em; font-weight: 650; margin: 18px 0 8px; }
+.ax-markdown h1 { font-size: 22px; } .ax-markdown h2 { font-size: 18.5px; } .ax-markdown h3 { font-size: 16px; }
+.ax-markdown ul, .ax-markdown ol { margin: 8px 0 12px; padding-left: 24px; }
+.ax-markdown li { margin: 4px 0; }
+.ax-markdown blockquote { margin: 14px 0; padding: 10px 16px; border-left: 2px solid var(--cor-acento); background: rgba(94, 234, 212, 0.055); border-radius: 0 12px 12px 0; color: #C7D2E1; font-style: italic; }
+.ax-markdown table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ax-markdown th { background: rgba(148, 163, 184, 0.08); font-weight: 600; }
+.ax-markdown th, .ax-markdown td { padding: 8px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+.ax-markdown .md-code, .artifact-code, .ax-codigo, .source-code { font-family: var(--fonte-mono); }
+.ax-markdown .md-code { border-radius: 16px; border: 1px solid rgba(148, 163, 184, 0.14); background: rgba(6, 10, 19, 0.78); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.20); }
+.ax-markdown .md-code-bar { padding: 7px 12px; background: rgba(148, 163, 184, 0.05); }
+.md-code-actions { display: inline-flex; gap: 6px; align-items: center; }
+.md-artifact { font-family: var(--fonte-mono); font-size: 10px; color: #A5F3FC; background: rgba(103, 232, 249, 0.08); border: 1px solid rgba(103, 232, 249, 0.22); border-radius: 7px; padding: 2px 8px; transition: all 160ms ease; }
+.md-artifact:hover { background: rgba(103, 232, 249, 0.16); border-color: rgba(103, 232, 249, 0.45); }
+.ax-markdown .md-code pre { padding: 14px 16px; font-family: var(--fonte-mono); font-size: 13px; line-height: 1.6; }
+.hl-kw { color: #C4B5FD; font-weight: 600; }
+.hl-str { color: #FDE68A; }
+.hl-com { color: #64748B; font-style: italic; }
+.hl-num { color: #67E8F9; }
+.hl-ax, .hl-py, .hl-c, .hl-js, .hl-json, .hl-sh, .hl-md, .hl-html, .hl-css { color: inherit; }
+.aria-body { background: rgba(11, 16, 28, 0.72); -webkit-backdrop-filter: blur(20px) saturate(1.15); backdrop-filter: blur(20px) saturate(1.15); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 18px; padding: 13px 16px 14px; box-shadow: 0 16px 46px rgba(0, 0, 0, 0.24); }
+[data-tema="Pergaminho"] .aria-body { background: rgba(255, 255, 255, 0.80); border-color: rgba(15, 118, 110, 0.14); box-shadow: 0 10px 28px rgba(31, 30, 28, 0.08); }
+.user-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 80%; margin-left: auto; }
+.user-bubble { max-width: 100%; background: rgba(30, 58, 95, 0.78); border: 1px solid rgba(103, 232, 249, 0.22); -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15); border-radius: 20px 20px 6px 20px; padding: 11px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.20); }
+[data-tema="Pergaminho"] .user-bubble { background: rgba(15, 118, 110, 0.10); border-color: rgba(15, 118, 110, 0.20); }
+.msg-actions { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 160ms ease; }
+.msg-row:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
+.msg-action, .copy-answer { font-family: var(--fonte-sans); font-size: 10.5px; font-weight: 550; color: rgba(203, 213, 225, 0.72); background: rgba(148, 163, 184, 0.06); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 999px; padding: 2px 9px; opacity: 1; transition: all 160ms ease; }
+.msg-action:hover, .copy-answer:hover { color: #E0F2FE; border-color: rgba(103, 232, 249, 0.35); background: rgba(103, 232, 249, 0.10); }
+.answer-meta { flex-wrap: wrap; gap: 6px; }
+.sources { display: flex !important; flex-wrap: wrap; gap: 7px; margin-top: 4px; grid-template-columns: none !important; }
+.sources > .ax-fonte:nth-child(n+5) { display: none !important; }
+.ax-fonte.source-card { flex-direction: row !important; align-items: center; gap: 6px; max-width: 275px; padding: 5px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(148, 163, 184, 0.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; }
+.ax-fonte.source-card::before { content: "●"; color: var(--cor-acento); font-size: 8px; flex: none; opacity: .9; }
+.ax-fonte.source-card:hover { transform: translateY(-1px); border-color: rgba(103, 232, 249, 0.36); background: rgba(15, 23, 42, 0.72); }
+.ax-fonte-titulo { display: block; font-size: 11px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 125px; -webkit-line-clamp: unset; }
+.ax-fonte-dominio { font-size: 9.5px; color: rgba(148, 163, 184, 0.80); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95px; flex: none; }
+.ax-fonte-snippet { display: none; }
+.ax-fonte-badge { display: none; }
+.ax-fonte.source-card:hover .ax-fonte-badge { display: inline-flex; font-size: 8px; padding: 1px 5px; color: #99F6E4; background: rgba(94, 234, 212, 0.08); border-color: rgba(94, 234, 212, 0.22); }
+.timeline summary { font-size: 10px; opacity: .62; }
+.thinking-bubble { background: rgba(11, 16, 28, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 16px 16px 16px 5px; padding: 11px 15px; min-width: 240px; }
+.streaming-text { margin-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.12); padding-top: 8px; }
+.sidebar { width: 248px; background: rgba(8, 12, 22, 0.76); }
+.side-group-label { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(148, 163, 184, 0.62); padding: 7px 7px 2px; }
+.session-wrap { display: flex; flex-direction: column; gap: 3px; border-radius: 14px; padding: 1px; }
+.session-wrap.fixada { background: rgba(94, 234, 212, 0.045); }
+.session-row { display: flex; align-items: center; gap: 4px; }
+.session-item { flex: 1; min-width: 0; }
+.session-id { display: none; }
+.session-menu-btn { width: 26px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: rgba(148, 163, 184, 0.72); font-size: 12px; letter-spacing: 1px; }
+.session-tools { display: none; flex-wrap: wrap; gap: 4px; padding: 2px 4px 4px 34px; }
+.session-wrap:hover .session-tools, .session-wrap:focus-within .session-tools { display: flex; }
+.session-tool { font-size: 9.5px; font-family: var(--fonte-mono); color: rgba(203, 213, 225, 0.78); background: rgba(148, 163, 184, 0.07); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 7px; padding: 2px 6px; }
+.session-tool:hover { color: #E0F2FE; border-color: rgba(103, 232, 249, 0.35); }
+.session-tool.danger:hover { color: #FDA4AF; border-color: rgba(244, 63, 94, 0.4); }
+.session-rename-row { display: flex; gap: 4px; padding: 2px 4px 4px; }
+.session-rename-input { flex: 1; min-width: 0; font-size: 11px; padding: 4px 7px; border-radius: 8px; border: 1px solid rgba(103, 232, 249, 0.28); background: rgba(7, 10, 18, 0.55); color: #ECEEF2; }
+.fundo-row { gap: 4px; padding: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.06); border: 1px solid rgba(148, 163, 184, 0.12); }
+.fundo-btn { border: 0 !important; border-radius: 999px; padding: 6px 4px; background: transparent; }
+.fundo-btn.ativo { color: #06131c; background: linear-gradient(135deg, #7DD3FC, #5EEAD4); }
+.composer-wrap { padding: 4px 18px 16px; }
+.composer { max-width: 800px; border-radius: 26px; padding: 12px 13px 10px 16px; background: rgba(10, 14, 24, 0.78); border: 1px solid rgba(148, 163, 184, 0.16); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25); box-shadow: 0 18px 52px rgba(0, 0, 0, 0.28); }
+.composer:focus-within { border-color: rgba(103, 232, 249, 0.40); box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.10), 0 18px 52px rgba(0,0,0,0.30); }
+.composer-input { font-size: 15px; line-height: 1.55; }
+.composer-bar { padding-left: 24px; gap: 6px; }
+.composer-hint { display: none !important; }
+.composer-icon-btn { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(148, 163, 184, 0.06); color: rgba(226, 232, 240, 0.82); transition: all 160ms ease; }
+.composer-icon-btn:hover { border-color: rgba(103, 232, 249, 0.38); color: #E0F2FE; background: rgba(103, 232, 249, 0.09); }
+.composer-icon-btn .ax-icone { width: 14px; height: 14px; }
+.toggle { border-radius: 999px; padding: 5px 10px; font-size: 11px; background: rgba(148, 163, 184, 0.04); }
+.send-btn, .stop-btn { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; }
+.stop-btn { background: rgba(244, 63, 94, 0.18); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.38); font-size: 13px; box-shadow: 0 6px 20px rgba(244, 63, 94, 0.16); }
+.stop-btn:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
+.anexos-bar { display: flex; flex-wrap: wrap; gap: 6px; max-width: 800px; margin: 0 auto 7px; }
+.anexo-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(103, 232, 249, 0.20); font-size: 11px; color: #E2E8F0; }
+.anexo-nome { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anexo-meta { font-family: var(--fonte-mono); font-size: 9px; color: rgba(148, 163, 184, 0.78); }
+.anexo-x { border: 0; background: transparent; color: rgba(203, 213, 225, 0.7); padding: 0 2px; font-size: 12px; }
+.anexo-x:hover { color: #FDA4AF; }
+.edit-bar, .diff-card { max-width: 800px; margin: 0 auto 8px; display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; border-radius: 14px; background: rgba(11, 16, 28, 0.82); border: 1px solid rgba(103, 232, 249, 0.22); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.edit-input { width: 100%; min-height: 54px; resize: vertical; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(7, 10, 18, 0.5); color: #ECEEF2; padding: 8px 10px; font-size: 13px; }
+.edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.diff-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; color: #CBD5E1; }
+.diff-card strong { color: #FDE68A; font-family: var(--fonte-mono); font-weight: 600; }
+.diff-undo { flex: none; border: 1px solid rgba(253, 230, 138, 0.30); background: rgba(253, 230, 138, 0.08); color: #FDE68A; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 600; }
+.autocomplete-menu { position: absolute; left: 24px; bottom: calc(100% + 4px); width: min(420px, 80vw); max-height: 220px; overflow-y: auto; z-index: 36; padding: 6px; border-radius: 14px; border: 1px solid rgba(103, 232, 249, 0.22); background: rgba(10, 14, 24, 0.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 18px 48px rgba(0,0,0,0.42); }
+.autocomplete-list { gap: 2px; }
+.autocomplete-item { text-align: left; width: 100%; border: 0; background: transparent; color: #E2E8F0; font-size: 12px; font-family: var(--fonte-mono); padding: 6px 9px; border-radius: 9px; }
+.autocomplete-item:hover { background: rgba(103, 232, 249, 0.10); color: #fff; }
+.artifact-panel { position: fixed; top: 44px; right: 0; bottom: 0; width: min(48vw, 680px); z-index: 58; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: rgba(8, 12, 22, 0.90); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25); border-left: 1px solid rgba(148, 163, 184, 0.16); box-shadow: -24px 0 64px rgba(0,0,0,0.40); animation: drawerIn .22s cubic-bezier(0.2,0.7,0.2,1) both; }
+[data-tema="Pergaminho"] .artifact-panel { background: rgba(250, 248, 245, 0.94); }
+body.artifact-open .workspace { margin-right: min(48vw, 680px); transition: margin-right 220ms cubic-bezier(0.2,0.7,0.2,1); }
+.artifact-head { display: flex; align-items: center; gap: 8px; }
+.artifact-head-text { display: flex; flex-direction: column; gap: 1px; margin-right: auto; min-width: 0; }
+.artifact-title { font-size: 14.5px; font-weight: 700; color: #ECEEF2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.artifact-sub { font-family: var(--fonte-mono); font-size: 10px; color: #94A3B8; }
+.artifact-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.07); border: 1px solid rgba(148, 163, 184, 0.14); }
+.artifact-tab { flex: 1; border: 0; border-radius: 999px; background: transparent; color: #94A3B8; font-size: 11.5px; font-weight: 600; padding: 6px 8px; }
+.artifact-tab.ativo { background: rgba(103, 232, 249, 0.14); color: #E0F2FE; }
+.artifact-body, .artifact-exec { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.artifact-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.artifact-code-wrap { flex: 1; min-height: 0; display: flex; gap: 8px; overflow: auto; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.14); background: rgba(6, 10, 19, 0.72); padding: 10px 12px; }
+.artifact-lines { margin: 0; font-family: var(--fonte-mono); font-size: 12.5px; line-height: 1.6; color: rgba(148, 163, 184, 0.55); text-align: right; user-select: none; flex: none; white-space: pre; }
+.artifact-code, .artifact-code-wrap .ax-codigo-wrap { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; margin: 0; padding: 0; overflow: visible; max-height: none !important; }
+.artifact-code pre, .artifact-code-wrap pre { margin: 0; padding: 0; background: transparent; font-family: var(--fonte-mono); font-size: 13px; line-height: 1.6; color: #E2E8F0; white-space: pre; overflow: visible; }
+.artifact-code .ax-copy-btn { display: none; }
+.artifact-preview { flex: 1; min-height: 0; overflow: auto; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.14); background: rgba(255,255,255,0.96); padding: 12px; }
+.artifact-iframe { width: 100%; height: 100%; min-height: 360px; border: 0; background: #fff; }
+.artifact-output { margin: 0; flex: 1; min-height: 120px; overflow: auto; white-space: pre-wrap; font-family: var(--fonte-mono); font-size: 11.5px; line-height: 1.55; color: #CBD5E1; background: rgba(6, 10, 19, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 10px 12px; -webkit-user-select: text; user-select: text; }
+.palette-overlay { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; background: rgba(4, 7, 14, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.palette-modal { width: min(640px, 92vw); max-height: 70vh; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: rgba(10, 14, 24, 0.92); border: 1px solid rgba(103, 232, 249, 0.20); -webkit-backdrop-filter: blur(26px) saturate(1.3); backdrop-filter: blur(26px) saturate(1.3); box-shadow: 0 28px 80px rgba(0,0,0,0.55); }
+.palette-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+.palette-head .ax-icone { color: #7DD3FC; width: 16px; height: 16px; }
+.palette-input { flex: 1; border: 0; outline: 0; background: transparent; color: #ECEEF2; font-size: 15px; padding: 6px 4px; }
+.palette-results { gap: 3px; overflow-y: auto; max-height: 46vh; }
+.palette-item { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 11px; padding: 8px 9px; color: #E2E8F0; }
+.palette-item:hover { background: rgba(103, 232, 249, 0.09); }
+.palette-tipo { font-family: var(--fonte-mono); font-size: 8.5px; text-transform: uppercase; letter-spacing: .06em; color: #7DD3FC; background: rgba(125, 211, 252, 0.10); border: 1px solid rgba(125, 211, 252, 0.20); border-radius: 999px; padding: 2px 6px; flex: none; }
+.palette-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.palette-titulo { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-detalhe { font-size: 10.5px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-foot { padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, 0.10); }
+.palette-hint { font-family: var(--fonte-mono); font-size: 9.5px; color: rgba(148, 163, 184, 0.65); }
+body.dragging-files::after { content: "Solte os arquivos para anexar na conversa"; position: fixed; inset: 14px; z-index: 95; display: flex; align-items: center; justify-content: center; border-radius: 22px; border: 2px dashed rgba(103, 232, 249, 0.55); background: rgba(8, 12, 22, 0.72); color: #E0F2FE; font-family: var(--fonte-display); font-size: 18px; pointer-events: none; }
+@media (max-width: 980px) { body.artifact-open .workspace { margin-right: 0; } .artifact-panel { width: 94vw; } }
+""";
+
+    // =====================================================================
     // VISÃO RAIZ — Aria Studio editorial (3 colunas fluidas; inspetor gaveta)
     // =====================================================================
     visao AriaStudio() {
@@ -1022,12 +1358,126 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                 }
 
                 texto(conteudo="Conversas", classe="side-label");
-                lista(origem=sessoes, como=sessao, classe="session-list") {
-                    botao(classe="session-item", classe_se="ativa:sessao.id == sessao_ativa", ao_clicar=@abrir_sessao) {
-                        icone(nome="message");
-                        coluna(classe="session-meta") {
-                            texto(conteudo=sessao.titulo, classe="session-title");
-                            texto(conteudo=sessao.quando, classe="session-when");
+                texto(conteudo="Hoje", classe="side-group-label", visivel_se=sessoes_hoje.length > 0);
+                lista(origem=sessoes_hoje, como=sessao, classe="session-list") {
+                    coluna(classe="session-wrap", classe_se="fixada:sessao.fixada == true") {
+                        texto(conteudo=sessao.id, classe="session-id");
+                        linha(classe="session-row") {
+                            botao(classe="session-item", classe_se="ativa:sessao.id == sessao_ativa", ao_clicar=@abrir_sessao) {
+                                icone(nome="message");
+                                coluna(classe="session-meta") {
+                                    texto(conteudo=sessao.titulo, classe="session-title");
+                                    texto(conteudo=sessao.quando, classe="session-when");
+                                }
+                            }
+                            botao(classe="session-menu-btn", dica="Opções da conversa") {
+                                texto(conteudo="•••");
+                            }
+                        }
+                        coluna(classe="session-tools") {
+                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
+                                texto(conteudo="Fixar");
+                            }
+                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
+                                texto(conteudo="Renomear");
+                            }
+                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
+                                texto(conteudo=".md");
+                            }
+                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
+                                texto(conteudo=".json");
+                            }
+                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
+                                texto(conteudo="Excluir");
+                            }
+                        }
+                        linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
+                            campo(classe="session-rename-input", modelo=renomeando_titulo, placeholder="Nome da conversa", linhas=1);
+                            botao(classe="session-tool", ao_clicar=@salvar_renomear_sessao) {
+                                texto(conteudo="Salvar");
+                            }
+                        }
+                    }
+                }
+                texto(conteudo="Ontem", classe="side-group-label", visivel_se=sessoes_ontem.length > 0);
+                lista(origem=sessoes_ontem, como=sessao, classe="session-list") {
+                    coluna(classe="session-wrap", classe_se="fixada:sessao.fixada == true") {
+                        texto(conteudo=sessao.id, classe="session-id");
+                        linha(classe="session-row") {
+                            botao(classe="session-item", classe_se="ativa:sessao.id == sessao_ativa", ao_clicar=@abrir_sessao) {
+                                icone(nome="message");
+                                coluna(classe="session-meta") {
+                                    texto(conteudo=sessao.titulo, classe="session-title");
+                                    texto(conteudo=sessao.quando, classe="session-when");
+                                }
+                            }
+                            botao(classe="session-menu-btn", dica="Opções da conversa") {
+                                texto(conteudo="•••");
+                            }
+                        }
+                        coluna(classe="session-tools") {
+                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
+                                texto(conteudo="Fixar");
+                            }
+                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
+                                texto(conteudo="Renomear");
+                            }
+                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
+                                texto(conteudo=".md");
+                            }
+                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
+                                texto(conteudo=".json");
+                            }
+                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
+                                texto(conteudo="Excluir");
+                            }
+                        }
+                        linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
+                            campo(classe="session-rename-input", modelo=renomeando_titulo, placeholder="Nome da conversa", linhas=1);
+                            botao(classe="session-tool", ao_clicar=@salvar_renomear_sessao) {
+                                texto(conteudo="Salvar");
+                            }
+                        }
+                    }
+                }
+                texto(conteudo="Anteriores", classe="side-group-label", visivel_se=sessoes_anteriores.length > 0);
+                lista(origem=sessoes_anteriores, como=sessao, classe="session-list") {
+                    coluna(classe="session-wrap", classe_se="fixada:sessao.fixada == true") {
+                        texto(conteudo=sessao.id, classe="session-id");
+                        linha(classe="session-row") {
+                            botao(classe="session-item", classe_se="ativa:sessao.id == sessao_ativa", ao_clicar=@abrir_sessao) {
+                                icone(nome="message");
+                                coluna(classe="session-meta") {
+                                    texto(conteudo=sessao.titulo, classe="session-title");
+                                    texto(conteudo=sessao.quando, classe="session-when");
+                                }
+                            }
+                            botao(classe="session-menu-btn", dica="Opções da conversa") {
+                                texto(conteudo="•••");
+                            }
+                        }
+                        coluna(classe="session-tools") {
+                            botao(classe="session-tool", dica="Fixar no topo", ao_clicar=@alternar_fixar_sessao) {
+                                texto(conteudo="Fixar");
+                            }
+                            botao(classe="session-tool session-rename-btn", dica="Renomear inline") {
+                                texto(conteudo="Renomear");
+                            }
+                            botao(classe="session-tool session-export-md", dica="Exportar Markdown") {
+                                texto(conteudo=".md");
+                            }
+                            botao(classe="session-tool session-export-json", dica="Exportar JSON") {
+                                texto(conteudo=".json");
+                            }
+                            botao(classe="session-tool danger", dica="Excluir conversa", ao_clicar=@excluir_sessao) {
+                                texto(conteudo="Excluir");
+                            }
+                        }
+                        linha(classe="session-rename-row", visivel_se=renomeando_sessao == sessao.id) {
+                            campo(classe="session-rename-input", modelo=renomeando_titulo, placeholder="Nome da conversa", linhas=1);
+                            botao(classe="session-tool", ao_clicar=@salvar_renomear_sessao) {
+                                texto(conteudo="Salvar");
+                            }
                         }
                     }
                 }
@@ -1043,11 +1493,11 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                         botao(classe="fundo-btn", classe_se="ativo:atmosfera_modo == 'estatico'", dica="Estático (zero animação, só a arte)", ao_clicar=@fundo_estatico) {
                             texto(conteudo="Estático");
                         }
-                        botao(classe="fundo-btn", classe_se="ativo:atmosfera_modo == 'pergaminho'", dica="Pergaminho (modo claro editorial)", ao_clicar=@fundo_pergaminho) {
-                            texto(conteudo="Pergaminho");
+                        botao(classe="fundo-btn", classe_se="ativo:atmosfera_modo == 'pergaminho'", dica="Claro (modo claro editorial)", ao_clicar=@fundo_pergaminho) {
+                            texto(conteudo="Claro");
                         }
                     }
-                    texto(conteudo="Axia v0.2.1-alpha · .ax", classe="side-version");
+                    texto(conteudo="Axia v0.3.0 · .ax", classe="side-version");
                 }
             }
 
@@ -1114,8 +1564,18 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                     // Mensagens (usuário à direita; Aria editorial à esquerda)
                     lista(origem=mensagens, como=msg, classe="msg-list") {
                         linha(classe="msg-row user-row", visivel_se=msg.papel == "usuario") {
-                            cartao(classe="user-bubble") {
-                                markdown(conteudo=msg.conteudo);
+                            coluna(classe="user-wrap") {
+                                cartao(classe="user-bubble") {
+                                    markdown(conteudo=msg.conteudo);
+                                }
+                                linha(classe="msg-actions user-actions") {
+                                    botao(classe="msg-action copy-user-msg", dica="Copiar mensagem") {
+                                        texto(conteudo="Copiar");
+                                    }
+                                    botao(classe="msg-action edit-msg-btn", dica="Editar e reenviar") {
+                                        texto(conteudo="Editar");
+                                    }
+                                }
                             }
                         }
                         linha(classe="msg-row aria-row", visivel_se=msg.papel == "aria") {
@@ -1124,8 +1584,17 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                                 linha(classe="answer-meta") {
                                     texto(conteudo="Aria", classe="answer-autor");
                                     texto(conteudo=msg.quando, classe="answer-hora");
-                                    botao(classe="copy-answer", dica="Copiar resposta") {
+                                    botao(classe="copy-answer", dica="Copiar Markdown da resposta") {
                                         texto(conteudo="Copiar");
+                                    }
+                                    botao(classe="msg-action regenerate-btn", dica="Regenerar resposta") {
+                                        texto(conteudo="Regenerar");
+                                    }
+                                    botao(classe="msg-action save-memory-btn", dica="Salvar na Memória trusted") {
+                                        texto(conteudo="Salvar na Memória");
+                                    }
+                                    botao(classe="msg-action open-artifact-msg-btn", dica="Abrir como Artifact") {
+                                        texto(conteudo="Artifact");
                                     }
                                 }
                                 detalhes(classe="timeline", resumo="✦ " + msg.resumo_passos + " ▾") {
@@ -1158,12 +1627,47 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                             }
                             texto(conteudo=progresso_etapa, classe="thinking-etapa");
                             texto(conteudo=progresso_detalhe, classe="thinking-detalhe");
+                            markdown(conteudo=resposta_stream, classe="aria-resposta streaming-text", visivel_se=resposta_stream != "");
                         }
                     }
                 }
 
                 // Composer em pílula de vidro
                 coluna(classe="composer-wrap") {
+                    coluna(classe="autocomplete-menu", visivel_se=autocomplete_aberto) {
+                        lista(origem=autocomplete_opcoes, como=opcao, classe="autocomplete-list") {
+                            botao(classe="autocomplete-item") {
+                                texto(conteudo=opcao);
+                            }
+                        }
+                    }
+                    lista(origem=anexos, como=anexo, classe="anexos-bar", visivel_se=anexos.length > 0) {
+                        linha(classe="anexo-chip") {
+                            texto(conteudo=anexo.nome, classe="anexo-nome");
+                            texto(conteudo=anexo.tamanho, classe="anexo-meta");
+                            botao(classe="anexo-x", dica="Remover anexo", ao_clicar=@remover_anexo) {
+                                texto(conteudo="×");
+                            }
+                        }
+                    }
+                    coluna(classe="edit-bar", visivel_se=editando_ativo) {
+                        texto(conteudo="Editar mensagem e reenviar (ramifica a conversa daqui)", classe="panel-title");
+                        campo(classe="edit-input", modelo=editando_texto, placeholder="Edite sua mensagem…", multilinha=true, linhas=2);
+                        linha(classe="edit-actions") {
+                            botao(classe="toggle", ao_clicar=@cancelar_edicao) {
+                                texto(conteudo="Cancelar");
+                            }
+                            botao(classe="toggle ativo", ao_clicar=@enviar_edicao) {
+                                texto(conteudo="Salvar e reenviar");
+                            }
+                        }
+                    }
+                    linha(classe="diff-card", visivel_se=diff_chave != "") {
+                        texto(conteudo="DBSP · " + diff_chave + " : " + diff_antes + " → " + diff_depois, classe="diff-text");
+                        botao(classe="diff-undo", ao_clicar=@desfazer_ultima_alteracao) {
+                            texto(conteudo="Desfazer");
+                        }
+                    }
                     coluna(classe="depth-menu", visivel_se=menu_profundidade_aberto) {
                         texto(conteudo="Profundidade de Pensamento", classe="depth-menu-title");
                         botao(classe="depth-option depth-padrao", classe_se="ativo:profundidade == 'padrao'", ao_clicar=@definir_profundidade_padrao) {
@@ -1222,6 +1726,9 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                             campo(classe="composer-input", modelo=entrada, placeholder="Pergunte à Aria, peça uma pesquisa ou diga o que precisa…", multilinha=true, linhas=1, ao_enviar=@enviar_mensagem, autofoco=true);
                         }
                         linha(classe="composer-bar") {
+                            botao(classe="composer-icon-btn", id="btn-anexar", dica="Anexar arquivos (.ax, .py, .c, .md, .txt, .json, .csv, .pdf, imagens)") {
+                                icone(nome="plus");
+                            }
                             botao(classe="toggle depth-toggle", dica="Profundidade de Pensamento (6 níveis: Padrão ao Máximo)", ao_clicar=@alternar_menu_profundidade) {
                                 icone(nome="sliders");
                                 texto(conteudo="Profundidade: Padrão ▾", visivel_se=profundidade == "padrao");
@@ -1240,9 +1747,11 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                                 icone(nome="sparkles");
                                 texto(conteudo="Atmosfera");
                             }
-                            texto(conteudo="Enter envia · Shift+Enter quebra linha", classe="composer-hint");
-                            botao(classe="send-btn", classe_se="pronto:entrada != ''", ao_clicar=@enviar_mensagem, dica="Enviar mensagem") {
+                            botao(classe="send-btn", classe_se="pronto:entrada != ''", ao_clicar=@enviar_mensagem, dica="Enviar mensagem", visivel_se=pensando == false) {
                                 icone(nome="send");
+                            }
+                            botao(classe="stop-btn", id="btn-parar", dica="Parar geração (Esc) — mantém o texto parcial", visivel_se=pensando) {
+                                texto(conteudo="■");
                             }
                         }
                     }
@@ -1251,7 +1760,86 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
             }
 
             // -------------------------------------------------------------
+            // ARTIFACT PANEL (painel dividido à direita) + PALETA Ctrl+K
+            // -------------------------------------------------------------
+            painel(classe="artifact-panel", visivel_se=artifact_aberto) {
+                linha(classe="artifact-head") {
+                    coluna(classe="artifact-head-text") {
+                        texto(conteudo=artifact_titulo, classe="artifact-title");
+                        texto(conteudo="Artifact · " + artifact_linguagem, classe="artifact-sub");
+                    }
+                    botao(classe="icon-btn", dica="Fechar Artifact", ao_clicar=@fechar_artifact) {
+                        icone(nome="x");
+                    }
+                }
+                linha(classe="artifact-tabs") {
+                    botao(classe="artifact-tab", classe_se="ativo:artifact_aba == 'codigo'", ao_clicar=@artifact_aba_codigo) {
+                        texto(conteudo="Código");
+                    }
+                    botao(classe="artifact-tab", classe_se="ativo:artifact_aba == 'preview'", ao_clicar=@artifact_aba_preview) {
+                        texto(conteudo="Preview");
+                    }
+                    botao(classe="artifact-tab", classe_se="ativo:artifact_aba == 'executar'", ao_clicar=@artifact_aba_executar) {
+                        texto(conteudo="Executar .ax");
+                    }
+                }
+                coluna(classe="artifact-body", visivel_se=artifact_aba == "codigo") {
+                    linha(classe="artifact-actions") {
+                        botao(classe="toggle artifact-copy-btn") {
+                            texto(conteudo="Copiar");
+                        }
+                        botao(classe="toggle artifact-download-btn") {
+                            texto(conteudo="Baixar");
+                        }
+                    }
+                    linha(classe="artifact-code-wrap") {
+                        coluna(id="artifact-lines", classe="artifact-lines");
+                        codigo(conteudo=artifact_codigo, copiar=true, classe="artifact-code", id="artifact-code");
+                    }
+                }
+                coluna(id="artifact-preview", classe="artifact-preview", visivel_se=artifact_aba == "preview");
+                coluna(classe="artifact-exec", visivel_se=artifact_aba == "executar") {
+                    linha(classe="artifact-actions") {
+                        botao(classe="toggle ativo", dica="Verificar com axia check", ao_clicar=@executar_artifact_check) {
+                            texto(conteudo="Verificar (axia check)");
+                        }
+                        botao(classe="toggle", dica="Rodar com axia run", ao_clicar=@executar_artifact_run) {
+                            texto(conteudo="Rodar (axia run)");
+                        }
+                    }
+                    texto(conteudo=artifact_saida, classe="artifact-output", visivel_se=artifact_saida != "");
+                    texto(conteudo="Clique em Verificar ou Rodar para executar este código .ax ao vivo dentro da Aria Studio.", classe="muted", visivel_se=artifact_saida == "");
+                }
+            }
+
+            painel(classe="palette-overlay", visivel_se=paleta_aberta) {
+                coluna(classe="palette-modal") {
+                    linha(classe="palette-head") {
+                        icone(nome="search");
+                        campo(classe="palette-input", modelo=paleta_busca, placeholder="Buscar conversas, fatos DBSP, módulos, arquivos ou ações…", linhas=1);
+                        botao(classe="icon-btn", dica="Fechar paleta (Esc)", ao_clicar=@fechar_paleta) {
+                            icone(nome="x");
+                        }
+                    }
+                    lista(origem=paleta_resultados, como=item, classe="palette-results") {
+                        botao(classe="palette-item") {
+                            pilula(conteudo=item.categoria, classe="palette-tipo");
+                            coluna(classe="palette-info") {
+                                texto(conteudo=item.titulo, classe="palette-titulo");
+                                texto(conteudo=item.detalhe, classe="palette-detalhe");
+                            }
+                        }
+                    }
+                    texto(conteudo="Nenhum resultado. Tente outro termo.", classe="muted", visivel_se=paleta_resultados.length == 0);
+                    linha(classe="palette-foot") {
+                        texto(conteudo="Ctrl+K abrir/fechar · Esc fechar · Ctrl+N nova conversa · Ctrl+B sidebar", classe="palette-hint");
+                    }
+                }
+            }
+
+            // -------------------------------------------------------------
             // INSPECTOR AXIA — gaveta recolhida por padrão
+
             // -------------------------------------------------------------
             painel(classe="inspector", visivel_se=inspetor_aberto) {
                 linha(classe="inspector-head") {

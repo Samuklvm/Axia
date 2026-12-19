@@ -191,15 +191,18 @@ def test_padrao_auto_roteia_system1_simples_tecnico_e_sheaf(app_offline):
         assert all(p["nome"] != "LLM Local" for p in d_cmd["passos"])
     assert requests.get(base + "/api/state", timeout=10).json()["hash"] == h_restored
 
-    # papo simples (saudação) -> Baixo, motor natural .ax (sem acordar LLM)
+    # papo simples (saudação) -> Baixo, auto-wake real (sem template fixo de métricas)
     d_social = _chat(base, "e ai aria, como ta?", depth="padrao")
-    assert d_social["rota"] == "conversa_natural" and d_social["decisao"] == "conversa_natural_ax"
+    assert d_social["rota"] == "auto_wake_system2"
     assert d_social["profundidade_solicitada"] == "padrao"
     assert d_social["profundidade_efetiva"] == "baixo" and d_social["profundidade_label"] == "Baixo"
     assert d_social["resumo_passos"].startswith("Baixo · ")
     assert "Auto" in _steps(d_social)["Profundidade"]["detalhe"] and "Baixo" in _steps(d_social)["Profundidade"]["detalhe"]
-    assert all(p["nome"] != "LLM Local" for p in d_social["passos"])
+    ls_s = _llm_steps(d_social)
+    assert len(ls_s) == 1 and "desligado" in ls_s[0]["detalhe"]
     assert not any("Sheaf" in p["nome"] for p in d_social["passos"])
+    for b in ("ram ", " mb", "soneca", "llm dormindo", "system 1", "system 2", "dbsp", "taintguard"):
+        assert b not in d_social["resposta"].lower()
 
     # papo simples (pergunta aberta sem tecnicidade) -> Baixo, 1 passada curta (aqui LLM desligado, honesto)
     d_simple = _chat(base, "me conta uma piada", depth="padrao")

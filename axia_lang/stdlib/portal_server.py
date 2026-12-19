@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -113,6 +114,132 @@ class _PortalHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+    def _read_body(self) -> str:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except Exception:
+            length = 0
+        if length <= 0:
+            return ""
+        try:
+            raw = self.rfile.read(min(length, 4 * 1024 * 1024))
+            return raw.decode("utf-8", errors="replace")
+        except Exception:
+            return ""
+
+    def _handle_chat_stream(self, portal: "ServidorPortalRuntime") -> None:
+        """SSE real: stage (progresso do Runtime), delta, artifact, sources, done."""
+        body = self._read_body()
+        if not portal.handler_name:
+            self._send_json(501, {"ok": False, "erro": "manipulador .ax nao configurado"})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-transform")
+        self.send_header("Connection", "close")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        self.close_connection = True
+        aborted = threading.Event()
+
+        def emit(event: str, data: Any) -> bool:
+            if aborted.is_set():
+                return False
+            try:
+                payload = "event: " + event + "\ndata: " + json.dumps(data, ensure_ascii=False, default=str) + "\n\n"
+                self.wfile.write(payload.encode("utf-8"))
+                self.wfile.flush()
+                return True
+            except Exception:
+                aborted.set()
+                return False
+
+        result_box: Dict[str, Any] = {}
+
+        def run_handler() -> None:
+            try:
+                out = portal.work.call_ax_handler(
+                    portal.handler_name, ["POST", "/api/chat", body], portal.context,
+                )
+                result_box["text"] = "" if out is None else str(out)
+            except Exception as exc:
+                result_box["error"] = f"{type(exc).__name__}: {exc}"
+
+        th = threading.Thread(target=run_handler, name="aria-sse-chat", daemon=True)
+        th.start()
+        emit("stage", {"etapa": "Entendendo contexto...", "detalhe": "preparando resposta", "seq": 0})
+        last_sig = None
+        while th.is_alive() and not aborted.is_set():
+            try:
+                prog = portal.work.get_progress() if hasattr(portal.work, "get_progress") else {}
+            except Exception:
+                prog = {}
+            prog = prog or {}
+            etapa = str(prog.get("etapa", "") or "")
+            detalhe = str(prog.get("detalhe", "") or "")
+            seq = int(prog.get("seq", 0) or 0)
+            sig = (etapa, detalhe, seq)
+            if (etapa or detalhe) and sig != last_sig:
+                emit("stage", {"etapa": etapa, "detalhe": detalhe, "seq": seq})
+                last_sig = sig
+            th.join(timeout=0.04)
+        if aborted.is_set():
+            try:
+                portal.work.set_progress("Cancelado", "geracao interrompida pelo usuario")
+            except Exception:
+                pass
+            return
+        if "error" in result_box:
+            emit("error", {"erro": result_box["error"]})
+            emit("done", {"ok": False, "erro": result_box["error"]})
+            return
+        text = result_box.get("text", "{}")
+        try:
+            obj = json.loads(text)
+        except Exception:
+            emit("error", {"erro": "resposta invalida do manipulador"})
+            emit("done", {"ok": False, "erro": "resposta invalida"})
+            return
+        # fontes deduplicadas (max 4)
+        fontes = obj.get("fontes") if isinstance(obj, dict) else []
+        seen_u, seen_t, clean_sources = set(), set(), []
+        if isinstance(fontes, list):
+            for f in fontes:
+                if not isinstance(f, dict):
+                    continue
+                url = str(f.get("url", "") or "").strip()
+                tit = str(f.get("titulo", "") or "").strip().lower()
+                if not url or not tit or url in seen_u or tit in seen_t:
+                    continue
+                seen_u.add(url); seen_t.add(tit)
+                clean_sources.append(f)
+                if len(clean_sources) >= 4:
+                    break
+        if clean_sources:
+            emit("sources", {"fontes": clean_sources})
+        # artifacts: blocos de codigo substanciais na resposta
+        resposta = str(obj.get("resposta", "") or "")
+        for m in re.finditer(r"```([A-Za-z0-9_+.-]*)\n(.*?)```", resposta, re.S):
+            lang = (m.group(1) or "texto").strip().lower() or "texto"
+            code = m.group(2).strip("\n")
+            if len(code) >= 40:
+                titulo = lang.upper() + " · " + str(code.splitlines()[0].strip()[:48] if code else "artifact")
+                emit("artifact", {"titulo": titulo, "linguagem": lang, "codigo": code})
+        # deltas token-a-token (chunks de palavras)
+        chunks = re.findall(r"\S+\s*", resposta)
+        for i in range(0, len(chunks), 3):
+            if aborted.is_set():
+                break
+            piece = "".join(chunks[i:i + 3])
+            if not emit("delta", {"delta": piece, "indice": i // 3}):
+                break
+            time.sleep(0.006)
+        emit("done", {"ok": True, "resposta": obj, "fontes": clean_sources})
+        try:
+            portal.work.set_progress("Concluído", "resposta finalizada")
+        except Exception:
+            pass
+
     def _handle_api(self, portal: "ServidorPortalRuntime", method: str) -> None:
         parsed = urlparse(self.path)
         rota = parsed.path + (("?" + parsed.query) if parsed.query else "")
@@ -184,6 +311,15 @@ class _PortalHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         portal: ServidorPortalRuntime = self.server.portal
         path = urlparse(self.path).path
+        if path == "/api/chat/stream":
+            try:
+                self._handle_chat_stream(portal)
+            except Exception as exc:
+                try:
+                    self._send_json(500, {"ok": False, "erro": f"{type(exc).__name__}: {exc}"})
+                except Exception:
+                    pass
+            return
         if path.startswith("/api/"):
             self._handle_api(portal, "POST")
         else:
