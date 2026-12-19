@@ -1,0 +1,12 @@
+metrica,valor
+mul_instructions_total,0
+ultrametric_violations,0
+morse_reduction_factor,600.0
+morse_betti,"[1, 2, 1]"
+b8_cycles_tested,100
+b8_detection_pct,100.0
+pagination_p50_ms,0.0281
+pagination_p95_ms,0.0617
+pagination_stall_pct,0.0
+levels_monotonic,True
+levels_safe,True

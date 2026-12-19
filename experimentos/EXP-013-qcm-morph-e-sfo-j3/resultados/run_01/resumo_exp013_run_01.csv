@@ -1,0 +1,9 @@
+metrica,valor
+mul_instructions_total,0
+qcm_rank,128
+qcm_mse_drop_pct,100.0
+qcm_steps_to_90pct,2
+sfo_singer_exact_m5,True
+singer_packed_bytes_m5,45.4
+catalan_separated,True
+jordan_exact,True

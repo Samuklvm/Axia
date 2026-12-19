@@ -1,0 +1,8 @@
+metrica,valor
+mul_instructions_total,0
+recall_pct_10noise,100.0
+bucket_latency_us,1.619
+sobol_rmse_L256,0.001925
+sobol_gain_L256,18.432
+spec_error_rate_pct,0.0
+combined_speedup,1.712

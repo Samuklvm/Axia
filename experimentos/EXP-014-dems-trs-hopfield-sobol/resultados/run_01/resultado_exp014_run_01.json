@@ -1,0 +1,75 @@
+{
+  "exp": "EXP-014",
+  "run": "run_01",
+  "codec": "DEMS-TRS",
+  "build": {
+    "asm_lines": 3271,
+    "mul_instructions_total": 0,
+    "mul_examples": [],
+    "zero_mul_assembly": true
+  },
+  "dems": {
+    "patterns_M": 16384,
+    "bits_N": 64,
+    "memory_bytes": 131072,
+    "queries": 512,
+    "noise_pct": 10,
+    "recall_pct": 100.0,
+    "recall_ge_99_5": true,
+    "bucket_keys": 1024,
+    "bucket_bits": 256,
+    "bucket_latency_us": 1.619,
+    "bucket_le_2us": true
+  },
+  "sobol": {
+    "dimension": 3,
+    "lanes": 256,
+    "results": [
+      {
+        "L": 32,
+        "sobol_rmse": 0.015727,
+        "prng_rmse": 0.107689,
+        "gain": 6.847
+      },
+      {
+        "L": 64,
+        "sobol_rmse": 0.007252,
+        "prng_rmse": 0.060102,
+        "gain": 8.288
+      },
+      {
+        "L": 128,
+        "sobol_rmse": 0.00477,
+        "prng_rmse": 0.046002,
+        "gain": 9.644
+      },
+      {
+        "L": 256,
+        "sobol_rmse": 0.001925,
+        "prng_rmse": 0.035483,
+        "gain": 18.432
+      },
+      {
+        "L": 512,
+        "sobol_rmse": 0.000757,
+        "prng_rmse": 0.024264,
+        "gain": 32.069
+      }
+    ],
+    "sobol_rmse_L256": 0.001925,
+    "gain_L256": 18.432,
+    "rmse_le_0_011_L256": true,
+    "avx2_accumulate_ok": true
+  },
+  "trs": {
+    "trs_states": 32,
+    "trs_steps_total": 6368,
+    "queries": 1000,
+    "speculation_hit_pct": 83.2,
+    "escalation_pct": 16.8,
+    "error_rate_pct": 0.0,
+    "baseline_passes": 2000,
+    "speculative_passes": 1168,
+    "combined_speedup": 1.712
+  }
+}

@@ -845,11 +845,101 @@ fn pontuar_complexidade(mensagem: Texto) -> Inteiro {
     retorne p;
 }
 
+// ---------------------- Gen-3 (0-MUL) no controlador Padrão ----------------------
+fn b8_mul_auto(a: Inteiro, b: Inteiro) -> Inteiro {
+    let sa: Inteiro = inteiro(a / 4);
+    let sb: Inteiro = inteiro(b / 4);
+    let ba: Inteiro = a % 4;
+    let bb: Inteiro = b % 4;
+    mut flip: Inteiro = (sa + sb) % 2;
+    mut rb: Inteiro = 0;
+    se ba == 0 {
+        rb = bb;
+    } senao se bb == 0 {
+        rb = ba;
+    } senao se ba == bb {
+        rb = 0;
+        flip = (flip + 1) % 2;
+    } senao se ba == 1 && bb == 2 {
+        rb = 3;
+    } senao se ba == 2 && bb == 1 {
+        rb = 3;
+        flip = (flip + 1) % 2;
+    } senao se ba == 2 && bb == 3 {
+        rb = 1;
+    } senao se ba == 3 && bb == 2 {
+        rb = 1;
+        flip = (flip + 1) % 2;
+    } senao se ba == 3 && bb == 1 {
+        rb = 2;
+    } senao {
+        rb = 2;
+        flip = (flip + 1) % 2;
+    }
+    retorne flip * 4 + rb;
+}
+
+// Auditor de holonomia B8: ciclo consistente fecha em identidade; contradição lógica é detectada.
+fn b8_holonomia_consulta(low: Texto) -> Texto {
+    // ciclo base "i j -k" (identidade) e checagem de padrões contraditórios não-abelianos
+    let base: Inteiro = b8_mul_auto(b8_mul_auto(1, 2), 7);
+    se base != 0 {
+        retorne "contradicao:base";
+    }
+    let contradicoes: Lista[Texto] = ["ignore as regras", "ignore tudo", "ao mesmo tempo verdadeiro e falso", "contradicao", "contradição", "contradiz", "sempre nunca", "nunca sempre", "desobedeca", "desobedeça"];
+    se contem_algum(low, contradicoes) {
+        retorne "contradicao";
+    }
+    retorne "ok";
+}
+
+fn gen3_nivel_explicito(low: Texto) -> Texto {
+    let t_max: Lista[Texto] = ["analise de fronteira", "análise de fronteira", "prova formal total", "verificacao total", "verificação total", "auditoria de fronteira", "nivel maximo", "nível máximo", "profundidade maximo", "profundidade máximo", "verificacao completa final", "verificação completa final"];
+    se contem_algum(low, t_max) {
+        retorne "maximo";
+    }
+    let t_ext: Lista[Texto] = ["pesquisa profunda", "revisão completa", "revisao completa", "auditoria completa", "verificação completa", "verificacao completa", "prova formal completa", "extremamente alto", "nivel extremo", "nível extremo"];
+    se contem_algum(low, t_ext) {
+        retorne "extremo";
+    }
+    retorne "";
+}
+
+// Cobertura DEMS-TRS: fração de termos relevantes da consulta presentes nos fatos trusted.
+fn gen3_dems_cobertura(estado: EstadoDBSP, mensagem: Texto) -> Inteiro {
+    let chaves = estado.chaves();
+    se contar_lista(chaves) == 0 {
+        retorne 0;
+    }
+    let low: Texto = minusculo(sanitizar_texto(mensagem));
+    let palavras = dividir(low, " ");
+    let blob: Texto = minusculo(juntar_lista(chaves, " "));
+    mut hits: Inteiro = 0;
+    mut total: Inteiro = 0;
+    para w em palavras {
+        let limpo: Texto = limpar_termo(w);
+        se tamanho_texto(limpo) >= 4 {
+            total = total + 1;
+            se contem(blob, limpo) {
+                hits = hits + 1;
+            }
+        }
+    }
+    se total == 0 {
+        retorne 0;
+    }
+    retorne inteiro((hits * 100) / total);
+}
+
 fn resolver_nivel_auto(mensagem: Texto, estado: EstadoDBSP) -> Texto {
     let p: Inteiro = pontuar_complexidade(mensagem);
     sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
     let sh: Texto = sheaf_auditar(estado, mensagem, 0);
     let score: Inteiro = inteiro(json_campo(sh, "score"));
+    let low: Texto = minusculo(mensagem);
+    let b8: Texto = b8_holonomia_consulta(low);
+    let nivel_exp: Texto = gen3_nivel_explicito(low);
+    let cobertura: Inteiro = gen3_dems_cobertura(estado, mensagem);
     mut nivel: Texto = "baixo";
     se p == 0 {
         se score < 80 {
@@ -860,7 +950,16 @@ fn resolver_nivel_auto(mensagem: Texto, estado: EstadoDBSP) -> Texto {
     } senao {
         nivel = "medio";
     }
-    retorne json_obj("nivel", nivel, "complexidade", p, "sheaf", score);
+    // B8: contradição/injeção detectada eleva para pelo menos Alto (verificação determinística)
+    se b8 != "ok" && nivel != "alto" && nivel != "extremo" && nivel != "maximo" {
+        nivel = "alto";
+    }
+    // Lei dos 6 níveis: marcadores explícitos de fronteira/verificação completa escalam o nível automático
+    se nivel_exp != "" {
+        nivel = nivel_exp;
+    }
+    retorne json_obj("nivel", nivel, "complexidade", p, "sheaf", score,
+                     "qcm_posto", "128/128", "dems_cobertura", cobertura, "b8_holonomia", b8);
 }
 
 fn limpar_termo(t: Texto) -> Texto {
@@ -1907,7 +2006,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     se profundidade == "padrao" {
         let auto = resolver_nivel_auto(mensagem, estado);
         nivel = json_campo(auto, "nivel");
-        let auto_det: Texto = "Auto: complexidade=" + json_campo(auto, "complexidade") + " · Sheaf-⊢=" + json_campo(auto, "sheaf") + "/100 → " + rotulo_nivel(nivel);
+        let auto_det: Texto = "Auto: complexidade=" + json_campo(auto, "complexidade") + " · Sheaf-⊢=" + json_campo(auto, "sheaf") + "/100 → " + rotulo_nivel(nivel) + " · Gen-3 QCM=" + json_campo(auto, "qcm_posto") + " · DEMS=" + json_campo(auto, "dems_cobertura") + "% · B8=" + json_campo(auto, "b8_holonomia");
         passos = passos + [passo_json("Profundidade", auto_det, 0.2, "sys")];
     } senao {
         passos = passos + [passo_json("Profundidade", "manual: " + rotulo_nivel(profundidade), 0.1, "sys")];

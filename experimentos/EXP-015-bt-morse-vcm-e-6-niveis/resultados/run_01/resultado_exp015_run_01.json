@@ -1,0 +1,114 @@
+{
+  "exp": "EXP-015",
+  "run": "run_01",
+  "codec": "BT-Morse-VCM",
+  "build": {
+    "asm_lines": 3376,
+    "mul_instructions_total": 0,
+    "mul_examples": [],
+    "zero_mul_assembly": true
+  },
+  "bruhat_tits_t2": {
+    "views": 4,
+    "keys": 256,
+    "triples_checked": 200000,
+    "ultrametric_violations": 0,
+    "strong_inequality_zero_violations": true,
+    "latency_ns_per_v2": 0.203
+  },
+  "morse_torus": {
+    "grid": [
+      30,
+      20
+    ],
+    "simplices": 2400,
+    "critical_cells": 4,
+    "critical_by_dim": {
+      "dim0": 1,
+      "dim1": 2,
+      "dim2": 1
+    },
+    "critical_list": [
+      [
+        "v",
+        0,
+        0
+      ],
+      [
+        "e",
+        0,
+        19
+      ],
+      [
+        "h",
+        29,
+        19
+      ],
+      [
+        "f",
+        29,
+        19
+      ]
+    ],
+    "reduction_factor": 600.0,
+    "acyclic": true,
+    "betti": [
+      1,
+      2,
+      1
+    ],
+    "euler_characteristic": 0,
+    "topology_ok": true,
+    "kahn_visited": 2400
+  },
+  "b8_bundle": {
+    "graph_bytes": 128,
+    "edges": 32,
+    "vertices": 8,
+    "bytes_per_edge": 4,
+    "cycles_tested": 100,
+    "consistent_nonzero_holonomy": 0,
+    "consistent_zero_holonomy": true,
+    "injected_contradictions": 100,
+    "injected_detected": 100,
+    "detection_pct": 100.0,
+    "group_b8_ok": true,
+    "non_abelian": true,
+    "b8_mul_latency_ns": 1.853
+  },
+  "pagination_256kib": {
+    "block_kib": 256,
+    "file_mib": 32,
+    "reads": 600,
+    "page_latency_p50_ms": 0.0281,
+    "page_latency_p95_ms": 0.0617,
+    "page_latency_p99_ms": 0.0917,
+    "stall_threshold_ms": 1.0,
+    "stall_pct": 0.0,
+    "tmp_removed": true
+  },
+  "six_levels": {
+    "queries": 1000,
+    "levels": {
+      "L0": 4,
+      "L1": 352,
+      "L2": 376,
+      "L3": 43,
+      "L4": 97,
+      "L5": 128
+    },
+    "thresholds": [
+      0.22,
+      0.42,
+      0.62,
+      0.8,
+      1.01
+    ],
+    "critical_risk_queries": 225,
+    "monotonicity_violations": 0,
+    "safety_violations": 0,
+    "monotonic": true,
+    "safe": true,
+    "mean_llm_passes": 1.528
+  }
+}
