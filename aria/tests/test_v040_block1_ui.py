@@ -113,20 +113,107 @@ def test_ui_anti_slop_icones_popover_rodape_e_acabamento_editorial():
     assert 'if (store.get("sessao_menu_aberta")) { store.apply({ sessao_menu_aberta: false }); ev.preventDefault(); return; }' in js
 
     # 3) rodapé da sidebar sem corte
-    assert ".sidebar { height: 100% !important; max-height: 100% !important; min-height: 0 !important;" in css
-    assert ".side-footer { flex: 0 0 auto; margin-top: 0; padding: 11px 2px 14px 2px !important; padding-bottom: 14px !important;" in css
-    assert "Axia v0.4.0-alpha · .ax" in html and ">Viva<" in html and ">Estático<" in html and ">Claro<" in html
+    assert ".sidebar { flex: 0 0 248px; height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box;" in css
+    assert ".side-footer { flex: 0 0 auto; margin-top: 0; padding: 12px 14px 16px;" in css
+    assert "Axia v0.4.1-alpha · .ax" in html and ">Viva<" in html and ">Estático<" in html and ">Claro<" in html
 
     # 4) acabamento de estúdio editorial de luxo
-    assert "background: rgba(10, 15, 28, 0.78) !important;" in css
-    assert "backdrop-filter: blur(22px) saturate(1.18) !important;" in css
-    assert "box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 48px rgba(0, 0, 0, 0.26) !important;" in css
-    assert "padding: 20px 24px !important;" in css
+    assert "background: rgba(9, 13, 24, 0.84) !important;" in css
+    assert "--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);" in css and "backdrop-filter: none !important;" in css
+    assert "box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(2, 6, 18, 0.28) !important;" in css
+    assert "padding: 18px 22px !important;" in css
     assert "color: rgba(186, 230, 253, 0.85) !important;" in css
     assert ".composer { box-shadow: 0 20px 52px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;" in css
-    assert ".composer:focus-within { border-color: rgba(103, 232, 249, 0.42) !important;" in css
+    assert "backdrop-filter: blur(16px) saturate(1.2);" in css and "--border-accent: rgba(103, 232, 249, 0.32);" in css
     # funcionalidades preservadas
     assert 'id="btn-anexar"' in html and 'id="btn-parar"' in html and "palette-overlay" in html and "artifact-panel" in html
     # ícones SVG novos presentes no compilador
     for ic in ('"edit":', '"pin":', '"download":', '"more":'):
         assert ic in (REPO_ROOT / "axia_lang" / "portal_compiler.py").read_text(encoding="utf-8"), ic
+
+
+def test_v041_design_system_gpu_puro_60_120fps():
+    """v0.4.1 Bloco 1: zero blur no scroll, zero transition:all, canvas 30fps, streaming direcionado."""
+    import re
+
+    from axia_lang.parser import parse_file
+    from axia_lang.portal_compiler import compile_portal_program
+
+    src = STUDIO_AX.read_text(encoding="utf-8")
+    compiled = compile_portal_program(parse_file(STUDIO_AX), source=src, source_name=str(STUDIO_AX))
+    html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
+
+    # 1) proibido transition: all; apenas transform/opacity/background-color/border-color
+    assert "transition: all" not in src
+    assert "transition: all" not in css
+    permitidas = ("transform", "opacity", "background-color", "border-color", "none")
+    for tr in re.findall(r"transition\s*:\s*([^;}]+)", css):
+        for parte in tr.split(","):
+            assert any(parte.strip().startswith(p) for p in permitidas), tr
+
+    # 2) tokens exatos + keyframes msgEnter
+    for token in (
+        "--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);",
+        "--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
+        "--ease-micro: cubic-bezier(0.2, 0, 0, 1);",
+        "--bg-veil: linear-gradient(180deg, rgba(6, 10, 20, 0.56) 0%, rgba(7, 11, 22, 0.72) 55%, rgba(6, 9, 18, 0.86) 100%);",
+        "--surface-sidebar: rgba(8, 12, 22, 0.90);",
+        "--surface-topbar: rgba(8, 12, 22, 0.82);",
+        "--border-subtle: rgba(148, 163, 184, 0.13);",
+        "--text-primary: #EDF2FA;",
+        "--text-secondary: #98A6BD;",
+        "--accent-sky: #67E8F9;",
+        "@keyframes msgEnter",
+        "240ms var(--ease-out-expo)",
+    ):
+        assert token in css, token
+
+    # 3) superfícies de mensagem sem blur; blur(16px) só nos 4 overlays permitidos
+    assert "contain: layout style paint;" in css
+    assert ".aria-body { max-width: 760px; border-radius: 16px !important; padding: 18px 22px !important; }" in css
+    regras_blur = re.findall(r"([^{}]+)\{([^{}]*backdrop-filter\s*:\s*blur\([^{}]*)\}", css)
+    seletores_blur = [" ".join(sel.split()).split("*/")[-1].strip() for sel, _ in regras_blur]
+    assert set(seletores_blur) == {".composer", ".session-popover", ".palette-modal", ".inspector"}, seletores_blur
+    for sel_blob in re.findall(r"([^{}]*backdrop-filter\s*:\s*blur\([^{}]*)", css):
+        assert "blur(16px)" in sel_blob, sel_blob
+    for proibido in (".msg-row", ".aria-card", ".user-bubble", ".aria-body", ".thinking-bubble"):
+        trecho = css[css.index(proibido): css.index(proibido) + 400]
+        assert "backdrop-filter: blur" not in trecho
+
+    # 4) will-change só em gavetas e modais
+    for sel, body in re.findall(r"([^{}]+)\{([^{}]*will-change[^{}]*)\}", css):
+        alvo = " ".join(sel.split()).split("*/")[-1].strip()
+        assert any(k in alvo for k in (".inspector", ".artifact-panel", ".palette-modal", ".update-modal")), alvo
+        assert "will-change: transform" in body
+
+    # 5) gavetas/Artifacts deslizam só por transform em 280ms var(--ease-drawer); nunca width/margin-right
+    assert "transform: translate3d(100%, 0, 0);" in css
+    assert "transform: translate3d(0, 0, 0);" in css
+    assert "transition: transform 280ms var(--ease-drawer);" in css
+    assert "body.artifact-open .workspace { margin-right: 0 !important; transition: none; }" in css
+    assert "transition: margin-right" not in css and "transition: width" not in css
+    assert 'data-class-when="aberto|artifact_aberto == true"' in html
+    assert 'data-class-when="aberto|inspetor_aberto == true"' in html
+
+    # 6) hover tátil 140ms + :active scale(.97)
+    assert "transition: transform 140ms var(--ease-micro), background-color 140ms var(--ease-micro), border-color 140ms var(--ease-micro), opacity 140ms var(--ease-micro);" in css
+    assert "button:active, .ax-botao:active { transform: scale(0.97); }" in css
+
+    # 7) canvas 30fps + pausa por scroll (debounce 150ms) e por gaveta/modal
+    assert "const FRAME_INTERVAL_MS = 33;" in js
+    assert "pausedByScroll" in js and "pausedByOverlay" in js
+    assert "}, 150);" in js
+    assert 'querySelectorAll(".inspector.aberto, .artifact-panel.aberto' in js or 'querySelector(".inspector.aberto, .artifact-panel.aberto' in js
+    assert '"inspetor_aberto", "artifact_aberto", "paleta_aberta", "update_modal_aberto"' in js
+    assert "targetFps: 30, frameIntervalMs: FRAME_INTERVAL_MS" in js
+
+    # 8) streaming SSE atualiza só o nó de texto (data-bind), nunca markdown/innerHTML do feed
+    assert 'data-bind="resposta_stream"' in html
+    assert 'data-bind-markdown="resposta_stream"' not in html
+    assert 'if (_ev === "delta") { _acc += String(_d.delta || ""); store.apply({ resposta_stream: _acc }); }' in js
+
+    # 9) topbar 28px, scrollbar 5px transparente em repouso, keyed list para msgEnter só em novas
+    assert ".topbar .pill, .topbar .kbd-pill, .topbar .icon-btn, .topbar .win-btn { height: 28px; min-height: 28px;" in css
+    assert "*::-webkit-scrollbar { width: 5px; height: 5px; }" in css
+    assert "*::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }" in css
+    assert "const isNew = !prevKeys.has(key);" in js and 'node.classList.add("is-new");' in js

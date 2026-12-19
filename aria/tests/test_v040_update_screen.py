@@ -109,8 +109,8 @@ def test_ui_tela_novidades_4_idiomas_e_auto_deteccao():
     assert "update_idioma == 'pt'" in html or "update_idioma === 'pt'" in html or 'update_idioma' in html
     assert "aplicar_update_agora" in html and "update_nova" in html
     # CSS moderno/clean
-    for token in (".update-overlay { position: fixed;", "backdrop-filter: blur(12px)", ".update-modal {",
-                  "backdrop-filter: blur(30px) saturate(1.3)", ".update-lang-tabs", ".update-lang-btn.ativo",
+    for token in (".update-overlay { position: fixed;", "--surface-card: rgba(11, 16, 29, 0.84);", ".update-modal {",
+                  "backdrop-filter: none;", ".update-lang-tabs", ".update-lang-btn.ativo",
                   ".update-primary", ".update-notes-md"):
         assert token in css, token
     # JS: auto-abertura quando há nova versão, botão GitHub com allowlist e Esc fecha

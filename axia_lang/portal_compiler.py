@@ -1185,16 +1185,27 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       });
       const arr = evalIn(expr, fullScope(scope));
       const list = Array.isArray(arr) ? arr : [];
+      const prevKeys = container.__axKeys || new Set();
+      const nextKeys = new Set();
       list.forEach((item, idx) => {
+        const key = (item && item.id !== undefined && item.id !== null) ? String(item.id) : ("idx:" + String(idx));
+        nextKeys.add(key);
+        const isNew = !prevKeys.has(key);
         const frag = tpl.content.cloneNode(true);
         const itemScope = Object.assign({}, scope, { [como]: item, __idx: idx });
         Array.from(frag.children).forEach((node) => {
           node.setAttribute("data-item-node", "1");
+          node.setAttribute("data-item-key", key);
+          if (isNew) node.classList.add("is-new");
           node.__loopScope = { [como]: item };
         });
         hydrateTree(frag, itemScope, itemUnsubs);
         container.appendChild(frag);
       });
+      container.__axKeys = nextKeys;
+      if (container.querySelector(".is-new")) {
+        setTimeout(() => { container.querySelectorAll(".is-new").forEach((n) => n.classList.remove("is-new")); }, 320);
+      }
       store.stats.renders += 1;
       const sc = container.closest("[data-autoscroll]");
       if (sc) pinAutoScroll(sc, true);
@@ -1895,7 +1906,9 @@ function setupAtmos(store) {
   let mode = "viva", paused = true, thinking = false, depthLevel = 1;
   let frames = 0, avgFrameMs = 0, hiddenPauses = 0, last = 0, lastDraw = 0;
   let webPulse = 0, shieldPulse = 0;
-  let pausedByVisibility = false, pausedByBlur = false;
+  let pausedByVisibility = false, pausedByBlur = false, pausedByScroll = false, pausedByOverlay = false;
+  const FRAME_INTERVAL_MS = 33;
+  let scrollPauseTimer = null;
   let mouseX = 0, mouseY = 0, targetMX = 0, targetMY = 0;
   let top256 = 0, bottom256 = 0, w256 = 0;
   const particles = [];
@@ -2050,8 +2063,8 @@ function setupAtmos(store) {
 
   function loop(now) {
     rafId = 0;
-    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur) return;
-    if (lastDraw && (now - lastDraw) < 32) {
+    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur || pausedByScroll || pausedByOverlay) return;
+    if (lastDraw && (now - lastDraw) < FRAME_INTERVAL_MS) {
       rafId = requestAnimationFrame(loop);
       return;
     }
@@ -2069,13 +2082,50 @@ function setupAtmos(store) {
     }
   }
   function startLoop() {
-    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur) return;
+    if (paused || mode !== "viva" || document.hidden || pausedByVisibility || pausedByBlur || pausedByScroll || pausedByOverlay) return;
     if (!rafId) {
       last = 0;
       lastDraw = 0;
       rafId = requestAnimationFrame(loop);
     }
   }
+  function syncInteractionPause() {
+    if (pausedByScroll || pausedByOverlay) {
+      if (rafId) stopLoop();
+    } else if (paused) {
+      resumeFromHibernation();
+    } else {
+      startLoop();
+    }
+  }
+  function noteOverlayState() {
+    let open = false;
+    try {
+      if (store && store.get) {
+        open = !!(store.get("inspetor_aberto") || store.get("artifact_aberto") || store.get("paleta_aberta") || store.get("update_modal_aberto"));
+      }
+    } catch (e) {}
+    if (!open) open = !!document.querySelector(".inspector.aberto, .artifact-panel.aberto, .palette-overlay, .update-overlay");
+    pausedByOverlay = open;
+    syncInteractionPause();
+  }
+  function noteChatScroll() {
+    pausedByScroll = true;
+    if (rafId) stopLoop();
+    if (scrollPauseTimer) clearTimeout(scrollPauseTimer);
+    scrollPauseTimer = setTimeout(function () {
+      pausedByScroll = false;
+      syncInteractionPause();
+    }, 150);
+  }
+  try {
+    const chatScroller = document.querySelector(".chat-scroll");
+    if (chatScroller) chatScroller.addEventListener("scroll", noteChatScroll, { passive: true });
+    if (store && store.subscribe) {
+      const off = store.subscribe(["inspetor_aberto", "artifact_aberto", "paleta_aberta", "update_modal_aberto"], noteOverlayState);
+      (window.__atmosUnsubs = window.__atmosUnsubs || []).push(off);
+    }
+  } catch (e) {}
   function clearCanvas() {
     if (ctx && W > 0 && H > 0) ctx.clearRect(0, 0, W, H);
   }
@@ -2108,7 +2158,7 @@ function setupAtmos(store) {
     hiddenPauses++;
   }
   function resumeFromHibernation() {
-    if (document.hidden || pausedByVisibility || pausedByBlur) return;
+    if (document.hidden || pausedByVisibility || pausedByBlur || pausedByScroll || pausedByOverlay) return;
     if (mode !== "viva") return;
     if (paused) {
       paused = false;
@@ -2181,7 +2231,9 @@ function setupAtmos(store) {
         particles: particles.length, stars: stars.length,
         avgFrameMs: avgFrameMs, hiddenPauses: hiddenPauses,
         dpr: DPR, width: W, height: H,
-        depthLevel: depthLevel, thinking: thinking, webPulse: webPulse, shieldPulse: shieldPulse
+        depthLevel: depthLevel, thinking: thinking, webPulse: webPulse, shieldPulse: shieldPulse,
+        pausedByScroll: pausedByScroll, pausedByOverlay: pausedByOverlay,
+        targetFps: 30, frameIntervalMs: FRAME_INTERVAL_MS
       };
     },
     setMode: applyMode,
@@ -2199,7 +2251,7 @@ PORTAL_ATMOS_CSS = r'''/* Portal-Atmos DeltaPhi v2 - Canvas2D + CSS GPU (zero We
 .atmos-fundo { position: absolute; inset: 0;
   background: radial-gradient(900px 440px at 50% 28%, rgba(56,189,248,0.12), transparent 68%), radial-gradient(700px 360px at 78% 70%, rgba(129,140,248,0.10), transparent 70%), linear-gradient(180deg, #060a13 0%, #0a1524 58%, #061019 100%); }
 .atmos-art { position: absolute; inset: 0; background-image: var(--atmos-img, none); background-position: center center; background-size: cover; background-repeat: no-repeat;
-  opacity: .86; filter: brightness(.78) saturate(1.08) contrast(1.02); transform: translate3d(0,0,0) scale(1.02); transform-origin: 50% 50%; will-change: transform; }
+  opacity: .86; filter: brightness(.78) saturate(1.08) contrast(1.02); transform: translate3d(0,0,0) scale(1.02); transform-origin: 50% 50%; }
 .atmos-root.sem-imagem .atmos-art { opacity: 0; }
 .atmos-nevoa { position: absolute; left: 50%; top: 4%; width: 72vw; height: 52vh; margin-left: -36vw; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(125,211,252,0.16) 0%, rgba(129,140,248,0.08) 42%, rgba(15,23,42,0) 72%);

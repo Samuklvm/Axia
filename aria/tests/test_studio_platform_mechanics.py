@@ -124,14 +124,14 @@ def test_aria_studio_ax_check_e_tipografia_editorial_completa():
     assert "font-size: 13px" in css and "line-height: 1.6" in css
     assert "letter-spacing: -0.025em" in css
     # leitura AAA: cartao de resposta em vidro + bolha azul-noite acetinada + veu
-    assert "rgba(11, 16, 28, 0.72)" in css and "blur(20px)" in css
-    assert "rgba(30, 58, 95, 0.78)" in css and "rgba(103, 232, 249, 0.22)" in css
-    assert "rgba(8, 12, 22, 0.70)" in css
+    assert "rgba(9, 13, 24, 0.84)" in css and "backdrop-filter: blur(16px)" in css
+    assert "--surface-user: linear-gradient(135deg, rgba(22, 52, 88, 0.92), rgba(18, 40, 72, 0.92));" in css and "--border-accent: rgba(103, 232, 249, 0.32);" in css
+    assert "--bg-veil: linear-gradient(180deg, rgba(6, 10, 20, 0.56) 0%, rgba(7, 11, 22, 0.72) 55%, rgba(6, 9, 18, 0.86) 100%);" in css
     # fontes compactas (chips) e sem cartões gigantes
     assert ".sources > .ax-fonte:nth-child(n+5)" in css
     assert ".ax-fonte.source-card::before" in css and ".ax-fonte-snippet { display: none; }" in css
     # rodapé segmentado + versão + topbar/composer
-    assert "Axia v0.4.0-alpha" in html and ">Claro<" in html and "Viva" in html and "Estático" in html
+    assert "Axia v0.4.1-alpha" in html and ">Claro<" in html and "Viva" in html and "Estático" in html
     assert "Web: Auto" in html and "Web: Off" in html
     assert "Enter envia" not in html  # hint poluído removido do composer
     assert 'id="btn-anexar"' in html and 'id="btn-parar"' in html and "■" in html

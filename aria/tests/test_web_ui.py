@@ -305,7 +305,7 @@ def test_portal_atmos_editorial_ux_assets_biome_e_fluxo_otimista(server):
     assert 'id="atmos-root"' in html and 'id="atmos-canvas"' in html
     assert 'data-atmos="CampoNoturno"' in html
     assert "--atmos-img: url('/assets/biome-flowers.jpg')" in css
-    assert "backdrop-filter: blur(18px)" in css and "rgba(10, 14, 24, 0.62)" in css
+    assert "backdrop-filter: blur(16px)" in css and "--surface-card: rgba(11, 16, 29, 0.84);" in css
     assert "mul0PhysicsStep" in js and ">>" in js
     assert "visibilitychange" in js and "cancelAnimationFrame" in js and "window.__atmos" in js
     assert "getContext(\"webgl" not in js.lower()

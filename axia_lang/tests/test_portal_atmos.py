@@ -58,7 +58,7 @@ def test_atmosfera_parse_validate_compile_mul0_hibernacao():
     html, css, js = compiled["files"]["index.html"], compiled["files"]["portal.css"], compiled["files"]["portal.js"]
     assert 'id="atmos-root"' in html and 'id="atmos-canvas"' in html
     assert "--atmos-img: url('/assets/biome-flowers.jpg')" in css
-    assert ".atmos-canvas" in css and "will-change: transform" in css
+    assert ".atmos-canvas" in css and "FRAME_INTERVAL_MS = 33" in js
     assert "getContext(\"2d\"" in js
     assert "getContext(\"webgl" not in js.lower() and "experimental-webgl" not in js.lower()
     # fisica MUL=0: apenas inteiros/bit-shifts, sem operador de multiplicacao
@@ -152,7 +152,7 @@ def test_aria_studio_ax_check_compila_editorial_e_atmosfera():
 
     # (v) Portal-Atmos MUL=0 + pausa visibilitychange/blur + rota de asset no CSS
     assert "--atmos-img: url('/assets/biome-flowers.jpg')" in css
-    assert "backdrop-filter: blur(18px)" in css and "rgba(10, 14, 24, 0.62)" in css
+    assert "backdrop-filter: blur(16px)" in css and "--surface-card: rgba(11, 16, 29, 0.84);" in css
     assert "rgba(125, 211, 252, 0.14)" in css
     body = _mul0_body(js)
     assert ">>" in body and "*" not in body
