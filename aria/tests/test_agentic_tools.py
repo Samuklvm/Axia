@@ -233,7 +233,7 @@ def test_live_internet_busca_normalizacao_e_leitura_de_pagina(tmp_path):
         sw = {p["nome"]: p for p in w["passos"]}
         assert "Busca Web [untrusted] + TaintGuard" in sw
         assert "ias claude opus 5.5" in sw["Busca Web [untrusted] + TaintGuard"]["detalhe"]
-        assert "[1]" in w["resposta"] or "Fontes web consultadas" in w["resposta"]
+        assert len(w["fontes"]) >= 1 and "Fontes web consultadas" not in w["resposta"]
         assert len(w["resposta"].strip()) > 40
 
         # 2) leitura de página real (https://example.com) como "chrome"

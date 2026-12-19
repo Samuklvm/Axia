@@ -472,7 +472,7 @@ def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str
 
 
 class LLMBridgeRuntime:
-    """Driver llama-server local (AriaLLMRuntime) com Modo Soneca sob demanda.
+    """Driver llama-server local (AriaLLMRuntime) com Modo Soneca e perfis de modelo.
 
     O processo NÃO nasce na criação do objeto: só acorda em `acordar`/`chat`.
     """
@@ -481,14 +481,60 @@ class LLMBridgeRuntime:
         self.work = work
         self.kwargs = dict(kwargs)
         self._runtime = None
+        self._perfil = str(kwargs.get("perfil") or "compacto").strip().lower()
+        self._model_override: Optional[Path] = None
         self.work.audit["llm_config"] = {k: _jsonable(v) for k, v in kwargs.items()}
+
+    def _driver(self):
+        from .stdlib import llm_driver
+        return llm_driver
+
+    def _cache_dirs(self) -> List[Path]:
+        dirs: List[Path] = []
+        try:
+            wd_cache = Path(self.work.workdir) / ".cache_models"
+            if wd_cache.is_dir():
+                dirs.append(wd_cache)
+        except Exception:
+            pass
+        drv = self._driver()
+        repo_cache = Path(drv.CACHE_DIR)
+        if repo_cache not in dirs and repo_cache.is_dir():
+            dirs.append(repo_cache)
+        return dirs
+
+    def _find_smart(self) -> Optional[Path]:
+        drv = self._driver()
+        for d in self._cache_dirs():
+            smart = drv.find_intelligent_model(d)
+            if smart is not None:
+                return Path(smart)
+        return None
+
+    def _model_path(self) -> Path:
+        drv = self._driver()
+        if self._model_override is not None:
+            return Path(self._model_override)
+        if self._perfil == "inteligente":
+            smart = self._find_smart()
+            if smart is not None:
+                return Path(smart)
+        return Path(drv.DEFAULT_MODEL)
+
+    def _server_ok(self) -> bool:
+        drv = self._driver()
+        if drv.DEFAULT_SERVER.exists():
+            return True
+        try:
+            return bool(list(drv.CACHE_DIR.rglob("llama-server.exe")))
+        except Exception:
+            return False
 
     def disponivel(self) -> bool:
         if os.environ.get("ARIA_LLM_DISABLED", "") == "1":
             return False
         try:
-            from .stdlib.llm_driver import DEFAULT_MODEL, DEFAULT_SERVER
-            return DEFAULT_MODEL.exists() and (DEFAULT_SERVER.exists() or bool(list((DEFAULT_MODEL.parent / "llama_cpp_bin").glob("llama-server.exe"))))
+            return self._model_path().exists() and self._server_ok()
         except Exception:
             return False
 
@@ -496,11 +542,102 @@ class LLMBridgeRuntime:
         if self._runtime is not None:
             return self._runtime
         from .stdlib.llm_driver import AriaLLMRuntime
+        mp = self._model_path()
         self._runtime = AriaLLMRuntime(
-            auto_start=False, idle_timeout_s=180.0, threads=6, ctx_size=2048,
+            model_path=str(mp), auto_start=False, idle_timeout_s=180.0,
+            threads=6, ctx_size=2048,
         )
-        self.work.audit["llm_runtime"] = "AriaLLMRuntime(np=1,kv=q8_0,threads=6)"
+        self.work.audit["llm_runtime"] = (
+            f"AriaLLMRuntime(np=1,kv=q8_0,threads=6,perfil={self._perfil},modelo={mp.name})"
+        )
         return self._runtime
+
+    def _drop_runtime(self) -> None:
+        if self._runtime is not None:
+            try:
+                self._runtime.close()
+            except Exception:
+                try:
+                    self._runtime.sleep()
+                except Exception:
+                    pass
+            self._runtime = None
+
+    def perfil_modelo(self) -> str:
+        """JSON com perfil atual, disponibilidade e comando de download do 3B/4B."""
+        import json as _json
+        drv = self._driver()
+        compacto = Path(drv.DEFAULT_MODEL)
+        smart = self._find_smart()
+        atual_path = self._model_path()
+        atual_nome = atual_path.name if atual_path and atual_path.exists() else ""
+        perfil_efetivo = "inteligente" if (self._perfil == "inteligente" and smart is not None) else "compacto"
+        data = {
+            "ok": True,
+            "perfil": perfil_efetivo,
+            "perfil_solicitado": self._perfil,
+            "modelo": atual_nome or (smart.name if (self._perfil == "inteligente" and smart) else compacto.name),
+            "rotulo": drv.MODEL_PROFILES["inteligente" if perfil_efetivo == "inteligente" else "compacto"]["rotulo"],
+            "compacto_disponivel": bool(compacto.exists()),
+            "inteligente_disponivel": bool(smart is not None),
+            "inteligente_modelo": smart.name if smart is not None else "",
+            "download_cmd": drv.SMART_MODEL_DOWNLOAD_CMD,
+            "perfis": [
+                {"perfil": "compacto", "rotulo": drv.MODEL_PROFILES["compacto"]["rotulo"],
+                 "modelo": compacto.name, "tamanho_gb": drv.MODEL_PROFILES["compacto"]["tamanho_gb"],
+                 "disponivel": bool(compacto.exists())},
+                {"perfil": "inteligente", "rotulo": drv.MODEL_PROFILES["inteligente"]["rotulo"],
+                 "modelo": smart.name if smart is not None else drv.MODEL_PROFILES["inteligente"]["modelo"],
+                 "tamanho_gb": drv.MODEL_PROFILES["inteligente"]["tamanho_gb"],
+                 "disponivel": bool(smart is not None)},
+            ],
+            "threads": 6,
+        }
+        return _json.dumps(data, ensure_ascii=False)
+
+    def selecionar_modelo(self, perfil: Any, modelo: Any = "") -> str:
+        """Troca o perfil do reasoner; nunca baixa nada (o GGUF precisa existir)."""
+        import json as _json
+        drv = self._driver()
+        p = str(perfil or "").strip().lower()
+        if p in ("inteligente", "intelligent", "forte", "3b", "4b"):
+            p = "inteligente"
+        elif p in ("compacto", "compact", "1.5b", "padrao"):
+            p = "compacto"
+        else:
+            return _json.dumps({"ok": False, "erro": "perfil invalido (use compacto|inteligente)"}, ensure_ascii=False)
+        if p == "compacto":
+            target = Path(drv.DEFAULT_MODEL)
+        else:
+            target = None
+            if modelo:
+                try:
+                    cand = Path(str(modelo))
+                    if not cand.is_absolute():
+                        cands = [d / cand.name for d in self._cache_dirs()] or [drv.CACHE_DIR / cand.name]
+                        cand = next((c for c in cands if c.exists()), cands[0])
+                    bases = [d.resolve() for d in self._cache_dirs()] or [drv.CACHE_DIR.resolve()]
+                    if cand.exists() and cand.is_file() and cand.resolve().parent in bases and cand.suffix.lower() == ".gguf":
+                        target = cand
+                except Exception:
+                    target = None
+            if target is None:
+                target = self._find_smart()
+        if target is None or not Path(target).exists():
+            return _json.dumps({
+                "ok": False,
+                "erro": "GGUF do perfil inteligente nao encontrado em .cache_models/",
+                "download_cmd": drv.SMART_MODEL_DOWNLOAD_CMD,
+            }, ensure_ascii=False)
+        changed = (self._perfil != p) or (self._model_override != Path(target))
+        if changed:
+            self._drop_runtime()
+        self._perfil = p
+        self._model_override = Path(target) if p == "inteligente" else None
+        return _json.dumps({
+            "ok": True, "perfil": p, "modelo": Path(target).name,
+            "rotulo": drv.MODEL_PROFILES[p]["rotulo"], "trocou": changed,
+        }, ensure_ascii=False)
 
     def acordar(self) -> str:
         if not self.disponivel():
@@ -532,38 +669,58 @@ class LLMBridgeRuntime:
 
     def responder(self, texto: str) -> str:
         from llm_backend import SYSTEM_PROMPT_ZERO_PREACH
+        from .stdlib.llm_driver import (
+            DEFAULT_TEMPERATURE, DEFAULT_TOP_P, DEFAULT_MAX_TOKENS,
+            DEFAULT_REPEAT_PENALTY, DEFAULT_REPEAT_LAST_N,
+            DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY,
+        )
         backend = self._ensure()
+        temp = self.kwargs.get("temperatura")
+        tp = self.kwargs.get("top_p")
+        mt = self.kwargs.get("max_tokens")
         rec = backend.chat(
             SYSTEM_PROMPT_ZERO_PREACH, str(texto),
-            max_tokens=int(self.kwargs.get("max_tokens", 160)),
-            temperature=float(self.kwargs.get("temperatura", 0.0)),
+            max_tokens=int(DEFAULT_MAX_TOKENS if mt is None else mt),
+            temperature=float(DEFAULT_TEMPERATURE if temp is None else temp),
+            top_p=float(DEFAULT_TOP_P if tp is None else tp),
             seed=int(self.kwargs.get("seed", 42)),
+            repeat_penalty=DEFAULT_REPEAT_PENALTY,
+            repeat_last_n=DEFAULT_REPEAT_LAST_N,
+            frequency_penalty=DEFAULT_FREQUENCY_PENALTY,
+            presence_penalty=DEFAULT_PRESENCE_PENALTY,
         )
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def chat(self, system: str, user: str, temperatura: Any = None,
              max_tokens: Any = None, historico: Any = None,
              top_p: Any = None, seed: Any = None) -> str:
+        from .stdlib.llm_driver import (
+            DEFAULT_TEMPERATURE, DEFAULT_TOP_P, DEFAULT_MAX_TOKENS,
+            DEFAULT_REPEAT_PENALTY, DEFAULT_REPEAT_LAST_N,
+            DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY,
+        )
         backend = self._ensure()
-        temp = float(self.kwargs.get("temperatura", 0.0)) if temperatura is None else float(temperatura)
-        mt = int(self.kwargs.get("max_tokens", 160)) if max_tokens is None else int(max_tokens)
+        base_temp = self.kwargs.get("temperatura")
+        base_mt = self.kwargs.get("max_tokens")
+        base_tp = self.kwargs.get("top_p")
+        temp = float(DEFAULT_TEMPERATURE if base_temp is None else base_temp) if temperatura is None else float(temperatura)
+        mt = int(DEFAULT_MAX_TOKENS if base_mt is None else base_mt) if max_tokens is None else int(max_tokens)
         hist = _historico_para_mensagens(historico)
-        tp = 1.0 if top_p is None else float(top_p)
+        tp = float(DEFAULT_TOP_P if base_tp is None else base_tp) if top_p is None else float(top_p)
         sd = int(self.kwargs.get("seed", 42)) if seed is None else int(seed)
         rec = backend.chat(
             str(system), str(user),
             max_tokens=mt, temperature=temp, top_p=tp, seed=sd,
             history=hist,
+            repeat_penalty=DEFAULT_REPEAT_PENALTY,
+            repeat_last_n=DEFAULT_REPEAT_LAST_N,
+            frequency_penalty=DEFAULT_FREQUENCY_PENALTY,
+            presence_penalty=DEFAULT_PRESENCE_PENALTY,
         )
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def close(self) -> None:
-        if self._runtime is not None:
-            try:
-                self._runtime.close()
-            except Exception:
-                pass
-            self._runtime = None
+        self._drop_runtime()
 
 
 class CaixaRuntime:
@@ -824,6 +981,9 @@ class Runtime:
                 "commit_git": lambda: __import__("axia_lang.stdlib.sistema", fromlist=["commit_git"]).commit_git(),
                 "ler_config": self._sistema_ler_config,
                 "ler_texto": self._sistema_ler_texto,
+                "arquivo_existe": self._sistema_arquivo_existe,
+                "listar_arquivos": self._sistema_listar_arquivos,
+                "cortar_loop_repeticao": self._sistema_cortar_loop_repeticao,
                 "ler_dados": self._sistema_ler_dados,
                 "salvar_dados": self._sistema_salvar_dados,
                 "executar_comando": self._sistema_executar_comando,
@@ -1088,6 +1248,18 @@ class Runtime:
     def _sistema_ler_texto(self, caminho: Any) -> str:
         from .stdlib.sistema import ler_texto
         return ler_texto(str(caminho), self.workdir)
+
+    def _sistema_arquivo_existe(self, caminho: Any) -> bool:
+        from .stdlib.sistema import arquivo_existe
+        return bool(arquivo_existe(str(caminho), self.workdir))
+
+    def _sistema_listar_arquivos(self, diretorio: Any, extensao: Any = "") -> List[str]:
+        from .stdlib.sistema import listar_arquivos
+        return listar_arquivos(str(diretorio), str(extensao or ""), self.workdir)
+
+    def _sistema_cortar_loop_repeticao(self, texto: Any) -> str:
+        from .stdlib.sistema import cortar_loop_repeticao
+        return cortar_loop_repeticao("" if texto is None else str(texto))
 
     def _sistema_ler_dados(self, caminho: Any) -> str:
         p = Path(str(caminho))

@@ -6,11 +6,60 @@ importar axia.nucleo;
 
 fn inicializar_registro() -> Inteiro {
     registro.registrar("cortex", "axia_q16_v6", contrato="encode_static;topk_l1_avx2;mul=0;avx2", versao="v6");
-    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6", versao="lazy-180s");
+    registro.registrar("reasoner", "llama_server_lazy", contrato="wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=compacto;modelo=Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", versao="perfil-compacto");
     registro.registrar("memoria", "verbatim_delta_dbsp", contrato="bloco>=256KiB;bitemporal;taint_guard", versao="v1");
     registro.registrar("codec", "ghp_banach_v1", contrato="wavelet53;fwht;golay_11_6_5;mul=0;bpw=0.577;EXP-007", versao="v1");
     registro.registrar("ferramentas", "busca_web_untrusted", contrato="taint_guard;io.web;timeout<=8s;auditor=sheaf_h1_guard", versao="v1");
     retorne 5;
+}
+
+fn perfil_reasoner_padrao() -> Texto {
+    retorne "compacto";
+}
+
+fn modelo_compacto_reasoner() -> Texto {
+    retorne "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf";
+}
+
+fn modelo_inteligente_reasoner() -> Texto {
+    se sistema.arquivo_existe(".cache_models/Qwen2.5-3B-Instruct-Q4_K_M.gguf") {
+        retorne "Qwen2.5-3B-Instruct-Q4_K_M.gguf";
+    }
+    se sistema.arquivo_existe(".cache_models/Qwen3-4B-Q4_K_M.gguf") {
+        retorne "Qwen3-4B-Q4_K_M.gguf";
+    }
+    let arquivos = sistema.listar_arquivos(".cache_models", ".gguf");
+    para a em arquivos {
+        let low = minusculo(a);
+        se !contem(low, "1.5b") && !contem(low, "dolphin") && contem(low, "qwen") && (contem(low, "3b") || contem(low, "4b")) {
+            retorne a;
+        }
+    }
+    retorne "";
+}
+
+fn comandos_download_reasoner() -> Texto {
+    retorne "python -c \"from huggingface_hub import hf_hub_download; hf_hub_download(repo_id='Qwen/Qwen2.5-3B-Instruct-GGUF', filename='qwen2.5-3b-instruct-q4_k_m.gguf', local_dir='.cache_models')\"";
+}
+
+fn trocar_perfil_reasoner(perfil: Texto, modelo: Texto, disponivel: Booleano) -> Unit {
+    mut p = perfil;
+    se p == "" {
+        p = "compacto";
+    }
+    mut m = modelo;
+    se m == "" {
+        se p == "inteligente" {
+            m = modelo_inteligente_reasoner();
+        } senao {
+            m = modelo_compacto_reasoner();
+        }
+    }
+    mut contrato = "wake_sleep;np=1;kv=q8_0;ctx=2048;threads=6;perfil=" + p + ";modelo=" + m;
+    se p == "inteligente" && !disponivel {
+        contrato = contrato + ";gguf_ausente";
+    }
+    registro.trocar("reasoner", "llama_server_lazy", contrato=contrato, versao="perfil-" + p, origem="registro.ax");
 }
 
 fn modulos_para_texto() -> Texto {

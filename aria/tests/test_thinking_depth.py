@@ -296,7 +296,7 @@ def test_seis_niveis_passos_reais_verificacao_citacoes_taintguard_e_threads(app_
     assert "**Referências de código (repositório):**" in de["resposta"]
     assert len(de["ui"]["mensagens"][-1]["passos"]) == len(de["passos"])
     # múltiplas consultas web (2) executadas de verdade quando Web ligado (offline => 0 fontes, sem alucinação)
-    de_w = _chat(base, q, depth="extremo", web=True)
+    de_w = _chat(base, "pesquise na web sobre " + q, depth="extremo", web=True)
     assert de_w["rota"] == "web" and de_w["profundidade_efetiva"] == "extremo"
     sw = _steps(de_w)
     assert "Busca Web [untrusted] + TaintGuard" in sw
@@ -326,7 +326,7 @@ def test_seis_niveis_passos_reais_verificacao_citacoes_taintguard_e_threads(app_
     assert len(msg_ui["passos"]) == len(dx["passos"]) >= 7
     assert msg_ui["profundidade"] == "maximo" and msg_ui["resumo_passos"] == dx["resumo_passos"]
     # web no Máximo: 3 consultas reais
-    dx_w = _chat(base, q, depth="maximo", web=True)
+    dx_w = _chat(base, "pesquise na web sobre " + q, depth="maximo", web=True)
     det_webx = _steps(dx_w)["Busca Web [untrusted] + TaintGuard"]["detalhe"]
     assert det_webx.startswith("3 consulta(s)") and "0 fonte(s)" in det_webx
 
@@ -366,19 +366,19 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         pytest.skip("modelo/llama-server ausente para teste live")
     proc, base, stop_file = _start(tmp_path, disable_llm=False)
     try:
-        # Baixo: 1 passada curta real, max_tokens=128
+        # Baixo: 1 passada curta real, max_tokens=220
         d = _chat(base, "o que voce acha de cafe?", depth="baixo", timeout=120)
         assert d["profundidade_efetiva"] == "baixo"
         ls = _llm_steps(d)
         assert len(ls) == 1 and "passada 1/1" in ls[0]["detalhe"]
-        assert "Baixo" in ls[0]["detalhe"] and "max_tokens=128" in ls[0]["detalhe"]
+        assert "Baixo" in ls[0]["detalhe"] and "max_tokens=220" in ls[0]["detalhe"]
         assert d["sistema"] == "System 2" and d["resposta"].strip()
 
         # Médio: 1 passada real + checagem TaintGuard/Sheaf-⊢
         d = _chat(base, "o que e uma lista em python?", depth="medio", timeout=120)
         assert d["profundidade_efetiva"] == "medio"
         ls = _llm_steps(d)
-        assert len(ls) == 1 and "Médio" in ls[0]["detalhe"] and "max_tokens=224" in ls[0]["detalhe"]
+        assert len(ls) == 1 and "Médio" in ls[0]["detalhe"] and "max_tokens=420" in ls[0]["detalhe"]
         assert "TaintGuard + Sheaf-⊢" in _steps(d)
         assert "+ Sheaf-⊢" in d["sistema"]
 
@@ -387,8 +387,8 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         assert d["profundidade_efetiva"] == "alto"
         ls = _llm_steps(d)
         assert len(ls) == 2
-        assert "plano interno" in ls[0]["detalhe"] and "passada 1/2" in ls[0]["detalhe"] and "max_tokens=72" in ls[0]["detalhe"]
-        assert "resposta final" in ls[1]["detalhe"] and "passada 2/2" in ls[1]["detalhe"] and "max_tokens=224" in ls[1]["detalhe"]
+        assert "plano interno" in ls[0]["detalhe"] and "passada 1/2" in ls[0]["detalhe"] and "max_tokens=650" in ls[0]["detalhe"]
+        assert "resposta final" in ls[1]["detalhe"] and "passada 2/2" in ls[1]["detalhe"] and "max_tokens=650" in ls[1]["detalhe"]
         assert "Recuperação (código + memória)" in _steps(d) and "Verificação determinística" in _steps(d)
 
         # Extremamente Alto: rascunho (1/2) -> auditoria -> refinamento (2/2)
@@ -406,7 +406,7 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         assert d["profundidade_efetiva"] == "maximo"
         ls = _llm_steps(d)
         assert len(ls) == 4, [p["detalhe"] for p in ls]
-        for i, (etapa, tok) in enumerate((("decomposição", 72), ("rascunho", 192), ("crítica", 96), ("reparo final", 240))):
+        for i, (etapa, tok) in enumerate((("decomposição", 950), ("rascunho", 950), ("crítica", 950), ("reparo final", 950))):
             det = ls[i]["detalhe"]
             assert etapa in det and f"passada {i+1}/4" in det and f"max_tokens={tok}" in det, det
         st = _steps(d)

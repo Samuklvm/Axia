@@ -23,6 +23,7 @@ from __future__ import annotations
 import atexit
 import hashlib
 import os
+import re
 import socket
 import subprocess
 import threading
@@ -38,6 +39,36 @@ CACHE_DIR = REPO_ROOT / ".cache_models"
 DEFAULT_MODEL = CACHE_DIR / "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf"
 DEFAULT_SERVER = CACHE_DIR / "llama_cpp_bin" / "llama-server.exe"
 MAX_THREADS = 6
+
+# Amostragem anti-loop (llama-server /v1/chat/completions)
+DEFAULT_REPEAT_PENALTY = 1.18
+DEFAULT_REPEAT_LAST_N = 128
+DEFAULT_FREQUENCY_PENALTY = 0.25
+DEFAULT_PRESENCE_PENALTY = 0.15
+DEFAULT_TEMPERATURE = 0.45
+DEFAULT_TOP_P = 0.90
+DEFAULT_MAX_TOKENS = 420
+
+# Perfis de reasoner suportados (o compacto e o default; o inteligente e plugavel
+# se o .gguf existir em .cache_models/, sem download obrigatorio).
+MODEL_PROFILES = {
+    "compacto": {
+        "rotulo": "Compacto (1.5B · ~1,2 GB)",
+        "modelo": "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf",
+        "tamanho_gb": 1.2,
+    },
+    "inteligente": {
+        "rotulo": "Inteligente (3B/4B Q4 · ~2,3–2,8 GB)",
+        "modelo": "Qwen2.5-3B-Instruct-Q4_K_M.gguf",
+        "tamanho_gb": 2.5,
+    },
+}
+SMART_MODEL_DOWNLOAD_CMD = (
+    'python -c "from huggingface_hub import hf_hub_download; '
+    "hf_hub_download(repo_id='Qwen/Qwen2.5-3B-Instruct-GGUF', "
+    "filename='qwen2.5-3b-instruct-q4_k_m.gguf', local_dir='.cache_models')"
+    '"'
+)
 
 _FLAG_CACHE: Dict[str, set] = {}
 _SHA_CACHE: Dict[str, str] = {}
@@ -56,6 +87,36 @@ def sha256_file_stream(path: str | Path, chunk_size: int = 1 << 20) -> str:
     digest = h.hexdigest()
     _SHA_CACHE[key] = digest
     return digest
+
+
+def _list_cached_gguf(cache_dir: Path | None = None) -> List[Path]:
+    d = Path(cache_dir) if cache_dir else CACHE_DIR
+    try:
+        return sorted(p for p in d.glob("*.gguf") if p.is_file())
+    except Exception:
+        return []
+
+
+def find_intelligent_model(cache_dir: Path | None = None) -> Path | None:
+    """Localiza um GGUF 3B/4B Q4 já presente em .cache_models/ (sem baixar nada)."""
+    files = _list_cached_gguf(cache_dir)
+    ranked: List[Path] = []
+    for p in files:
+        name = p.name.lower()
+        if not name.endswith(".gguf"):
+            continue
+        if "1.5b" in name or "dolphin" in name or "embed" in name:
+            continue
+        if ("qwen" in name and ("3b" in name or "4b" in name)) or (
+            ("3b" in name or "4b" in name) and "q4" in name and "instruct" in name
+        ):
+            ranked.append(p)
+    if not ranked:
+        return None
+    # prefere 3B instruct q4_k_m; depois maior arquivo (mais capacidade)
+    ranked.sort(key=lambda p: (0 if ("qwen3" in p.name.lower() or "qwen2.5" in p.name.lower()) else 1,
+                               -p.stat().st_size))
+    return ranked[0]
 
 
 def free_port() -> int:
@@ -105,6 +166,64 @@ def _supported_flags(server_exe: Path) -> set:
         pass
     _FLAG_CACHE[key] = flags
     return flags
+
+
+def _norm_loop_token(tok: str) -> str:
+    return re.sub(r"^[^\w]+|[^\w]+$", "", str(tok or "").lower(), flags=re.UNICODE)
+
+
+def _cortar_loop_repeticao(texto: str) -> str:
+    """Guarda anti-loop determinístico pós-geração.
+
+    Detecta n-gramas (1..4 tokens) repetidos consecutivamente >= 4 vezes
+    (ex.: "aprender, aprender, aprender, aprender...") e corta no último
+    período coerente antes da repetição; sem período anterior, conserva a
+    primeira ocorrência do padrão e fecha a frase.
+    """
+    original = str(texto or "")
+    if not original.strip():
+        return original
+    norm = re.sub(r"\s+", " ", original).strip()
+    raw_tokens = norm.split(" ")
+    ntoks = [_norm_loop_token(tok) for tok in raw_tokens]
+    n_tokens = len(raw_tokens)
+    found_i = -1
+    found_n = 0
+    for i in range(n_tokens):
+        for n in range(1, 5):
+            if i + 4 * n > n_tokens:
+                break
+            pat = ntoks[i:i + n]
+            if any(not x for x in pat):
+                continue
+            ok = True
+            for k in range(1, 4):
+                if ntoks[i + k * n:i + (k + 1) * n] != pat:
+                    ok = False
+                    break
+            if ok:
+                found_i, found_n = i, n
+                break
+        if found_i >= 0:
+            break
+    if found_i < 0:
+        return original
+    # posição em caracteres do início do bloco repetido no texto normalizado
+    pos = sum(len(raw_tokens[j]) + 1 for j in range(found_i))
+    prefix = norm[:pos].rstrip()
+    # corta no último período coerente antes da repetição
+    last_end = -1
+    for m in re.finditer(r"[.!?…]", prefix):
+        last_end = m.end()
+    if last_end >= 12:
+        return prefix[:last_end].rstrip()
+    # sem período anterior: mantém apenas a primeira ocorrência do padrão
+    first_block = " ".join(raw_tokens[found_i:found_i + found_n]).strip()
+    base = ((prefix + " " + first_block) if prefix else first_block).strip()
+    base = re.sub(r"[,\s;:–—-]+$", "", base).rstrip()
+    if base and base[-1] not in ".!?…":
+        base += "."
+    return base or original
 
 
 def _aparar_corte_incompleto(texto: str) -> str:
@@ -405,13 +524,17 @@ class AriaLLMRuntime:
         self,
         system_prompt: str,
         user_prompt: str,
-        max_tokens: int = 160,
-        temperature: float = 0.0,
-        top_p: float = 1.0,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        temperature: float = DEFAULT_TEMPERATURE,
+        top_p: float = DEFAULT_TOP_P,
         seed: Optional[int] = None,
         timeout_s: Optional[float] = None,
         retries: int = 1,
         history: Optional[List[Dict[str, str]]] = None,
+        repeat_penalty: float = DEFAULT_REPEAT_PENALTY,
+        repeat_last_n: int = DEFAULT_REPEAT_LAST_N,
+        frequency_penalty: float = DEFAULT_FREQUENCY_PENALTY,
+        presence_penalty: float = DEFAULT_PRESENCE_PENALTY,
     ) -> Dict[str, Any]:
         if self._closed:
             raise RuntimeError("runtime ja encerrado")
@@ -428,6 +551,10 @@ class AriaLLMRuntime:
             "top_p": float(top_p),
             "seed": int(self.seed if seed is None else seed),
             "max_tokens": int(max_tokens),
+            "repeat_penalty": float(repeat_penalty),
+            "repeat_last_n": int(repeat_last_n),
+            "frequency_penalty": float(frequency_penalty),
+            "presence_penalty": float(presence_penalty),
         }
         timeout = float(timeout_s if timeout_s is not None else self.request_timeout_s)
         last_err = None
@@ -444,10 +571,13 @@ class AriaLLMRuntime:
                 choice = data["choices"][0]
                 text = str(choice["message"].get("content") or "").strip()
                 finish = choice.get("finish_reason")
-                truncated = False
+                sem_loop = _cortar_loop_repeticao(text)
+                anti_loop_cut = sem_loop != text
+                text = sem_loop
+                truncated = bool(anti_loop_cut)
                 if finish == "length":
                     aparado = _aparar_corte_incompleto(text)
-                    truncated = aparado != text
+                    truncated = truncated or (aparado != text)
                     text = aparado
                 usage = data.get("usage") or {}
                 comp = int(usage.get("completion_tokens", 0) or 0)
@@ -458,6 +588,7 @@ class AriaLLMRuntime:
                     "total_tokens": int(usage.get("total_tokens", prompt_t + comp) or (prompt_t + comp)),
                     "tokens_per_s": float(comp / dt) if dt > 0 else 0.0,
                     "finish_reason": finish, "truncated_by_limit": truncated,
+                    "anti_loop_cut": anti_loop_cut,
                     "timeout": False, "error": None,
                 }
                 self.calls.append({
@@ -532,5 +663,8 @@ class AriaLLMRuntime:
 
 __all__ = [
     "AriaLLMRuntime", "DEFAULT_MODEL", "DEFAULT_SERVER", "MAX_THREADS",
-    "_aparar_corte_incompleto", "free_port", "sha256_file_stream",
+    "DEFAULT_REPEAT_PENALTY", "DEFAULT_REPEAT_LAST_N", "DEFAULT_FREQUENCY_PENALTY",
+    "DEFAULT_PRESENCE_PENALTY", "DEFAULT_TEMPERATURE", "DEFAULT_TOP_P", "DEFAULT_MAX_TOKENS",
+    "MODEL_PROFILES", "SMART_MODEL_DOWNLOAD_CMD", "find_intelligent_model",
+    "_aparar_corte_incompleto", "_cortar_loop_repeticao", "free_port", "sha256_file_stream",
 ]

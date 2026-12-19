@@ -106,7 +106,13 @@ portal AriaStudio {
     estado_ui sidebar_recolhida: Booleano = false;
     estado_ui inspetor_aberto: Booleano = false;
     estado_ui inspetor_aba: Texto = "memoria";
-    estado_ui web_ativo: Booleano = false;
+    estado_ui web_ativo: Booleano = true;
+    estado_ui reasoner_perfil: Texto = "compacto";
+    estado_ui reasoner_rotulo: Texto = "Compacto (1.5B · ~1,2 GB)";
+    estado_ui reasoner_modelo: Texto = "Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf";
+    estado_ui reasoner_inteligente_disponivel: Booleano = false;
+    estado_ui reasoner_download_cmd: Texto = "";
+    estado_ui reasoner_msg: Texto = "";
     estado_ui llm_dormindo: Booleano = true;
     estado_ui llm_habilitado: Booleano = true;
     estado_ui pensando: Booleano = false;
@@ -287,6 +293,47 @@ portal AriaStudio {
         }
     }
 
+    acao carregar_reasoner [trusted] metodo="GET" rota="/api/reasoner" inicial=true {
+        ao_sucesso {
+            definir reasoner_perfil = resposta.perfil;
+            definir reasoner_rotulo = resposta.rotulo;
+            definir reasoner_modelo = resposta.modelo;
+            definir reasoner_inteligente_disponivel = resposta.inteligente_disponivel;
+            definir reasoner_download_cmd = resposta.download_cmd;
+            definir reasoner_msg = resposta.msg;
+        }
+    }
+
+    acao selecionar_reasoner_compacto [trusted] metodo="POST" rota="/api/reasoner" {
+        corpo {
+            perfil: "compacto"
+        }
+        ao_sucesso {
+            definir reasoner_perfil = resposta.perfil;
+            definir reasoner_rotulo = resposta.rotulo;
+            definir reasoner_modelo = resposta.modelo;
+            definir reasoner_inteligente_disponivel = resposta.inteligente_disponivel;
+            definir reasoner_download_cmd = resposta.download_cmd;
+            definir reasoner_msg = resposta.msg;
+            chamar carregar_modulos;
+        }
+    }
+
+    acao selecionar_reasoner_inteligente [trusted] metodo="POST" rota="/api/reasoner" {
+        corpo {
+            perfil: "inteligente"
+        }
+        ao_sucesso {
+            definir reasoner_perfil = resposta.perfil;
+            definir reasoner_rotulo = resposta.rotulo;
+            definir reasoner_modelo = resposta.modelo;
+            definir reasoner_inteligente_disponivel = resposta.inteligente_disponivel;
+            definir reasoner_download_cmd = resposta.download_cmd;
+            definir reasoner_msg = resposta.msg;
+            chamar carregar_modulos;
+        }
+    }
+
     acao verificar_updates [trusted] metodo="GET" rota="/api/update" {
         ao_sucesso {
             definir update_texto = resposta.texto;
@@ -384,13 +431,13 @@ portal AriaStudio {
     acao modo_livre [trusted] {
         executar {
             definir entrada = "";
-            definir web_ativo = false;
+            definir web_ativo = true;
         }
     }
 
     acao modo_codigo [trusted] {
         executar {
-            definir web_ativo = false;
+            definir web_ativo = true;
             definir entrada = "Consultar o código da Axia: qual classe implementa o motor de estado bitemporal DBSP?";
         }
     }
@@ -404,7 +451,7 @@ portal AriaStudio {
 
     acao modo_memoria [trusted] {
         executar {
-            definir web_ativo = false;
+            definir web_ativo = true;
             definir entrada = "Mostrar o estado da memória DBSP e testar rollback temporal";
         }
     }
@@ -866,6 +913,15 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
 .stat-num { font-family: var(--fonte-mono); font-size: 17px; font-weight: 700; color: #7DD3FC; line-height: 1.2; }
 .stat-num.ambar { color: var(--cor-ambar); }
 .stat-label { font-size: 9.5px; color: var(--cor-texto-fraco); font-family: var(--fonte-mono); }
+.reasoner-card { display: flex; flex-direction: column; gap: 8px; padding: 11px 12px; border-radius: 15px; border: 1px solid var(--glass-border-neutral); background: rgba(10, 16, 28, 0.42); }
+.reasoner-row { display: flex; flex-direction: column; gap: 2px; }
+.reasoner-atual { font-size: 12px; font-weight: 650; color: var(--cor-texto); }
+.reasoner-modelo { font-family: var(--fonte-mono); font-size: 9.5px; color: var(--cor-texto-sec); overflow-wrap: anywhere; }
+.reasoner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.reasoner-actions .toggle { font-size: 10px; padding: 4px 7px; }
+.reasoner-msg { font-size: 10.5px; color: var(--cor-texto-sec); line-height: 1.45; }
+.reasoner-download { font-family: var(--fonte-mono); font-size: 9.5px; line-height: 1.45; color: #BAE6FD; background: rgba(7, 10, 18, 0.46); border: 1px solid var(--glass-border-neutral); border-radius: 9px; padding: 7px 9px; word-break: break-all; -webkit-user-select: text; user-select: text; }
+[data-tema="Pergaminho"] .reasoner-download { color: #0F766E; background: rgba(255,255,255,0.62); }
 .update-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .modulo-card { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 13px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.025); }
 .modulo-head { display: flex; align-items: center; gap: 7px; }
@@ -1175,9 +1231,10 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
                                 texto(conteudo="Profundidade: Extremamente Alto ▾", visivel_se=profundidade == "extremo");
                                 texto(conteudo="Profundidade: Máximo ▾", visivel_se=profundidade == "maximo");
                             }
-                            botao(classe="toggle", classe_se="ativo:web_ativo", dica="Busca web [untrusted] com quarentena TaintGuard", ao_clicar=@alternar_web) {
+                            botao(classe="toggle", classe_se="ativo:web_ativo", dica="Web: Auto — busca sozinha quando a pergunta pede fatos externos (clique para modo 100% offline)", ao_clicar=@alternar_web) {
                                 icone(nome="globe");
-                                texto(conteudo="Web");
+                                texto(conteudo="Web: Auto", visivel_se=web_ativo);
+                                texto(conteudo="Web: Off", visivel_se=web_ativo == false);
                             }
                             botao(classe="toggle", classe_se="ativo:atmosfera_ativa", dica="Ativar/desativar Atmosfera Viva (Portal-Atmos ΔΦ MUL=0)", ao_clicar=@alternar_atmosfera) {
                                 icone(nome="sparkles");
@@ -1341,6 +1398,25 @@ button, .ax-icone, .atmos-root, .ambient { -webkit-user-select: none; user-selec
 
                 // Aba 4 — Módulos & Updates
                 coluna(classe="panel", visivel_se=inspetor_aba == "modulos") {
+                    texto(conteudo="Perfil do Reasoner (LLM local · registro.ax)", classe="panel-title");
+                    coluna(classe="reasoner-card") {
+                        coluna(classe="reasoner-row") {
+                            texto(conteudo="Ativo: " + reasoner_rotulo, classe="reasoner-atual");
+                            texto(conteudo="Modelo: " + reasoner_modelo, classe="reasoner-modelo");
+                        }
+                        linha(classe="reasoner-actions") {
+                            botao(classe="toggle", classe_se="ativo:reasoner_perfil == 'compacto'", dica="Compacto (1.5B · ~1,2 GB) — padrão, sem download", ao_clicar=@selecionar_reasoner_compacto) {
+                                icone(nome="cpu");
+                                texto(conteudo="Compacto (1.5B · ~1,2 GB)");
+                            }
+                            botao(classe="toggle", classe_se="ativo:reasoner_perfil == 'inteligente'", dica="Inteligente (3B/4B Q4 · ~2,3–2,8 GB) se o .gguf existir em .cache_models/", ao_clicar=@selecionar_reasoner_inteligente) {
+                                icone(nome="sparkles");
+                                texto(conteudo="Inteligente (3B/4B Q4 · ~2,3–2,8 GB)");
+                            }
+                        }
+                        texto(conteudo=reasoner_msg, classe="reasoner-msg", visivel_se=reasoner_msg != "");
+                        texto(conteudo="Download opcional (1 linha): " + reasoner_download_cmd, classe="reasoner-download", visivel_se=reasoner_download_cmd != "");
+                    }
                     texto(conteudo="Registro Modular Aberto (5 slots · aria/core/registro.ax)", classe="panel-title");
                     linha(classe="update-actions") {
                         botao(classe="toggle", ao_clicar=@carregar_modulos) {

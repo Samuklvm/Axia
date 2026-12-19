@@ -10,7 +10,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 import psutil
 
@@ -20,6 +20,51 @@ AXIA_VERSION = "0.2.0-alpha"
 
 def versao() -> str:
     return AXIA_VERSION
+
+
+def cortar_loop_repeticao(texto: str) -> str:
+    """Guarda anti-loop determinístico pós-geração (n-gramas repetidos >= 4x)."""
+    from .llm_driver import _cortar_loop_repeticao
+    return _cortar_loop_repeticao(texto)
+
+
+def arquivo_existe(caminho: str, workdir: Any = None) -> bool:
+    """Conector minimo: existe arquivo/diretorio (workdir ou raiz do repo)."""
+    try:
+        p = Path(str(caminho))
+        if p.is_absolute():
+            return p.exists()
+        if workdir is not None and (Path(workdir) / p).exists():
+            return True
+        return (REPO_ROOT / p).exists()
+    except Exception:
+        return False
+
+
+def listar_arquivos(diretorio: str, extensao: str = "", workdir: Any = None) -> List[str]:
+    """Conector minimo: lista nomes de arquivos de um diretorio (workdir ou repo)."""
+    try:
+        d = Path(str(diretorio))
+        base = None
+        if d.is_absolute():
+            base = d
+        elif workdir is not None and (Path(workdir) / d).is_dir():
+            base = Path(workdir) / d
+        else:
+            base = REPO_ROOT / d
+        if not base.is_dir():
+            return []
+        ext = str(extensao or "").lower()
+        out = []
+        for f in sorted(base.iterdir(), key=lambda x: x.name.lower()):
+            if not f.is_file():
+                continue
+            if ext and not f.name.lower().endswith(ext):
+                continue
+            out.append(f.name)
+        return out
+    except Exception:
+        return []
 
 
 def commit_git() -> str:

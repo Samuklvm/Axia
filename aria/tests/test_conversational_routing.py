@@ -276,12 +276,17 @@ def test_system1_commands_dbsp_e_taintguard_nao_acordam_llm(app_no_llm):
 
 def test_web_toggle_aciona_busca_untrusted_sem_alucinacao_offline(app_no_llm):
     base = app_no_llm
-    # web=True com ARIA_WEB_OFFLINE=1 -> rota web, 0 fontes, abstenção honesta
-    d = _chat(base, "e ai aria, como ta?", web=True)
+    # Web: Auto com ARIA_WEB_OFFLINE=1 -> pergunta factual externa aciona rota web,
+    # 0 fontes e abstenção honesta (sem comando nem palavra "pesquise")
+    d = _chat(base, "qual a diferenca do Claude Opus 5.5 pro 5?", web=True)
     assert d["rota"] == "web"
     assert d["fontes"] == []
     assert "Não encontrei resultados verificáveis" in d["resposta"]
     assert any("Busca Web [untrusted]" in p["nome"] for p in d["passos"])
+    # saudacao simples nunca vira busca web mesmo com Web: Auto ligado
+    g = _chat(base, "e ai aria, como ta?", web=True)
+    assert g["rota"] == "conversa_natural"
+    assert all("Busca Web" not in p["nome"] for p in g["passos"])
 
 
 @pytest.mark.skipif(
