@@ -152,13 +152,18 @@ def test_conversa_natural_ax_sem_robotica_sem_corte_e_sem_dump(app_no_llm):
     assert any(k in r5 for k in ("robótica", "robô", "gente", "humano", "atendente"))
     assert "módulos ativos:" not in r5
 
-    # visão geral da Axia: precisa, curta, em texto (sem Mermaid) e sem acordar LLM
+    # visão geral da Axia: pergunta técnica no Padrão sobe automaticamente para Médio/Alto;
+    # com LLM desligado, o fallback determinístico em .ax responde sem Mermaid e sem inventar passos LLM
     d6 = _chat(base, "me explica rapidinho como funciona a arquitetura da Axia")
-    assert d6["rota"] == "conversa_natural" and d6["decisao"] == "conversa_natural_ax"
+    assert d6["rota"] == "auto_wake_system2"
+    assert d6["profundidade_solicitada"] == "padrao"
+    assert d6["profundidade_efetiva"] in ("medio", "alto")
     r6 = d6["resposta"]
     assert "0-MUL" in r6 and ".ax" in r6 and ("Portal" in r6 or "proveniência" in r6)
     assert "Mermaid" not in r6 and "operador" not in r6.lower()
-    assert all(p["nome"] != "LLM Local" for p in d6["passos"])
+    llm_steps6 = [p for p in d6["passos"] if p["nome"] == "LLM Local"]
+    assert llm_steps6 and "desligado" in llm_steps6[0]["detalhe"]
+    assert any(p["nome"] == "Profundidade" for p in d6["passos"])
 
     # identidade
     d7 = _chat(base, "Olá, quem é você?")

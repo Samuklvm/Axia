@@ -1193,6 +1193,8 @@ class TypeChecker:
                     params=[TypeParam(kind="type", type=elem)],
                     resources=["io.web"],
                 )
+            if method == "ler_pagina":
+                return TypeInfo("Registro", provenance="untrusted", resources=["io.web"])
             if method == "obter_json":
                 return TypeInfo(
                     "Texto", provenance="untrusted",
@@ -1212,6 +1214,8 @@ class TypeChecker:
                 return TypeInfo("Texto", provenance="trusted")
             if method == "salvar_dados":
                 return TypeInfo("Booleano", provenance="trusted")
+            if method == "executar_comando":
+                return TypeInfo("Registro", proxy="Registro", provenance="trusted")
             if method == "tempo_ms":
                 return TypeInfo("Real", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de sistema: {method}", call)
@@ -1370,6 +1374,19 @@ class TypeChecker:
             for a in args:
                 self.infer_expr(a, ctx)
             return TypeInfo("Booleano", provenance="trusted")
+        if name == "minusculo":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("minusculo espera 1 argumento", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "indice_de":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("indice_de espera (texto, trecho)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Inteiro", provenance="trusted")
         if name == "dividir":
             args = _pos_args(call)
             if len(args) != 2:

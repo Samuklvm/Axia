@@ -93,6 +93,8 @@ portal AriaStudio {
     estado_ui llm_habilitado: Booleano = true;
     estado_ui pensando: Booleano = false;
     estado_ui entrada: Texto = "";
+    estado_ui profundidade: Texto = "padrao";
+    estado_ui menu_profundidade_aberto: Booleano = false;
     estado_ui mensagens: Lista[Texto] = [];
     estado_ui sessoes: Lista[Texto] = [];
     estado_ui sessao_ativa: Texto = "";
@@ -139,13 +141,81 @@ portal AriaStudio {
     acao enviar_mensagem [trusted] metodo="POST" rota="/api/chat" ocupado="pensando" {
         corpo {
             mensagem: entrada,
-            web: web_ativo
+            web: web_ativo,
+            depth: profundidade
         }
         ao_sucesso {
             mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
         }
         ao_erro {
             definir status_texto = "Falha ao contatar o servidor local";
+        }
+    }
+
+    acao alternar_menu_profundidade [trusted] {
+        executar {
+            definir menu_profundidade_aberto = !menu_profundidade_aberto;
+        }
+    }
+
+    acao definir_profundidade_padrao [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "padrao"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
+        }
+    }
+
+    acao definir_profundidade_baixo [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "baixo"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
+        }
+    }
+
+    acao definir_profundidade_medio [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "medio"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
+        }
+    }
+
+    acao definir_profundidade_alto [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "alto"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
+        }
+    }
+
+    acao definir_profundidade_extremo [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "extremo"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
+        }
+    }
+
+    acao definir_profundidade_maximo [trusted] metodo="POST" rota="/api/depth" {
+        corpo {
+            depth: "maximo"
+        }
+        ao_sucesso {
+            mesclar resposta.ui;
+            definir menu_profundidade_aberto = false;
         }
     }
 
@@ -507,7 +577,37 @@ button { cursor: pointer; }
 .ax-markdown tr:last-child td { border-bottom: 0; }
 
 /* ------------------------------- COMPOSER ------------------------------ */
-.composer-wrap { flex: none; padding: 6px 16px 16px; z-index: 4; }
+.composer-wrap { position: relative; flex: none; padding: 6px 16px 16px; z-index: 4; }
+.depth-toggle { border-color: color-mix(in srgb, var(--cor-acento) 28%, var(--cor-borda)); max-width: 236px; overflow: hidden; }
+.depth-toggle .ax-icone { color: var(--cor-acento); }
+.depth-toggle .ax-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.depth-menu {
+  position: absolute; left: 16px; bottom: calc(100% + 2px); width: 306px; z-index: 30;
+  display: flex; flex-direction: column; gap: 3px; padding: 10px;
+  border-radius: 18px; border: 1px solid var(--cor-borda-forte);
+  background: color-mix(in srgb, var(--cor-superficie) 96%, transparent);
+  backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow: var(--sombra-cartao); animation: fadeUp .16s ease both;
+}
+.depth-menu-title { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-texto-fraco); padding: 3px 7px 5px; }
+.depth-option {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; color: var(--cor-texto); transition: all var(--transicao);
+}
+.depth-option:hover { background: color-mix(in srgb, var(--cor-texto) 5%, transparent); border-color: var(--cor-borda); }
+.depth-option.ativo { background: color-mix(in srgb, var(--cor-acento) 10%, transparent); border-color: color-mix(in srgb, var(--cor-acento) 32%, transparent); }
+.depth-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--depth-cor, var(--cor-acento)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--depth-cor, var(--cor-acento)) 22%, transparent); }
+.depth-padrao { --depth-cor: var(--cor-acento); }
+.depth-baixo { --depth-cor: var(--cor-esmeralda); }
+.depth-medio { --depth-cor: var(--cor-acento2); }
+.depth-alto { --depth-cor: var(--cor-ambar); }
+.depth-extremo { --depth-cor: var(--cor-coral); }
+.depth-maximo { --depth-cor: #c084fc; }
+.depth-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.depth-nome { font-size: 12.5px; font-weight: 650; color: var(--cor-texto); }
+.depth-sub { font-size: 10.5px; color: var(--cor-texto-sec); font-family: var(--fonte-mono); }
+.depth-check { font-size: 12px; color: var(--cor-acento); font-weight: 700; }
 .composer {
   max-width: calc(var(--leitura) + 40px); margin: 0 auto; display: flex; flex-direction: column; gap: 4px;
   padding: 10px 12px 9px 16px; border-radius: 24px; border: 1px solid var(--cor-borda);
@@ -521,7 +621,8 @@ button { cursor: pointer; }
 .composer-spark { color: var(--cor-acento); margin-top: 7px; width: 17px; height: 17px; flex: none; }
 .composer-input { flex: 1; width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--cor-texto); font-family: var(--fonte-sans); font-size: 14.5px; line-height: 1.55; padding: 5px 2px; min-height: 28px; max-height: 220px; }
 .composer-input::placeholder { color: var(--cor-texto-fraco); }
-.composer-bar { display: flex; align-items: center; gap: 7px; padding-left: 27px; }
+.composer-bar { display: flex; align-items: center; gap: 5px; padding-left: 24px; }
+.composer-bar .toggle { padding: 4px 8px; gap: 4px; font-size: 11px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cor-borda); background: transparent; color: var(--cor-texto-sec); font-size: 11.5px; font-weight: 550; white-space: nowrap; transition: all var(--transicao); }
 .toggle .ax-icone { width: 13px; height: 13px; }
 .toggle:hover { color: var(--cor-texto); border-color: var(--cor-borda-forte); background: color-mix(in srgb, var(--cor-texto) 4%, transparent); }
@@ -843,6 +944,57 @@ button { cursor: pointer; }
 
                 // Barra de entrada flutuante em pílula (composer)
                 coluna(classe="composer-wrap") {
+                    coluna(classe="depth-menu", visivel_se=menu_profundidade_aberto) {
+                        texto(conteudo="Profundidade de Pensamento", classe="depth-menu-title");
+                        botao(classe="depth-option depth-padrao", classe_se="ativo:profundidade == 'padrao'", ao_clicar=@definir_profundidade_padrao) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Padrão", classe="depth-nome");
+                                texto(conteudo="Auto-adaptativo", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "padrao");
+                        }
+                        botao(classe="depth-option depth-baixo", classe_se="ativo:profundidade == 'baixo'", ao_clicar=@definir_profundidade_baixo) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Baixo", classe="depth-nome");
+                                texto(conteudo="Resposta rápida", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "baixo");
+                        }
+                        botao(classe="depth-option depth-medio", classe_se="ativo:profundidade == 'medio'", ao_clicar=@definir_profundidade_medio) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Médio", classe="depth-nome");
+                                texto(conteudo="Equilibrado e seguro", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "medio");
+                        }
+                        botao(classe="depth-option depth-alto", classe_se="ativo:profundidade == 'alto'", ao_clicar=@definir_profundidade_alto) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Alto", classe="depth-nome");
+                                texto(conteudo="Análise em etapas", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "alto");
+                        }
+                        botao(classe="depth-option depth-extremo", classe_se="ativo:profundidade == 'extremo'", ao_clicar=@definir_profundidade_extremo) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Extremamente Alto", classe="depth-nome");
+                                texto(conteudo="Pesquisa em profundidade", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "extremo");
+                        }
+                        botao(classe="depth-option depth-maximo", classe_se="ativo:profundidade == 'maximo'", ao_clicar=@definir_profundidade_maximo) {
+                            pilula(classe="depth-dot");
+                            coluna(classe="depth-info") {
+                                texto(conteudo="Máximo", classe="depth-nome");
+                                texto(conteudo="Verificação completa total", classe="depth-sub");
+                            }
+                            texto(conteudo="✓", classe="depth-check", visivel_se=profundidade == "maximo");
+                        }
+                    }
                     coluna(classe="composer") {
                         linha(classe="composer-top") {
                             icone(nome="sparkles", classe="composer-spark");
@@ -852,6 +1004,15 @@ button { cursor: pointer; }
                             botao(classe="toggle", classe_se="ativo:web_ativo", dica="Ativar/desativar busca na web com quarentena untrusted", ao_clicar=@alternar_web) {
                                 icone(nome="globe");
                                 texto(conteudo="Web");
+                            }
+                            botao(classe="toggle depth-toggle", dica="Profundidade de Pensamento (6 níveis: Padrão ao Máximo)", ao_clicar=@alternar_menu_profundidade) {
+                                icone(nome="sliders");
+                                texto(conteudo="Profundidade: Padrão ▾", visivel_se=profundidade == "padrao");
+                                texto(conteudo="Profundidade: Baixo ▾", visivel_se=profundidade == "baixo");
+                                texto(conteudo="Profundidade: Médio ▾", visivel_se=profundidade == "medio");
+                                texto(conteudo="Profundidade: Alto ▾", visivel_se=profundidade == "alto");
+                                texto(conteudo="Profundidade: Extremamente Alto ▾", visivel_se=profundidade == "extremo");
+                                texto(conteudo="Profundidade: Máximo ▾", visivel_se=profundidade == "maximo");
                             }
                             botao(classe="toggle", classe_se="dormindo:llm_dormindo", visivel_se=llm_habilitado, dica="Dormir ou acordar o LLM local (Lazy System 2)", ao_clicar=@alternar_llm) {
                                 icone(nome="moon");

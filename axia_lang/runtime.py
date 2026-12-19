@@ -795,6 +795,8 @@ class Runtime:
             "subtexto": self._b_subtexto,
             "substituir": self._b_substituir,
             "dividir": self._b_dividir,
+            "minusculo": lambda texto: ("" if texto is None else str(texto)).lower(),
+            "indice_de": lambda texto, trecho: ("" if texto is None else str(texto)).find("" if trecho is None else str(trecho)),
             "termina_com": lambda texto, sufixo: str(texto).endswith(str(sufixo)),
             "tamanho_texto": lambda x: len("" if x is None else str(x)),
             "formatar_gb": self._b_formatar_gb,
@@ -812,6 +814,7 @@ class Runtime:
             "portal": Namespace("portal", {"servir": self._portal_servir,
                                            "caixa": lambda: CaixaRuntime()}),
             "rede": Namespace("rede", {"buscar_web": self._rede_buscar_web,
+                                       "ler_pagina": self._rede_ler_pagina,
                                        "obter_json": self._rede_obter_json}),
             "sistema": Namespace("sistema", {
                 "ram_atual": self._sistema_ram_atual,
@@ -821,6 +824,7 @@ class Runtime:
                 "ler_texto": self._sistema_ler_texto,
                 "ler_dados": self._sistema_ler_dados,
                 "salvar_dados": self._sistema_salvar_dados,
+                "executar_comando": self._sistema_executar_comando,
                 "tempo_ms": self._sistema_tempo_ms,
                 "hora": self._sistema_hora,
             }),
@@ -1048,6 +1052,10 @@ class Runtime:
         from .stdlib.rede import buscar_web
         return buscar_web(str(consulta), int(limite), float(timeout))
 
+    def _rede_ler_pagina(self, url: Any, timeout: Any = 8.0) -> Dict[str, Any]:
+        from .stdlib.rede import ler_pagina
+        return ler_pagina(str(url), float(timeout))
+
     def _rede_obter_json(self, url: Any, timeout: Any = 5.0) -> str:
         from .stdlib.rede import obter_json
         return obter_json(str(url), float(timeout))
@@ -1099,6 +1107,10 @@ class Runtime:
             return True
         except Exception:
             return False
+
+    def _sistema_executar_comando(self, comando: Any, timeout: Any = 15.0) -> Dict[str, Any]:
+        from .stdlib.sistema import executar_comando
+        return executar_comando(str(comando), float(timeout))
 
     def _sistema_tempo_ms(self) -> float:
         from .stdlib.sistema import tempo_ms
