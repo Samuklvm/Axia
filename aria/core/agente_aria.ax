@@ -315,10 +315,13 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
     let ui = montar_ui(estado, llm, gate, caixa);
     mut ui2 = json_inserir(ui, "entrada", "\"\"");
     ui2 = json_inserir(ui2, "pensando", "false");
+    let llm_dorm = llm.esta_dormindo();
+    let llm_ram = llm.ram_mb();
     mut out = json_obj("ok", verdadeiro, "resposta", resposta, "sistema", sistema_nome,
                        "resumo_passos", resumo, "latencia_ms", total_ms, "sessao_id", "s1",
                        "profundidade", nivel_ef, "profundidade_efetiva", nivel_ef,
-                       "profundidade_label", nivel_label, "profundidade_solicitada", nivel_sol);
+                       "profundidade_label", nivel_label, "profundidade_solicitada", nivel_sol,
+                       "llm_dormindo", llm_dorm, "llm_ram_mb", llm_ram);
     out = json_inserir(out, "fontes", fontes_json);
     out = json_inserir(out, "passos", passos_json);
     out = json_inserir(out, "rota", "\"" + json_escapar(caixa.obter("rota_atual")) + "\"");
@@ -1037,11 +1040,10 @@ fn limpar_termo_web(t: Texto) -> Texto {
     retorne s;
 }
 
-fn consulta_web_curta(mensagem: Texto) -> Texto {
-    let sem_cmd: Texto = substituir(mensagem, "/web", " ");
-    let base: Texto = minusculo(sanitizar_texto(sem_cmd));
+fn extrair_termos_web(mensagem: Texto) -> Lista[Texto] {
+    let base: Texto = minusculo(sanitizar_texto(substituir(mensagem, "/web", " ")));
     let palavras = dividir(base, " ");
-    let stop: Lista[Texto] = ["pesquisa", "pesquisar", "pesquise", "busca", "buscar", "busque", "procura", "procurar", "sobre", "mais", "na", "no", "nas", "nos", "internet", "web", "por", "favor", "pfvr", "pvr", "pra", "para", "vc", "voce", "se", "me", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "que", "o", "a", "as", "os", "e", "em", "tudo", "atuais", "atualmente", "hoje", "agora", "pode", "poderia", "ficar", "vontade", "quiser", "oq", "assunto", "inteirar", "aprender", "entender", "saber", "coisa", "coisas", "novo", "novas", "novos", "quais", "qual", "como", "onde", "quando", "porque", "muito", "pouco", "bem", "ai", "la", "aqui", "entao", "tipo", "mesmo", "ate", "proprio", "propria", "tambem", "so", "apenas", "ja", "tem", "ter", "ser", "estar", "faz", "fazer", "ver", "da", "pra", "vou", "te", "impedir", "nem", "atrapalhar", "fique", "fazendo", "qualquer"];
+    let stop: Lista[Texto] = ["pesquisa", "pesquisar", "pesquise", "busca", "buscar", "busque", "procura", "procurar", "sobre", "mais", "na", "no", "nas", "nos", "internet", "web", "por", "favor", "pfvr", "pvr", "pra", "para", "vc", "voce", "se", "me", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "que", "o", "a", "as", "os", "e", "em", "tudo", "atuais", "atualmente", "hoje", "agora", "pode", "poderia", "ficar", "vontade", "quiser", "oq", "assunto", "inteirar", "aprender", "entender", "saber", "coisa", "coisas", "novo", "novas", "novos", "quais", "qual", "como", "onde", "quando", "porque", "muito", "pouco", "bem", "ai", "la", "aqui", "entao", "tipo", "mesmo", "ate", "proprio", "propria", "tambem", "so", "apenas", "ja", "tem", "ter", "ser", "estar", "faz", "fazer", "ver", "da", "pra", "vou", "te", "impedir", "nem", "atrapalhar", "fique", "fazendo", "qualquer", "fala", "falar", "conte", "conta", "confiavel", "confiaveis", "confio", "confia", "prosseguir", "prossegui", "prossegue", "prossiga", "continuar", "continua", "continue", "manda", "fundo", "aprofundar", "aprofundado", "todos", "todas", "sao", "ok", "okay", "blz", "show", "top", "massa", "legal", "valeu", "obrigado", "obrigada", "bora", "vamos", "fechou", "segue", "frente", "kkk", "kkkk", "kkkkk", "haha", "hahaha", "rsrs", "hehe"];
     mut termos: Lista[Texto] = [];
     para p em palavras {
         mut tp: Texto = limpar_termo_web(p);
@@ -1051,10 +1053,10 @@ fn consulta_web_curta(mensagem: Texto) -> Texto {
         se termina_com(tp, ".") {
             tp = subtexto(tp, 0, tamanho_texto(tp) - 1);
         }
-        se tamanho_texto(tp) >= 2 && tp != "." && tp != ".." && !termo_em_lista(tp, stop) {
+        se tamanho_texto(tp) >= 2 && tp != "." && tp != ".." && !termo_em_lista(tp, stop) && !contem(tp, "kkk") && !contem(tp, "haha") && !contem(tp, "rsrs") && !contem(tp, "hehe") {
             mut rep: Booleano = falso;
-            para t em termos {
-                se t == tp {
+            para tt em termos {
+                se tt == tp {
                     rep = verdadeiro;
                 }
             }
@@ -1063,10 +1065,82 @@ fn consulta_web_curta(mensagem: Texto) -> Texto {
             }
         }
     }
+    retorne termos;
+}
+
+fn consulta_web_curta(mensagem: Texto) -> Texto {
+    let sem_cmd: Texto = substituir(mensagem, "/web", " ");
+    let termos = extrair_termos_web(sem_cmd);
     se contar_lista(termos) == 0 {
         retorne subtexto(sanitizar_texto(sem_cmd), 0, 100);
     }
     retorne juntar_lista(termos, " ");
+}
+
+fn topico_web_do_contexto(caixa: Caixa) -> Texto {
+    let atual = caixa.obter("topico_web_atual");
+    se atual != "" {
+        retorne atual;
+    }
+    let titulos = juntar_lista(caixa.ultimos("fontes_topicos", 3), " ");
+    let tt = extrair_termos_web(titulos);
+    se contar_lista(tt) > 0 {
+        retorne juntar_lista(tt, " ");
+    }
+    retorne "";
+}
+
+fn detectar_continuacao_web(mensagem: Texto, caixa: Caixa) -> Booleano {
+    let top = topico_web_do_contexto(caixa);
+    se top == "" {
+        retorne falso;
+    }
+    let termos = extrair_termos_web(mensagem);
+    se contar_lista(termos) > 0 {
+        retorne falso;
+    }
+    let t_cont: Lista[Texto] = ["pode prosseguir", "pode prossegui", "prosseguir", "prossegui", "prossiga", "prossegue", "pode continuar", "continua", "continue", "vai fundo", "manda ver", "confia", "confiaveis", "confiavel", "ok", "beleza", "blz", "show", "top", "sim", "isso", "quero mais", "me mostra mais", "aprofundar", "bora", "vamos", "fechou", "pode ir", "segue", "vai em frente", "pode seguir"];
+    se contem_algum(mensagem, t_cont) {
+        retorne verdadeiro;
+    }
+    se contem(mensagem, "kkk") || contem(mensagem, "haha") || contem(mensagem, "rsrs") {
+        retorne verdadeiro;
+    }
+    retorne falso;
+}
+
+fn reescrever_consulta_web(mensagem: Texto, caixa: Caixa, nivel: Texto) -> Texto {
+    let termos = extrair_termos_web(mensagem);
+    let topico = topico_web_do_contexto(caixa);
+    se contar_lista(termos) == 0 {
+        se topico != "" {
+            se nivel == "extremo" || nivel == "maximo" {
+                retorne topico + " benchmarks arquitetura novidades";
+            }
+            retorne topico + " novidades detalhes";
+        }
+        retorne subtexto(sanitizar_texto(substituir(mensagem, "/web", " ")), 0, 100);
+    }
+    mut base: Texto = "";
+    se topico != "" && contar_lista(termos) <= 2 && contem_algum(mensagem, ["me fala mais sobre", "me conta mais sobre", "quero saber mais", "aprofundar", "aprofund", "mais sobre", "novidades", "detalhes", "continua", "prossegue", "prossiga", "disso", "desse assunto", "sobre isso"]) {
+        base = topico;
+        para tt em termos {
+            se !contem(base, tt) {
+                base = base + " " + tt;
+            }
+        }
+        retorne base;
+    }
+    retorne juntar_lista(termos, " ");
+}
+
+fn tema_repositorio(mensagem: Texto) -> Booleano {
+    let low: Texto = minusculo(mensagem);
+    se contem_literal(low, ".ax") || contem_literal(low, "exp-") {
+        retorne verdadeiro;
+    }
+    let termos: Lista[Texto] = ["axia", "aria studio", "repositorio", "readme", "agente_aria", "aria_studio", "portal_compiler", "portal compiler", "runtime", "registro.ax", "atualizador.ax", "pyproject", "experimento", "portal-dbsp", "portal dbsp", "dbsp", "verbatim", "taintguard", "taint guard", "sheaf", "cortex", "córtex", "compilador", "linguagem axia", "app desktop", "backend", "frontend", "codigo fonte do projeto", "seu codigo", "tua arquitetura", "sua arquitetura", "como voce funciona", "como voce e feito", "do projeto", "deste repositorio", "nesse repositorio", "desse repo", "portal", "modulos ativos", "modulos do", "agente", "llm_driver", "sistema.py", "rede.py", "web_search"];
+    retorne contem_algum(mensagem, termos);
 }
 
 fn extrair_url(mensagem: Texto) -> Texto {
@@ -1207,6 +1281,175 @@ fn detectar_arquivo_repo(mensagem: Texto) -> Texto {
     retorne "";
 }
 
+fn valor_atual_seguro(estado: EstadoDBSP, chave: Texto) -> Texto {
+    para k em estado.chaves() {
+        se k == chave {
+            let f = estado.atual(k);
+            retorne texto(f.valor);
+        }
+    }
+    retorne "";
+}
+
+fn normalizar_chave_memoria(bruta: Texto) -> Texto {
+    let low: Texto = minusculo(sanitizar_texto(bruta));
+    se contem(low, "porta") {
+        retorne "cfg.porta_api";
+    }
+    se contem(low, "timeout") || contem(low, "tempo de espera") || contem(low, "tempo limite") {
+        retorne "cfg.timeout_api";
+    }
+    se contem(low, "policy") || contem(low, "politica") || contem(low, "seguranca") {
+        retorne "sys.policy";
+    }
+    se contem(low, "nome") {
+        retorne "pessoa.nome";
+    }
+    se contem(low, "idade") {
+        retorne "pessoa.idade";
+    }
+    se contem(low, "email") || contem(low, "e mail") {
+        retorne "pessoa.email";
+    }
+    se contem(low, "telefone") || contem(low, "celular") || contem(low, "whatsapp") {
+        retorne "pessoa.telefone";
+    }
+    se contem(low, "cidade") {
+        retorne "pessoa.cidade";
+    }
+    se contem(low, "aniversario") {
+        retorne "pessoa.aniversario";
+    }
+    mut pessoal: Booleano = falso;
+    se contem(low, "minha ") || contem(low, "meu ") || contem(low, "nossa ") || contem(low, "nosso ") {
+        pessoal = verdadeiro;
+    }
+    mut s: Texto = low;
+    s = substituir(s, "minha ", "");
+    s = substituir(s, "meu ", "");
+    s = substituir(s, "nossa ", "");
+    s = substituir(s, "nosso ", "");
+    s = substituir(s, "o ", "");
+    s = substituir(s, "a ", "");
+    s = substituir(s, "os ", "");
+    s = substituir(s, "as ", "");
+    s = substituir(s, " ", "_");
+    s = substituir(s, "-", "_");
+    s = substituir(s, "?", "");
+    s = substituir(s, "!", "");
+    s = substituir(s, ",", "");
+    s = substituir(s, ".", "");
+    se tamanho_texto(s) == 0 {
+        retorne "";
+    }
+    se tamanho_texto(s) > 40 {
+        s = subtexto(s, 0, 40);
+    }
+    se pessoal {
+        retorne "pessoa." + s;
+    }
+    retorne "nota." + s;
+}
+
+fn parse_memoria_natural(mensagem: Texto) -> Texto {
+    let limpo: Texto = sanitizar_texto(mensagem);
+    let low: Texto = minusculo(limpo);
+    let verbos: Lista[Texto] = ["lembra", "lembre", "guarda", "guarde", "anota", "anote", "salva", "salve", "registra", "registre", "memoriza", "memorize", "define", "defina", "muda", "mude", "atualiza", "atualize", "troca", "troque", "coloca", "coloque"];
+    mut pediu: Booleano = falso;
+    para v em verbos {
+        se contem_palavra(limpo, v) {
+            pediu = verdadeiro;
+        }
+    }
+    se !pediu && !contem_literal(limpo, "?") {
+        se contem(low, "minha ") || contem(low, "meu ") {
+            pediu = verdadeiro;
+        }
+    }
+    se !pediu {
+        retorne "";
+    }
+    se contem_literal(limpo, "?") && (contem(low, "qual") || contem(low, "quais") || contem(low, "o que") || contem(low, "como") || contem(low, "lembra de") || contem(low, "me diz")) {
+        retorne "";
+    }
+    mut clausula: Texto = limpo;
+    let low_orig: Texto = low;
+    let low_orig2: Texto = low_orig;
+    let idxq: Inteiro = indice_de(low_orig2, " que ");
+    se idxq >= 0 {
+        clausula = subtexto(limpo, idxq + 5, tamanho_texto(limpo));
+    } senao {
+        let lowc: Texto = minusculo(clausula);
+        let gats: Lista[Texto] = ["lembra ", "lembre ", "guarda ", "guarde ", "anota ", "anote ", "salva ", "salve ", "registra ", "registre ", "memoriza ", "memorize ", "define ", "defina ", "muda ", "mude ", "atualiza ", "atualize ", "troca ", "troque ", "coloca ", "coloque "];
+        para g em gats {
+            se subtexto(lowc, 0, tamanho_texto(g)) == g {
+                clausula = subtexto(clausula, tamanho_texto(g), tamanho_texto(clausula));
+            }
+        }
+    }
+    let low_cl: Texto = minusculo(clausula);
+    mut idx: Inteiro = indice_de(low_cl, " = ");
+    mut slen: Inteiro = 3;
+    let i_ig: Inteiro = indice_de(low_cl, "=");
+    se i_ig >= 0 && (idx < 0 || i_ig < idx) {
+        idx = i_ig;
+        slen = 1;
+    }
+    let i_como: Inteiro = indice_de(low_cl, " como ");
+    se i_como >= 0 && (idx < 0 || i_como < idx) {
+        idx = i_como;
+        slen = 6;
+    }
+    let i_eh: Inteiro = indice_de(low_cl, " é ");
+    se i_eh >= 0 && (idx < 0 || i_eh < idx) {
+        idx = i_eh;
+        slen = 3;
+    }
+    let i_dois: Inteiro = indice_de(low_cl, " e ");
+    se i_dois >= 0 && (idx < 0 || i_dois < idx) {
+        idx = i_dois;
+        slen = 3;
+    }
+    let i_dp: Inteiro = indice_de(low_cl, ": ");
+    se i_dp >= 0 && (idx < 0 || i_dp < idx) {
+        idx = i_dp;
+        slen = 2;
+    }
+    se idx < 0 {
+        retorne "";
+    }
+    let esquerda: Texto = sanitizar_texto(subtexto(clausula, 0, idx));
+    let direita: Texto = sanitizar_texto(subtexto(clausula, idx + slen, tamanho_texto(clausula)));
+    se esquerda == "" || direita == "" {
+        retorne "";
+    }
+    se contem_literal(direita, "?") {
+        retorne "";
+    }
+    let chave: Texto = normalizar_chave_memoria(esquerda);
+    se chave == "" {
+        retorne "";
+    }
+    retorne json_obj("chave", chave, "valor", direita);
+}
+
+fn detectar_rollback_natural(mensagem: Texto) -> Booleano {
+    let t_rb: Lista[Texto] = ["volta a configuracao anterior", "volta configuracao anterior", "volta ao valor anterior", "volta pro anterior", "desfaz isso", "desfaca isso", "desfazer isso", "desfaz a ultima", "desfaz ultima", "reverte isso", "reverta isso", "reverte a ultima", "volta atras", "restaura a configuracao anterior", "restaura configuracao anterior", "rollback da memoria", "desfaz"];
+    retorne contem_algum(mensagem, t_rb);
+}
+
+fn versao_anterior_valor(estado: EstadoDBSP, chave: Texto) -> Texto {
+    let atual = valor_atual_seguro(estado, chave);
+    let versoes = estado.versoes();
+    mut ant: Texto = "";
+    para v em versoes {
+        se v.chave == chave && v.valor != atual && ant == "" {
+            ant = v.valor;
+        }
+    }
+    retorne ant;
+}
+
 fn pede_web_explicito(mensagem: Texto) -> Booleano {
     se extrair_url(mensagem) != "" {
         retorne verdadeiro;
@@ -1215,14 +1458,14 @@ fn pede_web_explicito(mensagem: Texto) -> Booleano {
     se contem(low, "consegue acessar") || contem(low, "conseguiria acessar") || contem(low, "pode acessar") || contem(low, "saberia acessar") || contem(low, "consegue navegar") || contem(low, "conseguiria navegar") || contem(low, "tem acesso a internet") {
         retorne falso;
     }
-    let gatilhos: Lista[Texto] = ["pesquisa na internet", "pesquisar na internet", "pesquise na internet", "na web", "noticias de hoje", "notícias de hoje", "pesquisa atual", "ultimas noticias", "últimas notícias", "pesquise", "pesquisar sobre", "pesquisa sobre", "busque na web", "busca na web", "buscar na internet", "procure na internet", "me atualize", "se atualize", "acesse a internet", "acessar a internet", "consulte a internet", "consulta na internet", "pesquisa mais sobre", "pesquise mais sobre", "busque mais sobre", "o que esta acontecendo", "o que está acontecendo", "pesquise mais", "busca ai", "busca aí", "pesquisa ai", "pesquisa aí"];
+    let gatilhos: Lista[Texto] = ["pesquisa na internet", "pesquisar na internet", "pesquise na internet", "na web", "noticias de hoje", "notícias de hoje", "pesquisa atual", "ultimas noticias", "últimas notícias", "pesquise", "pesquisar sobre", "pesquisa sobre", "busque na web", "busca na web", "buscar na internet", "procure na internet", "me atualize", "se atualize", "acesse a internet", "acessar a internet", "consulte a internet", "consulta na internet", "pesquisa mais sobre", "pesquise mais sobre", "busque mais sobre", "o que esta acontecendo", "o que está acontecendo", "pesquise mais", "busca ai", "busca aí", "pesquisa ai", "pesquisa aí", "me fala mais sobre", "me conta mais sobre", "quero saber mais sobre", "quero saber mais", "aprofundar", "aprofundar sobre", "novidades sobre", "noticias sobre", "notícias sobre", "o que ha de novo", "o que há de novo", "me atualiza sobre", "confere na internet", "olha na internet"];
     retorne contem_algum(mensagem, gatilhos);
 }
 
 
 
 
-fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Booleano) -> Texto {
+fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Booleano, caixa: Caixa) -> Texto {
     se parser.detectar_injecao(mensagem) {
         retorne "taint_guard";
     }
@@ -1237,7 +1480,7 @@ fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Bo
     se contar_atributos(d_teste.atribuicoes()) > 0 && (contem(mensagem, "=") || contem(mensagem, "define") || contem(mensagem, "defina")) {
         retorne "system1_dbsp";
     }
-    let pede_estado_dbsp = contem(mensagem, "estado da memoria") || contem(mensagem, "memoria dbsp") || contem(mensagem, "fatos trusted") || contem(mensagem, "o que voce lembra") || contem(mensagem, "quais fatos voce") || contem(mensagem, "sua memoria") || contem(mensagem, "seus fatos");
+    let pede_estado_dbsp = contem(mensagem, "estado da memoria") || contem(mensagem, "memoria dbsp") || contem(mensagem, "fatos trusted") || contem(mensagem, "o que voce lembra") || contem(mensagem, "quais fatos voce") || contem(mensagem, "sua memoria") || contem(mensagem, "seus fatos") || contem(mensagem, "me mostra a memoria") || contem(mensagem, "o que esta guardado") || contem(mensagem, "quais memorias") || contem(mensagem, "minhas configuracoes") || contem(mensagem, "o que voce sabe sobre mim") || contem(mensagem, "lembra de mim");
     mut citou_chave: Booleano = falso;
     para k em estado.chaves() {
         se contem(mensagem, k) {
@@ -1246,6 +1489,12 @@ fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Bo
     }
     se citou_chave || pede_estado_dbsp {
         retorne "system1_dbsp";
+    }
+    se detectar_rollback_natural(mensagem) {
+        retorne "system1_memoria";
+    }
+    se parse_memoria_natural(mensagem) != "" {
+        retorne "system1_memoria";
     }
     let t_app_mod: Lista[Texto] = ["seus modulos", "seus módulos", "modulos ativos", "módulos ativos", "quais modulos", "quais módulos", "lista os modulos", "lista os módulos", "liste os modulos", "liste os módulos", "mostra os modulos", "mostra os módulos"];
     se contem_algum(mensagem, t_app_mod) {
@@ -1259,7 +1508,7 @@ fn classificar_rota(mensagem: Texto, parser: Parser, estado: EstadoDBSP, web: Bo
     se nat_rota == "internet_capacidade" {
         retorne "conversa_natural";
     }
-    se web || pede_web_explicito(mensagem) {
+    se web || pede_web_explicito(mensagem) || detectar_continuacao_web(mensagem, caixa) {
         retorne "web";
     }
     se nat_rota != "" && nat_rota != "arquitetura_axia" {
@@ -1279,8 +1528,8 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     let hist4: Texto = montar_historico_n(caixa, 4);
     let hist6: Texto = montar_historico_n(caixa, 6);
     let hist8: Texto = montar_historico_n(caixa, 8);
-    mut rota: Texto = classificar_rota(mensagem, parser, estado, web);
-    se rota != "system1_command" && rota != "system1_dbsp" && rota != "taint_guard" {
+    mut rota: Texto = classificar_rota(mensagem, parser, estado, web, caixa);
+    se rota != "system1_command" && rota != "system1_dbsp" && rota != "taint_guard" && rota != "system1_memoria" {
         garantir_sessao_ativa(caixa, mensagem);
     }
     caixa.anexar("mensagens", json_obj("id", "u", "papel", "usuario", "conteudo", mensagem, "quando", hora_msg));
@@ -1384,9 +1633,12 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             mut n: Inteiro = 0;
             mut linhas: Texto = "";
             para a em attrs {
+                let ant_dbsp = valor_atual_seguro(estado, a.chave);
                 let d2 = parser.extrair_delta(a.chave + " = " + a.valor, fonte="trusted", turno_id=estado.proximo_turno());
                 let prova = gate.aprovar(d2);
                 estado.aplicar(d2, prova);
+                caixa.guardar("ultima_chave_memoria", a.chave);
+                caixa.guardar("ultimo_valor_anterior", ant_dbsp);
                 n = n + 1;
                 linhas = linhas + "- `" + a.chave + "` = **" + a.valor + "**\n";
             }
@@ -1396,6 +1648,60 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         }
         caixa.guardar("decisao_atual", "system1_dbsp");
         retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, "System 1", passos, fontes, t0);
+    }
+
+    // 6b) Memória pessoal natural (sem comandos): salvar/alterar ou desfazer fato trusted
+    se rota == "system1_memoria" {
+        se detectar_rollback_natural(mensagem) {
+            mut chave_rb: Texto = caixa.obter("ultima_chave_memoria");
+            se chave_rb == "" {
+                chave_rb = "cfg.porta_api";
+            }
+            mut valor_rb: Texto = caixa.obter("ultimo_valor_anterior");
+            se chave_rb != caixa.obter("ultima_chave_memoria") || valor_rb == "" {
+                valor_rb = versao_anterior_valor(estado, chave_rb);
+            }
+            se valor_rb == "" {
+                resposta = "Não encontrei uma versão anterior para `" + chave_rb + "` — a memória trusted segue intacta.";
+                sistema_nome = "System 1";
+                caixa.guardar("decisao_atual", "memoria_natural_rollback_vazio");
+                passos = passos + [passo_json("Memória natural (Verbatim-Δ)", "sem versão anterior para " + chave_rb + " · estado inalterado", 0.1, "sys")];
+                retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
+            }
+            let d_rb = parser.extrair_delta(chave_rb + " = " + valor_rb, fonte="trusted", turno_id=estado.proximo_turno());
+            let prova_rb = gate.aprovar(d_rb);
+            estado.aplicar(d_rb, prova_rb);
+            let h_rb = estado.hash_estado();
+            resposta = "Pronto — voltei `" + chave_rb + "` para **" + valor_rb + "** (versão anterior restaurada na memória trusted). Hash atual: `" + sub_hash(h_rb, 16) + "…`";
+            sistema_nome = "System 1";
+            passos = passos + [passo_json("Memória natural (Verbatim-Δ)", "rollback " + chave_rb + " = " + valor_rb + " · proveniência trusted · hash " + sub_hash(h_rb, 12) + "…", 0.2, "sys")];
+            caixa.guardar("decisao_atual", "memoria_natural_rollback");
+            caixa.guardar("ultima_chave_memoria", "");
+            caixa.guardar("ultimo_valor_anterior", "");
+            retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
+        }
+        let parsed_mem = parse_memoria_natural(mensagem);
+        let chave_mem: Texto = json_campo(parsed_mem, "chave");
+        let valor_mem: Texto = json_campo(parsed_mem, "valor");
+        let ant_mem: Texto = valor_atual_seguro(estado, chave_mem);
+        let d_mem = parser.extrair_delta(chave_mem + " = " + valor_mem, fonte="trusted", turno_id=estado.proximo_turno());
+        se contar_atributos(d_mem.atribuicoes()) == 0 {
+            resposta = "Não consegui interpretar esse fato para gravar na memória trusted (chave `" + chave_mem + "`). Tente algo como: lembra que minha porta é 8080.";
+            sistema_nome = "System 1";
+            caixa.guardar("decisao_atual", "memoria_natural_invalida");
+            passos = passos + [passo_json("Memória natural (Verbatim-Δ)", "delta trusted vazio · estado inalterado", 0.1, "sys")];
+            retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
+        }
+        let prova_mem = gate.aprovar(d_mem);
+        estado.aplicar(d_mem, prova_mem);
+        caixa.guardar("ultima_chave_memoria", chave_mem);
+        caixa.guardar("ultimo_valor_anterior", ant_mem);
+        let h_mem = estado.hash_estado();
+        resposta = "Anotado na memória trusted: `" + chave_mem + "` = **" + valor_mem + "** (turno " + texto(estado.atual(chave_mem).turno) + "). Hash atual: `" + sub_hash(h_mem, 16) + "…`";
+        sistema_nome = "System 1";
+        passos = passos + [passo_json("Memória natural (Verbatim-Δ)", chave_mem + " = " + valor_mem + " · proveniência trusted · turno " + texto(estado.atual(chave_mem).turno) + " · hash " + sub_hash(h_mem, 12) + "…", 0.2, "sys")];
+        caixa.guardar("decisao_atual", "memoria_natural_save");
+        retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
     }
 
     // 7) Conversa natural rápida em .ax para Padrão/Baixo (papo simples → Baixo)
@@ -1439,7 +1745,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     // 8.1) Recuperação de código/memória (Alto / Extremamente Alto / Máximo)
     mut snippets: Texto = "";
     mut refs_codigo: Texto = "";
-    se nivel == "alto" || nivel == "extremo" || nivel == "maximo" {
+    se (nivel == "alto" || nivel == "extremo" || nivel == "maximo") && tema_repositorio(mensagem) {
         let tr0: Real = sistema.tempo_ms();
         let rec = buscar_codigo_repo(mensagem, nivel);
         snippets = json_campo(rec, "snippets");
@@ -1533,6 +1839,8 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
                 let item_pag = json_obj("titulo", tit_pag, "url", url_web, "snippet", snip_pag,
                                         "dominio", url_web, "source_trust", "untrusted", "provenance", "@ io.web");
                 fontes = fontes + [item_pag];
+                caixa.anexar("fontes_topicos", tit_pag);
+                caixa.guardar("topico_web_atual", tit_pag);
                 lista_fontes = "[1] [" + tit_pag + "](" + url_web + ") — " + snip_pag + "\n";
                 det_pag = det_pag + " · quarentena untrusted · " + texto(inteiro(q_pag.blocked)) + " injeção(ões) bloqueada(s)";
             } senao {
@@ -1541,9 +1849,13 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             let t_pag: Real = sistema.tempo_ms() - tw0;
             passos = passos + [passo_json("Página Web [untrusted] + TaintGuard", det_pag, t_pag, "web")];
         } senao {
-            mut q_web: Texto = consulta_web_curta(mensagem);
+            mut q_web: Texto = reescrever_consulta_web(mensagem, caixa, nivel);
             se q_web == "" {
                 q_web = subtexto(sanitizar_texto(mensagem), 0, 100);
+            }
+            let termos_msg_web = extrair_termos_web(mensagem);
+            se contar_lista(termos_msg_web) > 0 || caixa.obter("topico_web_atual") == "" {
+                caixa.guardar("topico_web_atual", q_web);
             }
             mut consultas_web: Lista[Texto] = [q_web];
             se nivel == "extremo" {
@@ -1570,6 +1882,7 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
                         let item = json_obj("titulo", titulo_seg, "url", url_seg, "snippet", snippet_seg,
                                             "dominio", url_seg, "source_trust", "untrusted", "provenance", "@ io.web");
                         fontes = fontes + [item];
+                        caixa.anexar("fontes_topicos", titulo_seg);
                         lista_fontes = lista_fontes + "[" + texto(n_fontes) + "] [" + titulo_seg + "](" + url_seg + ") — " + snippet_seg + "\n";
                     }
                 }
@@ -2224,6 +2537,10 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
         caixa.limpar("passos_ultima");
         caixa.limpar("fontes_ultima");
         caixa.guardar("sessao_ativa", "");
+        caixa.guardar("topico_web_atual", "");
+        caixa.limpar("fontes_topicos");
+        caixa.guardar("ultima_chave_memoria", "");
+        caixa.guardar("ultimo_valor_anterior", "");
         sistema.salvar_dados(SESSOES_ATIVA, "");
         let ui = montar_ui(estado, llm, gate, caixa);
         mut out = json_obj("ok", verdadeiro, "sessao_id", "");
