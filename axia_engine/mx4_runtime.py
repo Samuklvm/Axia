@@ -12,6 +12,7 @@ import json
 import math
 import os
 import struct
+import threading
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -28,9 +29,11 @@ PAGE_DATA_FIRST = PAGE_SIZE - SEAL_BYTES - PAGE_HDR
 PAGE_DATA_REST = PAGE_SIZE - SEAL_BYTES
 CACHE_BUDGET_MAX_MIB = 200
 CACHE_BUDGET_DEFAULT_MIB = 192
-# Padrão do motor de inferência: 88 MiB de páginas quentes mantém o RSS total
-# do processo (baseline Python ~90 MB + cache + trânsito) <= 200 MiB com margem.
-ENGINE_CACHE_DEFAULT_MIB = 88
+# Padrão do motor de inferência: 136 MiB de cache quente (<= 50% pinado +
+# >= 50% janela LRU/prefetch) com baseline sem tokenizer (~33 MB) mantém o
+# RSS total do processo <= 200 MiB com margem segura.
+ENGINE_CACHE_DEFAULT_MIB = 136
+PINNED_MAX_FRACTION = 0.5
 
 
 class TamperError(RuntimeError):
@@ -118,8 +121,11 @@ class PagedAxpkgReader:
         self.cache_budget_bytes = int(cache_budget_mib) * 1024 * 1024
         self._cache: "OrderedDict[int, bytes]" = OrderedDict()
         self._cache_bytes = 0
+        self._lock = threading.RLock()
+        self._verified_tensors: set = set()
         self.stats = {"page_hits": 0, "page_misses": 0, "evictions": 0, "bytes_read_disk": 0,
-                      "tamper_errors": 0, "tensors_read": 0, "rans_decodes": 0}
+                      "tamper_errors": 0, "tensors_read": 0, "rans_decodes": 0,
+                      "prefetch_loaded": 0}
         self.file_size = self.path.stat().st_size
         self.page_count = self.file_size // PAGE_SIZE
         if self.file_size % PAGE_SIZE != 0 or self.page_count < 1:
@@ -144,16 +150,26 @@ class PagedAxpkgReader:
             raise TamperError(f"manifest JSON invalido: {exc}")
         self.header_blake3 = seal.hex()
         self.tensors = {t["name"]: t for t in self.manifest.get("tensors", [])}
+        self._per_page_area = PAGE_SIZE - SEAL_BYTES
+        self.capacity_pages = self.cache_budget_bytes // self._per_page_area
+        self.max_pinned_pages = int(self.capacity_pages * PINNED_MAX_FRACTION)
         self._pinned: set = set()
         for p in (pin_pages or []):
             p = int(p)
             if p < 1 or p >= self.page_count:
                 raise ValueError(f"pagina fixada invalida: {p} (validas: 1..{self.page_count - 1})")
             self._pinned.add(p)
-        if len(self._pinned) * (PAGE_SIZE - SEAL_BYTES) > self.cache_budget_bytes:
+        if len(self._pinned) > self.max_pinned_pages:
+            raise ValueError(
+                f"paginas fixadas ({len(self._pinned)}) excedem 50% da cache "
+                f"({self.max_pinned_pages} de {self.capacity_pages} paginas)")
+        if len(self._pinned) * self._per_page_area > self.cache_budget_bytes:
             raise ValueError(
                 f"paginas fixadas ({len(self._pinned)}) excedem cache_budget_mib={cache_budget_mib}")
-        self.pin_plan = {"pinned_pages": len(self._pinned), "cache_budget_mib": self.cache_budget_mib}
+        self.pin_plan = {"pinned_pages": len(self._pinned), "cache_budget_mib": self.cache_budget_mib,
+                         "capacity_pages": self.capacity_pages,
+                         "max_pinned_pages": self.max_pinned_pages,
+                         "lru_capacity_pages": self.capacity_pages - len(self._pinned)}
 
     def _read_page_uncached(self, page_idx: int) -> bytes:
         if page_idx < 0 or page_idx >= self.page_count:
@@ -161,28 +177,23 @@ class PagedAxpkgReader:
         with self.path.open("rb") as f:
             f.seek(page_idx * PAGE_SIZE)
             raw = f.read(PAGE_SIZE)
-        self.stats["bytes_read_disk"] += len(raw)
+        with self._lock:
+            self.stats["bytes_read_disk"] += len(raw)
         if len(raw) != PAGE_SIZE:
-            self.stats["tamper_errors"] += 1
+            with self._lock:
+                self.stats["tamper_errors"] += 1
             raise TamperError(f"pagina {page_idx} truncada")
         seal = raw[PAGE_SIZE - SEAL_BYTES:]
         area = raw[:PAGE_SIZE - SEAL_BYTES]
         if seal != b3_digest(area):
-            self.stats["tamper_errors"] += 1
+            with self._lock:
+                self.stats["tamper_errors"] += 1
             raise TamperError(f"selo BLAKE3 invalido na pagina {page_idx}")
         return area
 
-    def read_page(self, page_idx: int) -> bytes:
-        if page_idx in self._cache:
-            self.stats["page_hits"] += 1
-            self._cache.move_to_end(page_idx)
-            return self._cache[page_idx]
-        self.stats["page_misses"] += 1
-        area = self._read_page_uncached(page_idx)
+    def _insert_cache_locked(self, page_idx: int, area: bytes) -> None:
         self._cache[page_idx] = area
         self._cache_bytes += len(area)
-        # Evicção LRU apenas entre páginas não fixadas: páginas fixadas (hot set)
-        # permanecem no cache quente até o teto estrito de <= 200 MiB.
         while self._cache_bytes > self.cache_budget_bytes:
             old_key = None
             for k in self._cache.keys():
@@ -190,26 +201,66 @@ class PagedAxpkgReader:
                     old_key = k
                     break
             if old_key is None:
-                # somente páginas fixadas ocupam o cache; conjunto fixado cabe no orçamento
                 break
             old = self._cache.pop(old_key)
             self._cache_bytes -= len(old)
             self.stats["evictions"] += 1
+
+    def read_page(self, page_idx: int) -> bytes:
+        with self._lock:
+            if page_idx in self._cache:
+                self.stats["page_hits"] += 1
+                self._cache.move_to_end(page_idx)
+                return self._cache[page_idx]
+        area = self._read_page_uncached(page_idx)
+        with self._lock:
+            if page_idx in self._cache:
+                self.stats["page_hits"] += 1
+                self._cache.move_to_end(page_idx)
+                return self._cache[page_idx]
+            self.stats["page_misses"] += 1
+            self._insert_cache_locked(page_idx, area)
         return area
 
+    def prefetch_pages(self, pages: Iterable[int]) -> int:
+        """Prefetch assíncrono: carrega páginas ausentes no cache sem contar hits.
+
+        Páginas já em cache são ignoradas (sem custo); páginas lidas do disco
+        contam page_misses/bytes_read_disk/evictions como qualquer miss real.
+        """
+        loaded = 0
+        for p in pages:
+            p = int(p)
+            with self._lock:
+                if p in self._cache:
+                    continue
+            area = self._read_page_uncached(p)
+            with self._lock:
+                if p in self._cache:
+                    continue
+                self.stats["page_misses"] += 1
+                self._insert_cache_locked(p, area)
+                self.stats["prefetch_loaded"] += 1
+                loaded += 1
+        return loaded
+
     def cache_stats(self) -> Dict[str, Any]:
-        total = self.stats["page_hits"] + self.stats["page_misses"]
-        return {
-            "page_hits": self.stats["page_hits"], "page_misses": self.stats["page_misses"],
-            "hit_rate_pct": round(100.0 * self.stats["page_hits"] / total, 2) if total else 0.0,
-            "evictions": self.stats["evictions"], "cache_bytes": self._cache_bytes,
-            "cache_mib": round(self._cache_bytes / (1024 * 1024), 2),
-            "cache_budget_mib": self.cache_budget_mib,
-            "cache_budget_strict_ok": bool(self._cache_bytes <= 200 * 1024 * 1024),
-            "pinned_pages": len(self._pinned), "cache_pages": len(self._cache),
-            "bytes_read_disk": self.stats["bytes_read_disk"],
-            "tamper_errors": self.stats["tamper_errors"],
-        }
+        with self._lock:
+            total = self.stats["page_hits"] + self.stats["page_misses"]
+            return {
+                "page_hits": self.stats["page_hits"], "page_misses": self.stats["page_misses"],
+                "hit_rate_pct": round(100.0 * self.stats["page_hits"] / total, 2) if total else 0.0,
+                "evictions": self.stats["evictions"], "cache_bytes": self._cache_bytes,
+                "cache_mib": round(self._cache_bytes / (1024 * 1024), 2),
+                "cache_budget_mib": self.cache_budget_mib,
+                "cache_budget_strict_ok": bool(self._cache_bytes <= 200 * 1024 * 1024),
+                "pinned_pages": len(self._pinned), "cache_pages": len(self._cache),
+                "max_pinned_pages": self.max_pinned_pages,
+                "pinned_fraction": round(len(self._pinned) / max(self.capacity_pages, 1), 4),
+                "prefetch_loaded": int(self.stats.get("prefetch_loaded", 0)),
+                "bytes_read_disk": self.stats["bytes_read_disk"],
+                "tamper_errors": self.stats["tamper_errors"],
+            }
 
     def read_tensor_raw(self, name: str, verify_rans: bool = True) -> bytes:
         rec = self.tensors.get(name)
@@ -217,31 +268,57 @@ class PagedAxpkgReader:
             raise KeyError(f"tensor ausente no cartucho: {name}")
         first_page = int(rec["first_page"])
         pages = int(rec["pages"])
-        # monta blob de páginas seladas a partir do cache paginado
-        blob = bytearray()
-        for k in range(pages):
+        # Caminho rápido: páginas já validadas por selo BLAKE3 em read_page();
+        # extrai o payload diretamente (sem reconstruir/reverificar 3x o blob selado).
+        first_area = self.read_page(first_page)
+        if first_area[:4] != SECTION_MAGIC:
+            with self._lock:
+                self.stats["tamper_errors"] += 1
+            raise TamperError(f"magic de secao invalido em {name}")
+        plen = int.from_bytes(first_area[4:12], "little")
+        if plen < 0 or plen > pages * self._per_page_area:
+            with self._lock:
+                self.stats["tamper_errors"] += 1
+            raise TamperError(f"tamanho de payload invalido em {name}: {plen}")
+        chunks: List[bytes] = []
+        remaining = plen
+        take = min(remaining, len(first_area) - 16)
+        if take > 0:
+            chunks.append(first_area[16:16 + take])
+            remaining -= take
+        for k in range(1, pages):
+            if remaining <= 0:
+                break
             area = self.read_page(first_page + k)
-            # recomputa selo? a página já foi validada na leitura; guardamos o selo derivado
-            blob += area
-            blob += b3_digest(area)
-        v = verify_sealed_pages(bytes(blob), SECTION_MAGIC)
-        if not v["ok"]:
-            self.stats["tamper_errors"] += 1
-            raise TamperError(f"secao selada invalida para {name}: {v}")
-        comp = unpack_sealed_pages(bytes(blob), SECTION_MAGIC)
-        if rec.get("blake3_comp") and b3_hex(comp) != rec["blake3_comp"]:
-            self.stats["tamper_errors"] += 1
+            take = min(remaining, len(area))
+            chunks.append(area[:take])
+            remaining -= take
+        if remaining != 0:
+            with self._lock:
+                self.stats["tamper_errors"] += 1
+            raise TamperError(f"secao selada truncada para {name}")
+        comp = chunks[0] if len(chunks) == 1 else b"".join(chunks)
+        with self._lock:
+            already_ok = name in self._verified_tensors
+        if not already_ok and rec.get("blake3_comp") and b3_hex(comp) != rec["blake3_comp"]:
+            with self._lock:
+                self.stats["tamper_errors"] += 1
             raise TamperError(f"blake3 do payload comprimido divergente em {name}")
         from axia_forge.rans_fast import rans_decode_fast
         raw = rans_decode_fast(comp)
-        self.stats["rans_decodes"] += 1
+        with self._lock:
+            self.stats["rans_decodes"] += 1
         if rec.get("raw_bytes") is not None and len(raw) != int(rec["raw_bytes"]):
-            self.stats["tamper_errors"] += 1
+            with self._lock:
+                self.stats["tamper_errors"] += 1
             raise TamperError(f"tamanho decodificado divergente em {name}: {len(raw)} != {rec['raw_bytes']}")
-        if verify_rans and rec.get("blake3_raw") and b3_hex(raw) != rec["blake3_raw"]:
-            self.stats["tamper_errors"] += 1
+        if (not already_ok) and verify_rans and rec.get("blake3_raw") and b3_hex(raw) != rec["blake3_raw"]:
+            with self._lock:
+                self.stats["tamper_errors"] += 1
             raise TamperError(f"blake3 do payload decodificado divergente em {name}")
-        self.stats["tensors_read"] += 1
+        with self._lock:
+            self._verified_tensors.add(name)
+            self.stats["tensors_read"] += 1
         return raw
 
     def read_mxfp4(self, name: str) -> Tuple[np.ndarray, np.ndarray]:
@@ -356,16 +433,16 @@ def _pin_sort_key(rec: Dict[str, Any]) -> Tuple[int, int, int, str]:
 
 def plan_engine_pins(manifest: Dict[str, Any], page_count: int,
                      cache_budget_mib: int = CACHE_BUDGET_DEFAULT_MIB) -> Tuple[List[int], Dict[str, Any]]:
-    """Plano de cache quente: fixa pack pequeno + embedding + camadas iniciais até o teto.
+    """Plano de cache quente: fixa no máximo 50% da cache com pack/normas + embedding.
 
-    Páginas fixadas nunca são evictadas (LRU apenas nas demais) e o conjunto
-    fixado respeita estritamente `cache_budget_mib <= 200`. Como o conjunto de
-    trabalho real (272,75 MiB) excede o teto, fixar ~70% das páginas evita o
-    thrash cíclico do LRU puro e garante reuso real de páginas entre tokens.
+    O restante (>= 50%) fica reservado à janela LRU dinâmica + prefetch assíncrono
+    de 1 camada à frente. Páginas fixadas nunca são evictadas e o total respeita
+    estritamente `cache_budget_mib <= 200`.
     """
     per_page = PAGE_SIZE - SEAL_BYTES
     budget_bytes = int(min(cache_budget_mib, CACHE_BUDGET_MAX_MIB)) * 1024 * 1024
     capacity = budget_bytes // per_page
+    max_pinned = int(capacity * PINNED_MAX_FRACTION)
     records = sorted(manifest.get("tensors", []), key=_pin_sort_key)
     pins: List[int] = []
     names: List[str] = []
@@ -375,7 +452,7 @@ def plan_engine_pins(manifest: Dict[str, Any], page_count: int,
         npg = int(rec.get("pages", 0))
         if npg <= 0 or fp < 1 or fp + npg > page_count:
             continue
-        if len(pins) + npg > capacity:
+        if len(pins) + npg > max_pinned:
             continue
         pins.extend(range(fp, fp + npg))
         names.append(str(rec.get("name", "")))
@@ -384,8 +461,11 @@ def plan_engine_pins(manifest: Dict[str, Any], page_count: int,
     cacheable = max(int(page_count) - 1, 1)
     info = {
         "cache_budget_mib": int(cache_budget_mib), "capacity_pages": int(capacity),
+        "max_pinned_pages": int(max_pinned),
         "pinned_pages": len(pins), "pinned_bytes_area": len(pins) * per_page,
         "pinned_mib": round(len(pins) * per_page / (1024 * 1024), 2),
+        "pinned_fraction_of_cache": round(len(pins) / max(capacity, 1), 4),
+        "lru_capacity_pages": int(capacity - len(pins)),
         "pinned_tensors": len(names), "pinned_kinds": kinds,
         "unpinned_pages": int(cacheable - len(pins)),
         "expected_page_hit_pct": round(100.0 * len(pins) / cacheable, 2),
@@ -417,16 +497,19 @@ def _rotate_half_np(x: np.ndarray) -> np.ndarray:
 
 
 class MX4Engine:
-    """Axia Engine MX4 paginado 256 KiB: inferência real token-a-token 0-MUL.
+    """Axia Engine MX4 paginado 256 KiB: inferência real 0-MUL com batch prefill.
 
     Lê o cartucho `.axpkg` via `PagedAxpkgReader` (selo BLAKE3 por página, cache
-    quente <= 200 MiB, rANS bit-exato), quantiza ativações na grade E4M3*512
-    (com escala diádica por vetor) e executa cada projeção linear com o kernel
-    C/AVX2 0-MUL (`MX4Native.matvec_f64`), com KV cache incremental.
+    quente <= 200 MiB com pinos <= 50% + janela LRU e prefetch assíncrono de 1
+    camada, rANS C nativo), quantiza ativações em ponto fixo Q22 e executa:
+      - prefill em lote por `MX4Native.matmat_qfix_f64` (AVX2 0-MUL, 1 varredura
+        de páginas para todo o prompt);
+      - decode token-a-token por `MX4Native.matvec_qfix_f64` (0-MUL) com KV cache.
     """
 
     def __init__(self, axpkg_path: Any, cache_budget_mib: int = ENGINE_CACHE_DEFAULT_MIB,
-                 pin_pages: Optional[Iterable[int]] = None, auto_pin: bool = True) -> None:
+                 pin_pages: Optional[Iterable[int]] = None, auto_pin: bool = True,
+                 enable_prefetch: bool = True) -> None:
         from .mx4_bitexact import MX4Native
         from .real_forge_proxy import load_small_pack, SMALL_PACK_NAME
         self.path = Path(axpkg_path)
@@ -471,6 +554,11 @@ class MX4Engine:
             raise KeyError("grupos de embedding ausentes no cartucho")
         self.cos_tab: Optional[np.ndarray] = None
         self.sin_tab: Optional[np.ndarray] = None
+        self.enable_prefetch = bool(enable_prefetch)
+        self._prefetch_thread: Optional[threading.Thread] = None
+        self._prefetch_requested = 0
+        self.stats = {"prefetch_threads": 0, "prefill_calls": 0, "prefill_tokens": 0,
+                      "matmat_calls": 0, "matvec_calls": 0}
         self._ensure_rope(max(64, 128))
 
     # -- RoPE / cache --
@@ -522,6 +610,7 @@ class MX4Engine:
         acts_q, e = self._quant_act_q(x)
         if acts_q.size != bpr * 32:
             raise ValueError(f"ativação {acts_q.size} != {bpr * 32}")
+        self.stats["matvec_calls"] += 1
         return self.native.matvec_qfix_f64(blocks, scales, acts_q, int(out_dim), int(bpr), int(e))
 
     def _linear(self, name: str, x: np.ndarray) -> np.ndarray:
@@ -534,11 +623,112 @@ class MX4Engine:
             y = y + np.asarray(bias, dtype=np.float64)
         return y
 
+    def _linear_pre(self, entry: Tuple[Any, ...], x: np.ndarray) -> np.ndarray:
+        blocks, scales, out_dim, in_dim, bias = entry
+        y = self._matvec_raw(blocks, scales, x, out_dim, in_dim // 32)
+        if bias is not None:
+            y = y + bias
+        return y
+
+    def _load_layer_mxfp4(self, layer: int) -> Dict[str, Tuple[Any, ...]]:
+        """Carrega as 7 matrizes da camada uma única vez (decode e prefill em lote)."""
+        mats: Dict[str, Tuple[Any, ...]] = {}
+        pfx = f"model.layers.{layer}."
+        for suf in _LINEAR_SUFFIX_ORDER:
+            name = pfx + suf
+            rec = self.reader.tensors[name]
+            blocks, scales, _ = self._read_mxfp4(name)
+            bias = self.small.get(name[:-7] + ".bias")
+            b = np.asarray(bias, dtype=np.float64) if bias is not None else None
+            mats[suf] = (blocks, scales, int(rec["shape"][0]), int(rec["shape"][1]), b)
+        return mats
+
+    def _layer_pages(self, layer: int) -> List[int]:
+        if layer < 0 or layer >= self.n_layers:
+            return []
+        pfx = f"model.layers.{layer}."
+        pages: List[int] = []
+        for suf in _LINEAR_SUFFIX_ORDER:
+            rec = self.reader.tensors.get(pfx + suf)
+            if rec is not None:
+                fp = int(rec["first_page"])
+                npg = int(rec["pages"])
+                pages.extend(range(fp, fp + npg))
+        return pages
+
+    def _prefetch_start(self, layer: int) -> None:
+        if (not self.enable_prefetch) or layer < 0 or layer >= self.n_layers:
+            return
+        if self._prefetch_thread is not None:
+            self._prefetch_wait()
+        pages = self._layer_pages(layer)
+        if not pages:
+            return
+        self._prefetch_requested += len(pages)
+        self.stats["prefetch_threads"] += 1
+
+        def _run() -> None:
+            self.reader.prefetch_pages(pages)
+
+        t = threading.Thread(target=_run, name="axia-mx4-prefetch", daemon=True)
+        self._prefetch_thread = t
+        t.start()
+
+    def _prefetch_wait(self) -> None:
+        t = self._prefetch_thread
+        if t is not None:
+            t.join()
+            self._prefetch_thread = None
+
     def _rmsnorm(self, x: np.ndarray, w_name: str) -> np.ndarray:
         xf = np.asarray(x, dtype=np.float64)
         var = float(np.mean(xf * xf))
         w = np.asarray(self.small[w_name], dtype=np.float64)
         return xf * (1.0 / math.sqrt(var + self.eps)) * w
+
+    def _rmsnorm_rows(self, X: np.ndarray, w_name: str) -> np.ndarray:
+        Xf = np.asarray(X, dtype=np.float64)
+        var = np.mean(Xf * Xf, axis=-1, keepdims=True)
+        w = np.asarray(self.small[w_name], dtype=np.float64)
+        return Xf * (1.0 / np.sqrt(var + self.eps)) * w[None, :]
+
+    def _matmat_pre(self, entry: Tuple[Any, ...], X: np.ndarray) -> np.ndarray:
+        blocks, scales, out_dim, in_dim, bias = entry
+        Xf = np.asarray(X, dtype=np.float64)
+        N = int(Xf.shape[0])
+        aq = np.empty((N, in_dim), dtype=np.int32)
+        ex = np.empty(N, dtype=np.int32)
+        for t in range(N):
+            q, e = self._quant_act_q(Xf[t])
+            aq[t] = q
+            ex[t] = e
+        self.stats["matmat_calls"] += 1
+        Y = self.native.matmat_qfix_f64(blocks, scales, aq, ex, out_dim, in_dim // 32)
+        if bias is not None:
+            Y = Y + bias[None, :]
+        return Y
+
+    def _embed_rows_batch(self, ids: Sequence[int]) -> np.ndarray:
+        T = len(ids)
+        X = np.empty((T, self.hidden), dtype=np.float64)
+        by_g: Dict[int, List[Tuple[int, int]]] = {}
+        for t, tid in enumerate(ids):
+            by_g.setdefault(int(tid) // self.embed_rows_per_group, []).append((t, int(tid)))
+        bpr = self.hidden // 32
+        for g, items in by_g.items():
+            name, r0, rows = self.embed_groups[g]
+            rec = self.reader.tensors[name]
+            raw = self.reader.read_tensor_raw(name)
+            nb = int(rec["n_blocks"])
+            blocks = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(rows, bpr, 16)
+            scales = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8).reshape(rows, bpr)
+            for t, tid in items:
+                idx = tid - r0
+                if idx < 0 or idx >= rows:
+                    raise IndexError(f"token {tid} fora do grupo {g}")
+                X[t] = self.native.row_f64(np.ascontiguousarray(blocks[idx]),
+                                           np.ascontiguousarray(scales[idx]))
+        return X
 
     def _embed_row(self, tid: int) -> np.ndarray:
         g = int(tid) // self.embed_rows_per_group
@@ -595,23 +785,93 @@ class MX4Engine:
     def forward_token(self, token_id: int, pos: int, caches: List[Dict[str, np.ndarray]],
                       need_logits: bool = False) -> Optional[np.ndarray]:
         x = self._embed_row(int(token_id))
+        self._prefetch_start(0)
         for i in range(self.n_layers):
+            self._prefetch_wait()
+            mats = self._load_layer_mxfp4(i)
+            self._prefetch_start(i + 1)
             pfx = f"model.layers.{i}."
             xn = self._rmsnorm(x, pfx + "input_layernorm.weight")
-            q = self._linear(pfx + "self_attn.q_proj.weight", xn).reshape(self.n_heads, self.head_dim)
-            k = self._linear(pfx + "self_attn.k_proj.weight", xn).reshape(self.n_kv, self.head_dim)
-            v = self._linear(pfx + "self_attn.v_proj.weight", xn).reshape(self.n_kv, self.head_dim)
+            q = self._linear_pre(mats["self_attn.q_proj.weight"], xn).reshape(self.n_heads, self.head_dim)
+            k = self._linear_pre(mats["self_attn.k_proj.weight"], xn).reshape(self.n_kv, self.head_dim)
+            v = self._linear_pre(mats["self_attn.v_proj.weight"], xn).reshape(self.n_kv, self.head_dim)
             ctx = self._attention(q, k, v, pos, caches[i])
-            attn_out = self._linear(pfx + "self_attn.o_proj.weight", ctx)
+            attn_out = self._linear_pre(mats["self_attn.o_proj.weight"], ctx)
             x = x + attn_out
             x2 = self._rmsnorm(x, pfx + "post_attention_layernorm.weight")
-            gate = self._linear(pfx + "mlp.gate_proj.weight", x2)
-            up = self._linear(pfx + "mlp.up_proj.weight", x2)
+            gate = self._linear_pre(mats["mlp.gate_proj.weight"], x2)
+            up = self._linear_pre(mats["mlp.up_proj.weight"], x2)
             act = _silu_np(gate) * up
-            x = x + self._linear(pfx + "mlp.down_proj.weight", act)
+            x = x + self._linear_pre(mats["mlp.down_proj.weight"], act)
+        self._prefetch_wait()
         if not need_logits:
             return None
         xf = self._rmsnorm(x, "model.norm.weight")
+        return self._logits(xf)
+
+    def prefill(self, prompt_ids: Sequence[int], caches: List[Dict[str, np.ndarray]],
+                prefetch: Optional[bool] = None) -> np.ndarray:
+        """Prefill em lote (matmat_qfix_f64 0-MUL): 1 passada de pesos para todo o prompt.
+
+        Retorna os logits do último token do prompt; o KV cache fica preenchido
+        para as posições 0..T-1.
+        """
+        ids = [int(x) for x in prompt_ids]
+        T = len(ids)
+        if T == 0:
+            raise ValueError("prompt vazio")
+        pf = self.enable_prefetch if prefetch is None else bool(prefetch)
+        self._ensure_rope(T)
+        self.stats["prefill_calls"] += 1
+        self.stats["prefill_tokens"] += T
+        if pf:
+            self._prefetch_start(0)
+        X = self._embed_rows_batch(ids)
+        for i in range(self.n_layers):
+            if pf:
+                self._prefetch_wait()
+            mats = self._load_layer_mxfp4(i)
+            if pf:
+                self._prefetch_start(i + 1)
+            pfx = f"model.layers.{i}."
+            Xn = self._rmsnorm_rows(X, pfx + "input_layernorm.weight")
+            q = self._matmat_pre(mats["self_attn.q_proj.weight"], Xn)
+            k = self._matmat_pre(mats["self_attn.k_proj.weight"], Xn)
+            v = self._matmat_pre(mats["self_attn.v_proj.weight"], Xn)
+            qh = q.reshape(T, self.n_heads, self.head_dim)
+            kh = k.reshape(T, self.n_kv, self.head_dim)
+            vh = v.reshape(T, self.n_kv, self.head_dim)
+            cos = self.cos_tab[:T][:, None, :]
+            sin = self.sin_tab[:T][:, None, :]
+            qh = qh * cos + _rotate_half_np(qh) * sin
+            kh = kh * cos + _rotate_half_np(kh) * sin
+            caches[i]["k"][:, :T, :] = kh.transpose(1, 0, 2)
+            caches[i]["v"][:, :T, :] = vh.transpose(1, 0, 2)
+            kc = caches[i]["k"][:, :T, :]
+            vc = caches[i]["v"][:, :T, :]
+            if self.n_kv != self.n_heads:
+                rep = self.n_heads // self.n_kv
+                kc = np.repeat(kc, rep, axis=0)
+                vc = np.repeat(vc, rep, axis=0)
+            scores = np.einsum("thd,hsd->hts", qh, kc) / math.sqrt(float(self.head_dim))
+            if T > 1:
+                causal = np.triu(np.ones((T, T), dtype=bool), k=1)
+                scores = np.where(causal[None, :, :], -1e9, scores)
+            m = np.max(scores, axis=2, keepdims=True)
+            p = np.exp(scores - m)
+            p = p / np.sum(p, axis=2, keepdims=True)
+            ctx = np.einsum("hts,hsd->thd", p, vc).reshape(T, self.hidden)
+            attn_out = self._matmat_pre(mats["self_attn.o_proj.weight"], ctx)
+            X = X + attn_out
+            X2 = self._rmsnorm_rows(X, pfx + "post_attention_layernorm.weight")
+            gate = self._matmat_pre(mats["mlp.gate_proj.weight"], X2)
+            up = self._matmat_pre(mats["mlp.up_proj.weight"], X2)
+            act = _silu_np(gate) * up
+            X = X + self._matmat_pre(mats["mlp.down_proj.weight"], act)
+            del mats, Xn, q, k, v, qh, kh, vh, scores, p, ctx, attn_out, X2, gate, up, act
+        if pf:
+            self._prefetch_wait()
+        xf = self._rmsnorm(X[-1], "model.norm.weight")
         return self._logits(xf)
 
     def _sample(self, logits: np.ndarray, temperature: float, top_p: float,
@@ -674,13 +934,9 @@ class MX4Engine:
         st0 = self.reader.cache_stats()
         peak = rss0
         t0 = _time.perf_counter()
-        for pos, tid in enumerate(ids[:-1]):
-            self.forward_token(tid, pos, caches, need_logits=False)
-            if proc is not None and pos % 4 == 3:
-                peak = max(peak, int(proc.memory_info().rss))
-            if progress:
-                print(f"[engine] prefill {pos + 1}/{len(ids) - 1}", flush=True)
-        logits = self.forward_token(ids[-1], len(ids) - 1, caches, need_logits=True)
+        if progress:
+            print(f"[engine] prefill em lote (matmat 0-MUL): {len(ids)} tokens", flush=True)
+        logits = self.prefill(ids, caches)
         t_prompt = _time.perf_counter() - t0
         if proc is not None:
             peak = max(peak, int(proc.memory_info().rss))
@@ -742,18 +998,30 @@ class MX4Engine:
                     "page_misses": int(st1["page_misses"] - st0["page_misses"]),
                     "evictions": int(st1["evictions"] - st0["evictions"]),
                     "bytes_read_disk": int(st1["bytes_read_disk"] - st0["bytes_read_disk"]),
-                    "rans_decodes": int(self.reader.stats["rans_decodes"]),
+                    "rans_decodes": int(st1.get("rans_decodes", self.reader.stats["rans_decodes"])
+                                        - st0.get("rans_decodes", 0)),
+                    "prefetch_loaded": int(st1.get("prefetch_loaded", 0) - st0.get("prefetch_loaded", 0)),
                 },
                 "pin_info": self.pin_info,
             },
+            "prefill": {
+                "modo": "batch_matmat_qfix_f64", "tokens": len(ids),
+                "prefetch": bool(self.enable_prefetch),
+                "prefetch_threads": int(self.stats.get("prefetch_threads", 0)),
+                "prefetch_pages_requested": int(self._prefetch_requested),
+            },
             "motor": {
                 "classe": "MX4Engine", "axpkg": str(self.path.name),
-                "kernel": "MX4Native.matvec_qfix_f64 (C/AVX2 0-MUL, ponto fixo Q22)",
+                "kernel": "MX4Native.matmat_qfix_f64 (prefill) + matvec_qfix_f64 (decode) — C/AVX2 0-MUL, Q22",
                 "zero_mul_assembly": bool(self.native.audit.get("zero_mul_assembly")),
                 "multiplas_instrucoes_mul": int(self.native.audit.get("mul_instructions_total", -1)),
                 "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
                 "page_size": PAGE_SIZE, "seal": "BLAKE3-256",
                 "cache_budget_mib": self.reader.cache_budget_mib,
+                "pinned_pages": len(self.reader._pinned),
+                "max_pinned_pages": int(self.reader.max_pinned_pages),
+                "pinned_fraction": round(len(self.reader._pinned) / max(self.reader.capacity_pages, 1), 4),
+                "lru_capacity_pages": int(self.reader.capacity_pages - len(self.reader._pinned)),
             },
         }
         if use_tri_guarda and prompt_text is not None:

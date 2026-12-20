@@ -177,6 +177,8 @@ class MX4Native:
         L.axia_mx4_dot_block32_q.restype = ctypes.c_int64
         L.axia_mx4_matvec_qfix_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32, c_i32, c_f64p]
         L.axia_mx4_matvec_qfix_f64.restype = None
+        L.axia_mx4_matmat_qfix_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32p, c_i32, c_i32, c_i32, c_f64p]
+        L.axia_mx4_matmat_qfix_f64.restype = None
         L.axia_mx4_row_f64.argtypes = [c_u8p, c_u8p, c_i32, c_f64p]
         L.axia_mx4_row_f64.restype = None
         L.axia_mx4_kulisch_block32.argtypes = [c_u8p, c_u8, c_i32p, c_i64p, c_i64p, c_i32p, c_i32p, c_u32p]
@@ -241,6 +243,40 @@ class MX4Native:
             ctypes.c_int32(out_dim), ctypes.c_int32(bpr), ctypes.c_int32(extra_exp),
             out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
         return out
+
+    def matmat_qfix_f64(self, blocks16: np.ndarray, scales: np.ndarray, acts_q: np.ndarray,
+                        extra_exps: Sequence[int], out_dim: int, bpr: int) -> np.ndarray:
+        """MatMat 0-MUL (AVX2): N tokens x matriz MXFP4 em uma passada; bit-exato vs matvec."""
+        blk = np.ascontiguousarray(blocks16, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales, dtype=np.uint8).reshape(-1)
+        aq = np.asarray(acts_q, dtype=np.int32)
+        if aq.ndim == 1:
+            aq = aq.reshape(1, -1)
+        n = int(aq.shape[0])
+        in_dim = int(aq.shape[1])
+        if in_dim != int(bpr) * 32:
+            raise ValueError(f"in_dim {in_dim} != bpr*32 ({int(bpr) * 32})")
+        ex = np.asarray(extra_exps, dtype=np.int32).reshape(-1)
+        if ex.size != n:
+            raise ValueError(f"extra_exps {ex.size} != n_tokens {n}")
+        if blk.size != int(sc.size) * 16:
+            raise ValueError("blocks16/scales inconsistentes")
+        if n == 0:
+            return np.zeros((0, int(out_dim)), dtype=np.float64)
+        n_pad = ((n + 7) // 8) * 8
+        acts_t = np.zeros((int(bpr), 32, n_pad), dtype=np.int32)
+        acts_t[:, :, :n] = aq.reshape(n, int(bpr), 32).transpose(1, 2, 0)
+        ex_pad = np.zeros(n_pad, dtype=np.int32)
+        ex_pad[:n] = ex
+        out = np.zeros((n_pad, int(out_dim)), dtype=np.float64)
+        self.lib.axia_mx4_matmat_qfix_f64(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            acts_t.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ex_pad.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ctypes.c_int32(n_pad), ctypes.c_int32(int(out_dim)), ctypes.c_int32(int(bpr)),
+            out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        return out[:n].copy()
 
     def matvec_q8_f64(self, blocks16: np.ndarray, scales: np.ndarray, acts_q8: np.ndarray,
                       out_dim: int, bpr: int) -> np.ndarray:

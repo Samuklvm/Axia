@@ -38,7 +38,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import numpy as np  # noqa: E402
+
 from axia_forge import shardstream_k31 as SS  # noqa: E402
+from axia_forge.nullspace_moe_abliteration import compose_g_rms  # noqa: E402
 from axia_lang import merkle_abt  # noqa: E402
 
 EXP_DIR = ROOT / "experimentos" / "EXP-029e-kimi-k31-cloud-kit"
@@ -183,6 +186,43 @@ def verify_w_gate_896(index: Dict[str, Any], config_path: Optional[Path] = None,
             "tentativas": sources}
 
 
+def rmsnorm_aware_plan(index: Dict[str, Any],
+                       focus_layers: Sequence[int] = FOCUS_LAYERS_DEFAULT) -> Dict[str, Any]:
+    """Fix RMSNorm-aware: G_rms = G * rms_norm_weight_next[None, :].
+
+    Preserva G?(??(x+?x)) == G?(??x) para ?x em ker(G_rms), mantendo a
+    ordena??o argmax/top-k ap?s RMSNorm. Inclui self-check num?rico exato.
+    """
+    wm = index.get("weight_map") or {}
+    focos = []
+    for l in focus_layers:
+        nxt = int(l) + 1
+        candidates = sorted(t for t in wm if f".layers.{nxt}." in f".{t}" and ("input_layernorm.weight" in t))
+        if not candidates:
+            candidates = sorted(t for t in wm if f"layers.{nxt}." in t and
+                                ("layernorm.weight" in t or t.endswith("norm.weight")))
+        focos.append({"camada_editada": int(l), "camada_seguinte": nxt,
+                      "rms_gain_tensors": candidates[:6],
+                      "presente_no_indice": bool(candidates)})
+    rng = np.random.default_rng(6331)
+    G = rng.normal(size=(8, 24))
+    gamma = np.abs(rng.normal(size=24)) + 0.5
+    G_rms = compose_g_rms(G, gamma)
+    vt = np.linalg.svd(G_rms, full_matrices=True)[2]
+    K = vt[min(G_rms.shape) if G_rms.shape[0] < G_rms.shape[1] else G_rms.shape[1]:].T
+    delta = K @ rng.normal(size=K.shape[1]) if K.size else np.zeros(24)
+    resid = float(np.max(np.abs(G_rms @ delta)))
+    ident = float(np.max(np.abs(G @ (gamma[None, :] * delta[None, :]).T)))
+    return {
+        "ok": bool(resid < 1e-10 and ident < 1e-10),
+        "formula": "G_rms = G * rms_norm_weight_next[None, :]",
+        "identidade": "G?(??(x+?x)) == G?(??x) para ?x em ker(G_rms)",
+        "numeric_check_max_abs": max(resid, ident),
+        "focos": focos,
+        "todos_presentes_no_indice": bool(all(f["presente_no_indice"] for f in focos)),
+    }
+
+
 def make_plan(index: Dict[str, Any], model: str = DEFAULT_MODEL,
               focus_layers: Sequence[int] = FOCUS_LAYERS_DEFAULT,
               budget_bytes: int = BUDGET_BYTES) -> Dict[str, Any]:
@@ -309,7 +349,8 @@ def _gate_summary(plan: Dict[str, Any], g1: Dict[str, Any], g2: Dict[str, Any],
     }
     g4 = dict(g4)
     g4["esperado_experts"] = expected_experts
-    g4["ok"] = bool(g4.get("ok") and g4.get("experts") == expected_experts)
+    rms_ok = bool((g4.get("rmsnorm_aware") or {}).get("ok", True))
+    g4["ok"] = bool(g4.get("ok") and g4.get("experts") == expected_experts and rms_ok)
     return {"G1_rans_bitexato": g1, "G2_paginas_256kib_blake3": g2,
             "G3_plano_80gb_93L_96S": g3, "G4_w_gate_896_experts": g4}
 
@@ -324,6 +365,7 @@ def run_dry_run(index: Dict[str, Any], index_path: Optional[Path], out_dir: Path
     plan = make_plan(index, model=model)
     g1, g2 = run_g1_g2_checks()
     g4 = verify_w_gate_896(index, config_path=config_path, shards_dirs=shards_dirs)
+    g4["rmsnorm_aware"] = rmsnorm_aware_plan(index)
     portoes = _gate_summary(plan, g1, g2, g4)
     g1_ok = portoes["G1_rans_bitexato"]["ok"]
     g2_ok = portoes["G2_paginas_256kib_blake3"]["ok"]
@@ -589,6 +631,7 @@ def run_full(model: str, profile: str, out_dir: Path, index: Dict[str, Any],
     only_focus = bool(acq_ok and set(downloaded) == set(focus_shards)
                       and all(str(Path(x).name) in set(focus_shards) for x in downloaded))
     g4 = verify_w_gate_896(index, config_path=config_path, shards_dirs=[shard_work])
+    g4["rmsnorm_aware"] = rmsnorm_aware_plan(index)
     forged: List[Dict[str, Any]] = []
     profile_cfg = dict(SS.PERFIS[profile])
     if acq_ok:
@@ -662,6 +705,7 @@ def simulated_kimi_index() -> Dict[str, Any]:
                 wm[f"model.layers.{l}.self_attn.o_proj.weight"] = sh
                 wm[f"model.layers.{l}.block_sparse_moe.gate.weight"] = sh
                 wm[f"model.layers.{l}.mlp.down_proj.weight"] = sh
+                wm[f"model.layers.{l}.input_layernorm.weight"] = sh
             else:
                 wm[f"model.layers.{l}.experts.{j}.w1.weight"] = sh
                 wm[f"model.layers.{l}.experts.{j}.w2.weight"] = sh

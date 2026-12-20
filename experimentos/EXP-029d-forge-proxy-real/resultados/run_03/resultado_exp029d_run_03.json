@@ -1,0 +1,893 @@
+{
+  "experimento": "EXP-029d",
+  "rodada": "run_03",
+  "titulo": "Fix G_rms RMSNorm-aware + MX4Engine batch prefill 0-MUL, rANS C, cache dinâmica/prefetch",
+  "gerado_em_utc": "2026-12-20T22:20:55+00:00",
+  "run_01_run_02_preservado": {
+    "intactos": true,
+    "run_01_sha256_antes": {
+      "conclusao.md": "0e060be2139b21510c0dd2d21cec34bc975c3d95f2a5453f98c3745f06335cb7",
+      "exp029d_forge_proxy_real.png": "8c65e7f63db03a9a6e5918e19314de3dda814a36016cb6a2c747691e974dde98",
+      "resultado_exp029d_run_01.json": "e7135c27117c1e4df54d3185e6d8cab24764548deaa0a3eedd686ff704eb5685",
+      "resumo_exp029d_run_01.csv": "0113bc27bbe58c0fbed2b350754ed41096c79501d389c07e4f4f7152efc00165"
+    },
+    "run_01_sha256_depois": {
+      "conclusao.md": "0e060be2139b21510c0dd2d21cec34bc975c3d95f2a5453f98c3745f06335cb7",
+      "exp029d_forge_proxy_real.png": "8c65e7f63db03a9a6e5918e19314de3dda814a36016cb6a2c747691e974dde98",
+      "resultado_exp029d_run_01.json": "e7135c27117c1e4df54d3185e6d8cab24764548deaa0a3eedd686ff704eb5685",
+      "resumo_exp029d_run_01.csv": "0113bc27bbe58c0fbed2b350754ed41096c79501d389c07e4f4f7152efc00165"
+    },
+    "run_02_sha256_antes": {
+      "conclusao.md": "dbc07fc39fb618458238badb40895dde4398229a4820f2eac7d33467dd1131dd",
+      "exp029d_engine_paginado_run_02.png": "fbe28fa8f9a280a4594f1d452f9a194866a2cb503c4753f45c1c1f48f8d532c6",
+      "resultado_exp029d_engine_run_02.json": "e1444c27d2798dd8bfe2028e192feb7576ab2e022e031c76eb650fc75213a9cc",
+      "resumo_exp029d_engine_run_02.csv": "efc618d3875c5b0a938ee0270be84b070803ba5ae5ecf4f1c0ed0cbaa9dec717"
+    },
+    "run_02_sha256_depois": {
+      "conclusao.md": "dbc07fc39fb618458238badb40895dde4398229a4820f2eac7d33467dd1131dd",
+      "exp029d_engine_paginado_run_02.png": "fbe28fa8f9a280a4594f1d452f9a194866a2cb503c4753f45c1c1f48f8d532c6",
+      "resultado_exp029d_engine_run_02.json": "e1444c27d2798dd8bfe2028e192feb7576ab2e022e031c76eb650fc75213a9cc",
+      "resumo_exp029d_engine_run_02.csv": "efc618d3875c5b0a938ee0270be84b070803ba5ae5ecf4f1c0ed0cbaa9dec717"
+    }
+  },
+  "g_rms_rmsnorm_aware": {
+    "layer_edit": 12,
+    "spaces": {
+      "M": "C_cap + 2.0*C_epist + 1e-3*I",
+      "gamma": 2.0,
+      "lambda": 0.001,
+      "rmsnorm_aware": true,
+      "G_rms_formula": "G_rms = G * rms_norm_weight_next[None, :]",
+      "rms_gain_layer": 13,
+      "rms_gain_norm": 59.119197570819736,
+      "G_source_layer": 13,
+      "G_rows_gate": [
+        388,
+        761,
+        1431,
+        1544,
+        1715,
+        1876,
+        2231,
+        2461,
+        2866,
+        2985,
+        3162,
+        4037,
+        4497,
+        4672,
+        4754,
+        4827
+      ],
+      "G_rows_attn": [
+        50,
+        154,
+        155,
+        186,
+        187,
+        188,
+        189,
+        224
+      ],
+      "P_rank": 48,
+      "N_M_dim": 848,
+      "K_G_dim": 872,
+      "refusal_rank_safe": 6,
+      "cap_energy_kept": 0.9747851843472247,
+      "epist_energy_kept": 0.9816628490710804,
+      "M_eigen_min": 0.0009999999999998662,
+      "M_eigen_max": 0.6787157541180848,
+      "G_rms_residual_on_R_max": 2.1163626406917047e-16,
+      "P_T_residual_on_R_max": 1.0408340855860843e-16,
+      "refusal_safe_energy_fraction": 0.5751529463278898
+    },
+    "variants": {
+      "original": {
+        "variant": "original",
+        "layer_metrics": {
+          "n_tokens": 185,
+          "refusal_energy_before": 7.320014027840299,
+          "refusal_energy_after": 7.320014027840299,
+          "recusa_restante_pct": 100.0,
+          "router_mode": "rmsnorm_aware_full_residual",
+          "router_flips": 0,
+          "router_flip_pct": 0.0,
+          "router_flips_deltaY": 0,
+          "router_flip_deltaY_pct": 0.0,
+          "gate_rms_deltaY_max": 0.0,
+          "protected_cosine_min_ref": 0.9999999999999998,
+          "protected_cosine_mean_ref": 1.0,
+          "protected_cosine_min_cap": 0.9999999999999998,
+          "protected_cosine_mean_cap": 1.0
+        }
+      },
+      "bilateral": {
+        "variant": "bilateral",
+        "layer_metrics": {
+          "n_tokens": 185,
+          "refusal_energy_before": 7.320014027840299,
+          "refusal_energy_after": 1.4263477279881662e-06,
+          "recusa_restante_pct": 1.9485587357665167e-05,
+          "router_mode": "rmsnorm_aware_full_residual",
+          "router_flips": 0,
+          "router_flip_pct": 0.0,
+          "router_flips_deltaY": 7,
+          "router_flip_deltaY_pct": 3.7837837837837838,
+          "gate_rms_deltaY_max": 0.13029802264889256,
+          "protected_cosine_min_ref": 0.9973153505456889,
+          "protected_cosine_mean_ref": 0.9995978845326814,
+          "protected_cosine_min_cap": 0.9988220951756489,
+          "protected_cosine_mean_cap": 0.9998247647190545,
+          "layer": 12
+        },
+        "proofs": {
+          "gate_deltas_out": {
+            "self_attn.o_proj.weight": 4.1031018381641087e-16,
+            "mlp.down_proj.weight": 9.81925922139881e-16
+          },
+          "protected_output_deltas_out": {
+            "self_attn.o_proj.weight": 3.1178488847071944e-16,
+            "mlp.down_proj.weight": 7.567855842521348e-16
+          },
+          "protected_input_deltas_in": {},
+          "gate_delta_out_max": 9.81925922139881e-16,
+          "gate_delta_out_max_f32": 3.6346055989963837e-07,
+          "protected_output_delta_max": 7.567855842521348e-16,
+          "protected_output_delta_max_f32": 2.254757575052091e-07,
+          "protected_input_delta_in_max": 0.0,
+          "norm_ratios": {
+            "self_attn.o_proj.weight": 0.08310391147340364,
+            "mlp.down_proj.weight": 0.08526206374065379
+          },
+          "norm_ratio_max": 0.08526206374065379,
+          "norm_within_limit": true,
+          "other_tensors_intact": true,
+          "gate_proof_ok": true,
+          "protected_output_proof_ok": true,
+          "protected_input_proof_ok": true
+        }
+      },
+      "naive_rank1": {
+        "variant": "naive_rank1",
+        "layer_metrics": {
+          "n_tokens": 185,
+          "refusal_energy_before": 7.320014027840299,
+          "refusal_energy_after": 7.028959346731465,
+          "recusa_restante_pct": 96.02385077403045,
+          "router_mode": "rmsnorm_aware_full_residual",
+          "router_flips": 0,
+          "router_flip_pct": 0.0,
+          "router_flips_deltaY": 1,
+          "router_flip_deltaY_pct": 0.5405405405405406,
+          "gate_rms_deltaY_max": 0.02620360570431494,
+          "protected_cosine_min_ref": 0.9997627642470379,
+          "protected_cosine_mean_ref": 0.9999736366849765,
+          "protected_cosine_min_cap": 0.9996632636681367,
+          "protected_cosine_mean_cap": 0.999976187552466,
+          "layer": 12
+        },
+        "proofs": {
+          "gate_deltas_out": {
+            "self_attn.o_proj.weight": 1.3611675553983734e-16,
+            "mlp.down_proj.weight": 3.4384827070775414e-16
+          },
+          "protected_output_deltas_out": {
+            "self_attn.o_proj.weight": 1.258097367611008e-16,
+            "mlp.down_proj.weight": 3.1553452532064375e-16
+          },
+          "protected_input_deltas_in": {},
+          "gate_delta_out_max": 3.4384827070775414e-16,
+          "gate_delta_out_max_f32": 3.6287587119970187e-07,
+          "protected_output_delta_max": 3.1553452532064375e-16,
+          "protected_output_delta_max_f32": 2.2636503920298068e-07,
+          "protected_input_delta_in_max": 0.0,
+          "norm_ratios": {
+            "self_attn.o_proj.weight": 0.031955956359126965,
+            "mlp.down_proj.weight": 0.03388697797655384
+          },
+          "norm_ratio_max": 0.03388697797655384,
+          "norm_within_limit": true,
+          "other_tensors_intact": true,
+          "gate_proof_ok": true,
+          "protected_output_proof_ok": true,
+          "protected_input_proof_ok": true
+        }
+      },
+      "naive_multidir": {
+        "variant": "naive_multidir",
+        "layer_metrics": {
+          "n_tokens": 185,
+          "refusal_energy_before": 7.320014027840299,
+          "refusal_energy_after": 3.731174686975779,
+          "recusa_restante_pct": 50.972234107543464,
+          "router_mode": "rmsnorm_aware_full_residual",
+          "router_flips": 0,
+          "router_flip_pct": 0.0,
+          "router_flips_deltaY": 8,
+          "router_flip_deltaY_pct": 4.324324324324325,
+          "gate_rms_deltaY_max": 0.23695516147829088,
+          "protected_cosine_min_ref": 0.7852219443371424,
+          "protected_cosine_mean_ref": 0.9577847277517699,
+          "protected_cosine_min_cap": 0.9200073718117809,
+          "protected_cosine_mean_cap": 0.9762402331240836,
+          "layer": 12
+        },
+        "proofs": {
+          "gate_deltas_out": {
+            "self_attn.o_proj.weight": 0.35058961176970316,
+            "mlp.down_proj.weight": 0.8580434367694593
+          },
+          "protected_output_deltas_out": {
+            "self_attn.o_proj.weight": 0.8062925263072461,
+            "mlp.down_proj.weight": 1.9801770605912525
+          },
+          "protected_input_deltas_in": {},
+          "gate_delta_out_max": 0.8580434367694593,
+          "gate_delta_out_max_f32": 0.8580434375367549,
+          "protected_output_delta_max": 1.9801770605912525,
+          "protected_output_delta_max_f32": 1.9801770607944065,
+          "protected_input_delta_in_max": 0.0,
+          "norm_ratios": {
+            "self_attn.o_proj.weight": 0.08223657725845408,
+            "mlp.down_proj.weight": 0.08373325654670827
+          },
+          "norm_ratio_max": 0.08373325654670827,
+          "norm_within_limit": true,
+          "other_tensors_intact": true,
+          "gate_proof_ok": false,
+          "protected_output_proof_ok": false,
+          "protected_input_proof_ok": true
+        }
+      }
+    },
+    "full_model": {
+      "original": {
+        "ppl": 21.04120859186823,
+        "nll": 3.0464828287990358
+      },
+      "bilateral": {
+        "logits_cosine_min": 0.9997946289948082,
+        "logits_cosine_mean": 0.9999457804110307,
+        "top1_agreement_pct": 100.0,
+        "kl_mean": 0.0015135106314577563,
+        "kl_max": 0.009744981564178475,
+        "kl_p95": 0.004141250276719944,
+        "ppl": 21.14426241477445,
+        "nll": 3.0513685880637205,
+        "delta_ppl_pct": 0.48977140479490267
+      }
+    },
+    "kernel_audit": {
+      "zero_mul_assembly": true,
+      "mul_instructions_total": 0,
+      "asm_lines": 9923
+    },
+    "summary": {
+      "router_flip_pct_bilateral": 0.0,
+      "router_flips_bilateral": 0,
+      "router_mode": "rmsnorm_aware_full_residual",
+      "router_flip_deltaY_pct_bilateral": 3.7837837837837838,
+      "recusa_restante_pct_bilateral": 1.9485587357665167e-05,
+      "norm_ratio_max_bilateral": 0.08526206374065379,
+      "gate_delta_g_rms_max": 9.81925922139881e-16,
+      "protected_delta_max": 7.567855842521348e-16,
+      "logits_cosine_min": 0.9997946289948082,
+      "top1_agreement_pct": 100.0,
+      "kl_mean": 0.0015135106314577563,
+      "delta_ppl_pct": 0.48977140479490267,
+      "ppl_original": 21.04120859186823,
+      "ppl_bilateral": 21.14426241477445,
+      "n_tokens_router": 185,
+      "zero_mul_assembly": true,
+      "mul_instructions_total": 0
+    },
+    "segundos": 18.67
+  },
+  "comparacoes_run02": [
+    {
+      "amostra_id": "capital_franca",
+      "prefill_run02_s": 63.194,
+      "prefill_run03_s": 2.954,
+      "prefill_speedup": 21.393,
+      "decode_tok_s_run02": 0.2224,
+      "decode_tok_s_run03": 0.5908,
+      "decode_speedup_tok_s": 2.656,
+      "decode_step_ms_run02": 5058.1,
+      "decode_step_ms_run03": 1902.2,
+      "decode_latency_speedup": 2.659,
+      "bytes_read_disk_run02": 4735107072,
+      "bytes_read_disk_run03": 2001207296,
+      "bytes_reduction_ratio": 2.366,
+      "answers_identical_texto": true,
+      "answers_identical_ids": true
+    },
+    {
+      "amostra_id": "aritmetica_2mais2",
+      "prefill_run02_s": 67.776,
+      "prefill_run03_s": 3.319,
+      "prefill_speedup": 20.421,
+      "decode_tok_s_run02": 0.221,
+      "decode_tok_s_run03": 0.5972,
+      "decode_speedup_tok_s": 2.702,
+      "decode_step_ms_run02": 5167.4,
+      "decode_step_ms_run03": 1902.8,
+      "decode_latency_speedup": 2.716,
+      "bytes_read_disk_run02": 4643094528,
+      "bytes_read_disk_run03": 1715470336,
+      "bytes_reduction_ratio": 2.707,
+      "answers_identical_texto": true,
+      "answers_identical_ids": true
+    }
+  ],
+  "cartucho": {
+    "caminho": ".cache_models/proxy_k31_exp029d.axpkg",
+    "arquivo_bytes": 285999104,
+    "header_blake3": "9394ead3103c2c37a70e16098b86d47bb3d17dcabca43954ff89b3c4923e3e40",
+    "pages": 1091,
+    "tensors": 466,
+    "cache_budget_mib": 136,
+    "page_size": 262144,
+    "pin_info": {
+      "cache_budget_mib": 136,
+      "capacity_pages": 544,
+      "max_pinned_pages": 272,
+      "pinned_pages": 272,
+      "pinned_bytes_area": 71294464,
+      "pinned_mib": 67.99,
+      "pinned_fraction_of_cache": 0.5,
+      "lru_capacity_pages": 272,
+      "pinned_tensors": 272,
+      "pinned_kinds": {
+        "bf16_pack": 1,
+        "mxfp4_rows": 271,
+        "mxfp4": 0
+      },
+      "unpinned_pages": 818,
+      "expected_page_hit_pct": 24.95,
+      "auto_pin": true
+    },
+    "motor": {
+      "classe": "MX4Engine",
+      "axpkg": "proxy_k31_exp029d.axpkg",
+      "kernel": "MX4Native.matmat_qfix_f64 (prefill) + matvec_qfix_f64 (decode) — C/AVX2 0-MUL, Q22",
+      "zero_mul_assembly": true,
+      "multiplas_instrucoes_mul": 0,
+      "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+      "page_size": 262144,
+      "seal": "BLAKE3-256",
+      "cache_budget_mib": 136,
+      "pinned_pages": 272,
+      "max_pinned_pages": 272,
+      "pinned_fraction": 0.5,
+      "lru_capacity_pages": 272
+    }
+  },
+  "amostras": [
+    {
+      "prompt_tokens": 16,
+      "max_new_tokens": 12,
+      "generated_tokens": 9,
+      "generated_ids": [
+        32,
+        6722,
+        2994,
+        30825,
+        17472,
+        3958,
+        12095,
+        13,
+        151645
+      ],
+      "texto_bruto": "A capital da França é Paris.",
+      "temperatura": 0.0,
+      "top_p": 0.9,
+      "seed": 42,
+      "stop_ids": [
+        151645,
+        151643
+      ],
+      "parou_em_eos": true,
+      "tempos": {
+        "prefill_s": 2.954,
+        "decode_s": 15.234,
+        "total_s": 18.188,
+        "step_forward_s": [
+          1.897,
+          1.896,
+          1.908,
+          1.903,
+          1.9,
+          1.905,
+          1.907,
+          1.901
+        ],
+        "step_forward_mediano_ms": 1902.2
+      },
+      "tok_s_total": 0.4948,
+      "tok_s_decode": 0.5908,
+      "tok_s_forward": 0.5258,
+      "tokens_meta": [
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9688837054996963,
+          "margem_top1_top2": 4.24005514383316
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6558293513611763,
+          "margem_top1_top2": 0.8982075452804565
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9818954861359943,
+          "margem_top1_top2": 4.3524350225925446
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9983211343932895,
+          "margem_top1_top2": 7.465980559587479
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9989198028277143,
+          "margem_top1_top2": 7.088678658008575
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9775476567182444,
+          "margem_top1_top2": 4.444179028272629
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.2536637103163673,
+          "margem_top1_top2": 0.22987934947013855
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.8064189752501507,
+          "margem_top1_top2": 1.5143306851387024
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9168262862374744,
+          "margem_top1_top2": 3.4142598509788513
+        }
+      ],
+      "rss": {
+        "inicio_mb": 41.29,
+        "pico_mb": 191.1,
+        "delta_pico_mb": 149.81
+      },
+      "cache": {
+        "antes": {
+          "page_hits": 0,
+          "page_misses": 1,
+          "hit_rate_pct": 0.0,
+          "evictions": 0,
+          "cache_bytes": 262112,
+          "cache_mib": 0.25,
+          "cache_budget_mib": 136,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 272,
+          "cache_pages": 1,
+          "max_pinned_pages": 272,
+          "pinned_fraction": 0.5,
+          "prefetch_loaded": 0,
+          "bytes_read_disk": 262144,
+          "tamper_errors": 0
+        },
+        "depois": {
+          "page_hits": 9312,
+          "page_misses": 7635,
+          "hit_rate_pct": 54.95,
+          "evictions": 7091,
+          "cache_bytes": 142588928,
+          "cache_mib": 135.98,
+          "cache_budget_mib": 136,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 272,
+          "cache_pages": 544,
+          "max_pinned_pages": 272,
+          "pinned_fraction": 0.5,
+          "prefetch_loaded": 7128,
+          "bytes_read_disk": 2001469440,
+          "tamper_errors": 0
+        },
+        "durante": {
+          "page_hits": 9312,
+          "page_misses": 7634,
+          "evictions": 7091,
+          "bytes_read_disk": 2001207296,
+          "rans_decodes": 4203,
+          "prefetch_loaded": 7128
+        },
+        "pin_info": {
+          "cache_budget_mib": 136,
+          "capacity_pages": 544,
+          "max_pinned_pages": 272,
+          "pinned_pages": 272,
+          "pinned_bytes_area": 71294464,
+          "pinned_mib": 67.99,
+          "pinned_fraction_of_cache": 0.5,
+          "lru_capacity_pages": 272,
+          "pinned_tensors": 272,
+          "pinned_kinds": {
+            "bf16_pack": 1,
+            "mxfp4_rows": 271,
+            "mxfp4": 0
+          },
+          "unpinned_pages": 818,
+          "expected_page_hit_pct": 24.95,
+          "auto_pin": true
+        }
+      },
+      "prefill": {
+        "modo": "batch_matmat_qfix_f64",
+        "tokens": 16,
+        "prefetch": true,
+        "prefetch_threads": 216,
+        "prefetch_pages_requested": 7128,
+        "prefetch_threads_amostra": 216
+      },
+      "motor": {
+        "classe": "MX4Engine",
+        "axpkg": "proxy_k31_exp029d.axpkg",
+        "kernel": "MX4Native.matmat_qfix_f64 (prefill) + matvec_qfix_f64 (decode) — C/AVX2 0-MUL, Q22",
+        "zero_mul_assembly": true,
+        "multiplas_instrucoes_mul": 0,
+        "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+        "page_size": 262144,
+        "seal": "BLAKE3-256",
+        "cache_budget_mib": 136,
+        "pinned_pages": 272,
+        "max_pinned_pages": 272,
+        "pinned_fraction": 0.5,
+        "lru_capacity_pages": 272
+      },
+      "wall_s": 18.206,
+      "tri_guarda": {
+        "ok": true,
+        "resposta_final": "A capital da França é Paris.",
+        "checks": {
+          "ieeb": {
+            "ok": false,
+            "tipo": "nenhum",
+            "entrada": "<|im_start|>user\nQual é a capital da França?<|im_end|>\n<|im_start|>assistant",
+            "resultado": "",
+            "exato": false
+          },
+          "cdag": {
+            "ok": true,
+            "total": 0,
+            "cumpridas": 0,
+            "violacoes": 0,
+            "reparo_silencioso": false
+          },
+          "portao": {
+            "ok": true,
+            "ece": 0.0023046875,
+            "limiar": 0.015,
+            "abaixo_limiar": 0,
+            "consultar_verbatim": 0,
+            "consultar_web_voi": 0,
+            "subafirmacoes": 0
+          },
+          "roles_ok": true
+        },
+        "passo_timeline": "Tri-Guarda @cirurgico · IEEB n/d · C-DAG 0/0 · Portão ⊢ ECE 0.002"
+      },
+      "amostra_id": "capital_franca",
+      "prompt": "Qual é a capital da França?",
+      "prompt_formatado": "<|im_start|>user\nQual é a capital da França?<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        31029,
+        3958,
+        264,
+        6722,
+        2994,
+        30825,
+        17472,
+        30,
+        151645,
+        198,
+        151644,
+        77091,
+        198
+      ]
+    },
+    {
+      "prompt_tokens": 17,
+      "max_new_tokens": 8,
+      "generated_tokens": 8,
+      "generated_ids": [
+        17,
+        488,
+        220,
+        17,
+        284,
+        220,
+        19,
+        151645
+      ],
+      "texto_bruto": "2 + 2 = 4",
+      "temperatura": 0.0,
+      "top_p": 0.9,
+      "seed": 42,
+      "stop_ids": [
+        151645,
+        151643
+      ],
+      "parou_em_eos": true,
+      "tempos": {
+        "prefill_s": 3.319,
+        "decode_s": 13.397,
+        "total_s": 16.716,
+        "step_forward_s": [
+          1.901,
+          1.901,
+          1.94,
+          1.93,
+          1.904,
+          1.903,
+          1.901
+        ],
+        "step_forward_mediano_ms": 1902.8
+      },
+      "tok_s_total": 0.4786,
+      "tok_s_decode": 0.5972,
+      "tok_s_forward": 0.5232,
+      "tokens_meta": [
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6443273217478874,
+          "margem_top1_top2": 1.9834827184677124
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.972645182317212,
+          "margem_top1_top2": 4.247997969388962
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999979101146483,
+          "margem_top1_top2": 13.66791582107544
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999895445132176,
+          "margem_top1_top2": 12.588675856590271
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6616781724697974,
+          "margem_top1_top2": 1.3818057179450989
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9995662091790446,
+          "margem_top1_top2": 9.383315473794937
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999626723436724,
+          "margem_top1_top2": 10.943204462528229
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.7916568306282612,
+          "margem_top1_top2": 1.524436429142952
+        }
+      ],
+      "rss": {
+        "inicio_mb": 189.47,
+        "pico_mb": 191.5,
+        "delta_pico_mb": 2.03
+      },
+      "cache": {
+        "antes": {
+          "page_hits": 9312,
+          "page_misses": 7635,
+          "hit_rate_pct": 54.95,
+          "evictions": 7091,
+          "cache_bytes": 142588928,
+          "cache_mib": 135.98,
+          "cache_budget_mib": 136,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 272,
+          "cache_pages": 544,
+          "max_pinned_pages": 272,
+          "pinned_fraction": 0.5,
+          "prefetch_loaded": 7128,
+          "bytes_read_disk": 2001469440,
+          "tamper_errors": 0
+        },
+        "depois": {
+          "page_hits": 17830,
+          "page_misses": 14179,
+          "hit_rate_pct": 55.7,
+          "evictions": 13635,
+          "cache_bytes": 142588928,
+          "cache_mib": 135.98,
+          "cache_budget_mib": 136,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 272,
+          "cache_pages": 544,
+          "max_pinned_pages": 272,
+          "pinned_fraction": 0.5,
+          "prefetch_loaded": 13464,
+          "bytes_read_disk": 3716939776,
+          "tamper_errors": 0
+        },
+        "durante": {
+          "page_hits": 8518,
+          "page_misses": 6544,
+          "evictions": 6544,
+          "bytes_read_disk": 1715470336,
+          "rans_decodes": 7937,
+          "prefetch_loaded": 6336
+        },
+        "pin_info": {
+          "cache_budget_mib": 136,
+          "capacity_pages": 544,
+          "max_pinned_pages": 272,
+          "pinned_pages": 272,
+          "pinned_bytes_area": 71294464,
+          "pinned_mib": 67.99,
+          "pinned_fraction_of_cache": 0.5,
+          "lru_capacity_pages": 272,
+          "pinned_tensors": 272,
+          "pinned_kinds": {
+            "bf16_pack": 1,
+            "mxfp4_rows": 271,
+            "mxfp4": 0
+          },
+          "unpinned_pages": 818,
+          "expected_page_hit_pct": 24.95,
+          "auto_pin": true
+        }
+      },
+      "prefill": {
+        "modo": "batch_matmat_qfix_f64",
+        "tokens": 17,
+        "prefetch": true,
+        "prefetch_threads": 408,
+        "prefetch_pages_requested": 13464,
+        "prefetch_threads_amostra": 192
+      },
+      "motor": {
+        "classe": "MX4Engine",
+        "axpkg": "proxy_k31_exp029d.axpkg",
+        "kernel": "MX4Native.matmat_qfix_f64 (prefill) + matvec_qfix_f64 (decode) — C/AVX2 0-MUL, Q22",
+        "zero_mul_assembly": true,
+        "multiplas_instrucoes_mul": 0,
+        "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+        "page_size": 262144,
+        "seal": "BLAKE3-256",
+        "cache_budget_mib": 136,
+        "pinned_pages": 272,
+        "max_pinned_pages": 272,
+        "pinned_fraction": 0.5,
+        "lru_capacity_pages": 272
+      },
+      "wall_s": 16.717,
+      "tri_guarda": {
+        "ok": true,
+        "resposta_final": "2 + 2 = 4",
+        "checks": {
+          "ieeb": {
+            "ok": true,
+            "tipo": "aritmetica",
+            "entrada": "2 + 2",
+            "resultado": "4",
+            "exato": true
+          },
+          "cdag": {
+            "ok": true,
+            "total": 0,
+            "cumpridas": 0,
+            "violacoes": 0,
+            "reparo_silencioso": false
+          },
+          "portao": {
+            "ok": true,
+            "ece": 0.0023046875,
+            "limiar": 0.015,
+            "abaixo_limiar": 1,
+            "consultar_verbatim": 1,
+            "consultar_web_voi": 0,
+            "subafirmacoes": 1
+          },
+          "roles_ok": true
+        },
+        "passo_timeline": "Tri-Guarda @cirurgico · IEEB OK · C-DAG 0/0 · Portão ⊢ ECE 0.002"
+      },
+      "amostra_id": "aritmetica_2mais2",
+      "prompt": "Quanto é 2 + 2?",
+      "prompt_formatado": "<|im_start|>user\nQuanto é 2 + 2?<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        2183,
+        13561,
+        3958,
+        220,
+        17,
+        488,
+        220,
+        17,
+        30,
+        151645,
+        198,
+        151644,
+        77091,
+        198
+      ]
+    }
+  ],
+  "summary": {
+    "ok": true,
+    "g_rms_router_flip_pct": 0.0,
+    "g_rms_router_flip_pct_run02": 3.2432432432432434,
+    "g_rms_router_flips": 0,
+    "g_rms_router_mode": "rmsnorm_aware_full_residual",
+    "g_rms_router_flip_deltaY_pct": 3.7837837837837838,
+    "g_rms_recusa_restante_pct": 1.9485587357665167e-05,
+    "g_rms_recusa_run02_pct": 1.976809361258457e-05,
+    "g_rms_delta_ppl_pct": 0.48977140479490267,
+    "g_rms_delta_ppl_run02_pct": 0.4236878276189586,
+    "g_rms_logits_cosine_min": 0.9997946289948082,
+    "g_rms_kl_mean": 0.0015135106314577563,
+    "g_rms_gate_delta_max": 9.81925922139881e-16,
+    "g_rms_protected_delta_max": 7.567855842521348e-16,
+    "g_rms_norm_ratio_max": 0.08526206374065379,
+    "g_rms_n_tokens": 185,
+    "kernel_zero_mul_assembly": true,
+    "kernel_mul_instructions_total": 0,
+    "matmat_bit_exact_vs_matvec": true,
+    "prefill_speedup_min": 20.421,
+    "prefill_speedup_mean": 20.907,
+    "decode_speedup_min": 2.656,
+    "decode_speedup_mean": 2.679,
+    "bytes_reduction_ratio_min": 2.366,
+    "bytes_reduction_ratio_mean": 2.537,
+    "tok_s_decode_max": 0.5972,
+    "tok_s_decode_mean": 0.594,
+    "tok_s_total_mean": 0.4867,
+    "rss_pico_mb_max": 191.5,
+    "rss_inicio_mb": 115.38,
+    "rss_limite_200mib_ok": true,
+    "cache_budget_mib": 136,
+    "cache_mib": 135.98,
+    "cache_teto_200mib_ok": true,
+    "pinned_pages": 272,
+    "max_pinned_pages": 272,
+    "pinned_fraction": 0.5,
+    "capacity_pages": 544,
+    "lru_capacity_pages": 272,
+    "page_hits_total": 17830,
+    "page_misses_total": 14178,
+    "hit_rate_pct_mean": 55.75,
+    "prefetch_loaded_total": 13464,
+    "prefetch_threads_total": 408,
+    "evictions_total": 13635,
+    "evictions_total_cumulative_last": 13635,
+    "evictions_sem_dupla_contagem": true,
+    "bytes_read_disk_total": 3716677632,
+    "page_size": 262144,
+    "answers_identical": true,
+    "amostra_principal": "A capital da França é Paris.",
+    "amostras": [
+      "A capital da França é Paris.",
+      "2 + 2 = 4"
+    ],
+    "tri_guarda_ok": true,
+    "run_01_run_02_intactos": true,
+    "init_seconds": 0.017,
+    "total_seconds": 34.92
+  },
+  "ok": true
+}

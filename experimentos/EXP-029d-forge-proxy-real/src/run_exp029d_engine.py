@@ -104,7 +104,7 @@ def run_engine_report(out_dir: Optional[str] = None, cartridge: Optional[str] = 
     tok_s_tot = [float(r["tok_s_total"]) for r in results]
     hits = [int(r["cache"]["durante"]["page_hits"]) for r in results]
     misses = [int(r["cache"]["durante"]["page_misses"]) for r in results]
-    evict = [int(r["cache"]["depois"]["evictions"]) for r in results]
+    evict = [int(r["cache"]["durante"]["evictions"]) for r in results]
     bytes_disk = [int(r["cache"]["durante"]["bytes_read_disk"]) for r in results]
     hit_pct = [100.0 * h / max(h + m, 1) for h, m in zip(hits, misses)]
     tri_ok = [bool((r.get("tri_guarda") or {}).get("ok")) for r in results]

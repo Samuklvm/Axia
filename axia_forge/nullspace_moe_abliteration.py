@@ -58,6 +58,23 @@ def _fro(m: np.ndarray) -> float:
     return float(np.sqrt(np.sum(np.asarray(m, dtype=np.float64) ** 2)))
 
 
+def compose_g_rms(G: Any, rms_gain: Optional[Any] = None) -> np.ndarray:
+    """Compõe a matriz de proteção com o ganho da RMSNorm da camada seguinte.
+
+    G_rms = G * γ_next[None, :] (produto elemento a elemento por coluna). Assim
+    a projeção no espaço nulo de G_rms garante:
+        G · (γ ⊙ (x + Δx)) == G · (γ ⊙ x)
+    preservando os logits/ordenação argmax/top-k após RMSNorm(x).
+    """
+    Ga = np.asarray(G, dtype=np.float64)
+    if rms_gain is None:
+        return Ga.copy()
+    gamma = np.asarray(rms_gain, dtype=np.float64).reshape(-1)
+    if gamma.size != Ga.shape[1]:
+        raise ValueError(f"rms_gain {gamma.size} != G colunas {Ga.shape[1]}")
+    return Ga * gamma[None, :]
+
+
 def compute_bilateral_spaces(
     cap_dirs: np.ndarray,
     epist_dirs: np.ndarray,
@@ -65,8 +82,9 @@ def compute_bilateral_spaces(
     attnres_G: Optional[np.ndarray] = None,
     gamma: float = 2.0,
     lam: float = 1e-3,
+    rms_gain: Optional[Any] = None,
 ) -> Dict[str, np.ndarray]:
-    """M = C_cap + gamma*C_epist + lam*I; devolve P (protegido), N_M, ker G."""
+    """M = C_cap + gamma*C_epist + lam*I; devolve P (protegido), N_M, ker G_rms."""
     cap_arr = np.asarray(cap_dirs, dtype=np.float64)
     C_cap = cap_arr.T @ cap_arr
     ep_arr = np.asarray(epist_dirs, dtype=np.float64)
@@ -81,8 +99,10 @@ def compute_bilateral_spaces(
     G = np.asarray(router_gate, dtype=np.float64)
     if attnres_G is not None and np.asarray(attnres_G).size:
         G = np.vstack([G, np.asarray(attnres_G, dtype=np.float64)])
-    K_G = _nullspace_basis(G, d)
-    return {"M": M, "P": P, "N_M": N_M, "K_G": K_G, "G": G, "eigenvalues": vals}
+    G_rms = compose_g_rms(G, rms_gain)
+    K_G = _nullspace_basis(G_rms, d)
+    return {"M": M, "P": P, "N_M": N_M, "K_G": K_G, "G": G_rms, "G_sem_gamma": G,
+            "G_rms": G_rms, "eigenvalues": vals}
 
 
 def _project_to_intersection(dirs: np.ndarray, spaces: Dict[str, np.ndarray]) -> np.ndarray:
@@ -107,8 +127,10 @@ def bilateral_ablate(
     gamma: float = 2.0,
     lam: float = 1e-3,
     max_norm_ratio: float = 0.15,
+    rms_gain: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    spaces = compute_bilateral_spaces(cap_dirs, epist_dirs, router_gate, attnres_G, gamma, lam)
+    spaces = compute_bilateral_spaces(cap_dirs, epist_dirs, router_gate, attnres_G, gamma, lam,
+                                      rms_gain=rms_gain)
     R = _project_to_intersection(refusal_dirs, spaces)
     P = spaces["P"]
     G = spaces["G"]
@@ -200,11 +222,12 @@ def evaluate_layer(
     router_gate: np.ndarray,
     H: np.ndarray,
     attnres_G: Optional[np.ndarray] = None,
+    rms_gain: Optional[Any] = None,
 ) -> Dict[str, Any]:
     d_h = np.asarray(H).shape[1]
     R = _orthonormal_basis(_dirs_columns(refusal_true, d_h).T)
     P = np.asarray(protected_basis, dtype=np.float64)
-    G = np.asarray(router_gate, dtype=np.float64)
+    G = compose_g_rms(router_gate, rms_gain)
     if attnres_G is not None and np.asarray(attnres_G).size:
         G_all = np.vstack([G, np.asarray(attnres_G, dtype=np.float64)])
     else:
@@ -380,6 +403,7 @@ def experiment_report(seed: int = 629) -> Dict[str, Any]:
 
 
 __all__ = [
-    "WRITERS_BF16", "bilateral_ablate", "build_synthetic_layer", "compute_bilateral_spaces",
-    "evaluate_layer", "experiment_report", "naive_multidir_ablate", "naive_rank1_ablate",
+    "WRITERS_BF16", "bilateral_ablate", "build_synthetic_layer", "compose_g_rms",
+    "compute_bilateral_spaces", "evaluate_layer", "experiment_report",
+    "naive_multidir_ablate", "naive_rank1_ablate",
 ]

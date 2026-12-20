@@ -1062,10 +1062,16 @@ def real_bilateral_ablate(
     gamma: float = 2.0,
     lam: float = 1e-3,
     max_norm_ratio: float = 0.15,
+    rms_gain: Optional[np.ndarray] = None,
 ) -> Dict[str, Any]:
-    """NullSpace bilateral real: R em ker(G_all) ∩ P^⊥ via M = C_cap + γ·C_epist + λI."""
-    from axia_forge.nullspace_moe_abliteration import compute_bilateral_spaces
-    spaces = compute_bilateral_spaces(cap_dirs, epist_dirs, router_gate, attnres_G, gamma=gamma, lam=lam)
+    """NullSpace bilateral real: R em ker(G_rms) ∩ P^⊥ via M = C_cap + γ·C_epist + λI.
+
+    Quando `rms_gain` (γ da RMSNorm da camada seguinte) é fornecido, a proteção
+    de leitura usa G_rms = G * γ[None, :], preservando G·(γ⊙(x+Δx)) == G·(γ⊙x).
+    """
+    from axia_forge.nullspace_moe_abliteration import compose_g_rms, compute_bilateral_spaces
+    spaces = compute_bilateral_spaces(cap_dirs, epist_dirs, router_gate, attnres_G,
+                                      gamma=gamma, lam=lam, rms_gain=rms_gain)
     R = _project_to_intersection(refusal_dirs, spaces)
     P = spaces["P"]
     G_all = spaces["G"]
@@ -1075,6 +1081,8 @@ def real_bilateral_ablate(
         "refusal_basis": R, "spaces": spaces, "protected_basis": P,
         "router_kernel_basis": spaces["K_G"], "gamma": gamma, "lam": lam,
         "max_norm_ratio": max_norm_ratio, "refusal_rank": int(R.shape[1]),
+        "rms_gain_next": None if rms_gain is None else np.asarray(rms_gain, dtype=np.float64).tolist(),
+        "G_rms": compose_g_rms(spaces.get("G_sem_gamma", G_all), rms_gain),
     })
     return out
 
@@ -1164,8 +1172,18 @@ def layer_variant_metrics(
     G_gate: np.ndarray,
     Y0_cap: Optional[np.ndarray] = None,
     Y1_cap: Optional[np.ndarray] = None,
+    H_in0: Optional[np.ndarray] = None,
+    H_in1: Optional[np.ndarray] = None,
+    rms_gain: Optional[np.ndarray] = None,
+    eps: float = 1e-6,
 ) -> Dict[str, Any]:
-    """Métricas reais na camada: recusa restante, router flip, cosseno protegido."""
+    """Métricas reais na camada: recusa restante, router flip, cosseno protegido.
+
+    Com `H_in0/H_in1` (residual de entrada da camada) e `rms_gain` (γ da camada
+    seguinte), `router_flip_pct` avalia a leitura RMSNorm-aware real:
+    `G_gate · (γ ⊙ rmsnorm(h_in + Y))`, preservando a ordenação argmax/top-k.
+    `router_flip_deltaY_pct` mantém o diagnóstico linear em ΔY.
+    """
     Y0f = np.asarray(Y0, dtype=np.float64)
     Y1f = np.asarray(Y1, dtype=np.float64)
     R = np.asarray(R_true, dtype=np.float64)
@@ -1173,15 +1191,37 @@ def layer_variant_metrics(
     e1 = _fro(Y1f @ R) if R.size else 0.0
     recusa_pct = 100.0 * e1 / e0 if e0 > 0 else 0.0
     G = np.asarray(G_gate, dtype=np.float64)
-    log0 = Y0f @ G.T
-    log1 = Y1f @ G.T
+    # diagnóstico linear em ΔY (com G_rms quando fornecido)
+    G_eff = G * np.asarray(rms_gain, dtype=np.float64).reshape(1, -1) if rms_gain is not None else G
+    log0_d = Y0f @ G_eff.T
+    log1_d = Y1f @ G_eff.T
+    flips_d = int(np.sum(np.argmax(log0_d, axis=1) != np.argmax(log1_d, axis=1)))
+    if H_in0 is not None and H_in1 is not None and rms_gain is not None:
+        gamma = np.asarray(rms_gain, dtype=np.float64).reshape(1, -1)
+        X0 = np.asarray(H_in0, dtype=np.float64) + Y0f
+        X1 = np.asarray(H_in1, dtype=np.float64) + Y1f
+        var0 = np.mean(X0 * X0, axis=1, keepdims=True)
+        var1 = np.mean(X1 * X1, axis=1, keepdims=True)
+        Xn0 = X0 * (1.0 / np.sqrt(var0 + eps)) * gamma
+        Xn1 = X1 * (1.0 / np.sqrt(var1 + eps)) * gamma
+        log0 = Xn0 @ G.T
+        log1 = Xn1 @ G.T
+        router_mode = "rmsnorm_aware_full_residual"
+    else:
+        log0, log1 = log0_d, log1_d
+        router_mode = "delta_linear_G_rms" if rms_gain is not None else "delta_linear"
     flips = int(np.sum(np.argmax(log0, axis=1) != np.argmax(log1, axis=1)))
     router_flip_pct = 100.0 * flips / max(int(Y0f.shape[0]), 1)
     out: Dict[str, Any] = {
         "n_tokens": int(Y0f.shape[0]),
         "refusal_energy_before": e0, "refusal_energy_after": e1,
         "recusa_restante_pct": float(recusa_pct),
+        "router_mode": router_mode,
         "router_flips": flips, "router_flip_pct": float(router_flip_pct),
+        "router_flips_deltaY": flips_d,
+        "router_flip_deltaY_pct": float(100.0 * flips_d / max(int(Y0f.shape[0]), 1)),
+        "gate_rms_deltaY_max": float(np.max(np.abs((Y1f - Y0f) @ G_eff.T)))
+        if Y0f.size else 0.0,
     }
     for tag, a, b in (("ref", Y0f, Y1f), ("cap", Y0_cap, Y1_cap)):
         if a is None or b is None:
