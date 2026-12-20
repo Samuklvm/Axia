@@ -1,0 +1,513 @@
+{
+  "experimento": "EXP-029d",
+  "titulo": "Axia Engine MX4 paginado 256 KiB (<=200 MiB) em .axpkg real — run_02",
+  "gerado_em_utc": "2026-12-20T17:29:56+00:00",
+  "run_01_preservado": {
+    "sha256_antes": {
+      "conclusao.md": "0e060be2139b21510c0dd2d21cec34bc975c3d95f2a5453f98c3745f06335cb7",
+      "exp029d_forge_proxy_real.png": "8c65e7f63db03a9a6e5918e19314de3dda814a36016cb6a2c747691e974dde98",
+      "resultado_exp029d_run_01.json": "e7135c27117c1e4df54d3185e6d8cab24764548deaa0a3eedd686ff704eb5685",
+      "resumo_exp029d_run_01.csv": "0113bc27bbe58c0fbed2b350754ed41096c79501d389c07e4f4f7152efc00165"
+    },
+    "sha256_depois": {
+      "conclusao.md": "0e060be2139b21510c0dd2d21cec34bc975c3d95f2a5453f98c3745f06335cb7",
+      "exp029d_forge_proxy_real.png": "8c65e7f63db03a9a6e5918e19314de3dda814a36016cb6a2c747691e974dde98",
+      "resultado_exp029d_run_01.json": "e7135c27117c1e4df54d3185e6d8cab24764548deaa0a3eedd686ff704eb5685",
+      "resumo_exp029d_run_01.csv": "0113bc27bbe58c0fbed2b350754ed41096c79501d389c07e4f4f7152efc00165"
+    },
+    "intocado": true
+  },
+  "cartucho": {
+    "caminho": ".cache_models/proxy_k31_exp029d.axpkg",
+    "arquivo_bytes": 285999104,
+    "arquivo_mib": 272.75,
+    "header_blake3": "9394ead3103c2c37a70e16098b86d47bb3d17dcabca43954ff89b3c4923e3e40",
+    "pages": 1091,
+    "tensors": 466,
+    "page_size": 262144,
+    "cache_budget_mib": 88,
+    "pin_info": {
+      "cache_budget_mib": 88,
+      "capacity_pages": 352,
+      "pinned_pages": 352,
+      "pinned_bytes_area": 92263424,
+      "pinned_mib": 87.99,
+      "pinned_tensors": 314,
+      "pinned_kinds": {
+        "bf16_pack": 1,
+        "mxfp4_rows": 297,
+        "mxfp4": 16
+      },
+      "unpinned_pages": 738,
+      "expected_page_hit_pct": 32.29,
+      "auto_pin": true
+    },
+    "motor": {
+      "classe": "MX4Engine",
+      "axpkg": "proxy_k31_exp029d.axpkg",
+      "kernel": "MX4Native.matvec_qfix_f64 (C/AVX2 0-MUL, ponto fixo Q22)",
+      "zero_mul_assembly": true,
+      "multiplas_instrucoes_mul": 0,
+      "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+      "page_size": 262144,
+      "seal": "BLAKE3-256",
+      "cache_budget_mib": 88
+    }
+  },
+  "amostras": [
+    {
+      "prompt_tokens": 16,
+      "max_new_tokens": 12,
+      "generated_tokens": 9,
+      "generated_ids": [
+        32,
+        6722,
+        2994,
+        30825,
+        17472,
+        3958,
+        12095,
+        13,
+        151645
+      ],
+      "texto_bruto": "A capital da França é Paris.",
+      "temperatura": 0.0,
+      "top_p": 0.9,
+      "seed": 42,
+      "stop_ids": [
+        151645,
+        151643
+      ],
+      "parou_em_eos": true,
+      "tempos": {
+        "prefill_s": 63.194,
+        "decode_s": 40.461,
+        "total_s": 103.655,
+        "step_forward_s": [
+          5.06,
+          5.077,
+          5.042,
+          5.022,
+          5.057,
+          5.064,
+          5.05,
+          5.071
+        ],
+        "step_forward_mediano_ms": 5058.1
+      },
+      "tok_s_total": 0.0868,
+      "tok_s_decode": 0.2224,
+      "tok_s_forward": 0.1978,
+      "tokens_meta": [
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9688837054996963,
+          "margem_top1_top2": 4.24005514383316
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6558293513611763,
+          "margem_top1_top2": 0.8982075452804565
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9818954861359943,
+          "margem_top1_top2": 4.3524350225925446
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9983211343932895,
+          "margem_top1_top2": 7.465980559587479
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9989198028277143,
+          "margem_top1_top2": 7.088678658008575
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9775476567182444,
+          "margem_top1_top2": 4.444179028272629
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.2536637103163673,
+          "margem_top1_top2": 0.22987934947013855
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.8064189752501507,
+          "margem_top1_top2": 1.5143306851387024
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9168262862374744,
+          "margem_top1_top2": 3.4142598509788513
+        }
+      ],
+      "rss": {
+        "inicio_mb": 91.42,
+        "pico_mb": 190.3,
+        "delta_pico_mb": 98.88
+      },
+      "cache": {
+        "antes": {
+          "page_hits": 0,
+          "page_misses": 1,
+          "hit_rate_pct": 0.0,
+          "evictions": 0,
+          "cache_bytes": 262112,
+          "cache_mib": 0.25,
+          "cache_budget_mib": 88,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 352,
+          "cache_pages": 1,
+          "bytes_read_disk": 262144,
+          "tamper_errors": 0
+        },
+        "depois": {
+          "page_hits": 3642,
+          "page_misses": 18064,
+          "hit_rate_pct": 16.78,
+          "evictions": 17712,
+          "cache_bytes": 92263424,
+          "cache_mib": 87.99,
+          "cache_budget_mib": 88,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 352,
+          "cache_pages": 352,
+          "bytes_read_disk": 4735369216,
+          "tamper_errors": 0
+        },
+        "durante": {
+          "page_hits": 3642,
+          "page_misses": 18063,
+          "evictions": 17712,
+          "bytes_read_disk": 4735107072,
+          "rans_decodes": 6730
+        },
+        "pin_info": {
+          "cache_budget_mib": 88,
+          "capacity_pages": 352,
+          "pinned_pages": 352,
+          "pinned_bytes_area": 92263424,
+          "pinned_mib": 87.99,
+          "pinned_tensors": 314,
+          "pinned_kinds": {
+            "bf16_pack": 1,
+            "mxfp4_rows": 297,
+            "mxfp4": 16
+          },
+          "unpinned_pages": 738,
+          "expected_page_hit_pct": 32.29,
+          "auto_pin": true
+        }
+      },
+      "motor": {
+        "classe": "MX4Engine",
+        "axpkg": "proxy_k31_exp029d.axpkg",
+        "kernel": "MX4Native.matvec_qfix_f64 (C/AVX2 0-MUL, ponto fixo Q22)",
+        "zero_mul_assembly": true,
+        "multiplas_instrucoes_mul": 0,
+        "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+        "page_size": 262144,
+        "seal": "BLAKE3-256",
+        "cache_budget_mib": 88
+      },
+      "tri_guarda": {
+        "ok": true,
+        "resposta_final": "A capital da França é Paris.",
+        "checks": {
+          "ieeb": {
+            "ok": false,
+            "tipo": "nenhum",
+            "entrada": "<|im_start|>user\nQual é a capital da França?<|im_end|>\n<|im_start|>assistant",
+            "resultado": "",
+            "exato": false
+          },
+          "cdag": {
+            "ok": true,
+            "total": 0,
+            "cumpridas": 0,
+            "violacoes": 0,
+            "reparo_silencioso": false
+          },
+          "portao": {
+            "ok": true,
+            "ece": 0.0023046875,
+            "limiar": 0.015,
+            "abaixo_limiar": 0,
+            "consultar_verbatim": 0,
+            "consultar_web_voi": 0,
+            "subafirmacoes": 0
+          },
+          "roles_ok": true
+        },
+        "passo_timeline": "Tri-Guarda @cirurgico · IEEB n/d · C-DAG 0/0 · Portão ⊢ ECE 0.002"
+      },
+      "wall_s": 103.677,
+      "amostra_id": "capital_franca",
+      "prompt": "Qual é a capital da França?",
+      "prompt_formatado": "<|im_start|>user\nQual é a capital da França?<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        31029,
+        3958,
+        264,
+        6722,
+        2994,
+        30825,
+        17472,
+        30,
+        151645,
+        198,
+        151644,
+        77091,
+        198
+      ]
+    },
+    {
+      "prompt_tokens": 17,
+      "max_new_tokens": 8,
+      "generated_tokens": 8,
+      "generated_ids": [
+        17,
+        488,
+        220,
+        17,
+        284,
+        220,
+        19,
+        151645
+      ],
+      "texto_bruto": "2 + 2 = 4",
+      "temperatura": 0.0,
+      "top_p": 0.9,
+      "seed": 42,
+      "stop_ids": [
+        151645,
+        151643
+      ],
+      "parou_em_eos": true,
+      "tempos": {
+        "prefill_s": 67.776,
+        "decode_s": 36.191,
+        "total_s": 103.967,
+        "step_forward_s": [
+          5.188,
+          5.159,
+          5.169,
+          5.157,
+          5.191,
+          5.167,
+          5.144
+        ],
+        "step_forward_mediano_ms": 5167.4
+      },
+      "tok_s_total": 0.0769,
+      "tok_s_decode": 0.221,
+      "tok_s_forward": 0.1935,
+      "tokens_meta": [
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6443273217478874,
+          "margem_top1_top2": 1.9834827184677124
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.972645182317212,
+          "margem_top1_top2": 4.247997969388962
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999979101146483,
+          "margem_top1_top2": 13.66791582107544
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999895445132176,
+          "margem_top1_top2": 12.588675856590271
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.6616781724697974,
+          "margem_top1_top2": 1.3818057179450989
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9995662091790446,
+          "margem_top1_top2": 9.383315473794937
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.9999626723436724,
+          "margem_top1_top2": 10.943204462528229
+        },
+        {
+          "modo": "greedy",
+          "prob_top1": 0.7916568306282612,
+          "margem_top1_top2": 1.524436429142952
+        }
+      ],
+      "rss": {
+        "inicio_mb": 189.38,
+        "pico_mb": 190.59,
+        "delta_pico_mb": 1.2
+      },
+      "cache": {
+        "antes": {
+          "page_hits": 3642,
+          "page_misses": 18064,
+          "hit_rate_pct": 16.78,
+          "evictions": 17712,
+          "cache_bytes": 92263424,
+          "cache_mib": 87.99,
+          "cache_budget_mib": 88,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 352,
+          "cache_pages": 352,
+          "bytes_read_disk": 4735369216,
+          "tamper_errors": 0
+        },
+        "depois": {
+          "page_hits": 7338,
+          "page_misses": 35776,
+          "hit_rate_pct": 17.02,
+          "evictions": 35424,
+          "cache_bytes": 92263424,
+          "cache_mib": 87.99,
+          "cache_budget_mib": 88,
+          "cache_budget_strict_ok": true,
+          "pinned_pages": 352,
+          "cache_pages": 352,
+          "bytes_read_disk": 9378463744,
+          "tamper_errors": 0
+        },
+        "durante": {
+          "page_hits": 3696,
+          "page_misses": 17712,
+          "evictions": 17712,
+          "bytes_read_disk": 4643094528,
+          "rans_decodes": 13162
+        },
+        "pin_info": {
+          "cache_budget_mib": 88,
+          "capacity_pages": 352,
+          "pinned_pages": 352,
+          "pinned_bytes_area": 92263424,
+          "pinned_mib": 87.99,
+          "pinned_tensors": 314,
+          "pinned_kinds": {
+            "bf16_pack": 1,
+            "mxfp4_rows": 297,
+            "mxfp4": 16
+          },
+          "unpinned_pages": 738,
+          "expected_page_hit_pct": 32.29,
+          "auto_pin": true
+        }
+      },
+      "motor": {
+        "classe": "MX4Engine",
+        "axpkg": "proxy_k31_exp029d.axpkg",
+        "kernel": "MX4Native.matvec_qfix_f64 (C/AVX2 0-MUL, ponto fixo Q22)",
+        "zero_mul_assembly": true,
+        "multiplas_instrucoes_mul": 0,
+        "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+        "page_size": 262144,
+        "seal": "BLAKE3-256",
+        "cache_budget_mib": 88
+      },
+      "tri_guarda": {
+        "ok": true,
+        "resposta_final": "2 + 2 = 4",
+        "checks": {
+          "ieeb": {
+            "ok": true,
+            "tipo": "aritmetica",
+            "entrada": "2 + 2",
+            "resultado": "4",
+            "exato": true
+          },
+          "cdag": {
+            "ok": true,
+            "total": 0,
+            "cumpridas": 0,
+            "violacoes": 0,
+            "reparo_silencioso": false
+          },
+          "portao": {
+            "ok": true,
+            "ece": 0.0023046875,
+            "limiar": 0.015,
+            "abaixo_limiar": 1,
+            "consultar_verbatim": 1,
+            "consultar_web_voi": 0,
+            "subafirmacoes": 1
+          },
+          "roles_ok": true
+        },
+        "passo_timeline": "Tri-Guarda @cirurgico · IEEB OK · C-DAG 0/0 · Portão ⊢ ECE 0.002"
+      },
+      "wall_s": 103.968,
+      "amostra_id": "aritmetica_2mais2",
+      "prompt": "Quanto é 2 + 2?",
+      "prompt_formatado": "<|im_start|>user\nQuanto é 2 + 2?<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_ids": [
+        151644,
+        872,
+        198,
+        2183,
+        13561,
+        3958,
+        220,
+        17,
+        488,
+        220,
+        17,
+        30,
+        151645,
+        198,
+        151644,
+        77091,
+        198
+      ]
+    }
+  ],
+  "summary": {
+    "ok": true,
+    "modelo": "Qwen2.5-0.5B-Instruct",
+    "amostra_principal": "A capital da França é Paris.",
+    "amostras": [
+      "A capital da França é Paris.",
+      "2 + 2 = 4"
+    ],
+    "tri_guarda_ok": true,
+    "zero_mul_assembly": true,
+    "mul_instructions_total": 0,
+    "tok_s_decode_max": 0.2224,
+    "tok_s_decode_mean": 0.2217,
+    "tok_s_total_mean": 0.0819,
+    "tok_s_total_max": 0.0868,
+    "rss_pico_mb_max": 190.59,
+    "rss_inicio_mb": 140.4,
+    "rss_limite_200mib_ok": true,
+    "cache_budget_mib": 88,
+    "cache_teto_200mib_ok": true,
+    "cache_mib": 87.99,
+    "pinned_pages": 352,
+    "page_hits_total": 7338,
+    "page_misses_total": 35775,
+    "hit_rate_pct_mean": 17.02,
+    "evictions_total": 53136,
+    "bytes_read_disk_total": 9378201600,
+    "page_size": 262144,
+    "run_01_intocado": true,
+    "run_01_arquivos_verificados": 4,
+    "init_seconds": 0.022,
+    "total_seconds": 207.65
+  },
+  "ok": true
+}

@@ -505,7 +505,10 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     assert "Ryzen 5 5600GT" in maqs["pc_local"]["rotulo"] and maqs["pc_local"]["ativa"] is True
     assert maqs["maq_build"]["transporte"] == "MLS-Diode-QUIC"
     modelos = [m["nome"] for m in s0["modelos"]]
-    assert modelos == ["Axia 20T", "Axia Engine Local", "Aria Compacta", "Axia 20T Pesquisa"]
+    assert modelos[:4] == ["Axia 20T", "Axia Engine Local", "Aria Compacta", "Axia 20T Pesquisa"]
+    # v0.6.2: quando .cache_models/proxy_k31_exp029d.axpkg existe, o seletor expõe o cartucho MX4
+    extras = modelos[4:]
+    assert len(extras) <= 1 and all("proxy_k31_exp029d.axpkg" in n for n in extras)
     assert "200 MiB RAM" in s0["modelos"][0]["descricao"] and "4,50 GiB" in s0["modelos"][0]["descricao"]
     assert [n["rotulo"] for n in s0["niveis"]] == ["Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"]
 

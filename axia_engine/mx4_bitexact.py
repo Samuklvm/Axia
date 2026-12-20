@@ -173,6 +173,10 @@ class MX4Native:
         L.axia_mx4_matvec_f64.restype = None
         L.axia_mx4_matvec_q8_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32, c_f64p]
         L.axia_mx4_matvec_q8_f64.restype = None
+        L.axia_mx4_dot_block32_q.argtypes = [c_u8p, c_i32p]
+        L.axia_mx4_dot_block32_q.restype = ctypes.c_int64
+        L.axia_mx4_matvec_qfix_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32, c_i32, c_f64p]
+        L.axia_mx4_matvec_qfix_f64.restype = None
         L.axia_mx4_row_f64.argtypes = [c_u8p, c_u8p, c_i32, c_f64p]
         L.axia_mx4_row_f64.restype = None
         L.axia_mx4_kulisch_block32.argtypes = [c_u8p, c_u8, c_i32p, c_i64p, c_i64p, c_i32p, c_i32p, c_u32p]
@@ -220,6 +224,21 @@ class MX4Native:
             sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
             ac.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
             ctypes.c_int32(out_dim), ctypes.c_int32(bpr),
+            out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        return out
+
+    def matvec_qfix_f64(self, blocks16: np.ndarray, scales: np.ndarray, acts_q: np.ndarray,
+                        out_dim: int, bpr: int, extra_exp: int) -> np.ndarray:
+        """Matvec 0-MUL com ativações em ponto fixo Q (x ~= acts_q * 2^extra_exp)."""
+        blk = np.ascontiguousarray(blocks16, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales, dtype=np.uint8).reshape(-1)
+        ac = np.ascontiguousarray(acts_q, dtype=np.int32).reshape(-1)
+        out = np.zeros(int(out_dim), dtype=np.float64)
+        self.lib.axia_mx4_matvec_qfix_f64(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ac.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ctypes.c_int32(out_dim), ctypes.c_int32(bpr), ctypes.c_int32(extra_exp),
             out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
         return out
 

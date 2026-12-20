@@ -420,10 +420,48 @@ def forge_status(workdir: Any = None) -> Dict[str, Any]:
             out["exp029e"] = {
                 "id": "EXP-029e", "pronto": True,
                 "comando": "python -m axia_lang forge k31 --profile A",
+                "comando_nuvem": "python scripts/cloud_forge_k31_exp029e.py --mode dry-run --index <model.safetensors.index.json>",
                 "descricao": "Comando pronto de validacao/forja local Axia-Forge-K3.1",
             }
         except Exception:
             pass
+    # EXP-029d em pesos reais (proxy Qwen2.5-0.5B-Instruct) + motor MX4 paginado 256 KiB
+    try:
+        p1 = root / "experimentos" / "EXP-029d-forge-proxy-real" / "resultados" / "run_01" / "resultado_exp029d_run_01.json"
+        if p1.exists():
+            d1 = json.loads(p1.read_text(encoding="utf-8"))
+            s1 = d1.get("summary", {})
+            out["exp029d_real"] = {
+                "ok": bool(s1.get("all_gates_ok")), "modelo": d1.get("meta", {}).get("model", {}).get("name"),
+                "g1_block_errors": s1.get("g1_block_errors"), "g1_blocks_verified": s1.get("g1_blocks_verified"),
+                "g2_recusa_pct": s1.get("g2_bilateral_recusa_pct"),
+                "g3_gate_delta": s1.get("g3_bilateral_gate_delta"),
+                "g4_logits_cosine_min": s1.get("g4_bilateral_logits_cosine_min"),
+                "g4_delta_ppl_pct": s1.get("g4_bilateral_delta_ppl_pct"),
+                "g5_file_mib": s1.get("g5_file_mib"), "g5_pages": s1.get("g5_pages"),
+                "g5_roundtrip_bits_divergentes": s1.get("g5_roundtrip_bits_divergentes"),
+            }
+        p2 = root / "experimentos" / "EXP-029d-forge-proxy-real" / "resultados" / "run_02" / "resultado_exp029d_engine_run_02.json"
+        if p2.exists():
+            d2 = json.loads(p2.read_text(encoding="utf-8"))
+            s2 = d2.get("summary", {})
+            out["exp029d_engine"] = {
+                "ok": bool(s2.get("ok")), "tok_s_decode": s2.get("tok_s_decode"),
+                "tok_s_total": s2.get("tok_s_total"), "rss_pico_mb": s2.get("rss_pico_mb"),
+                "cache_mib": s2.get("cache_mib"), "hit_rate_pct": s2.get("hit_rate_pct"),
+                "amostra": s2.get("amostra_principal"),
+                "axpkg": ".cache_models/proxy_k31_exp029d.axpkg",
+            }
+        cart = root / ".cache_models" / "proxy_k31_exp029d.axpkg"
+        if cart.exists():
+            out["axpkg_proxy"] = {
+                "arquivo": "proxy_k31_exp029d.axpkg", "bytes": cart.stat().st_size,
+                "mib": round(cart.stat().st_size / (1024 * 1024), 2),
+                "formato": "axk3_axpkg_v1", "page_size": 256 * 1024,
+                "exposto_no_seletor": "Axia Engine MX4 · proxy_k31_exp029d.axpkg",
+            }
+    except Exception:
+        pass
     return out
 
 

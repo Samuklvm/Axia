@@ -10,6 +10,7 @@
  */
 #include <stdint.h>
 #include <stddef.h>
+#include <math.h>
 
 typedef __int128 i128;
 
@@ -208,5 +209,40 @@ void axia_mx4_row_f64(const uint8_t *blocks16_row, const uint8_t *scales_row,
             out[b * 32 + 2 * i] = ldexp((double)AXIA_E2M1_X2[byte & 15u], e);
             out[b * 32 + 2 * i + 1] = ldexp((double)AXIA_E2M1_X2[(byte >> 4) & 15u], e);
         }
+    }
+}
+
+/* Dot de bloco MXFP4 com ativacoes inteiras arbitrarias (Q fixo, int32).
+ * S = sum E2M1_X2 * a; 0 MUL (mx4_mul_sa64 = soma de deslocamentos). */
+int64_t axia_mx4_dot_block32_q(const uint8_t *block16, const int32_t *act32) {
+    int64_t acc = 0;
+    const uint8_t *bp = block16;
+    const int32_t *ap = act32;
+    for (int32_t i = 0; i < 16; i++) {
+        uint8_t byte = *bp++;
+        int32_t lo = (int32_t)(byte & 15u);
+        int32_t hi = (int32_t)((byte >> 4) & 15u);
+        acc += mx4_mul_sa64((int64_t)AXIA_E2M1_X2[lo], (int64_t)(*ap++));
+        acc += mx4_mul_sa64((int64_t)AXIA_E2M1_X2[hi], (int64_t)(*ap++));
+    }
+    return acc;
+}
+
+/* Matvec real com ativacoes em ponto fixo Q (x ~= a * 2^extra_exp):
+ * out[r] = sum_b S_b * 2^(scales[idx] - 128 + extra_exp). 0 MUL. */
+void axia_mx4_matvec_qfix_f64(const uint8_t *blocks16, const uint8_t *scales,
+                              const int32_t *acts_q, int32_t out_dim, int32_t bpr,
+                              int32_t extra_exp, double *out) {
+    int64_t row_base = 0;
+    for (int32_t r = 0; r < out_dim; r++) {
+        double acc = 0.0;
+        for (int32_t b = 0; b < bpr; b++) {
+            int64_t idx = row_base + (int64_t)b;
+            int64_t S = axia_mx4_dot_block32_q(blocks16 + ((size_t)idx << 4),
+                                               acts_q + ((size_t)b << 5));
+            acc += ldexp((double)S, (int)scales[idx] - 128 + (int)extra_exp);
+        }
+        out[r] = acc;
+        row_base += (int64_t)bpr;
     }
 }

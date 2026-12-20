@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import struct
 from collections import OrderedDict
@@ -27,6 +28,9 @@ PAGE_DATA_FIRST = PAGE_SIZE - SEAL_BYTES - PAGE_HDR
 PAGE_DATA_REST = PAGE_SIZE - SEAL_BYTES
 CACHE_BUDGET_MAX_MIB = 200
 CACHE_BUDGET_DEFAULT_MIB = 192
+# Padrão do motor de inferência: 88 MiB de páginas quentes mantém o RSS total
+# do processo (baseline Python ~90 MB + cache + trânsito) <= 200 MiB com margem.
+ENGINE_CACHE_DEFAULT_MIB = 88
 
 
 class TamperError(RuntimeError):
@@ -105,7 +109,8 @@ def unpack_sealed_pages(blob: bytes, magic: bytes = SECTION_MAGIC) -> bytes:
 class PagedAxpkgReader:
     """Leitor paginado 256 KiB com verificação BLAKE3 por página e cache LRU estrito."""
 
-    def __init__(self, path: Any, cache_budget_mib: int = CACHE_BUDGET_DEFAULT_MIB):
+    def __init__(self, path: Any, cache_budget_mib: int = CACHE_BUDGET_DEFAULT_MIB,
+                 pin_pages: Optional[Iterable[int]] = None):
         if cache_budget_mib > CACHE_BUDGET_MAX_MIB:
             raise ValueError(f"cache_budget_mib={cache_budget_mib} excede o teto estrito de {CACHE_BUDGET_MAX_MIB} MiB")
         self.path = Path(path)
@@ -139,7 +144,16 @@ class PagedAxpkgReader:
             raise TamperError(f"manifest JSON invalido: {exc}")
         self.header_blake3 = seal.hex()
         self.tensors = {t["name"]: t for t in self.manifest.get("tensors", [])}
-        self._page_index = {i: None for i in range(0)}  # reservado
+        self._pinned: set = set()
+        for p in (pin_pages or []):
+            p = int(p)
+            if p < 1 or p >= self.page_count:
+                raise ValueError(f"pagina fixada invalida: {p} (validas: 1..{self.page_count - 1})")
+            self._pinned.add(p)
+        if len(self._pinned) * (PAGE_SIZE - SEAL_BYTES) > self.cache_budget_bytes:
+            raise ValueError(
+                f"paginas fixadas ({len(self._pinned)}) excedem cache_budget_mib={cache_budget_mib}")
+        self.pin_plan = {"pinned_pages": len(self._pinned), "cache_budget_mib": self.cache_budget_mib}
 
     def _read_page_uncached(self, page_idx: int) -> bytes:
         if page_idx < 0 or page_idx >= self.page_count:
@@ -167,8 +181,18 @@ class PagedAxpkgReader:
         area = self._read_page_uncached(page_idx)
         self._cache[page_idx] = area
         self._cache_bytes += len(area)
-        while self._cache_bytes > self.cache_budget_bytes and self._cache:
-            _, old = self._cache.popitem(last=False)
+        # Evicção LRU apenas entre páginas não fixadas: páginas fixadas (hot set)
+        # permanecem no cache quente até o teto estrito de <= 200 MiB.
+        while self._cache_bytes > self.cache_budget_bytes:
+            old_key = None
+            for k in self._cache.keys():
+                if k not in self._pinned:
+                    old_key = k
+                    break
+            if old_key is None:
+                # somente páginas fixadas ocupam o cache; conjunto fixado cabe no orçamento
+                break
+            old = self._cache.pop(old_key)
             self._cache_bytes -= len(old)
             self.stats["evictions"] += 1
         return area
@@ -182,6 +206,7 @@ class PagedAxpkgReader:
             "cache_mib": round(self._cache_bytes / (1024 * 1024), 2),
             "cache_budget_mib": self.cache_budget_mib,
             "cache_budget_strict_ok": bool(self._cache_bytes <= 200 * 1024 * 1024),
+            "pinned_pages": len(self._pinned), "cache_pages": len(self._cache),
             "bytes_read_disk": self.stats["bytes_read_disk"],
             "tamper_errors": self.stats["tamper_errors"],
         }
@@ -303,8 +328,452 @@ def build_axk3_cartridge(out_path: Any, model_info: Dict[str, Any],
     return manifest
 
 
+_LINEAR_SUFFIX_ORDER = {
+    "self_attn.q_proj.weight": 0, "self_attn.k_proj.weight": 1, "self_attn.v_proj.weight": 2,
+    "self_attn.o_proj.weight": 3, "mlp.gate_proj.weight": 4, "mlp.up_proj.weight": 5,
+    "mlp.down_proj.weight": 6,
+}
+
+
+def _pin_sort_key(rec: Dict[str, Any]) -> Tuple[int, int, int, str]:
+    name = str(rec.get("name", ""))
+    kind = str(rec.get("kind", ""))
+    if kind == "bf16_pack":
+        return (0, 0, 0, name)
+    if kind == "mxfp4_rows":
+        return (1, int(rec.get("rows_start", 0)), 0, name)
+    parts = name.split(".", 3)
+    layer = 999
+    suffix = name
+    if len(parts) >= 4 and parts[0] == "model" and parts[1] == "layers":
+        try:
+            layer = int(parts[2])
+        except Exception:
+            layer = 999
+        suffix = parts[3]
+    return (2, layer, _LINEAR_SUFFIX_ORDER.get(suffix, 99), name)
+
+
+def plan_engine_pins(manifest: Dict[str, Any], page_count: int,
+                     cache_budget_mib: int = CACHE_BUDGET_DEFAULT_MIB) -> Tuple[List[int], Dict[str, Any]]:
+    """Plano de cache quente: fixa pack pequeno + embedding + camadas iniciais até o teto.
+
+    Páginas fixadas nunca são evictadas (LRU apenas nas demais) e o conjunto
+    fixado respeita estritamente `cache_budget_mib <= 200`. Como o conjunto de
+    trabalho real (272,75 MiB) excede o teto, fixar ~70% das páginas evita o
+    thrash cíclico do LRU puro e garante reuso real de páginas entre tokens.
+    """
+    per_page = PAGE_SIZE - SEAL_BYTES
+    budget_bytes = int(min(cache_budget_mib, CACHE_BUDGET_MAX_MIB)) * 1024 * 1024
+    capacity = budget_bytes // per_page
+    records = sorted(manifest.get("tensors", []), key=_pin_sort_key)
+    pins: List[int] = []
+    names: List[str] = []
+    kinds = {"bf16_pack": 0, "mxfp4_rows": 0, "mxfp4": 0}
+    for rec in records:
+        fp = int(rec.get("first_page", 0))
+        npg = int(rec.get("pages", 0))
+        if npg <= 0 or fp < 1 or fp + npg > page_count:
+            continue
+        if len(pins) + npg > capacity:
+            continue
+        pins.extend(range(fp, fp + npg))
+        names.append(str(rec.get("name", "")))
+        k = str(rec.get("kind", ""))
+        kinds[k] = kinds.get(k, 0) + 1
+    cacheable = max(int(page_count) - 1, 1)
+    info = {
+        "cache_budget_mib": int(cache_budget_mib), "capacity_pages": int(capacity),
+        "pinned_pages": len(pins), "pinned_bytes_area": len(pins) * per_page,
+        "pinned_mib": round(len(pins) * per_page / (1024 * 1024), 2),
+        "pinned_tensors": len(names), "pinned_kinds": kinds,
+        "unpinned_pages": int(cacheable - len(pins)),
+        "expected_page_hit_pct": round(100.0 * len(pins) / cacheable, 2),
+    }
+    return pins, info
+
+
+def build_qwen_chat_prompt(user: str, system: Optional[str] = None) -> str:
+    out = ""
+    if system:
+        out += f"<|im_start|>system\n{system}<|im_end|>\n"
+    out += f"<|im_start|>user\n{user}<|im_end|>\n<|im_start|>assistant\n"
+    return out
+
+
+def _silu_np(x: np.ndarray) -> np.ndarray:
+    xf = np.asarray(x, dtype=np.float64)
+    out = np.empty_like(xf)
+    pos = xf >= 0
+    out[pos] = xf[pos] / (1.0 + np.exp(-xf[pos]))
+    ex = np.exp(xf[~pos])
+    out[~pos] = xf[~pos] * ex / (1.0 + ex)
+    return out
+
+
+def _rotate_half_np(x: np.ndarray) -> np.ndarray:
+    hd = x.shape[-1]
+    return np.concatenate([-x[..., hd // 2:], x[..., : hd // 2]], axis=-1)
+
+
+class MX4Engine:
+    """Axia Engine MX4 paginado 256 KiB: inferência real token-a-token 0-MUL.
+
+    Lê o cartucho `.axpkg` via `PagedAxpkgReader` (selo BLAKE3 por página, cache
+    quente <= 200 MiB, rANS bit-exato), quantiza ativações na grade E4M3*512
+    (com escala diádica por vetor) e executa cada projeção linear com o kernel
+    C/AVX2 0-MUL (`MX4Native.matvec_f64`), com KV cache incremental.
+    """
+
+    def __init__(self, axpkg_path: Any, cache_budget_mib: int = ENGINE_CACHE_DEFAULT_MIB,
+                 pin_pages: Optional[Iterable[int]] = None, auto_pin: bool = True) -> None:
+        from .mx4_bitexact import MX4Native
+        from .real_forge_proxy import load_small_pack, SMALL_PACK_NAME
+        self.path = Path(axpkg_path)
+        probe = PagedAxpkgReader(self.path, cache_budget_mib=cache_budget_mib)
+        manifest = probe.manifest
+        page_count = probe.page_count
+        self.pin_info: Dict[str, Any] = {"auto_pin": False}
+        if pin_pages is None and auto_pin:
+            pin_pages, self.pin_info = plan_engine_pins(manifest, page_count, cache_budget_mib)
+            self.pin_info["auto_pin"] = True
+        self.reader = PagedAxpkgReader(self.path, cache_budget_mib=cache_budget_mib, pin_pages=pin_pages)
+        self.manifest = self.reader.manifest
+        self.model_info = dict(self.manifest.get("model", {}))
+        cfg = dict(self.model_info.get("config", {}))
+        self.cfg = cfg
+        self.hidden = int(cfg["hidden_size"])
+        self.n_layers = int(cfg["num_hidden_layers"])
+        self.n_heads = int(cfg["num_attention_heads"])
+        self.n_kv = int(cfg.get("num_key_value_heads", self.n_heads))
+        self.head_dim = int(cfg.get("head_dim", self.hidden // self.n_heads))
+        self.inter = int(cfg["intermediate_size"])
+        self.vocab = int(cfg["vocab_size"])
+        self.eps = float(cfg.get("rms_norm_eps", 1e-6))
+        self.theta = float(cfg.get("rope_theta", 1000000.0))
+        self.tie = bool(cfg.get("tie_word_embeddings", True))
+        self.embed_rows_per_group = int(self.model_info.get("embed_rows_per_group", 512))
+        self.small_pack_name = str(self.model_info.get("small_pack", SMALL_PACK_NAME))
+        self.native = MX4Native()
+        self.small = load_small_pack(self.reader, self.small_pack_name)
+        self.embed_groups: Dict[int, Tuple[str, int, int]] = {}
+        for name, rec in self.reader.tensors.items():
+            if rec.get("kind") == "mxfp4_rows":
+                g = int(rec.get("rows_start", 0)) // self.embed_rows_per_group
+                self.embed_groups[g] = (name, int(rec.get("rows_start", 0)), int(rec.get("rows", 0)))
+        self._group_keys = sorted(self.embed_groups.keys())
+        for i in range(self.n_layers):
+            for suf in _LINEAR_SUFFIX_ORDER:
+                tn = f"model.layers.{i}.{suf}"
+                if tn not in self.reader.tensors:
+                    raise KeyError(f"tensor linear ausente no cartucho: {tn}")
+        if len(self.embed_groups) == 0:
+            raise KeyError("grupos de embedding ausentes no cartucho")
+        self.cos_tab: Optional[np.ndarray] = None
+        self.sin_tab: Optional[np.ndarray] = None
+        self._ensure_rope(max(64, 128))
+
+    # -- RoPE / cache --
+    def _ensure_rope(self, max_len: int) -> None:
+        if self.cos_tab is not None and self.cos_tab.shape[0] >= max_len:
+            return
+        T = max(int(max_len), 64)
+        inv_freq = 1.0 / (self.theta ** (np.arange(0, self.head_dim, 2, dtype=np.float64) / float(self.head_dim)))
+        freqs = np.outer(np.arange(T, dtype=np.float64), inv_freq)
+        emb = np.concatenate([freqs, freqs], axis=-1)
+        self.cos_tab = np.cos(emb)
+        self.sin_tab = np.sin(emb)
+
+    def _new_caches(self, max_len: int) -> List[Dict[str, np.ndarray]]:
+        return [{"k": np.zeros((self.n_kv, max_len, self.head_dim), dtype=np.float64),
+                 "v": np.zeros((self.n_kv, max_len, self.head_dim), dtype=np.float64)}
+                for _ in range(self.n_layers)]
+
+    # -- leitura MXFP4 paginada --
+    def _read_mxfp4(self, name: str) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
+        rec = self.reader.tensors[name]
+        raw = self.reader.read_tensor_raw(name)
+        nb = int(rec["n_blocks"])
+        blk = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(nb, 16)
+        sc = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8)
+        return blk, sc, rec
+
+    def _read_mxfp4_raw_fast(self, name: str) -> Tuple[bytes, int, int]:
+        """Returna (raw, n_blocks, bpr) sem decodificar rANS de novo (uso interno)."""
+        rec = self.reader.tensors[name]
+        raw = self.reader.read_tensor_raw(name)
+        out_dim, in_dim = int(rec["shape"][0]), int(rec["shape"][1])
+        return raw, int(rec["n_blocks"]), in_dim // 32
+
+    def _quant_act_q(self, x: np.ndarray) -> Tuple[np.ndarray, int]:
+        """Ativação em ponto fixo Q22 (x ~= q * 2^extra_exp), 24 bits efetivos."""
+        xf = np.asarray(x, dtype=np.float64).reshape(-1)
+        m = float(np.max(np.abs(xf))) if xf.size else 0.0
+        if m == 0.0:
+            return np.zeros(xf.size, dtype=np.int32), 0
+        e = int(math.floor(math.log2(m))) - 22
+        s = math.ldexp(1.0, e)
+        q = np.rint(xf / s)
+        q = np.clip(q, -2147483647.0, 2147483647.0).astype(np.int32)
+        return np.ascontiguousarray(q), e
+
+    def _matvec_raw(self, blocks: np.ndarray, scales: np.ndarray, x: np.ndarray,
+                    out_dim: int, bpr: int) -> np.ndarray:
+        acts_q, e = self._quant_act_q(x)
+        if acts_q.size != bpr * 32:
+            raise ValueError(f"ativação {acts_q.size} != {bpr * 32}")
+        return self.native.matvec_qfix_f64(blocks, scales, acts_q, int(out_dim), int(bpr), int(e))
+
+    def _linear(self, name: str, x: np.ndarray) -> np.ndarray:
+        rec = self.reader.tensors[name]
+        out_dim, in_dim = int(rec["shape"][0]), int(rec["shape"][1])
+        blocks, scales, _ = self._read_mxfp4(name)
+        y = self._matvec_raw(blocks, scales, x, out_dim, in_dim // 32)
+        bias = self.small.get(name[:-7] + ".bias")
+        if bias is not None:
+            y = y + np.asarray(bias, dtype=np.float64)
+        return y
+
+    def _rmsnorm(self, x: np.ndarray, w_name: str) -> np.ndarray:
+        xf = np.asarray(x, dtype=np.float64)
+        var = float(np.mean(xf * xf))
+        w = np.asarray(self.small[w_name], dtype=np.float64)
+        return xf * (1.0 / math.sqrt(var + self.eps)) * w
+
+    def _embed_row(self, tid: int) -> np.ndarray:
+        g = int(tid) // self.embed_rows_per_group
+        name, r0, rows = self.embed_groups[g]
+        idx = int(tid) - r0
+        if idx < 0 or idx >= rows:
+            raise IndexError(f"token {tid} fora do grupo {g}")
+        rec = self.reader.tensors[name]
+        raw = self.reader.read_tensor_raw(name)
+        nb = int(rec["n_blocks"])
+        bpr = self.hidden // 32
+        blocks = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(rows, bpr, 16)
+        scales = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8).reshape(rows, bpr)
+        return self.native.row_f64(np.ascontiguousarray(blocks[idx]),
+                                   np.ascontiguousarray(scales[idx]))
+
+    def _attention(self, q: np.ndarray, k: np.ndarray, v: np.ndarray, pos: int,
+                   cache: Dict[str, np.ndarray]) -> np.ndarray:
+        cos = self.cos_tab[pos]
+        sin = self.sin_tab[pos]
+        q = q * cos + _rotate_half_np(q) * sin
+        k = k * cos + _rotate_half_np(k) * sin
+        cache["k"][:, pos, :] = k
+        cache["v"][:, pos, :] = v
+        T = pos + 1
+        kc = cache["k"][:, :T, :]
+        vc = cache["v"][:, :T, :]
+        if self.n_kv != self.n_heads:
+            rep = self.n_heads // self.n_kv
+            kc = np.repeat(kc, rep, axis=0)
+            vc = np.repeat(vc, rep, axis=0)
+        scores = np.einsum("hd,htd->ht", q, kc) / math.sqrt(float(self.head_dim))
+        m = np.max(scores, axis=1, keepdims=True)
+        p = np.exp(scores - m)
+        p = p / np.sum(p, axis=1, keepdims=True)
+        ctx = np.einsum("ht,htd->hd", p, vc)
+        return ctx.reshape(self.hidden)
+
+    def _logits(self, xf: np.ndarray) -> np.ndarray:
+        acts_q, e = self._quant_act_q(xf)
+        bpr = self.hidden // 32
+        logits = np.empty(self.vocab, dtype=np.float64)
+        for g in self._group_keys:
+            name, r0, rows = self.embed_groups[g]
+            rec = self.reader.tensors[name]
+            raw = self.reader.read_tensor_raw(name)
+            nb = int(rec["n_blocks"])
+            blocks = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(nb, 16)
+            scales = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8)
+            logits[r0:r0 + rows] = self.native.matvec_qfix_f64(
+                blocks, scales, acts_q, int(rows), bpr, int(e))
+        return logits
+
+    def forward_token(self, token_id: int, pos: int, caches: List[Dict[str, np.ndarray]],
+                      need_logits: bool = False) -> Optional[np.ndarray]:
+        x = self._embed_row(int(token_id))
+        for i in range(self.n_layers):
+            pfx = f"model.layers.{i}."
+            xn = self._rmsnorm(x, pfx + "input_layernorm.weight")
+            q = self._linear(pfx + "self_attn.q_proj.weight", xn).reshape(self.n_heads, self.head_dim)
+            k = self._linear(pfx + "self_attn.k_proj.weight", xn).reshape(self.n_kv, self.head_dim)
+            v = self._linear(pfx + "self_attn.v_proj.weight", xn).reshape(self.n_kv, self.head_dim)
+            ctx = self._attention(q, k, v, pos, caches[i])
+            attn_out = self._linear(pfx + "self_attn.o_proj.weight", ctx)
+            x = x + attn_out
+            x2 = self._rmsnorm(x, pfx + "post_attention_layernorm.weight")
+            gate = self._linear(pfx + "mlp.gate_proj.weight", x2)
+            up = self._linear(pfx + "mlp.up_proj.weight", x2)
+            act = _silu_np(gate) * up
+            x = x + self._linear(pfx + "mlp.down_proj.weight", act)
+        if not need_logits:
+            return None
+        xf = self._rmsnorm(x, "model.norm.weight")
+        return self._logits(xf)
+
+    def _sample(self, logits: np.ndarray, temperature: float, top_p: float,
+                rng: np.random.Generator) -> Tuple[int, Dict[str, Any]]:
+        if temperature is None or float(temperature) <= 0.0:
+            top2 = np.argpartition(-logits, 1)[:2]
+            top2 = top2[np.argsort(-logits[top2])]
+            tok = int(top2[0])
+            m = float(np.max(logits))
+            ex = np.exp(logits - m)
+            prob = float(ex[tok] / np.sum(ex))
+            return tok, {"modo": "greedy", "prob_top1": prob,
+                         "margem_top1_top2": float(logits[top2[0]] - logits[top2[1]])}
+        z = np.asarray(logits, dtype=np.float64) / float(temperature)
+        z = z - np.max(z)
+        p = np.exp(z)
+        p /= np.sum(p)
+        if 0.0 < top_p < 1.0:
+            order = np.argsort(-p)
+            csum = np.cumsum(p[order])
+            k = int(np.searchsorted(csum, top_p) + 1)
+            keep = np.zeros(len(p), dtype=bool)
+            keep[order[:k]] = True
+            p = np.where(keep, p, 0.0)
+            p /= np.sum(p)
+        tok = int(rng.choice(len(p), p=p))
+        return tok, {"modo": "sample", "prob": float(p[tok])}
+
+    def generate(
+        self,
+        prompt_ids: Sequence[int],
+        max_new_tokens: int = 16,
+        temperature: float = 0.0,
+        top_p: float = 0.9,
+        seed: int = 42,
+        stop_ids: Sequence[int] = (151645, 151643),
+        tokenizer: Optional[Any] = None,
+        prompt_text: Optional[str] = None,
+        use_tri_guarda: bool = False,
+        progress: bool = False,
+    ) -> Dict[str, Any]:
+        """Gera token-a-token com KV cache e mede tok/s, RSS e estatísticas de página."""
+        import time as _time
+        try:
+            import psutil
+            proc = psutil.Process()
+            rss0 = int(proc.memory_info().rss)
+        except Exception:
+            proc = None
+            rss0 = 0
+        ids = [int(x) for x in prompt_ids]
+        if not ids:
+            raise ValueError("prompt_ids vazio")
+        if max_new_tokens < 1:
+            raise ValueError("max_new_tokens >= 1")
+        max_len = len(ids) + int(max_new_tokens) + 1
+        self._ensure_rope(max_len)
+        rng = np.random.default_rng(int(seed))
+        caches = self._new_caches(max_len)
+        st0 = self.reader.cache_stats()
+        peak = rss0
+        t0 = _time.perf_counter()
+        for pos, tid in enumerate(ids[:-1]):
+            self.forward_token(tid, pos, caches, need_logits=False)
+            if proc is not None and pos % 4 == 3:
+                peak = max(peak, int(proc.memory_info().rss))
+            if progress:
+                print(f"[engine] prefill {pos + 1}/{len(ids) - 1}", flush=True)
+        logits = self.forward_token(ids[-1], len(ids) - 1, caches, need_logits=True)
+        t_prompt = _time.perf_counter() - t0
+        if proc is not None:
+            peak = max(peak, int(proc.memory_info().rss))
+        generated: List[int] = []
+        meta_tokens: List[Dict[str, Any]] = []
+        step_times: List[float] = []
+        pos = len(ids) - 1
+        t_dec_start = _time.perf_counter()
+        for step in range(int(max_new_tokens)):
+            tok, tinfo = self._sample(logits, temperature, top_p, rng)
+            generated.append(tok)
+            meta_tokens.append(tinfo)
+            if progress:
+                piece = tokenizer.decode([tok], skip_special_tokens=False) if tokenizer is not None else str(tok)
+                print(f"[engine] token {step + 1}/{max_new_tokens}: {tok} {piece!r}", flush=True)
+            if tok in set(int(s) for s in stop_ids):
+                break
+            if step + 1 >= int(max_new_tokens):
+                break
+            pos += 1
+            tf0 = _time.perf_counter()
+            logits = self.forward_token(tok, pos, caches, need_logits=True)
+            step_times.append(_time.perf_counter() - tf0)
+            if proc is not None:
+                peak = max(peak, int(proc.memory_info().rss))
+        t_decode = _time.perf_counter() - t_dec_start
+        t_total = _time.perf_counter() - t0
+        st1 = self.reader.cache_stats()
+        text = tokenizer.decode(generated, skip_special_tokens=True) if tokenizer is not None else ""
+        out: Dict[str, Any] = {
+            "prompt_tokens": len(ids),
+            "max_new_tokens": int(max_new_tokens),
+            "generated_tokens": len(generated),
+            "generated_ids": generated,
+            "texto_bruto": text,
+            "temperatura": float(temperature), "top_p": float(top_p), "seed": int(seed),
+            "stop_ids": [int(x) for x in stop_ids],
+            "parou_em_eos": bool(generated and generated[-1] in set(int(s) for s in stop_ids)),
+            "tempos": {
+                "prefill_s": round(t_prompt, 3),
+                "decode_s": round(t_decode, 3),
+                "total_s": round(t_total, 3),
+                "step_forward_s": [round(x, 3) for x in step_times],
+                "step_forward_mediano_ms": round(1000.0 * float(np.median(step_times)), 1) if step_times else None,
+            },
+            "tok_s_total": round(len(generated) / max(t_total, 1e-9), 4),
+            "tok_s_decode": round(len(generated) / max(t_decode, 1e-9), 4),
+            "tok_s_forward": round(len(step_times) / max(sum(step_times), 1e-9), 4) if step_times else None,
+            "tokens_meta": meta_tokens[: min(len(meta_tokens), 16)],
+            "rss": {
+                "inicio_mb": round(rss0 / (1024 * 1024), 2),
+                "pico_mb": round(peak / (1024 * 1024), 2),
+                "delta_pico_mb": round((peak - rss0) / (1024 * 1024), 2),
+            },
+            "cache": {
+                "antes": st0, "depois": st1,
+                "durante": {
+                    "page_hits": int(st1["page_hits"] - st0["page_hits"]),
+                    "page_misses": int(st1["page_misses"] - st0["page_misses"]),
+                    "evictions": int(st1["evictions"] - st0["evictions"]),
+                    "bytes_read_disk": int(st1["bytes_read_disk"] - st0["bytes_read_disk"]),
+                    "rans_decodes": int(self.reader.stats["rans_decodes"]),
+                },
+                "pin_info": self.pin_info,
+            },
+            "motor": {
+                "classe": "MX4Engine", "axpkg": str(self.path.name),
+                "kernel": "MX4Native.matvec_qfix_f64 (C/AVX2 0-MUL, ponto fixo Q22)",
+                "zero_mul_assembly": bool(self.native.audit.get("zero_mul_assembly")),
+                "multiplas_instrucoes_mul": int(self.native.audit.get("mul_instructions_total", -1)),
+                "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+                "page_size": PAGE_SIZE, "seal": "BLAKE3-256",
+                "cache_budget_mib": self.reader.cache_budget_mib,
+            },
+        }
+        if use_tri_guarda and prompt_text is not None:
+            try:
+                from axia_lang import tri_guarda as TG
+                tg = TG.executar_tri_guarda(prompt_text, text)
+                out["tri_guarda"] = {
+                    "ok": bool(tg.get("ok")),
+                    "resposta_final": tg.get("resposta"),
+                    "checks": tg.get("checks"),
+                    "passo_timeline": tg.get("passo_timeline"),
+                }
+            except Exception as exc:
+                out["tri_guarda"] = {"ok": False, "erro": f"{type(exc).__name__}: {exc}"}
+        return out
+
+
 __all__ = [
     "PAGE_SIZE", "SEAL_BYTES", "HEADER_MAGIC", "SECTION_MAGIC", "CACHE_BUDGET_MAX_MIB",
     "CACHE_BUDGET_DEFAULT_MIB", "TamperError", "b3_digest", "b3_hex", "pack_sealed_pages",
     "verify_sealed_pages", "unpack_sealed_pages", "PagedAxpkgReader", "build_axk3_cartridge",
+    "plan_engine_pins", "build_qwen_chat_prompt", "MX4Engine",
 ]
