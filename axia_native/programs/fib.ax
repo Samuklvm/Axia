@@ -1,0 +1,27 @@
+@cirurgico
+fn fib(n: Inteiro) -> Inteiro {
+    se n <= 1 {
+        retorne n;
+    }
+    retorne fib(n - 1) + fib(n - 2);
+}
+
+@mul_zero
+fn soma_ate(n: Inteiro) -> Inteiro {
+    mut acc: Inteiro = 0;
+    para i em intervalo(0, n + 1) {
+        acc = acc + i;
+    }
+    retorne acc;
+}
+
+fn principais() -> Unit {
+    let xs: Lista[Inteiro] = [fib(0), fib(1), fib(10), fib(15)];
+    mut out: Texto = "fib:";
+    para v em xs {
+        out = out + " " + texto(v);
+    }
+    imprimir(out);
+    imprimir("soma_ate(100):", soma_ate(100));
+    retorne;
+}

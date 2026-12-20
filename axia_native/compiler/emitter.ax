@@ -1,0 +1,152 @@
+// Axia Native Compiler (self-hosting) - emissor C99 deterministico.
+importar axia.nucleo;
+importar verifier;
+
+fn ax_tok_e(toks: Lista[Texto], pos: Inteiro) -> Texto {
+    se pos >= 0 && pos < lista_tamanho(toks) {
+        retorne texto(lista_obter(toks, pos));
+    }
+    retorne "<EOF>";
+}
+
+fn ax_c_escape(s: Texto) -> Texto {
+    let n: Inteiro = tamanho_texto(s);
+    mut out: Texto = "";
+    para i em intervalo(0, n) {
+        let c: Inteiro = codigo_caractere(s, i);
+        se c == 92 {
+            out = out + "\\\\";
+        } senao se c == 34 {
+            out = out + "\\\"";
+        } senao se c == 10 {
+            out = out + "\\n";
+        } senao se c == 13 {
+            out = out + "\\r";
+        } senao se c == 9 {
+            out = out + "\\t";
+        } senao {
+            out = out + caractere_codigo(c);
+        }
+    }
+    retorne out;
+}
+
+fn ax_pular_ate(toks: Lista[Texto], pos: Inteiro, alvo: Texto) -> Inteiro {
+    se ax_tok_e(toks, pos) == "<EOF>" {
+        falhar("token alvo nao encontrado");
+    }
+    se ax_tok_e(toks, pos) == alvo {
+        retorne pos;
+    }
+    retorne ax_pular_ate(toks, pos + 1, alvo);
+}
+
+fn ax_pular_colchetes(toks: Lista[Texto], pos: Inteiro, depth: Inteiro) -> Inteiro {
+    se depth <= 0 {
+        retorne pos;
+    }
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "<EOF>" {
+        falhar("tipo com '[' nao fechado");
+    }
+    se t == "[" {
+        retorne ax_pular_colchetes(toks, pos + 1, depth + 1);
+    }
+    se t == "]" {
+        retorne ax_pular_colchetes(toks, pos + 1, depth - 1);
+    }
+    retorne ax_pular_colchetes(toks, pos + 1, depth);
+}
+
+fn ax_skip_tipo(toks: Lista[Texto], pos: Inteiro) -> Inteiro {
+    let base: Texto = ax_tok_e(toks, pos);
+    se !ax_tipo_base_valido(base) {
+        falhar("tipo desconhecido");
+    }
+    se ax_tok_e(toks, pos + 1) == "[" {
+        retorne ax_pular_colchetes(toks, pos + 2, 1);
+    }
+    retorne pos + 1;
+}
+
+fn ax_juntar_args(args: Lista[Texto]) -> Texto {
+    let n: Inteiro = lista_tamanho(args);
+    mut out: Texto = "";
+    mut i: Inteiro = 0;
+    para a em args {
+        se i > 0 {
+            out = out + ", ";
+        }
+        out = out + texto(a);
+        i = i + 1;
+    }
+    retorne out;
+}
+
+fn ax_montar_params(names: Lista[Texto]) -> Texto {
+    se lista_tamanho(names) == 0 {
+        retorne "void";
+    }
+    mut out: Texto = "";
+    mut i: Inteiro = 0;
+    para nm em names {
+        se i > 0 {
+            out = out + ", ";
+        }
+        out = out + "AxVal v_" + texto(nm);
+        i = i + 1;
+    }
+    retorne out;
+}
+
+fn ax_wrap_bin(fname: Texto, l: Texto, r: Texto) -> Texto {
+    retorne fname + "(" + l + ", " + r + ")";
+}
+
+fn ax_tem_nome(nomes: Lista[Texto], alvo: Texto) -> Booleano {
+    mut achou: Booleano = falso;
+    para nm em nomes {
+        se texto(nm) == alvo {
+            achou = verdadeiro;
+        }
+    }
+    retorne achou;
+}
+
+fn ax_montar_programa(protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Texto], hash: Texto) -> Texto {
+    mut entry: Texto = "";
+    se ax_tem_nome(nomes, "principais") {
+        entry = "principais";
+    } senao se ax_tem_nome(nomes, "main") {
+        entry = "main";
+    } senao {
+        falhar("programa sem funcao principais/main");
+    }
+    mut out: Texto = "/* AXIA NATIVE C99 - gerado por axia_c0/Axia Core (deterministico) */\n";
+    out = out + "/* AXIA-BLAKE3: " + hash + " */\n";
+    out = out + "#include \"axia_native.h\"\n\n";
+    para pr em protos {
+        out = out + texto(pr) + "\n";
+    }
+    out = out + "\n";
+    para df em defs {
+        out = out + texto(df) + "\n\n";
+    }
+    out = out + "int main(int argc, char **argv) {\n  ax_set_args(argc, argv);\n  AxVal __ret = ax_fn_" + entry + "();\n  ax_emit_result(__ret);\n  return 0;\n}\n";
+    retorne out;
+}
+
+// Mapeia o nome C de uma chamada (builtin, sistema.* ou funcao do usuario).
+fn ax_call_cname(nome: Texto, argc: Inteiro) -> Texto {
+    se nome == "imprimir" || nome == "print" {
+        se argc == 0 { retorne "ax_bi_imprimir"; }
+        se argc == 1 { retorne "ax_bi_imprimir1"; }
+        se argc == 2 { retorne "ax_bi_imprimir2"; }
+        se argc == 3 { retorne "ax_bi_imprimir3"; }
+        retorne "ax_bi_imprimirN";
+    }
+    se ax_eh_builtin_simples(nome) {
+        retorne "ax_bi_" + nome;
+    }
+    retorne "ax_fn_" + nome;
+}

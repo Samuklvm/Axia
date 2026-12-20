@@ -1,0 +1,26 @@
+@cirurgico
+@reversivel
+fn cardinalidade(ab: Texto, a: Inteiro, b: Inteiro, fe: Texto) -> Inteiro {
+    mut n: Inteiro = b - a - 1;
+    se ab == "[" {
+        n = n + 1;
+    }
+    se fe == "]" {
+        n = n + 1;
+    }
+    se n < 0 {
+        retorne 0;
+    }
+    retorne n;
+}
+
+fn principais() -> Unit {
+    imprimir("intervalos:",
+             cardinalidade("[", 1, 5, ")"),
+             cardinalidade("(", 1, 5, "]"),
+             cardinalidade("[", 1, 5, "]"),
+             cardinalidade("(", 1, 5, ")"));
+    let base: Inteiro = 7;
+    imprimir("aritmetica:", 2 + 3 * 4, (100 - 4) / 4, 10 % 3, -base + 20);
+    retorne;
+}

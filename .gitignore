@@ -24,6 +24,8 @@ ENV/
 
 # Native build artifacts (EXP-002c)
 build/
+# Axia Native Stage0/Stage2 build artifacts (recompilaveis via DDC)
+axia_native/build/
 
 # Large local model caches (never commit GGUF / LLM weights)
 .cache_models/

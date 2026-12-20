@@ -1,0 +1,18 @@
+@excelencia
+fn contar_ocorrencias(txt: Texto, alvo: Texto) -> Inteiro {
+    mut n: Inteiro = 0;
+    para parte em dividir(txt, alvo) {
+        n = n + 1;
+    }
+    retorne n - 1;
+}
+
+fn principais() -> Unit {
+    let frase: Texto = "axia nativa axia core axia";
+    imprimir("minusculo:", minusculo("AXIA-NATIVE"));
+    imprimir("sub:", subtexto(frase, 0, 12));
+    imprimir("contem:", contem_literal(frase, "nativa"), termina_com(frase, "axia"));
+    imprimir("trocas:", contar_ocorrencias(frase, "axia"));
+    imprimir("blake3:", blake3_texto("axia"));
+    retorne;
+}

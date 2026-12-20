@@ -1,0 +1,68 @@
+// Axia Native Compiler (self-hosting) - entrada principal e CLI minima.
+// Uso no binario nativo: axia_stage2 compile <fonte.ax> -o <saida.c>
+//                        axia_stage2 check <fonte.ax>
+//                        axia_stage2 version
+importar axia.nucleo;
+importar lexer;
+importar verifier;
+importar parser;
+
+fn ax_normalizar_fonte(src: Texto) -> Texto {
+    let n: Inteiro = tamanho_texto(src);
+    mut base: Texto = src;
+    se n >= 3 && codigo_caractere(src, 0) == 239 && codigo_caractere(src, 1) == 187 && codigo_caractere(src, 2) == 191 {
+        base = subtexto(src, 3, n);
+    }
+    let sem_crlf: Texto = substituir(base, "\r\n", "\n");
+    retorne substituir(sem_crlf, "\r", "\n");
+}
+
+fn compilar_texto(fonte: Texto) -> Texto {
+    let norm: Texto = ax_normalizar_fonte(fonte);
+    let toks: Lista[Texto] = ax_lex(norm);
+    ax_verificar_proveniencia(toks);
+    let digest: Texto = blake3_texto(norm);
+    retorne ax_parse_programa(toks, digest);
+}
+
+fn principais() -> Unit {
+    let args: Lista[Texto] = argumentos();
+    se lista_tamanho(args) == 0 {
+        falhar("uso: axia_stage2 compile <fonte.ax> -o <saida.c>");
+    }
+    let cmd: Texto = texto(lista_obter(args, 0));
+    se cmd == "version" {
+        imprimir("axia_stage2 0.6.1");
+        retorne;
+    }
+    se cmd == "check" {
+        se lista_tamanho(args) < 2 {
+            falhar("check exige <fonte.ax>");
+        }
+        let fonte: Texto = sistema.ler_texto(texto(lista_obter(args, 1)));
+        let c: Texto = compilar_texto(fonte);
+        se tamanho_texto(c) == 0 {
+            falhar("saida vazia");
+        }
+        imprimir("status: OK");
+        retorne;
+    }
+    se cmd == "compile" {
+        se lista_tamanho(args) < 3 {
+            falhar("compile exige <fonte.ax> <saida.c>");
+        }
+        let src_path: Texto = texto(lista_obter(args, 1));
+        mut out_path: Texto = "";
+        se lista_tamanho(args) >= 4 && texto(lista_obter(args, 2)) == "-o" {
+            out_path = texto(lista_obter(args, 3));
+        } senao {
+            out_path = texto(lista_obter(args, 2));
+        }
+        let fonte: Texto = sistema.ler_texto(src_path);
+        let c: Texto = compilar_texto(fonte);
+        sistema.salvar_dados(out_path, c);
+        retorne;
+    }
+    falhar("comando invalido");
+    retorne;
+}

@@ -1,0 +1,145 @@
+// Axia Native Compiler (self-hosting) - lexer bilingue PT-BR/EN para Axia Core.
+// Escrito em Axia (.ax); compilado por Stage0_Py, Stage0_C99 e por si mesmo.
+importar axia.nucleo;
+
+fn ax_eh_digito(c: Inteiro) -> Booleano {
+    retorne c >= 48 && c <= 57;
+}
+
+fn ax_eh_letra(c: Inteiro) -> Booleano {
+    retorne (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95;
+}
+
+fn ax_eh_alnum(c: Inteiro) -> Booleano {
+    retorne ax_eh_letra(c) || ax_eh_digito(c);
+}
+
+fn ax_eh_espaco(c: Inteiro) -> Booleano {
+    retorne c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+fn ax_eh_punct(c: Inteiro) -> Booleano {
+    se c == 43 || c == 45 || c == 42 || c == 47 || c == 37 { retorne verdadeiro; }
+    se c == 60 || c == 62 || c == 61 || c == 33 { retorne verdadeiro; }
+    se c == 46 || c == 44 || c == 59 || c == 58 { retorne verdadeiro; }
+    se c == 40 || c == 41 || c == 123 || c == 125 { retorne verdadeiro; }
+    se c == 91 || c == 93 || c == 64 { retorne verdadeiro; }
+    retorne falso;
+}
+
+fn ax_ler_string_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto, esc: Booleano) -> Lista[Texto] {
+    se i >= n {
+        falhar("string literal nao fechada");
+    }
+    let c: Inteiro = codigo_caractere(s, i);
+    se esc {
+        mut add: Texto = caractere_codigo(c);
+        se c == 110 {
+            add = "\n";
+        } senao se c == 116 {
+            add = "\t";
+        } senao se c == 114 {
+            add = "\r";
+        } senao se c == 34 {
+            add = "\"";
+        } senao se c == 92 {
+            add = "\\";
+        }
+        retorne ax_ler_string_rec(s, i + 1, n, acc + add, falso);
+    }
+    se c == 92 {
+        retorne ax_ler_string_rec(s, i + 1, n, acc, verdadeiro);
+    }
+    se c == 34 {
+        retorne [texto(i + 1), acc];
+    }
+    retorne ax_ler_string_rec(s, i + 1, n, acc + caractere_codigo(c), falso);
+}
+
+fn ax_ler_ident_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto] {
+    se i < n && ax_eh_alnum(codigo_caractere(s, i)) {
+        let ch: Texto = caractere_codigo(codigo_caractere(s, i));
+        retorne ax_ler_ident_rec(s, i + 1, n, acc + ch);
+    }
+    retorne [texto(i), acc];
+}
+
+fn ax_ler_num_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto] {
+    se i < n && ax_eh_digito(codigo_caractere(s, i)) {
+        let ch: Texto = caractere_codigo(codigo_caractere(s, i));
+        retorne ax_ler_num_rec(s, i + 1, n, acc + ch);
+    }
+    se i < n && codigo_caractere(s, i) == 46 {
+        se i + 1 < n && ax_eh_digito(codigo_caractere(s, i + 1)) {
+            falhar("literal Real nao suportado no nucleo nativo");
+        }
+    }
+    retorne [texto(i), acc];
+}
+
+fn ax_fim_linha(s: Texto, i: Inteiro, n: Inteiro) -> Inteiro {
+    se i >= n {
+        retorne n;
+    }
+    se codigo_caractere(s, i) == 10 {
+        retorne i + 1;
+    }
+    retorne ax_fim_linha(s, i + 1, n);
+}
+
+fn ax_operador2(s: Texto, i: Inteiro, n: Inteiro) -> Texto {
+    se i + 1 >= n {
+        retorne "";
+    }
+    let a: Inteiro = codigo_caractere(s, i);
+    let b: Inteiro = codigo_caractere(s, i + 1);
+    se a == 61 && b == 61 { retorne "=="; }
+    se a == 33 && b == 61 { retorne "!="; }
+    se a == 60 && b == 61 { retorne "<="; }
+    se a == 62 && b == 61 { retorne ">="; }
+    se a == 38 && b == 38 { retorne "&&"; }
+    se a == 124 && b == 124 { retorne "||"; }
+    se a == 45 && b == 62 { retorne "->"; }
+    se a == 63 && b == 63 { retorne "??"; }
+    retorne "";
+}
+
+fn ax_lex(s: Texto) -> Lista[Texto] {
+    let n: Inteiro = tamanho_texto(s);
+    mut toks: Lista[Texto] = [];
+    mut pular: Inteiro = 0;
+    para i em intervalo(0, n) {
+        se i >= pular {
+            let c: Inteiro = codigo_caractere(s, i);
+            se ax_eh_espaco(c) {
+                pular = i + 1;
+            } senao se c == 47 && i + 1 < n && codigo_caractere(s, i + 1) == 47 {
+                pular = ax_fim_linha(s, i + 2, n);
+            } senao se c == 34 {
+                let r: Lista[Texto] = ax_ler_string_rec(s, i + 1, n, "", falso);
+                toks = lista_adicionar(toks, "S:" + texto(lista_obter(r, 1)));
+                pular = inteiro(lista_obter(r, 0));
+            } senao se ax_eh_digito(c) {
+                let r: Lista[Texto] = ax_ler_num_rec(s, i, n, "");
+                toks = lista_adicionar(toks, texto(lista_obter(r, 1)));
+                pular = inteiro(lista_obter(r, 0));
+            } senao se ax_eh_letra(c) {
+                let r: Lista[Texto] = ax_ler_ident_rec(s, i, n, "");
+                toks = lista_adicionar(toks, texto(lista_obter(r, 1)));
+                pular = inteiro(lista_obter(r, 0));
+            } senao {
+                let par: Texto = ax_operador2(s, i, n);
+                se par != "" {
+                    toks = lista_adicionar(toks, par);
+                    pular = i + 2;
+                } senao se ax_eh_punct(c) {
+                    toks = lista_adicionar(toks, caractere_codigo(c));
+                    pular = i + 1;
+                } senao {
+                    falhar("lexer: caractere invalido");
+                }
+            }
+        }
+    }
+    retorne lista_adicionar(toks, "<EOF>");
+}

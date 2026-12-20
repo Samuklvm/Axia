@@ -1138,6 +1138,16 @@ class Runtime:
             "indice_de": lambda texto, trecho: ("" if texto is None else str(texto)).find("" if trecho is None else str(trecho)),
             "termina_com": lambda texto, sufixo: str(texto).endswith(str(sufixo)),
             "tamanho_texto": lambda x: len("" if x is None else str(x)),
+            "lista_obter": lambda lista, idx: (lista[int(idx)] if isinstance(lista, (list, tuple)) and 0 <= int(idx) < len(lista) else None),
+            "lista_tamanho": lambda x: len(x) if isinstance(x, (list, tuple, str)) else 0,
+            "lista_adicionar": lambda lista, item: (lista.append(item) or lista),
+            "intervalo": lambda a, b: list(range(int(a), int(b))),
+            "codigo_caractere": lambda s, i: (ord(str(s)[int(i)]) if isinstance(s, str) and 0 <= int(i) < len(s) else -1),
+            "caractere_codigo": lambda c: chr(int(c)) if 0 <= int(c) <= 0x10FFFF else "",
+            "blake3_texto": lambda s: __import__("axia_lang.merkle_abt", fromlist=["blake3_hex"]).blake3_hex(str(s).encode("utf-8")),
+            "falhar": self._b_falhar,
+            "argumentos": self._b_argumentos,
+            "comeca_com": lambda texto, prefixo: ("" if texto is None else str(texto)).startswith("" if prefixo is None else str(prefixo)),
             "formatar_gb": self._b_formatar_gb,
             "carregar_corpus_mini_trusted": lambda: mini_corpus_trusted(),
             "carregar_corpus_mini_untrusted": lambda: mini_corpus_untrusted(),
@@ -1279,6 +1289,14 @@ class Runtime:
         s = " ".join(str(a) for a in args)
         self.printed.append(s)
         print(s)
+
+    def _b_falhar(self, msg: Any) -> Any:
+        raise AxiaRuntimeError(f"AXIA-FALHA: {msg}")
+
+    def _b_argumentos(self) -> List[str]:
+        import os
+        raw = os.environ.get("AXIA_NATIVE_ARGS", "")
+        return raw.split(" ") if raw.strip() else []
 
     def _b_contem(self, texto: Any, trecho: Any) -> bool:
         from natural_corpus import normalize_match

@@ -1,0 +1,129 @@
+{
+  "experimento": "EXP-030",
+  "titulo": "Transicao Total para Axia Nativa - Self-Hosting Stage0_C99 -> Stage1 == Stage2 (DDC)",
+  "stage0_py": {
+    "fonte": "axia_native/stage0_py.py",
+    "ms": 433.2,
+    "output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea"
+  },
+  "stage0_c99": {
+    "fonte": "axia_native/stage0_c99/axia_c0.c",
+    "exe_sha256": "0d0858d32585ed3c002b7576522a21f99fb21877c655c7c7fa4e21c1fa147ff4",
+    "ms": 40.63,
+    "peak_rss_mib": 3.88,
+    "output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea"
+  },
+  "stage1": {
+    "output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea",
+    "exe_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "compile_ms": 868.12,
+    "peak_rss_mib": 13.95,
+    "python_children": []
+  },
+  "stage2": {
+    "output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea",
+    "exe_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "compile_ms": 876.8,
+    "peak_rss_mib": 20.36,
+    "python_children": []
+  },
+  "cold_boot_ms_runs": [
+    24.09,
+    5.38,
+    5.02,
+    5.4,
+    5.08,
+    5.13,
+    5.29
+  ],
+  "programs": [
+    {
+      "programa": "hello.ax",
+      "ok": true,
+      "rc": 0,
+      "stdout": "Axia Nativo OK 99",
+      "esperado_contem": "Axia Nativo OK 99",
+      "python_children": [],
+      "executou_sem_python": true,
+      "exe_sha256": "e2195795329c93d74c7fff320133ea43bb0e3d84d9e15bcb29087cd6f5f9a7ae"
+    },
+    {
+      "programa": "fib.ax",
+      "ok": true,
+      "rc": 0,
+      "stdout": "fib: 0 1 55 610\nsoma_ate(100): 5050",
+      "esperado_contem": "fib: 0 1 55 610",
+      "python_children": [],
+      "executou_sem_python": true,
+      "exe_sha256": "4a89c74074741a51fc112c5be8700012955210c75207894bb4016d99e4c108c9"
+    },
+    {
+      "programa": "calc.ax",
+      "ok": true,
+      "rc": 0,
+      "stdout": "intervalos: 4 4 5 3\naritmetica: 14 24 1 13",
+      "esperado_contem": "intervalos: 4 4 5 3",
+      "python_children": [],
+      "executou_sem_python": true,
+      "exe_sha256": "e6c4bd254ddce8a0fbc6b2a77a0d8a03a328ab9b09317864cb5bdb85970dce6b"
+    },
+    {
+      "programa": "strings.ax",
+      "ok": true,
+      "rc": 0,
+      "stdout": "minusculo: axia-native\nsub: axia nativa \ncontem: verdadeiro verdadeiro\ntrocas: 3\nblake3: 259e3b3e616c197b08ca8302dec973825fe2168bca0ef3b7c3faf1a7b1a3b62a",
+      "esperado_contem": "minusculo: axia-native",
+      "python_children": [],
+      "executou_sem_python": true,
+      "exe_sha256": "8854a522ae4f1971f276375b66a6174ad2d5070d66c80110db9d152ee540c1fa"
+    }
+  ],
+  "arith_audit": {
+    "function": "axia_arith_mul",
+    "asm_lines": 428,
+    "mul_instructions": 0,
+    "zero_mul_arith": true,
+    "source_has_mul_operator": false
+  },
+  "checks": {
+    "mul_zero_rejected_stage0_c99": true,
+    "mul_zero_rejected_stage2": true,
+    "bilingual_pt_en": true,
+    "blake3_canonical": true
+  },
+  "summary": {
+    "stage0_py_ok": true,
+    "stage0_c99_ok": true,
+    "stage0_outputs_equal": true,
+    "stage1_c_exe_from_py_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "stage1_c_exe_from_c99_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "stage1_exes_equal": true,
+    "stage1_output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea",
+    "stage2_output_sha256": "2a9890b90feab7bac5649b890bc5f0daec0eba6b5b0a0784f18cf93b6e5239ea",
+    "stage1_eq_stage2": true,
+    "ddc_fixed_point": true,
+    "stage1_exe_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "stage2_exe_sha256": "665ba73799949fb9868c3f0c3ee0e9ba31391d5999927d449c5c3c4bba8ef5a4",
+    "stage2_exe_bytes": 208384,
+    "bundle_bytes": 36984,
+    "bundle_sha256": "e1581fe12fd501498a71615b4c4bb4ab0bf4b129fb4f3fc2fb7e4d893a49b0c8",
+    "stage0_py_ms": 433.2,
+    "stage0_c99_ms": 40.63,
+    "stage1_compile_ms": 868.12,
+    "stage2_compile_ms": 876.8,
+    "compile_ram_mib": 20.36,
+    "compile_ram_ok": true,
+    "cold_boot_ms": 5.29,
+    "cold_boot_max_ms": 24.09,
+    "cold_boot_ok": true,
+    "programs_total": 4,
+    "programs_ok": 4,
+    "programs_without_python": true,
+    "python_children_during_compile": false,
+    "arith_zero_mul": true,
+    "mul_zero_static_rejects": true,
+    "bilingual_pt_en_ok": true,
+    "blake3_canonical_ok": true,
+    "all_gates_ok": true
+  }
+}

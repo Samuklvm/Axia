@@ -1,0 +1,191 @@
+// Axia Native Compiler (self-hosting) - verificador estatico do nucleo.
+importar axia.nucleo;
+
+fn ax_anotacao_valida(n: Texto) -> Booleano {
+    se n == "cirurgico" { retorne verdadeiro; }
+    se n == "uma_gpu" { retorne verdadeiro; }
+    se n == "persistente" { retorne verdadeiro; }
+    se n == "reversivel" { retorne verdadeiro; }
+    se n == "excelencia" { retorne verdadeiro; }
+    se n == "mul_zero" { retorne verdadeiro; }
+    se n == "orcamento" { retorne verdadeiro; }
+    retorne falso;
+}
+
+fn ax_eh_builtin_simples(n: Texto) -> Booleano {
+    se n == "tamanho_texto" { retorne verdadeiro; }
+    se n == "subtexto" { retorne verdadeiro; }
+    se n == "substituir" { retorne verdadeiro; }
+    se n == "dividir" { retorne verdadeiro; }
+    se n == "minusculo" { retorne verdadeiro; }
+    se n == "indice_de" { retorne verdadeiro; }
+    se n == "termina_com" { retorne verdadeiro; }
+    se n == "comeca_com" { retorne verdadeiro; }
+    se n == "contem_literal" { retorne verdadeiro; }
+    se n == "contem" { retorne verdadeiro; }
+    se n == "nao_contem" { retorne verdadeiro; }
+    se n == "texto" { retorne verdadeiro; }
+    se n == "inteiro" { retorne verdadeiro; }
+    se n == "lista_obter" { retorne verdadeiro; }
+    se n == "lista_tamanho" { retorne verdadeiro; }
+    se n == "lista_adicionar" { retorne verdadeiro; }
+    se n == "intervalo" { retorne verdadeiro; }
+    se n == "codigo_caractere" { retorne verdadeiro; }
+    se n == "caractere_codigo" { retorne verdadeiro; }
+    se n == "blake3_texto" { retorne verdadeiro; }
+    se n == "falhar" { retorne verdadeiro; }
+    se n == "argumentos" { retorne verdadeiro; }
+    se n == "json_escapar" { retorne verdadeiro; }
+    se n == "json_obj" { retorne verdadeiro; }
+    retorne falso;
+}
+
+fn ax_eh_builtin_sistema(n: Texto) -> Booleano {
+    se n == "ler_texto" { retorne verdadeiro; }
+    se n == "salvar_dados" { retorne verdadeiro; }
+    se n == "criar_diretorio" { retorne verdadeiro; }
+    se n == "arquivo_existe" { retorne verdadeiro; }
+    retorne falso;
+}
+
+fn ax_tipo_base_valido(b: Texto) -> Booleano {
+    se b == "Inteiro" { retorne verdadeiro; }
+    se b == "Texto" { retorne verdadeiro; }
+    se b == "Booleano" { retorne verdadeiro; }
+    se b == "Real" { retorne verdadeiro; }
+    se b == "Unit" { retorne verdadeiro; }
+    se b == "Lista" { retorne verdadeiro; }
+    se b == "Registro" { retorne verdadeiro; }
+    se b == "Segredo" { retorne verdadeiro; }
+    se b == "NaoConfiavel" { retorne verdadeiro; }
+    se b == "Unico" { retorne verdadeiro; }
+    se b == "Lente" { retorne verdadeiro; }
+    se b == "Caixa" { retorne verdadeiro; }
+    se b == "Json" { retorne verdadeiro; }
+    se b == "Natural" { retorne verdadeiro; }
+    se b == "ProvaPortao" { retorne verdadeiro; }
+    retorne falso;
+}
+
+// Garante @mul_zero: nenhum token '*' dentro do corpo { ... } da funcao.
+fn ax_verificar_mul_zero(toks: Lista[Texto], inicio: Inteiro) -> Unit {
+    let n: Inteiro = lista_tamanho(toks);
+    mut depth: Inteiro = 0;
+    mut ativo: Booleano = verdadeiro;
+    para i em intervalo(0, n) {
+        se ativo && i >= inicio {
+            let t: Texto = texto(lista_obter(toks, i));
+            se t == "{" {
+                depth = depth + 1;
+            } senao se t == "}" {
+                depth = depth - 1;
+                se depth <= 0 {
+                    ativo = falso;
+                }
+            } senao se t == "*" && depth > 0 {
+                falhar("@mul_zero violado: operador '*' presente no corpo");
+            }
+        }
+    }
+    retorne;
+}
+
+fn ax_tipo_risco(t: Texto) -> Texto {
+    se t == "Segredo" { retorne "Segredo"; }
+    se t == "NaoConfiavel" { retorne "NaoConfiavel"; }
+    se t == "Unico" { retorne "Unico"; }
+    retorne "";
+}
+
+// Coleta declaracoes/parametros com tipo sensivel (ident ':' TipoRisco).
+fn ax_coletar_riscos(toks: Lista[Texto]) -> Lista[Texto] {
+    let n: Inteiro = lista_tamanho(toks);
+    mut out: Lista[Texto] = [];
+    para i em intervalo(0, n) {
+        se i + 2 < n {
+            let a: Texto = texto(lista_obter(toks, i));
+            let b: Texto = texto(lista_obter(toks, i + 1));
+            let c: Texto = texto(lista_obter(toks, i + 2));
+            se b == ":" && tamanho_texto(c) > 0 && ax_tipo_risco(c) != "" {
+                out = out + [c + ":" + a];
+            }
+        }
+    }
+    retorne out;
+}
+
+fn ax_contar_token(toks: Lista[Texto], alvo: Texto) -> Inteiro {
+    let n: Inteiro = lista_tamanho(toks);
+    mut c: Inteiro = 0;
+    para i em intervalo(0, n) {
+        se texto(lista_obter(toks, i)) == alvo {
+            c = c + 1;
+        }
+    }
+    retorne c;
+}
+
+fn ax_tem_token(toks: Lista[Texto], alvo: Texto) -> Booleano {
+    retorne ax_contar_token(toks, alvo) > 0;
+}
+
+fn ax_span_contem(toks: Lista[Texto], ini: Inteiro, fim: Inteiro, alvo: Texto) -> Booleano {
+    mut achou: Booleano = falso;
+    para i em intervalo(0, lista_tamanho(toks)) {
+        se i >= ini && i <= fim && i < lista_tamanho(toks) && texto(lista_obter(toks, i)) == alvo {
+            achou = verdadeiro;
+        }
+    }
+    retorne achou;
+}
+
+fn ax_fim_ate_ponto_e_virgula(toks: Lista[Texto], pos: Inteiro) -> Inteiro {
+    let n: Inteiro = lista_tamanho(toks);
+    mut fim: Inteiro = n - 1;
+    mut achou: Booleano = falso;
+    para i em intervalo(0, n) {
+        se !achou && i >= pos && i < n && texto(lista_obter(toks, i)) == ";" {
+            fim = i;
+            achou = verdadeiro;
+        }
+    }
+    retorne fim;
+}
+
+fn ax_eh_tipo_confiavel(t: Texto) -> Booleano {
+    retorne t == "Texto" || t == "Inteiro" || t == "Booleano" || t == "Lista" || t == "Registro";
+}
+
+fn ax_verificar_proveniencia(toks: Lista[Texto]) -> Unit {
+    let riscos: Lista[Texto] = ax_coletar_riscos(toks);
+    let n: Inteiro = lista_tamanho(toks);
+    para i em intervalo(0, lista_tamanho(riscos)) {
+        let item: Texto = texto(lista_obter(riscos, i));
+        let sep: Inteiro = indice_de(item, ":");
+        let kind: Texto = subtexto(item, 0, sep);
+        let nome: Texto = subtexto(item, sep + 1, tamanho_texto(item));
+        let usos: Inteiro = ax_contar_token(toks, nome);
+        se kind == "Unico" && usos > 2 {
+            falhar("variavel Unico usada mais de uma vez");
+        }
+        se kind == "Segredo" && (ax_tem_token(toks, "imprimir") || ax_tem_token(toks, "print")) {
+            falhar("vazamento de Segredo em impressao");
+        }
+        se kind == "NaoConfiavel" || kind == "Segredo" || kind == "Unico" {
+            para j em intervalo(0, n) {
+                se j + 4 < n {
+                    let t0: Texto = texto(lista_obter(toks, j));
+                    let t2: Texto = texto(lista_obter(toks, j + 2));
+                    let t3: Texto = texto(lista_obter(toks, j + 3));
+                    se (t0 == "let" || t0 == "mut" || t0 == "deixe" || t0 == "var") && t2 == ":" && ax_eh_tipo_confiavel(t3) {
+                        let fim: Inteiro = ax_fim_ate_ponto_e_virgula(toks, j);
+                        se ax_span_contem(toks, j, fim, nome) {
+                            falhar("atribuicao insegura de dado sensivel para tipo confiavel");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    retorne;
+}

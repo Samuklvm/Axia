@@ -1,0 +1,17 @@
+@cirurgico
+fn quadrado(x: Inteiro) -> Inteiro {
+    retorne x * x;
+}
+
+@mul_zero
+@uma_gpu
+fn dobrar_mais_um(x: Inteiro) -> Inteiro {
+    retorne x + x + 1;
+}
+
+fn principais() -> Unit {
+    let q: Inteiro = quadrado(7);
+    let d: Inteiro = dobrar_mais_um(q);
+    imprimir("Axia Nativo OK", d);
+    retorne;
+}

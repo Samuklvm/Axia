@@ -1476,6 +1476,76 @@ class TypeChecker:
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Inteiro", provenance="trusted")
+        if name == "lista_obter":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("lista_obter espera (lista, indice)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("?", provenance="trusted")
+        if name == "lista_tamanho":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("lista_tamanho espera (lista)", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Inteiro", provenance="trusted")
+        if name == "lista_adicionar":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("lista_adicionar espera (lista, item)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("?", provenance="trusted")
+        if name == "intervalo":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("intervalo espera (inicio, fim)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            elem = TypeExpr(base="Inteiro", provenance="trusted")
+            return TypeInfo("Lista", provenance="trusted", params=[TypeParam(kind="type", type=elem)])
+        if name == "codigo_caractere":
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("codigo_caractere espera (texto, indice)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Inteiro", provenance="trusted")
+        if name == "caractere_codigo":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("caractere_codigo espera (codigo)", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "blake3_texto":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("blake3_texto espera (texto)", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Texto", provenance="trusted")
+        if name == "falhar":
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError("falhar espera (mensagem)", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("Unit", provenance="trusted")
+        if name == "argumentos":
+            return TypeInfo("Lista", provenance="trusted",
+                            params=[TypeParam(kind="type", type=TypeExpr(base="Texto", provenance="trusted"))])
+        if name in ("comeca_com",):
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError("comeca_com espera (texto, prefixo)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Booleano", provenance="trusted")
+        if name in ("contem_literal", "contem", "nao_contem"):
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError(f"{name} espera (texto, trecho)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Booleano", provenance="trusted")
         if name == "formatar_gb":
             for a in call.args:
                 self.infer_expr(a.value, ctx)

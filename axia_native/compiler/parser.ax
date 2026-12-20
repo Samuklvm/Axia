@@ -1,0 +1,457 @@
+// Axia Native Compiler (self-hosting) - parser + checagem + emissor de expressoes.
+importar axia.nucleo;
+importar lexer;
+importar verifier;
+importar emitter;
+
+fn ax_eh_ident_tok(t: Texto) -> Booleano {
+    se tamanho_texto(t) == 0 { retorne falso; }
+    se subtexto(t, 0, 2) == "S:" { retorne falso; }
+    let c: Inteiro = codigo_caractere(t, 0);
+    retorne ax_eh_letra(c);
+}
+
+fn ax_expect(toks: Lista[Texto], pos: Inteiro, esperado: Texto) -> Inteiro {
+    se ax_tok_e(toks, pos) != esperado {
+        falhar("token inesperado: esperado " + esperado);
+    }
+    retorne pos + 1;
+}
+
+fn ax_expect_ident_r(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se !ax_eh_ident_tok(t) {
+        falhar("identificador esperado");
+    }
+    retorne [texto(pos + 1), t];
+}
+
+fn ax_p_call_args(toks: Lista[Texto], pos: Inteiro, acc: Texto, count: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == ")" {
+        retorne [texto(pos + 1), acc, texto(count)];
+    }
+    let r: Lista[Texto] = ax_emit_expr(toks, pos);
+    let code: Texto = texto(lista_obter(r, 1));
+    let np: Inteiro = inteiro(lista_obter(r, 0));
+    mut acc2: Texto = code;
+    se count > 0 {
+        acc2 = acc + ", " + code;
+    }
+    se ax_tok_e(toks, np) == "," {
+        retorne ax_p_call_args(toks, np + 1, acc2, count + 1);
+    }
+    se ax_tok_e(toks, np) == ")" {
+        retorne [texto(np + 1), acc2, texto(count + 1)];
+    }
+    falhar("esperado ',' ou ')' na chamada");
+    retorne [texto(np), acc2, texto(count + 1)];
+}
+
+fn ax_p_list_elems(toks: Lista[Texto], pos: Inteiro, acc: Texto, count: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "]" {
+        retorne [texto(pos + 1), acc, texto(count)];
+    }
+    let r: Lista[Texto] = ax_emit_expr(toks, pos);
+    let code: Texto = texto(lista_obter(r, 1));
+    let np: Inteiro = inteiro(lista_obter(r, 0));
+    mut acc2: Texto = code;
+    se count > 0 {
+        acc2 = acc + ", " + code;
+    }
+    se ax_tok_e(toks, np) == "," {
+        retorne ax_p_list_elems(toks, np + 1, acc2, count + 1);
+    }
+    se ax_tok_e(toks, np) == "]" {
+        retorne [texto(np + 1), acc2, texto(count + 1)];
+    }
+    falhar("esperado ',' ou ']' na lista");
+    retorne [texto(np), acc2, texto(count + 1)];
+}
+
+fn ax_p_primary(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se subtexto(t, 0, 2) == "S:" {
+        let val: Texto = subtexto(t, 2, tamanho_texto(t));
+        retorne [texto(pos + 1), "ax_str(\"" + ax_c_escape(val) + "\")"];
+    }
+    se t == "??" {
+        retorne [texto(pos + 1), "ax_int(0)"];
+    }
+    se t == "verdadeiro" || t == "true" {
+        retorne [texto(pos + 1), "ax_bool(1)"];
+    }
+    se t == "falso" || t == "false" {
+        retorne [texto(pos + 1), "ax_bool(0)"];
+    }
+    se tamanho_texto(t) > 0 && ax_eh_digito(codigo_caractere(t, 0)) {
+        retorne [texto(pos + 1), "ax_int(" + t + ")"];
+    }
+    se t == "(" {
+        let r: Lista[Texto] = ax_emit_expr(toks, pos + 1);
+        let np: Inteiro = ax_expect(toks, inteiro(lista_obter(r, 0)), ")");
+        retorne [texto(np), texto(lista_obter(r, 1))];
+    }
+    se t == "[" {
+        let r: Lista[Texto] = ax_p_list_elems(toks, pos + 1, "", 0);
+        let count: Inteiro = inteiro(lista_obter(r, 2));
+        se count == 0 {
+            retorne [texto(inteiro(lista_obter(r, 0))), "ax_list_new()"];
+        }
+        retorne [texto(inteiro(lista_obter(r, 0))),
+                "ax_list_from(" + texto(count) + ", " + texto(lista_obter(r, 1)) + ")"];
+    }
+    se ax_eh_ident_tok(t) {
+        let name: Texto = t;
+        let p1: Inteiro = pos + 1;
+        se ax_tok_e(toks, p1) == "." {
+            let metodo: Texto = ax_tok_e(toks, p1 + 1);
+            let p2: Inteiro = p1 + 2;
+            se ax_tok_e(toks, p2) != "(" {
+                falhar("chamada de metodo esperada apos '.'");
+            }
+            se name != "sistema" {
+                falhar("namespace nao suportado");
+            }
+            se !ax_eh_builtin_sistema(metodo) {
+                falhar("builtin de sistema desconhecido");
+            }
+            let a: Lista[Texto] = ax_p_call_args(toks, p2 + 1, "", 0);
+            retorne [texto(inteiro(lista_obter(a, 0))),
+                    "ax_bi_sistema_" + metodo + "(" + texto(lista_obter(a, 1)) + ")"];
+        }
+        se ax_tok_e(toks, p1) == "(" {
+            let a: Lista[Texto] = ax_p_call_args(toks, p1 + 1, "", 0);
+            let argc: Inteiro = inteiro(lista_obter(a, 2));
+            let cname: Texto = ax_call_cname(name, argc);
+            let joined: Texto = texto(lista_obter(a, 1));
+            se cname == "ax_bi_imprimirN" {
+                retorne [texto(inteiro(lista_obter(a, 0))),
+                        "ax_bi_imprimirN(" + texto(argc) + ", " + joined + ")"];
+            }
+            retorne [texto(inteiro(lista_obter(a, 0))), cname + "(" + joined + ")"];
+        }
+        retorne [texto(p1), "v_" + name];
+    }
+    falhar("expressao primaria invalida");
+    retorne [texto(pos), ""];
+}
+
+fn ax_p_unary(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "-" {
+        let r: Lista[Texto] = ax_p_unary(toks, pos + 1);
+        retorne [texto(inteiro(lista_obter(r, 0))), "ax_neg(" + texto(lista_obter(r, 1)) + ")"];
+    }
+    se t == "!" {
+        let r: Lista[Texto] = ax_p_unary(toks, pos + 1);
+        retorne [texto(inteiro(lista_obter(r, 0))), "ax_not(" + texto(lista_obter(r, 1)) + ")"];
+    }
+    retorne ax_p_primary(toks, pos);
+}
+
+fn ax_p_mul_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "*" || t == "/" || t == "%" {
+        let r: Lista[Texto] = ax_p_unary(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        mut fname: Texto = "ax_mod";
+        se t == "*" { fname = "ax_mul"; }
+        senao se t == "/" { fname = "ax_div"; }
+        let nxt: Texto = ax_wrap_bin(fname, acc, rhs);
+        retorne ax_p_mul_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_mul(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_unary(toks, pos);
+    retorne ax_p_mul_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_p_add_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "+" || t == "-" {
+        let r: Lista[Texto] = ax_p_mul(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        mut fname: Texto = "ax_sub";
+        se t == "+" { fname = "ax_add"; }
+        let nxt: Texto = ax_wrap_bin(fname, acc, rhs);
+        retorne ax_p_add_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_add(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_mul(toks, pos);
+    retorne ax_p_add_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_p_cmp_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "<" || t == ">" || t == "<=" || t == ">=" {
+        let r: Lista[Texto] = ax_p_add(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        mut fname: Texto = "ax_ge";
+        se t == "<" { fname = "ax_lt"; }
+        senao se t == ">" { fname = "ax_gt"; }
+        senao se t == "<=" { fname = "ax_le"; }
+        let nxt: Texto = ax_wrap_bin(fname, acc, rhs);
+        retorne ax_p_cmp_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_cmp(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_add(toks, pos);
+    retorne ax_p_cmp_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_p_eq_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "==" || t == "!=" {
+        let r: Lista[Texto] = ax_p_cmp(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        mut fname: Texto = "ax_neq";
+        se t == "==" { fname = "ax_eq"; }
+        let nxt: Texto = ax_wrap_bin(fname, acc, rhs);
+        retorne ax_p_eq_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_eq(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_cmp(toks, pos);
+    retorne ax_p_eq_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_p_and_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    se ax_tok_e(toks, pos) == "&&" {
+        let r: Lista[Texto] = ax_p_eq(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        let nxt: Texto = ax_wrap_bin("ax_and", acc, rhs);
+        retorne ax_p_and_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_and(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_eq(toks, pos);
+    retorne ax_p_and_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_p_or_tail(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    se ax_tok_e(toks, pos) == "||" {
+        let r: Lista[Texto] = ax_p_and(toks, pos + 1);
+        let rhs: Texto = texto(lista_obter(r, 1));
+        let nxt: Texto = ax_wrap_bin("ax_or", acc, rhs);
+        retorne ax_p_or_tail(toks, inteiro(lista_obter(r, 0)), nxt);
+    }
+    retorne [texto(pos), acc];
+}
+
+fn ax_p_or(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_p_and(toks, pos);
+    retorne ax_p_or_tail(toks, inteiro(lista_obter(r, 0)), texto(lista_obter(r, 1)));
+}
+
+fn ax_emit_expr(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    retorne ax_p_or(toks, pos);
+}
+
+fn ax_parse_stmts(toks: Lista[Texto], pos: Inteiro, acc: Texto) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "}" {
+        retorne [texto(pos + 1), acc];
+    }
+    se t == "<EOF>" {
+        falhar("bloco sem '}' de fechamento");
+    }
+    let r: Lista[Texto] = ax_parse_stmt(toks, pos);
+    retorne ax_parse_stmts(toks, inteiro(lista_obter(r, 0)), acc + texto(lista_obter(r, 1)));
+}
+
+fn ax_parse_bloco_r(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    se ax_tok_e(toks, pos) != "{" {
+        falhar("esperado '{'");
+    }
+    retorne ax_parse_stmts(toks, pos + 1, "");
+}
+
+fn ax_parse_if_stmt(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let r: Lista[Texto] = ax_emit_expr(toks, pos + 1);
+    let cond: Texto = texto(lista_obter(r, 1));
+    let rb: Lista[Texto] = ax_parse_bloco_r(toks, inteiro(lista_obter(r, 0)));
+    let np_then: Inteiro = inteiro(lista_obter(rb, 0));
+    let then_code: Texto = texto(lista_obter(rb, 1));
+    mut out: Texto = "  if (ax_truthy(" + cond + ")) {\n" + then_code + "  }";
+    let tnext: Texto = ax_tok_e(toks, np_then);
+    se tnext == "senao" || tnext == "else" {
+        out = out + " else {\n";
+        let nxt: Inteiro = np_then + 1;
+        let t2: Texto = ax_tok_e(toks, nxt);
+        se t2 == "se" || t2 == "if" {
+            let nested: Lista[Texto] = ax_parse_stmt(toks, nxt);
+            out = out + texto(lista_obter(nested, 1)) + "  }\n";
+            retorne [texto(inteiro(lista_obter(nested, 0))), out];
+        }
+        let eb: Lista[Texto] = ax_parse_bloco_r(toks, nxt);
+        out = out + texto(lista_obter(eb, 1)) + "  }\n";
+        retorne [texto(inteiro(lista_obter(eb, 0))), out];
+    }
+    retorne [texto(np_then), out + "\n"];
+}
+
+fn ax_parse_stmt(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "let" || t == "deixe" || t == "mut" || t == "var" {
+        let ri: Lista[Texto] = ax_expect_ident_r(toks, pos + 1);
+        let name: Texto = texto(lista_obter(ri, 1));
+        mut np: Inteiro = inteiro(lista_obter(ri, 0));
+        se ax_tok_e(toks, np) == ":" {
+            np = ax_skip_tipo(toks, np + 1);
+        }
+        np = ax_expect(toks, np, "=");
+        let re: Lista[Texto] = ax_emit_expr(toks, np);
+        let init: Texto = texto(lista_obter(re, 1));
+        let fim: Inteiro = ax_expect(toks, inteiro(lista_obter(re, 0)), ";");
+        retorne [texto(fim), "  AxVal v_" + name + " = " + init + ";\n"];
+    }
+    se t == "se" || t == "if" {
+        retorne ax_parse_if_stmt(toks, pos);
+    }
+    se t == "retorne" || t == "return" {
+        se ax_tok_e(toks, pos + 1) == ";" {
+            retorne [texto(pos + 2), "  return ax_unit();\n"];
+        }
+        let re: Lista[Texto] = ax_emit_expr(toks, pos + 1);
+        let val: Texto = texto(lista_obter(re, 1));
+        let fim: Inteiro = ax_expect(toks, inteiro(lista_obter(re, 0)), ";");
+        retorne [texto(fim), "  return " + val + ";\n"];
+    }
+    se t == "para" || t == "for" {
+        let rv: Lista[Texto] = ax_expect_ident_r(toks, pos + 1);
+        let vname: Texto = texto(lista_obter(rv, 1));
+        let np: Inteiro = inteiro(lista_obter(rv, 0));
+        let kw: Texto = ax_tok_e(toks, np);
+        se kw != "em" && kw != "in" {
+            falhar("esperado 'em/in' no loop");
+        }
+        let re: Lista[Texto] = ax_emit_expr(toks, np + 1);
+        let it: Texto = texto(lista_obter(re, 1));
+        let rb: Lista[Texto] = ax_parse_bloco_r(toks, inteiro(lista_obter(re, 0)));
+        let body: Texto = texto(lista_obter(rb, 1));
+        let code: Texto = "  { AxVal __it = " + it +
+            "; for (long long __ix = 0; ax_truthy(ax_lt(ax_int(__ix), ax_int(ax_list_len(__it)))); __ix = __ix + 1) { AxVal v_" +
+            vname + " = ax_list_get(__it, ax_int(__ix));\n" + body + "  } }\n";
+        retorne [texto(inteiro(lista_obter(rb, 0))), code];
+    }
+    se ax_eh_ident_tok(t) && ax_tok_e(toks, pos + 1) == "=" {
+        let name: Texto = t;
+        let re: Lista[Texto] = ax_emit_expr(toks, pos + 2);
+        let val: Texto = texto(lista_obter(re, 1));
+        let fim: Inteiro = ax_expect(toks, inteiro(lista_obter(re, 0)), ";");
+        retorne [texto(fim), "  v_" + name + " = " + val + ";\n"];
+    }
+    let re: Lista[Texto] = ax_emit_expr(toks, pos);
+    let expr: Texto = texto(lista_obter(re, 1));
+    let fim: Inteiro = ax_expect(toks, inteiro(lista_obter(re, 0)), ";");
+    retorne [texto(fim), "  (void)(" + expr + ");\n"];
+}
+
+fn ax_parse_anotacoes(toks: Lista[Texto], pos: Inteiro, mz: Booleano) -> Lista[Texto] {
+    se ax_tok_e(toks, pos) == "@" {
+        let ann: Texto = ax_tok_e(toks, pos + 1);
+        se !ax_anotacao_valida(ann) {
+            falhar("anotacao desconhecida");
+        }
+        retorne ax_parse_anotacoes(toks, pos + 2, mz || ann == "mul_zero");
+    }
+    mut flag: Texto = "0";
+    se mz { flag = "1"; }
+    retorne [texto(pos), flag];
+}
+
+fn ax_parse_param_loop(toks: Lista[Texto], pos: Inteiro, acc: Texto, count: Inteiro) -> Lista[Texto] {
+    let ri: Lista[Texto] = ax_expect_ident_r(toks, pos);
+    let pn: Texto = texto(lista_obter(ri, 1));
+    mut np: Inteiro = inteiro(lista_obter(ri, 0));
+    np = ax_expect(toks, np, ":");
+    np = ax_skip_tipo(toks, np);
+    let frag: Texto = "AxVal v_" + pn;
+    mut acc2: Texto = frag;
+    se count > 0 { acc2 = acc + ", " + frag; }
+    let t: Texto = ax_tok_e(toks, np);
+    se t == "," {
+        retorne ax_parse_param_loop(toks, np + 1, acc2, count + 1);
+    }
+    se t == ")" {
+        retorne [texto(np + 1), acc2];
+    }
+    falhar("esperado ',' ou ')' nos parametros");
+    retorne [texto(np), acc2];
+}
+
+fn ax_parse_params(toks: Lista[Texto], pos: Inteiro) -> Lista[Texto] {
+    se ax_tok_e(toks, pos) == ")" {
+        retorne [texto(pos + 1), ""];
+    }
+    retorne ax_parse_param_loop(toks, pos, "", 0);
+}
+
+fn ax_parse_fn(toks: Lista[Texto], pos: Inteiro, mz: Booleano) -> Lista[Texto] {
+    let ri: Lista[Texto] = ax_expect_ident_r(toks, pos + 1);
+    let name: Texto = texto(lista_obter(ri, 1));
+    mut np: Inteiro = inteiro(lista_obter(ri, 0));
+    np = ax_expect(toks, np, "(");
+    let rp: Lista[Texto] = ax_parse_params(toks, np);
+    mut np2: Inteiro = inteiro(lista_obter(rp, 0));
+    mut params: Texto = texto(lista_obter(rp, 1));
+    se params == "" { params = "void"; }
+    se ax_tok_e(toks, np2) == "->" {
+        np2 = ax_skip_tipo(toks, np2 + 1);
+    }
+    se ax_tok_e(toks, np2) != "{" {
+        falhar("esperado '{' no corpo da funcao");
+    }
+    se mz {
+        ax_verificar_mul_zero(toks, np2);
+    }
+    let rb: Lista[Texto] = ax_parse_bloco_r(toks, np2);
+    let body: Texto = texto(lista_obter(rb, 1));
+    let proto: Texto = "static AxVal ax_fn_" + name + "(" + params + ");";
+    let defn: Texto = "static AxVal ax_fn_" + name + "(" + params + ") {\n" + body + "  return ax_unit();\n}";
+    retorne [texto(inteiro(lista_obter(rb, 0))), proto, defn, name];
+}
+
+fn ax_parse_top(toks: Lista[Texto], pos: Inteiro, protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Texto], hash: Texto) -> Texto {
+    let t: Texto = ax_tok_e(toks, pos);
+    se t == "<EOF>" {
+        retorne ax_montar_programa(protos, defs, nomes, hash);
+    }
+    se t == "importar" || t == "import" {
+        let np: Inteiro = ax_pular_ate(toks, pos, ";");
+        retorne ax_parse_top(toks, np + 1, protos, defs, nomes, hash);
+    }
+    se t == "const" {
+        falhar("const nao suportado no nucleo nativo");
+    }
+    let ra: Lista[Texto] = ax_parse_anotacoes(toks, pos, falso);
+    let np: Inteiro = inteiro(lista_obter(ra, 0));
+    let mz: Booleano = texto(lista_obter(ra, 1)) == "1";
+    let t2: Texto = ax_tok_e(toks, np);
+    se t2 == "fn" || t2 == "operador" || t2 == "operator" {
+        let rf: Lista[Texto] = ax_parse_fn(toks, np, mz);
+        let _p: Lista[Texto] = lista_adicionar(protos, texto(lista_obter(rf, 1)));
+        let _d: Lista[Texto] = lista_adicionar(defs, texto(lista_obter(rf, 2)));
+        let _n: Lista[Texto] = lista_adicionar(nomes, texto(lista_obter(rf, 3)));
+        retorne ax_parse_top(toks, inteiro(lista_obter(rf, 0)), protos, defs, nomes, hash);
+    }
+    falhar("esperado declaracao fn no nivel de topo");
+    retorne "";
+}
+
+fn ax_parse_programa(toks: Lista[Texto], hash: Texto) -> Texto {
+    retorne ax_parse_top(toks, 0, [], [], [], hash);
+}
