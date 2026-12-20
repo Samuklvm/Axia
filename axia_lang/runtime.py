@@ -26,7 +26,7 @@ import numpy as np
 
 from .ast_nodes import (
     AssignStmt, BinOp, Block, Call, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt,
-    Ident, IfStmt, LetStmt, ListLiteral, Literal, Member, Paren, Program,
+    Hole, Ident, IfStmt, LetStmt, ListLiteral, Literal, Member, Paren, Program,
     ReturnStmt, TuplePattern, UnaryOp,
 )
 
@@ -1195,6 +1195,13 @@ class Runtime:
                 "ativo": self._registro_ativo,
                 "slot_valido": self._registro_slot_valido,
             }),
+            "gen6": Namespace("gen6", {
+                "tri_ieeb": self._gen6_tri_ieeb,
+                "tri_cdag_extrair": self._gen6_tri_cdag_extrair,
+                "tri_cdag_auditar": self._gen6_tri_cdag_auditar,
+                "tri_portao": self._gen6_tri_portao,
+                "tri_executar": self._gen6_tri_executar,
+            }),
         }
 
     def _stop_servers(self) -> None:
@@ -1567,6 +1574,31 @@ class Runtime:
         with self._progress_lock:
             return dict(self._progress)
 
+    # ----------------------------- Gen-6 bridge (EXP-026+) -----------------------------
+    def _gen6_tri_ieeb(self, texto: Any) -> str:
+        from . import tri_guarda
+        return json.dumps(tri_guarda.ieeb_resolve(str(texto)), ensure_ascii=False)
+
+    def _gen6_tri_cdag_extrair(self, pedido: Any) -> str:
+        from . import tri_guarda
+        return json.dumps(tri_guarda.cdag_extrair(str(pedido)), ensure_ascii=False)
+
+    def _gen6_tri_cdag_auditar(self, grafo_json: Any, resposta: Any) -> str:
+        from . import tri_guarda
+        try:
+            grafo = json.loads(str(grafo_json))
+        except Exception:
+            grafo = {}
+        return json.dumps(tri_guarda.cdag_auditar(grafo, str(resposta)), ensure_ascii=False)
+
+    def _gen6_tri_portao(self, texto: Any) -> str:
+        from . import tri_guarda
+        return json.dumps(tri_guarda.portao_atomico(str(texto)), ensure_ascii=False)
+
+    def _gen6_tri_executar(self, pedido: Any, resposta: Any) -> str:
+        from . import tri_guarda
+        return json.dumps(tri_guarda.executar_tri_guarda(str(pedido), str(resposta)), ensure_ascii=False)
+
     def _sistema_tempo_ms(self) -> float:
         from .stdlib.sistema import tempo_ms
         return tempo_ms()
@@ -1803,6 +1835,8 @@ class Runtime:
         return bool(x)
 
     def eval_expr(self, expr: Expr) -> Any:
+        if isinstance(expr, Hole):
+            return 0  # ?? sintetizado por CEGIS antes do runtime; placeholder neutro
         if isinstance(expr, Paren):
             return self.eval_expr(expr.inner)
         if isinstance(expr, Literal):

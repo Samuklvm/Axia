@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .ast_nodes import (
     ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
-    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
+    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Hole, Ident, IfStmt,
     LetStmt, ListLiteral, Literal, Member, Node, ObjectEntry, Paren,
     PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
     TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
@@ -179,6 +179,7 @@ class TypeChecker:
         "memoria_verbatim", "fluxo_delta", "atrator", "portao", "ponte",
         "IntentDeltaParser", "ProvaPortao", "TaintGuard",
         "janela", "portal", "rede", "sistema", "semver", "registro",
+        "gen6", "forge", "media",
     }
     SLOTS_REGISTRO = ("cortex", "reasoner", "memoria", "codec", "ferramentas")
     NO_MUL_BUILTIN_METHODS = {
@@ -353,6 +354,8 @@ class TypeChecker:
     def check_assignable(self, target: TypeInfo, source: TypeInfo, node: Node, context: str) -> TypeInfo:
         self._prov_check(target, source, node, context)
         self._geometry_check(target, source, node, context)
+        if source.base == "?":
+            return target  # buraco de sintese ?? compativel com qualquer tipo esperado
         # comparação de bases (aliases já resolvidos)
         if target.base != source.base:
             # Inteiro aceita literal int; Real aceita int; Numero fallback
@@ -1025,6 +1028,8 @@ class TypeChecker:
     def infer_expr(self, expr: Expr, ctx: Dict[str, Any]) -> TypeInfo:
         if isinstance(expr, Paren):
             return self.infer_expr(expr.inner, ctx)
+        if isinstance(expr, Hole):
+            return TypeInfo("?", provenance="trusted")
         if isinstance(expr, Literal):
             if expr.kind == "int":
                 return TypeInfo("Inteiro", provenance="trusted")
@@ -1345,6 +1350,10 @@ class TypeChecker:
                     self.infer_expr(a.value, ctx)
                 return TypeInfo("Booleano", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de registro: {method}", call)
+        if ns in ("gen6", "forge", "media"):
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Texto", provenance="trusted")
         raise AxiaTypeError(f"chamada de namespace desconhecida: {ns}.{method}", call)
 
     def _infer_global_call(self, name: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:

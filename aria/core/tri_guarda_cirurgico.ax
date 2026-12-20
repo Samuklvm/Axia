@@ -1,0 +1,36 @@
+// Aria — Tri-Guarda @cirurgico 100% em Axia (.ax) sobre o motor Gen-6
+// C-DAG (Zero Dropped Constraints) + IEEB (Inline Exact-Eval Bridge < 20 µs)
+// + Portão Atômico ⊢ (ECE <= 0,015 por LUT inteira Q8.8, MUL = 0).
+// A barreira system/user/assistant é ortogonal e notas internas nunca vão ao chat.
+importar axia.nucleo;
+
+fn tg_versao() -> Texto {
+    retorne "tri-guarda-cirurgico-v1";
+}
+
+fn tg_ieeb(texto: Texto) -> Texto {
+    retorne gen6.tri_ieeb(texto);
+}
+
+fn tg_cdag_extrair(pedido: Texto) -> Texto {
+    retorne gen6.tri_cdag_extrair(pedido);
+}
+
+fn tg_cdag_auditar(grafo_json: Texto, resposta: Texto) -> Texto {
+    retorne gen6.tri_cdag_auditar(grafo_json, resposta);
+}
+
+fn tg_portao(texto: Texto) -> Texto {
+    retorne gen6.tri_portao(texto);
+}
+
+// Pipeline completo: recebe pedido + resposta, devolve JSON com "resposta"
+// reparada silenciosamente (máx. 1 reparo), "checks" e "passo_timeline".
+fn tg_executar(pedido: Texto, resposta: Texto) -> Texto {
+    retorne gen6.tri_executar(pedido, resposta);
+}
+
+@cirurgico
+fn tg_executar_cirurgico(pedido: Texto, resposta: Texto) -> Texto {
+    retorne tg_executar(pedido, resposta);
+}

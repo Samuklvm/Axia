@@ -225,6 +225,12 @@ class Expr(Node):
 
 
 @dataclass
+class Hole(Expr):
+    """Buraco de síntese `??` (preenchido por CEGIS / shift-add 0-MUL)."""
+    expected: Optional[str] = None
+
+
+@dataclass
 class Literal(Expr):
     kind: str = ""       # "int", "float", "str", "bool", "unit"
     value: Any = None

@@ -6,7 +6,7 @@ from typing import Any, List, Optional
 
 from .ast_nodes import (
     ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, AtmosferaDecl, BinOp, Block,
-    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Ident, IfStmt,
+    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Hole, Ident, IfStmt,
     ImportDecl, LetStmt, ListLiteral, Literal, Member, ObjectEntry, Param,
     Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
     TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
@@ -435,6 +435,9 @@ class Parser:
 
     def parse_primary(self) -> Expr:
         tok = self.cur
+        if tok.kind == "HOLE":
+            self.advance()
+            return Hole(**self._span(tok))
         if tok.kind == "NUMBER":
             self.advance()
             val = parse_number(tok.value)

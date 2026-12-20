@@ -57,7 +57,7 @@ KEYWORDS: Dict[str, str] = {
 
 TWO_CHAR = {
     "==": "EQEQ", "!=": "NEQ", "<=": "LE", ">=": "GE", "->": "ARROW",
-    "&&": "AND", "||": "OR",
+    "&&": "AND", "||": "OR", "??": "HOLE",
 }
 ONE_CHAR = {
     "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH", "%": "PERCENT",
