@@ -1,0 +1,942 @@
+{
+  "experimento": "EXP-032",
+  "titulo": "DFlash2 — especulação em árvore lossless K=4,8,16 sobre MX4Engine paginado 256 KiB",
+  "gerado_em_utc": "2026-12-20T22:51:31+00:00",
+  "cartucho": {
+    "caminho": ".cache_models/proxy_k31_exp029d.axpkg",
+    "arquivo_bytes": 285999104,
+    "page_size": 262144
+  },
+  "engine": {
+    "cache_budget_mib": 136,
+    "pinned_fraction_max": 0.5
+  },
+  "prompts": [
+    {
+      "id": "factual_repeticao",
+      "categoria": "factual",
+      "prompt": "A capital da França é Paris. A capital da Alemanha é Berlim. A capital da França é",
+      "prompt_tokens": 24,
+      "prompt_ids": [
+        32,
+        6722,
+        2994,
+        30825,
+        17472,
+        3958,
+        12095,
+        13,
+        362,
+        6722,
+        2994,
+        19081,
+        1515,
+        4223,
+        3958,
+        8907,
+        4659,
+        13,
+        362,
+        6722,
+        2994,
+        30825,
+        17472,
+        3958
+      ],
+      "max_new_tokens": 12,
+      "baseline_1a1": {
+        "generated_ids": [
+          12095,
+          13,
+          362,
+          6722,
+          2994,
+          19081,
+          1515,
+          4223,
+          3958,
+          8907,
+          4659,
+          13
+        ],
+        "generated_tokens": 12,
+        "tok_s_decode": 0.5713,
+        "tok_s_total": 0.4869,
+        "tempos": {
+          "prefill_s": 3.643,
+          "decode_s": 21.004,
+          "total_s": 24.647,
+          "step_forward_s": [
+            1.907,
+            1.922,
+            1.899,
+            1.94,
+            1.909,
+            1.901,
+            1.904,
+            1.898,
+            1.901,
+            1.904,
+            1.895
+          ],
+          "step_forward_mediano_ms": 1903.8
+        },
+        "rss_pico_mb": 190.28,
+        "pages_256k_lidas": 10087.0,
+        "pages_256k_por_token": 840.583,
+        "bytes_read_disk": 2644246528,
+        "zero_mul_assembly": true
+      },
+      "dflash2": {
+        "4": {
+          "generated_ids": [
+            12095,
+            13,
+            362,
+            6722,
+            2994,
+            19081,
+            1515,
+            4223,
+            3958,
+            8907,
+            4659,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.1668,
+          "tok_s_total": 0.8612,
+          "speedup_tok_s_vs_baseline": 2.042,
+          "tempos": {
+            "prefill_s": 3.649,
+            "decode_s": 10.285,
+            "total_s": 13.934,
+            "step_s": [
+              4.066,
+              4.069,
+              2.149
+            ],
+            "step_mediano_ms": 4066.4
+          },
+          "steps": 3,
+          "drafted_total": 12,
+          "accepted_total": 10,
+          "acceptance_rate": 0.8333,
+          "tau_aceitos_por_passo": 3.3333,
+          "tokens_emitidos_por_passo": 4.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 2,
+          "pages_256k_lidas": 5179,
+          "pages_256k_por_token": 431.5833,
+          "reducao_paginas_por_token": 1.948,
+          "bytes_por_token": 113136981.3,
+          "rss_pico_mb": 190.06,
+          "cache_durante": {
+            "page_hits": 6131,
+            "page_misses": 5179,
+            "evictions": 4636,
+            "bytes_read_disk": 1357643776,
+            "prefetch_loaded": 4752,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 12,
+            "hits": 12,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "8": {
+          "generated_ids": [
+            12095,
+            13,
+            362,
+            6722,
+            2994,
+            19081,
+            1515,
+            4223,
+            3958,
+            8907,
+            4659,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.8688,
+          "tok_s_total": 1.186,
+          "speedup_tok_s_vs_baseline": 3.271,
+          "tempos": {
+            "prefill_s": 3.696,
+            "decode_s": 6.421,
+            "total_s": 10.118,
+            "step_s": [
+              4.162,
+              2.259
+            ],
+            "step_mediano_ms": 3210.6
+          },
+          "steps": 2,
+          "drafted_total": 16,
+          "accepted_total": 11,
+          "acceptance_rate": 0.6875,
+          "tau_aceitos_por_passo": 5.5,
+          "tokens_emitidos_por_passo": 6.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 1,
+          "pages_256k_lidas": 3543,
+          "pages_256k_por_token": 295.25,
+          "reducao_paginas_por_token": 2.847,
+          "bytes_por_token": 77398016.0,
+          "rss_pico_mb": 189.15,
+          "cache_durante": {
+            "page_hits": 4008,
+            "page_misses": 3543,
+            "evictions": 3000,
+            "bytes_read_disk": 928776192,
+            "prefetch_loaded": 3168,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 16,
+            "hits": 16,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "16": {
+          "generated_ids": [
+            12095,
+            13,
+            362,
+            6722,
+            2994,
+            19081,
+            1515,
+            4223,
+            3958,
+            8907,
+            4659,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 3.8754,
+          "tok_s_total": 1.7851,
+          "speedup_tok_s_vs_baseline": 6.783,
+          "tempos": {
+            "prefill_s": 3.626,
+            "decode_s": 3.096,
+            "total_s": 6.722,
+            "step_s": [
+              3.096
+            ],
+            "step_mediano_ms": 3096.4
+          },
+          "steps": 1,
+          "drafted_total": 16,
+          "accepted_total": 12,
+          "acceptance_rate": 0.75,
+          "tau_aceitos_por_passo": 12.0,
+          "tokens_emitidos_por_passo": 12.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 0,
+          "pages_256k_lidas": 1907,
+          "pages_256k_por_token": 158.9167,
+          "reducao_paginas_por_token": 5.289,
+          "bytes_por_token": 41659050.7,
+          "rss_pico_mb": 192.25,
+          "cache_durante": {
+            "page_hits": 1877,
+            "page_misses": 1907,
+            "evictions": 1364,
+            "bytes_read_disk": 499908608,
+            "prefetch_loaded": 1584,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 16,
+            "hits": 16,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        }
+      },
+      "divergencias_por_K": {
+        "4": 0,
+        "8": 0,
+        "16": 0
+      },
+      "resposta_greedy": " Paris. A capital da Alemanha é Berlim."
+    },
+    {
+      "id": "continuacao_padrao",
+      "categoria": "continuacao",
+      "prompt": "Axia é rápida e local. Axia é segura e local. Axia é rápida e local. Axia é",
+      "prompt_tokens": 25,
+      "prompt_ids": [
+        37842,
+        685,
+        3958,
+        135290,
+        384,
+        2205,
+        13,
+        25171,
+        685,
+        3958,
+        4810,
+        5690,
+        384,
+        2205,
+        13,
+        25171,
+        685,
+        3958,
+        135290,
+        384,
+        2205,
+        13,
+        25171,
+        685,
+        3958
+      ],
+      "max_new_tokens": 12,
+      "baseline_1a1": {
+        "generated_ids": [
+          4810,
+          5690,
+          384,
+          2205,
+          13,
+          25171,
+          685,
+          3958,
+          135290,
+          384,
+          2205,
+          13
+        ],
+        "generated_tokens": 12,
+        "tok_s_decode": 0.5695,
+        "tok_s_total": 0.4733,
+        "tempos": {
+          "prefill_s": 4.286,
+          "decode_s": 21.07,
+          "total_s": 25.356,
+          "step_forward_s": [
+            1.907,
+            1.907,
+            1.92,
+            1.913,
+            1.911,
+            1.942,
+            1.913,
+            1.907,
+            1.912,
+            1.91,
+            1.906
+          ],
+          "step_forward_mediano_ms": 1911.2
+        },
+        "rss_pico_mb": 189.91,
+        "pages_256k_lidas": 10087.0,
+        "pages_256k_por_token": 840.583,
+        "bytes_read_disk": 2644246528,
+        "zero_mul_assembly": true
+      },
+      "dflash2": {
+        "4": {
+          "generated_ids": [
+            4810,
+            5690,
+            384,
+            2205,
+            13,
+            25171,
+            685,
+            3958,
+            135290,
+            384,
+            2205,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.1754,
+          "tok_s_total": 0.8291,
+          "speedup_tok_s_vs_baseline": 2.064,
+          "tempos": {
+            "prefill_s": 4.264,
+            "decode_s": 10.209,
+            "total_s": 14.473,
+            "step_s": [
+              4.033,
+              4.023,
+              2.153
+            ],
+            "step_mediano_ms": 4022.9
+          },
+          "steps": 3,
+          "drafted_total": 12,
+          "accepted_total": 10,
+          "acceptance_rate": 0.8333,
+          "tau_aceitos_por_passo": 3.3333,
+          "tokens_emitidos_por_passo": 4.0,
+          "correction_tokens": 1,
+          "bonus_tokens": 1,
+          "pages_256k_lidas": 5179,
+          "pages_256k_por_token": 431.5833,
+          "reducao_paginas_por_token": 1.948,
+          "bytes_por_token": 113136981.3,
+          "rss_pico_mb": 189.38,
+          "cache_durante": {
+            "page_hits": 6129,
+            "page_misses": 5179,
+            "evictions": 4636,
+            "bytes_read_disk": 1357643776,
+            "prefetch_loaded": 4752,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 12,
+            "hits": 12,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "8": {
+          "generated_ids": [
+            4810,
+            5690,
+            384,
+            2205,
+            13,
+            25171,
+            685,
+            3958,
+            135290,
+            384,
+            2205,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.8596,
+          "tok_s_total": 1.1167,
+          "speedup_tok_s_vs_baseline": 3.265,
+          "tempos": {
+            "prefill_s": 4.292,
+            "decode_s": 6.453,
+            "total_s": 10.746,
+            "step_s": [
+              4.203,
+              2.25
+            ],
+            "step_mediano_ms": 3226.5
+          },
+          "steps": 2,
+          "drafted_total": 16,
+          "accepted_total": 11,
+          "acceptance_rate": 0.6875,
+          "tau_aceitos_por_passo": 5.5,
+          "tokens_emitidos_por_passo": 6.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 1,
+          "pages_256k_lidas": 3543,
+          "pages_256k_por_token": 295.25,
+          "reducao_paginas_por_token": 2.847,
+          "bytes_por_token": 77398016.0,
+          "rss_pico_mb": 188.92,
+          "cache_durante": {
+            "page_hits": 4005,
+            "page_misses": 3543,
+            "evictions": 3000,
+            "bytes_read_disk": 928776192,
+            "prefetch_loaded": 3168,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 16,
+            "hits": 16,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "16": {
+          "generated_ids": [
+            4810,
+            5690,
+            384,
+            2205,
+            13,
+            25171,
+            685,
+            3958,
+            135290,
+            384,
+            2205,
+            13
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.4771,
+          "tok_s_total": 0.9652,
+          "speedup_tok_s_vs_baseline": 2.594,
+          "tempos": {
+            "prefill_s": 4.309,
+            "decode_s": 8.124,
+            "total_s": 12.433,
+            "step_s": [
+              5.022,
+              3.102
+            ],
+            "step_mediano_ms": 4061.9
+          },
+          "steps": 2,
+          "drafted_total": 32,
+          "accepted_total": 11,
+          "acceptance_rate": 0.3438,
+          "tau_aceitos_por_passo": 5.5,
+          "tokens_emitidos_por_passo": 6.0,
+          "correction_tokens": 1,
+          "bonus_tokens": 0,
+          "pages_256k_lidas": 3543,
+          "pages_256k_por_token": 295.25,
+          "reducao_paginas_por_token": 2.847,
+          "bytes_por_token": 77398016.0,
+          "rss_pico_mb": 191.37,
+          "cache_durante": {
+            "page_hits": 4005,
+            "page_misses": 3543,
+            "evictions": 3000,
+            "bytes_read_disk": 928776192,
+            "prefetch_loaded": 3168,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 32,
+            "hits": 32,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        }
+      },
+      "divergencias_por_K": {
+        "4": 0,
+        "8": 0,
+        "16": 0
+      },
+      "resposta_greedy": " segura e local. Axia é rápida e local."
+    },
+    {
+      "id": "codigo_repeticao",
+      "categoria": "codigo",
+      "prompt": "def soma(a, b):\n    return a + b\n\ndef soma(a, b):\n    return a + b\n\ndef soma(a, b):\n",
+      "prompt_tokens": 30,
+      "prompt_ids": [
+        750,
+        57759,
+        2877,
+        11,
+        293,
+        982,
+        262,
+        470,
+        264,
+        488,
+        293,
+        271,
+        750,
+        57759,
+        2877,
+        11,
+        293,
+        982,
+        262,
+        470,
+        264,
+        488,
+        293,
+        271,
+        750,
+        57759,
+        2877,
+        11,
+        293,
+        982
+      ],
+      "max_new_tokens": 12,
+      "baseline_1a1": {
+        "generated_ids": [
+          262,
+          470,
+          264,
+          488,
+          293,
+          271,
+          750,
+          57759,
+          2877,
+          11,
+          293,
+          982
+        ],
+        "generated_tokens": 12,
+        "tok_s_decode": 0.5712,
+        "tok_s_total": 0.4724,
+        "tempos": {
+          "prefill_s": 4.391,
+          "decode_s": 21.01,
+          "total_s": 25.401,
+          "step_forward_s": [
+            1.91,
+            1.904,
+            1.899,
+            1.918,
+            1.941,
+            1.902,
+            1.91,
+            1.9,
+            1.904,
+            1.9,
+            1.898
+          ],
+          "step_forward_mediano_ms": 1903.6
+        },
+        "rss_pico_mb": 191.04,
+        "pages_256k_lidas": 10087.0,
+        "pages_256k_por_token": 840.583,
+        "bytes_read_disk": 2644246528,
+        "zero_mul_assembly": true
+      },
+      "dflash2": {
+        "4": {
+          "generated_ids": [
+            262,
+            470,
+            264,
+            488,
+            293,
+            271,
+            750,
+            57759,
+            2877,
+            11,
+            293,
+            982
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.1733,
+          "tok_s_total": 0.8201,
+          "speedup_tok_s_vs_baseline": 2.054,
+          "tempos": {
+            "prefill_s": 4.404,
+            "decode_s": 10.228,
+            "total_s": 14.632,
+            "step_s": [
+              4.032,
+              4.051,
+              2.145
+            ],
+            "step_mediano_ms": 4031.7
+          },
+          "steps": 3,
+          "drafted_total": 12,
+          "accepted_total": 10,
+          "acceptance_rate": 0.8333,
+          "tau_aceitos_por_passo": 3.3333,
+          "tokens_emitidos_por_passo": 4.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 2,
+          "pages_256k_lidas": 5179,
+          "pages_256k_por_token": 431.5833,
+          "reducao_paginas_por_token": 1.948,
+          "bytes_por_token": 113136981.3,
+          "rss_pico_mb": 190.46,
+          "cache_durante": {
+            "page_hits": 6120,
+            "page_misses": 5179,
+            "evictions": 4636,
+            "bytes_read_disk": 1357643776,
+            "prefetch_loaded": 4752,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 12,
+            "hits": 12,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "8": {
+          "generated_ids": [
+            262,
+            470,
+            264,
+            488,
+            293,
+            271,
+            750,
+            57759,
+            2877,
+            11,
+            293,
+            982
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 1.876,
+          "tok_s_total": 1.1115,
+          "speedup_tok_s_vs_baseline": 3.284,
+          "tempos": {
+            "prefill_s": 4.4,
+            "decode_s": 6.397,
+            "total_s": 10.796,
+            "step_s": [
+              4.147,
+              2.25
+            ],
+            "step_mediano_ms": 3198.3
+          },
+          "steps": 2,
+          "drafted_total": 16,
+          "accepted_total": 11,
+          "acceptance_rate": 0.6875,
+          "tau_aceitos_por_passo": 5.5,
+          "tokens_emitidos_por_passo": 6.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 1,
+          "pages_256k_lidas": 3543,
+          "pages_256k_por_token": 295.25,
+          "reducao_paginas_por_token": 2.847,
+          "bytes_por_token": 77398016.0,
+          "rss_pico_mb": 190.61,
+          "cache_durante": {
+            "page_hits": 3991,
+            "page_misses": 3543,
+            "evictions": 3000,
+            "bytes_read_disk": 928776192,
+            "prefetch_loaded": 3168,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 16,
+            "hits": 16,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        },
+        "16": {
+          "generated_ids": [
+            262,
+            470,
+            264,
+            488,
+            293,
+            271,
+            750,
+            57759,
+            2877,
+            11,
+            293,
+            982
+          ],
+          "generated_tokens": 12,
+          "divergencias_greedy": 0,
+          "tok_s_decode": 3.8634,
+          "tok_s_total": 1.6005,
+          "speedup_tok_s_vs_baseline": 6.764,
+          "tempos": {
+            "prefill_s": 4.392,
+            "decode_s": 3.106,
+            "total_s": 7.498,
+            "step_s": [
+              3.106
+            ],
+            "step_mediano_ms": 3106.0
+          },
+          "steps": 1,
+          "drafted_total": 16,
+          "accepted_total": 12,
+          "acceptance_rate": 0.75,
+          "tau_aceitos_por_passo": 12.0,
+          "tokens_emitidos_por_passo": 12.0,
+          "correction_tokens": 0,
+          "bonus_tokens": 0,
+          "pages_256k_lidas": 1907,
+          "pages_256k_por_token": 158.9167,
+          "reducao_paginas_por_token": 5.289,
+          "bytes_por_token": 41659050.7,
+          "rss_pico_mb": 191.51,
+          "cache_durante": {
+            "page_hits": 1863,
+            "page_misses": 1907,
+            "evictions": 1364,
+            "bytes_read_disk": 499908608,
+            "prefetch_loaded": 1584,
+            "tensors_read": 0,
+            "rans_decodes": 0
+          },
+          "zero_mul_assembly": true,
+          "drafter": {
+            "tipo": "NGramDrafter+PromptLookup",
+            "max_order": 4,
+            "calls": 16,
+            "hits": 16,
+            "fallbacks": 0,
+            "ram_extra_bytes": 0
+          }
+        }
+      },
+      "divergencias_por_K": {
+        "4": 0,
+        "8": 0,
+        "16": 0
+      },
+      "resposta_greedy": "    return a + b\n\ndef soma(a, b):\n"
+    }
+  ],
+  "agregado_por_K": {
+    "4": {
+      "tau_medio_aceitos_por_passo": 3.3333,
+      "taxa_aceitacao_media": 0.8333,
+      "tok_s_decode_medio": 1.1718,
+      "speedup_tok_s_medio": 2.053,
+      "speedup_tok_s_min": 2.042,
+      "reducao_paginas_medio": 1.948,
+      "reducao_paginas_min": 1.948,
+      "pages_256k_por_token_medio": 431.583
+    },
+    "8": {
+      "tau_medio_aceitos_por_passo": 5.5,
+      "taxa_aceitacao_media": 0.6875,
+      "tok_s_decode_medio": 1.8681,
+      "speedup_tok_s_medio": 3.274,
+      "speedup_tok_s_min": 3.265,
+      "reducao_paginas_medio": 2.847,
+      "reducao_paginas_min": 2.847,
+      "pages_256k_por_token_medio": 295.25
+    },
+    "16": {
+      "tau_medio_aceitos_por_passo": 9.8333,
+      "taxa_aceitacao_media": 0.6146,
+      "tok_s_decode_medio": 3.072,
+      "speedup_tok_s_medio": 5.38,
+      "speedup_tok_s_min": 2.594,
+      "reducao_paginas_medio": 4.475,
+      "reducao_paginas_min": 2.847,
+      "pages_256k_por_token_medio": 204.361
+    }
+  },
+  "summary": {
+    "prompts_total": 3,
+    "configs_depths": [
+      4,
+      8,
+      16
+    ],
+    "zero_divergencias_greedy": true,
+    "divergencias_total": 0,
+    "sampling_rejection_exato": true,
+    "sampling_exactness": {
+      "ok": true,
+      "n": 4000,
+      "p": [
+        0.2,
+        0.29999999999999993,
+        0.5
+      ],
+      "empirical": [
+        0.208,
+        0.296,
+        0.496
+      ],
+      "max_abs_err": 0.008,
+      "acceptance_rate": 0.9437,
+      "target_probs_top_p_ok": true,
+      "metodo": "rejection sampling exato (Leviathan et al.) com q esparso normalizado"
+    },
+    "tau_medio_K4": 3.3333,
+    "tau_medio_K8": 5.5,
+    "tau_medio_K16": 9.8333,
+    "speedup_tok_s_K4": 2.053,
+    "speedup_tok_s_K8": 3.274,
+    "speedup_tok_s_K16": 5.38,
+    "reducao_paginas_K4": 1.948,
+    "reducao_paginas_K8": 2.847,
+    "reducao_paginas_K16": 4.475,
+    "melhor_K": 16,
+    "rss_pico_mb_max": 192.25,
+    "rss_limite_200mib_ok": true,
+    "zero_mul_assembly": true,
+    "projecao_perfil_c": {
+      "tipo": "projecao_calibrada_io_bound_nao_medida",
+      "hardware_alvo": "Kimi-K3.1-Pro 2,78T / 1,561 TB / 93L / 96S — Perfil C (8 GiB quentes + páginas frias 256 KiB) em NVMe PCIe 3.0",
+      "nvme_banda_efetiva_gbs": 3.0,
+      "page_size": 262144,
+      "fator_reducao_paginas_por_token_K16": 4.475,
+      "tok_s_proxy_dflash2_K16": 3.072,
+      "cenarios": {
+        "0.005": {
+          "fracao_ativa_assumida": 0.005,
+          "cold_gb_por_token": 7.76,
+          "paginas_256k_por_token_baseline": 29609.9,
+          "tok_s_baseline_1a1": 0.3865,
+          "tok_s_projetado_dflash2": 1.7296
+        },
+        "0.015": {
+          "fracao_ativa_assumida": 0.015,
+          "cold_gb_por_token": 23.29,
+          "paginas_256k_por_token_baseline": 88829.6,
+          "tok_s_baseline_1a1": 0.1288,
+          "tok_s_projetado_dflash2": 0.5765
+        },
+        "0.030": {
+          "fracao_ativa_assumida": 0.03,
+          "cold_gb_por_token": 46.57,
+          "paginas_256k_por_token_baseline": 177659.2,
+          "tok_s_baseline_1a1": 0.0644,
+          "tok_s_projetado_dflash2": 0.2883
+        }
+      },
+      "nota": "Projeção calibrada pelo fator de redução de páginas/token medido no proxy real; não substitui medição no Kimi-K3.1-Pro."
+    },
+    "all_gates_ok": true
+  },
+  "ok": true
+}

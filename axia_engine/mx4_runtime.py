@@ -782,6 +782,62 @@ class MX4Engine:
                 blocks, scales, acts_q, int(rows), bpr, int(e))
         return logits
 
+    def _logits_batch(self, Xf: np.ndarray) -> np.ndarray:
+        """Logits [N, vocab] em uma passada pelas páginas dos grupos de embedding."""
+        Xf = np.asarray(Xf, dtype=np.float64)
+        N = int(Xf.shape[0])
+        if N == 0:
+            return np.zeros((0, self.vocab), dtype=np.float64)
+        bpr = self.hidden // 32
+        aq = np.empty((N, self.hidden), dtype=np.int32)
+        ex = np.empty(N, dtype=np.int32)
+        for t in range(N):
+            q, e = self._quant_act_q(Xf[t])
+            aq[t] = q
+            ex[t] = e
+        logits = np.empty((N, self.vocab), dtype=np.float64)
+        for g in self._group_keys:
+            name, r0, rows = self.embed_groups[g]
+            rec = self.reader.tensors[name]
+            raw = self.reader.read_tensor_raw(name)
+            nb = int(rec["n_blocks"])
+            blocks = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(nb, 16)
+            scales = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8)
+            logits[:, r0:r0 + rows] = self.native.matmat_qfix_f64(
+                blocks, scales, aq, ex, int(rows), bpr)
+        return logits
+
+    def _logits_batch_argmax(self, Xf: np.ndarray) -> Dict[str, Any]:
+        """Argmax (e max logit) por token sem materializar [N, vocab] (RSS baixo)."""
+        Xf = np.asarray(Xf, dtype=np.float64)
+        N = int(Xf.shape[0])
+        if N == 0:
+            return {"argmax": np.zeros(0, dtype=np.int64), "max_logit": np.zeros(0, dtype=np.float64)}
+        bpr = self.hidden // 32
+        aq = np.empty((N, self.hidden), dtype=np.int32)
+        ex = np.empty(N, dtype=np.int32)
+        for t in range(N):
+            q, e = self._quant_act_q(Xf[t])
+            aq[t] = q
+            ex[t] = e
+        best_val = np.full(N, -np.inf, dtype=np.float64)
+        best_tok = np.zeros(N, dtype=np.int64)
+        rows_idx = np.arange(N)
+        for g in self._group_keys:
+            name, r0, rows = self.embed_groups[g]
+            rec = self.reader.tensors[name]
+            raw = self.reader.read_tensor_raw(name)
+            nb = int(rec["n_blocks"])
+            blocks = np.frombuffer(raw[: nb * 16], dtype=np.uint8).reshape(nb, 16)
+            scales = np.frombuffer(raw[nb * 16: nb * 16 + nb], dtype=np.uint8)
+            out = self.native.matmat_qfix_f64(blocks, scales, aq, ex, int(rows), bpr)
+            idx = np.argmax(out, axis=1)
+            vals = out[rows_idx, idx]
+            mask = vals > best_val
+            best_val = np.where(mask, vals, best_val)
+            best_tok = np.where(mask, r0 + idx, best_tok)
+        return {"argmax": best_tok, "max_logit": best_val}
+
     def forward_token(self, token_id: int, pos: int, caches: List[Dict[str, np.ndarray]],
                       need_logits: bool = False) -> Optional[np.ndarray]:
         x = self._embed_row(int(token_id))
@@ -873,6 +929,80 @@ class MX4Engine:
             self._prefetch_wait()
         xf = self._rmsnorm(X[-1], "model.norm.weight")
         return self._logits(xf)
+
+    def forward_batch(self, tokens: Sequence[int], start_pos: int,
+                      caches: List[Dict[str, np.ndarray]],
+                      need_logits: bool = True,
+                      logits_mode: str = "full") -> Any:
+        """Verifica L tokens em lote a partir de `start_pos` (prefixo no KV cache).
+
+        Usado pelo DFlash2: uma única varredura de páginas com matmat_qfix_f64
+        (0-MUL) devolve logits [L, vocab] para toda a janela especulativa.
+        Quando `need_logits=False`, retorna None (apenas atualiza o KV cache).
+        """
+        ids = [int(t) for t in tokens]
+        T = len(ids)
+        P = int(start_pos)
+        if T == 0:
+            return np.zeros((0, self.vocab), dtype=np.float64) if need_logits else None
+        self._ensure_rope(P + T)
+        pf = self.enable_prefetch
+        if pf:
+            self._prefetch_start(0)
+        X = self._embed_rows_batch(ids)
+        for i in range(self.n_layers):
+            if pf:
+                self._prefetch_wait()
+            mats = self._load_layer_mxfp4(i)
+            if pf:
+                self._prefetch_start(i + 1)
+            pfx = f"model.layers.{i}."
+            Xn = self._rmsnorm_rows(X, pfx + "input_layernorm.weight")
+            q = self._matmat_pre(mats["self_attn.q_proj.weight"], Xn)
+            k = self._matmat_pre(mats["self_attn.k_proj.weight"], Xn)
+            v = self._matmat_pre(mats["self_attn.v_proj.weight"], Xn)
+            qh = q.reshape(T, self.n_heads, self.head_dim)
+            kh = k.reshape(T, self.n_kv, self.head_dim)
+            vh = v.reshape(T, self.n_kv, self.head_dim)
+            cos = self.cos_tab[P:P + T][:, None, :]
+            sin = self.sin_tab[P:P + T][:, None, :]
+            qh = qh * cos + _rotate_half_np(qh) * sin
+            kh = kh * cos + _rotate_half_np(kh) * sin
+            caches[i]["k"][:, P:P + T, :] = kh.transpose(1, 0, 2)
+            caches[i]["v"][:, P:P + T, :] = vh.transpose(1, 0, 2)
+            total = P + T
+            kc = caches[i]["k"][:, :total, :]
+            vc = caches[i]["v"][:, :total, :]
+            if self.n_kv != self.n_heads:
+                rep = self.n_heads // self.n_kv
+                kc = np.repeat(kc, rep, axis=0)
+                vc = np.repeat(vc, rep, axis=0)
+            scores = np.einsum("thd,hsd->hts", qh, kc) / math.sqrt(float(self.head_dim))
+            if total > 1:
+                qpos = np.arange(P, P + T)[:, None]
+                kpos = np.arange(total)[None, :]
+                mask = kpos > qpos
+                scores = np.where(mask[None, :, :], -1e9, scores)
+            m = np.max(scores, axis=2, keepdims=True)
+            p = np.exp(scores - m)
+            p = p / np.sum(p, axis=2, keepdims=True)
+            ctx = np.einsum("hts,hsd->thd", p, vc).reshape(T, self.hidden)
+            attn_out = self._matmat_pre(mats["self_attn.o_proj.weight"], ctx)
+            X = X + attn_out
+            X2 = self._rmsnorm_rows(X, pfx + "post_attention_layernorm.weight")
+            gate = self._matmat_pre(mats["mlp.gate_proj.weight"], X2)
+            up = self._matmat_pre(mats["mlp.up_proj.weight"], X2)
+            act = _silu_np(gate) * up
+            X = X + self._matmat_pre(mats["mlp.down_proj.weight"], act)
+            del mats, Xn, q, k, v, qh, kh, vh, scores, p, ctx, attn_out, X2, gate, up, act
+        if pf:
+            self._prefetch_wait()
+        if not need_logits:
+            return None
+        Xf = self._rmsnorm_rows(X, "model.norm.weight")
+        if str(logits_mode) == "argmax":
+            return self._logits_batch_argmax(Xf)
+        return self._logits_batch(Xf)
 
     def _sample(self, logits: np.ndarray, temperature: float, top_p: float,
                 rng: np.random.Generator) -> Tuple[int, Dict[str, Any]]:
