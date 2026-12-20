@@ -19,6 +19,84 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 AXIA_VERSION = "0.4.1-alpha"
 
 
+
+
+# ---------------------------------------------------------------------------
+# v0.5 — isolamento obrigatório de dados (ARIA_DATA_DIR / ARIA_DB_PATH / ARIA_CONFIG_PATH)
+# ---------------------------------------------------------------------------
+ARIA_SETTINGS_DEFAULT = "aria_settings.json"
+ARIA_CORE_DB_REL = ".aria/desktop/aria_core_db.json"
+
+
+def _env_aria(nome: str) -> str:
+    try:
+        return os.environ.get(nome, "").strip()
+    except Exception:
+        return ""
+
+
+def _workdir_inside_repo(workdir: Any) -> bool:
+    try:
+        wd = Path(str(workdir)).resolve() if workdir is not None else Path.cwd().resolve()
+        repo = REPO_ROOT.resolve()
+        return wd == repo or repo in wd.parents
+    except Exception:
+        return False
+
+
+def resolver_dados(caminho: str, workdir: Any = None, *, para_escrita: bool = False) -> Path:
+    """Resolve caminho de DADOS do app (.aria/... e aria_settings.json).
+
+    Em testes automatizados (workdir dentro do repo + ARIA_* definidos) os dados
+    são redirecionados para fora do repositório. Workdirs temporários explícitos
+    fora do repo continuam isolados naturalmente no próprio workdir.
+    """
+    p = Path(str(caminho))
+    if p.is_absolute():
+        return p
+    rel = p.as_posix()
+    wd = Path(str(workdir)).resolve() if workdir is not None else (REPO_ROOT.resolve() if False else Path.cwd().resolve())
+    data_like = (rel == ARIA_SETTINGS_DEFAULT or "aria_core_db" in rel
+                 or rel == ".aria" or rel.startswith(".aria/"))
+    if _workdir_inside_repo(workdir):
+        cfg = _env_aria("ARIA_CONFIG_PATH")
+        db = _env_aria("ARIA_DB_PATH")
+        data = _env_aria("ARIA_DATA_DIR")
+        if rel == ARIA_SETTINGS_DEFAULT and cfg:
+            return Path(cfg)
+        if "aria_core_db" in rel and db:
+            return Path(db)
+        if (rel == ".aria" or rel.startswith(".aria/")) and data:
+            base = Path(data)
+            rest = rel[len(".aria/"):] if rel.startswith(".aria/") else ""
+            return (base / rest) if rest else base
+    if para_escrita or data_like:
+        # dados do app (.aria/... e aria_settings.json) nunca caem no fallback do repo real
+        base_wd = Path(str(workdir)) if workdir is not None else wd
+        return base_wd / p
+    return resolver_caminho(str(caminho), workdir)
+
+
+def arquivo_data_url(caminho: str, workdir: Any = None) -> str:
+    """Conector mínimo: lê imagem local (.png/.jpg/.jpeg/.webp) e devolve data URL (até 8 MiB)."""
+    try:
+        import base64
+        p = resolver_caminho(str(caminho), workdir)
+        if not p.is_file():
+            return ""
+        ext = p.suffix.lower()
+        mimes = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+        mime = mimes.get(ext)
+        if not mime:
+            return ""
+        if p.stat().st_size > 8 * 1024 * 1024:
+            return ""
+        raw = p.read_bytes()
+        return "data:" + mime + ";base64," + base64.b64encode(raw).decode("ascii")
+    except Exception:
+        return ""
+
+
 def versao() -> str:
     return AXIA_VERSION
 
@@ -51,7 +129,9 @@ def apagar_dados(caminho: str, workdir: Any = None) -> bool:
         if p.is_absolute():
             cand = p
         else:
-            cand = (Path(workdir) / p) if workdir is not None and (Path(workdir) / p).exists() else (REPO_ROOT / p)
+            cand = resolver_dados(str(caminho), workdir, para_escrita=False)
+            if not cand.exists() and not _workdir_inside_repo(workdir):
+                cand = (Path(workdir) / p) if workdir is not None and (Path(workdir) / p).exists() else (REPO_ROOT / p)
         if cand.is_file():
             cand.unlink()
             return True
@@ -72,6 +152,9 @@ def arquivo_existe(caminho: str, workdir: Any = None) -> bool:
         p = Path(str(caminho))
         if p.is_absolute():
             return p.exists()
+        cand = resolver_dados(str(caminho), workdir, para_escrita=False)
+        if cand.exists():
+            return True
         if workdir is not None and (Path(workdir) / p).exists():
             return True
         return (REPO_ROOT / p).exists()
@@ -86,10 +169,14 @@ def listar_arquivos(diretorio: str, extensao: str = "", workdir: Any = None) -> 
         base = None
         if d.is_absolute():
             base = d
-        elif workdir is not None and (Path(workdir) / d).is_dir():
-            base = Path(workdir) / d
         else:
-            base = REPO_ROOT / d
+            cand = resolver_dados(str(diretorio), workdir, para_escrita=False)
+            if cand.is_dir():
+                base = cand
+            elif workdir is not None and (Path(workdir) / d).is_dir():
+                base = Path(workdir) / d
+            else:
+                base = REPO_ROOT / d
         if not base.is_dir():
             return []
         ext = str(extensao or "").lower()
@@ -131,7 +218,7 @@ def resolver_caminho(caminho: str, workdir: Any = None) -> Path:
 
 
 def ler_config(caminho: str, workdir: Any = None) -> Dict[str, Any]:
-    p = resolver_caminho(caminho, workdir)
+    p = resolver_dados(caminho, workdir, para_escrita=False)
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
@@ -166,8 +253,13 @@ def modo_instalacao(workdir: Any = None) -> str:
 
 def criar_diretorio(caminho: str, workdir: Any = None) -> bool:
     try:
-        base = _base_update(workdir)
         p = Path(str(caminho))
+        if not p.is_absolute() and _workdir_inside_repo(workdir) and (
+                p.as_posix() == ".aria" or p.as_posix().startswith(".aria/")):
+            alvo = resolver_dados(str(caminho), workdir, para_escrita=True)
+            alvo.mkdir(parents=True, exist_ok=True)
+            return True
+        base = _base_update(workdir)
         alvo = (p if p.is_absolute() else (base / p))
         if not _dentro(base, alvo):
             return False
@@ -267,7 +359,7 @@ def iniciar_atualizador_instalado(caminho_exe: str, workdir: Any = None) -> bool
 
 
 def ler_texto(caminho: str, workdir: Any = None) -> str:
-    p = resolver_caminho(caminho, workdir)
+    p = resolver_dados(caminho, workdir, para_escrita=False)
     try:
         return p.read_text(encoding="utf-8")
     except Exception:

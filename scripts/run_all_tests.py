@@ -20,8 +20,10 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -72,6 +74,12 @@ def last_meaningful_line(output: str) -> str:
 def run_one(test_file: Path, live: bool, verbose: bool, timeout_s: int) -> Tuple[int, str, Dict[str, int]]:
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
+    # v0.5.0: isolamento obrigatório do banco/config reais da Aria em todo subprocesso de teste
+    iso_root = Path(tempfile.mkdtemp(prefix="aria_test_iso_"))
+    env["ARIA_DATA_DIR"] = str(iso_root / ".aria")
+    env["ARIA_DB_PATH"] = str(iso_root / "aria_core_db.json")
+    env["ARIA_CONFIG_PATH"] = str(iso_root / "aria_settings.json")
+    env["ARIA_TEST_ISOLATED"] = "1"
     if live:
         env["AXIA_TEST_LIVE_LLM"] = "1"
     else:
@@ -80,22 +88,25 @@ def run_one(test_file: Path, live: bool, verbose: bool, timeout_s: int) -> Tuple
            "-p", "no:cacheprovider"]
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
-            cmd, cwd=str(test_file.parent), env=env, capture_output=True,
-            text=True, encoding="utf-8", errors="replace", timeout=timeout_s,
-        )
-        rc = proc.returncode
-        out = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
-    except subprocess.TimeoutExpired:
-        rc = 124
-        out = f"TIMEOUT apos {timeout_s}s"
-    elapsed = time.perf_counter() - t0
-    if verbose and rc != 0:
-        print(out)
-    summary = parse_summary(out)
-    line = last_meaningful_line(out) or f"rc={rc}"
-    line = f"{line} [{elapsed:.2f}s]"
-    return rc, line, summary
+        try:
+            proc = subprocess.run(
+                cmd, cwd=str(test_file.parent), env=env, capture_output=True,
+                text=True, encoding="utf-8", errors="replace", timeout=timeout_s,
+            )
+            rc = proc.returncode
+            out = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        except subprocess.TimeoutExpired:
+            rc = 124
+            out = f"TIMEOUT apos {timeout_s}s"
+        elapsed = time.perf_counter() - t0
+        if verbose and rc != 0:
+            print(out)
+        summary = parse_summary(out)
+        line = last_meaningful_line(out) or f"rc={rc}"
+        line = f"{line} [{elapsed:.2f}s]"
+        return rc, line, summary
+    finally:
+        shutil.rmtree(iso_root, ignore_errors=True)
 
 
 def main(argv: List[str] | None = None) -> int:

@@ -36,8 +36,9 @@ build/
 axia_lang_out/
 .axia_chat/
 
-# Aria: sessao local, build da UI e logs de runtime
+# Aria: sessao local, config persistente, build da UI e logs de runtime
 .aria/
+aria_settings.json
 aria/ui/build/
 
 # Python packaging

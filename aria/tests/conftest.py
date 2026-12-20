@@ -23,3 +23,22 @@ def pytest_addoption(parser):
 @pytest.fixture(scope="session")
 def live_web(request) -> bool:
     return bool(request.config.getoption("--live-web")) or os.environ.get("ARIA_LIVE_WEB", "") == "1"
+
+
+@pytest.fixture(autouse=True)
+def aria_isolate_real_db(tmp_path, monkeypatch):
+    """Garante que todo teste da Aria use banco/config isolados em tmp_path.
+
+    Redireciona ARIA_DATA_DIR / ARIA_DB_PATH / ARIA_CONFIG_PATH; nenhum teste
+    pode sujar `.aria/` nem `aria_settings.json` do usuário real.
+    """
+    iso = tmp_path / ".aria_test_isolation"
+    iso.mkdir(parents=True, exist_ok=True)
+    data_dir = iso / ".aria"
+    db_path = iso / "aria_core_db.json"
+    config_path = iso / "aria_settings.json"
+    monkeypatch.setenv("ARIA_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ARIA_DB_PATH", str(db_path))
+    monkeypatch.setenv("ARIA_CONFIG_PATH", str(config_path))
+    monkeypatch.setenv("ARIA_TEST_ISOLATED", "1")
+    return {"data_dir": data_dir, "db_path": db_path, "config_path": config_path}

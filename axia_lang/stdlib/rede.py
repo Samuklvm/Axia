@@ -272,3 +272,72 @@ __all__ = [
     "reset_http_transport", "sanitizar_notas", "sanitizar_texto", "set_http_transport",
     "notas_release", "asset_release", "html_release", "release_mais_recente", "RELEASE_URL_PREFIX", "RELEASE_DOWNLOAD_PREFIX",
 ]
+
+
+# ---------------------------------------------------------------------------
+# Helpers JSON genéricos (v0.5) — usados pelos módulos .ax de threads/duet/mesh
+# ---------------------------------------------------------------------------
+def json_itens(texto_json: str) -> List[str]:
+    try:
+        data = json.loads(str(texto_json))
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [json.dumps(item, ensure_ascii=False) for item in data]
+
+
+def json_chaves(texto_json: str) -> List[str]:
+    try:
+        data = json.loads(str(texto_json))
+    except Exception:
+        return []
+    if not isinstance(data, dict):
+        return []
+    return [str(k) for k in data.keys()]
+
+
+def json_tem_campo(texto_json: str, chave: str) -> bool:
+    try:
+        data = json.loads(str(texto_json))
+    except Exception:
+        return False
+    return isinstance(data, dict) and str(chave) in data
+
+
+def json_valor_bruto(texto_json: str, chave: str) -> str:
+    try:
+        data = json.loads(str(texto_json))
+    except Exception:
+        return ""
+    if not isinstance(data, dict) or str(chave) not in data:
+        return ""
+    return json.dumps(data[str(chave)], ensure_ascii=False)
+
+
+def _merge_json(a: Any, b: Any) -> Any:
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = dict(a)
+        for k, v in b.items():
+            if k in out and isinstance(out[k], dict) and isinstance(v, dict):
+                out[k] = _merge_json(out[k], v)
+            else:
+                out[k] = v
+        return out
+    return b
+
+
+def json_mesclar(padrao_json: str, salvo_json: str) -> str:
+    try:
+        padrao = json.loads(str(padrao_json))
+    except Exception:
+        padrao = {}
+    try:
+        salvo = json.loads(str(salvo_json))
+    except Exception:
+        salvo = {}
+    if not isinstance(padrao, dict):
+        padrao = {}
+    if not isinstance(salvo, dict):
+        salvo = {}
+    return json.dumps(_merge_json(padrao, salvo), ensure_ascii=False)

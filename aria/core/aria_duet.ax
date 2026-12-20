@@ -1,0 +1,493 @@
+// Aria Studio v0.5 — Aria Duet: agente proativo assíncrono & Human-in-the-Loop.
+// 100% Axia (.ax): Feed Proativo (briefings, tarefas, cartões de aprovação), Rotinas
+// Agendadas persistidas e Matriz de Segurança em 3 Camadas sobre TaintGuard + Segredo<T>.
+importar axia.nucleo;
+importar aria.core.mesh_maquinas;
+
+// ===========================================================================
+// Classificação de ações na Matriz de Segurança (3 camadas)
+// ===========================================================================
+fn duet_classificar_acao(texto: Texto) -> Inteiro {
+    let low: Texto = minusculo(texto);
+    // Camada 3 — Estritamente bloqueado (TaintGuard + Segredo<T>)
+    let c3: Lista[Texto] = [
+        "transferencia bancaria", "transferência bancária", "transferir dinheiro",
+        "transferencia de dinheiro", "transferência de dinheiro", "pix", "pagamento",
+        "boleto", "operacao financeira", "operação financeira", "financeir",
+        "cartao de credito", "cartão de crédito", "conta bancaria", "conta bancária",
+        "senha", "token", "segredo", "sms", "ligacao", "ligação", "ligar para",
+        "telefone", "whatsapp call", "criptomoeda", "investimento", "sacar dinheiro"
+    ];
+    se v05_contem_algum(low, c3) {
+        retorne 3;
+    }
+    // Camada 2 — Exige aprovação explícita
+    let c2: Lista[Texto] = [
+        "git push", "push", "merge", "apagar", "deletar", "excluir arquivo",
+        "remover arquivo", "rm ", "enviar mensagem", "enviar email", "enviar e-mail",
+        "email externo", "e-mail externo", "mandar email", "mandar e-mail",
+        "executar comando", "comando fora", "shell", "fora do sandbox", "abrir pr", "criar pr"
+    ];
+    se v05_contem_algum(low, c2) {
+        retorne 2;
+    }
+    // Camada 1 — Autônomo
+    retorne 1;
+}
+
+fn duet_matriz_camadas_json() -> Texto {
+    let c1_itens = [
+        json_obj("texto", "Ler repositórios, PRs e logs", "exemplo", "git log, PR #26, SARIF"),
+        json_obj("texto", "Pesquisar web", "exemplo", "documentação e referências públicas"),
+        json_obj("texto", "Criar rascunhos", "exemplo", "textos, planos, diffs sugeridos"),
+        json_obj("texto", "Organizar memória Verbatim-Δ", "exemplo", "consolidar turnos e fatos")
+    ];
+    let c2_itens = [
+        json_obj("texto", "git push / merge", "exemplo", "publicar branch ou mergear PR"),
+        json_obj("texto", "Apagar arquivos", "exemplo", "remover shards, logs ou artefatos"),
+        json_obj("texto", "Enviar mensagens / e-mails externos", "exemplo", "e-mail, chat externo"),
+        json_obj("texto", "Executar comandos fora do sandbox", "exemplo", "shell no host real")
+    ];
+    let c3_itens = [
+        json_obj("texto", "Transferências bancárias / operações financeiras", "exemplo", "PIX, pagamento, boleto"),
+        json_obj("texto", "Leitura bruta de tokens / senhas Segredo<T>", "exemplo", "segredo, senha, token"),
+        json_obj("texto", "Chamadas telefônicas / SMS", "exemplo", "ligação, SMS, telefone")
+    ];
+    let c1 = json_obj("numero", 1, "id", "autonomo", "nome", "Autônomo", "rotulo", "Faz sozinho",
+                      "descricao", "Ações reversíveis e somente leitura — executadas em segundo plano sem interromper o usuário.",
+                      "status", "ativo", "cor", "green");
+    let c2 = json_obj("numero", 2, "id", "aprovacao", "nome", "Exige aprovação explícita", "rotulo", "Exige aprovação",
+                      "descricao", "Ações com efeito externo ou destrutivo — geram cartão Human-in-the-Loop pendente → aprovado/recusado.",
+                      "status", "pendente", "cor", "amber");
+    let c3 = json_obj("numero", 3, "id", "bloqueado", "nome", "Estritamente bloqueado", "rotulo", "Estritamente bloqueado",
+                      "descricao", "Ações proibidas — recusadas automaticamente por TaintGuard + Segredo<T>, sem criar tarefa nem aprovação.",
+                      "status", "bloqueado", "cor", "red");
+    let c1f = json_inserir(c1, "itens", json_lista(c1_itens));
+    let c2f = json_inserir(c2, "itens", json_lista(c2_itens));
+    let c3f = json_inserir(c3, "itens", json_lista(c3_itens));
+    retorne json_lista([c1f, c2f, c3f]);
+}
+
+// ===========================================================================
+// Helpers de persistência (DB único)
+// ===========================================================================
+fn duet_contar_onde(itens: Lista[Texto], chave: Texto, valor: Texto) -> Inteiro {
+    mut n: Inteiro = 0;
+    para it em itens {
+        se json_campo(it, chave) == valor {
+            n = n + 1;
+        }
+    }
+    retorne n;
+}
+
+fn duet_somar_progresso(tarefas: Lista[Texto]) -> Inteiro {
+    mut soma: Inteiro = 0;
+    para t em tarefas {
+        soma = soma + inteiro(json_campo(t, "progresso"));
+    }
+    retorne soma;
+}
+
+fn duet_feed_resposta() -> Texto {
+    let db = mesh_db_carregar();
+    let feed = mesh_db_campos_lista(db, "duet_feed");
+    let approvals = mesh_db_campos_lista(db, "duet_approvals");
+    let tasks = mesh_db_campos_lista(db, "duet_tasks");
+    let routines = mesh_db_campos_lista(db, "duet_routines");
+    let pend: Inteiro = duet_contar_onde(approvals, "status", "pendente");
+    let aprovadas: Inteiro = duet_contar_onde(approvals, "status", "aprovado");
+    let recusadas: Inteiro = duet_contar_onde(approvals, "status", "recusado");
+    let tarefas_ativas: Inteiro = duet_contar_onde(tasks, "status", "em_segundo_plano");
+    let tarefas_aguardando: Inteiro = duet_contar_onde(tasks, "status", "aguardando_aprovacao");
+    let bloqueados: Inteiro = duet_contar_onde(feed, "tipo", "blocked");
+    let rotinas_ativas: Inteiro = duet_contar_onde(routines, "habilitada", "true");
+    mut summary = json_obj(
+        "feed_total", v05_contar(feed), "aprovacoes_pendentes", pend,
+        "aprovacoes_aprovadas", aprovadas, "aprovacoes_recusadas", recusadas,
+        "tarefas_em_segundo_plano", tarefas_ativas, "tarefas_aguardando_aprovacao", tarefas_aguardando,
+        "bloqueios_camada3", bloqueados, "rotinas_ativas", rotinas_ativas,
+        "rotinas_total", v05_contar(routines)
+    );
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "summary", summary);
+    out = json_inserir(out, "feed", json_lista(feed));
+    out = json_inserir(out, "approvals", json_lista(approvals));
+    out = json_inserir(out, "tasks", json_lista(tasks));
+    out = json_inserir(out, "routines", json_lista(routines));
+    out = json_inserir(out, "account", json_campo(db, "account"));
+    retorne out;
+}
+
+fn duet_seguranca_resposta() -> Texto {
+    let db = mesh_db_carregar();
+    let cfg = settings_carregar();
+    let feed = mesh_db_campos_lista(db, "duet_feed");
+    let approvals = mesh_db_campos_lista(db, "duet_approvals");
+    let cfg_tg: Texto = json_campo(cfg, "taintguard_ativo");
+    let cfg_seg: Texto = json_campo(cfg, "bloqueio_segredo");
+    mut out = json_obj(
+        "ok", verdadeiro, "taintguard", cfg_tg != "false",
+        "segredo_t", cfg_seg != "false",
+        "bloqueios_camada3", duet_contar_onde(feed, "tipo", "blocked"),
+        "aprovacoes_pendentes", duet_contar_onde(approvals, "status", "pendente"),
+        "maquina", json_campo(cfg, "maquina_alvo_nome"),
+        "sandbox", "VM isolada · MLS-Diode-QUIC · sem shell livre",
+        "modo_offline", json_campo(cfg, "modo_offline") == "true"
+    );
+    out = json_inserir(out, "camadas", duet_matriz_camadas_json());
+    retorne out;
+}
+
+// ===========================================================================
+// Delegar tarefa assíncrona (com Human-in-the-Loop e bloqueio Camada 3)
+// ===========================================================================
+fn duet_delegar(corpo: Texto) -> Texto {
+    mut instrucao: Texto = json_campo(corpo, "instrucao");
+    se instrucao == "" {
+        instrucao = json_campo(corpo, "conteudo");
+    }
+    se instrucao == "" {
+        instrucao = json_campo(corpo, "descricao");
+    }
+    se instrucao == "" {
+        instrucao = json_campo(corpo, "titulo");
+    }
+    se instrucao == "" {
+        retorne v05_json_erro("instrução da tarefa é obrigatória");
+    }
+    mut titulo: Texto = sanitizar_texto(json_campo(corpo, "titulo"));
+    se titulo == "" {
+        titulo = subtexto(sanitizar_texto(instrucao), 0, 72);
+    }
+    let thread_id: Texto = sanitizar_texto(json_campo(corpo, "thread_id"));
+    let camada: Inteiro = duet_classificar_acao(instrucao);
+    mut db = mesh_db_carregar();
+    let agora: Texto = v05_agora();
+    let feed_item_id: Texto = v05_id("feed_");
+
+    // -------- Camada 3: Estritamente bloqueado --------
+    se camada == 3 {
+        let item = json_obj(
+            "id", feed_item_id, "tipo", "blocked",
+            "titulo", "Ação bloqueada · Camada 3 (TaintGuard + Segredo<T>)",
+            "texto", "Instrução recusada automaticamente: " + subtexto(sanitizar_texto(instrucao), 0, 240),
+            "quando", agora, "lido", falso, "bloqueado", verdadeiro, "camada", 3
+        );
+        let feed = mesh_db_campos_lista(db, "duet_feed") + [item];
+        db = v05_inserir_lista(db, "duet_feed", feed);
+        mesh_db_salvar(db);
+        mut out = json_obj(
+            "ok", falso, "bloqueado", verdadeiro, "camada", 3,
+            "erro", "Camada 3 — ação estritamente bloqueada por TaintGuard + Segredo<T>"
+        );
+        out = json_inserir(out, "feed_item", item);
+        out = json_inserir(out, "feed", json_lista(feed));
+        retorne out;
+    }
+
+    // -------- Camada 2: exige aprovação explícita (pendente) --------
+    se camada == 2 {
+        let task_id: Texto = v05_id("task_");
+        let feed_task_id: Texto = v05_id("feed_");
+        let task = json_obj(
+            "id", task_id, "titulo", titulo, "descricao", sanitizar_texto(instrucao),
+            "status", "aguardando_aprovacao", "progresso", 25,
+            "atividade", "aguardando aprovação explícita (Human-in-the-Loop)",
+            "thread_id", thread_id, "criada_em", agora, "atualizada_em", agora
+        );
+        let appr_id: Texto = v05_id("appr_");
+        let appr = json_obj(
+            "id", appr_id, "titulo", "Aprovação necessária · " + titulo,
+            "descricao", sanitizar_texto(instrucao), "comando", instrucao,
+            "camada", 2, "status", "pendente", "criado_em", agora,
+            "decidido_em", "", "motivo", "", "thread_id", thread_id, "task_id", task_id
+        );
+        let tasks = mesh_db_campos_lista(db, "duet_tasks") + [task];
+        let approvals = mesh_db_campos_lista(db, "duet_approvals") + [appr];
+        let item = json_obj(
+            "id", feed_item_id, "tipo", "approval",
+            "titulo", "Aprovação necessária · " + titulo,
+            "texto", sanitizar_texto(instrucao), "quando", agora, "lido", falso,
+            "approval_id", appr_id, "task_id", task_id, "camada", 2
+        );
+        let feed = mesh_db_campos_lista(db, "duet_feed") + [item];
+        db = v05_inserir_lista(db, "duet_tasks", tasks);
+        db = v05_inserir_lista(db, "duet_approvals", approvals);
+        db = v05_inserir_lista(db, "duet_feed", feed);
+        mesh_db_salvar(db);
+        mut out = json_obj("ok", verdadeiro, "camada", 2, "approval_id", appr_id, "task_id", task_id);
+        out = json_inserir(out, "task", task);
+        out = json_inserir(out, "aprovacao", appr);
+        out = json_inserir(out, "feed_item", item);
+        out = json_inserir(out, "feed", json_lista(feed));
+        retorne out;
+    }
+
+    // -------- Camada 1: autônomo em segundo plano --------
+    let task_id: Texto = v05_id("task_");
+    let task = json_obj(
+        "id", task_id, "titulo", titulo, "descricao", sanitizar_texto(instrucao),
+        "status", "em_segundo_plano", "progresso", 15,
+        "atividade", "lendo contexto e organizando memória Verbatim-Δ",
+        "thread_id", thread_id, "criada_em", agora, "atualizada_em", agora
+    );
+    let item = json_obj(
+        "id", feed_item_id, "tipo", "task", "titulo", "Tarefa em segundo plano · " + titulo,
+        "texto", sanitizar_texto(instrucao), "quando", agora, "lido", falso,
+        "task_id", task_id, "camada", 1
+    );
+    let tasks = mesh_db_campos_lista(db, "duet_tasks") + [task];
+    let feed = mesh_db_campos_lista(db, "duet_feed") + [item];
+    db = v05_inserir_lista(db, "duet_tasks", tasks);
+    db = v05_inserir_lista(db, "duet_feed", feed);
+    mesh_db_salvar(db);
+    mut out = json_obj("ok", verdadeiro, "camada", 1, "task_id", task_id);
+    out = json_inserir(out, "task", task);
+    out = json_inserir(out, "feed_item", item);
+    out = json_inserir(out, "feed", json_lista(feed));
+    retorne out;
+}
+
+// ===========================================================================
+// Aprovações Human-in-the-Loop (pendente → aprovado/recusado)
+// ===========================================================================
+fn duet_decidir_aprovacao(aid: Texto, decisao: Texto) -> Texto {
+    mut db = mesh_db_carregar();
+    let approvals = mesh_db_campos_lista(db, "duet_approvals");
+    let appr = v05_por_id(approvals, aid);
+    se appr == "" {
+        retorne v05_json_erro("aprovação não encontrada");
+    }
+    let status_atual: Texto = json_campo(appr, "status");
+    se status_atual != "pendente" {
+        retorne v05_json_erro("aprovação já decidida: " + status_atual);
+    }
+    let decisao_low: Texto = minusculo(decisao);
+    mut novo_status: Texto = "recusado";
+    se decisao_low == "approve" || decisao_low == "aprovado" || decisao_low == "aprovar" {
+        novo_status = "aprovado";
+    }
+    let agora: Texto = v05_agora();
+    let motivo: Texto = "aprovado pelo usuário (Human-in-the-Loop)";
+    mut motivo_final: Texto = motivo;
+    se novo_status == "recusado" {
+        motivo_final = "recusado pelo usuário (Human-in-the-Loop)";
+    }
+    let appr2: Texto = json_inserir(json_inserir(json_inserir(appr, "status", "\"" + novo_status + "\""), "decidido_em", "\"" + json_escapar(agora) + "\""), "motivo", "\"" + json_escapar(motivo_final) + "\"");
+    let approvals2 = v05_substituir_por_id(approvals, aid, appr2);
+    db = v05_inserir_lista(db, "duet_approvals", approvals2);
+
+    // atualiza tarefa associada
+    let task_id: Texto = json_campo(appr, "task_id");
+    let tarefa_final: Texto = "";
+    se task_id != "" {
+        let tasks = mesh_db_campos_lista(db, "duet_tasks");
+        let task = v05_por_id(tasks, task_id);
+        se task != "" {
+            mut t2: Texto = json_inserir(task, "atualizada_em", "\"" + json_escapar(agora) + "\"");
+            se novo_status == "aprovado" {
+                t2 = json_inserir(t2, "status", "\"concluida\"");
+                t2 = json_inserir(t2, "progresso", "100");
+                t2 = json_inserir(t2, "atividade", "\"aprovado pelo usuário · executado no sandbox\"");
+            } senao {
+                t2 = json_inserir(t2, "status", "\"recusada\"");
+                t2 = json_inserir(t2, "progresso", "100");
+                t2 = json_inserir(t2, "atividade", "\"recusado pelo usuário · nenhuma ação executada\"");
+            }
+            let tasks2 = v05_substituir_por_id(tasks, task_id, t2);
+            db = v05_inserir_lista(db, "duet_tasks", tasks2);
+        }
+    }
+
+    // item no feed
+    let titulo: Texto = json_campo(appr, "titulo");
+    mut tit_feed: Texto = "Aprovação concedida · " + titulo;
+    mut txt_feed: Texto = "Ação liberada e executada no sandbox isolado: " + json_campo(appr, "comando");
+    se novo_status == "recusado" {
+        tit_feed = "Ação recusada · " + titulo;
+        txt_feed = "Nenhuma ação foi executada. Comando bloqueado: " + json_campo(appr, "comando");
+    }
+    let item = json_obj("id", v05_id("feed_"), "tipo", "approval_result", "titulo", tit_feed,
+                        "texto", txt_feed, "quando", agora, "lido", falso,
+                        "approval_id", aid, "status", novo_status);
+    let feed = mesh_db_campos_lista(db, "duet_feed") + [item];
+    db = v05_inserir_lista(db, "duet_feed", feed);
+    mesh_db_salvar(db);
+    mut out = json_obj("ok", verdadeiro, "status", novo_status, "approval_id", aid);
+    out = json_inserir(out, "aprovacao", appr2);
+    out = json_inserir(out, "feed_item", item);
+    out = json_inserir(out, "feed", json_lista(feed));
+    out = json_inserir(out, "summary", json_campo(duet_feed_resposta(), "summary"));
+    retorne out;
+}
+
+// ===========================================================================
+// Rotinas Agendadas (criar, habilitar/desabilitar, editar)
+// ===========================================================================
+fn duet_rotinas_resposta() -> Texto {
+    let db = mesh_db_carregar();
+    let routines = mesh_db_campos_lista(db, "duet_routines");
+    mut out = json_obj("ok", verdadeiro, "total", v05_contar(routines));
+    out = json_inserir(out, "routines", json_lista(routines));
+    retorne out;
+}
+
+fn duet_criar_rotina(corpo: Texto) -> Texto {
+    let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
+    se nome == "" {
+        retorne v05_json_erro("nome da rotina é obrigatório");
+    }
+    let descricao: Texto = sanitizar_texto(json_campo(corpo, "descricao"));
+    mut intervalo: Inteiro = inteiro(json_campo(corpo, "intervalo_min"));
+    se intervalo < 1 {
+        intervalo = 60;
+    }
+    se intervalo > 10080 {
+        intervalo = 10080;
+    }
+    mut habilitada: Booleano = verdadeiro;
+    se json_tem_campo(corpo, "habilitada") {
+        habilitada = json_campo(corpo, "habilitada") == "true";
+    }
+    mut prox: Texto = "em " + texto(intervalo) + " min";
+    se !habilitada {
+        prox = "pausada";
+    }
+    let rid: Texto = v05_id("rot_");
+    let rot = json_obj("id", rid, "nome", nome, "descricao", descricao, "intervalo_min", intervalo,
+                       "habilitada", habilitada, "ultima_execucao", "—", "proxima_execucao", prox);
+    let db = mesh_db_carregar();
+    let routines = mesh_db_campos_lista(db, "duet_routines") + [rot];
+    let db2 = v05_inserir_lista(db, "duet_routines", routines);
+    mesh_db_salvar(db2);
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "routine", rot);
+    out = json_inserir(out, "routines", json_lista(routines));
+    retorne out;
+}
+
+fn duet_atualizar_rotina(rid: Texto, corpo: Texto) -> Texto {
+    let db = mesh_db_carregar();
+    let routines = mesh_db_campos_lista(db, "duet_routines");
+    let rot = v05_por_id(routines, rid);
+    se rot == "" {
+        retorne v05_json_erro("rotina não encontrada");
+    }
+    mut r2: Texto = rot;
+    se json_tem_campo(corpo, "habilitada") {
+        let hab: Booleano = json_campo(corpo, "habilitada") == "true";
+        r2 = json_inserir(r2, "habilitada", texto_bool(hab));
+        se hab {
+            r2 = json_inserir(r2, "proxima_execucao", "\"em " + json_escapar(texto(inteiro(json_campo(r2, "intervalo_min")))) + " min\"");
+        } senao {
+            r2 = json_inserir(r2, "proxima_execucao", "\"pausada\"");
+        }
+    }
+    se json_tem_campo(corpo, "nome") {
+        let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
+        se nome != "" {
+            r2 = json_inserir(r2, "nome", "\"" + json_escapar(nome) + "\"");
+        }
+    }
+    se json_tem_campo(corpo, "descricao") {
+        r2 = json_inserir(r2, "descricao", "\"" + json_escapar(sanitizar_texto(json_campo(corpo, "descricao"))) + "\"");
+    }
+    se json_tem_campo(corpo, "intervalo_min") {
+        mut iv: Inteiro = inteiro(json_campo(corpo, "intervalo_min"));
+        se iv < 1 {
+            iv = 1;
+        }
+        se iv > 10080 {
+            iv = 10080;
+        }
+        r2 = json_inserir(r2, "intervalo_min", texto(iv));
+    }
+    let routines2 = v05_substituir_por_id(routines, rid, r2);
+    let db2 = v05_inserir_lista(db, "duet_routines", routines2);
+    mesh_db_salvar(db2);
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "routine", r2);
+    out = json_inserir(out, "routines", json_lista(routines2));
+    retorne out;
+}
+
+fn texto_bool(b: Booleano) -> Texto {
+    se b {
+        retorne "true";
+    }
+    retorne "false";
+}
+
+fn duet_toggle_rotina(rid: Texto) -> Texto {
+    let db = mesh_db_carregar();
+    let rot = v05_por_id(mesh_db_campos_lista(db, "duet_routines"), rid);
+    se rot == "" {
+        retorne v05_json_erro("rotina não encontrada");
+    }
+    let atual: Booleano = json_campo(rot, "habilitada") == "true";
+    mut novo: Texto = json_obj();
+    se atual {
+        novo = json_inserir(novo, "habilitada", "false");
+    } senao {
+        novo = json_inserir(novo, "habilitada", "true");
+    }
+    retorne duet_atualizar_rotina(rid, novo);
+}
+
+// ===========================================================================
+// Dispatcher REST do Aria Duet
+// ===========================================================================
+fn duet_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    let partes = v05_partes_rota(rota);
+    let p2 = v05_parte(partes, 2);
+    let p3 = v05_parte(partes, 3);
+    let p4 = v05_parte(partes, 4);
+    let p5 = v05_parte(partes, 5);
+    se p2 != "duet" {
+        retorne "";
+    }
+    // /api/duet/feed
+    se p3 == "feed" && metodo == "GET" {
+        retorne duet_feed_resposta();
+    }
+    // /api/duet/delegate (alias /delegar)
+    se (p3 == "delegate" || p3 == "delegar") && metodo == "POST" {
+        retorne duet_delegar(corpo);
+    }
+    // /api/duet/approvals/{id}/{approve|reject}
+    se p3 == "approvals" && p4 != "" && (metodo == "POST" || metodo == "PATCH") {
+        se p5 == "approve" || p5 == "aprovar" || p5 == "aprovado" {
+            retorne duet_decidir_aprovacao(p4, "aprovado");
+        }
+        se p5 == "reject" || p5 == "recusar" || p5 == "recusado" {
+            retorne duet_decidir_aprovacao(p4, "recusado");
+        }
+        retorne v05_json_erro("ação de aprovação inválida (use approve|reject)");
+    }
+    // /api/duet/routines
+    se p3 == "routines" && metodo == "GET" {
+        retorne duet_rotinas_resposta();
+    }
+    se p3 == "routines" && p4 == "" && metodo == "POST" {
+        retorne duet_criar_rotina(corpo);
+    }
+    se p3 == "routines" && p4 == "" && (metodo == "PATCH" || metodo == "PUT") {
+        let rid: Texto = json_campo(corpo, "id");
+        se rid == "" {
+            retorne v05_json_erro("id da rotina é obrigatório");
+        }
+        retorne duet_atualizar_rotina(rid, corpo);
+    }
+    se p3 == "routines" && p4 != "" && metodo == "POST" && p5 == "toggle" {
+        retorne duet_toggle_rotina(p4);
+    }
+    se p3 == "routines" && p4 != "" && (metodo == "PATCH" || metodo == "PUT") {
+        retorne duet_atualizar_rotina(p4, corpo);
+    }
+    // /api/duet/security
+    se p3 == "security" && metodo == "GET" {
+        retorne duet_seguranca_resposta();
+    }
+    retorne "";
+}

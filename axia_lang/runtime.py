@@ -201,9 +201,8 @@ class MemoriaVerbatimRuntime:
         self._serialize = serialize_turn
         self._deserialize = deserialize_turn
         self.work = work
-        path = Path(trilha)
-        if not path.is_absolute():
-            path = work.workdir / path
+        from .stdlib.sistema import resolver_dados
+        path = resolver_dados(str(trilha), work.workdir, para_escrita=True)
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         self.store = VerbatimBlockStore(path, block_size=max(int(bloco), 256 * 1024),
@@ -1127,6 +1126,11 @@ class Runtime:
             "json_obj": self._b_json_obj,
             "json_lista": self._b_json_lista,
             "json_inserir": self._b_json_inserir,
+            "json_itens": self._b_json_itens,
+            "json_chaves": self._b_json_chaves,
+            "json_tem_campo": self._b_json_tem_campo,
+            "json_valor_bruto": self._b_json_valor_bruto,
+            "json_mesclar": self._b_json_mesclar,
             "subtexto": self._b_subtexto,
             "substituir": self._b_substituir,
             "dividir": self._b_dividir,
@@ -1176,6 +1180,7 @@ class Runtime:
                 "caminho_absoluto": self._sistema_caminho_absoluto,
                 "ler_dados": self._sistema_ler_dados,
                 "salvar_dados": self._sistema_salvar_dados,
+                "arquivo_data_url": self._sistema_arquivo_data_url,
                 "executar_comando": self._sistema_executar_comando,
                 "progresso": self._sistema_progresso,
                 "tempo_ms": self._sistema_tempo_ms,
@@ -1312,6 +1317,26 @@ class Runtime:
     def _b_json_inserir(self, base_json: Any, chave: Any, raw_json: Any) -> str:
         from .stdlib.rede import json_inserir
         return json_inserir(str(base_json), str(chave), str(raw_json))
+
+    def _b_json_itens(self, texto_json: Any) -> List[str]:
+        from .stdlib.rede import json_itens
+        return json_itens(str(texto_json))
+
+    def _b_json_chaves(self, texto_json: Any) -> List[str]:
+        from .stdlib.rede import json_chaves
+        return json_chaves(str(texto_json))
+
+    def _b_json_tem_campo(self, texto_json: Any, chave: Any) -> bool:
+        from .stdlib.rede import json_tem_campo
+        return bool(json_tem_campo(str(texto_json), str(chave)))
+
+    def _b_json_valor_bruto(self, texto_json: Any, chave: Any) -> str:
+        from .stdlib.rede import json_valor_bruto
+        return json_valor_bruto(str(texto_json), str(chave))
+
+    def _b_json_mesclar(self, padrao_json: Any, salvo_json: Any) -> str:
+        from .stdlib.rede import json_mesclar
+        return json_mesclar(str(padrao_json), str(salvo_json))
 
     def _b_subtexto(self, texto: Any, inicio: Any, fim: Any) -> str:
         s = "" if texto is None else str(texto)
@@ -1500,18 +1525,16 @@ class Runtime:
         return bool(iniciar_atualizador_instalado(str(caminho), self.workdir))
 
     def _sistema_ler_dados(self, caminho: Any) -> str:
-        p = Path(str(caminho))
-        if not p.is_absolute():
-            p = self.workdir / p
+        from .stdlib.sistema import resolver_dados
+        p = resolver_dados(str(caminho), self.workdir, para_escrita=False)
         try:
             return p.read_text(encoding="utf-8")
         except Exception:
             return ""
 
     def _sistema_salvar_dados(self, caminho: Any, conteudo: Any) -> bool:
-        p = Path(str(caminho))
-        if not p.is_absolute():
-            p = self.workdir / p
+        from .stdlib.sistema import resolver_dados
+        p = resolver_dados(str(caminho), self.workdir, para_escrita=True)
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             tmp = p.with_suffix(p.suffix + ".tmp")
@@ -1520,6 +1543,10 @@ class Runtime:
             return True
         except Exception:
             return False
+
+    def _sistema_arquivo_data_url(self, caminho: Any) -> str:
+        from .stdlib.sistema import arquivo_data_url
+        return arquivo_data_url(str(caminho), self.workdir)
 
     def _sistema_executar_comando(self, comando: Any, timeout: Any = 15.0) -> Dict[str, Any]:
         from .stdlib.sistema import executar_comando

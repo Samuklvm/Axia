@@ -1246,7 +1246,7 @@ class TypeChecker:
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
             if method == "ler_config":
                 return TypeInfo("Registro", proxy="Registro", provenance="trusted")
-            if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora", "data_hoje", "data_ontem", "caminho_absoluto"):
+            if method in ("versao", "commit_git", "ler_texto", "ler_dados", "hora", "data_hoje", "data_ontem", "caminho_absoluto", "arquivo_data_url"):
                 return TypeInfo("Texto", provenance="trusted")
             if method in ("modo_instalacao", "sha256_arquivo"):
                 return TypeInfo("Texto", provenance="trusted")
@@ -1412,10 +1412,19 @@ class TypeChecker:
             self.infer_expr(args[1], ctx)
             prov = "untrusted" if t0.provenance == "untrusted" else "trusted"
             return TypeInfo("Texto", provenance=prov, resources=list(t0.resources))
-        if name in ("json_escapar", "json_obj", "json_lista", "json_inserir"):
+        if name in ("json_escapar", "json_obj", "json_lista", "json_inserir", "json_valor_bruto", "json_mesclar"):
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Texto", provenance="trusted")
+        if name in ("json_itens", "json_chaves"):
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            elem = TypeExpr(base="Texto", provenance="trusted")
+            return TypeInfo("Lista", provenance="trusted", params=[TypeParam(kind="type", type=elem)])
+        if name == "json_tem_campo":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            return TypeInfo("Booleano", provenance="trusted")
         if name == "subtexto":
             for a in call.args:
                 self.infer_expr(a.value, ctx)

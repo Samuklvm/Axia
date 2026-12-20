@@ -122,7 +122,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
         if length <= 0:
             return ""
         try:
-            raw = self.rfile.read(min(length, 4 * 1024 * 1024))
+            raw = self.rfile.read(min(length, 12 * 1024 * 1024))
             return raw.decode("utf-8", errors="replace")
         except Exception:
             return ""
@@ -250,7 +250,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
         body = ""
         if length > 0:
             try:
-                raw = self.rfile.read(min(length, 4 * 1024 * 1024))
+                raw = self.rfile.read(min(length, 12 * 1024 * 1024))
                 body = raw.decode("utf-8", errors="replace")
             except Exception:
                 body = ""
@@ -328,8 +328,21 @@ class _PortalHandler(BaseHTTPRequestHandler):
     def do_PUT(self) -> None:  # noqa: N802
         self.do_POST()
 
+    def do_PATCH(self) -> None:  # noqa: N802
+        portal: ServidorPortalRuntime = self.server.portal
+        path = urlparse(self.path).path
+        if path.startswith("/api/"):
+            self._handle_api(portal, "PATCH")
+        else:
+            self._send_json(404, {"ok": False, "erro": f"rota desconhecida: {path}"})
+
     def do_DELETE(self) -> None:  # noqa: N802
-        self.do_POST()
+        portal: ServidorPortalRuntime = self.server.portal
+        path = urlparse(self.path).path
+        if path.startswith("/api/"):
+            self._handle_api(portal, "DELETE")
+        else:
+            self._send_json(404, {"ok": False, "erro": f"rota desconhecida: {path}"})
 
 
 class ServidorPortalRuntime:
