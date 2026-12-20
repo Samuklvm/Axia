@@ -177,8 +177,73 @@ def cmd_chat(args: argparse.Namespace) -> int:
     return int(chat_main(argv) or 0)
 
 
+def cmd_up(args: argparse.Namespace) -> int:
+    """`axia up`: prepara runtime nativo Stage2 + inicia Aria Studio em 1 passo."""
+    import json
+    import os
+    import subprocess
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[1]
+    workdir = Path(args.workdir).resolve() if getattr(args, "workdir", None) else Path.cwd()
+    workdir.mkdir(parents=True, exist_ok=True)
+    native_ok = False
+    native_err = ""
+    try:
+        from axia_native.selfhost import (
+            RUNTIME_DIR, ensure_native_entry, ensure_stage2_compiler, native_runtime_info, zig_executable,
+        )
+        s2 = ensure_stage2_compiler()
+        entry = ensure_native_entry()
+        info = native_runtime_info()
+        info["stage2_exe"] = s2["exe"]
+        info["entry_exe"] = entry["exe"]
+        native_ok = bool(Path(s2["exe"]).exists() and Path(entry["exe"]).exists())
+        print("[axia up] runtime nativo: " + info.get("modo", "Stage2 Axia Nativo") +
+              " | Stage2=" + str(s2["sha256"])[:16] + "... | entry=" + str(entry["sha256"])[:16] + "...")
+        if getattr(args, "check", False):
+            print(json.dumps(info, ensure_ascii=False))
+            return 0 if native_ok else 1
+    except Exception as exc:
+        native_err = f"{type(exc).__name__}: {exc}"
+        if getattr(args, "check", False):
+            print(json.dumps({"ok": False, "runtime": "Python Fallback", "erro": native_err}, ensure_ascii=False))
+            return 1
+        print("[axia up] aviso honesto: runtime nativo indisponivel (" + native_err + "); usando fallback Python")
+
+    entry_ax = repo_root / "aria" / "app" / "aria_desktop.ax"
+    if not entry_ax.exists():
+        print(f"axia up: app .ax nao encontrado: {entry_ax}", file=sys.stderr)
+        return 2
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["AXIA_NATIVE_ACTIVE"] = "1" if native_ok else "0"
+    try:
+        from axia_native.selfhost import RUNTIME_DIR, zig_executable
+        env["AXIA_ZIG"] = zig_executable()
+        env["AXIA_NATIVE_RUNTIME"] = str(RUNTIME_DIR)
+    except Exception:
+        pass
+    if getattr(args, "headless", False):
+        env["ARIA_HEADLESS"] = "1"
+    if getattr(args, "no_llm", False):
+        env["ARIA_LLM_DISABLED"] = "1"
+    if getattr(args, "no_browser", False):
+        env["ARIA_NO_BROWSER"] = "1"
+    print("[axia up] iniciando Aria Studio (1 passo, sem configuracao manual) em " + str(workdir))
+    cmd = [sys.executable, "-m", "axia_lang", "run", str(entry_ax), "--workdir", str(workdir)]
+    return int(subprocess.call(cmd, cwd=str(repo_root), env=env))
+
+
 def cmd_forge(args: argparse.Namespace) -> int:
     import json
+    if getattr(args, "forge_cmd", "") == "k31":
+        from axia_lang.studio_bridge import forge_status
+        st = forge_status()
+        st["perfil"] = getattr(args, "profile", "A") or "A"
+        st["modo"] = "dry-run" if getattr(args, "dry_run", False) else "validacao-local"
+        print(json.dumps(st, ensure_ascii=False, indent=2))
+        return 0 if st.get("ok") else 1
     if args.forge_cmd == "inspect":
         from axia_forge.axpkg import inspect_axpkg
         info = inspect_axpkg(args.file)
@@ -321,6 +386,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
     p.add_argument("--no-llm", action="store_true", help="inicia explicitamente sem LLM local")
     p.set_defaults(func=cmd_app)
+    p = sub.add_parser("up", help="axia up: inicia runtime nativo Stage2 + Aria Studio em 1 passo")
+    p.add_argument("--workdir", default=None, help="diretorio de trabalho/dados isolado")
+    p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
+    p.add_argument("--no-llm", action="store_true", help="inicia sem LLM local")
+    p.add_argument("--no-browser", action="store_true", help="nao abrir navegador")
+    p.add_argument("--check", action="store_true", help="apenas prepara/valida runtime nativo e sai")
+    p.set_defaults(func=cmd_up)
     p = sub.add_parser("forge", help="Axia-Forge: converte .safetensors em .axpkg v1 e inspeciona")
     fs = p.add_subparsers(dest="forge_cmd", required=True)
     pc = fs.add_parser("convert", help="converte shards .safetensors em .axpkg v1 (streaming)")
@@ -340,6 +412,10 @@ def build_parser() -> argparse.ArgumentParser:
     pi = fs.add_parser("inspect", help="inspeciona header, manifesto, codecs e páginas de um .axpkg")
     pi.add_argument("file")
     pi.set_defaults(func=cmd_forge)
+    pk = fs.add_parser("k31", help="Axia-Forge-K3.1: status dos portoes G1..G5 (EXP-029d/EXP-029e)")
+    pk.add_argument("--profile", default="A", choices=["A", "B", "C"])
+    pk.add_argument("--dry-run", action="store_true")
+    pk.set_defaults(func=cmd_forge)
     p = sub.add_parser("engine", help="Axia Engine nativo C/AVX2 0-MUL para modelos .axpkg")
     es = p.add_subparsers(dest="engine_cmd", required=True)
     pb = es.add_parser("bench", help="benchmark de inferência nativa")

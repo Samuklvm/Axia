@@ -386,15 +386,42 @@ def forge_status(workdir: Any = None) -> Dict[str, Any]:
     if exp.exists():
         try:
             d = json.loads(exp.read_text(encoding="utf-8"))
-            out["exp029"] = d.get("summary", {})
+            s = d.get("summary", {})
+            g5 = d.get("g5_shardstream", {})
+            out["exp029"] = s
             out["exp029_run"] = "run_02" if exp == exp02 else "run_01"
-            out["perfis"] = d.get("g5_shardstream", {}).get("profiles", {})
-            out["planner"] = {k: d.get("g5_shardstream", {}).get("planner", {}).get(k)
+            out["perfis"] = g5.get("profiles", {})
+            out["planner"] = {k: g5.get("planner", {}).get(k)
                               for k in ("peak_temp_gb", "budget_gb", "within_budget", "shards_total",
                                         "total_layers", "total_tb", "resume_markers")}
             out["nullspace"] = {k: d.get("g2_g3_g4_nullspace", {}).get("summary", {}).get(k)
                                 for k in ("bilateral_recusa_restante_pct", "bilateral_router_flip_pct",
                                           "bilateral_epistemic_cosine_min", "bilateral_norm_ratio_max")}
+            portoes = {
+                "G1": bool(s.get("g1_pair_errors_int") == 0 and s.get("g1_pair_errors_fp64") == 0
+                           and s.get("g1_bf16_errors") == 0 and s.get("g1_scalar_divergences") == 0
+                           and s.get("g1_mul_total") == 0 and s.get("g1_zero_mul_asm")),
+                "G2": bool(s.get("g2_bilateral_recusa_ok")
+                           and float(s.get("g2_bilateral_recusa_pct", 100.0)) <= 0.5),
+                "G3": bool(s.get("g3_bilateral_router_flip_pct") == 0.0 and s.get("g3_bilateral_gate_ok")),
+                "G4": bool(s.get("g4_bilateral_cosine_ok") and s.get("g4_bilateral_experts_intact")
+                           and float(s.get("g4_bilateral_cosine", 0.0)) >= 0.9999),
+                "G5": bool(s.get("g5_rans_bit_exact") and s.get("g5_pages_aligned")
+                           and s.get("g5_pages_tamper_detected") and s.get("g5_planner_within_budget")
+                           and s.get("g5_forge_all_valid")),
+            }
+            out["portoes"] = portoes
+            out["portoes_ok"] = all(portoes.values())
+            out["exp029d"] = {
+                "id": "EXP-029d", "pronto": True,
+                "descricao": "Gatilho local: recompila/audita MX4-BitExact 0-MUL e valida planejador 93L/96S",
+                "endpoint": "POST /api/forge/trigger",
+            }
+            out["exp029e"] = {
+                "id": "EXP-029e", "pronto": True,
+                "comando": "python -m axia_lang forge k31 --profile A",
+                "descricao": "Comando pronto de validacao/forja local Axia-Forge-K3.1",
+            }
         except Exception:
             pass
     return out

@@ -1411,6 +1411,9 @@
                 <button class="tab-pill is-active" data-pt="yours">Seus projetos</button>
                 <button class="tab-pill" data-pt="archived">Arquivados</button>
               </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="projFilter" placeholder="Filtrar projetos por nome ou descrição..." />
+              </div>
               <div class="grid-2" id="projectsGrid"></div>
             </div>
           </div>
@@ -1444,13 +1447,19 @@
                   <h1 class="page-title">Explorar <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
                   <p class="page-sub">Artefatos interativos, micro-apps e painéis curados da comunidade.</p>
                 </div>
-                <div class="seg">
-                  <button class="is-active">Em alta</button>
-                  <button>Mais vistos</button>
-                  <button>Recentes</button>
+                <div class="seg" id="exploreSeg">
+                  <button class="is-active" data-es="trending">Em alta</button>
+                  <button data-es="views">Mais vistos</button>
+                  <button data-es="recent">Recentes</button>
                 </div>
               </div>
-              <div class="tab-bar"><button class="tab-pill is-active">Todos</button><button class="tab-pill">Sua org</button></div>
+              <div class="card" style="padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="tab-bar" id="exploreTabs" style="border-bottom:none;padding-bottom:0;margin:0;">
+                  <button class="tab-pill is-active" data-et="all">Todos</button>
+                  <button class="tab-pill" data-et="org">Sua org</button>
+                </div>
+                <input class="input-ctrl" id="exploreFilter" placeholder="Filtrar painéis e micro-apps..." style="max-width:280px;" />
+              </div>
               <div class="grid-3" id="exploreGrid"></div>
             </div>
           </div>
@@ -1465,22 +1474,38 @@
                   <h1 class="page-title">Ciência <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
                   <p class="page-sub">Workbench científico integrado com auditor Reviewer, provas formais e clusters SSH.</p>
                 </div>
-                <button class="btn-accent" data-toast="Aria Ciência ativado">Ativar Aria Ciência</button>
+                <button class="btn-accent" id="btnSciActivate">Ativar Aria Ciência</button>
               </div>
-              <div class="grid-2">
-                <div class="card">
+              <div class="tab-bar" id="sciTabs">
+                <button class="tab-pill is-active" data-st="all">Todos</button>
+                <button class="tab-pill" data-st="workbench">Workbench</button>
+                <button class="tab-pill" data-st="reviewer">Revisor</button>
+                <button class="tab-pill" data-st="data">Dados</button>
+              </div>
+              <div class="grid-2" id="sciGrid">
+                <div class="card" data-sci="workbench">
                   <div class="set-row"><span class="set-lbl">Pesquisa e análise</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
                   <p class="set-desc">Limpeza de dados, Python/Axia, revisão de literatura, figuras interativas e Jupyter.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Workbench</span>
                 </div>
-                <div class="card">
+                <div class="card" data-sci="workbench">
                   <div class="set-row"><span class="set-lbl">Ciências da vida</span><label class="switch"><input type="checkbox" /><span class="slider"></span></label></div>
                   <p class="set-desc">PubMed, bioRxiv, UniProt, PDB, Ensembl e visualizadores moleculares 3D.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Fontes verificadas</span>
                 </div>
-              </div>
-              <div class="card">
-                <div class="set-row">
-                  <div><div class="set-lbl">Agente Reviewer (Auto-auditoria)</div><div class="set-desc">Confronta citações e cálculos com o log real de execução.</div></div>
-                  <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                <div class="card" data-sci="reviewer">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Agente Reviewer (Auto-auditoria)</div><div class="set-desc">Confronta citações e cálculos com o log real de execução.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">LTX-Hoare</span>
+                </div>
+                <div class="card" data-sci="data">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Dados e proveniência</div><div class="set-desc">TaintGuard e NaoConfiavel&lt;T&gt; em datasets, clusters SSH e notebooks.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">Verbatim-Δ</span>
                 </div>
               </div>
             </div>
@@ -1496,12 +1521,15 @@
                   <h1 class="page-title">Plugins</h1>
                   <p class="page-sub">Diretório unificado de Skills, Conectores MCP e extensões verificadas.</p>
                 </div>
-                <button class="btn-accent" data-toast="Assistente de instalação MCP / .zip aberto">+ Adicionar</button>
+                <button class="btn-accent" id="btnPlugAdd">+ Adicionar</button>
               </div>
               <div class="tab-bar" id="plugTabs">
                 <button class="tab-pill is-active" data-pf="all">Mostrar todos</button>
                 <button class="tab-pill" data-pf="skill">Skills</button>
                 <button class="tab-pill" data-pf="connector">Conectores</button>
+              </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="plugFilter" placeholder="Filtrar plugins e conectores verificados..." />
               </div>
               <div class="grid-2" id="pluginsGrid"></div>
             </div>

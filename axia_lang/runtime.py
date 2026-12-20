@@ -1218,6 +1218,7 @@ class Runtime:
                 "studio_api": self._gen6_studio_api,
                 "wallpaper_sync": self._gen6_wallpaper_sync,
                 "duet_agendador_iniciar": self._gen6_duet_agendador_iniciar,
+                "poliglota_api": self._gen6_poliglota_api,
             }),
             "media": Namespace("media", {
                 "fluxoav_api": self._media_fluxoav_api,
@@ -1643,6 +1644,10 @@ class Runtime:
     def _gen6_chronoboot_registrar(self, resposta: Any, estado_hash: Any = "") -> str:
         from axia_engine.chronoboot import chronoboot_registrar
         return chronoboot_registrar(str(resposta), str(estado_hash))
+
+    def _gen6_poliglota_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from axia_lang.wit_bridge import poliglota_api
+        return poliglota_api(str(metodo), str(rota), str(corpo), workdir=str(self.workdir))
 
     def _gen6_excelencia_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.excelencia_audit import excelencia_api

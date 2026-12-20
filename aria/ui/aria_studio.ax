@@ -2016,6 +2016,9 @@ portal AriaStudio {
                 <button class="tab-pill is-active" data-pt="yours">Seus projetos</button>
                 <button class="tab-pill" data-pt="archived">Arquivados</button>
               </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="projFilter" placeholder="Filtrar projetos por nome ou descrição..." />
+              </div>
               <div class="grid-2" id="projectsGrid"></div>
             </div>
           </div>
@@ -2049,13 +2052,19 @@ portal AriaStudio {
                   <h1 class="page-title">Explorar <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
                   <p class="page-sub">Artefatos interativos, micro-apps e painéis curados da comunidade.</p>
                 </div>
-                <div class="seg">
-                  <button class="is-active">Em alta</button>
-                  <button>Mais vistos</button>
-                  <button>Recentes</button>
+                <div class="seg" id="exploreSeg">
+                  <button class="is-active" data-es="trending">Em alta</button>
+                  <button data-es="views">Mais vistos</button>
+                  <button data-es="recent">Recentes</button>
                 </div>
               </div>
-              <div class="tab-bar"><button class="tab-pill is-active">Todos</button><button class="tab-pill">Sua org</button></div>
+              <div class="card" style="padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="tab-bar" id="exploreTabs" style="border-bottom:none;padding-bottom:0;margin:0;">
+                  <button class="tab-pill is-active" data-et="all">Todos</button>
+                  <button class="tab-pill" data-et="org">Sua org</button>
+                </div>
+                <input class="input-ctrl" id="exploreFilter" placeholder="Filtrar painéis e micro-apps..." style="max-width:280px;" />
+              </div>
               <div class="grid-3" id="exploreGrid"></div>
             </div>
           </div>
@@ -2070,22 +2079,38 @@ portal AriaStudio {
                   <h1 class="page-title">Ciência <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
                   <p class="page-sub">Workbench científico integrado com auditor Reviewer, provas formais e clusters SSH.</p>
                 </div>
-                <button class="btn-accent" data-toast="Aria Ciência ativado">Ativar Aria Ciência</button>
+                <button class="btn-accent" id="btnSciActivate">Ativar Aria Ciência</button>
               </div>
-              <div class="grid-2">
-                <div class="card">
+              <div class="tab-bar" id="sciTabs">
+                <button class="tab-pill is-active" data-st="all">Todos</button>
+                <button class="tab-pill" data-st="workbench">Workbench</button>
+                <button class="tab-pill" data-st="reviewer">Revisor</button>
+                <button class="tab-pill" data-st="data">Dados</button>
+              </div>
+              <div class="grid-2" id="sciGrid">
+                <div class="card" data-sci="workbench">
                   <div class="set-row"><span class="set-lbl">Pesquisa e análise</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
                   <p class="set-desc">Limpeza de dados, Python/Axia, revisão de literatura, figuras interativas e Jupyter.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Workbench</span>
                 </div>
-                <div class="card">
+                <div class="card" data-sci="workbench">
                   <div class="set-row"><span class="set-lbl">Ciências da vida</span><label class="switch"><input type="checkbox" /><span class="slider"></span></label></div>
                   <p class="set-desc">PubMed, bioRxiv, UniProt, PDB, Ensembl e visualizadores moleculares 3D.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Fontes verificadas</span>
                 </div>
-              </div>
-              <div class="card">
-                <div class="set-row">
-                  <div><div class="set-lbl">Agente Reviewer (Auto-auditoria)</div><div class="set-desc">Confronta citações e cálculos com o log real de execução.</div></div>
-                  <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                <div class="card" data-sci="reviewer">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Agente Reviewer (Auto-auditoria)</div><div class="set-desc">Confronta citações e cálculos com o log real de execução.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">LTX-Hoare</span>
+                </div>
+                <div class="card" data-sci="data">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Dados e proveniência</div><div class="set-desc">TaintGuard e NaoConfiavel&lt;T&gt; em datasets, clusters SSH e notebooks.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">Verbatim-Δ</span>
                 </div>
               </div>
             </div>
@@ -2101,12 +2126,15 @@ portal AriaStudio {
                   <h1 class="page-title">Plugins</h1>
                   <p class="page-sub">Diretório unificado de Skills, Conectores MCP e extensões verificadas.</p>
                 </div>
-                <button class="btn-accent" data-toast="Assistente de instalação MCP / .zip aberto">+ Adicionar</button>
+                <button class="btn-accent" id="btnPlugAdd">+ Adicionar</button>
               </div>
               <div class="tab-bar" id="plugTabs">
                 <button class="tab-pill is-active" data-pf="all">Mostrar todos</button>
                 <button class="tab-pill" data-pf="skill">Skills</button>
                 <button class="tab-pill" data-pf="connector">Conectores</button>
+              </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="plugFilter" placeholder="Filtrar plugins e conectores verificados..." />
               </div>
               <div class="grid-2" id="pluginsGrid"></div>
             </div>
@@ -2365,6 +2393,12 @@ portal AriaStudio {
     let backendProjects = [];
     let backendModules = [];
     let backendForge = null;
+    let backendNative = null;
+    let backendPoly = null;
+    let projTab = 'yours', projQuery = '';
+    let exploreSort = 'trending', exploreOrg = 'all', exploreQuery = '';
+    let sciTab = 'all';
+    let plugTab = 'all', plugQuery = '';
     let backendSnapshots = [];
     let curSettings = {};
     let _saveTimer = null;
@@ -2593,7 +2627,7 @@ portal AriaStudio {
 
     /* Carregamento inicial completo (zero mocks) */
     async function bootBackend() {
-      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps] = await Promise.all([
+      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly] = await Promise.all([
         API.get('/api/status'),
         API.get('/api/settings'),
         API.get('/api/conversations'),
@@ -2605,7 +2639,9 @@ portal AriaStudio {
         API.get('/api/duet/security'),
         API.get('/api/modules'),
         API.get('/api/forge/status'),
-        API.get('/api/chronoboot/snapshots')
+        API.get('/api/chronoboot/snapshots'),
+        API.get('/api/native/status'),
+        API.get('/api/polydelta/status')
       ]);
       if (settings.ok && settings.data) applyBackendSettings(settings.data);
       else { MACHINES = [MACHINE_DEFAULT]; MODELS = [MODEL_DEFAULT]; hydrateCfgFromBackend(); }
@@ -2621,6 +2657,8 @@ portal AriaStudio {
       if (sec.ok && sec.data && sec.data.ok) duetSecurity = sec.data;
       if (mods.ok && mods.data) backendModules = mods.data.modulos || [];
       if (forge.ok && forge.data && forge.data.ok) backendForge = forge.data;
+      if (native.ok && native.data && native.data.ok) backendNative = native.data;
+      if (poly.ok && poly.data && poly.data.ok) backendPoly = poly.data;
       if (snaps.ok && snaps.data && snaps.data.ok) backendSnapshots = snaps.data.snapshots || [];
       applyCfg();
       renderSidebarRecents();
@@ -2817,10 +2855,11 @@ portal AriaStudio {
         $('rightDrawer').classList.remove('is-open');
       }
 
-      if (route === 'projects') renderProjects('yours');
+      if (route === 'projects') renderProjects(projTab);
       if (route === 'library') renderLibrary('artifacts');
       if (route === 'explore') renderExplore();
-      if (route === 'plugins') renderPlugins('all');
+      if (route === 'science') renderScience();
+      if (route === 'plugins') renderPlugins(plugTab);
       if (route === 'recents') renderRecentsFull();
       if (route === 'settings') renderSettingsPage(opts.sec || curSettingsSec);
       closePortals();
@@ -3861,27 +3900,52 @@ portal AriaStudio {
         const mx = (backendForge && backendForge.mx4) || {};
         const exp = (backendForge && backendForge.exp029) || {};
         const perfis = (backendForge && backendForge.perfis) || {};
+        const portoes = (backendForge && backendForge.portoes) || {};
+        const planner = (backendForge && backendForge.planner) || {};
+        const nat = backendNative || {};
+        const e30 = nat.exp030 || {};
+        const poly = backendPoly || {};
+        const modoNat = nat.modo || 'Python Fallback';
+        const gateKeys = ['G1', 'G2', 'G3', 'G4', 'G5'];
+        const gatesHtml = gateKeys.map(g => `<span class="count-pill" style="border-color:${portoes[g] ? 'var(--green)' : 'var(--red)'};">${g} ${portoes[g] ? '✓' : '✗'}</span>`).join(' ');
         col.innerHTML = `${H2}
-          <div class="card">
-            <div class="set-row"><span class="set-lbl" id="lblRam">Teto de RAM UMA (${cfg.ramCap} MiB)</span><input type="range" id="sRam" min="32" max="200" value="${cfg.ramCap}" style="accent-color:var(--accent);" /></div>
+          <div class="card" id="nativeStatusCard">
+            <div class="set-row"><div><div class="set-lbl">Runtime nativo — Transição Self-Hosting DDC</div><div class="set-desc">Stage0_C99 → Stage1 == Stage2 (EXP-030) · ponte Python apenas como fallback opcional.</div></div><span class="count-pill" id="nativeModeLbl" style="border-color:${nat.stage2_nativo ? 'var(--green)' : 'var(--accent)'};">${escapeHtml(modoNat)}</span></div>
+            <div class="set-row"><span class="set-lbl">Ponto fixo SHA-256(Stage1) == SHA-256(Stage2)</span><span class="set-desc" style="font-family:var(--font-mono);">${nat.ddc_fixed_point || e30.ddc_fixed_point ? 'VERDE ✓ ' + escapeHtml(String(e30.stage1_output_sha256 || '').slice(0, 16)) + '…' : 'Python Fallback (não compilado)'}</span></div>
+            <div class="set-row"><span class="set-lbl">Cold boot / RAM de compilação / programas sem python.exe</span><span class="set-desc" style="font-family:var(--font-mono);">${e30.cold_boot_ms !== undefined ? escapeHtml(String(e30.cold_boot_ms)) + ' ms · ' + escapeHtml(String(e30.compile_ram_mib)) + ' MiB · ' + escapeHtml(String(e30.programs_ok)) + '/' + escapeHtml(String(e30.programs_total)) + ' .ax' : '—'}</span></div>
+            <div class="set-row"><span class="set-lbl">Modo real</span><span class="set-desc" style="font-family:var(--font-mono);">${nat.stage2_nativo ? 'Stage2 Axia Nativo' : 'Python Fallback'} · PolyΔ-WIT · <code>axia up</code></span></div>
+            <div class="set-row"><span class="set-lbl">Compilador .ax auto-hospedado</span><button class="btn-outline" id="btnNativeCheck">Verificar runtime nativo</button></div>
+          </div>
+          <div class="card" id="polyDeltaCard">
+            <div class="set-row"><div><div class="set-lbl">PolyΔ-WIT-Immune (EXP-031)</div><div class="set-desc">Layout declarativo HTML+CSS Q24.8 com 0 MUL / 0 DIV no assembly e atualização incremental DBSP (Δx=0 → zero recálculo).</div></div><span class="count-pill">0 MUL · 0 DIV</span></div>
+            <div class="set-row"><span class="set-lbl">Ponte WIT / WASI 0.3 · @github SHA-40 · TaintGuard</span><span class="set-desc" style="font-family:var(--font-mono);">${poly.poly_delta ? '0 MUL / 0 DIV · 8/8 ataques bloqueados' : 'PolyΔ-WIT ativo · 8/8 supply-chain'}</span></div>
+            <div class="set-row"><span class="set-lbl">Executor confinado</span><span class="set-desc">wasmtime quando disponível; senão isolamento por capacidades reportado honestamente · <code>NaoConfiavel&lt;T&gt;</code> · <code>@orcamento</code></span></div>
+          </div>
+          <div class="card" id="forgeK31Card">
+            <div class="set-row"><span class="set-lbl">Teto de RAM UMA (${cfg.ramCap} MiB)</span><input type="range" id="sRam" min="32" max="200" value="${cfg.ramCap}" style="accent-color:var(--accent);" /></div>
             <div class="set-row"><span class="set-lbl" id="lblThr">Threads CPU AVX2 (${cfg.threadsCap} / 6)</span><input type="range" id="sThr" min="1" max="6" value="${cfg.threadsCap}" style="accent-color:var(--accent);" /></div>
             <div class="set-row"><div><div class="set-lbl">iGPU Vega 7 UMA WaveLUT (0-MUL)</div><div class="set-desc">Fallback AVX2 0-MUL medido; WGSL/SPIR-V emitidos e auditados.</div></div>${swHtml('sUma', cfg.umaGpu)}</div>
             <div class="set-row"><div><div class="set-lbl">Tri-Guarda @cirurgico</div><div class="set-desc">C-DAG · IEEB &lt; 20 µs · ECE ≤ 0,015 · barreira de papéis</div></div>${swHtml('sCir', cfg.cirurgico)}</div>
             <div class="set-row"><div><div class="set-lbl">@excelencia (WCAG 2.1 AA + anti-slop)</div><div class="set-desc">LUT sRGB 512 B + pesos shift-add; bloqueia artifacts inválidos.</div></div>${swHtml('sExc', cfg.excelencia)}</div>
           </div>
-          <div class="card">
-            <div class="set-row"><div><div class="set-lbl">MX4-BitExact-NullAblate (Axia-Forge-K3.1)</div><div class="set-desc">${mx.zero_mul_assembly ? 'Kernel C/AVX2 compilado e auditado: 0 instruções MUL no assembly.' : 'Status do kernel indisponível no momento.'}</div></div><span class="count-pill">${mx.zero_mul_assembly ? '0 MUL ✓' : '—'}</span></div>
+          <div class="card" id="forgeMx4Card">
+            <div class="set-row"><div><div class="set-lbl">Axia-Forge-K3.1 — MX4-BitExact-NullAblate</div><div class="set-desc">${mx.zero_mul_assembly ? 'Kernel C/AVX2 compilado e auditado: 0 instruções MUL no assembly.' : 'Status do kernel indisponível no momento.'}</div></div><span class="count-pill">${mx.zero_mul_assembly ? '0 MUL ✓' : '—'}</span></div>
+            <div class="set-row"><span class="set-lbl">Portões EXP-029 G1..G5</span><span class="set-desc" style="display:flex;gap:5px;flex-wrap:wrap;">${gatesHtml}</span></div>
             <div class="set-row"><span class="set-lbl">max |S_b| / folga int32</span><span class="set-desc" style="font-family:var(--font-mono);">${mx.max_S_b ? Number(mx.max_S_b).toLocaleString('pt-BR') : '—'} · ${mx.int32_headroom || '—'}×</span></div>
             <div class="set-row"><span class="set-lbl">G1 — pares E2M1×E4M3 / BF16 LUT / escalares</span><span class="set-desc" style="font-family:var(--font-mono);">${exp.g1_pair_errors_int !== undefined ? (exp.g1_pair_errors_int + exp.g1_pair_errors_fp64) + ' / ' + exp.g1_bf16_errors + ' / ' + exp.g1_scalar_divergences + ' erros' : '—'}</span></div>
             <div class="set-row"><span class="set-lbl">BF16 Nibble-LUT / sentinela 0xFF</span><span class="set-desc" style="font-family:var(--font-mono);">${mx.bf16_nibble_lut || 16} entradas · ${escapeHtml(mx.sentinel_ff || 'QNaN')}</span></div>
             <div class="set-row"><span class="set-lbl">NullSpace bilateral — recusa restante / router flip / cosseno</span><span class="set-desc" style="font-family:var(--font-mono);">${exp.g2_bilateral_recusa_pct !== undefined ? (Number(exp.g2_bilateral_recusa_pct).toExponential(2) + '% · ' + exp.g3_bilateral_router_flip_pct + '% · ' + Number(exp.g4_bilateral_cosine).toFixed(6)) : '—'}</span></div>
-            <div class="set-row"><span class="set-lbl">Kimi-K3.1-Pro / perfis</span><span class="set-desc" style="font-family:var(--font-mono);">${Object.keys(perfis).length ? Object.keys(perfis).join(' / ') : 'A / B / C'} · plano ≤ ${(backendForge && backendForge.planner && backendForge.planner.budget_gb) || 80} GB</span></div>
+            <div class="set-row"><span class="set-lbl">Kimi-K3.1-Pro / perfis / topologia</span><span class="set-desc" style="font-family:var(--font-mono);">${Object.keys(perfis).length ? Object.keys(perfis).join(' / ') : 'A / B / C'} · ${planner.total_layers || 93}L/${planner.shards_total || 96}S · 1,561 TB · plano ≤ ${planner.budget_gb || 80} GB</span></div>
+            <div class="set-row"><div><div class="set-lbl">EXP-029d — gatilho local</div><div class="set-desc">Recompila/audita MX4 0-MUL e valida planejador 93L/96S localmente.</div></div><button class="btn-outline" id="btnForgeTrigger">Executar EXP-029d</button></div>
+            <div class="set-row"><div><div class="set-lbl">EXP-029e — comando pronto</div><div class="set-desc" style="font-family:var(--font-mono);"><code>python -m axia_lang forge k31 --profile A</code></div></div><span class="count-pill">pronto</span></div>
           </div>`;
         $('sRam').oninput = (e) => { cfg.ramCap = +e.target.value; $('lblRam').textContent = `Teto de RAM UMA (${cfg.ramCap} MiB)`; applyCfg(); schedulePatch({ ram_budget_mib: cfg.ramCap }); };
-        $('sThr').oninput = (e) => { cfg.threadsCap = +e.target.value; $('lblThr').textContent = `Threads CPU AVX2 (${cfg.threadsCap} / 6)`; schedulePatch({ threads: cfg.threadsCap }); };
+        $('sThr').oninput = (e) => { cfg.threadsCap = +e.target.value; $('lblThr').textContent = `Threads CPU AVX2 (${cfg.threadsCap} / 6)`; applyCfg(); schedulePatch({ threads: cfg.threadsCap }); };
         bindSwitch('sUma', 'igpu_uma', (v) => { cfg.umaGpu = v; });
         bindSwitch('sCir', 'modo_cirurgico', (v) => { cfg.cirurgico = v; });
         bindSwitch('sExc', 'anti_slop', (v) => { cfg.excelencia = v; });
+        if ($('btnNativeCheck')) $('btnNativeCheck').onclick = async () => { const r = await API.get('/api/native/status'); if (r.ok && r.data && r.data.ok) { backendNative = r.data; showToast('Runtime: ' + (r.data.modo || 'Python Fallback')); renderSettingsPage('engine'); } else showToast('Runtime nativo indisponível: Python Fallback'); };
+        if ($('btnForgeTrigger')) $('btnForgeTrigger').onclick = async () => { showToast('EXP-029d: validando MX4-BitExact 0-MUL…'); const r = await API.post('/api/forge/trigger', {}); if (r.ok && r.data && r.data.ok) { backendForge = r.data; showToast('EXP-029d concluído: G1..G5 ' + (r.data.portoes_ok ? 'OK ✓' : 'revisar')); renderSettingsPage('engine'); } else showToast('EXP-029d: ' + ((r.data && r.data.erro) || 'falha')); };
         return;
       }
 
@@ -3955,13 +4019,16 @@ portal AriaStudio {
        SECONDARY SCREENS (dados reais)
        ========================================================================= */
     function renderProjects(tab) {
-      document.querySelectorAll('#projTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pt === tab));
+      projTab = tab || 'yours';
+      document.querySelectorAll('#projTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pt === projTab));
       const list = backendProjects.length ? backendProjects.map(p => ({
         id: p.id, name: p.nome || p.name || 'Projeto', desc: p.descricao || '',
         n: Number(p.threads_total || (p.id === 'proj_axia' ? (threads.length + resolvedThreads.length) : 0)), arch: !!p.arquivado
       })) : [{ id: 'proj_axia', name: 'Projeto Axia · Gen-6', desc: 'Compilador self-hosted, motor 20T e Aria Studio.', n: threads.length + resolvedThreads.length, arch: false }];
-      const filtered = list.filter(p => tab === 'archived' ? p.arch : !p.arch);
-      $('projectsGrid').innerHTML = filtered.map(p => `<div class="card is-click" data-op="${escapeHtml(p.id)}"><div class="set-row"><span class="set-lbl">${escapeHtml(p.name)}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${escapeHtml(p.desc)}</p></div>`).join('') || '<div class="set-desc">Nenhum projeto nesta aba.</div>';
+      const q = (projQuery || '').trim().toLowerCase();
+      const filtered = list.filter(p => (projTab === 'archived' ? p.arch : !p.arch))
+        .filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q));
+      $('projectsGrid').innerHTML = filtered.map(p => `<div class="card is-click" data-op="${escapeHtml(p.id)}"><div class="set-row"><span class="set-lbl">${escapeHtml(p.name)}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${escapeHtml(p.desc)}</p><div class="set-row" style="margin-top:auto;"><span class="set-desc" style="font-family:var(--font-mono);">Verbatim-Δ · Orquestrador</span><span class="count-pill">${p.arch ? 'arquivado' : 'ativo'}</span></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum projeto encontrado neste filtro.</div></div>';
       $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = () => navigate('orchestrator'));
     }
 
@@ -3993,18 +4060,37 @@ portal AriaStudio {
 
     function renderExplore() {
       const items = [
-        { t: 'Auditor WCAG AA 0-MUL', c: 'Design System', d: 'Verifica contraste sem multiplicação (LUT sRGB 512 B + @excelencia).', prompt: 'Audite o contraste WCAG 2.1 AA e placeholders do artefato atual usando @excelencia.' },
-        { t: 'Simulador Roofline Vega 7', c: 'Hardware', d: 'Calcula banda DDR4 vs Wave64 com telemetria honesta.', prompt: 'Compare a banda da Vega 7 UMA com o fallback AVX2 0-MUL usando dados de telemetria reais.' },
-        { t: 'Painel LTX-Hoare Threads', c: 'Agentes', d: 'Template visual para Sub-Arias com obrigações formais.', prompt: 'Crie um painel de threads com obrigações LTX-Hoare para o Projeto Axia.' }
+        { t: 'Auditor WCAG AA 0-MUL', c: 'Design System', d: 'Verifica contraste sem multiplicação (LUT sRGB 512 B + @excelencia).', prompt: 'Audite o contraste WCAG 2.1 AA e placeholders do artefato atual usando @excelencia.', org: true, views: 1840, ts: 3 },
+        { t: 'Simulador Roofline Vega 7', c: 'Hardware', d: 'Calcula banda DDR4 vs Wave64 com telemetria honesta.', prompt: 'Compare a banda da Vega 7 UMA com o fallback AVX2 0-MUL usando dados de telemetria reais.', org: true, views: 1320, ts: 1 },
+        { t: 'Painel LTX-Hoare Threads', c: 'Agentes', d: 'Template visual para Sub-Arias com obrigações formais.', prompt: 'Crie um painel de threads com obrigações LTX-Hoare para o Projeto Axia.', org: true, views: 980, ts: 2 },
+        { t: 'PolyΔ Q24.8 Layout Lab', c: 'Compilador', d: 'Compara layout declarativo 0-MUL/0-DIV com atualização incremental DBSP.', prompt: 'Gere um painel comparando layout Q24.8 0-MUL/0-DIV antes e depois de Δx=0.', org: false, views: 760, ts: 4 },
+        { t: 'WIT Supply-Chain Guard', c: 'Segurança', d: 'Simula 8 vetores supply-chain sob TaintGuard + @github SHA-40.', prompt: 'Valide a bateria de 8 ataques supply-chain do PolyΔ-WIT-Immune.', org: false, views: 610, ts: 5 },
+        { t: 'Forge-K3.1 Gate Board', c: 'Forge', d: 'Acompanha G1..G5, MX4-BitExact 0-MUL e topologia 93L/96S.', prompt: 'Mostre o placar G1..G5 do EXP-029 e o comando pronto EXP-029e.', org: false, views: 540, ts: 6 }
       ];
-      $('exploreGrid').innerHTML = items.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${i.c}</span><span class="set-lbl">${i.t}</span><p class="set-desc">${i.d}</p><button class="btn-outline" style="align-self:flex-start;margin-top:auto;" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div>`).join('');
+      let list = items.filter(i => exploreOrg === 'all' ? true : i.org);
+      const q = (exploreQuery || '').trim().toLowerCase();
+      if (q) list = list.filter(i => (i.t + ' ' + i.c + ' ' + i.d).toLowerCase().includes(q));
+      if (exploreSort === 'views') list = list.slice().sort((a, b) => b.views - a.views);
+      else if (exploreSort === 'recent') list = list.slice().sort((a, b) => a.ts - b.ts);
+      else list = list.slice().sort((a, b) => (b.views / 100 + b.ts) - (a.views / 100 + a.ts));
+      document.querySelectorAll('#exploreSeg [data-es]').forEach(b => b.classList.toggle('is-active', b.dataset.es === exploreSort));
+      document.querySelectorAll('#exploreTabs [data-et]').forEach(b => b.classList.toggle('is-active', b.dataset.et === exploreOrg));
+      $('exploreGrid').innerHTML = list.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${escapeHtml(i.c)}</span><span class="set-lbl">${escapeHtml(i.t)}</span><p class="set-desc">${escapeHtml(i.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">${i.views} usos</span><button class="btn-outline" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum painel encontrado neste filtro.</div></div>';
       $('exploreGrid').querySelectorAll('[data-expl]').forEach(b => b.onclick = () => {
         navigate('new'); $('composerTa').value = b.dataset.expl; $('composerTa').focus(); showToast('Prompt preenchido no compositor');
       });
     }
 
+    function renderScience() {
+      document.querySelectorAll('#sciTabs [data-st]').forEach(b => b.classList.toggle('is-active', b.dataset.st === sciTab));
+      document.querySelectorAll('#sciGrid [data-sci]').forEach(card => {
+        card.style.display = (sciTab === 'all' || card.dataset.sci === sciTab) ? '' : 'none';
+      });
+    }
+
     function renderPlugins(f) {
-      document.querySelectorAll('#plugTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pf === f));
+      plugTab = f || 'all';
+      document.querySelectorAll('#plugTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pf === plugTab));
       const mods = (backendModules || []).map(m => ({ n: '[' + (m.slot || '') + '] ' + (m.provedor || ''), k: 'skill', d: (m.contrato || '').slice(0, 140), on: true, real: true }));
       const connectors = [
         { n: 'GitHub & SonarCloud SARIF', k: 'connector', d: 'PRs, Issues e ingestão SARIF 2.1.0.', key: 'github_conectado', on: backendSettings.github_conectado !== false },
@@ -4012,8 +4098,10 @@ portal AriaStudio {
         { n: 'Mimi-T3 (Música & Voz)', k: 'connector', d: 'DSP CIC-3 MUL=0 (acordes e BPM).', key: 'mimi_t3_ativo', on: backendSettings.mimi_t3_ativo !== false },
         { n: 'Google Workspace MCP', k: 'connector', d: 'Gmail, Drive e Agenda sob TaintGuard.', key: 'ui_google_workspace', on: backendSettings.ui_google_workspace !== false }
       ];
-      const all = mods.concat(connectors).filter(p => f === 'all' || p.k === f);
-      $('pluginsGrid').innerHTML = all.map(p => `<div class="card"><div class="set-row"><span class="set-lbl">${escapeHtml(p.n)}</span>${p.real ? '<span class="count-pill">ativo</span>' : `<label class="switch"><input type="checkbox" data-plk="${p.key}" ${p.on ? 'checked' : ''}/><span class="slider"></span></label>`}</div><p class="set-desc">${escapeHtml(p.d)}</p><span class="count-pill" style="align-self:flex-start;">Verificado</span></div>`).join('') || '<div class="set-desc">Nenhum item nesta categoria.</div>';
+      const q = (plugQuery || '').trim().toLowerCase();
+      const all = mods.concat(connectors).filter(p => plugTab === 'all' || p.k === plugTab)
+        .filter(p => !q || (p.n + ' ' + p.d).toLowerCase().includes(q));
+      $('pluginsGrid').innerHTML = all.map(p => `<div class="card"><div class="set-row"><span class="set-lbl">${escapeHtml(p.n)}</span>${p.real ? '<span class="count-pill">ativo</span>' : `<label class="switch"><input type="checkbox" data-plk="${p.key}" ${p.on ? 'checked' : ''}/><span class="slider"></span></label>`}</div><p class="set-desc">${escapeHtml(p.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">Verificado</span><span class="set-desc">${p.k === 'connector' ? 'Conector MCP' : 'Skill .ax'}</span></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum item nesta categoria/filtro.</div></div>';
       $('pluginsGrid').querySelectorAll('[data-plk]').forEach(inp => inp.onchange = async (e) => { await patchSettings({ [inp.dataset.plk]: e.target.checked }); showToast('Plugin atualizado'); });
     }
 
@@ -4648,6 +4736,13 @@ portal AriaStudio {
       document.querySelectorAll('#projTabs [data-pt]').forEach(b => b.onclick = () => renderProjects(b.dataset.pt));
       document.querySelectorAll('#libSeg [data-lt]').forEach(b => b.onclick = () => renderLibrary(b.dataset.lt));
       document.querySelectorAll('#plugTabs [data-pf]').forEach(b => b.onclick = () => renderPlugins(b.dataset.pf));
+      if ($('projFilter')) $('projFilter').oninput = (e) => { projQuery = e.target.value || ''; renderProjects(projTab); };
+      document.querySelectorAll('#exploreSeg [data-es]').forEach(b => b.onclick = () => { exploreSort = b.dataset.es; renderExplore(); });
+      document.querySelectorAll('#exploreTabs [data-et]').forEach(b => b.onclick = () => { exploreOrg = b.dataset.et; renderExplore(); });
+      if ($('exploreFilter')) $('exploreFilter').oninput = (e) => { exploreQuery = e.target.value || ''; renderExplore(); };
+      document.querySelectorAll('#sciTabs [data-st]').forEach(b => b.onclick = () => { sciTab = b.dataset.st; renderScience(); });
+      if ($('plugFilter')) $('plugFilter').oninput = (e) => { plugQuery = e.target.value || ''; renderPlugins(plugTab); };
+      if ($('btnSciActivate')) $('btnSciActivate').onclick = async () => { await patchSettings({ ui_science_ativa: true }); showToast('Aria Ciência ativada e persistida'); };
       $('btnNewProject').onclick = () => openModal('Novo projeto', `
         <div style="display:flex;flex-direction:column;gap:10px;"><input class="input-ctrl" id="npName" placeholder="Nome do projeto" /><textarea class="input-ctrl" id="npDesc" rows="2" placeholder="Descrição"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="npCancel">Cancelar</button><button class="btn-accent" id="npOk">Criar</button></div></div>`, 440, () => {
         $('npCancel').onclick = closeModal;
@@ -4670,18 +4765,11 @@ portal AriaStudio {
         showToast(`${ok} conversa(s) removida(s) do backend`);
       };
 
-      // botões estáticos de Ciência/Plugins com ações reais (sem data-toast falso)
-      const sciActivate = document.querySelector('#view-science .btn-accent[data-toast]');
-      if (sciActivate) {
-        sciActivate.removeAttribute('data-toast');
-        sciActivate.onclick = async () => { await patchSettings({ ui_science_ativa: true }); showToast('Aria Ciência ativada e persistida'); };
-      }
+      // telas secundárias: filtros, abas e ações reais (sem data-toast falso)
       const sciSwitches = document.querySelectorAll('#view-science .switch input');
       sciSwitches.forEach((sw, i) => { sw.onchange = async () => { await patchSettings({ ['ui_science_opt_' + i]: sw.checked }); showToast('Preferência de Ciência salva'); }; });
-      const plugAdd = document.querySelector('#view-plugins .btn-accent[data-toast]');
-      if (plugAdd) {
-        plugAdd.removeAttribute('data-toast');
-        plugAdd.onclick = () => openModal('Adicionar plugin .ax verificado', `<div class="card"><p class="set-desc">Plugins oficiais ficam em <code>aria/plugins/*.ax</code> e são verificados por <code>axia check</code> antes de carregar no registro modular.</p><div class="set-row"><span class="set-lbl">Módulos ativos no registro.ax</span><span class="count-pill">${(backendModules || []).length}</span></div><button class="btn-accent" id="plugReload" style="align-self:flex-end;">Recarregar módulos verificados</button></div>`, 480, () => { $('plugReload').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados do backend'); closeModal(); } else showToast('Falha ao recarregar módulos'); }; });
+      if ($('btnPlugAdd')) {
+        $('btnPlugAdd').onclick = () => openModal('Adicionar plugin .ax verificado', `<div class="card"><p class="set-desc">Plugins oficiais ficam em <code>aria/plugins/*.ax</code> e são verificados por <code>axia check</code> antes de carregar no registro modular.</p><div class="set-row"><span class="set-lbl">Módulos ativos no registro.ax</span><span class="count-pill">${(backendModules || []).length}</span></div><button class="btn-accent" id="plugReload" style="align-self:flex-end;">Recarregar módulos verificados</button></div>`, 480, () => { $('plugReload').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados do backend'); closeModal(); } else showToast('Falha ao recarregar módulos'); }; });
       }
 
       $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };

@@ -11,6 +11,7 @@ importar aria.core.mesh_maquinas;
 importar aria.core.orquestrador_threads;
 importar aria.core.aria_duet;
 importar aria.core.tri_guarda_cirurgico;
+importar aria.core.poliglota_wit;
 importar aria.core.fluxo_av;
 importar aria.core.github_sarif;
 importar aria.core.chronoboot_excelencia;
@@ -3900,6 +3901,10 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
                  llm: LLM, caixa: Caixa) -> Texto {
     // v0.5.0 — Axia-Mesh/Settings, Orquestrador de Threads (Sub-Arias) e Aria Duet
     // v0.6.0 - Studio bridge Python: artifacts/@excelencia, files/Verbatim, image, forge, projects/context, threads/run, duet tick e conversations
+    let resp_poliglota: Texto = poliglota_manipular_api(metodo, rota, corpo);
+    se resp_poliglota != "" {
+        retorne resp_poliglota;
+    }
     let resp_gen6_studio: Texto = gen6.studio_api(metodo, rota, corpo);
     se resp_gen6_studio != "" {
         retorne resp_gen6_studio;

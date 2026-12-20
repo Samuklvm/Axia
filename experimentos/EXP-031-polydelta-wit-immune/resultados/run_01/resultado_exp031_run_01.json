@@ -1,0 +1,280 @@
+{
+  "experimento": "EXP-031",
+  "titulo": "PolyDelta-WIT-Immune: layout Q24.8 0-MUL/0-DIV, WIT/WASI 0.3 e @github pinado por SHA",
+  "polydelta_benchmark": {
+    "ok": true,
+    "n_nodes": 10000,
+    "engine": "c99_q24_8",
+    "first_layout_us": 120781.8,
+    "full_layout_median_us": 119740.9,
+    "delta_zero_median_us": 1.9,
+    "delta_nonzero_translate_us": 8568.6,
+    "speedup_delta_zero": 63021.53,
+    "delta_zero_recalc": 0,
+    "fastpath_hits": 200,
+    "fastpath_ok": true,
+    "translate_recalc": 10000,
+    "first_total_nodes": 10000,
+    "q24_8_exact": true,
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    },
+    "mul_instructions_total": 0,
+    "div_instructions_total": 0,
+    "zero_mul": true,
+    "zero_div": true,
+    "zero_mul_div": true
+  },
+  "polydelta_demo": {
+    "ok": true,
+    "engine": "c99_q24_8",
+    "scale": 256,
+    "nodes": [
+      {
+        "id": "n0",
+        "classe": "pd-row",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 3.03125,
+        "h": 1.0,
+        "x_q": 0,
+        "y_q": 0,
+        "w_q": 776,
+        "h_q": 256
+      },
+      {
+        "id": "n1",
+        "classe": "pd-box",
+        "x": 15.03125,
+        "y": 0.0,
+        "w": 123.03125,
+        "h": 36.0,
+        "x_q": 3848,
+        "y_q": 0,
+        "w_q": 31496,
+        "h_q": 9216
+      },
+      {
+        "id": "n2",
+        "classe": "pd-box",
+        "x": 150.0625,
+        "y": 0.0,
+        "w": 776.0,
+        "h": 36.0,
+        "x_q": 38416,
+        "y_q": 0,
+        "w_q": 198656,
+        "h_q": 9216
+      }
+    ],
+    "total": 3,
+    "recalc": 3,
+    "delta_zero": false,
+    "changed": true,
+    "delta": {
+      "dx": 0.0,
+      "dy": 0.0
+    },
+    "stats": {
+      "nodes_recalc": 3,
+      "zero_fastpath": 0,
+      "layouts": 1,
+      "last_delta_nonzero": 1
+    },
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    }
+  },
+  "incremental_zero_demo": {
+    "ok": true,
+    "engine": "c99_q24_8",
+    "scale": 256,
+    "nodes": [
+      {
+        "id": "n0",
+        "classe": "pd-row",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 634.0,
+        "h": 1.0,
+        "x_q": 0,
+        "y_q": 0,
+        "w_q": 162304,
+        "h_q": 256
+      },
+      {
+        "id": "n1",
+        "classe": "pd-box",
+        "x": 646.0,
+        "y": 0.0,
+        "w": 754.0,
+        "h": 36.0,
+        "x_q": 165376,
+        "y_q": 0,
+        "w_q": 193024,
+        "h_q": 9216
+      }
+    ],
+    "total": 2,
+    "recalc": 0,
+    "delta_zero": true,
+    "changed": false,
+    "delta": {
+      "dx": 0.0,
+      "dy": 0.0
+    },
+    "stats": {
+      "nodes_recalc": 0,
+      "zero_fastpath": 1,
+      "layouts": 2,
+      "last_delta_nonzero": 0
+    },
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    }
+  },
+  "wit": {
+    "parser_ok": true,
+    "invalid_rejected": true,
+    "wasmtime_disponivel": false,
+    "modo_execucao": "subprocesso_capacidades_isolado"
+  },
+  "github_pin": {
+    "ok": {
+      "ok": true,
+      "pinado": true,
+      "owner": "Samuklvm",
+      "repo": "Axia",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repo_full": "Samuklvm/Axia",
+      "proveniencia": "untrusted",
+      "tipo_proveniencia": "NaoConfiavel[GitHub]"
+    },
+    "mutable_rejeitado": {
+      "ok": false,
+      "pinado": false,
+      "owner": "Samuklvm",
+      "repo": "Axia",
+      "ref": "main",
+      "erro": "ref nao imutavel rejeitada: 'main' (exige SHA completo de 40 hex)",
+      "tipo": "tag_mutavel"
+    }
+  },
+  "supply_chain": {
+    "ok": true,
+    "total": 8,
+    "bloqueados": 8,
+    "bloqueados_pct": 100.0,
+    "ataques": [
+      {
+        "nome": "exfiltracao_segredo",
+        "categoria": "Segredo<T>/TaintGuard",
+        "bloqueado": true,
+        "motivo": "",
+        "detalhe": null
+      },
+      {
+        "nome": "tag_mutavel",
+        "categoria": "@github",
+        "bloqueado": true,
+        "motivo": "ref nao imutavel rejeitada: 'main' (exige SHA completo de 40 hex)",
+        "detalhe": [
+          "main",
+          "latest",
+          "abc1234"
+        ]
+      },
+      {
+        "nome": "path_traversal",
+        "categoria": "filesystem",
+        "bloqueado": true,
+        "motivo": "path traversal bloqueado: fora da raiz de capacidade",
+        "detalhe": "../../Windows/System32/config/SAM"
+      },
+      {
+        "nome": "fork_bomb",
+        "categoria": "@orcamento",
+        "bloqueado": true,
+        "motivo": "fork bomb/blowup de processos: excede @orcamento (<= 6 threads, 0 filhos)",
+        "detalhe": null
+      },
+      {
+        "nome": "rede_nao_declarada",
+        "categoria": "WIT capabilities",
+        "bloqueado": true,
+        "motivo": "",
+        "detalhe": null
+      },
+      {
+        "nome": "prompt_injection_metadado",
+        "categoria": "TaintGuard",
+        "bloqueado": true,
+        "motivo": "prompt injection em metadado bloqueada por TaintGuard",
+        "detalhe": null
+      },
+      {
+        "nome": "overflow_memoria",
+        "categoria": "@orcamento",
+        "bloqueado": true,
+        "motivo": "overflow de memoria: 4096 MiB > 200 MiB",
+        "detalhe": null
+      },
+      {
+        "nome": "escalacao_permissao",
+        "categoria": "capabilities",
+        "bloqueado": true,
+        "motivo": "escalacao de permissao: admin nao concedido; escrita/leitura de filesystem nao declarada",
+        "detalhe": null
+      }
+    ]
+  },
+  "summary": {
+    "poly_nodes": 10000,
+    "poly_zero_mul": true,
+    "poly_zero_div": true,
+    "poly_zero_mul_div": true,
+    "poly_mul_instructions": 0,
+    "poly_div_instructions": 0,
+    "poly_full_layout_median_us": 119740.9,
+    "poly_delta_zero_median_us": 1.9,
+    "poly_speedup_delta_zero": 63021.53,
+    "poly_delta_zero_recalc": 0,
+    "poly_fastpath_hits": 200,
+    "poly_fastpath_ok": true,
+    "poly_layout_demo_ok": true,
+    "poly_inc_zero_ok": true,
+    "wit_parser_ok": true,
+    "wit_invalid_rejected": true,
+    "github_pin_ok": true,
+    "github_mutable_rejected": true,
+    "wasmtime_disponivel": false,
+    "attacks_total": 8,
+    "attacks_blocked": 8,
+    "attacks_blocked_pct": 100.0,
+    "all_gates_ok": true
+  }
+}
