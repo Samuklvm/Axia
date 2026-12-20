@@ -114,31 +114,28 @@ def test_aria_studio_ax_check_e_tipografia_editorial_completa():
     compiled = compile_portal_program(prog, source=src, source_name=str(STUDIO_AX))
     man = compiled["manifest"]
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
-    # estados/acoes cresceram com as mecanicas de plataforma
+    # estados/acoes preservados no manifesto + layout de referência compilado pelo Portal
     assert len(man["states"]) >= 60 and len(man["actions"]) >= 45
-    # tipografia refinada
-    for font in ("Plus Jakarta Sans", "Instrument Sans", "Segoe UI Variable Display",
-                 "Inter", "Geist", "Segoe UI Variable Text", "JetBrains Mono", "Cascadia Code"):
+    assert man["default_theme"] == "Obsidiana" and man["themes"] == ["Obsidiana", "CianoSuave"]
+    assert "aria_studio_reference.html" in src and "documento" in src and "logica" in src
+    # tipografia editorial da referência (Newsreader / Inter / JetBrains Mono)
+    for font in ("Newsreader", "Georgia", "Inter", "JetBrains Mono"):
         assert font in css, font
-    assert "font-size: 15px" in css and "line-height: 1.72" in css and "max-width: 760px" in css
-    assert "font-size: 13px" in css and "line-height: 1.6" in css
-    assert "letter-spacing: -0.025em" in css
-    # leitura AAA: cartao de resposta em vidro + bolha azul-noite acetinada + veu
-    assert "rgba(9, 13, 24, 0.84)" in css and "backdrop-filter: blur(16px)" in css
-    assert "--surface-user: linear-gradient(135deg, rgba(22, 52, 88, 0.92), rgba(18, 40, 72, 0.92));" in css and "--border-accent: rgba(103, 232, 249, 0.32);" in css
-    assert "--bg-veil: linear-gradient(180deg, rgba(6, 10, 20, 0.56) 0%, rgba(7, 11, 22, 0.72) 55%, rgba(6, 9, 18, 0.86) 100%);" in css
-    # fontes compactas (chips) e sem cartões gigantes
-    assert ".sources > .ax-fonte:nth-child(n+5)" in css
-    assert ".ax-fonte.source-card::before" in css and ".ax-fonte-snippet { display: none; }" in css
-    # rodapé segmentado + versão + topbar/composer
-    assert "Axia v0.4.1-alpha" in html and ">Claro<" in html and "Viva" in html and "Estático" in html
-    assert "Web: Auto" in html and "Web: Off" in html
-    assert "Enter envia" not in html  # hint poluído removido do composer
-    assert 'id="btn-anexar"' in html and 'id="btn-parar"' in html and "■" in html
-    assert 'topbar window-bar pywebview-drag-region' in html
-    # syntax highlighting nativo
-    for token in ("highlightCode", "hl-kw", "hl-str", "hl-com", "hl-num", "hl-ax", "hl-py", "hl-json", "hl-sh"):
-        assert token in js or token in css, token
+    assert ".aria-prose { font-size: 15px; line-height: 1.72;" in css
+    assert ".msg-user-bubble {" in css and ".aria-actions {" in css
+    assert "--bg-main: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css and "--accent: #6CB8C6;" in css
+    assert "--text-primary: #ECECE8;" in css and "--text-secondary: #9E9E98;" in css
+    assert "backdrop-filter" not in css and "transition: all" not in css
+    # rodapé + versão + topbar/composer de referência
+    assert "Aria Studio v0.5 — Axia Gen-6" in html and "Projeto Axia Gen-6" in html
+    assert 'id="btnWebToggle"' in html and "Web VOI" in html
+    assert "Enter envia" not in html
+    assert 'id="btnPlusMenu"' in html and 'id="btnSend"' in html and 'id="composerInput"' in html
+    assert "stage-topbar window-bar pywebview-drag-region" in html
+    assert "Axia-Mesh" in html and "Seletor" not in html or "machine-pill" in html
+    # renderização segura de markdown no chat (substitui o highlighter legado)
+    for token in ("renderMarkdownHtml", "escapeHtml", "mdInline", "/api/chat/stream"):
+        assert token in js, token
 
 
 # ---------------------------------------------------------------------------
@@ -183,15 +180,14 @@ def test_duplo_clique_topbar_e_atalhos_no_js(app_offline):
     base = app_offline["url"]
     html = requests.get(base + "/", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
-    assert "dblclick" in js and "alternar_maximizar" in js
-    for needle in ("AbortController", "__stopStreaming", "event:", "delta", "stage", "artifact", "sources", "done",
-                   "Ctrl+K", "keydown", 'toLowerCase() === "k"', 'key === "n"', 'key === "b"', 'key === "escape"',
-                   "btn-parar", "palette-overlay", "palette-input", "autocomplete-menu", "artifact-panel"):
+    assert "dblclick" in js and "alternar_maximizar" in js and "setupFramelessShell" in js
+    for needle in ("event:", "delta", "stage", "done", "keydown", 'toLowerCase() === \'k\'', "openCmd", "artDrawer", "artCopyBtn"):
         assert needle in js or needle in html, needle
-    assert "Ctrl+N nova conversa" in html and "Ctrl+B sidebar" in html
-    for label in ("Código", "Preview", "Executar .ax", "Verificar (axia check)", "Rodar (axia run)"):
+    # layout de referência v0.5: atalhos Ctrl+K, Aria Duet, configurações e artefatos
+    for label in ("Procurar", "Aria Duet", "Configurações", "Feed Proativo", "Rotinas Agendadas",
+                  "Computador &amp; Segurança", "Prévia", "Código"):
         assert label in html, label
-    assert 'sandbox' in js and "iframe" in js  # preview sandbox=""
+    assert 'id="artDrawer"' in html and 'id="cmdBackdrop"' in html and "art-thumb" in html
 
 
 # ---------------------------------------------------------------------------
@@ -258,11 +254,11 @@ def test_sse_chat_stream_eventos_e_botao_parar(app_offline):
     assert "delta" in events and "done" in events
     assert done_payload and done_payload.get("ok") is True
     assert deltas.strip() and deltas.strip() in json.dumps(done_payload["resposta"]["resposta"], ensure_ascii=False) or len(deltas) > 0
-    # UI tem botão Parar e AbortController
+    # UI de referência consome o streaming SSE real (/api/chat/stream) com deltas no nó de texto ativo
     html = requests.get(base + "/", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
-    assert 'id="btn-parar"' in html and "■" in html
-    assert "window.__ariaAbort" in js and ".abort()" in js and "AbortError" in js
+    assert 'id="composerInput"' in html and 'id="btnSend"' in html
+    assert "/api/chat/stream" in js and "reader.read()" in js and "line.textContent = acc;" in js and "finalDone" in js
 
 
 # ---------------------------------------------------------------------------
@@ -293,13 +289,13 @@ def test_editar_reenviar_regenerar_salvar_memoria_e_desfazer(app_offline):
     assert un["ok"] is True
     facts2 = requests.get(base + "/api/state", timeout=10).json()["current_facts"]
     assert facts2.get("nota.artifacts_teste") in (None, "", "(removido)")
-    # UI tem ações em mensagens
+    # UI de referência renderiza mensagens com ações em ícones (copiar / salvar memória) e backend real
     html = requests.get(base + "/", timeout=10).text
-    for needle in ("copy-user-msg", "edit-msg-btn", "regenerate-btn", "save-memory-btn", "open-artifact-msg-btn",
-                   "enviar_edicao", "dinâmica"):
-        if needle == "dinâmica":
-            continue
-        assert needle in html, needle
+    js = requests.get(base + "/portal.js", timeout=10).text
+    assert 'id="chatCol"' in html and 'id="chatFeed"' in html
+    for needle in ('aria-prose', 'msg-user-bubble', 'aria-actions', 'data-act="copy"', 'data-act="mem"',
+                   "msg-aria", "function renderMainChat", "/api/save_memory", "function buildMainMsg"):
+        assert needle in js, needle
 
 
 # ---------------------------------------------------------------------------
@@ -316,9 +312,12 @@ def test_gestao_sessoes_grupos_renomear_fixar_exportar_excluir(app_offline):
     st = requests.get(base + "/api/status", timeout=10).json()["ui"]
     for k in ("sessoes_hoje", "sessoes_ontem", "sessoes_anteriores"):
         assert k in st and isinstance(st[k], list)
+    # Layout de referência lista sessões reais em #secRecentes; grupos/renomear/fixar/exportar/excluir via API acima
     html = requests.get(base + "/", timeout=10).text
-    for label in ("Hoje", "Ontem", "Anteriores", "Renomear", "Fixar", "Excluir", "session-export-md", "session-export-json"):
-        assert label in html, label
+    js = requests.get(base + "/portal.js", timeout=10).text
+    assert 'id="secRecentes"' in html
+    for needle in ("function renderSessions", "secRecentes", "/api/session", "/api/new_session", "/api/status", "sessoes"):
+        assert needle in js, needle
     # renomear
     rn = requests.post(base + "/api/session/rename", json={"sessao_id": sid, "titulo": "Conversa Nova"}, timeout=15).json()
     assert rn["ok"] is True and rn["titulo"] == "Conversa Nova"
@@ -367,10 +366,11 @@ def test_anexos_upload_chips_remover_e_aceite_tipos(app_offline):
     assert rem["ok"] is True and len(rem["ui"]["anexos"]) == 1
     html = requests.get(base + "/", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
-    assert 'id="btn-anexar"' in html and "anexos-bar" in html and "anexo-chip" in html
-    for ext in (".ax", ".py", ".c", ".md", ".txt", ".json", ".csv", ".pdf", "image/*"):
-        assert ext in js, ext
-    assert "dragover" in js and "drop" in js and "/api/attach" in js
+    # menu + da referência (anexos/mídia) + backend real de anexos coberto acima via /api/attach
+    assert 'id="btnPlusMenu"' in html and 'id="plusPopover"' in html
+    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube", "Música / Áudio", "Pasta Local"):
+        assert tok in html, tok
+    assert "data-attach" in js and "Anexado:" in js and "function wireStaticEvents" in js
 
 
 # ---------------------------------------------------------------------------
@@ -388,10 +388,10 @@ def test_artifacts_ax_check_run_painel_e_paleta_ctrl_k(app_offline):
     assert not (app_offline["work"] / ".aria" / "artifacts" / "artifact_tmp.ax").exists()
     html = requests.get(base + "/", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
-    for needle in ("artifact-panel", "artifact-tabs", "artifact-preview", "artifact-lines",
-                   "artifact-download-btn", "artifact-copy-btn", "data-artifact-open", "Abrir como Artifact"):
+    for needle in ("art-drawer", "artDrawerTitle", "artDrawerBody", "artCopyBtn", "artCloseBtn",
+                   "data-art-mode", "art-thumb", "mini-ui-grid"):
         assert needle in html or needle in js, needle
-    assert "sandbox" in js and "iframe" in js and 'srcdoc' in js
+    assert "function renderArtifactBody" in js and "function openArtifactViewer" in js
     # Paleta Ctrl+K: endpoint busca conversas/fatos/módulos/arquivos/ações
     pal = requests.post(base + "/api/palette", json={"q": "profundidade"}, timeout=15).json()
     assert pal["ok"] is True and pal["total"] >= 6
@@ -399,6 +399,7 @@ def test_artifacts_ax_check_run_painel_e_paleta_ctrl_k(app_offline):
     assert any("Profundidade: Máximo" in t for t in titles)
     pal2 = requests.post(base + "/api/palette", json={"q": "aria_studio.ax"}, timeout=15).json()
     assert any("aria_studio.ax" in x["titulo"] for x in pal2["resultados"])
-    for needle in ("palette-overlay", "palette-input", "palette-item", "paleta_aberta", "autocomplete-menu",
-                   "Ctrl+K abrir/fechar"):
-        assert needle in html or needle in js, needle
+    # paleta de comandos Ctrl+K do layout de referência (busca real no backend coberta acima)
+    assert 'id="cmdBackdrop"' in html and 'id="cmdInput"' in html and 'id="cmdList"' in html
+    for needle in ("function openCmd", "function renderCmd", "toLowerCase() === 'k'", "openCmd()"):
+        assert needle in js, needle

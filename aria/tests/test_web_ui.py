@@ -65,21 +65,23 @@ def test_compiled_ui_served_with_portal_dbsp_runtime(server):
     assert "text/html" in r.headers.get("Content-Type", "")
     html = r.text
     assert "<!doctype html>" in html
-    assert 'data-tema="GrafiteQuente"' in html
+    assert 'data-tema="Obsidiana"' in html
     assert "portal_delta.js" in html and "portal.js" in html and "portal.css" in html
     assert 'id="portal-root"' in html
-    assert "Aria Studio" in html or "Olá, sou a Aria" in html
+    assert "Boa noite, Samuel" in html and "Aria Duet" in html
+    assert "stage-topbar window-bar pywebview-drag-region" in html
 
     css = _get(base, "/portal.css")
     assert css.status_code == 200 and "text/css" in css.headers.get("Content-Type", "")
-    assert "#131417" in css.text and "#FAF8F5" in css.text
-    assert "--cor-acento: #5EEAD4" in css.text
+    assert "#141413" in css.text and "#6CB8C6" in css.text
+    assert "--bg-main: #141413;" in css.text
+    assert "--accent: #6CB8C6;" in css.text
 
     js = _get(base, "/portal.js")
     assert js.status_code == 200
-    assert "new PortalDBSP(INITIAL_STATE)" in js.text
+    assert "const DEFAULT_SETTINGS" in js.text
     assert "enviar_mensagem" in js.text
-    assert "data-bind-markdown" in js.text
+    assert "/api/chat/stream" in js.text and "function applySettings" in js.text
 
     delta = _get(base, "/portal_delta.js")
     assert delta.status_code == 200
@@ -295,41 +297,72 @@ def test_sleep_wake_toggle_sessions_and_errors(server):
 # ---------------------------------------------------------------------------
 # Bloco 2 — Redesign editorial + Portal-Atmos ΔΦ + fluxo otimista
 # ---------------------------------------------------------------------------
-def test_portal_atmos_editorial_ux_assets_biome_e_fluxo_otimista(server):
+def test_referencia_v05_ux_wallpaper_flyout_threads_duet_e_settings(server):
     _srv, base = server
     html = _get(base, "/").text
     css = _get(base, "/portal.css").text
     js = _get(base, "/portal.js").text
 
-    # atmosfera declarada em .ax compilada para Canvas2D+CSS, sem WebGL
-    assert 'id="atmos-root"' in html and 'id="atmos-canvas"' in html
-    assert 'data-atmos="CampoNoturno"' in html
-    assert "--atmos-img: url('/assets/biome-flowers.jpg')" in css
-    assert "backdrop-filter: blur(16px)" in css and "--surface-card: rgba(11, 16, 29, 0.84);" in css
-    assert "mul0PhysicsStep" in js and ">>" in js
-    assert "visibilitychange" in js and "cancelAnimationFrame" in js and "window.__atmos" in js
-    assert "getContext(\"webgl" not in js.lower()
+    # v0.5: layout de referência (aria_studio_reference.html) compilado pelo Portal
+    assert 'id="portal-root"' in html and 'data-tema="Obsidiana"' in html
+    assert 'id="wpLayer"' in html and 'id="wpImg"' in html and "wp-veil" in html
+    assert 'id="atmos-root"' not in html and "--atmos-img" not in css
+    assert "backdrop-filter" not in css and "transition: all" not in css
+    assert "linear-gradient" not in css and "radial-gradient" not in css
+    assert "--bg-main: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-tint: rgba(108, 184, 198, 0.14);" in css
+    assert ".wp-layer {" in css and ".wp-layer.is-active { display: block; }" in css and ".wp-veil {" in css
+    assert "FileReader" in js and "readAsDataURL" in js and "/api/settings/wallpaper" in js
+    assert "uploadWallpaperData" in js and "removeWallpaper" in js and "dragover" in js and "drop" in js
 
-    # seleção de texto liberada explicitamente no palco/mensagens/código/fontes/timeline
-    assert "user-select: text" in css and "-webkit-user-select: text" in css
-    for sel in (".ax-markdown", ".msg-row", ".aria-body", ".chat-scroll", ".user-bubble", ".timeline",
-                ".ax-fonte.source-card", ".ax-markdown .md-code pre"):
-        m = re.search(r"(?m)^" + re.escape(sel) + r"\s*\{([^}]*)\}", css, re.S)
-        assert m and "user-select: text" in m.group(1), sel
+    # tela inicial: saudação serifada limpa sem subtítulos/badges, menu + e mini-previews reais
+    ini = html.index("greeting-row"); fim = html.index("homeComposerSlot", ini)
+    trecho_home = html[ini:fim]
+    assert "Boa noite, Samuel" in trecho_home and "greeting-text" in trecho_home
+    assert "home-sub" not in html and "home-badge" not in html
+    assert "Profundidade:" not in html and 'id="depthFlyout"' in html
+    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube", "Música / Áudio", "Repositório GitHub",
+                "Pasta Local", "Nova Sub-Aria", "mini-ui-grid", "mini-bars", "art-thumb"):
+        assert tok in html or tok in js, tok
+    assert "function buildThumbHtml" in js and "function renderArtifactsGrid" in js
 
-    # envio otimista instantâneo + indicador vivo (polling /api/progress) + copiar resposta
-    assert "otimista" in js and "_bodyOpt" in js and "_msgOpt" in js
-    assert "startProgressPolling" in js and "/api/progress" in js and "progresso_etapa" in js
-    assert "Pensando..." in html and "thinking-bubble" in html and "thinking-etapa" in html
-    assert "copy-answer" in html and "aria-resposta" in html and "fallbackCopy" in js
+    # flyout lateral de raciocínio: botão só com nome, 7 níveis no flyout
+    ini = html.index('id="btnModelSelect"'); fim = html.index("</button>", ini)
+    trecho_btn = html[ini:fim]
+    for nivel in ("Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"):
+        assert nivel not in trecho_btn, nivel
+    for needle in ("function openModelPopover", "function openDepthFlyout", "flyout-head", "depth-opt",
+                   "Automático", "Muito Alto", "Máximo", "/api/settings", "nivel_raciocinio"):
+        assert needle in js, needle
+    for cls in (".flyout-panel", ".flyout-head", ".depth-opt", ".depth-opt.is-selected", ".depth-lat"):
+        assert cls in css, cls
 
-    # seletor de profundidade (6 níveis) e inspetor recolhido por padrão
-    for rot in ("Padrão", "Baixo", "Médio", "Alto", "Extremamente Alto", "Máximo"):
-        assert rot in html
-    assert re.search(r'"inspetor_aberto"\s*:\s*false', js)
-    assert "Profundidade: Padrão ▾" in html
+    # chat streaming SSE real + markdown seguro + sessões
+    for needle in ("function sendMainMessage", "function renderMainChat", "/api/chat/stream", "/api/chat",
+                   "'delta'", "'stage'", "'done'", "line.textContent = acc;", "renderMarkdownHtml",
+                   "function loadStatus", "/api/status", "/api/session", "/api/new_session", "copyText"):
+        assert needle in js, needle
+    assert "Pensando…" in js
 
-    # rota real do asset biome-flowers.jpg (arte padrão do Portal-Atmos)
+    # Orquestrador de Threads (diretivas e ícones exatos) + Aria Duet + 7 abas de configurações
+    for tok in ("Feed Proativo", "Rotinas Agendadas",
+                "Computador &amp; Segurança", "Camada 1 · Autônomo", "Camada 2 · Aprovação Explícita",
+                "Camada 3 · Bloqueado em Hardware", "Configurações", "Aparência &amp; Wallpaper",
+                "Conta &amp; Máquinas", "Motor &amp; Hardware", "Orquestrador &amp; Duet", "Integrações &amp; Mídia",
+                "Privacidade &amp; Segurança", "Barra Lateral"):
+        assert tok in html, tok
+    for tok in ("Precisa de você", "✦ Orquestrador Aria → Sub-Aria"):
+        assert tok in js, tok
+    for aba in ("appearance", "machines", "hardware", "orchestrator", "integrations", "privacy", "sidebar"):
+        assert f'data-set-tab="{aba}"' in html, aba
+    for needle in ("function loadProjectThreads", "function openThreadDetail", "function sendThreadMessage",
+                   "/api/projects/", "/api/threads/", "via_orchestrator", "threadIconSvg",
+                   "checklistIcon", "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/",
+                   "/api/duet/routines", "/api/mesh/machines/", "function selectMachine", "function renderSettingsTab",
+                   "TAB_TITLES", "function setupFramelessShell", "window.janela"):
+        assert needle in js, needle
+
+    # rota real do asset biome-flowers.jpg (biblioteca de assets do portal continua servindo)
     r = _get(base, "/assets/biome-flowers.jpg")
     assert r.status_code == 200
     assert r.headers.get("Content-Type", "").startswith("image/jpeg")

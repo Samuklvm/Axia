@@ -78,13 +78,12 @@ def test_axia_check_todos_os_ax_da_aria(ax_path: Path):
         assert "portal: app=AriaStudio" in r.stdout
 
 
-def test_aria_studio_compila_portal_com_aba_modulos_e_updates():
+def test_aria_studio_compila_portal_com_referencia_e_modulos():
     r = _run_cli(["build-portal", str(ARIA_DIR / "ui" / "aria_studio.ax"), "--out",
-                  str(Path(tempfile.mkdtemp(prefix="aria_portal_")) )])
+                  str(Path(tempfile.mkdtemp(prefix="aria_portal_")))])
     assert r.returncode == 0, r.stderr
     assert "status: OK" in r.stdout
     assert "portal_delta.js" in r.stdout
-    js_src = (REPO_DIR_IF := (REPO_ROOT / "aria" / "ui" / "build")) / "portal.js"
     # build-portal acima foi para tmp; valida direto pela API tambem
     prog = parse_file(ARIA_DIR / "ui" / "aria_studio.ax")
     check_program(prog)
@@ -94,11 +93,16 @@ def test_aria_studio_compila_portal_com_aba_modulos_e_updates():
     from axia_lang.portal_compiler import compile_portal_program
     src_ui = (ARIA_DIR / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
     comp = compile_portal_program(prog, source=src_ui, source_name=str(ARIA_DIR / "ui" / "aria_studio.ax"))
-    html_ui, css_ui = comp["files"]["index.html"], comp["files"]["portal.css"]
-    for tok in ("Cérebros Locais (.axpkg", "Abliterated)", "cerebros_locais", "cerebros_comandos",
-                "cerebro.ativar_cmd", "cerebro.bench_cmd", "cerebro_ativo"):
+    html_ui, css_ui, js_ui = (comp["files"][k] for k in ("index.html", "portal.css", "portal.js"))
+    # v0.5: layout de referência (aria_studio_reference.html) + backend real de módulos/updates/settings
+    for tok in ('id="portal-root"', 'id="duetOverlay"', 'id="settingsBackdrop"', 'id="depthFlyout"',
+                'id="plusPopover"', "Boa noite, Samuel", "Aria Studio v0.5 — Axia Gen-6"):
         assert tok in html_ui, tok
-    assert ".cerebro-card {" in css_ui and ".cerebros-comandos {" in css_ui
+    for tok in ("--bg-main: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".popover {"):
+        assert tok in css_ui, tok
+    for tok in ("/api/settings", "/api/mesh/machines/", "/api/projects/", "/api/duet/feed", "/api/chat/stream"):
+        assert tok in js_ui, tok
+    assert "carregar_modulos" in js_ui and "verificar_update_auto" in js_ui
 
 
 # ---------------------------------------------------------------------------

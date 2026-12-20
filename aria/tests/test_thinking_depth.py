@@ -120,21 +120,19 @@ def test_ui_seletor_6_niveis_api_depth_e_comando_profundidade(app_offline):
     css = requests.get(base + "/portal.css", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
 
-    # pílula + menu elegante com os 6 níveis e subtítulos curtos
-    assert "depth-toggle" in html and "depth-menu" in html and "Profundidade de Pensamento" in html
-    for rotulo in ROTULOS.values():
-        assert rotulo in html
-    for sub in ("Auto-adaptativo", "Resposta rápida", "Equilibrado e seguro",
-                "Análise em etapas", "Pesquisa em profundidade", "Verificação completa total"):
-        assert sub in html, sub
-    for lv in NIVEIS:
-        assert f"definir_profundidade_{lv}" in html
-        assert f"depth-option depth-{lv}" in html
-        assert f"depth-{lv}" in css
-    for cls in (".depth-toggle", ".depth-menu", ".depth-dot", ".depth-option.ativo"):
-        assert cls in css
-    assert "/api/depth" in js and "definir_profundidade_maximo" in js
-    assert 'data-autoscroll="1"' in html
+    # v0.5: seletor de modelo só com o nome + flyout lateral de raciocínio (7 níveis, sem botão Profundidade solto)
+    assert 'id="btnModelSelect"' in html and 'id="selectedModelLabel"' in html
+    assert 'id="modelPopover"' in html and 'id="depthFlyout"' in html
+    assert ">Axia 20T<" in html
+    assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
+    for rotulo, lat in (("Automático", "adapt."), ("Baixo", "< 0,3 s"), ("Padrão", "~0,8 s"),
+                        ("Médio", "~1,4 s"), ("Alto", "~2,2 s"), ("Muito Alto", "~4,5 s"), ("Máximo", "~9,0 s")):
+        assert rotulo in js and lat in js, (rotulo, lat)
+    for cls in (".flyout-panel", ".flyout-head", ".depth-opt", ".depth-opt.is-selected", ".depth-lat"):
+        assert cls in css, cls
+    assert "function openModelPopover" in js and "function openDepthFlyout" in js
+    assert "/api/settings" in js and "nivel_raciocinio" in js and "modelo_ativo" in js
+    assert 'id="chatFeed"' in html and 'class="chat-feed"' in html
 
     # POST /api/depth aceita os 6 níveis oficiais (e aliases com acento)
     for lv in NIVEIS:

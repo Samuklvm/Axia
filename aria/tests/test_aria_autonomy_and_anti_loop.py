@@ -114,8 +114,8 @@ def test_web_auto_por_padrao_dispara_busca_sem_comando_ou_pesquise(app_offline):
     base = app_offline
     html = requests.get(base + "/", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
-    assert "Web: Auto" in html and "Web: Off" in html
-    assert re.search(r'"web_ativo"\s*:\s*true', js)
+    assert 'id="btnWebToggle"' in html and "Web VOI" in html
+    assert re.search(r"webVoi:\s*true", js)
 
     # pergunta externa sem "web" no payload (default API = Auto ON), sem / e sem "pesquise"
     m1 = "qual a diferenca do Claude Opus 5.5 pro 5?"
@@ -372,10 +372,11 @@ def test_reasoner_perfis_registro_modulos_e_endpoint(app_offline, tmp_path):
 
     base = app_offline
     html = requests.get(base + "/", timeout=10).text
-    assert "Perfil do Reasoner" in html
-    assert "Compacto (1.5B · ~1,2 GB)" in html
-    assert "Inteligente (3B/4B Q4 · ~2,3–2,8 GB)" in html
-    assert "reasoner_download_cmd" in html or "Download opcional" in html
+    js = requests.get(base + "/portal.js", timeout=10).text
+    # UI de referência v0.5: aba Motor & Hardware + cartucho .axpkg + seletor de modelo com flyout
+    assert 'data-set-tab="hardware"' in html and "Motor &amp; Hardware" in html
+    assert "Cartucho local .axpkg" in js and 'id="btnModelSelect"' in html and 'id="depthFlyout"' in html
+    assert "Axia 20T" in html and "Axia 20T Pesquisa" in js
 
     info = requests.get(base + "/api/reasoner", timeout=10).json()
     assert info["ok"] is True and info["perfil"] == "compacto"

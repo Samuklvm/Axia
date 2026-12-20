@@ -1,4 +1,4 @@
-"""v0.4.0 Bloco 1 — higiene da fala da Aria e redesign anti-slop da Aria Studio."""
+﻿"""v0.4.0 Bloco 1 — higiene da fala da Aria e redesign anti-slop da Aria Studio."""
 
 from __future__ import annotations
 
@@ -70,70 +70,76 @@ def test_agente_nao_concatena_auditoria_no_texto_final():
 
 
 def test_ui_anti_slop_icones_popover_rodape_e_acabamento_editorial():
+    """v0.5: layout exato de aria_studio_reference.html — popovers fixed, rodapé fixo, ícones SVG, menu +."""
+    import re
+
     from axia_lang.parser import parse_file
     from axia_lang.portal_compiler import compile_portal_program
     from axia_lang.typechecker import check_program
 
     src = STUDIO_AX.read_text(encoding="utf-8")
+    ref = (ARIA_DIR / "ui" / "aria_studio_reference.html").read_text(encoding="utf-8")
+    assert "ARIA STUDIO v0.5 — OBSIDIAN EDITORIAL + SOFT CYAN (#6CB8C6)" in ref
+    assert "aria_studio_reference" in src
     prog = parse_file(STUDIO_AX)
     assert check_program(prog)["ok"] is True
     compiled = compile_portal_program(prog, source=src, source_name=str(STUDIO_AX))
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
 
-    # 1) cabeçalho da Aria sem os 4 botões de texto; rodapé com barra de ícones SVG 15px
-    ini = html.index("answer-meta")
-    fim = html.index("timeline", ini)
-    cabecalho = html[ini:fim]
-    for texto_antigo in ("Copiar", "Regenerar", "Salvar na Memória", "Artifact"):
-        assert texto_antigo not in cabecalho, texto_antigo
-    assert "answer-autor" in cabecalho and "answer-hora" in cabecalho
-    assert "msg-icon-bar" in html and "aria-actions" in html and "user-actions" in html
-    for classe in ("copy-answer", "regenerate-btn", "save-memory-btn", "open-artifact-msg-btn", "copy-user-msg", "edit-msg-btn"):
-        assert classe in html, classe
-    assert ".msg-icon-bar { display: flex; align-items: center; gap: 2px; margin-top: 8px; opacity: 0.45;" in css
-    assert ".msg-row:hover .msg-icon-bar, .msg-icon-bar:focus-within { opacity: 1; }" in css
-    assert ".msg-icon-bar .msg-action .ax-icone, .msg-icon-bar .copy-answer .ax-icone, .msg-icon-btn .ax-icone { width: 15px !important; height: 15px !important;" in css
-    assert "border: 0 !important" in css and "background: transparent !important" in css
+    # 1) barra frameless + controles nativos — □ × (ocultos no browser; visíveis em WebView2)
+    assert html.count("stage-topbar window-bar pywebview-drag-region") == 1
+    for wid, ch in (("win-min", "—"), ("win-max", "□"), ("win-close", "×")):
+        assert f'id="{wid}"' in html and ch in html, wid
+    assert "setupFramelessShell" in js and "window.janela" in js and "pywebview.api" in js
 
-    # 2) menu ••• como popover flutuante real (fixed, z-index 999, vidro, sombra, itens verticais)
-    assert "session-popover" in html and "session-pop-menu-title" in html
-    for item in ("session-pop-pin", "session-pop-item session-rename-btn", "session-export-md", "session-export-json", "session-pop-delete"):
-        assert item in html, item
-    for label in ("Fixar no topo", "Renomear", "Exportar .md", "Exportar .json", "Excluir"):
-        assert label in html, label
-    assert ".session-popover { position: fixed;" in css and "z-index: 999;" in css
-    assert "border: 1px solid rgba(255, 255, 255, 0.12);" in css
-    assert "box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58)" in css
-    assert ".session-tools { display: none !important; }" in css
-    # ações usam o id do popover e não mais o laço removido
-    assert "sessao_id: sessao_menu_id" in src
-    assert 'class="session-tool"' not in src and 'class="session-tools"' not in src
-    # popover abre via JS e fecha com clique fora/Esc
-    assert "session-menu-btn" in js and "sessao_menu_aberta" in js and "getBoundingClientRect" in js
-    assert 'if (store.get("sessao_menu_aberta")) { store.apply({ sessao_menu_aberta: false }); ev.preventDefault(); return; }' in js
+    # 2) popover ••• Mais flutuante à direita do botão (fixed, opaco, z-index 900, sem sobrepor a sidebar)
+    assert 'id="navMais"' in html and 'id="maisPopover"' in html
+    assert "Aria Duet" in html and "Editar barra lateral..." in html
+    pop_rule = re.search(r"\.popover\s*\{([^}]*)\}", css, re.S)
+    assert pop_rule and "position: fixed" in pop_rule.group(1) and "z-index: 900" in pop_rule.group(1)
+    assert "background-color: #1A1A18" in pop_rule.group(1)
+    assert "positionPopover($('maisPopover'), e.currentTarget, false, false, true)" in js
+    assert "side-by-side" not in js  # sanity
+    assert "radial-gradient" not in css and "linear-gradient" not in css
 
-    # 3) rodapé da sidebar sem corte
-    assert ".sidebar { flex: 0 0 248px; height: 100%; max-height: 100%; min-height: 0; box-sizing: border-box;" in css
-    assert ".side-footer { flex: 0 0 auto; margin-top: 0; padding: 12px 14px 16px;" in css
-    assert "Axia v0.4.1-alpha · .ax" in html and ">Viva<" in html and ">Estático<" in html and ">Claro<" in html
+    # 3) rodapé da sidebar (Samuel) 100% visível: coluna flex com scroll só no miolo
+    assert ".sidebar {" in css and "flex-direction: column;" in css and "min-height: 0;" in css
+    assert ".sidebar-scroll {" in css and ".sidebar-scroll {" in css
+    ini = css.index(".sidebar-scroll {")
+    bloco_scroll = css[ini:css.index("}", ini)]
+    assert "flex: 1;" in bloco_scroll and "min-height: 0;" in bloco_scroll and "overflow-y: auto;" in bloco_scroll
+    ini = css.index(".sidebar-footer {")
+    bloco_footer = css[ini:css.index("}", ini)]
+    assert "flex: 0 0 auto;" in bloco_footer
+    assert 'class="sidebar-footer"' in html and "Samuel · Soberano" in html and "200 MiB UMA · Local" in html
 
-    # 4) acabamento de estúdio editorial de luxo
-    assert "background: rgba(9, 13, 24, 0.84) !important;" in css
-    assert "--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);" in css and "backdrop-filter: none !important;" in css
-    assert "box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(2, 6, 18, 0.28) !important;" in css
-    assert "padding: 18px 22px !important;" in css
-    assert "color: rgba(186, 230, 253, 0.85) !important;" in css
-    assert ".composer { box-shadow: 0 20px 52px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;" in css
-    assert "backdrop-filter: blur(16px) saturate(1.2);" in css and "--border-accent: rgba(103, 232, 249, 0.32);" in css
-    # funcionalidades preservadas
-    assert 'id="btn-anexar"' in html and 'id="btn-parar"' in html and "palette-overlay" in html and "artifact-panel" in html
-    # ícones SVG novos presentes no compilador
-    for ic in ('"edit":', '"pin":', '"download":', '"more":'):
-        assert ic in (REPO_ROOT / "axia_lang" / "portal_compiler.py").read_text(encoding="utf-8"), ic
+    # 4) menu + completo com ícone + título + descrição (referência ipsis litteris)
+    for tok in ("Arquivo / PDF", "Código, documentos ou PDFs", "Imagem / Tela", "Print ou visão foveada",
+                "Vídeo / YouTube", "Assistir de verdade via FluxoAV",
+                "Música / Áudio", "Timbre, acordes e BPM via Mimi-T3",
+                "Repositório GitHub", "PRs, Issues e SonarCloud/SARIF",
+                "Pasta Local", "Abrir workspace na máquina alvo",
+                "Nova Sub-Aria", "Delegar thread autônoma no projeto"):
+        assert tok in html, tok
+    assert 'id="btnPlusMenu"' in html and 'id="plusPopover"' in html
+    assert html.count("<svg") + js.count("<svg") >= 77  # ícones SVG da referência (estáticos + gerados no script)
+        # ícones novos continuam disponíveis no compilador
+    comp_src = (REPO_ROOT / "axia_lang" / "portal_compiler.py").read_text(encoding="utf-8")
+    for ic in ('"edit":', '"pin":', '"download":', '"more":', '"file":', '"image":', '"video":', '"music":', '"github":', '"folder":'):
+        assert ic in comp_src, ic
+
+    # 5) resposta editorial sem caixa escura + ações em ícones no rodapé (renderizadas pelo script)
+    assert ".msg-aria {" in css and ".aria-prose {" in css and ".msg-user-bubble {" in css
+    assert ".aria-actions {" in css and ".aria-act-btn" in css and "aria-act-btn" in js
+    assert 'id="chatCol"' in html and 'id="chatFeed"' in html
+    for needle in ("msg-user-bubble", "msg-aria", "aria-prose", "aria-actions"):
+        assert needle in js, needle
+    for fb in ('data-act="copy"', 'data-act="mem"'):
+        assert fb in js, fb
 
 
-def test_v041_design_system_gpu_puro_60_120fps():
-    """v0.4.1 Bloco 1: zero blur no scroll, zero transition:all, canvas 30fps, streaming direcionado."""
+def test_v050_design_system_obsidiana_ciano_suave_gpu_puro():
+    """v0.5: tokens exatos do CSS de referência (Obsidiana #141413 + Ciano Suave #6CB8C6), zero gradiente/blur."""
     import re
 
     from axia_lang.parser import parse_file
@@ -143,77 +149,54 @@ def test_v041_design_system_gpu_puro_60_120fps():
     compiled = compile_portal_program(parse_file(STUDIO_AX), source=src, source_name=str(STUDIO_AX))
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
 
-    # 1) proibido transition: all; apenas transform/opacity/background-color/border-color
-    assert "transition: all" not in src
-    assert "transition: all" not in css
-    permitidas = ("transform", "opacity", "background-color", "border-color", "none")
-    for tr in re.findall(r"transition\s*:\s*([^;}]+)", css):
-        for parte in tr.split(","):
-            assert any(parte.strip().startswith(p) for p in permitidas), tr
-
-    # 2) tokens exatos + keyframes msgEnter
+    # 1) paleta e tipografia exatas do layout aprovado
     for token in (
-        "--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);",
-        "--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
+        "--bg-main: #141413;", "--bg-sidebar: #0F0F0E;", "--bg-panel: #121211;",
+        "--bg-composer: #1B1B19;", "--bg-elevated: #242421;", "--bg-user: #22221F;",
+        "--border-hairline: #2C2C29;", "--border-strong: #3A3A36;",
+        "--text-primary: #ECECE8;", "--text-secondary: #9E9E98;", "--text-muted: #6E6E68;",
+        "--accent: #6CB8C6;", "--accent-tint: rgba(108, 184, 198, 0.14);",
+        "--accent-border: rgba(108, 184, 198, 0.34);", "--amber: #D99B4E;",
+        "--green-ok: #58B88A;", "--lavender: #A78BFA;", "--rose: #DF7A7A;",
+        "--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;",
+        "--font-serif: 'Newsreader', Georgia, serif;",
+        "--font-mono: 'JetBrains Mono', ui-monospace, monospace;",
+        "--ease-out: cubic-bezier(0.16, 1, 0.3, 1);", "--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
         "--ease-micro: cubic-bezier(0.2, 0, 0, 1);",
-        "--bg-veil: linear-gradient(180deg, rgba(6, 10, 20, 0.56) 0%, rgba(7, 11, 22, 0.72) 55%, rgba(6, 9, 18, 0.86) 100%);",
-        "--surface-sidebar: rgba(8, 12, 22, 0.90);",
-        "--surface-topbar: rgba(8, 12, 22, 0.82);",
-        "--border-subtle: rgba(148, 163, 184, 0.13);",
-        "--text-primary: #EDF2FA;",
-        "--text-secondary: #98A6BD;",
-        "--accent-sky: #67E8F9;",
-        "@keyframes msgEnter",
-        "240ms var(--ease-out-expo)",
     ):
         assert token in css, token
+    assert 'data-tema="Obsidiana"' in html
+    assert "fonts.googleapis.com" in html and "Newsreader" in html
 
-    # 3) superfícies de mensagem sem blur; blur(16px) só nos 4 overlays permitidos
-    assert "contain: layout style paint;" in css
-    assert ".aria-body { max-width: 760px; border-radius: 16px !important; padding: 18px 22px !important; }" in css
-    regras_blur = re.findall(r"([^{}]+)\{([^{}]*backdrop-filter\s*:\s*blur\([^{}]*)\}", css)
-    seletores_blur = [" ".join(sel.split()).split("*/")[-1].strip() for sel, _ in regras_blur]
-    assert set(seletores_blur) == {".composer", ".session-popover", ".palette-modal", ".inspector"}, seletores_blur
-    for sel_blob in re.findall(r"([^{}]*backdrop-filter\s*:\s*blur\([^{}]*)", css):
-        assert "blur(16px)" in sel_blob, sel_blob
-    for proibido in (".msg-row", ".aria-card", ".user-bubble", ".aria-body", ".thinking-bubble"):
-        trecho = css[css.index(proibido): css.index(proibido) + 400]
-        assert "backdrop-filter: blur" not in trecho
+    # 2) fundo padrão é Preto Obsidiana sólido: ZERO gradientes quando wallpaper está desligado
+    assert "linear-gradient" not in css and "radial-gradient" not in css and "conic-gradient" not in css
+    assert "background-color: var(--bg-main)" in css
+    assert ".wp-layer {" in css and ".wp-layer.is-active { display: block; }" in css
+    assert 'id="wpLayer"' in html and 'id="wpImg"' in html
 
-    # 4) will-change só em gavetas e modais
-    for sel, body in re.findall(r"([^{}]+)\{([^{}]*will-change[^{}]*)\}", css):
-        alvo = " ".join(sel.split()).split("*/")[-1].strip()
-        assert any(k in alvo for k in (".inspector", ".artifact-panel", ".palette-modal", ".update-modal")), alvo
-        assert "will-change: transform" in body
+    # 3) zero blur/backdrop-filter e zero transition:all em regras CSS
+    assert "backdrop-filter" not in css and "backdrop-filter" not in src
+    assert "transition: all" not in css and "transition: all" not in src
+    assert ".app-shell {" in css and "height: 100vh;" in css and "display: flex;" in css
+    assert "html, body {" in css and "height: 100%;" in css and "overflow: hidden;" in css
+    assert ".chat-feed {" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
 
-    # 5) gavetas/Artifacts deslizam só por transform em 280ms var(--ease-drawer); nunca width/margin-right
-    assert "transform: translate3d(100%, 0, 0);" in css
-    assert "transform: translate3d(0, 0, 0);" in css
-    assert "transition: transform 280ms var(--ease-drawer);" in css
-    assert "body.artifact-open .workspace { margin-right: 0 !important; transition: none; }" in css
-    assert "transition: margin-right" not in css and "transition: width" not in css
-    assert 'data-class-when="aberto|artifact_aberto == true"' in html
-    assert 'data-class-when="aberto|inspetor_aberto == true"' in html
+    # 4) tela inicial sem subtítulos/badges debaixo de "Boa noite, Samuel" e sem botão Profundidade fora do flyout
+    ini = html.index("greeting-row")
+    fim = html.index("homeComposerSlot", ini)
+    trecho_home = html[ini:fim]
+    assert "Boa noite, Samuel" in trecho_home and "greeting-text" in trecho_home
+    assert "home-sub" not in html and "home-badge" not in html and "home-badges" not in html
+    assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
+    assert 'id="depthFlyout"' in html
 
-    # 6) hover tátil 140ms + :active scale(.97)
-    assert "transition: transform 140ms var(--ease-micro), background-color 140ms var(--ease-micro), border-color 140ms var(--ease-micro), opacity 140ms var(--ease-micro);" in css
-    assert "button:active, .ax-botao:active { transform: scale(0.97); }" in css
+    # 5) chat/streaming SSE no script adaptado: texto streaming só no nó ativo
+    assert "/api/chat/stream" in js and "/api/chat" in js and "finalDone" in js
+    assert "line.textContent = acc;" in js and "renderMarkdownHtml" in js
 
-    # 7) canvas 30fps + pausa por scroll (debounce 150ms) e por gaveta/modal
-    assert "const FRAME_INTERVAL_MS = 33;" in js
-    assert "pausedByScroll" in js and "pausedByOverlay" in js
-    assert "}, 150);" in js
-    assert 'querySelectorAll(".inspector.aberto, .artifact-panel.aberto' in js or 'querySelector(".inspector.aberto, .artifact-panel.aberto' in js
-    assert '"inspetor_aberto", "artifact_aberto", "paleta_aberta", "update_modal_aberto"' in js
-    assert "targetFps: 30, frameIntervalMs: FRAME_INTERVAL_MS" in js
-
-    # 8) streaming SSE atualiza só o nó de texto (data-bind), nunca markdown/innerHTML do feed
-    assert 'data-bind="resposta_stream"' in html
-    assert 'data-bind-markdown="resposta_stream"' not in html
-    assert 'if (_ev === "delta") { _acc += String(_d.delta || ""); store.apply({ resposta_stream: _acc }); }' in js
-
-    # 9) topbar 28px, scrollbar 5px transparente em repouso, keyed list para msgEnter só em novas
-    assert ".topbar .pill, .topbar .kbd-pill, .topbar .icon-btn, .topbar .win-btn { height: 28px; min-height: 28px;" in css
-    assert "*::-webkit-scrollbar { width: 5px; height: 5px; }" in css
-    assert "*::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }" in css
-    assert "const isNew = !prevKeys.has(key);" in js and 'node.classList.add("is-new");' in js
+    # 6) artefatos recentes com mini-previews reais (não cards genéricos)
+    for cls in (".art-thumb", ".mini-topbar", ".mini-dot", ".mini-ui-grid", ".mini-kpi", ".mini-bars", ".mini-bar"):
+        assert cls in css, cls
+    for title in ("Aria Studio — Design System", "Roofline Vega 7 — 20T UMA", "Monitor SonarCloud & PR #58"):
+        assert title in js, title
+    assert 'id="homeArtifactsGrid"' in html and 'id="homeArtifactsSec"' in html

@@ -412,9 +412,9 @@ def test_construcao_codigo_medio_dispara_briefing_e_um_refino_silencioso(execuca
 
 
 # ---------------------------------------------------------------------------
-# 4) UI: referências de código somente na Linha do Tempo via code_refs
+# 4) UI de referência v0.5: chat seguro + code_refs como campo estruturado no backend
 # ---------------------------------------------------------------------------
-def test_ui_linha_do_tempo_exibe_code_refs_com_estrutura_propria():
+def test_ui_chat_referencia_renderiza_conteudo_limpo_e_code_refs_estruturado():
     from axia_lang.parser import parse_file
     from axia_lang.portal_compiler import compile_portal_program
     from axia_lang.typechecker import check_program
@@ -423,13 +423,15 @@ def test_ui_linha_do_tempo_exibe_code_refs_com_estrutura_propria():
     prog = parse_file(STUDIO_AX)
     assert check_program(prog)["ok"] is True
     compiled = compile_portal_program(prog, source=src, source_name=str(STUDIO_AX))
-    html, css = compiled["files"]["index.html"], compiled["files"]["portal.css"]
-    assert "origem=msg.code_refs" in src
-    assert "code-refs" in html and "code-refs-titulo" in html and "code-refs-chip" in html
-    assert "Referências de código" in html
-    assert "code_refs" in html
-    assert ".code-refs {" in css and ".code-refs-chip {" in css
-    # não há mais bloco de referências concatenado no corpo markdown da resposta
+    html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
+    # UI oficial é aria_studio_reference.html (sem Linha do Tempo/code_refs colados no corpo markdown)
+    assert "aria_studio_reference.html" in src
+    assert 'id="chatCol"' in html and 'id="chatFeed"' in html and 'id="composerInput"' in html
+    assert ".aria-prose {" in css and ".msg-user-bubble {" in css
+    assert "function renderMarkdownHtml" in js and "function escapeHtml" in js
+    assert "function statusUiToMessages" in js and "function buildMainMsg" in js
     assert "Referências de código (repositório)" not in src
+    # code_refs continua campo estruturado no backend (.ax), nunca concatenado no texto da resposta
     agente_src = AGENTE_AX.read_text(encoding="utf-8")
+    assert "code_refs" in agente_src
     assert "Referências de código (repositório):** " + "refs" not in agente_src

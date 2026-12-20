@@ -14,6 +14,15 @@ fn v05_contar(itens: Lista[Texto]) -> Inteiro {
     retorne n;
 }
 
+fn v05_json_strings(itens: Lista[Texto]) -> Texto {
+    // serializa Lista[Texto] como array JSON válido (com aspas e escapes)
+    mut partes: Lista[Texto] = [];
+    para s em itens {
+        partes = partes + ["\"" + json_escapar(s) + "\""];
+    }
+    retorne "[" + v05_juntar(partes, ", ") + "]";
+}
+
 fn v05_juntar(itens: Lista[Texto], sep: Texto) -> Texto {
     mut out: Texto = "";
     mut i: Inteiro = 0;
@@ -177,7 +186,7 @@ fn mesh_projetos_padrao() -> Texto {
         "instrucoes", "Responder em pt-BR; manter 100% .ax na aplicação; nunca commitar pesos; preservar EXP-001..022; Design System Preto Obsidiana + Ciano Suave #6CB8C6; 0 MUL no MatVec.",
         "armazenamento_mb", 248.6, "criado_em", "2026-12-19 09:00"
     );
-    proj = json_inserir(proj, "pastas", json_lista(pastas));
+    proj = json_inserir(proj, "pastas", v05_json_strings(pastas));
     proj = json_inserir(proj, "arquivos", json_lista(arqs));
     retorne json_lista([proj]);
 }

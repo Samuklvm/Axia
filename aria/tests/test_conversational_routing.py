@@ -135,18 +135,19 @@ def test_conversa_natural_ax_sem_robotica_sem_corte_e_sem_dump(app_no_llm):
 def test_ui_compilada_autoscroll_robusto_e_chat_sem_corte(app_no_llm):
     base = app_no_llm
     js = requests.get(base + "/portal.js", timeout=10).text
-    for needle in ("pinAutoScroll", "setupAutoScroll", "ResizeObserver", "__autoPinned",
-                   "pinAutoScroll(sc, true)", "setupAutoScroll(root)"):
+    for needle in ("function renderMainChat", "function sendMainMessage", "function buildMainMsg",
+                   "$('chatFeed').scrollTop = $('chatFeed').scrollHeight", "function bootBackend"):
         assert needle in js, needle
     css = requests.get(base + "/portal.css", timeout=10).text
     assert "scroll-behavior: smooth" not in css
-    assert ".chat-scroll" in css
-    ini = css.find(".chat-scroll {")
+    assert ".chat-feed {" in css
+    ini = css.find(".chat-feed {")
     regra = css[ini:css.find("}", ini)]
     assert "min-height: 0" in regra and "overflow-y: auto" in regra
-    assert "padding: 26px 24px 34px" in regra
+    assert "flex: 1;" in regra
     html = requests.get(base + "/", timeout=10).text
-    assert 'data-autoscroll="1"' in html and "chat-scroll" in html
+    assert 'id="chatFeed"' in html and 'class="chat-feed"' in html and 'id="chatCol"' in html
+    assert 'id="composerInput"' in html
 
 
 def test_helpers_historico_multiturno_e_corte_em_frase_completa():

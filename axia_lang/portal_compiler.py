@@ -370,6 +370,32 @@ _ICON_PATHS: Dict[str, str] = {
         '<circle cx="16" cy="18.4" r="1.2" fill="#0b1220"/>'
         '</svg>'
     ),
+    # ---- ícones v0.5 (menu +, orquestrador de threads, Aria Duet e configurações) ----
+    "file": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/>',
+    "image": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+    "video": '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+    "music": '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    "github": '<path d="M9 19c-4.3 1.4-4.3-2.2-6-2.6M15 21v-3.4c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 3.9 5.4 4.2 5.4 4.2a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 10.6c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "folder": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    "folder-open": '<path d="M2 19V5a2 2 0 0 1 2-2h5l2 3h8a2 2 0 0 1 2 2v2"/><path d="M2 19l3.5-8H22l-3.5 8z"/>',
+    "settings": '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    "git-branch": '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 7.2v9.6M18 11.2c0 3-3 4-6.5 4H6"/>',
+    "git-pr": '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2v9.6M18 16.8V9a3 3 0 0 0-3-3h-4"/><path d="M13 4l-2 2 2 2"/>',
+    "git-merge": '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="15" r="2.2"/><path d="M6 7.2v9.6M6 11c0 2.5 2 4 6 4h3.8"/>',
+    "check-circle": '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+    "circle": '<circle cx="12" cy="12" r="8.5"/>',
+    "chevron-left": '<path d="M15 18l-6-6 6-6"/>',
+    "external-link": '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/>',
+    "command": '<path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6z"/>',
+    "power": '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/>',
+    "list-checks": '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    "flask": '<path d="M9 3h6M10 3v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 15h9"/>',
+    "puzzle": '<path d="M19.4 13.5a2 2 0 1 1 0-3H21V6a1 1 0 0 0-1-1h-4.5v-.5a2 2 0 1 0-4 0V5H7a1 1 0 0 0-1 1v4.5h-.5a2 2 0 1 0 0 4H6V19a1 1 0 0 0 1 1h4.5v-.5a2 2 0 1 1 4 0V20H19a1 1 0 0 0 1-1v-5.5z"/>',
+    "arrow-up": '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    "dot": '<circle cx="12" cy="12" r="3" fill="currentColor"/>',
+    "palette": '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16" cy="10" r="1" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h1.5a1.5 1.5 0 0 0 1-2.6 1.4 1.4 0 0 1 1-2.4H17"/>',
+    "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    "keyboard": '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
 }
 
 
@@ -482,6 +508,15 @@ class ViewRenderer:
                 attrs.append(f'rows="{_attr_escape(lit)}"')
         if "desabilitado" in props and _literal_bool(props["desabilitado"]):
             attrs.append("disabled")
+        # v0.5: ganchos declarativos para o runtime JS do Studio (sem lógica de negócio)
+        if "js" in props:
+            lit = _literal_str(props["js"])
+            if lit is not None:
+                attrs.append(f'data-js="{_attr_escape(lit)}"')
+        if "config" in props:
+            lit = _literal_str(props["config"])
+            if lit is not None:
+                attrs.append(f'data-setting="{_attr_escape(lit)}"')
         return attrs, False
 
     @staticmethod
@@ -578,9 +613,16 @@ class ViewRenderer:
                     attrs.append('rows="1"')
                 return f"<textarea {' '.join(attrs)}></textarea>"
             tipo = _literal_str(el.props.get("tipo")) or "text"
-            if tipo not in ("text", "search", "password", "email", "number", "url"):
+            if tipo not in ("text", "search", "password", "email", "number", "url", "range"):
                 tipo = "text"
             attrs.append(f'type="{tipo}"')
+            if tipo == "range":
+                for prop_name, attr_name in (("minimo", "min"), ("maximo", "max"), ("passo", "step"),
+                                             ("min", "min"), ("max", "max"), ("step", "step")):
+                    if prop_name in el.props:
+                        val = _eval_literal(el.props[prop_name])
+                        if val is not _UNSET and not any(a.startswith(attr_name + "=") for a in attrs):
+                            attrs.append(f'{attr_name}="{_attr_escape(val)}"')
             return f"<input {' '.join(attrs)}>"
 
         if tag == "lista":
@@ -1703,6 +1745,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     window.__handleFiles = handleFiles;
   }
 
+  __V05_JS__
   __ATMOS_JS__
   /* -------------------- janela frameless (controles nativos) -------------------- */
   window.janela = window.janela || {
@@ -1761,6 +1804,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     hydrateTree(root, {}, []);
     bindNativeShell();
     setupStudioMechanics(store);
+    setupStudioV05(store);
     setupAutoScroll(root);
     setupAtmos(store);
     refreshStats();
@@ -1776,6 +1820,321 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
 
   window.__portalActions = { run: runAction, store: store };
 })();
+'''
+
+
+PORTAL_V05_JS = r'''/* ==================== Aria Studio v0.5 — mecânicas do Studio ====================
+   Design System Preto Obsidiana + Ciano Suave (#6CB8C6): wallpaper opcional com
+   FileReader/drag-drop, acento/fonte em tempo real, flyout de raciocínio, menu +,
+   filtro de threads, sliders persistentes e saudação dinâmica. */
+function setupStudioV05(store) {
+  if (window.__studioV05Ready) return;
+  window.__studioV05Ready = true;
+  const qsa = function (sel, root) { return Array.from((root || document).querySelectorAll(sel)); };
+
+  function hexRgb(hex) {
+    const h = String(hex || "").replace("#", "");
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return "108,184,198";
+    const n = parseInt(h, 16);
+    return [((n >> 16) & 255), ((n >> 8) & 255), (n & 255)].join(",");
+  }
+  const SETTING_KEYS = [
+    "wallpaper_origem", "wallpaper_nome", "wallpaper_veu", "wallpaper_blur", "wallpaper_saturacao",
+    "wallpaper_ajuste", "cor_acento", "fonte_interface", "tamanho_texto", "tema_fundo", "conta_nome",
+    "maquina_alvo_id", "maquina_alvo_nome", "modelo_ativo", "nivel_raciocinio", "ram_budget_mib",
+    "threads", "igpu_uma", "anti_slop", "modo_cirurgico", "max_sub_arias", "auto_continuacao",
+    "duet_scan_interval_min", "human_in_the_loop", "github_conectado", "github_repo",
+    "sonarcloud_ativo", "sonarcloud_projeto", "fluxoav_ativo", "mimi_t3_ativo", "taintguard_ativo",
+    "bloqueio_segredo", "modo_offline", "sidebar_visivel", "sidebar_procurar", "sidebar_projetos",
+    "sidebar_biblioteca", "sidebar_explorar", "sidebar_ciencia", "sidebar_plugins",
+    "sidebar_artefatos_recentes", "sidebar_secoes_recolhidas"
+  ];
+
+  function applySettingsPayload(data) {
+    if (!data || typeof data !== "object") return;
+    const s = (data.settings && typeof data.settings === "object") ? data.settings : data;
+    const patch = {};
+    SETTING_KEYS.forEach(function (k) { if (s[k] !== undefined) patch["set_" + k] = s[k]; });
+    if (data.wallpaper_data_url !== undefined) patch.set_wallpaper_data_url = data.wallpaper_data_url;
+    else if (s.wallpaper_data_url !== undefined) patch.set_wallpaper_data_url = s.wallpaper_data_url;
+    if (data.wallpaper_nome !== undefined) patch.set_wallpaper_nome = data.wallpaper_nome;
+    if (data.account && typeof data.account === "object") {
+      patch.conta_nome = String(data.account.nome || "Samuel");
+      patch.conta_email = String(data.account.email || "samuel@local.axia");
+      patch.conta_plano = String(data.account.plano || "Local · Axia v0.5.0");
+      patch.conta_tipo = String(data.account.tipo || "local");
+      patch.conta_avatar = String(data.account.avatar || "S");
+      patch.conta_google = !!data.account.google_conectada;
+    }
+    if (Array.isArray(data.machines)) patch.maquinas = data.machines;
+    if (Object.keys(patch).length) store.apply(patch);
+  }
+  window.__ariaApplySettings = applySettingsPayload;
+
+  function applyGreeting() {
+    const el = document.getElementById("home-greeting-text");
+    if (!el) return;
+    const nome = String(store.get("set_conta_nome") || "Samuel").trim() || "Samuel";
+    const h = new Date().getHours();
+    const saud = h < 5 ? "Boa madrugada" : (h < 12 ? "Bom dia" : (h < 18 ? "Boa tarde" : "Boa noite"));
+    el.textContent = saud + ", " + nome;
+  }
+
+  function applyAccent(hex) {
+    const h = /^#[0-9a-fA-F]{6}$/.test(String(hex || "")) ? String(hex) : "#6CB8C6";
+    const rgb = hexRgb(h);
+    const st = document.documentElement.style;
+    st.setProperty("--accent", h);
+    st.setProperty("--accent-soft", "rgba(" + rgb + ",0.13)");
+    st.setProperty("--accent-border", "rgba(" + rgb + ",0.30)");
+    qsa(".accent-swatch").forEach(function (b) {
+      b.classList.toggle("ativo", String(b.getAttribute("data-js") || "").toLowerCase() === ("acento:" + h.toLowerCase()));
+    });
+  }
+
+  function applyTypography() {
+    const size = Math.max(12, Math.min(22, Number(store.get("set_tamanho_texto")) || 15));
+    document.documentElement.style.setProperty("--text-scale", String(size / 15));
+    const f = String(store.get("set_fonte_interface") || "Inter");
+    const map = {
+      "Inter": "'Inter','Segoe UI',system-ui,-apple-system,sans-serif",
+      "Segoe UI": "'Segoe UI','Inter',system-ui,-apple-system,sans-serif",
+      "Georgia": "'Newsreader','Georgia',serif"
+    };
+    document.documentElement.style.setProperty("--font-sans", map[f] || map["Inter"]);
+  }
+
+  function applyWallpaper() {
+    const layer = document.getElementById("wallpaper-layer");
+    const veil = document.getElementById("wallpaper-veil");
+    const origem = String(store.get("set_wallpaper_origem") || "none");
+    const dataUrl = String(store.get("set_wallpaper_data_url") || "");
+    const veu = Math.max(0, Math.min(95, Number(store.get("set_wallpaper_veu")) || 0));
+    const blur = Math.max(0, Math.min(30, Number(store.get("set_wallpaper_blur")) || 0));
+    const sat = Math.max(0, Math.min(200, Number(store.get("set_wallpaper_saturacao")) || 100));
+    const ajuste = String(store.get("set_wallpaper_ajuste") || "cover") === "contain" ? "contain" : "cover";
+    const ativo = origem !== "none" && dataUrl.indexOf("data:image/") === 0;
+    if (layer) {
+      layer.style.backgroundImage = ativo ? 'url("' + dataUrl.replace(/"/g, "\\\"") + '")' : "none";
+      layer.style.backgroundSize = ajuste;
+      layer.style.filter = "blur(" + (ativo ? blur : 0) + "px) saturate(" + sat + "%)";
+      layer.style.opacity = ativo ? "1" : "0";
+    }
+    if (veil) {
+      veil.style.display = ativo ? "block" : "none";
+      veil.style.background = "rgba(9, 9, 8, " + (veu / 100).toFixed(2) + ")";
+    }
+    const preview = document.getElementById("wallpaper-preview");
+    if (preview) {
+      preview.style.backgroundImage = ativo ? 'url("' + dataUrl.replace(/"/g, "\\\"") + '")' : "none";
+      preview.style.backgroundSize = ajuste;
+      preview.style.filter = ativo ? ("saturate(" + sat + "%)") : "none";
+      preview.classList.toggle("tem-imagem", ativo);
+    }
+  }
+
+  // -------------------- sliders / inputs persistentes (data-setting) --------------------
+  document.addEventListener("change", async function (ev) {
+    const el = ev.target && ev.target.closest ? ev.target.closest("[data-setting]") : null;
+    if (!el) return;
+    const key = el.getAttribute("data-setting");
+    let val = el.value;
+    if (el.type === "range" || el.type === "number") val = Number(val);
+    const body = {}; body[key] = val;
+    const r = await api("PATCH", "/api/settings", body);
+    if (r && r.ok && r.data) {
+      applySettingsPayload(r.data);
+      store.apply({ settings_msg: "Salvo · " + key });
+    } else {
+      store.apply({ settings_msg: "Falha ao salvar " + key });
+    }
+  });
+
+  // -------------------- wallpaper: upload por FileReader + drag-drop --------------------
+  let wpInput = document.getElementById("wallpaper-file-input");
+  if (!wpInput) {
+    wpInput = document.createElement("input");
+    wpInput.type = "file"; wpInput.id = "wallpaper-file-input";
+    wpInput.accept = ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";
+    wpInput.style.display = "none";
+    document.body.appendChild(wpInput);
+  }
+  function uploadWallpaper(file) {
+    if (!file) return false;
+    const okType = /^image\/(png|jpe?g|webp)$/i.test(String(file.type || "")) || /\.(png|jpe?g|webp)$/i.test(String(file.name || ""));
+    if (!okType) { store.apply({ settings_msg: "Formato inválido: use .png, .jpg ou .webp" }); return false; }
+    if (file.size > 6 * 1024 * 1024) { store.apply({ settings_msg: "Imagem muito grande (máx. 6 MiB)" }); return false; }
+    const reader = new FileReader();
+    reader.onload = async function () {
+      const dataUrl = String(reader.result || "");
+      store.apply({ settings_msg: "Enviando wallpaper…" });
+      const r = await api("POST", "/api/settings/wallpaper", { data_url: dataUrl, nome: file.name });
+      if (r && r.ok && r.data && r.data.ok !== false) {
+        applySettingsPayload(r.data);
+        const nm = String((r.data && r.data.wallpaper_nome) || file.name);
+        store.apply({ set_wallpaper_data_url: dataUrl, set_wallpaper_origem: "usuario", set_wallpaper_nome: nm, settings_msg: "Wallpaper salvo · " + nm });
+        applyWallpaper();
+      } else {
+        store.apply({ settings_msg: String((r && r.data && r.data.erro) || "Falha ao salvar wallpaper") });
+      }
+    };
+    reader.readAsDataURL(file);
+    return true;
+  }
+  window.__ariaUploadWallpaper = uploadWallpaper;
+  wpInput.addEventListener("change", function () {
+    const f = wpInput.files && wpInput.files[0];
+    if (f) uploadWallpaper(f);
+    wpInput.value = "";
+  });
+  const drop = document.getElementById("wallpaper-drop");
+  if (drop) {
+    ["dragenter", "dragover"].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.add("dragging"); });
+    });
+    ["dragleave"].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) { e.preventDefault(); drop.classList.remove("dragging"); });
+    });
+    drop.addEventListener("drop", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      drop.classList.remove("dragging");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) uploadWallpaper(f);
+    });
+  }
+
+  // -------------------- modelos: flyout de níveis de raciocínio --------------------
+  async function applyModelLevel(mname, level) {
+    const name = String(mname || "Axia 20T");
+    const lv = String(level || "automatico");
+    store.apply({ modelo_ativo: name, nivel_raciocinio: lv, modelo_menu_aberto: false });
+    const r = await api("PATCH", "/api/settings", { modelo_ativo: name, nivel_raciocinio: lv });
+    if (r && r.ok && r.data) {
+      applySettingsPayload(r.data);
+      store.apply({ settings_msg: "Modelo: " + name + " · nível " + lv });
+    }
+  }
+  window.__ariaApplyModelLevel = applyModelLevel;
+
+  function markModelActive() {
+    const m = String(store.get("modelo_ativo") || "Axia 20T");
+    const lv = String(store.get("nivel_raciocinio") || "automatico");
+    qsa(".model-item").forEach(function (it) {
+      it.classList.toggle("ativo", String(it.getAttribute("data-js") || "") === "modelo:" + m);
+    });
+    qsa(".nivel-item").forEach(function (it) {
+      it.classList.toggle("ativo", String(it.getAttribute("data-js") || "") === "nivel:" + lv);
+    });
+  }
+
+  // -------------------- clique delegado: data-js --------------------
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    const el = t && t.closest ? t.closest("[data-js]") : null;
+    if (!el) return;
+    const spec = String(el.getAttribute("data-js") || "");
+    if (spec === "abrir-anexo") {
+      ev.preventDefault();
+      const fi = document.getElementById("aria-file-input");
+      if (fi) fi.click();
+      return;
+    }
+    if (spec === "abrir-wallpaper") {
+      ev.preventDefault();
+      if (wpInput) wpInput.click();
+      return;
+    }
+    if (spec === "nova-sub-aria") {
+      ev.preventDefault();
+      store.apply({ inspetor_aberto: true, inspetor_aba: "threads", thread_ativa_id: "", mais_anexo_aberto: false });
+      setTimeout(function () { const inp = document.querySelector(".thread-new-input"); if (inp) inp.focus(); }, 60);
+      return;
+    }
+    if (spec.indexOf("nivel:") === 0) {
+      ev.preventDefault();
+      const item = el.closest(".model-item");
+      const mname = item ? String(item.getAttribute("data-js") || "").replace(/^modelo:/, "") : String(store.get("modelo_ativo") || "Axia 20T");
+      applyModelLevel(mname, spec.slice(6));
+      return;
+    }
+    if (spec.indexOf("modelo:") === 0) {
+      ev.preventDefault();
+      applyModelLevel(spec.slice(7), String(store.get("nivel_raciocinio") || "automatico"));
+      return;
+    }
+  });
+
+  // -------------------- clique fora fecha popovers + Esc --------------------
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const closeIfOutside = function (flag, sel) {
+      if (store.get(flag) && !t.closest(sel)) store.apply({ [flag]: false });
+    };
+    closeIfOutside("maquina_menu_aberto", ".machine-wrap");
+    closeIfOutside("mais_anexo_aberto", ".plus-wrap");
+    closeIfOutside("modelo_menu_aberto", ".model-wrap");
+    closeIfOutside("mais_popover_aberto", ".more-wrap");
+    closeIfOutside("projeto_menu_aberto", ".projeto-wrap");
+    closeIfOutside("thread_menu_aberto", ".thread-menu-wrap");
+    closeIfOutside("inspetor_mais_aberto", ".rp-mais-wrap");
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (String(ev.key || "") !== "Escape") return;
+    const flags = ["maquina_menu_aberto", "mais_anexo_aberto", "modelo_menu_aberto", "mais_popover_aberto",
+                   "projeto_menu_aberto", "thread_menu_aberto", "inspetor_mais_aberto", "menu_profundidade_aberto"];
+    const patch = {};
+    flags.forEach(function (f) { if (store.get(f)) patch[f] = false; });
+    if (Object.keys(patch).length) { ev.preventDefault(); store.apply(patch); }
+  });
+
+  // -------------------- filtro/pesquisa de threads + scroll do chat da thread --------------------
+  function applyThreadFilter() {
+    const q = String(store.get("thread_pesquisa") || "").trim().toLowerCase();
+    const filtro = String(store.get("thread_filtro") || "todos");
+    qsa(".thread-card").forEach(function (card) {
+      const st = ((card.querySelector(".thread-status") || {}).textContent || "").trim();
+      const txt = String(card.textContent || "").toLowerCase();
+      let show = !q || txt.indexOf(q) >= 0;
+      if (show && filtro === "fixados") show = st === "pinned";
+      if (show && filtro === "resolvido") show = st === "resolved";
+      card.style.display = show ? "" : "none";
+    });
+  }
+  ["thread_pesquisa", "thread_filtro", "v05_threads"].forEach(function (k) {
+    try { store.subscribe([k], function () { setTimeout(applyThreadFilter, 10); }); } catch (e) {}
+  });
+  function scrollThreadChat() {
+    const sc = document.querySelector(".thread-chat-scroll");
+    if (sc) sc.scrollTop = sc.scrollHeight;
+  }
+  ["thread_ativa_id", "thread_ativa_msgs"].forEach(function (k) {
+    try { store.subscribe([k], function () { setTimeout(scrollThreadChat, 30); }); } catch (e) {}
+  });
+
+  // -------------------- assinaturas reativas --------------------
+  ["set_wallpaper_origem", "set_wallpaper_data_url", "set_wallpaper_veu", "set_wallpaper_blur",
+   "set_wallpaper_saturacao", "set_wallpaper_ajuste"].forEach(function (k) {
+    try { store.subscribe([k], applyWallpaper); } catch (e) {}
+  });
+  try { store.subscribe(["set_cor_acento"], function () { applyAccent(store.get("set_cor_acento")); }); } catch (e) {}
+  ["set_tamanho_texto", "set_fonte_interface"].forEach(function (k) {
+    try { store.subscribe([k], applyTypography); } catch (e) {}
+  });
+  try { store.subscribe(["set_conta_nome"], applyGreeting); } catch (e) {}
+  ["modelo_ativo", "nivel_raciocinio"].forEach(function (k) {
+    try { store.subscribe([k], markModelActive); } catch (e) {}
+  });
+
+  // -------------------- estado inicial --------------------
+  applyGreeting();
+  applyAccent(store.get("set_cor_acento"));
+  applyWallpaper();
+  applyTypography();
+  markModelActive();
+  setTimeout(applyThreadFilter, 60);
+  setTimeout(scrollThreadChat, 120);
+}
 '''
 
 
@@ -2269,6 +2628,31 @@ html[data-atmos-hibernando="1"] .atmos-canvas { visibility: hidden; }
 '''
 
 
+def _route_expr(route: str, state_names: Set[str]) -> str:
+    """Rota estática (JSON string) ou com placeholders `{estado}` / `{loop.campo}` (template JS)."""
+    if "{" not in route:
+        return json.dumps(route, ensure_ascii=False)
+    pieces: List[str] = []
+    pos = 0
+    for m in re.finditer(r"\{([A-Za-z_][A-Za-z0-9_.]*)\}", route):
+        if m.start() > pos:
+            pieces.append(route[pos:m.start()].replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${"))
+        tok = m.group(1)
+        segs = tok.split(".")
+        root = segs[0]
+        if root in state_names:
+            expr = f'store.get({json.dumps(root)})'
+        else:
+            expr = f'((typeof ctx !== "undefined" && ctx) ? ctx[{json.dumps(root)}] : undefined)'
+        for seg in segs[1:]:
+            expr = f'(({expr} || {{}})[{json.dumps(seg)}])'
+        pieces.append("${encodeURIComponent(String(((" + expr + ") == null ? \"\" : (" + expr + "))))}")
+        pos = m.end()
+    if pos < len(route):
+        pieces.append(route[pos:].replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${"))
+    return "`" + "".join(pieces) + "`"
+
+
 def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str, Dict[str, Any]]:
     cg = ActionCodegen(state_names)
     funcs: List[str] = []
@@ -2325,7 +2709,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 lines.append("    let _acc = \"\";")
                 lines.append("    let _final = null;")
                 lines.append("    try {")
-                lines.append(f"      const _r = await fetch({json.dumps(rota_stream)}, {{ method: {json.dumps(metodo)}, headers: {{ \"Content-Type\": \"application/json\" }}, body: JSON.stringify(_bodyOpt), signal: _ctrl.signal }});")
+                lines.append(f"      const _r = await fetch({_route_expr(rota_stream, state_names)}, {{ method: {json.dumps(metodo)}, headers: {{ \"Content-Type\": \"application/json\" }}, body: JSON.stringify(_bodyOpt), signal: _ctrl.signal }});")
                 lines.append("      if (!_r.ok || !_r.body) throw new Error(\"stream_http_\" + _r.status);")
                 lines.append("      const _reader = _r.body.getReader(); const _dec = new TextDecoder(); let _buf = \"\";")
                 lines.append("      while (true) {")
@@ -2390,7 +2774,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                     lines.append("      _pararPoll = startProgressPolling();")
                 lines.append("    }")
                 lines.append("    try {")
-                lines.append(f"      const resposta = await api({json.dumps(metodo)}, {json.dumps(rota)}, _bodyOpt);")
+                lines.append(f"      const resposta = await api({json.dumps(metodo)}, {_route_expr(rota, state_names)}, _bodyOpt);")
                 lines.append("      if (resposta.ok) {")
                 for js_line in cg.stmts(act.ao_sucesso):
                     lines.append("        " + js_line)
@@ -2404,7 +2788,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 lines.append("    }")
             else:
                 lines.append(
-                    f'    const resposta = await api({json.dumps(metodo)}, {json.dumps(rota)}, {body_js});'
+                    f'    const resposta = await api({json.dumps(metodo)}, {_route_expr(rota, state_names)}, {body_js});'
                 )
                 lines.append("    if (resposta.ok) {")
                 for js_line in cg.stmts(act.ao_sucesso):
@@ -2442,7 +2826,10 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
     if view.params:
         raise AxiaTypeError(f"visao raiz '{view.name}' nao pode exigir parametros", view)
     renderer = ViewRenderer(portal, state_names)
-    body_html = renderer.render(view.root, set())
+    raw_document = getattr(portal, "raw_document", None)
+    raw_script = getattr(portal, "raw_script", None)
+    raw_mode = raw_document is not None or raw_script is not None
+    body_html = raw_document if raw_document is not None else renderer.render(view.root, set())
     title = portal.name or "Axia Portal"
     theme_names = [th.name for th in portal.themes]
     default_theme = portal.default_theme or theme_names[0]
@@ -2476,45 +2863,83 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
             '<div class="atmos-brilho"></div><canvas id="atmos-canvas" class="atmos-canvas"></canvas>'
             '<div class="atmos-vinheta"></div></div>\n'
         )
-    html = (
-        "<!doctype html>\n"
-        f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}" data-atmos-modo="{_attr_escape(atmos_cfg["modo_padrao"]) if atmos_cfg else "off"}">\n'
-        "<head>\n"
-        '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{html_escape(title)}</title>\n"
-        '<link rel="stylesheet" href="portal.css">\n'
-        "</head>\n<body>\n"
-        f'{atmos_html}'
-        f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
-        '<script src="portal_delta.js"></script>\n'
-        '<script src="portal.js"></script>\n'
-        "</body>\n</html>\n"
-    )
-    css = _theme_css(portal) + BASE_CSS + "\n/* Estilos declarados no .ax */\n" + "\n\n".join(portal.styles) + "\n"
-    if atmos_cfg:
-        css += "\n/* Portal-Atmos deltaPhi */\n:root { --atmos-img: url('/assets/" + atmos_cfg["imagem"] + "'); }\n" + PORTAL_ATMOS_CSS + "\n"
+    if raw_document is not None:
+        # v0.5: layout de referência aprovado (aria_studio_reference.html) compilado ipsis litteris;
+        # o portal só injeta o documento no #portal-root e serve CSS/JS declarados no .ax.
+        font_links = (
+            '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">\n'
+        )
+        page_title = "Aria Studio v0.5 — Axia Gen-6" if title == "AriaStudio" else title
+        html = (
+            "<!doctype html>\n"
+            f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}">\n'
+            "<head>\n"
+            '<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"<title>{html_escape(page_title)}</title>\n"
+            + font_links +
+            '<link rel="stylesheet" href="portal.css">\n'
+            "</head>\n<body>\n"
+            f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
+            '<script src="portal_delta.js"></script>\n'
+            '<script src="portal.js"></script>\n'
+            "</body>\n</html>\n"
+        )
+    else:
+        html = (
+            "<!doctype html>\n"
+            f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}" data-atmos-modo="{_attr_escape(atmos_cfg["modo_padrao"]) if atmos_cfg else "off"}">\n'
+            "<head>\n"
+            '<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"<title>{html_escape(title)}</title>\n"
+            '<link rel="stylesheet" href="portal.css">\n'
+            "</head>\n<body>\n"
+            f'{atmos_html}'
+            f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
+            '<script src="portal_delta.js"></script>\n'
+            '<script src="portal.js"></script>\n'
+            "</body>\n</html>\n"
+        )
+    if raw_mode:
+        # CSS de referência + extensões não-visuais declaradas em estilo """...""" (sem BASE_CSS/_theme_css)
+        css = "\n\n".join(portal.styles) + "\n"
+    else:
+        css = _theme_css(portal) + BASE_CSS + "\n/* Estilos declarados no .ax */\n" + "\n\n".join(portal.styles) + "\n"
+        if atmos_cfg:
+            css += "\n/* Portal-Atmos deltaPhi */\n:root { --atmos-img: url('/assets/" + atmos_cfg["imagem"] + "'); }\n" + PORTAL_ATMOS_CSS + "\n"
     actions_js, actions_meta = _generate_actions_js(portal, state_names)
-    portal_js = (
-        PORTAL_JS_TEMPLATE
-        .replace("__COMPILER__", COMPILER_VERSION)
-        .replace("__INITIAL_STATE__", _js_json(initial_state))
-        .replace("__ACTIONS_META__", _js_json(actions_meta))
-        .replace("__ACTIONS_JS__", actions_js)
-        .replace("__ACTIONS_JSON__", _js_json(actions_meta))
-        .replace("__ATMOS_CONFIG__", _js_json(atmos_cfg))
-        .replace("__ATMOS_JS__", PORTAL_ATMOS_JS)
-    )
-    # templates das demais visoes (opcional, uso futuro)
+    if raw_script is not None:
+        portal_js = (
+            raw_script
+            + "\n/* Ações declaradas no .ax (metadados Portal v0.5; o layout de referência fala com o backend real via /api/*) */\n"
+            + "window.__ARIA_ACTIONS_META__ = " + _js_json(actions_meta) + ";\n"
+        )
+    else:
+        portal_js = (
+            PORTAL_JS_TEMPLATE
+            .replace("__COMPILER__", COMPILER_VERSION)
+            .replace("__INITIAL_STATE__", _js_json(initial_state))
+            .replace("__ACTIONS_META__", _js_json(actions_meta))
+            .replace("__ACTIONS_JS__", actions_js)
+            .replace("__ACTIONS_JSON__", _js_json(actions_meta))
+            .replace("__ATMOS_CONFIG__", _js_json(atmos_cfg))
+            .replace("__V05_JS__", PORTAL_V05_JS)
+            .replace("__ATMOS_JS__", PORTAL_ATMOS_JS)
+        )
+    # templates das demais visoes (opcional, uso futuro) — não se aplica ao modo documento de referência
     extra_templates = []
-    for vd in portal.views:
-        if vd is view:
-            continue
-        try:
-            inner = renderer.render(vd.root, {p.name for p in vd.params})
-            extra_templates.append(f'<template id="view-{html_escape(vd.name)}">{inner}</template>')
-        except Exception:
-            continue
+    if not raw_mode:
+        for vd in portal.views:
+            if vd is view:
+                continue
+            try:
+                inner = renderer.render(vd.root, {p.name for p in vd.params})
+                extra_templates.append(f'<template id="view-{html_escape(vd.name)}">{inner}</template>')
+            except Exception:
+                continue
     if extra_templates:
         html = html.replace("</div>\n<script", "".join(extra_templates) + "\n</div>\n<script", 1)
     portal_stats = dict(check.get("portal") or {}) if isinstance(check.get("portal"), dict) else {}

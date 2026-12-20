@@ -13,8 +13,11 @@ from .ast_nodes import (
     ViewDecl, ViewElement, ViewParam,
 )
 from .lexer import (
-    PORTAL_ELEMENT_ALIASES, PORTAL_KEYWORDS, Token, parse_number, tokenize,
+    KEYWORDS, PORTAL_ELEMENT_ALIASES, PORTAL_KEYWORDS, Token, parse_number, tokenize,
 )
+
+# Palavras-chave também podem ser nomes de membro após '.' (ex.: obj.tipo, conta.para)
+_MEMBER_KEYWORD_KINDS = frozenset(KEYWORDS.values()) | frozenset(PORTAL_KEYWORDS.values())
 
 
 class AxiaParseError(Exception):
@@ -415,7 +418,10 @@ class Parser:
         while True:
             if self.at("DOT"):
                 dot = self.advance()
-                name = self.expect("IDENT", "nome de membro").value
+                if self.cur.kind == "IDENT" or self.cur.kind in _MEMBER_KEYWORD_KINDS:
+                    name = self.advance().value
+                else:
+                    name = self.expect("IDENT", "nome de membro").value
                 expr = Member(**self._span(dot), obj=expr, name=name)
                 continue
             if self.at("LPAREN"):
@@ -504,6 +510,16 @@ class PortalParserMixin:
             value = self.expect("STRING", "texto CSS entre aspas triplas").value
             self.match("SEMI")
             portal.styles.append(value)
+        elif word in ("documento", "document", "html_documento"):
+            self.advance()
+            value = self.expect("STRING", "texto HTML entre aspas triplas").value
+            self.match("SEMI")
+            portal.raw_document = value
+        elif word in ("logica", "script", "logica_ui"):
+            self.advance()
+            value = self.expect("STRING", "texto JS entre aspas triplas").value
+            self.match("SEMI")
+            portal.raw_script = value
         elif word in ("tema_padrao", "default_theme"):
             self.advance()
             self.expect("EQ")

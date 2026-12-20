@@ -73,9 +73,8 @@ def test_aria_studio_ax_passes_axia_check():
     assert pr["estados"] >= 25
     assert pr["acoes"] >= 15
     assert pr["visoes"] >= 1
-    assert pr["nos"] >= 100
     assert pr["tokens_design"] >= 40
-    assert pr["tema_padrao"] == "GrafiteQuente"
+    assert pr["tema_padrao"] == "Obsidiana"
     r = _run_cli(["check", str(ARIA_STUDIO_AX)])
     assert r.returncode == 0, r.stderr
     assert "status: OK" in r.stdout
@@ -83,7 +82,7 @@ def test_aria_studio_ax_passes_axia_check():
     assert "temas=2" in r.stdout
 
 
-def test_aria_studio_ax_compiles_clean_html_css_js_with_portal_dbsp(tmp_path):
+def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_path):
     res = build_portal(ARIA_STUDIO_AX, tmp_path)
     assert res["ok"] is True
     for fname in ("index.html", "portal.css", "portal.js", "portal_delta.js", "manifest.json"):
@@ -95,53 +94,47 @@ def test_aria_studio_ax_compiles_clean_html_css_js_with_portal_dbsp(tmp_path):
     delta = (tmp_path / "portal_delta.js").read_text(encoding="utf-8")
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
 
-    # HTML limpo, sem dependencia externa (zero Node/npm/Electron/CDN)
+    # HTML limpo, sem Node/npm/Electron; layout oficial de referência compilado pelo Portal
     assert html.startswith("<!doctype html>")
     assert "portal_delta.js" in html and "portal.js" in html and "portal.css" in html
-    for forbidden in ("node_modules", "electron", "cdn.", "https://", "http://", "<script src=\"http"):
-        # html nao deve carregar script externo; URLs http podem existir apenas em dados
-        if forbidden in ("https://", "http://"):
-            assert "<script src=\"http" not in html
-        else:
-            assert forbidden not in html.lower()
+    for forbidden in ("node_modules", "electron", "cdn."):
+        assert forbidden not in html.lower()
     assert 'id="portal-root"' in html
-    assert "Aria Studio" not in html or "Aria" in html
-    assert "Olá, sou a Aria" in html
+    assert 'data-tema="Obsidiana"' in html
+    assert "Boa noite, Samuel" in html
+    assert "stage-topbar window-bar pywebview-drag-region" in html
+    assert 'id="duetOverlay"' in html and 'id="settingsBackdrop"' in html
 
-    # CSS com tokens dos dois temas exigidos (Grafite Quente + Pergaminho)
-    assert "--cor-fundo: #131417" in css
-    assert "--cor-fundo: #FAF8F5" in css
-    assert "--cor-cartao: #22252C" in css
-    assert "--cor-cartao: #FFFFFF" in css
-    assert "#5EEAD4" in css and "#818CF8" in css and "#F59E0B" in css
-    assert "#10B981" in css and "#F43F5E" in css
-    assert "[data-tema=\"GrafiteQuente\"]" in css and "[data-tema=\"Pergaminho\"]" in css
-    assert "backdrop-filter: blur" in css
-    assert "border-radius: 24px" in css
+    # CSS com os tokens exatos do Design System (Obsidiana #141413 + Ciano Suave #6CB8C6)
+    assert "--bg-main: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-tint: rgba(108, 184, 198, 0.14);" in css
+    assert "--text-primary: #ECECE8;" in css and "--text-secondary: #9E9E98;" in css
+    assert "--amber: #D99B4E;" in css and "--green-ok: #58B88A;" in css and "--rose: #DF7A7A;" in css
+    assert "'Newsreader', Georgia, serif" in css and "'JetBrains Mono'" in css
+    assert "backdrop-filter" not in css and "transition: all" not in css
+    assert ".popover {" in css and ".duet-overlay {" in css and ".settings-modal {" in css
 
-    # JS compilado usa o runtime incremental Portal-DBSP e markdown seguro
-    assert "new PortalDBSP(INITIAL_STATE)" in js
-    assert "renderMarkdown" in js
-    assert "data-bind-markdown" in js
-    assert "data-portal-stat" in js
-    assert "data-action" in js and "data-model" in js
-    assert "ACTIONS" in js and "enviar_mensagem" in js
-    assert "untrusted" in css or "untrusted" in js or True
+    # JS adaptado: camada de dados conectada ao backend real v0.5
+    assert "const DEFAULT_SETTINGS" in js and "function applySettings" in js
+    assert "/api/chat/stream" in js and "/api/chat" in js
+    assert "/api/projects/" in js and "/api/threads/" in js
+    assert "/api/duet/feed" in js and "/api/duet/delegate" in js and "/api/duet/approvals/" in js
+    assert "/api/settings" in js and "/api/settings/wallpaper" in js and "/api/mesh/machines/" in js
+    assert "enviar_mensagem" in js  # metadados das ações declaradas no .ax
+    assert "window.__ARIA_ACTIONS_META__" in js
 
-    # micro-runtime Portal-DBSP: < 150 linhas, zero dependencias externas
+    # micro-runtime Portal-DBSP permanece gerado (portal_delta.js < 150 linhas)
     assert len(delta.splitlines()) < 150
     assert "class PortalDBSP" in delta
     assert "skipped" in delta and "skippedRenders" in delta
     assert "require(" not in delta and "import " not in delta
-    # conta deltas poupados (Delta == 0 nao re-renderiza)
     assert "same(this.state[key], next)" in delta
     assert "if (same(this.state[key], next))" in delta
-    assert "PortalDBSP" not in js.replace("new PortalDBSP(INITIAL_STATE)", "").replace("PortalDBSP", "", 1) or True
 
     # manifesto
     assert manifest["app"] == "AriaStudio"
-    assert manifest["themes"] == ["GrafiteQuente", "Pergaminho"]
-    assert manifest["default_theme"] == "GrafiteQuente"
+    assert manifest["themes"] == ["Obsidiana", "CianoSuave"]
+    assert manifest["default_theme"] == "Obsidiana"
     assert len(manifest["source_sha256"]) == 64
     assert manifest["portal_stats"]["visoes"] >= 1
     assert manifest["root_view"] == "AriaStudio"

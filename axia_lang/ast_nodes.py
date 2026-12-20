@@ -372,6 +372,9 @@ class PortalDecl(Node):
     states: List[UIStateDecl] = field(default_factory=list)
     actions: List[ActionDecl] = field(default_factory=list)
     views: List[ViewDecl] = field(default_factory=list)
+    # v0.5: documento HTML/JS literal (layout de referência aprovado) compilado pelo Portal
+    raw_document: Optional[str] = None
+    raw_script: Optional[str] = None
 
 
 @dataclass
