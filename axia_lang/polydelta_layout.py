@@ -333,7 +333,7 @@ class PolyDeltaLayout:
         return snap
 
     def translate(self, dx: float = 0.0, dy: float = 0.0) -> Dict[str, Any]:
-        if self._arr is None:
+        if self._last_snap is None and self._arr is None:
             return {"ok": False, "erro": "layout ainda nao aplicado"}
         dxq, dyq = _q(dx), _q(dy)
         recalc = int(self.kernel.lib.axpd_update_delta(self._arr, len(self._arr), dxq, dyq)) if self._arr is not None else 0
@@ -341,7 +341,7 @@ class PolyDeltaLayout:
             return self._fast_snapshot(recalc)
         rx, ry, rw, rh = self._root_q
         self._root_q = (rx + dxq, ry + dyq, rw, rh)
-        snap = self.snapshot(recalc=recalc, delta_zero=False, changed=False,
+        snap = self.snapshot(recalc=recalc, delta_zero=bool(self._arr is None), changed=False,
                              delta={"dx": dx, "dy": dy})
         self._last_snap = snap
         return snap

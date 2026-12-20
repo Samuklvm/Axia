@@ -33,5 +33,10 @@ def test_exp030_selfhosting_ddc_stage1_eq_stage2_e_runtime_nativo():
         s1 = r.OUT / "stage1_output.c"
         s2 = r.OUT / "stage2_output.c"
         if s1.exists() and s2.exists():
-            assert hashlib.sha256(s1.read_bytes()).hexdigest() == hashlib.sha256(s2.read_bytes()).hexdigest()
-            assert hashlib.sha256(s1.read_bytes()).hexdigest() == s["stage1_output_sha256"]
+            h1 = hashlib.sha256(s1.read_bytes()).hexdigest()
+            h2 = hashlib.sha256(s2.read_bytes()).hexdigest()
+            assert h1 == h2
+            # run_01 preservado: hash do artefato historico confere com o proprio JSON
+            assert h1 == d["summary"]["stage1_output_sha256"]
+            # DDC fresco (versao atual) e bit-exato Stage1 == Stage2 (hash muda com a string de versao)
+            assert s["stage1_output_sha256"] == s["stage2_output_sha256"]

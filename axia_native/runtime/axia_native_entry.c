@@ -115,12 +115,12 @@ static int run_zig_compile(const char *zig, const char *cfile, const char *exe, 
 }
 
 static int cmd_version(void) {
-    printf("axia_native 0.6.1 (Stage0_C99 embutido; zero python.exe)\n");
+    printf("axia_native 0.6.2 (Stage0_C99 embutido; zero python.exe)\n");
     return 0;
 }
 
 static int cmd_status(void) {
-    printf("{\"ok\":true,\"version\":\"0.6.1\",\"runtime\":\"Axia Nativo (C99 Entry)\","
+    printf("{\"ok\":true,\"version\":\"0.6.2\",\"runtime\":\"Axia Nativo (C99 Entry)\","
            "\"native\":true,\"python_required\":false,\"compat\":\"python-fallback opcional\","
            "\"core\":\"Axia Core subset\",\"capabilities\":[\"lex\",\"parse\",\"check\","
            "\"blake3\",\"emit-c99\",\"run\",\"compile\",\"check\"]}\n");
