@@ -1,0 +1,315 @@
+{
+  "experimento": "EXP-028",
+  "titulo": "UMA-WaveLUT, FluxoAV, GitHub+OraculoSARIF, ChronoBoot e @excelencia",
+  "uma_gpu": {
+    "wgsl": {
+      "wgsl_bytes": 969,
+      "wgsl_lines": 28,
+      "mul_ops": 0,
+      "zero_mul_wgsl": true,
+      "subgroup_shuffle": true,
+      "ds_bpermute_documented": true,
+      "lds_lut_fallback": true,
+      "workgroup_size_64": true
+    },
+    "spirv": {
+      "magic": "0x7230203",
+      "magic_ok": true,
+      "version": "0x10000",
+      "bytes": 152,
+      "words": 38,
+      "bound": 5,
+      "valid_header": true,
+      "contains_entry_point": true
+    },
+    "kernel": {
+      "mul_instructions_total": 0,
+      "zero_mul_assembly": true,
+      "asm_lines": 1442,
+      "avx2_ymm_lines": 32,
+      "vpgather_mentions": 1
+    },
+    "lut_entries": 1024,
+    "lut_bytes": 4096,
+    "n": 4096,
+    "exact_vs_reference": true,
+    "latency_us_per_batch": 9.69,
+    "throughput_mops": 422.7038183694531,
+    "telemetry": {
+      "backend_medido": "avx2_fallback_0mul",
+      "gpu_hardware_measured": false,
+      "gpu_vendor": "Radeon RX Vega 7 (iGPU UMA)",
+      "honesto": "WGSL/SPIR-V emitidos e auditados estaticamente; sem runtime Vulkan no host, o benchmark real e do fallback C/AVX2 0-MUL.",
+      "shader_entry": "uma_wavelut_main",
+      "workgroup_size": 64,
+      "wave_lane": "subgroupShuffle/ds_bpermute_b32",
+      "lds_lut_fallback": true
+    },
+    "zero_mul_total": true
+  },
+  "fluxoav": {
+    "wav_meta": {
+      "sample_rate": 22050,
+      "duracao_s": 3.0,
+      "bpm_verdadeiro": 120.0,
+      "acordes_verdadeiros": [
+        "C",
+        "G",
+        "Am"
+      ],
+      "n_amostras": 66150
+    },
+    "audio": {
+      "ok": true,
+      "bpm": 120.27,
+      "bpm_erro_abs": 0.27,
+      "bpm_ok": true,
+      "acordes_detectados": [
+        "C",
+        "C",
+        "G",
+        "G",
+        "Am",
+        "Am"
+      ],
+      "progressao": [
+        "C",
+        "G",
+        "Am"
+      ],
+      "acordes_ok": true,
+      "notas_provaveis": [
+        "C",
+        "E",
+        "G"
+      ],
+      "croma": [
+        1000,
+        286,
+        578,
+        220,
+        930,
+        180,
+        177,
+        854,
+        201,
+        473,
+        208,
+        739
+      ],
+      "energia_len": 200,
+      "cic3_dualpath": {
+        "saida": 2048,
+        "pico": 117,
+        "media": 27.57
+      },
+      "dsp": {
+        "mul_instructions_total": 0,
+        "zero_mul_assembly": true,
+        "asm_lines": 3967,
+        "cic3": true,
+        "molde": "CIC-3 caminho duplo + croma DFT LUT + autocorrelacao shift-add"
+      },
+      "proveniencia": "untrusted",
+      "tipo_proveniencia": "NaoConfiavel[FluxoAV]"
+    },
+    "fovea_delta_frame": {
+      "ok": true,
+      "n_frames": 4,
+      "fps": 2.0,
+      "threshold": 25.0,
+      "deltas": [
+        0.0,
+        4.0,
+        176.0,
+        2.0
+      ],
+      "cortes": [
+        2
+      ],
+      "keyframes": [
+        {
+          "indice": 0,
+          "timestamp": "00:00",
+          "delta": 0.0
+        },
+        {
+          "indice": 2,
+          "timestamp": "00:01",
+          "delta": 176.0
+        }
+      ],
+      "fovea_delta_frame": true,
+      "proveniencia": "untrusted",
+      "nao_confiavel": true,
+      "aegis": {
+        "fovea_rvq_aegis": "quadros sanitizados sem metadados executaveis"
+      },
+      "cortes_ok": true
+    },
+    "dependencias": {
+      "youtube_sem_ytdlp": {
+        "ok": false,
+        "dependencia": "yt-dlp",
+        "instalado": false,
+        "honesto": true,
+        "erro": "yt-dlp nao encontrado no PATH; instale yt-dlp para analisar YouTube"
+      },
+      "video_sem_ffmpeg": {
+        "ok": false,
+        "honesto": true,
+        "erro": "arquivo nao encontrado: nao_existe_clip.mp4"
+      }
+    }
+  },
+  "chronoboot": {
+    "eventos": 4,
+    "cadeia_ok": true,
+    "snapshot_digest_1": "6e90aa5c9bd66ef9f6b31591af018d64e81bb88c8df6aaf2304038dc7b3dea27",
+    "reprodutibilidade_bit_exata": true,
+    "rewind_ok": true,
+    "rewind_digest_confere": true,
+    "seek_latency_us": 135.2,
+    "anel_tamanho": 4,
+    "anel_ok": true,
+    "cow_store_apos_anel": 8,
+    "zero_ptrace": true,
+    "snapshots": true
+  },
+  "oraculo_sarif": {
+    "ok": true,
+    "version": "2.1.0",
+    "achados_brutos": 6,
+    "achados_unicos": 5,
+    "deduplicados": 1,
+    "ferramentas": {
+      "SonarCloud": 2,
+      "GitHub CodeQL": 1,
+      "Semgrep": 1,
+      "Bandit": 1,
+      "Trivy": 1
+    },
+    "todas_ferramentas": [
+      "Bandit",
+      "GitHub CodeQL",
+      "Semgrep",
+      "SonarCloud",
+      "Trivy"
+    ],
+    "ferramentas_esperadas": [
+      "Bandit",
+      "GitHub CodeQL",
+      "Semgrep",
+      "SonarCloud",
+      "Trivy"
+    ],
+    "obrigacoes_total": 5,
+    "ancoragem_blake3": {
+      "total": 5,
+      "ancorados_em_arquivo": 5,
+      "abt_blake3": 0
+    },
+    "schema_rejeita_invalido": true
+  },
+  "excelencia": {
+    "pares": {
+      "n_pares": 100000,
+      "seed": 628,
+      "falsos_positivos": 0,
+      "falsos_negativos": 0,
+      "acertos": 100000,
+      "acuracia_pct": 100.0,
+      "min_contraste": 1.0,
+      "max_contraste": 18.1233,
+      "lut_bytes": 512,
+      "lut_entries": 256,
+      "mul_ops": 0,
+      "div_ops": 0,
+      "exemplo_preto_branco": {
+        "passa": true,
+        "ratio": 21.0
+      },
+      "exemplo_cinza_ruim": {
+        "passa": false,
+        "ratio": 1.313
+      }
+    },
+    "falsos_positivos": 0,
+    "falsos_negativos": 0,
+    "acuracia_pct": 100.0,
+    "lut_bytes": 512,
+    "mul_ops": 0,
+    "div_ops": 0,
+    "limpo_ok": true,
+    "sujo_rejeitado": true,
+    "tipos_sujos": [
+      "...resto",
+      "Lorem ipsum",
+      "TODO",
+      "backdrop-filter em area rolavel",
+      "contraste_insuficiente",
+      "transition: all"
+    ],
+    "exemplo_contraste_baixo": false,
+    "exemplo_contraste_alto": true
+  },
+  "summary": {
+    "uma_wgsl_mul_ops": 0,
+    "uma_wgsl_zero_mul": true,
+    "uma_subgroup_shuffle": true,
+    "uma_lds_lut_fallback": true,
+    "uma_spirv_magic_ok": true,
+    "uma_spirv_valid": true,
+    "uma_avx2_mul": 0,
+    "uma_avx2_zero_mul": true,
+    "uma_exact": true,
+    "uma_latency_us": 9.69,
+    "uma_throughput_mops": 422.7038183694531,
+    "uma_gpu_measured": false,
+    "uma_zero_mul_total": true,
+    "fluxo_bpm": 120.27,
+    "fluxo_bpm_erro": 0.27,
+    "fluxo_bpm_ok": true,
+    "fluxo_acordes": [
+      "C",
+      "C",
+      "G",
+      "G",
+      "Am",
+      "Am"
+    ],
+    "fluxo_progressao": [
+      "C",
+      "G",
+      "Am"
+    ],
+    "fluxo_acordes_ok": true,
+    "fluxo_dsp_mul": 0,
+    "fluxo_dsp_zero_mul": true,
+    "fluxo_fovea_cortes": [
+      2
+    ],
+    "fluxo_fovea_ok": true,
+    "fluxo_youtube_honesto": true,
+    "chrono_cadeia_ok": true,
+    "chrono_rewind_ok": true,
+    "chrono_bit_exato": true,
+    "chrono_seek_us": 135.2,
+    "chrono_anel_ok": true,
+    "sarif_ok": true,
+    "sarif_unicos": 5,
+    "sarif_dedup": 1,
+    "sarif_obrigacoes": 5,
+    "sarif_5_ferramentas": true,
+    "sarif_schema_invalido": true,
+    "exc_fp": 0,
+    "exc_fn": 0,
+    "exc_acuracia": 100.0,
+    "exc_lut_bytes": 512,
+    "exc_mul_ops": 0,
+    "exc_div_ops": 0,
+    "exc_limpo_ok": true,
+    "exc_sujo_rejeitado": true,
+    "all_gates_ok": true
+  }
+}

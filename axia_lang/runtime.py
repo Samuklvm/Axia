@@ -1201,6 +1201,13 @@ class Runtime:
                 "tri_cdag_auditar": self._gen6_tri_cdag_auditar,
                 "tri_portao": self._gen6_tri_portao,
                 "tri_executar": self._gen6_tri_executar,
+                "github_api": self._gen6_github_api,
+                "chronoboot_api": self._gen6_chronoboot_api,
+                "chronoboot_registrar": self._gen6_chronoboot_registrar,
+                "excelencia_api": self._gen6_excelencia_api,
+            }),
+            "media": Namespace("media", {
+                "fluxoav_api": self._media_fluxoav_api,
             }),
         }
 
@@ -1598,6 +1605,26 @@ class Runtime:
     def _gen6_tri_executar(self, pedido: Any, resposta: Any) -> str:
         from . import tri_guarda
         return json.dumps(tri_guarda.executar_tri_guarda(str(pedido), str(resposta)), ensure_ascii=False)
+
+    def _gen6_github_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from .github_bridge import github_api
+        return github_api(str(metodo), str(rota), str(corpo))
+
+    def _gen6_chronoboot_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from axia_engine.chronoboot import chronoboot_api
+        return chronoboot_api(str(metodo), str(rota), str(corpo))
+
+    def _gen6_chronoboot_registrar(self, resposta: Any, estado_hash: Any = "") -> str:
+        from axia_engine.chronoboot import chronoboot_registrar
+        return chronoboot_registrar(str(resposta), str(estado_hash))
+
+    def _gen6_excelencia_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from axia_engine.excelencia_audit import excelencia_api
+        return excelencia_api(str(metodo), str(rota), str(corpo))
+
+    def _media_fluxoav_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from axia_engine.fluxoav import fluxoav_api
+        return fluxoav_api(str(metodo), str(rota), str(corpo))
 
     def _sistema_tempo_ms(self) -> float:
         from .stdlib.sistema import tempo_ms
