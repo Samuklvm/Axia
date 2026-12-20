@@ -120,7 +120,7 @@ portal AriaStudio {
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.5.0-alpha";
+    estado_ui update_atual: Texto = "0.6.0-alpha";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";

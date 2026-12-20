@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.5.0-alpha</b> · <b>新 Aria Studio</b>（黑曜石 <code>#141413</code> + 柔和青色 <code>#6CB8C6</code> 参考布局）、<b>线程编排器（子 Aria）</b>、<b>Aria Duet</b>（HITL + 例程 + 第 3 层）与 <b>Axia-Mesh</b>（7 个设置标签页、真实壁纸与目标机器），100% <code>.ax</code>。</p>
+<p align="center">当前版本：<b>v0.6.0-alpha</b> · <b>Axia 第六代完整版</b>（<code>HermTT-Orbit-⊢</code> 0-MUL、Tri-Guarda <code>@cirurgico</code>、<code>MerkleABT-QType-ΔLens</code>、<code>UMA-WaveLUT</code>、FluxoAV、<code>OraculoSARIF</code>、<code>voltar_tempo</code>、<code>@excelencia</code>）、<b>Axia-Forge-K3.1</b>（MXFP4 位精确 0-MUL、双侧 NullSpace、ShardStream）与 <b>Aria Studio 最终版</b>（<code>aria_studio_reference.html</code> 逐字应用、100% 连接真实引擎），100% <code>.ax</code>。</p>
 
 ---
 
@@ -32,7 +32,7 @@
 flowchart TD
     subgraph APP["aria/app + aria/ui — 100% Axia (.ax)"]
         D["aria_desktop.ax<br/>桌面应用 + WebView2 窗口"]
-        U["aria_studio.ax<br/>Portal DBSP（黑曜石 + 柔和青色参考布局）<br/>2 主题 · 222 状态 · 179 动作 · Threads · Duet · Axia-Mesh"]
+        U["aria_studio.ax<br/>Portal DBSP（Claude Dec/2026 参考布局 · 黑曜石 + 柔和青色）<br/>2 主题 · 222 状态 · 179 动作 · Gen-6 · Forge-K3.1 · Threads · Duet"]
         D -->|portal.servir + .ax 处理器| U
     end
 
@@ -68,6 +68,17 @@ flowchart TD
 
 ---
 
+## v0.6.0-alpha — Axia 第六代完整版、Axia-Forge-K3.1（MXFP4 0-MUL）与 Aria Studio 最终版
+
+### v0.6.0-alpha 新特性
+
+- **Axia 第六代（`EXP-026`）：** `HermTT-Orbit-⊢` 超八面体 `B4 ≀ S4` 轨道（384 个带符号置换）、厄米 `H(2)` ML 量化（32 B / 128 B / 512 B L1-D 码表 + 512 B 平方 LUT）与二进 Tucker-TT — C/AVX2 内核汇编 **0 MUL**（真实 MSE 降低、TT 12.8×）。**Tri-Guarda `@cirurgico`**：C-DAG 单次静默修复、确定性 IEEB（< 20 µs，误差 0.0%）、原子门 `⊢`（Q8.8 LUT 0-MUL，ECE ≤ 0.015）及严格 `system`/`user`/`assistant` 隔离。
+- **语义编译器（`EXP-027`）：** `MerkleABT-QType-ΔLens` 规范 0-MUL ARX BLAKE3（De Bruijn、PT-BR/EN、SCC）、`Q-TPDA` 384 类与 15.62 KiB L1-D 掩码（< 10 µs/token，0 MUL）、BV16 区间剪枝 CEGIS `??` 合成及满足 4 条定律的 `Lente[S,V]`。解析器/`axia check` 原生识别 `@cirurgico`、`@uma_gpu`、`@persistente`、`@reversivel`、`@excelencia`、`??` 与 `Lente`。
+- **`@uma_gpu`、FluxoAV、GitHub+OraculoSARIF、ChronoBoot 与 `@excelencia`（`EXP-028`）：** `UMA-WaveLUT` WGSL（subgroupShuffle + `lds_lut`）输出 SPIR-V 并诚实测量 AVX2 0-MUL 回退；0-MUL `CIC-3` 音乐 DSP（BPM、12 音符色度、和弦、能量）+ `Fovea-ΔFrame`（`mm:ss` 关键帧），`ffmpeg`/`yt-dlp` 缺失时诚实诊断；`OraculoSARIF 2.1.0`（SonarCloud、CodeQL、Semgrep、Bandit、Trivy）按 `primaryLocationLineHash` 去重、BLAKE3 锚定与 `LTX-Hoare` 义务；GitHub 令牌隔离于 `Segredo<T>`；`voltar_tempo`（BLAKE3 链 + 环形 CoW 快照）；`@excelencia` WCAG 2.1 AA（512 B sRGB LUT、0 MUL/0 DIV、100,000 对 0 误报）。
+- **Axia-Forge-K3.1（`EXP-029` 与 [`docs/teoria/12_arquitetura_axia_forge_k31.md`](docs/teoria/12_arquitetura_axia_forge_k31.md)）：** `MX4-BitExact-NullAblate`（OCP MXFP4 位精确 0-MUL，4,064 对 E2M1×E4M3 与 65,536 对 BF16 误差 0，`E_max − 92` 的 `i128` Kulisch，`0xFF → QNaN` 哨兵，16 项 Nibble-LUT，Wave64 WGSL）；双侧 `NullSpace-MoE-Abliteration`（剩余拒绝 ≈ 0%、路由翻转 0.00%、`||W_gate ΔW||_F < 1e-11`、余弦 ≥ 0.9999）；`ShardStream-ExactForge`（位精确自适应 rANS、256 KiB BLAKE3 封签页、≤ 80 GB 规划器、`layer_XX.blake3.done` 续跑、Kimi-K3.1-Pro 2.78T / 1.561 TB 的 A/B/C 配置）。
+- **Aria Studio 最终版（100% `.ax`）：** 将 [`aria/ui/aria_studio_reference.html`](aria/ui/aria_studio_reference.html)（Claude Dec/2026）逐字应用并由 Portal 编译进 [`aria/ui/aria_studio.ax`](aria/ui/aria_studio.ax)：286px 侧栏/56px 轨道、419px Duet、`#141413` + `#6CB8C6`、`Anthropic Serif`/`Source Serif 4`、`Anthropic Sans`/`Source Sans 3`、`Atkinson Hyperlegible Next` 与 `JetBrains Mono`，默认背景无渐变、无 `transition: all`、无 `backdrop-filter`。SSE 聊天与 Tri-Guarda 时间线、`+` 菜单全部真实（Verbatim-Δ、Fovea-Aegis、FluxoAV、Mimi-T3、GitHub/SARIF、本地文件夹 BLAKE3、新子 Aria worker ≤ 6 线程）、Aria Duet 守护调度器、`/settings/*` 全页设置（11 分区）、壁纸保存于 `ARIA_DATA_DIR/wallpapers/`、Axia-Mesh、MX4 状态与 `voltar_tempo` 面板。完整说明：[`docs/RELEASE_NOTES_v0.6.0-alpha.md`](docs/RELEASE_NOTES_v0.6.0-alpha.md)。
+
+---
 ## v0.5.0-alpha — 新 Aria Studio、线程编排器（子 Aria）、Aria Duet 与 Axia-Mesh
 
 ### v0.5.0-alpha 新特性
@@ -129,7 +140,7 @@ flowchart TD
 | [`axia_engine/`](axia_engine/) | **原生 C/AVX2 0-MUL Axia Engine：** 已审计 `csrc/axia_engine_avx2.c` 内核（`.s` 中 `0` 条 MUL 指令）、`.axpkg` 运行时完整 Transformer（Q8_EMBED、二进 RMSNorm/RoPE/SwiGLU、GQA + KV 缓存、LRU、防循环、流式/取消）与逐位一致 numpy `int64` 参考。 |
 | [`aria/`](aria/) | **Aria Studio 应用，100% `.ax`：** [`app/aria_desktop.ax`](aria/app/aria_desktop.ax)、[`ui/aria_studio.ax`](aria/ui/aria_studio.ax)（Portal DBSP，采用 [`ui/aria_studio_reference.html`](aria/ui/aria_studio_reference.html) 精确布局：黑曜石 + 柔和青色，**2 主题 · 222 状态 · 179 动作**，线程编排器、Aria Duet、Axia-Mesh、7 个设置标签页、SSE 流式传输与真实壁纸上传）、[`core/orquestrador_threads.ax`](aria/core/orquestrador_threads.ax)、[`core/aria_duet.ax`](aria/core/aria_duet.ax)、[`core/mesh_maquinas.ax`](aria/core/mesh_maquinas.ax)、[`core/registro.ax`](aria/core/registro.ax)（5 插槽）、[`core/agente_aria.ax`](aria/core/agente_aria.ax)、[`core/atualizador.ax`](aria/core/atualizador.ax)、[`plugins/plugin_diagnostico_ram.ax`](aria/plugins/plugin_diagnostico_ram.ax)、[`assets/aria_icon.ico`](aria/assets/aria_icon.ico)、[`tests/`](aria/tests/) 及 Python 兼容垫片（`web_ui.py`、`web_search.py`、`llm_runtime.py`）。 |
 | [`experimentos/`](experimentos/README.md) | 经审计的科学实验室 `EXP-001` 至 `EXP-022`（假设、源码、原始 `run_XX/` 结果、结论）：门 `EXP-001..006`、第 1/2 代编解码器 `EXP-007..012`、Gen-3 原语 `EXP-013..015`、Axia-Forge/Engine `EXP-016` 与第四代 `EXP-017..022`（0-MUL 硅/模拟）。**历史 SHA-256 完整性保留**（71 个 `EXP-001..015` 文件不变，`dda5e523…b1007b`；`run_01` 共 101 个文件，聚合 `b5f38f1e…920135`）。 |
-| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md)、[`09`](docs/teoria/09_arquitetura_axia_geracao4.md)（第四代）、[`10`](docs/teoria/10_arquitetura_axia_geracao5.md)（第五代）、[`11`](docs/teoria/11_arquitetura_axia_geracao6.md)（第六代）、[`09_formato_axpkg_e_engine`](docs/arquitetura/09_formato_axpkg_e_engine.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.4.0-alpha.md`](docs/RELEASE_NOTES_v0.4.0-alpha.md)、[`RELEASE_NOTES_v0.4.1-alpha.md`](docs/RELEASE_NOTES_v0.4.1-alpha.md)、[`RELEASE_NOTES_v0.5.0-alpha.md`](docs/RELEASE_NOTES_v0.5.0-alpha.md)、[`padrao_excelencia_anti_slop.md`](docs/aria/padrao_excelencia_anti_slop.md) 与 [`EXP-016 run_02_real_model`](experimentos/EXP-016-axia-forge-e-engine-nativo/conclusao.md)。 |
+| [`docs/`](docs/manifesto.md) | [`manifesto.md`](docs/manifesto.md)、[`diario_pesquisa.md`](docs/diario_pesquisa.md)、[`constantes_invariantes.md`](docs/constantes_invariantes.md)、形式理论 [`01`](docs/teoria/01_camada_tropical_ternaria_hiperbolica.md)–[`05`](docs/teoria/05_acoplamento_axia_llm_local.md)、[`08`](docs/teoria/08_arquitetura_pos_parametro_gen3_2t_200mib.md)、[`09`](docs/teoria/09_arquitetura_axia_geracao4.md)（第四代）、[`10`](docs/teoria/10_arquitetura_axia_geracao5.md)（第五代）、[`11`](docs/teoria/11_arquitetura_axia_geracao6.md)（第六代）、[`09_formato_axpkg_e_engine`](docs/arquitetura/09_formato_axpkg_e_engine.md)、[`00_documento_mestre_axia.md`](docs/linguagem/00_documento_mestre_axia.md)、[`01_especificacao_formal_axia_v01.md`](docs/linguagem/01_especificacao_formal_axia_v01.md)（Axia + Portal + stdlib）、[`relatorio_auditoria_completa_axia.md`](docs/relatorio_auditoria_completa_axia.md)、[`RELEASE_NOTES_v0.4.0-alpha.md`](docs/RELEASE_NOTES_v0.4.0-alpha.md)、[`RELEASE_NOTES_v0.4.1-alpha.md`](docs/RELEASE_NOTES_v0.4.1-alpha.md)、[`RELEASE_NOTES_v0.5.0-alpha.md`](docs/RELEASE_NOTES_v0.5.0-alpha.md)、[`RELEASE_NOTES_v0.6.0-alpha.md`](docs/RELEASE_NOTES_v0.6.0-alpha.md)、[`12`](docs/teoria/12_arquitetura_axia_forge_k31.md)（Axia-Forge-K3.1）、[`padrao_excelencia_anti_slop.md`](docs/aria/padrao_excelencia_anti_slop.md) 与 [`EXP-016 run_02_real_model`](experimentos/EXP-016-axia-forge-e-engine-nativo/conclusao.md)。 |
 | [`scripts/`](scripts/) | [`run_all_tests.py`](scripts/run_all_tests.py)（隔离式统一测试运行器）、[`install_desktop_app.ps1`](scripts/install_desktop_app.ps1)（静默 Windows 快捷方式）、[`check_readme_links.py`](scripts/check_readme_links.py)（校验 4 份 README 链接）。、[`build_installer.ps1`](scripts/build_installer.ps1)（通过 IExpress 生成 Axia+Aria 单一 `.exe` 安装器） |
 | [`pyproject.toml`](pyproject.toml) · [`requirements.txt`](requirements.txt) | 打包与 `axia` / `aria` 命令行工具。 |
 
@@ -182,7 +193,7 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.5.0-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.6.0-alpha`**。语言、验证器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。
