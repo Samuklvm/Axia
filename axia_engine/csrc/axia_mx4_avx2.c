@@ -145,3 +145,68 @@ void axia_mx4_bf16_all_products(uint16_t *out) {
         }
     }
 }
+
+/* Lote de blocos MXFP4 reais: out_sums[b] = dot_block32(blocks16[b], scales[b], acts[b*32..]).
+ * 0 MUL (shift-add); valida matrizes reais inteiras em uma unica chamada nativa. */
+void axia_mx4_blocks_dot(const uint8_t *blocks16, const uint8_t *scales,
+                         const int32_t *acts, int32_t n_blocks, int32_t *out_sums) {
+    uint32_t nan = 0;
+    for (int32_t b = 0; b < n_blocks; b++) {
+        out_sums[b] = axia_mx4_dot_block32(blocks16 + (size_t)b * 16u,
+                                           scales[b], acts + (size_t)b * 32u, &nan);
+    }
+}
+
+#include <math.h>
+/* Produto matriz-vetor real (G1-Real): ativacoes E4M3*2^9 em int32.
+ * out[r] = sum_b S_b(r,b) * 2^(scale-137) em FP64 exato (0 MUL no kernel). */
+void axia_mx4_matvec_f64(const uint8_t *blocks16, const uint8_t *scales,
+                         const int32_t *acts, int32_t out_dim, int32_t bpr, double *out) {
+    uint32_t nan = 0;
+    int64_t row_base = 0;
+    for (int32_t r = 0; r < out_dim; r++) {
+        double acc = 0.0;
+        for (int32_t b = 0; b < bpr; b++) {
+            int64_t idx = row_base + (int64_t)b;
+            int32_t S = axia_mx4_dot_block32(blocks16 + ((size_t)idx << 4),
+                                             scales[idx], acts + ((size_t)b << 5), &nan);
+            if (nan) { acc = NAN; break; }
+            acc += ldexp((double)S, (int)scales[idx] - 137);
+        }
+        out[r] = acc;
+        row_base += (int64_t)bpr;
+    }
+}
+
+/* Produto matriz-vetor com ativacoes Q8 (x*256): expoente scale-136. */
+void axia_mx4_matvec_q8_f64(const uint8_t *blocks16, const uint8_t *scales,
+                            const int32_t *acts_q8, int32_t out_dim, int32_t bpr, double *out) {
+    uint32_t nan = 0;
+    int64_t row_base = 0;
+    for (int32_t r = 0; r < out_dim; r++) {
+        double acc = 0.0;
+        for (int32_t b = 0; b < bpr; b++) {
+            int64_t idx = row_base + (int64_t)b;
+            int32_t S = axia_mx4_dot_block32(blocks16 + ((size_t)idx << 4),
+                                             scales[idx], acts_q8 + ((size_t)b << 5), &nan);
+            if (nan) { acc = NAN; break; }
+            acc += ldexp((double)S, (int)scales[idx] - 136);
+        }
+        out[r] = acc;
+        row_base += (int64_t)bpr;
+    }
+}
+
+/* Dequantiza uma linha de pesos MXFP4 -> double (uso em embeddings). */
+void axia_mx4_row_f64(const uint8_t *blocks16_row, const uint8_t *scales_row,
+                      int32_t bpr, double *out) {
+    for (int32_t b = 0; b < bpr; b++) {
+        const uint8_t *blk = blocks16_row + (size_t)b * 16u;
+        int e = (int)scales_row[b] - 128;
+        for (int32_t i = 0; i < 16; i++) {
+            uint8_t byte = blk[i];
+            out[b * 32 + 2 * i] = ldexp((double)AXIA_E2M1_X2[byte & 15u], e);
+            out[b * 32 + 2 * i + 1] = ldexp((double)AXIA_E2M1_X2[(byte >> 4) & 15u], e);
+        }
+    }
+}

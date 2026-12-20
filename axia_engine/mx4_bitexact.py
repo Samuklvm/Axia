@@ -166,6 +166,15 @@ class MX4Native:
         L.axia_mx4_e2m1_x2.restype = c_i32
         L.axia_mx4_dot_block32.argtypes = [c_u8p, c_u8, c_i32p, c_u32p]
         L.axia_mx4_dot_block32.restype = c_i32
+        L.axia_mx4_blocks_dot.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32p]
+        L.axia_mx4_blocks_dot.restype = None
+        c_f64p = ctypes.POINTER(ctypes.c_double)
+        L.axia_mx4_matvec_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32, c_f64p]
+        L.axia_mx4_matvec_f64.restype = None
+        L.axia_mx4_matvec_q8_f64.argtypes = [c_u8p, c_u8p, c_i32p, c_i32, c_i32, c_f64p]
+        L.axia_mx4_matvec_q8_f64.restype = None
+        L.axia_mx4_row_f64.argtypes = [c_u8p, c_u8p, c_i32, c_f64p]
+        L.axia_mx4_row_f64.restype = None
         L.axia_mx4_kulisch_block32.argtypes = [c_u8p, c_u8, c_i32p, c_i64p, c_i64p, c_i32p, c_i32p, c_u32p]
         L.axia_mx4_kulisch_block32.restype = None
         L.axia_mx4_bf16_mant_mul.argtypes = [ctypes.c_uint32, ctypes.c_uint32]
@@ -183,6 +192,61 @@ class MX4Native:
             blk, ctypes.c_uint8(scale & 0xFF),
             acts.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)), ctypes.byref(nan)))
         return val, bool(nan.value)
+
+    def blocks_dot(self, blocks16: np.ndarray, scales: np.ndarray, acts: np.ndarray) -> np.ndarray:
+        """Lote real de blocos MXFP4 via kernel C/AVX2 0-MUL (uma chamada nativa)."""
+        blk = np.ascontiguousarray(blocks16, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales, dtype=np.uint8).reshape(-1)
+        ac = np.ascontiguousarray(acts, dtype=np.int32).reshape(-1)
+        n = int(sc.size)
+        if blk.size != n * 16 or ac.size != n * 32:
+            raise ValueError(f"formas invalidas: blocks16={blk.size} scales={n} acts={ac.size}")
+        out = np.zeros(n, dtype=np.int32)
+        self.lib.axia_mx4_blocks_dot(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ac.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ctypes.c_int32(n), out.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)))
+        return out
+
+    def matvec_f64(self, blocks16: np.ndarray, scales: np.ndarray, acts: np.ndarray,
+                   out_dim: int, bpr: int) -> np.ndarray:
+        blk = np.ascontiguousarray(blocks16, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales, dtype=np.uint8).reshape(-1)
+        ac = np.ascontiguousarray(acts, dtype=np.int32).reshape(-1)
+        out = np.zeros(int(out_dim), dtype=np.float64)
+        self.lib.axia_mx4_matvec_f64(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ac.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ctypes.c_int32(out_dim), ctypes.c_int32(bpr),
+            out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        return out
+
+    def matvec_q8_f64(self, blocks16: np.ndarray, scales: np.ndarray, acts_q8: np.ndarray,
+                      out_dim: int, bpr: int) -> np.ndarray:
+        blk = np.ascontiguousarray(blocks16, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales, dtype=np.uint8).reshape(-1)
+        ac = np.ascontiguousarray(acts_q8, dtype=np.int32).reshape(-1)
+        out = np.zeros(int(out_dim), dtype=np.float64)
+        self.lib.axia_mx4_matvec_q8_f64(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ac.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            ctypes.c_int32(out_dim), ctypes.c_int32(bpr),
+            out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        return out
+
+    def row_f64(self, blocks16_row: np.ndarray, scales_row: np.ndarray) -> np.ndarray:
+        blk = np.ascontiguousarray(blocks16_row, dtype=np.uint8).reshape(-1)
+        sc = np.ascontiguousarray(scales_row, dtype=np.uint8).reshape(-1)
+        bpr = int(sc.size)
+        out = np.zeros(bpr * 32, dtype=np.float64)
+        self.lib.axia_mx4_row_f64(
+            blk.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            sc.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.c_int32(bpr), out.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        return out
 
     def kulisch_block32(self, block16: bytes, scale: int, act_int: Sequence[int]) -> Dict[str, Any]:
         blk = (ctypes.c_uint8 * 16).from_buffer_copy(block16)
