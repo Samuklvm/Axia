@@ -170,22 +170,21 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
     for token in ("Padrão de Excelência", "Excellence Standard", "卓越标准", "優秀基準", "Cérebros Locais", "60–120 FPS"):
         assert token in notes, token
-    # notas atuais v0.6.0-alpha em 4 idiomas (fallback local offline)
-    notes_v06 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.0-alpha.md").read_text(encoding="utf-8")
+    # notas atuais v0.6.1 em 4 idiomas (fallback local offline)
+    notes_v061 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.1.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
-        assert f"<!-- lang:{lang} -->" in notes_v06 and f"<!-- /lang:{lang} -->" in notes_v06
-    for token in ("Geração 6", "Generation 6", "第六代", "第 6 世代", "Axia-Forge-K3.1",
-                  "aria_studio_reference.html", "Orquestrador de Threads", "Thread Orchestrator",
-                  "线程编排器", "スレッドオーケストレーター", "HermTT-Orbit", "MX4-BitExact-NullAblate"):
-        assert token in notes_v06, token
+        assert f"<!-- lang:{lang} -->" in notes_v061 and f"<!-- /lang:{lang} -->" in notes_v061
+    for token in ("Axia Nativa", "Native Axia", "原生 Axia", "ネイティブ Axia", "EXP-030", "EXP-031",
+                  "PolyΔ-WIT-Immune", "Stage1 == Stage2", "axia up", "run_02", "93 camadas", "93 layers"):
+        assert token in notes_v061, token
     # fallback local offline: o app lê as notas embutidas nos 4 idiomas da versão atual
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT", lambda url, timeout: "")
     prog = parse_file(ARIA_DIR / "core" / "atualizador.ax")
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.0-alpha" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.1" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
-    assert "Geração 6" in d["notas_pt"] and "Generation 6" in d["notas_en"]
-    assert "第六代" in d["notas_zh"] and "第 6 世代" in d["notas_ja"]
+    assert "Axia Nativa" in d["notas_pt"] and "Native Axia" in d["notas_en"]
+    assert "原生 Axia" in d["notas_zh"] and "ネイティブ Axia" in d["notas_ja"]
