@@ -1,0 +1,312 @@
+{
+  "experimento": "EXP-028",
+  "rodada": "run_03",
+  "titulo": "UMA-WaveLUT na Radeon RX Vega 7 real via wgpu/Vulkan + FluxoAV .mp4 integrado",
+  "gpu": {
+    "ok": true,
+    "gpu_hardware_measured": true,
+    "adapter_name": "AMD Radeon(TM) Graphics",
+    "adapter": {
+      "device": "AMD Radeon(TM) Graphics",
+      "vendor": "AMD proprietary driver",
+      "backend_type": "Vulkan",
+      "adapter_type": "IntegratedGPU",
+      "description": "26.11.2 (AMD proprietary shader compiler)",
+      "vendor_id": 4098,
+      "device_id": 5688
+    },
+    "backend_type": "Vulkan",
+    "wgpu_version": "0.33.0",
+    "driver_description": "26.11.2 (AMD proprietary shader compiler)",
+    "batches": [
+      {
+        "n": 4096,
+        "gpu_latency_us": 195.6,
+        "gpu_throughput_mops": 20.94,
+        "avx2_latency_us": 10.59,
+        "avx2_throughput_mops": 386.63,
+        "speedup_gpu_vs_avx2": 0.054,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      },
+      {
+        "n": 65536,
+        "gpu_latency_us": 196.4,
+        "gpu_throughput_mops": 333.69,
+        "avx2_latency_us": 38.27,
+        "avx2_throughput_mops": 1712.46,
+        "speedup_gpu_vs_avx2": 0.195,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      },
+      {
+        "n": 262144,
+        "gpu_latency_us": 232.2,
+        "gpu_throughput_mops": 1128.96,
+        "avx2_latency_us": 322.93,
+        "avx2_throughput_mops": 811.77,
+        "speedup_gpu_vs_avx2": 1.391,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      }
+    ],
+    "uma_batches": [
+      {
+        "n": 4096,
+        "gpu_latency_us": 195.6,
+        "gpu_throughput_mops": 20.94,
+        "avx2_latency_us": 10.59,
+        "avx2_throughput_mops": 386.63,
+        "speedup_gpu_vs_avx2": 0.054,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      },
+      {
+        "n": 65536,
+        "gpu_latency_us": 196.4,
+        "gpu_throughput_mops": 333.69,
+        "avx2_latency_us": 38.27,
+        "avx2_throughput_mops": 1712.46,
+        "speedup_gpu_vs_avx2": 0.195,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      },
+      {
+        "n": 262144,
+        "gpu_latency_us": 232.2,
+        "gpu_throughput_mops": 1128.96,
+        "avx2_latency_us": 322.93,
+        "avx2_throughput_mops": 811.77,
+        "speedup_gpu_vs_avx2": 1.391,
+        "max_diff_gpu_vs_avx2": 0,
+        "max_diff_gpu_vs_ref": 0,
+        "bit_exact": true
+      }
+    ],
+    "mx4": {
+      "blocks": 2048,
+      "elements": 65536,
+      "gpu_latency_us": 257.4,
+      "gpu_throughput_mops": 254.61,
+      "max_diff_gpu_vs_reference_np": 0,
+      "max_diff_gpu_vs_c_avx2": 0,
+      "c_blocks_checked": 128,
+      "bit_exact": true,
+      "mul_ops": 0
+    },
+    "wgsl_wgpu": {
+      "uma": {
+        "path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_engine\\shaders\\uma_wavelut_wgpu.wgsl",
+        "bytes": 916,
+        "lines": 28,
+        "mul_ops": 0,
+        "zero_mul_wgsl": true,
+        "workgroup_size_64": false,
+        "lds_lut": true,
+        "entry_uma": true,
+        "entry_mx4": false
+      },
+      "mx4": {
+        "path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_engine\\shaders\\mxfp4_wavelut_wgpu.wgsl",
+        "bytes": 2057,
+        "lines": 63,
+        "mul_ops": 0,
+        "zero_mul_wgsl": true,
+        "workgroup_size_64": true,
+        "lds_lut": true,
+        "entry_uma": false,
+        "entry_mx4": true
+      }
+    },
+    "zero_mul_wgsl": true,
+    "max_diff": 0,
+    "best_speedup_vs_avx2": 1.391,
+    "best_throughput_mops": 1128.96,
+    "telemetry": {
+      "backend_medido": "wgpu_vulkan_vega7",
+      "gpu_hardware_measured": true,
+      "adapter_name": "AMD Radeon(TM) Graphics",
+      "backend_type": "Vulkan",
+      "honesto": "shaders WGSL portateis 0-MUL compilados e despachados via wgpu no adaptador Vulkan real; bit-exato contra C/AVX2 0-MUL"
+    }
+  },
+  "fluxoav_mp4": {
+    "meta": {
+      "sample_rate": 22050,
+      "duracao_s": 3.0,
+      "bpm_verdadeiro": 120.0,
+      "acordes_verdadeiros": [
+        "C",
+        "G",
+        "Am"
+      ],
+      "n_frames_video": 12,
+      "fps_video": 4,
+      "resolucao_video": [
+        32,
+        32
+      ],
+      "ffmpeg_backend": "imageio-ffmpeg",
+      "mp4_bytes": 30873
+    },
+    "ok": true,
+    "honesto": true,
+    "arquivo": "clipe_c_g_am_120bpm.mp4",
+    "bpm": 120.27,
+    "bpm_erro_abs": 0.27,
+    "bpm_ok": true,
+    "progressao": [
+      "C",
+      "G",
+      "Am"
+    ],
+    "acordes_detectados": [
+      "C",
+      "C",
+      "G",
+      "G",
+      "Am",
+      "Am"
+    ],
+    "dsp": {
+      "mul_instructions_total": 0,
+      "zero_mul_assembly": true,
+      "asm_lines": 3967,
+      "cic3": true,
+      "molde": "CIC-3 caminho duplo + croma DFT LUT + autocorrelacao shift-add"
+    },
+    "proveniencia": "untrusted",
+    "tipo_proveniencia": "NaoConfiavel[FluxoAV]",
+    "video": {
+      "ffmpeg": true,
+      "ffmpeg_backend": "imageio-ffmpeg",
+      "audio_extraido": true,
+      "frames_extraidos": 12,
+      "resolucao_amostrada": [
+        32,
+        32
+      ],
+      "fps_amostragem": 4.0,
+      "keyframes": [
+        {
+          "indice": 0,
+          "timestamp": "00:00",
+          "delta": 0.0
+        },
+        {
+          "indice": 4,
+          "timestamp": "00:01",
+          "delta": 106.0
+        },
+        {
+          "indice": 8,
+          "timestamp": "00:02",
+          "delta": 111.0
+        }
+      ],
+      "cortes": [
+        4,
+        8
+      ],
+      "sincronizado_com_audio": true,
+      "formato": "mp4"
+    },
+    "fovea_delta_frame": {
+      "n_frames": 12,
+      "fps": 4.0,
+      "cortes": [
+        4,
+        8
+      ],
+      "keyframes": [
+        {
+          "indice": 0,
+          "timestamp": "00:00",
+          "delta": 0.0
+        },
+        {
+          "indice": 4,
+          "timestamp": "00:01",
+          "delta": 106.0
+        },
+        {
+          "indice": 8,
+          "timestamp": "00:02",
+          "delta": 111.0
+        }
+      ],
+      "fovea_delta_frame": true,
+      "proveniencia": "untrusted"
+    },
+    "mp4_real_ok": true
+  },
+  "summary": {
+    "gpu_hardware_measured": true,
+    "gpu_ok": true,
+    "gpu_adapter": "AMD Radeon(TM) Graphics",
+    "gpu_backend": "Vulkan",
+    "gpu_wgpu_version": "0.33.0",
+    "gpu_driver": "26.11.2 (AMD proprietary shader compiler)",
+    "gpu_max_diff": 0,
+    "gpu_zero_mul_wgsl": true,
+    "gpu_error": "",
+    "gpu_batches": 3,
+    "gpu_mops_4k": 20.94,
+    "gpu_mops_64k": 333.69,
+    "gpu_mops_256k": 1128.96,
+    "avx2_mops_4k": 386.63,
+    "avx2_mops_64k": 1712.46,
+    "avx2_mops_256k": 811.77,
+    "gpu_latency_us_4k": 195.6,
+    "gpu_latency_us_64k": 196.4,
+    "gpu_latency_us_256k": 232.2,
+    "avx2_latency_us_4k": 10.59,
+    "avx2_latency_us_64k": 38.27,
+    "avx2_latency_us_256k": 322.93,
+    "gpu_speedup_256k": 1.391,
+    "gpu_best_speedup": 1.391,
+    "gpu_best_mops": 1128.96,
+    "mx4_gpu_latency_us": 257.4,
+    "mx4_gpu_mops": 254.61,
+    "mx4_gpu_max_diff_c": 0,
+    "mx4_gpu_bit_exact": true,
+    "fluxoav_mp4_ok": true,
+    "fluxoav_mp4_bpm": 120.27,
+    "fluxoav_mp4_bpm_ok": true,
+    "fluxoav_mp4_progressao": [
+      "C",
+      "G",
+      "Am"
+    ],
+    "fluxoav_mp4_cortes": [
+      4,
+      8
+    ],
+    "fluxoav_mp4_keyframes": [
+      {
+        "indice": 0,
+        "timestamp": "00:00",
+        "delta": 0.0
+      },
+      {
+        "indice": 4,
+        "timestamp": "00:01",
+        "delta": 106.0
+      },
+      {
+        "indice": 8,
+        "timestamp": "00:02",
+        "delta": 111.0
+      }
+    ],
+    "fluxoav_mp4_frames": 12,
+    "fluxoav_mp4_ffmpeg_backend": "imageio-ffmpeg",
+    "fluxoav_mp4_dsp_mul": 0,
+    "all_gates_ok": true
+  }
+}

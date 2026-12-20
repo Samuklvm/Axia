@@ -275,6 +275,7 @@ class PolyDeltaLayout:
         self._last_snap: Optional[Dict[str, Any]] = None
         self._gap = 0
         self._dir = "row"
+        self._root_q: Tuple[int, int, int, int] = (0, 0, 0, 0)
 
     def _fast_snapshot(self, recalc: int) -> Dict[str, Any]:
         if self._last_snap is not None:
@@ -311,17 +312,22 @@ class PolyDeltaLayout:
         self._sig = sig
         self._last_html = html
         self._last_css = css
-        self._arr = _fill_ctypes(nodes)
+        # O nó raiz n0 é o container: largura/altura em pixels convertidas Q24.8 com << 8.
+        # Apenas os filhos (nodes[1:]) participam do layout flex; o root não é item flex.
+        self._root_q = (0, 0, int(round(self.container_w)) << 8, int(round(self.container_h)) << 8)
+        children = nodes[1:] if len(nodes) > 1 else []
+        self._arr = _fill_ctypes(children) if children else None
         if nodes:
             root = nodes[0]
             self._gap = _q(root.get("gap", 0.0))
             self._dir = "col" if root.get("dir") == "column" else "row"
             container = _q(self.container_h if self._dir == "col" else self.container_w)
-            if self._dir == "col":
-                self.kernel.lib.axpd_layout_col(self._arr, len(self._arr), container, self._gap)
-            else:
-                self.kernel.lib.axpd_layout_row(self._arr, len(self._arr), container, self._gap)
-        recalc = int(self.kernel.lib.axpd_get_nodes_recalc())
+            if children:
+                if self._dir == "col":
+                    self.kernel.lib.axpd_layout_col(self._arr, len(children), container, self._gap)
+                else:
+                    self.kernel.lib.axpd_layout_row(self._arr, len(children), container, self._gap)
+        recalc = int(self.kernel.lib.axpd_get_nodes_recalc()) if children else 0
         snap = self.snapshot(recalc=recalc, delta_zero=False, changed=True)
         self._last_snap = snap
         return snap
@@ -330,9 +336,11 @@ class PolyDeltaLayout:
         if self._arr is None:
             return {"ok": False, "erro": "layout ainda nao aplicado"}
         dxq, dyq = _q(dx), _q(dy)
-        recalc = int(self.kernel.lib.axpd_update_delta(self._arr, len(self._arr), dxq, dyq))
+        recalc = int(self.kernel.lib.axpd_update_delta(self._arr, len(self._arr), dxq, dyq)) if self._arr is not None else 0
         if dxq == 0 and dyq == 0:
             return self._fast_snapshot(recalc)
+        rx, ry, rw, rh = self._root_q
+        self._root_q = (rx + dxq, ry + dyq, rw, rh)
         snap = self.snapshot(recalc=recalc, delta_zero=False, changed=False,
                              delta={"dx": dx, "dy": dy})
         self._last_snap = snap
@@ -341,14 +349,22 @@ class PolyDeltaLayout:
     def snapshot(self, *, recalc: int, delta_zero: bool = False, changed: bool = True,
                  delta: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
         out_nodes = []
-        if self._arr is not None:
-            for i, n in enumerate(self._nodes):
-                a = self._arr[i]
-                out_nodes.append({
-                    "id": n["id"], "classe": n["classe"],
-                    "x": a.x / SCALE, "y": a.y / SCALE, "w": a.w / SCALE, "h": a.h / SCALE,
-                    "x_q": int(a.x), "y_q": int(a.y), "w_q": int(a.w), "h_q": int(a.h),
-                })
+        if self._nodes:
+            root = self._nodes[0]
+            rx, ry, rw, rh = self._root_q
+            out_nodes.append({
+                "id": root["id"], "classe": root["classe"],
+                "x": rx / SCALE, "y": ry / SCALE, "w": rw / SCALE, "h": rh / SCALE,
+                "x_q": int(rx), "y_q": int(ry), "w_q": int(rw), "h_q": int(rh),
+            })
+            if self._arr is not None:
+                for i, n in enumerate(self._nodes[1:]):
+                    a = self._arr[i]
+                    out_nodes.append({
+                        "id": n["id"], "classe": n["classe"],
+                        "x": a.x / SCALE, "y": a.y / SCALE, "w": a.w / SCALE, "h": a.h / SCALE,
+                        "x_q": int(a.x), "y_q": int(a.y), "w_q": int(a.w), "h_q": int(a.h),
+                    })
         return {
             "ok": True, "engine": "c99_q24_8", "scale": SCALE,
             "nodes": out_nodes, "total": len(out_nodes),

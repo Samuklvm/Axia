@@ -1,0 +1,40 @@
+metrica,valor
+gpu_hardware_measured,True
+gpu_ok,True
+gpu_adapter,AMD Radeon(TM) Graphics
+gpu_backend,Vulkan
+gpu_wgpu_version,0.33.0
+gpu_driver,26.11.2 (AMD proprietary shader compiler)
+gpu_max_diff,0
+gpu_zero_mul_wgsl,True
+gpu_error,
+gpu_batches,3
+gpu_mops_4k,20.94
+gpu_mops_64k,333.69
+gpu_mops_256k,1128.96
+avx2_mops_4k,386.63
+avx2_mops_64k,1712.46
+avx2_mops_256k,811.77
+gpu_latency_us_4k,195.6
+gpu_latency_us_64k,196.4
+gpu_latency_us_256k,232.2
+avx2_latency_us_4k,10.59
+avx2_latency_us_64k,38.27
+avx2_latency_us_256k,322.93
+gpu_speedup_256k,1.391
+gpu_best_speedup,1.391
+gpu_best_mops,1128.96
+mx4_gpu_latency_us,257.4
+mx4_gpu_mops,254.61
+mx4_gpu_max_diff_c,0
+mx4_gpu_bit_exact,True
+fluxoav_mp4_ok,True
+fluxoav_mp4_bpm,120.27
+fluxoav_mp4_bpm_ok,True
+fluxoav_mp4_progressao,"['C', 'G', 'Am']"
+fluxoav_mp4_cortes,"[4, 8]"
+fluxoav_mp4_keyframes,"[{'indice': 0, 'timestamp': '00:00', 'delta': 0.0}, {'indice': 4, 'timestamp': '00:01', 'delta': 106.0}, {'indice': 8, 'timestamp': '00:02', 'delta': 111.0}]"
+fluxoav_mp4_frames,12
+fluxoav_mp4_ffmpeg_backend,imageio-ffmpeg
+fluxoav_mp4_dsp_mul,0
+all_gates_ok,True

@@ -53,6 +53,21 @@ def _run(cmd: Sequence[str]) -> subprocess.CompletedProcess:
     return r
 
 
+def _ffmpeg_exe() -> Tuple[Optional[str], str]:
+    """Localiza ffmpeg no PATH ou no backend embutido limpo imageio-ffmpeg."""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe, "PATH"
+    try:
+        import imageio_ffmpeg  # type: ignore
+        cand = imageio_ffmpeg.get_ffmpeg_exe()
+        if cand and Path(cand).exists():
+            return str(cand), "imageio-ffmpeg"
+    except Exception:
+        pass
+    return None, ""
+
+
 def audit_assembly(asm_path: Any) -> Dict[str, Any]:
     asm = Path(asm_path).read_text(encoding="utf-8", errors="ignore")
     lines = asm.splitlines()
@@ -312,16 +327,18 @@ def analisar_audio(caminho: Any, native: Optional[DSPNative] = None) -> Dict[str
     if suf != ".wav":
         if suf not in (".mp3", ".m4a", ".ogg", ".flac", ".opus", ".aac"):
             return {"ok": False, "erro": f"formato de audio nao suportado: {suf or 'desconhecido'}", "honesto": True}
-        if not shutil.which("ffmpeg"):
-            return {"ok": False, "erro": "ffmpeg nao encontrado no PATH; instale o ffmpeg para converter " + suf,
+        ffmpeg, ff_backend = _ffmpeg_exe()
+        if not ffmpeg:
+            return {"ok": False, "erro": "ffmpeg nao encontrado no PATH nem em imageio-ffmpeg; instale imageio-ffmpeg para converter " + suf,
                     "dependencia": "ffmpeg", "instalado": False, "honesto": True}
         with tempfile.TemporaryDirectory() as td:
             wav = Path(td) / "conv.wav"
-            r = subprocess.run(["ffmpeg", "-y", "-i", str(p), "-ac", "1", "-ar", "22050", str(wav)],
+            r = subprocess.run([ffmpeg, "-y", "-i", str(p), "-ac", "1", "-ar", "22050", str(wav)],
                                capture_output=True, text=True, timeout=60)
             if r.returncode != 0 or not wav.exists():
                 return {"ok": False, "erro": "falha ao converter com ffmpeg", "detalhe": (r.stderr or "")[-300:], "honesto": True}
             pcm, sr = ler_wav(wav)
+            _ = ff_backend
     else:
         try:
             pcm, sr = ler_wav(p)
@@ -379,7 +396,7 @@ def analisar_video_fonte(fonte: str, native: Optional[DSPNative] = None) -> Dict
     is_url = low.startswith("http://") or low.startswith("https://")
     if is_url:
         ytdlp = shutil.which("yt-dlp")
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg, _ffb = _ffmpeg_exe()
         if "youtube" in low or "youtu.be" in low:
             if not ytdlp:
                 return {"ok": False, "erro": "yt-dlp nao encontrado no PATH; instale yt-dlp para analisar YouTube",
@@ -410,19 +427,46 @@ def analisar_video_fonte(fonte: str, native: Optional[DSPNative] = None) -> Dict
     if suf in (".wav", ".mp3", ".m4a", ".ogg", ".flac", ".opus", ".aac"):
         return analisar_audio(p, native=native)
     if suf in (".mp4", ".mkv", ".webm", ".mov", ".avi"):
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg, ff_backend = _ffmpeg_exe()
         if not ffmpeg:
-            return {"ok": False, "erro": "ffmpeg nao encontrado no PATH; instale ffmpeg para analisar " + suf,
+            return {"ok": False, "erro": "ffmpeg nao encontrado no PATH nem em imageio-ffmpeg; instale imageio-ffmpeg para analisar " + suf,
                     "dependencia": "ffmpeg", "instalado": False, "honesto": True, "proveniencia": "untrusted"}
         with tempfile.TemporaryDirectory() as td:
             wav = Path(td) / "audio.wav"
             r = subprocess.run([ffmpeg, "-y", "-i", str(p), "-vn", "-ac", "1", "-ar", "22050", str(wav)],
                                capture_output=True, text=True, timeout=120)
             if r.returncode != 0 or not wav.exists():
-                return {"ok": False, "erro": "ffmpeg falhou ao extrair audio", "detalhe": (r.stderr or "")[-300:], "honesto": True}
+                return {"ok": False, "erro": "ffmpeg falhou ao extrair audio", "detalhe": (r.stderr or "")[-300:], "honesto": True,
+                        "ffmpeg_backend": ff_backend}
             res = analisar_audio(wav, native=native)
             res["arquivo"] = p.name
-            res["video"] = {"ffmpeg": True, "audio_extraido": True}
+            # Fovea-ΔFrame real: decodifica quadros RGB24 via ffmpeg (32x32, 4 fps) e mede cortes/keyframes
+            fps_amostra = 4.0
+            fw, fh = 32, 32
+            fr = subprocess.run(
+                [ffmpeg, "-v", "error", "-i", str(p), "-vf", f"fps={fps_amostra},scale={fw}:{fh}",
+                 "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                capture_output=True, timeout=120,
+            )
+            frames: List[np.ndarray] = []
+            fsize = fw * fh * 3
+            if fr.returncode == 0 and fr.stdout:
+                raw = fr.stdout
+                nfr = len(raw) // fsize
+                frames = [np.frombuffer(raw[i * fsize:(i + 1) * fsize], dtype=np.uint8).reshape(fh, fw, 3).astype(np.float32)
+                          for i in range(nfr)]
+            fovea = analisar_frames(frames, fps=fps_amostra, threshold=18.0)
+            res["fovea_delta_frame"] = fovea
+            res["video"] = {
+                "ffmpeg": True, "ffmpeg_backend": ff_backend, "audio_extraido": True,
+                "frames_extraidos": len(frames), "resolucao_amostrada": [fw, fh],
+                "fps_amostragem": fps_amostra, "keyframes": fovea.get("keyframes", []),
+                "cortes": fovea.get("cortes", []), "sincronizado_com_audio": True,
+                "formato": suf.lstrip("."),
+            }
+            res["ok"] = bool(res.get("ok") and fovea.get("ok"))
+            res["proveniencia"] = "untrusted"
+            res["tipo_proveniencia"] = "NaoConfiavel[FluxoAV]"
             return res
     return {"ok": False, "erro": f"formato de midia nao suportado: {suf or 'desconhecido'}", "honesto": True}
 

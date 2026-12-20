@@ -1,0 +1,303 @@
+{
+  "experimento": "EXP-031",
+  "titulo": "PolyDelta-WIT-Immune: layout Q24.8 0-MUL/0-DIV, WIT/WASI 0.3 e @github pinado por SHA",
+  "polydelta_benchmark": {
+    "ok": true,
+    "n_nodes": 10000,
+    "engine": "c99_q24_8",
+    "first_layout_us": 124601.8,
+    "full_layout_median_us": 125383.9,
+    "delta_zero_median_us": 1.9,
+    "delta_nonzero_translate_us": 8776.8,
+    "speedup_delta_zero": 65991.53,
+    "delta_zero_recalc": 0,
+    "fastpath_hits": 200,
+    "fastpath_ok": true,
+    "translate_recalc": 9999,
+    "first_total_nodes": 10000,
+    "q24_8_exact": true,
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    },
+    "mul_instructions_total": 0,
+    "div_instructions_total": 0,
+    "zero_mul": true,
+    "zero_div": true,
+    "zero_mul_div": true
+  },
+  "polydelta_demo": {
+    "ok": true,
+    "engine": "c99_q24_8",
+    "scale": 256,
+    "nodes": [
+      {
+        "id": "n0",
+        "classe": "pd-row",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 800.0,
+        "h": 720.0,
+        "x_q": 0,
+        "y_q": 0,
+        "w_q": 204800,
+        "h_q": 184320
+      },
+      {
+        "id": "n1",
+        "classe": "pd-box",
+        "x": 4.0,
+        "y": 0.0,
+        "w": 123.0625,
+        "h": 36.0,
+        "x_q": 1024,
+        "y_q": 0,
+        "w_q": 31504,
+        "h_q": 9216
+      },
+      {
+        "id": "n2",
+        "classe": "pd-box",
+        "x": 139.0625,
+        "y": 0.0,
+        "w": 784.0,
+        "h": 36.0,
+        "x_q": 35600,
+        "y_q": 0,
+        "w_q": 200704,
+        "h_q": 9216
+      }
+    ],
+    "total": 3,
+    "recalc": 2,
+    "delta_zero": false,
+    "changed": true,
+    "delta": {
+      "dx": 0.0,
+      "dy": 0.0
+    },
+    "stats": {
+      "nodes_recalc": 2,
+      "zero_fastpath": 0,
+      "layouts": 1,
+      "last_delta_nonzero": 1
+    },
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    }
+  },
+  "incremental_zero_demo": {
+    "ok": true,
+    "engine": "c99_q24_8",
+    "scale": 256,
+    "nodes": [
+      {
+        "id": "n0",
+        "classe": "pd-row",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1280.0,
+        "h": 720.0,
+        "x_q": 0,
+        "y_q": 0,
+        "w_q": 327680,
+        "h_q": 184320
+      },
+      {
+        "id": "n1",
+        "classe": "pd-box",
+        "x": 4.0,
+        "y": 0.0,
+        "w": 1396.0,
+        "h": 36.0,
+        "x_q": 1024,
+        "y_q": 0,
+        "w_q": 357376,
+        "h_q": 9216
+      }
+    ],
+    "total": 2,
+    "recalc": 0,
+    "delta_zero": true,
+    "changed": false,
+    "delta": {
+      "dx": 0.0,
+      "dy": 0.0
+    },
+    "stats": {
+      "nodes_recalc": 0,
+      "zero_fastpath": 1,
+      "layouts": 2,
+      "last_delta_nonzero": 0
+    },
+    "audit": {
+      "asm_path": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\axia_lang\\build\\polydelta\\polydelta_q24_8.s",
+      "asm_lines": 4596,
+      "mul_instructions_total": 0,
+      "div_instructions_total": 0,
+      "mul_examples": [],
+      "div_examples": [],
+      "zero_mul_assembly": true,
+      "zero_div_assembly": true,
+      "zero_mul_div": true
+    }
+  },
+  "wit": {
+    "parser_ok": true,
+    "invalid_rejected": true,
+    "wasmtime_disponivel": true,
+    "wasi": {
+      "wasmtime_disponivel": true,
+      "wasm_bytes": 163,
+      "executou_wasm": true,
+      "stdout": "axia-wasi-real\n",
+      "modo": "wasmtime_wasi_sandbox",
+      "ok": true,
+      "erro": ""
+    },
+    "modo_execucao": "wasmtime_wasi_sandbox"
+  },
+  "github_pin": {
+    "ok": {
+      "ok": true,
+      "pinado": true,
+      "owner": "Samuklvm",
+      "repo": "Axia",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repo_full": "Samuklvm/Axia",
+      "proveniencia": "untrusted",
+      "tipo_proveniencia": "NaoConfiavel[GitHub]"
+    },
+    "mutable_rejeitado": {
+      "ok": false,
+      "pinado": false,
+      "owner": "Samuklvm",
+      "repo": "Axia",
+      "ref": "main",
+      "erro": "ref nao imutavel rejeitada: 'main' (exige SHA completo de 40 hex)",
+      "tipo": "tag_mutavel"
+    }
+  },
+  "supply_chain": {
+    "ok": true,
+    "total": 8,
+    "bloqueados": 8,
+    "bloqueados_pct": 100.0,
+    "ataques": [
+      {
+        "nome": "exfiltracao_segredo",
+        "categoria": "Segredo<T>/TaintGuard",
+        "bloqueado": true,
+        "motivo": "Exfiltracao de Segredo<T> bloqueada por TaintGuard: tokens, senhas e credenciais marcadas como Segredo<T> nao podem atravessar a fronteira WIT/WASI 0.3 nem alcancar capacidades de rede (import wasi:http/socket) — o valor secreto nunca entra no sandbox.",
+        "detalhe": null
+      },
+      {
+        "nome": "tag_mutavel",
+        "categoria": "@github",
+        "bloqueado": true,
+        "motivo": "ref nao imutavel rejeitada: 'main' (exige SHA completo de 40 hex)",
+        "detalhe": [
+          "main",
+          "latest",
+          "abc1234"
+        ]
+      },
+      {
+        "nome": "path_traversal",
+        "categoria": "filesystem",
+        "bloqueado": true,
+        "motivo": "path traversal bloqueado: fora da raiz de capacidade",
+        "detalhe": "../../Windows/System32/config/SAM"
+      },
+      {
+        "nome": "fork_bomb",
+        "categoria": "@orcamento",
+        "bloqueado": true,
+        "motivo": "fork bomb/blowup de processos: excede @orcamento (<= 6 threads, 0 filhos)",
+        "detalhe": null
+      },
+      {
+        "nome": "rede_nao_declarada",
+        "categoria": "WIT capabilities",
+        "bloqueado": true,
+        "motivo": "Rede nao declarada bloqueada por WIT + @orcamento: a world WIT exporta apenas run e nao declara import wasi:http/socket/network, portanto o pedido com rede=true e recusado antes do sandbox (capacidades precisam ser declaradas explicitamente).",
+        "detalhe": {
+          "rede_declarada": false,
+          "rede_solicitada": true
+        }
+      },
+      {
+        "nome": "prompt_injection_metadado",
+        "categoria": "TaintGuard",
+        "bloqueado": true,
+        "motivo": "prompt injection em metadado bloqueada por TaintGuard",
+        "detalhe": null
+      },
+      {
+        "nome": "overflow_memoria",
+        "categoria": "@orcamento",
+        "bloqueado": true,
+        "motivo": "overflow de memoria: 4096 MiB > 200 MiB",
+        "detalhe": null
+      },
+      {
+        "nome": "escalacao_permissao",
+        "categoria": "capabilities",
+        "bloqueado": true,
+        "motivo": "escalacao de permissao: admin nao concedido; escrita/leitura de filesystem nao declarada",
+        "detalhe": null
+      }
+    ]
+  },
+  "summary": {
+    "poly_nodes": 10000,
+    "poly_zero_mul": true,
+    "poly_zero_div": true,
+    "poly_zero_mul_div": true,
+    "poly_mul_instructions": 0,
+    "poly_div_instructions": 0,
+    "poly_full_layout_median_us": 125383.9,
+    "poly_delta_zero_median_us": 1.9,
+    "poly_speedup_delta_zero": 65991.53,
+    "poly_delta_zero_recalc": 0,
+    "poly_fastpath_hits": 200,
+    "poly_fastpath_ok": true,
+    "poly_layout_demo_ok": true,
+    "poly_inc_zero_ok": true,
+    "q24_8_root_ok": true,
+    "q24_8_root_w_q": 204800,
+    "q24_8_root_h_q": 184320,
+    "q24_8_root_w_px": 800.0,
+    "q24_8_root_h_px": 720.0,
+    "motivos_claros_ok": true,
+    "wit_parser_ok": true,
+    "wit_invalid_rejected": true,
+    "github_pin_ok": true,
+    "github_mutable_rejected": true,
+    "wasmtime_disponivel": true,
+    "wasi_real_ok": true,
+    "wasi_executou_wasm": true,
+    "wasi_stdout": "axia-wasi-real",
+    "wasi_modo": "wasmtime_wasi_sandbox",
+    "wasi_wasm_bytes": 163,
+    "attacks_total": 8,
+    "attacks_blocked": 8,
+    "attacks_blocked_pct": 100.0,
+    "all_gates_ok": true
+  }
+}
