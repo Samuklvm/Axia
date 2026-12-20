@@ -83,8 +83,8 @@ def test_atualizador_4_idiomas_assets_allowlist_e_compatibilidade(monkeypatch):
     assert "notas_pt" in d3 and "notas_en" in d3 and "notas_zh" in d3 and "notas_ja" in d3
 
 
-def test_ui_referencia_v05_e_backend_de_updates_4_idiomas():
-    """v0.5: UI oficial é aria_studio_reference.html (ipsis litteris); backend de updates 4 idiomas segue íntegro."""
+def test_ui_referencia_v06_e_backend_de_updates_4_idiomas():
+    """v0.6: UI oficial é aria_studio_reference.html (ipsis litteris); backend de updates 4 idiomas segue íntegro."""
     from axia_lang.parser import parse_file
     from axia_lang.portal_compiler import compile_portal_program
     from axia_lang.typechecker import check_program
@@ -95,24 +95,22 @@ def test_ui_referencia_v05_e_backend_de_updates_4_idiomas():
     assert check_program(prog)["ok"] is True
     man = compile_portal_program(prog, source=src, source_name=str(ax))
     html, css, js = (man["files"][k] for k in ("index.html", "portal.css", "portal.js"))
-    # layout de referência aprovado (sem modal de novidades improvisado)
-    for token in ('id="portal-root"', 'id="duetOverlay"', 'id="settingsBackdrop"', 'id="depthFlyout"',
-                  'id="maisPopover"', "Boa noite, Samuel", "Aria Studio v0.5 — Axia Gen-6"):
+    for token in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
+                  "Boa noite, Samuel", "Aria Studio — Axia Gen-6"):
         assert token in html, token
-    for token in ("--bg-main: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".popover {", ".duet-overlay {"):
+    for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;",
+                  ".portal-pop, .portal-fly {", ".duet-overlay {"):
         assert token in css, token
     assert "update-overlay" not in html and "update-modal" not in html
     for path in ("/api/chat/stream", "/api/duet/feed", "/api/settings", "/api/mesh/machines/"):
         assert path in js, path
-    # metadados das ações declaradas no .ax continuam compilados no portal.js
     meta = man["manifest"]["action_meta"]
     assert "verificar_update_auto" in js and meta["verificar_update_auto"]["rota"] == "/api/update/check"
     assert meta["verificar_update_auto"]["inicial"] is True
     assert meta["verificar_update_agora"]["rota"] == "/api/update/check" and meta["aplicar_update_agora"]["rota"] == "/api/update/apply"
-    # backend implementa rotas dedicadas antes da rota legada
     ag = (ARIA_DIR / "core" / "agente_aria.ax").read_text(encoding="utf-8")
     assert '"/api/update/check"' in ag and '"/api/update/apply"' in ag and '"/api/update"' in ag
-    assert ag.index('"/api/update/check"') < ag.index("se contem(rota, \"/api/update\")")
+    assert ag.index('"/api/update/check"') < ag.index('se contem(rota, "/api/update")')
     assert "verificar_update_json" in ag and "iniciar_atualizador_instalado" in ag and "sha256_arquivo" in ag
 
 

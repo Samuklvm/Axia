@@ -102,24 +102,27 @@ def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_pat
     assert 'id="portal-root"' in html
     assert 'data-tema="Obsidiana"' in html
     assert "Boa noite, Samuel" in html
-    assert "stage-topbar window-bar pywebview-drag-region" in html
-    assert 'id="duetOverlay"' in html and 'id="settingsBackdrop"' in html
+    assert 'id="sidebar"' in html and 'id="topbar"' in html and 'id="view-settings"' in html
+    assert 'id="duetOverlay"' in html and 'id="settingsSubNav"' in html and 'id="settingsMainCol"' in html
+    assert 'href="/portal.css"' in html and 'src="/portal.js"' in html
 
-    # CSS com os tokens exatos do Design System (Obsidiana #141413 + Ciano Suave #6CB8C6)
-    assert "--bg-main: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
-    assert "--accent: #6CB8C6;" in css and "--accent-tint: rgba(108, 184, 198, 0.14);" in css
-    assert "--text-primary: #ECECE8;" in css and "--text-secondary: #9E9E98;" in css
-    assert "--amber: #D99B4E;" in css and "--green-ok: #58B88A;" in css and "--rose: #DF7A7A;" in css
-    assert "'Newsreader', Georgia, serif" in css and "'JetBrains Mono'" in css
+    # CSS com os tokens exatos da referência Claude Dec/2026 (Obsidiana #141413 + Ciano Suave #6CB8C6)
+    assert "--bg-app: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.13);" in css
+    assert "--text-primary: #F0EEE6;" in css and "--text-secondary: #A09F9A;" in css
+    assert "--amber: #D4A14A;" in css and "--green: #639922;" in css and "--red: #D9736C;" in css
+    assert '--sidebar-w: 286px;' in css and "Anthropic Serif" in css and "JetBrains Mono" in css
     assert "backdrop-filter" not in css and "transition: all" not in css
-    assert ".popover {" in css and ".duet-overlay {" in css and ".settings-modal {" in css
+    assert ".portal-pop, .portal-fly {" in css and ".duet-overlay {" in css and ".modal-bg {" in css
 
-    # JS adaptado: camada de dados conectada ao backend real v0.5
-    assert "const DEFAULT_SETTINGS" in js and "function applySettings" in js
-    assert "/api/chat/stream" in js and "/api/chat" in js
-    assert "/api/projects/" in js and "/api/threads/" in js
+    # JS adaptado: camada de dados conectada ao backend real v0.6 (Gen-6 / Forge-K3.1)
+    assert "const DEFAULT_CFG" in js and "function applyCfg" in js and "function initStudio" in js
+    assert "/api/chat/stream" in js and "/api/chat" in js and "/api/conversations" in js
+    assert "/api/projects/proj_axia/threads" in js and "/api/threads/" in js and "/run" in js
     assert "/api/duet/feed" in js and "/api/duet/delegate" in js and "/api/duet/approvals/" in js
     assert "/api/settings" in js and "/api/settings/wallpaper" in js and "/api/mesh/machines/" in js
+    assert "/api/media/fluxoav" in js and "/api/media/audio" in js and "/api/sarif/ingest" in js
+    assert "/api/github/inspect" in js and "/api/chronoboot/" in js and "/api/excelencia/audit" in js
     assert "enviar_mensagem" in js  # metadados das ações declaradas no .ax
     assert "window.__ARIA_ACTIONS_META__" in js
 

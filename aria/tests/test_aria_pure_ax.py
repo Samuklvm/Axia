@@ -94,13 +94,14 @@ def test_aria_studio_compila_portal_com_referencia_e_modulos():
     src_ui = (ARIA_DIR / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
     comp = compile_portal_program(prog, source=src_ui, source_name=str(ARIA_DIR / "ui" / "aria_studio.ax"))
     html_ui, css_ui, js_ui = (comp["files"][k] for k in ("index.html", "portal.css", "portal.js"))
-    # v0.5: layout de referência (aria_studio_reference.html) + backend real de módulos/updates/settings
-    for tok in ('id="portal-root"', 'id="duetOverlay"', 'id="settingsBackdrop"', 'id="depthFlyout"',
-                'id="plusPopover"', "Boa noite, Samuel", "Aria Studio v0.5 — Axia Gen-6"):
+    # v0.6: layout de referência Claude Dec/2026 + backend real de módulos/updates/settings/motores
+    for tok in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
+                'id="composerTa"', "Boa noite, Samuel", "Aria Studio — Axia Gen-6"):
         assert tok in html_ui, tok
-    for tok in ("--bg-main: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".popover {"):
+    for tok in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".portal-pop, .portal-fly {"):
         assert tok in css_ui, tok
-    for tok in ("/api/settings", "/api/mesh/machines/", "/api/projects/", "/api/duet/feed", "/api/chat/stream"):
+    for tok in ("/api/settings", "/api/mesh/machines/", "/api/projects/proj_axia/threads", "/api/duet/feed",
+                "/api/chat/stream", "/api/files/ingest", "/api/media/fluxoav", "/api/sarif/ingest", "/api/chronoboot/"):
         assert tok in js_ui, tok
     assert "carregar_modulos" in js_ui and "verificar_update_auto" in js_ui
 

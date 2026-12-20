@@ -120,19 +120,20 @@ def test_ui_seletor_6_niveis_api_depth_e_comando_profundidade(app_offline):
     css = requests.get(base + "/portal.css", timeout=10).text
     js = requests.get(base + "/portal.js", timeout=10).text
 
-    # v0.5: seletor de modelo só com o nome + flyout lateral de raciocínio (7 níveis, sem botão Profundidade solto)
-    assert 'id="btnModelSelect"' in html and 'id="selectedModelLabel"' in html
-    assert 'id="modelPopover"' in html and 'id="depthFlyout"' in html
-    assert ">Axia 20T<" in html
+    # v0.6: botão de modelo só com o nome + flyout lateral de esforço (7 níveis) via portal-fly
+    assert 'id="btnModelPick"' in html and 'id="lblModel"' in html
+    assert 'id="portalPop"' in html and 'id="portalFly"' in html
+    assert "Axia 20T" in html
     assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
-    for rotulo, lat in (("Automático", "adapt."), ("Baixo", "< 0,3 s"), ("Padrão", "~0,8 s"),
-                        ("Médio", "~1,4 s"), ("Alto", "~2,2 s"), ("Muito Alto", "~4,5 s"), ("Máximo", "~9,0 s")):
-        assert rotulo in js and lat in js, (rotulo, lat)
-    for cls in (".flyout-panel", ".flyout-head", ".depth-opt", ".depth-opt.is-selected", ".depth-lat"):
+    for rotulo in ("Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"):
+        assert f"'{rotulo}'" in js, rotulo
+    for cls in (".portal-pop, .portal-fly {", ".portal-pop { z-index: var(--z-popover);",
+                ".portal-fly { z-index: var(--z-flyout);", ".portal-fly.is-open"):
         assert cls in css, cls
-    assert "function openModelPopover" in js and "function openDepthFlyout" in js
+    assert "function openModelPortal" in js and "function openEffortFlyout" in js
+    assert "EFFORT_TO_API" in js and "EFFORT_TO_DEPTH" in js and "/api/depth" in js
     assert "/api/settings" in js and "nivel_raciocinio" in js and "modelo_ativo" in js
-    assert 'id="chatFeed"' in html and 'class="chat-feed"' in html
+    assert 'id="chatScroll"' in html and 'class="feed-scroll"' in html and 'id="chatCol"' in html
 
     # POST /api/depth aceita os 6 níveis oficiais (e aliases com acento)
     for lv in NIVEIS:

@@ -426,10 +426,10 @@ def test_ui_chat_referencia_renderiza_conteudo_limpo_e_code_refs_estruturado():
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
     # UI oficial é aria_studio_reference.html (sem Linha do Tempo/code_refs colados no corpo markdown)
     assert "aria_studio_reference.html" in src
-    assert 'id="chatCol"' in html and 'id="chatFeed"' in html and 'id="composerInput"' in html
-    assert ".aria-prose {" in css and ".msg-user-bubble {" in css
+    assert 'id="chatCol"' in html and 'id="chatScroll"' in html and 'id="composerTa"' in html
+    assert ".aria-prose {" in css and ".user-bubble {" in css
     assert "function renderMarkdownHtml" in js and "function escapeHtml" in js
-    assert "function statusUiToMessages" in js and "function buildMainMsg" in js
+    assert "function applyStatusUi" in js and "function buildMsg" in js and "function renderChat" in js
     assert "Referências de código (repositório)" not in src
     # code_refs continua campo estruturado no backend (.ax), nunca concatenado no texto da resposta
     agente_src = AGENTE_AX.read_text(encoding="utf-8")

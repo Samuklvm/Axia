@@ -629,7 +629,7 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
 # ---------------------------------------------------------------------------
 # 6) Inspeção do HTML/CSS/JS compilado — aria_studio_reference.html ipsis litteris + backend real
 # ---------------------------------------------------------------------------
-def test_compilado_v05_referencia_ipsis_litteris_conectada_ao_backend(tmp_path):
+def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path):
     from axia_lang.parser import parse_file
     from axia_lang.portal_compiler import compile_portal_program
     from axia_lang.typechecker import check_program
@@ -637,8 +637,7 @@ def test_compilado_v05_referencia_ipsis_litteris_conectada_ao_backend(tmp_path):
     ref_path = ARIA_DIR / "ui" / "aria_studio_reference.html"
     assert ref_path.exists() and ref_path.stat().st_size > 100000
     ref = ref_path.read_text(encoding="utf-8")
-    assert "ARIA STUDIO v0.5 — OBSIDIAN EDITORIAL + SOFT CYAN (#6CB8C6)" in ref
-
+    assert "ARIA STUDIO (AXIA GEN-6)" in ref and "Anthropic Sans" in ref and "419px" in ref
     src = STUDIO_AX.read_text(encoding="utf-8")
     assert "aria_studio_reference.html" in src and '"""' in src
     prog = parse_file(STUDIO_AX)
@@ -650,194 +649,91 @@ def test_compilado_v05_referencia_ipsis_litteris_conectada_ao_backend(tmp_path):
     assert manifest["themes"] == ["Obsidiana", "CianoSuave"]
     assert "enviar_mensagem" in manifest["actions"] and "duet_delegar" in manifest["actions"]
 
-    # 1) base visual oficial: HTML da referência embrulhado no portal + fontes + CSS/JS compilados
+    # 1) base visual oficial Claude Dec/2026 (HTML+CSS+JS ipsis litteris + camada de dados real)
     assert 'id="portal-root" data-app="AriaStudio"' in html
     assert 'data-tema="Obsidiana"' in html
-    assert "<title>Aria Studio v0.5 — Axia Gen-6</title>" in html
-    assert "fonts.googleapis.com" in html and "Newsreader" in html and "JetBrains+Mono" in html
-    assert "JetBrains Mono" in css
-    assert "portal_delta.js" in html and "portal.js" in html and "portal.css" in html
-    assert 'id="viewHome"' in html and 'id="viewProject"' in html and 'id="viewLibrary"' in html
-    assert 'id="chatFeed"' in html and 'id="chatCol"' in html
-    assert 'id="wpLayer"' in html and 'id="wpImg"' in html and "wp-veil" in html
+    assert "<title>Aria Studio — Axia Gen-6</title>" in html
+    assert "fonts.googleapis.com" in html and "Source+Serif+4" in html and "Atkinson+Hyperlegible+Next" in html
+    assert 'href="/portal.css"' in html and 'src="/portal_delta.js"' in html and 'src="/portal.js"' in html
+    assert 'id="wpLayer"' in html and 'id="wpImg"' in html and 'id="wpVeil"' in html
     assert 'id="atmos-root"' not in html and "--atmos-img" not in css
+    for tok in ('id="sidebar"', 'id="topbar"', 'id="view-new"', 'id="view-chat"', 'id="view-orchestrator"',
+                'id="view-settings"', 'id="settingsSubNav"', 'id="settingsMainCol"', 'id="sharedComposer"',
+                'id="composerTa"', 'id="btnSend"', 'id="btnPlus"', 'id="btnModelPick"', 'id="duetOverlay"',
+                'id="duetHero"', 'id="duetWs"', 'id="duetTasksDrawer"', 'id="rightDrawer"', 'id="portalPop"',
+                'id="portalFly"', 'id="modalBg"', 'id="toast"'):
+        assert tok in html, tok
 
-    # 2) ZERO transition: all; transições só em propriedades leves (nunca layout amplo)
+    # 2) ZERO transition: all / backdrop-filter; transições leves (referência preservada)
     assert "transition: all" not in src and "transition: all" not in css
+    assert "backdrop-filter" not in src and "backdrop-filter" not in css
     for tr in re.findall(r"transition\s*:\s*([^;}]+)", css):
         for parte in tr.split(","):
             prop = parte.strip().split()[0]
             assert prop in ("transform", "opacity", "background-color", "border-color", "color",
-                            "margin-left", "width", "box-shadow", "none"), tr
+                            "width", "height", "margin-left", "border-radius", "border-left-color",
+                            "box-shadow", "background", "flex-basis", "grid-template-rows", "none"), tr
+    assert "radial-gradient" not in css and "conic-gradient" not in css
+    thr = css.index(".think-shimmer {")
+    assert "linear-gradient" in css[thr:css.index("}", thr)]
 
-    # 3) ZERO backdrop-filter / gradientes; tokens exatos :root do Design System aprovado
-    assert "backdrop-filter" not in css and "backdrop-filter" not in src
-    assert "linear-gradient" not in css and "radial-gradient" not in css and "conic-gradient" not in css
-    for token in (
-        "--bg-main: #141413;", "--bg-sidebar: #0F0F0E;", "--bg-panel: #121211;",
-        "--bg-composer: #1B1B19;", "--bg-elevated: #242421;", "--bg-user: #22221F;",
-        "--border-hairline: #2C2C29;", "--border-strong: #3A3A36;",
-        "--text-primary: #ECECE8;", "--text-secondary: #9E9E98;", "--text-muted: #6E6E68;",
-        "--accent: #6CB8C6;", "--accent-tint: rgba(108, 184, 198, 0.14);",
-        "--accent-border: rgba(108, 184, 198, 0.34);", "--amber: #D99B4E;",
-        "--green-ok: #58B88A;", "--lavender: #A78BFA;", "--rose: #DF7A7A;",
-        "--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;",
-        "--font-serif: 'Newsreader', Georgia, serif;",
-        "--font-mono: 'JetBrains Mono', ui-monospace, monospace;",
-        "--ease-out: cubic-bezier(0.16, 1, 0.3, 1);",
-        "--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
-        "--ease-micro: cubic-bezier(0.2, 0, 0, 1);",
-    ):
+    # 3) tokens exatos da referência (Obsidiana #141413 + Ciano Suave #6CB8C6) e fontes Claude
+    for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--bg-surface: #1C1C1A;",
+                  "--bg-surface-hover: #242421;", "--bg-code: #0D0D0C;",
+                  "--border-subtle: rgba(255, 255, 255, 0.08);", "--border-strong: rgba(255, 255, 255, 0.14);",
+                  "--text-primary: #F0EEE6;", "--text-secondary: #A09F9A;", "--text-muted: #6F6F69;",
+                  "--accent: #6CB8C6;", "--accent-soft: rgba(108, 184, 198, 0.13);",
+                  "--accent-border: rgba(108, 184, 198, 0.30);", "--amber: #D4A14A;",
+                  "--green: #639922;", "--red: #D9736C;",
+                  "--sidebar-w: 286px;", "--sidebar-rail: 56px;", "--topbar-h: 44px;",
+                  '--font-anthropic-serif: "Anthropic Serif", "Source Serif 4", Georgia, serif;',
+                  '--font-anthropic-sans: "Anthropic Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;',
+                  '--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;'):
         assert token in css, token
-    assert "#6CB8C6" in css
-
-    # 4) layout: shell 100vh flex, sidebar 260px com scroll só no miolo e rodapé 100% visível
-    assert ".app-shell {" in css and "height: 100vh;" in css and "display: flex;" in css
+    assert ".app-shell {" in css and "height: 100%;" in css and "display: flex;" in css
     assert "html, body {" in css and "height: 100%;" in css and "overflow: hidden;" in css
-    assert "--sidebar-w: 260px;" in css
-    ini = css.index(".sidebar {"); bloco = css[ini:css.index("}", ini)]
-    assert "display: flex;" in bloco and "flex-direction: column;" in bloco and "min-height: 0;" in bloco
-    ini = css.index(".sidebar-scroll {"); bloco = css[ini:css.index("}", ini)]
-    assert "flex: 1;" in bloco and "min-height: 0;" in bloco and "overflow-y: auto;" in bloco
-    ini = css.index(".sidebar-footer {"); bloco = css[ini:css.index("}", ini)]
-    assert "flex: 0 0 auto;" in bloco
-    assert 'class="sidebar-footer"' in html and "Samuel · Soberano" in html and "200 MiB UMA · Local" in html
-    assert ".chat-feed {" in css and ".msg-row { contain: layout style paint;" in css
+    assert "#portal-root { width: 100%; height: 100%; }" in css
+    assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
+    assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
+    assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
+    assert 'id="sbName"' in html and "Axia v0.6 · Local" in html
+    assert ".duet-sb {" in css and "width: 286px;" in css
+    assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
+    pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
+    assert "position: fixed;" in pblk and "background-color: #1C1C1A;" in pblk
+    assert ".portal-pop { z-index: var(--z-popover);" in css and ".portal-fly { z-index: var(--z-flyout);" in css
+    assert ".duet-overlay {" in css and "z-index: var(--z-duet);" in css and "background-color: #0D0D0C;" in css
+    assert ".modal-bg {" in css and "z-index: var(--z-modal);" in css
 
-    # 5) popovers flutuantes fixed/opacos com z-index alto, sem encostar na sidebar
-    ini = css.index(".popover {"); bloco = css[ini:css.index("}", ini)]
-    assert "position: fixed;" in bloco and "z-index: 900;" in bloco and "background-color: #1A1A18;" in bloco
-    assert ".popover.is-open { display: flex;" in css
-    ini = css.index(".flyout-panel {"); bloco = css[ini:css.index("}", ini)]
-    assert "position: fixed;" in bloco and "z-index: 910;" in bloco and "width: 224px;" in bloco
-    ini = css.index(".duet-overlay {"); bloco = css[ini:css.index("}", ini)]
-    assert "position: fixed;" in bloco and "z-index: 960;" in bloco and "background-color: #0D0D0C;" in bloco
-    ini = css.index(".modal-backdrop {"); bloco = css[ini:css.index("}", ini)]
-    assert "position: fixed;" in bloco and "z-index: 980;" in bloco
-    assert 'id="maisPopover"' in html and "Aria Duet" in html and "Editar barra lateral..." in html
-    assert "positionPopover($('maisPopover'), e.currentTarget, false, false, true)" in js
-
-    # 6) tela inicial: saudação limpa + mini-previews reais + menu + completo (ícones SVG)
-    ini = html.index("greeting-row"); fim = html.index("homeComposerSlot", ini)
-    trecho_home = html[ini:fim]
-    assert "Boa noite, Samuel" in trecho_home and "greeting-text" in trecho_home
-    assert "home-sub" not in html and "home-badge" not in html and "home-badges" not in html
-    assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
-    for cls in (".artifacts-grid", ".art-card", ".art-thumb", ".mini-topbar", ".mini-dot",
-                ".mini-ui-grid", ".mini-kpi", ".mini-bars", ".mini-bar"):
-        assert cls in css, cls
-    for title in ("Aria Studio — Design System", "Roofline Vega 7 — 20T UMA", "Monitor SonarCloud & PR #58"):
-        assert title in js, title
-    assert "function buildThumbHtml" in js and "function renderArtifactsGrid" in js
-    for tok in ("Arquivo / PDF", "Código, documentos ou PDFs", "Imagem / Tela", "Print ou visão foveada",
-                "Vídeo / YouTube", "Assistir de verdade via FluxoAV", "Música / Áudio",
-                "Timbre, acordes e BPM via Mimi-T3", "Repositório GitHub", "PRs, Issues e SonarCloud/SARIF",
-                "Pasta Local", "Abrir workspace na máquina alvo", "Nova Sub-Aria",
-                "Delegar thread autônoma no projeto"):
-        assert tok in html, tok
-    assert html.count("<svg") + js.count("<svg") >= 77
-    comp_src = (REPO_ROOT / "axia_lang" / "portal_compiler.py").read_text(encoding="utf-8")
-    for ic in ('"edit":', '"pin":', '"download":', '"more":', '"file":', '"image":', '"video":',
-               '"music":', '"github":', '"folder":'):
-        assert ic in comp_src, ic
-
-    # 7) seletor de modelo: botão só com o nome + flyout lateral de raciocínio (7 níveis reais)
-    ins = html.index('id="btnModelSelect"'); fim = html.index("</button>", ins)
-    trecho_btn = html[ins:fim]
-    assert ">Axia 20T<" in trecho_btn or "Axia 20T" in trecho_btn
-    for nivel in ("Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"):
-        assert nivel not in trecho_btn, f"seletor de modelo não pode mostrar nível: {nivel}"
-    assert 'id="depthFlyout"' in html and 'id="modelPopover"' in html
-    for needle in ("let MODELS", "const DEPTHS", "DEPTH_TO_API", "'Automático'", "'Baixo'", "'Padrão'",
-                   "'Médio'", "'Alto'", "'Muito Alto'", "'Máximo'", "adapt.", "< 0,3 s", "~0,8 s",
-                   "~1,4 s", "~2,2 s", "~4,5 s", "~9,0 s", "function openModelPopover",
-                   "function openDepthFlyout", "flyout-head", "depth-opt", "modelo_ativo", "nivel_raciocinio"):
+    # 4) menu + real (7 ferramentas + extras), flyout de esforço, threads, duet, settings, motores Gen-6
+    for needle in ("Arquivo / PDF", "Analisar código, PDFs ou docs", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)",
+                   "Música / Áudio (Mimi-T3)", "Repositório GitHub", "Pasta Local", "Nova Sub-Aria",
+                   "function sendMsg", "fetch('/api/chat/stream'", "renderMarkdownHtml", "escapeHtml",
+                   "function openModelPortal", "function openEffortFlyout", "const EFFORTS", "EFFORT_TO_API",
+                   "function renderDrawer", "function openThreadDetail", "✦ Orquestrador Aria → Sub-Aria",
+                   "/api/projects/proj_axia/threads", "/api/threads/", "/run", "via_orchestrator",
+                   "/api/projects/proj_axia/context", "function openDuet", "function renderDuetCenter",
+                   "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/", "/api/duet/routines",
+                   "/api/duet/security", "/api/duet/tick", "TaintGuard", "Camada 3",
+                   "function renderSettingsPage", "Geral & Aparência", "Personalização (Sua Aria)", "Capacidades",
+                   "Notificações", "Privacidade & Dados", "Bem-estar", "Conta & Máquinas",
+                   "Motor, Hardware & Uso", "Plugins & Conectores", "Aria Code & Orquestrador", "Barra Lateral",
+                   "/api/settings/wallpaper", "uploadWallpaperFile", "removeWallpaper", "ARIA_DATA_DIR/wallpapers",
+                   "/api/mesh/machines/", "/api/mesh/account", "openVoltarTempoModal", "rewindTo",
+                   "/api/chronoboot/", "/api/files/ingest", "/api/folder/index", "/api/media/image",
+                   "/api/media/fluxoav", "/api/media/audio", "/api/github/inspect", "/api/sarif/ingest",
+                   "/api/artifacts", "/api/excelencia/audit", "/api/forge/status",
+                   "MX4-BitExact", "openSearchModal", "history.pushState"):
         assert needle in js, needle
-    for cls in (".flyout-panel", ".flyout-head", ".depth-opt", ".depth-opt.is-selected", ".depth-lat"):
-        assert cls in css, cls
-    assert "/api/settings" in js and "saveSettings()" in js and "applySettings()" in js
-
-    # 8) Orquestrador de Threads real: diretivas ✦ Orquestrador Aria → Sub-Aria + ícones de status
-    for tok in ('id="orchPanel"', 'id="orchPinnedList"', 'id="orchResolvedList"', 'id="orchThreadDetailView"',
-                'id="tdFeed"', 'id="orchTabContext"', 'id="ctxTextarea"', 'id="ctxFixedList"',
-                'id="ctxFilesList"', 'id="ctxStorageLabel"', 'id="btnSpawnSubAria"', 'id="tdSendBtn"',
-                'id="btnToggleThreadSender"', 'id="btnBackToThreads"', 'id="orchSearchInput"'):
-        assert tok in html, tok
-    for cls in (".orch-directive", ".orch-dir-head", ".orch-dir-body", ".checklist-card", ".chk-row",
-                ".chk-row.is-done", ".thread-row", ".thread-title.is-bold", ".badge-amber",
-                ".approval-inline", ".msg-user-bubble", ".thread-branch-line"):
-        assert cls in css, cls
-    for needle in ("✦ Orquestrador Aria → Sub-Aria", "function threadIconSvg", "function checklistIcon",
-                   "function loadProjectThreads", "function openThreadDetail", "function sendThreadMessage",
-                   "Precisa de você", "Via Orquestrador", "/api/projects/", "/api/threads/",
-                   "/messages", "via_orchestrator: via", "threadSendAsOrch", "Aprovar merge do"):
-        assert needle in js, needle
-    assert "/api/projects/proj_axia/threads" in js and "/api/projects/proj_axia/context" in js
-
-    # 9) Aria Duet real: Hero + workspace 3 abas + aprovações HITL + rotinas + TaintGuard/Camada 3
-    for tok in ("duet-wave-bg", "Abrir Aria Duet", "Feed Proativo", "Rotinas Agendadas",
-                "Computador &amp; Segurança", "Camada 1 · Autônomo", "Camada 2 · Aprovação Explícita",
-                "Camada 3 · Bloqueado em Hardware", 'id="duetOverlay"', 'id="duetHeroStage"',
-                'id="duetWorkspaceStage"', 'id="duetFeedList"', 'id="duetRoutinesList"',
-                'id="duetDelegateInput"', 'id="duetTabFeed"', 'id="duetTabRoutines"', 'id="duetTabSecurity"'):
-        assert tok in html, tok
-    for cls in (".duet-hero", ".duet-h1", ".duet-card.is-approval", ".tier-grid", ".tier-box",
-                ".switch input:checked + .slider"):
-        assert cls in css, cls
-    for needle in ("function loadDuetFeed", "function loadDuetRoutines", "function buildDuetApprovalCard",
-                   "function delegateToDuet", "function openAriaDuet", "data-duet-approve", "data-duet-reject",
-                   "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/", "/approve", "/reject",
-                   "/api/duet/routines", "/toggle", "/api/duet/security", "TaintGuard", "Segredo&lt;T&gt;"):
-        assert needle in js, needle
-
-    # 10) 7 abas de Configurações + upload real de wallpaper + máquina alvo Axia-Mesh + conta
-    for aba in ("appearance", "machines", "hardware", "orchestrator", "integrations", "privacy", "sidebar"):
-        assert f'data-set-tab="{aba}"' in html, aba
-    for tok in ("Aparência &amp; Wallpaper", "Conta &amp; Máquinas", "Motor &amp; Hardware",
-                "Orquestrador &amp; Duet", "Integrações &amp; Mídia", "Privacidade &amp; Segurança",
-                "Barra Lateral"):
-        assert tok in html, tok
-    for cls in (".settings-modal", ".settings-nav", ".set-tab.is-active", ".set-card", ".set-row",
-                ".upload-zone", ".swatch.is-selected", ".seg-toggle", ".switch", ".slider",
-                ".cmd-box", ".toast"):
-        assert cls in css, cls
-    for needle in ("const TAB_TITLES", "function renderSettingsTab", "function resetSettings",
-                   "FileReader", "readAsDataURL", "/api/settings/wallpaper", "uploadWallpaperData",
-                   "removeWallpaper", "data_url", "dragover", "drop", "function applyBackendSettings",
-                   "function loadSettingsFromBackend", "function selectMachine", "/api/mesh/machines/",
-                   "/api/mesh/account", "function uiToBackendSettings", "cor_acento", "wallpaper_veu",
-                   "wallpaper_saturacao", "sidebar_explorar", "flushSettingsSave",
-                   "Wallpaper da sua máquina", "Escolher imagem", "Remover", "Preencher",
-                   "Cor de acento", "Tipografia", "Densidade", "Cartucho local .axpkg",
-                   "FluxoAV", "Mimi-T3", "SonarCloud", "GitHub", "Offloading criptografado invisível",
-                   "Portão Epistêmico @cirurgico", "TaintGuard anti-Prompt Injection",
-                   "Padrão de Excelência Anti-Slop", 'Mostrar "Explorar"', 'Mostrar "Ciência"',
-                   'Mostrar "Plugins"', 'Mostrar "Aria Duet" no menu Mais',
-                   'Mostrar "Artefatos recentes" no Início'):
-        assert needle in js, needle
-    assert 'id="settingsBackdrop"' in html and 'id="btnCloseSettings"' in html and 'id="btnResetSettings"' in html
-
-    # 11) chat real com streaming SSE + markdown seguro + sessões do backend
-    for needle in ("function sendMainMessage", "function renderMainChat", "function buildMainMsg",
-                   "/api/chat/stream", "/api/chat", "'delta'", "'stage'", "'done'", "finalDone",
-                   "line.textContent = acc;", "function renderMarkdownHtml", "function escapeHtml",
-                   "function loadStatus", "function newSession", "/api/status", "/api/session",
-                   "/api/new_session", "function renderSessions", "secRecentes", "aria-prose",
-                   "msg-user-bubble", "aria-actions", 'data-act="copy"', 'data-act="mem"', "msg-aria"):
-        assert needle in js, needle
-    assert 'id="composerInput"' in html and 'id="btnSend"' in html and 'id="secRecentes"' in html
-
-    # 12) janela frameless (WebView2): — □ × ocultos no browser e visíveis em body.pywebview-host
-    assert "stage-topbar window-bar pywebview-drag-region" in html
-    for wid, ch in (("win-min", "—"), ("win-max", "□"), ("win-close", "×")):
-        assert f'id="{wid}"' in html and ch in html, wid
-    assert ".win-controls { display: none;" in css and "body.pywebview-host .win-controls { display: inline-flex; }" in css
     for needle in ("function setupFramelessShell", "window.janela", "window.pywebview && window.pywebview.api",
-                   "pywebviewready", "dblclick", "alternar_maximizar", "fechar", "const bindWin = (id, fn) =>"):
+                   "win-min", "win-max", "win-close", "pywebviewready"):
         assert needle in js, needle
+    assert ".win-controls { display: none;" in css and "body.pywebview-host .win-controls { display: inline-flex; }" in css
+    assert ".topbar.window-bar { -webkit-app-region: drag; }" in css
+    assert html.count("<svg") + js.count("<svg") >= 40
 
-    # 13) build-portal CLI compila limpo em diretório temporário
-    out_dir = tmp_path / "aria_v05_test_build_portal"
+    # 5) build-portal CLI compila limpo em diretório temporário
+    out_dir = tmp_path / "aria_v06_test_build_portal"
     r = subprocess.run(
         [sys.executable, "-m", "axia_lang", "build-portal", str(STUDIO_AX), "--out", str(out_dir)],
         cwd=str(REPO_ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,

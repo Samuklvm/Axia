@@ -50,6 +50,7 @@ fn principais() -> Unit @ cpu {
         caixa=caixa
     );
     let url: Texto = servidor.url();
+    let duet_sched: Texto = gen6.duet_agendador_iniciar(url, 15);
     imprimir("ARIA_STUDIO_URL=" + url);
     imprimir("Aria Studio — Portal-DBSP compilado de aria/ui/aria_studio.ax; " + texto(plugins) );
 

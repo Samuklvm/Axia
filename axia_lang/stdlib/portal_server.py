@@ -278,6 +278,9 @@ class _PortalHandler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 self._serve_file(portal, "index.html")
+            elif path == "/settings" or path.startswith("/settings/"):
+                # SPA full-page settings (/settings/<secao>) servido pelo mesmo index compilado
+                self._serve_file(portal, "index.html")
             elif path == "/portal.css":
                 self._serve_file(portal, "portal.css")
             elif path == "/portal.js":

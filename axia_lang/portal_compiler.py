@@ -2869,9 +2869,9 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
         font_links = (
             '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">\n'
+            '<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..500;1,8..60,400&display=swap" rel="stylesheet">\n'
         )
-        page_title = "Aria Studio v0.5 — Axia Gen-6" if title == "AriaStudio" else title
+        page_title = "Aria Studio — Axia Gen-6" if title == "AriaStudio" else title
         html = (
             "<!doctype html>\n"
             f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}">\n'
@@ -2880,11 +2880,11 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{html_escape(page_title)}</title>\n"
             + font_links +
-            '<link rel="stylesheet" href="portal.css">\n'
+            '<link rel="stylesheet" href="/portal.css">\n'
             "</head>\n<body>\n"
             f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
-            '<script src="portal_delta.js"></script>\n'
-            '<script src="portal.js"></script>\n'
+            '<script src="/portal_delta.js"></script>\n'
+            '<script src="/portal.js"></script>\n'
             "</body>\n</html>\n"
         )
     else:
@@ -2895,12 +2895,12 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
             '<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{html_escape(title)}</title>\n"
-            '<link rel="stylesheet" href="portal.css">\n'
+            '<link rel="stylesheet" href="/portal.css">\n'
             "</head>\n<body>\n"
             f'{atmos_html}'
             f'<div id="portal-root" data-app="{_attr_escape(title)}">\n{body_html}\n</div>\n'
-            '<script src="portal_delta.js"></script>\n'
-            '<script src="portal.js"></script>\n'
+            '<script src="/portal_delta.js"></script>\n'
+            '<script src="/portal.js"></script>\n'
             "</body>\n</html>\n"
         )
     if raw_mode:

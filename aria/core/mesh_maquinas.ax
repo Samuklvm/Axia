@@ -747,8 +747,10 @@ fn mesh_salvar_wallpaper(corpo: Texto) -> Texto {
         let novo2 = json_inserir(novo1, "wallpaper_data_url", "\"\"");
         let novo3 = json_inserir(novo2, "wallpaper_nome", "\"\"");
         settings_salvar(novo3);
+        let wp_rm: Texto = gen6.wallpaper_sync("", "");
         mut out_r = json_obj("ok", verdadeiro, "removido", verdadeiro, "wallpaper_origem", "none", "wallpaper_nome", "");
         out_r = json_inserir(out_r, "settings", novo3);
+        out_r = json_inserir(out_r, "wallpaper_arquivo", wp_rm);
         retorne out_r;
     }
     mut data_url: Texto = json_campo(corpo, "data_url");
@@ -792,8 +794,10 @@ fn mesh_salvar_wallpaper(corpo: Texto) -> Texto {
     }
     settings_salvar(novo);
     let nm: Texto = json_campo(novo, "wallpaper_nome");
+    let wp_ok: Texto = gen6.wallpaper_sync(data_url, nm);
     mut out_w = json_obj("ok", verdadeiro, "wallpaper_origem", "usuario", "wallpaper_nome", nm);
     out_w = json_inserir(out_w, "settings", novo);
+    out_w = json_inserir(out_w, "wallpaper_arquivo", wp_ok);
     retorne out_w;
 }
 

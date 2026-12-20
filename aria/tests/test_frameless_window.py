@@ -132,7 +132,7 @@ def test_janela_frameless_bridge_e_icone_win32(monkeypatch):
     assert fake_win.calls == ["minimize", "maximize", "restore", "destroy"]
 
 
-def test_ui_frameless_stage_topbar_controles_nativos_e_referencia_v05():
+def test_ui_frameless_topbar_controles_nativos_e_referencia_v06():
     src = ARIA_STUDIO.read_text(encoding="utf-8")
     prog = parse_file(ARIA_STUDIO)
     rep = check_program(prog)
@@ -140,37 +140,36 @@ def test_ui_frameless_stage_topbar_controles_nativos_e_referencia_v05():
     compiled = compile_portal_program(prog, source=src, source_name=str(ARIA_STUDIO))
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
 
-    # uma unica barra superior, que e a propria barra da janela frameless (stage-topbar 48px de referência)
-    assert html.count("stage-topbar window-bar pywebview-drag-region") == 1
-    assert "pywebview-drag-region" in html and "no-drag" in html
-    assert 'id="win-min"' in html and 'id="win-max"' in html and 'id="win-close"' in html
-    assert 'id="winControls"' in html
-    for ch in ("—", "□", "×"):
-        assert ch in html
-    assert 'id="btnMachinePill"' in html and "PC Principal · Ryzen 5 5600GT" in html
-    assert 'id="topBtnThreads"' in html and 'id="topBtnContext"' in html and 'id="topBtnArtifact"' in html
-    assert "Aria Studio v0.5 — Axia Gen-6" in html
+    # barra superior única da referência (topbar 44px) + hook frameless Win32/pywebview
+    assert html.count('id="topbar"') == 1
+    assert 'class="topbar no-border" id="topbar"' in html
+    assert 'id="btnMeshMenu"' in html and "PC Principal" in html
+    assert 'id="btnIncognito"' in html and 'id="btnShare"' in html and 'id="btnToggleRightDrawer"' in html
+    assert "Aria Studio — Axia Gen-6" in html
 
-    # CSS: stage-topbar 48px + drag/no-drag + controles ocultos no browser (aparecem em body.pywebview-host)
-    assert ".stage-topbar {" in css and "flex: 0 0 48px;" in css and "height: 48px;" in css
-    assert "-webkit-app-region: drag" in css and "-webkit-app-region: no-drag" in css
+    # CSS: topbar var 44px + drag/no-drag + controles ocultos no browser (aparecem em body.pywebview-host)
+    assert "--topbar-h: 44px;" in css
+    assert ".topbar {" in css and "height: var(--topbar-h);" in css
+    assert ".topbar.window-bar { -webkit-app-region: drag; }" in css
+    assert "-webkit-app-region: no-drag;" in css
     assert ".win-controls { display: none;" in css and "body.pywebview-host .win-controls { display: inline-flex; }" in css
-    assert ".win-btn.win-close:hover" in css and "var(--rose)" in css
-    assert "--bg-main: #141413;" in css and "--accent: #6CB8C6;" in css
-    assert "--bg-sidebar: #0F0F0E;" in css and "--text-primary: #ECECE8;" in css
+    assert ".win-btn.win-close:hover" in css and "var(--red)" in css
+    assert "--bg-app: #141413;" in css and "--accent: #6CB8C6;" in css
+    assert "--bg-sidebar: #0F0F0E;" in css and "--text-primary: #F0EEE6;" in css
+    assert "--sidebar-w: 286px;" in css and "--sidebar-rail: 56px;" in css
 
-    # JS: controles nativos via bridge pywebview + compat window.janela + duplo clique + Ctrl+K
+    # JS: controles nativos via bridge pywebview + compat window.janela + duplo clique + sidebar colapsável
     for needle in (
         "window.janela", "window.janela.minimizar()",
         "window.janela.alternar_maximizar()", "window.janela.fechar()",
-        "setupFramelessShell", "window.pywebview && window.pywebview.api",
-        "pywebviewready", "btnToggleSidebar",
-        "const bindWin = (id, fn) =>", "stageTopbar", "dblclick",
-        "toLowerCase() === 'k'", "openCmd()",
+        "function setupFramelessShell", "window.pywebview && window.pywebview.api",
+        "pywebviewready", "const bindWin = (id, fn) =>", "win-min", "win-max", "win-close",
+        "bar.classList.add('window-bar', 'pywebview-drag-region')", "dblclick", "alternar_maximizar",
+        "btnCollapseSidebar", "'k'", "openSearchModal",
     ):
         assert needle in js, needle
 
-    # estado da sessao ativa exposto para a barra
+    # estado da sessão ativa / manifesto preservados
     assert "sessao_titulo" in compiled["manifest"]["states"]
     assert compiled["manifest"]["default_theme"] == "Obsidiana"
     assert compiled["manifest"]["themes"] == ["Obsidiana", "CianoSuave"]

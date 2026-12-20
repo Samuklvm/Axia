@@ -69,19 +69,21 @@ def test_compiled_ui_served_with_portal_dbsp_runtime(server):
     assert "portal_delta.js" in html and "portal.js" in html and "portal.css" in html
     assert 'id="portal-root"' in html
     assert "Boa noite, Samuel" in html and "Aria Duet" in html
-    assert "stage-topbar window-bar pywebview-drag-region" in html
+    assert 'id="topbar"' in html and 'id="duetOverlay"' in html and "Aria Studio — Axia Gen-6" in html
+    assert 'src="/portal.js"' in html and 'href="/portal.css"' in html
 
     css = _get(base, "/portal.css")
     assert css.status_code == 200 and "text/css" in css.headers.get("Content-Type", "")
     assert "#141413" in css.text and "#6CB8C6" in css.text
-    assert "--bg-main: #141413;" in css.text
+    assert "--bg-app: #141413;" in css.text
     assert "--accent: #6CB8C6;" in css.text
+    assert "Anthropic Serif" in css.text and "--sidebar-w: 286px;" in css.text
 
     js = _get(base, "/portal.js")
     assert js.status_code == 200
-    assert "const DEFAULT_SETTINGS" in js.text
+    assert "const DEFAULT_CFG" in js.text
     assert "enviar_mensagem" in js.text
-    assert "/api/chat/stream" in js.text and "function applySettings" in js.text
+    assert "/api/chat/stream" in js.text and "function applyCfg" in js.text and "function initStudio" in js.text
 
     delta = _get(base, "/portal_delta.js")
     assert delta.status_code == 200
@@ -297,69 +299,76 @@ def test_sleep_wake_toggle_sessions_and_errors(server):
 # ---------------------------------------------------------------------------
 # Bloco 2 — Redesign editorial + Portal-Atmos ΔΦ + fluxo otimista
 # ---------------------------------------------------------------------------
-def test_referencia_v05_ux_wallpaper_flyout_threads_duet_e_settings(server):
+def test_referencia_v06_ux_wallpaper_flyout_threads_duet_e_settings(server):
     _srv, base = server
     html = _get(base, "/").text
     css = _get(base, "/portal.css").text
     js = _get(base, "/portal.js").text
 
-    # v0.5: layout de referência (aria_studio_reference.html) compilado pelo Portal
+    # v0.6: layout de referência Claude Dec/2026 (aria_studio_reference.html) compilado pelo Portal
     assert 'id="portal-root"' in html and 'data-tema="Obsidiana"' in html
-    assert 'id="wpLayer"' in html and 'id="wpImg"' in html and "wp-veil" in html
+    assert 'id="wpLayer"' in html and 'id="wpImg"' in html and 'class="wallpaper-veil"' in html
     assert 'id="atmos-root"' not in html and "--atmos-img" not in css
     assert "backdrop-filter" not in css and "transition: all" not in css
-    assert "linear-gradient" not in css and "radial-gradient" not in css
-    assert "--bg-main: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
-    assert "--accent: #6CB8C6;" in css and "--accent-tint: rgba(108, 184, 198, 0.14);" in css
-    assert ".wp-layer {" in css and ".wp-layer.is-active { display: block; }" in css and ".wp-veil {" in css
+    assert "radial-gradient" not in css and "conic-gradient" not in css
+    assert "--bg-app: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.13);" in css
+    assert "--sidebar-w: 286px;" in css and "--sidebar-rail: 56px;" in css and "--topbar-h: 44px;" in css
+    assert ".wallpaper-layer {" in css and ".wallpaper-layer.is-active { display: block; }" in css
+    assert ".wallpaper-veil {" in css and ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
+    assert "#portal-root { width: 100%; height: 100%; }" in css
     assert "FileReader" in js and "readAsDataURL" in js and "/api/settings/wallpaper" in js
-    assert "uploadWallpaperData" in js and "removeWallpaper" in js and "dragover" in js and "drop" in js
+    assert "uploadWallpaperFile" in js and "removeWallpaper" in js and "dragover" in js and "drop" in js
+    assert "ARIA_DATA_DIR/wallpapers" in js
 
-    # tela inicial: saudação serifada limpa sem subtítulos/badges, menu + e mini-previews reais
-    ini = html.index("greeting-row"); fim = html.index("homeComposerSlot", ini)
+    # tela inicial limpa (sem subtítulos/badges) + menu + completo + artefatos com mini-previews
+    ini = html.index('id="view-new"'); fim = html.index('id="view-chat"', ini)
     trecho_home = html[ini:fim]
-    assert "Boa noite, Samuel" in trecho_home and "greeting-text" in trecho_home
-    assert "home-sub" not in html and "home-badge" not in html
-    assert "Profundidade:" not in html and 'id="depthFlyout"' in html
-    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube", "Música / Áudio", "Repositório GitHub",
-                "Pasta Local", "Nova Sub-Aria", "mini-ui-grid", "mini-bars", "art-thumb"):
-        assert tok in html or tok in js, tok
-    assert "function buildThumbHtml" in js and "function renderArtifactsGrid" in js
+    assert "Boa noite, Samuel" in trecho_home and 'id="heroGreeting"' in trecho_home
+    assert "home-sub" not in html and "home-badge" not in html and "home-badges" not in html
+    assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
+    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)", "Música / Áudio (Mimi-T3)",
+                "Repositório GitHub", "Pasta Local", "Nova Sub-Aria", "art-thumb", "recent-arts-wrap"):
+        assert tok in js or tok in html, tok
+    assert "function thumbPreview" in js and "function renderHomeArtifacts" in js
 
-    # flyout lateral de raciocínio: botão só com nome, 7 níveis no flyout
-    ini = html.index('id="btnModelSelect"'); fim = html.index("</button>", ini)
+    # portal de modelo (só nome no botão) + flyout lateral de esforço com 7 níveis
+    ini = html.index('id="btnModelPick"'); fim = html.index("</button>", ini)
     trecho_btn = html[ini:fim]
     for nivel in ("Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"):
         assert nivel not in trecho_btn, nivel
-    for needle in ("function openModelPopover", "function openDepthFlyout", "flyout-head", "depth-opt",
-                   "Automático", "Muito Alto", "Máximo", "/api/settings", "nivel_raciocinio"):
+    for needle in ("function openModelPortal", "function openEffortFlyout", "const EFFORTS",
+                   "'Automático'", "'Muito Alto'", "'Máximo'", "/api/settings", "nivel_raciocinio",
+                   "EFFORT_TO_API", "EFFORT_TO_DEPTH", "/api/depth"):
         assert needle in js, needle
-    for cls in (".flyout-panel", ".flyout-head", ".depth-opt", ".depth-opt.is-selected", ".depth-lat"):
+    for cls in (".portal-pop, .portal-fly {", ".portal-pop { z-index: var(--z-popover);",
+                ".portal-fly { z-index: var(--z-flyout);", ".portal-pop.is-open"):
         assert cls in css, cls
 
     # chat streaming SSE real + markdown seguro + sessões
-    for needle in ("function sendMainMessage", "function renderMainChat", "/api/chat/stream", "/api/chat",
-                   "'delta'", "'stage'", "'done'", "line.textContent = acc;", "renderMarkdownHtml",
-                   "function loadStatus", "/api/status", "/api/session", "/api/new_session", "copyText"):
+    for needle in ("function sendMsg", "function renderChat", "function buildMsg", "/api/chat/stream",
+                   "/api/chat", "/api/conversations", "'delta'", "'stage'", "'done'", "renderMarkdownHtml",
+                   "TextDecoder", "AbortError", "function loadStatus", "/api/status", "/api/session",
+                   "/api/new_session", "copyText", "updateSendIcon"):
         assert needle in js, needle
-    assert "Pensando…" in js
 
-    # Orquestrador de Threads (diretivas e ícones exatos) + Aria Duet + 7 abas de configurações
-    for tok in ("Feed Proativo", "Rotinas Agendadas",
-                "Computador &amp; Segurança", "Camada 1 · Autônomo", "Camada 2 · Aprovação Explícita",
-                "Camada 3 · Bloqueado em Hardware", "Configurações", "Aparência &amp; Wallpaper",
-                "Conta &amp; Máquinas", "Motor &amp; Hardware", "Orquestrador &amp; Duet", "Integrações &amp; Mídia",
-                "Privacidade &amp; Segurança", "Barra Lateral"):
-        assert tok in html, tok
+    # Orquestrador de Threads + Aria Duet + Configurações em página inteira (11 seções reais)
+    for tok in ("Aria Duet", "Abrir Aria Duet", "Regras e segurança", "Camada 1", "Camada 2", "Camada 3"):
+        assert tok in html or tok in js, tok
     for tok in ("Precisa de você", "✦ Orquestrador Aria → Sub-Aria"):
         assert tok in js, tok
-    for aba in ("appearance", "machines", "hardware", "orchestrator", "integrations", "privacy", "sidebar"):
-        assert f'data-set-tab="{aba}"' in html, aba
-    for needle in ("function loadProjectThreads", "function openThreadDetail", "function sendThreadMessage",
-                   "/api/projects/", "/api/threads/", "via_orchestrator", "threadIconSvg",
-                   "checklistIcon", "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/",
-                   "/api/duet/routines", "/api/mesh/machines/", "function selectMachine", "function renderSettingsTab",
-                   "TAB_TITLES", "function setupFramelessShell", "window.janela"):
+    for k in ("Geral & Aparência", "Personalização (Sua Aria)", "Capacidades", "Notificações",
+              "Privacidade & Dados", "Bem-estar", "Conta & Máquinas", "Motor, Hardware & Uso",
+              "Plugins & Conectores", "Aria Code & Orquestrador", "Barra Lateral"):
+        assert k in js, k
+    for needle in ("function renderDrawer", "function openThreadDetail", "/api/projects/proj_axia/threads",
+                   "/api/threads/", "/messages", "/run", "via_orchestrator", "/api/projects/proj_axia/context",
+                   "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/", "/api/duet/routines",
+                   "/api/duet/security", "/api/mesh/machines/", "/api/mesh/account", "function renderSettingsPage",
+                   "function openVoltarTempoModal", "function openArtifact", "/api/excelencia/audit",
+                   "/api/artifacts", "/api/files/ingest", "/api/folder/index", "/api/media/image",
+                   "/api/media/fluxoav", "/api/media/audio", "/api/github/inspect", "/api/sarif/ingest",
+                   "/api/chronoboot/", "/api/forge/status", "function setupFramelessShell", "window.janela"):
         assert needle in js, needle
 
     # rota real do asset biome-flowers.jpg (biblioteca de assets do portal continua servindo)

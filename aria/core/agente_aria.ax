@@ -697,7 +697,9 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
     mut passos_tg: Lista[Texto] = passos;
     mut tri_json: Texto = "";
     let pedido_tg: Texto = caixa.obter("pedido_tri_guarda");
-    se pedido_tg != "" {
+    let rota_fc: Texto = caixa.obter("rota_atual");
+    let tg_ativo: Booleano = pedido_tg != "" && rota_fc != "system1_command" && rota_fc != "system1_dbsp";
+    se tg_ativo {
         let tg_out: Texto = tg_executar(pedido_tg, resposta_limpa);
         let tg_resp: Texto = json_campo(tg_out, "resposta");
         se tg_resp != "" {
@@ -709,7 +711,10 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
         }
         tri_json = tg_out;
     }
-    let cb_snap: Texto = gen6.chronoboot_registrar(resposta_limpa, estado.hash_estado());
+    mut cb_snap: Texto = "";
+    se tg_ativo {
+        cb_snap = gen6.chronoboot_registrar(resposta_limpa, estado.hash_estado());
+    }
     let total_ms: Real = sistema.tempo_ms() - t0;
     mut nivel_ef: Texto = caixa.obter("nivel_efetivo");
     se nivel_ef == "" {
@@ -3894,6 +3899,11 @@ fn manipular_api(metodo: Texto, rota: Texto, corpo: Texto, parser: Parser,
                  estado: EstadoDBSP, gate: Portao, memoria: MemoriaVerbatim,
                  llm: LLM, caixa: Caixa) -> Texto {
     // v0.5.0 — Axia-Mesh/Settings, Orquestrador de Threads (Sub-Arias) e Aria Duet
+    // v0.6.0 - Studio bridge Python: artifacts/@excelencia, files/Verbatim, image, forge, projects/context, threads/run, duet tick e conversations
+    let resp_gen6_studio: Texto = gen6.studio_api(metodo, rota, corpo);
+    se resp_gen6_studio != "" {
+        retorne resp_gen6_studio;
+    }
     // v0.6.0 - Gen-6: FluxoAV/UMA, GitHub+OraculoSARIF, ChronoBoot voltar_tempo e @excelencia
     let resp_gen6_fluxo: Texto = fluxo_manipular_api(metodo, rota, corpo);
     se resp_gen6_fluxo != "" {

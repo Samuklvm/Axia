@@ -1205,6 +1205,9 @@ class Runtime:
                 "chronoboot_api": self._gen6_chronoboot_api,
                 "chronoboot_registrar": self._gen6_chronoboot_registrar,
                 "excelencia_api": self._gen6_excelencia_api,
+                "studio_api": self._gen6_studio_api,
+                "wallpaper_sync": self._gen6_wallpaper_sync,
+                "duet_agendador_iniciar": self._gen6_duet_agendador_iniciar,
             }),
             "media": Namespace("media", {
                 "fluxoav_api": self._media_fluxoav_api,
@@ -1222,6 +1225,11 @@ class Runtime:
         if self._closed:
             return
         self._closed = True
+        try:
+            from .studio_bridge import parar_agendadores
+            parar_agendadores()
+        except Exception:
+            pass
         self._stop_servers()
         for m in self._block_stores:
             m.close()
@@ -1621,6 +1629,18 @@ class Runtime:
     def _gen6_excelencia_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.excelencia_audit import excelencia_api
         return excelencia_api(str(metodo), str(rota), str(corpo))
+
+    def _gen6_studio_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        from .studio_bridge import studio_api
+        return studio_api(str(metodo), str(rota), str(corpo), workdir=self.workdir)
+
+    def _gen6_wallpaper_sync(self, data_url: Any, nome: Any = "") -> str:
+        from .studio_bridge import wallpaper_sync
+        return wallpaper_sync(str(data_url or ""), str(nome or ""), workdir=self.workdir)
+
+    def _gen6_duet_agendador_iniciar(self, base_url: Any, intervalo_s: Any = 15.0) -> str:
+        from .studio_bridge import duet_agendador_iniciar
+        return duet_agendador_iniciar(str(base_url or ""), float(intervalo_s or 15.0))
 
     def _media_fluxoav_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.fluxoav import fluxoav_api
