@@ -136,6 +136,16 @@ def synthesize_shift_add(target: int, width: int = 16, max_terms: int = 4,
     solution: Optional[Tuple[Tuple[int, int], ...]] = None
     t0 = time.perf_counter_ns()
 
+    # BV16 exaustivo pré-computado (65.536 valores) reutilizado entre candidatos
+    try:
+        import numpy as _np
+        _xs = _np.arange(BV16_VALUES, dtype=_np.int64)
+        _expected = (_xs * target) & BV16_MASK
+    except Exception:  # pragma: no cover - numpy disponível no host
+        _np = None
+        _xs = None
+        _expected = None
+
     def try_candidate(terms: Tuple[Tuple[int, int], ...]) -> bool:
         stats["candidates_tested"] += 1
         stats["cegis_iterations"] += 1
@@ -145,67 +155,94 @@ def synthesize_shift_add(target: int, width: int = 16, max_terms: int = 4,
             stats["pruned_by_interval"] += 1
             stats["pruned_bv16"] += 1
             return False
-        # CEGIS: amostra -> contraexemplo; verificação exaustiva BV16
+        # CEGIS: amostra -> contraexemplo; depois prova exaustiva nos 65.536 valores
         for x in samples:
             if eval_shift_add(terms, x) != ((target * x) & BV16_MASK):
                 stats["counterexamples"] += 1
                 return False
-        # verificação exaustiva vetorizada (numpy se disponível, senão laço)
-        try:
-            import numpy as _np
-            xs = _np.arange(BV16_VALUES, dtype=_np.int64)
+        if _np is not None:
             acc = _np.zeros(BV16_VALUES, dtype=_np.int64)
             for shift, sign in terms:
-                part = (xs << shift) & BV16_MASK
+                part = (_xs << shift) & BV16_MASK
                 acc = (acc + part) & BV16_MASK if sign > 0 else (acc - part) & BV16_MASK
-            expected = (xs * target) & BV16_MASK
-            if not bool(_np.array_equal(acc, expected)):
+            if not bool(_np.array_equal(acc, _expected)):
                 stats["counterexamples"] += 1
                 return False
-        except Exception:
+        else:
             for x in range(BV16_VALUES):
                 if eval_shift_add(terms, x) != ((target * x) & BV16_MASK):
                     stats["counterexamples"] += 1
                     return False
         return True
 
-    # DFS por shifts decrescentes com poda de intervalo de coeficiente e BV16
+    # Busca por profundidade iterativa (k = 1, 2, 3, 4 termos) — garante o
+    # menor número de operações shift-add. Primeiro tenta soluções só com +;
+    # depois aceita subtrações, sempre escolhendo a de menos sinais negativos.
     all_shifts = list(range(width - 1, -1, -1))
 
-    def dfs(idx: int, terms: List[Tuple[int, int]], coeff: int) -> bool:
-        nonlocal solution
-        if coeff == target and terms:
-            cand = tuple(sorted(terms))
-            if try_candidate(cand):
-                solution = cand
-                return True
-        if len(terms) >= max_terms or idx >= len(all_shifts):
-            return False
-        # intervalo de coeficiente alcançável com os slots restantes
-        rem_slots = max_terms - len(terms)
-        avail = all_shifts[idx:idx + rem_slots]
-        max_abs = sum(1 << s for s in avail)
-        if target < coeff - max_abs or target > coeff + max_abs:
-            stats["pruned_by_interval"] += 1
-            stats["pruned_coeff"] += 1
-            return False
-        # poda BV16 do parcial sobre x_iv
-        if terms:
-            part_iv = interval_eval_terms(terms, x_iv)
-            if not part_iv.intersects(FULL_BV16):
-                stats["pruned_by_interval"] += 1
-                stats["pruned_bv16"] += 1
-                return False
-        shift = all_shifts[idx]
-        # tenta +2^shift, -2^shift e depois pula o shift
-        for sign in (1, -1):
-            terms.append((shift, sign))
-            if dfs(idx + 1, terms, coeff + sign * (1 << shift)):
-                return True
-            terms.pop()
-        return dfs(idx + 1, terms, coeff)
+    def search_exact_k(k: int, only_positive: bool) -> Optional[Tuple[Tuple[int, int], ...]]:
+        found_cands: List[Tuple[Tuple[int, int], ...]] = []
+        signs = (1,) if only_positive else (1, -1)
 
-    found = dfs(0, [], 0)
+        def dfs(start: int, terms: List[Tuple[int, int]], coeff: int) -> None:
+            rem = k - len(terms)
+            if rem == 0:
+                if coeff == target:
+                    cand = tuple(sorted(terms))
+                    if try_candidate(cand):
+                        found_cands.append(cand)
+                return
+            if len(all_shifts) - start < rem:
+                return
+            max_abs = sum(1 << s for s in all_shifts[start:start + rem])
+            if target > coeff + max_abs or (not only_positive and target < coeff - max_abs):
+                stats["pruned_by_interval"] += 1
+                stats["pruned_coeff"] += 1
+                return
+            if only_positive and coeff > target:
+                stats["pruned_by_interval"] += 1
+                stats["pruned_coeff"] += 1
+                return
+            for pos in range(start, len(all_shifts)):
+                shift = all_shifts[pos]
+                left = rem - 1
+                if len(all_shifts) - (pos + 1) < left:
+                    break
+                max_rest = sum(1 << s for s in all_shifts[pos + 1:pos + 1 + left]) if left > 0 else 0
+                for sign in signs:
+                    new_coeff = coeff + sign * (1 << shift)
+                    if target > new_coeff + max_rest or (not only_positive and target < new_coeff - max_rest):
+                        stats["pruned_by_interval"] += 1
+                        stats["pruned_coeff"] += 1
+                        continue
+                    if only_positive and new_coeff > target:
+                        stats["pruned_by_interval"] += 1
+                        stats["pruned_coeff"] += 1
+                        continue
+                    l_terms = terms + [(shift, sign)]
+                    # poda BV16 do parcial sobre x_iv
+                    part_iv = interval_eval_terms(l_terms, x_iv)
+                    if not part_iv.intersects(FULL_BV16):
+                        stats["pruned_by_interval"] += 1
+                        stats["pruned_bv16"] += 1
+                        continue
+                    dfs(pos + 1, l_terms, new_coeff)
+
+        dfs(0, [], 0)
+        if not found_cands:
+            return None
+        return min(found_cands, key=lambda ts: (sum(1 for _, s in ts if s < 0),
+                                                tuple(-sh for sh, _ in sorted(ts, reverse=True))))
+
+    found = False
+    for k in range(1, max_terms + 1):
+        sol = search_exact_k(k, only_positive=True)
+        if sol is None and k >= 2:
+            sol = search_exact_k(k, only_positive=False)
+        if sol is not None:
+            solution = sol
+            found = True
+            break
     elapsed_us = (time.perf_counter_ns() - t0) / 1000.0
     if not found or solution is None:
         out = {"ok": False, "target": target, "expression": "", "terms": [], "mul_ops": 0,

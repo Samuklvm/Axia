@@ -1,0 +1,32 @@
+metrica,valor
+blake3_vectors_ok,True
+pt_en_equal,True
+scc_equal,True
+scc_groups,2
+blake3_pt,a07ae154e2d9667de5d562d6701b211a71bee5788fefeaa4ef17e2203b5878ba
+blake3_scc,1d4432190ceaacb15c6dfd9731155efbfd17cb3297ea86c3af902868ac03b537
+qtpda_classes,384
+qtpda_table_bytes,16000
+qtpda_table_kib,15.62
+qtpda_mul,0
+qtpda_zero_mul,True
+qtpda_valid_ok,True
+qtpda_all_invalid_blocked,True
+qtpda_latency_p50_us,0.025416666666666667
+qtpda_below_10us,True
+cegis_all_ok,True
+cegis_pruned,544
+cegis_candidates,5
+cegis_mul_ops,0
+cegis_min_ops,"{'7': 2, '37': 3, '45': 4, '100': 3, '255': 2}"
+cegis_expressions,"{'7': '(x << 3) - x', '37': '(x << 5) + (x << 2) + x', '45': '(x << 5) + (x << 3) + (x << 2) + x', '100': '(x << 6) + (x << 5) + (x << 2)', '255': '(x << 8) - x'}"
+cegis_minimal_ok,True
+lentes_total_checks,6720
+lentes_zero_violations,True
+lentes_laws,"['GetPut', 'PutGet', 'PutPut', 'Comutatividade_dDelta']"
+syntax_check_ok,True
+syntax_decorators_ok,True
+syntax_holes,2
+syntax_lente,1
+syntax_lente_params,2
+all_gates_ok,True

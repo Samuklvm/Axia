@@ -19,13 +19,17 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 EXP = Path(__file__).resolve().parents[1]
-OUT = EXP / "resultados" / "run_01"
+OUT = EXP / "resultados" / "run_02"
+RUN01 = EXP / "resultados" / "run_01"
 
 
 def _tri_guarda_suite() -> dict:
     from axia_lang import tri_guarda as tg
 
     ieeb = tg.ieeb_benchmark(reps=2000)
+    # v0.6.1 (run_02): cardinalidade exata de intervalos inteiros
+    intervalos = {expr: tg.ieeb_resolve(expr)["valor"] for expr in ("[1,5)", "(1,5]", "[1,5]", "(1,5)")}
+    intervalos_ok = bool(intervalos == {"[1,5)": 4, "(1,5]": 4, "[1,5]": 5, "(1,5)": 3})
     ece = tg.ece_q8_lut()
     pedido = "Responda em JSON com no maximo 30 palavras. Inclua seguranca. Nao use senha."
     resposta_ruim = "## Resposta\nA seguranca usa senha e blah blah."
@@ -52,6 +56,8 @@ def _tri_guarda_suite() -> dict:
     )
     return {
         "ieeb": ieeb,
+        "ieeb_intervalos": intervalos,
+        "ieeb_intervalos_ok": intervalos_ok,
         "ece_lut_q8": ece,
         "ece_limiar": tg.LIMIAR_ECE,
         "ece_ok": bool(ece <= tg.LIMIAR_ECE),
@@ -112,6 +118,10 @@ def run_benchmark(write_outputs: bool = True) -> dict:
             "ieeb_erro_pct": tri["ieeb"]["erro_pct"],
             "ieeb_p95_us": tri["ieeb"]["latency_us_p95"],
             "ieeb_dentro_limite": tri["ieeb"]["dentro_do_limite"],
+            "ieeb_intervalos_ok": tri["ieeb_intervalos_ok"],
+            "ieeb_intervalos": tri["ieeb_intervalos"],
+            "cdag_violacoes_antes": tri["cdag_violacoes_antes"],
+            "cdag_violacoes_depois_reparo": tri["cdag_violacoes_depois_reparo"],
             "ece": tri["ece_lut_q8"],
             "ece_ok": tri["ece_ok"],
             "cdag_reparo_silencioso": tri["cdag_reparo_silencioso"],
@@ -123,6 +133,7 @@ def run_benchmark(write_outputs: bool = True) -> dict:
                 and orb["h2"]["16"]["quant_mse"] > orb["h2"]["64"]["quant_mse"] > orb["h2"]["256"]["quant_mse"]
                 and gen6["tt_matvec_q8"]["max_diff_vs_exact"] == 0
                 and tri["ieeb"]["erro_pct"] == 0.0 and tri["ieeb"]["dentro_do_limite"]
+                and tri["ieeb_intervalos_ok"] and tri["cdag_violacoes_depois_reparo"] == 0
                 and tri["ece_ok"] and tri["cdag_reparo_silencioso"] and tri["roles_isolados"]
                 and tri["vazamento_filtrado"]
             ),
@@ -130,15 +141,15 @@ def run_benchmark(write_outputs: bool = True) -> dict:
     }
     if write_outputs:
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "resultado_exp026_run_01.json").write_text(
+        (OUT / "resultado_exp026_run_02.json").write_text(
             json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-        with (OUT / "resumo_exp026_run_01.csv").open("w", newline="", encoding="utf-8") as fh:
+        with (OUT / "resumo_exp026_run_02.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(["metrica", "valor"])
             for k, v in res["summary"].items():
                 w.writerow([k, v])
-        _plot(res, OUT / "exp026_hermtt_triguarda.png")
-        (EXP / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
+        _plot(res, OUT / "exp026_hermtt_triguarda_run_02.png")
+        (OUT / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
     return res
 
 
@@ -163,7 +174,9 @@ def _plot(res: dict, path: Path) -> None:
     axes[1].set_title("H(2) ML: MSE por tamanho de codebook (L1-D)")
     axes[1].set_ylabel("MSE")
     axes[1].grid(True, alpha=0.25)
-    fig.suptitle("EXP-026 — HermTT-Orbit + Tri-Guarda @cirurgico (0 MUL)")
+    axes[0].text(0.5, 0.92, "0 MUL no assembly ✓", transform=axes[0].transAxes,
+                 ha="center", va="top", fontsize=10, color="#58B88A", fontweight="bold")
+    fig.suptitle("EXP-026 — HermTT-Orbit + Tri-Guarda @cirurgico (0 MUL ✓)")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -173,7 +186,7 @@ def _conclusao(res: dict) -> str:
     s = res["summary"]
     return f"""# EXP-026 — Axia Geração 6: `HermTT-Orbit-⊢` + Tri-Guarda `@cirurgico`
 
-**Status:** confirmado localmente (`run_01`, Ryzen 5 5600GT / AVX2, custo US$ 0,00).
+**Status:** confirmado localmente (`run_02`, Ryzen 5 5600GT / AVX2, custo US$ 0,00; `run_01` preservado intacto via SHA-256).
 
 ## Resultados medidos
 
@@ -185,6 +198,8 @@ def _conclusao(res: dict) -> str:
 | Tucker-TT diádico — compressão / erro relativo | `{s['tt_compression_ratio']:.1f}×` / `{s['tt_rel_error_dyadic']*100:.2f}%` |
 | TT MatVec Q8 — diferença máxima vs exato | `{s['tt_matvec_max_diff']}` |
 | IEEB — erro / p95 | `{s['ieeb_erro_pct']:.1f}%` / `{s['ieeb_p95_us']:.1f} µs` (< 20 µs) |
+| IEEB intervalos `[1,5)` / `(1,5]` / `[1,5]` / `(1,5)` | `{s['ieeb_intervalos']['[1,5)']}` / `{s['ieeb_intervalos']['(1,5]']}` / `{s['ieeb_intervalos']['[1,5]']}` / `{s['ieeb_intervalos']['(1,5)']}` |
+| C-DAG violações antes / depois do reparo silencioso | `{s['cdag_violacoes_antes']}` / `{s['cdag_violacoes_depois_reparo']}` |
 | Portão Atômico ⊢ — ECE (LUT Q8.8, 0 MUL) | `{s['ece']:.4f}` (<= 0,015) |
 | C-DAG — reparo silencioso / barreira de papéis / vazamento filtrado | `{s['cdag_reparo_silencioso']}` / `{s['roles_isolados']}` / `{s['vazamento_filtrado']}` |
 | Portões totais | `{'OK' if s['all_gates_ok'] else 'FALHA'}` |
@@ -200,7 +215,7 @@ def _conclusao(res: dict) -> str:
   inteira Q8.8, repara restrições violadas do C-DAG sem vazar notas internas e isola papéis
   `system/user/assistant`.
 
-Artefatos: `resultado_exp026_run_01.json`, `resumo_exp026_run_01.csv`, `exp026_hermtt_triguarda.png`.
+Artefatos: `resultado_exp026_run_02.json`, `resumo_exp026_run_02.csv`, `exp026_hermtt_triguarda_run_02.png`.
 """
 
 

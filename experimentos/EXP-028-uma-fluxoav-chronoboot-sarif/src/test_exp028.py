@@ -36,17 +36,20 @@ def test_exp028_uma_fluxoav_chronoboot_sarif_excelencia():
     assert sa["ok"] is True and sa["achados_brutos"] == 6 and sa["achados_unicos"] == 5 and sa["deduplicados"] == 1
     assert sa["todas_ferramentas"] == sa["ferramentas_esperadas"]
     assert sa["obrigacoes_total"] == 5 and sa["ancoragem_blake3"]["ancorados_em_arquivo"] == 5
+    assert sa["ancoragem_blake3"]["abt_blake3"] > 0 and sa["abt_blake3"] > 0
     assert sa["schema_rejeita_invalido"] is True
     ex = res["excelencia"]
     assert ex["falsos_positivos"] == 0 and ex["falsos_negativos"] == 0 and ex["acuracia_pct"] == 100.0
     assert ex["lut_bytes"] == 512 and ex["mul_ops"] == 0 and ex["div_ops"] == 0
     assert ex["limpo_ok"] is True and ex["sujo_rejeitado"] is True
     assert s["all_gates_ok"] is True
-    out = r.OUT / "resultado_exp028_run_01.json"
+    out = r.OUT / "resultado_exp028_run_02.json"
     if out.exists():
         d = json.loads(out.read_text(encoding="utf-8"))
         assert d["summary"]["all_gates_ok"] is True
-        assert (r.OUT / "resumo_exp028_run_01.csv").exists()
+        assert d["summary"]["sarif_abt_blake3"] > 0
+        assert (r.OUT / "resumo_exp028_run_02.csv").exists()
+    assert (r.RUN01 / "resultado_exp028_run_01.json").exists()
 
 
 def test_github_bridge_token_isolado_untrusted_e_honesto():

@@ -153,7 +153,7 @@ $$
 \text{peak\_temp\_bytes} \le 80\ \text{GiB}
 $$
 
-No índice sintético do `Kimi-K3.1-Pro` (`80` camadas × `4` shards × `3 GiB` = `320` shards, `1,561 TB` lógicos), o pico fica em **24 GiB** (`<= 80 GiB`); com teto de `4 GiB` o plano é corretamente rejeitado. Cada camada tem marcador atômico `layer_XX.blake3.done` e o worker roda em subprocesso isolado (`--worker`) para não vazar o cache Xet.
+- No índice sintético do `Kimi-K3.1-Pro` na topologia real de **93 camadas / 96 shards** (`1,561 TB` lógicos em MXFP4), o pico fica em **45,4 GiB** (`<= 80 GiB`); com teto de `4 GiB` o planejador recusa corretamente (`within_small_budget = false`).
 
 ### 3.2 Codec `rANS` bit-exato adaptativo
 

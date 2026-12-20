@@ -25,7 +25,14 @@ MASK = TOT - 1
 PAGE_SIZE = 256 * 1024
 SEAL_BYTES = 32
 BUDGET_BYTES_DEFAULT = 80 * 1024 ** 3  # 80 GiB
-KIMI_K31 = {"modelo": "moonshotai/Kimi-K3.1-Pro", "parametros": "2,78T", "mxfp4_bytes": "1,561 TB"}
+KIMI_K31 = {
+    "modelo": "moonshotai/Kimi-K3.1-Pro",
+    "parametros": "2,78T",
+    "mxfp4_bytes": "1,561 TB",
+    "camadas": 93,
+    "shards": 96,
+    "total_bytes": 1_561_000_000_000,
+}
 PERFIS = {
     "A": {"nome": "Lossless Bit-Exact", "descricao": "rANS bit-exato + páginas 256 KiB seladas BLAKE3"},
     "B": {"nome": "REAP-Fisher + HermTT", "descricao": "poda Fisher + HermTT-Orbit-⊢ 0-MUL"},
@@ -314,6 +321,7 @@ def plan_shard_lifetimes(index_json: Any, budget_bytes: int = BUDGET_BYTES_DEFAU
         "steps": steps,
         "lifetimes": {sh: {"inicio": a, "fim": b} for sh, (a, b) in lifetimes.items()},
         "shards_total": len(lifetimes),
+        "total_bytes": sum(int(sizes.get(sh, default_size)) for sh in lifetimes),
         "task_peak_bytes": prev_peak,
         "peak_temp_bytes": int(peak),
         "peak_temp_gb": round(peak / (1024 ** 3), 3),
@@ -444,19 +452,23 @@ def g5_report() -> Dict[str, Any]:
     unpacked_ok = unpack_pages(packed) == payload
     tampered = bytearray(packed); tampered[100] ^= 0xFF
     tamper_detected = not verify_pages(bytes(tampered))["ok"]
-    # 3) planejador Kimi-K3.1-Pro sintético (80 camadas x 4 shards de 12 GiB = 1,561 TB lógicos)
+    # 3) planejador Kimi-K3.1-Pro topologia real: 93 camadas / 96 shards,
+    #    1,561 TB (decimal) em MXFP4 com teto rigido <= 80 GiB de temporarios
+    TOTAL_KIMI_BYTES = int(KIMI_K31["total_bytes"])
+    layer_count = int(KIMI_K31["camadas"])
+    shard_count = int(KIMI_K31["shards"])
+    base_sz, rem_sz = divmod(TOTAL_KIMI_BYTES, shard_count)
+    shard_names = [f"kimi-k31-{i + 1:05d}-of-{shard_count:05d}.safetensors" for i in range(shard_count)]
+    sizes = {sh: base_sz + (1 if i < rem_sz else 0) for i, sh in enumerate(shard_names)}
     wm = {}
-    sizes = {}
-    layer_count = 80
+    # 93 camadas recebem 1 shard cada; 3 camadas nao adjacentes recebem um segundo shard (96 no total)
+    extras = {0: [93], 31: [94], 62: [95]}
     for l in range(layer_count):
-        for s in range(4):
-            sh = f"model-{l // 10 + 1:05d}-of-{layer_count // 10 + 1:05d}.safetensors"
-            # 4 shards por camada com nomes distintos por camada para simular 320 shards
-            sh = f"layer_shard_{l:03d}_{s}.safetensors"
-            sizes[sh] = 12 * 1024 ** 3 // 4 if s == 0 else 12 * 1024 ** 3 // 4
-            sizes[sh] = 3 * 1024 ** 3
-            wm[f"model.layers.{l}.experts.{s}.w1"] = sh
-            wm[f"model.layers.{l}.self_attn.o_proj"] = sh
+        idxs = [l] + extras.get(l, [])
+        for j, si in enumerate(idxs):
+            sh = shard_names[si]
+            wm[f"model.layers.{l}.self_attn.o_proj" if j == 0 else f"model.layers.{l}.experts.{j}.w1"] = sh
+            wm[f"model.layers.{l}.mlp.{'down_proj' if j == 0 else f'experts.{j}.w2'}"] = sh
     idx = {"metadata": {"shard_sizes": sizes}, "weight_map": wm}
     plan = plan_shard_lifetimes(idx, budget_bytes=BUDGET_BYTES_DEFAULT)
     plan_big = plan_shard_lifetimes(idx, budget_bytes=4 * 1024 ** 3)
@@ -504,6 +516,8 @@ def g5_report() -> Dict[str, Any]:
             "resume_markers": len(plan["resume_markers"]),
             "subprocess_isolation": plan["subprocess_isolation"],
             "prefetch_layers": plan["prefetch_layers"],
+            "total_bytes": plan["total_bytes"],
+            "total_tb": round(plan["total_bytes"] / 1_000_000_000_000, 3),
             "kimi_k31": KIMI_K31,
         },
         "forge_resume": {

@@ -380,14 +380,18 @@ def forge_status(workdir: Any = None) -> Dict[str, Any]:
         }
     except Exception as exc:
         out["mx4"] = {"erro": f"{type(exc).__name__}: {exc}"}
-    exp = root / "experimentos" / "EXP-029-mx4-bitexact-nullablate" / "resultados" / "run_01" / "resultado_exp029_run_01.json"
+    exp02 = root / "experimentos" / "EXP-029-mx4-bitexact-nullablate" / "resultados" / "run_02" / "resultado_exp029_run_02.json"
+    exp01 = root / "experimentos" / "EXP-029-mx4-bitexact-nullablate" / "resultados" / "run_01" / "resultado_exp029_run_01.json"
+    exp = exp02 if exp02.exists() else exp01
     if exp.exists():
         try:
             d = json.loads(exp.read_text(encoding="utf-8"))
             out["exp029"] = d.get("summary", {})
+            out["exp029_run"] = "run_02" if exp == exp02 else "run_01"
             out["perfis"] = d.get("g5_shardstream", {}).get("profiles", {})
             out["planner"] = {k: d.get("g5_shardstream", {}).get("planner", {}).get(k)
-                              for k in ("peak_temp_gb", "budget_gb", "within_budget", "shards_total", "total_layers")}
+                              for k in ("peak_temp_gb", "budget_gb", "within_budget", "shards_total",
+                                        "total_layers", "total_tb", "resume_markers")}
             out["nullspace"] = {k: d.get("g2_g3_g4_nullspace", {}).get("summary", {}).get(k)
                                 for k in ("bilateral_recusa_restante_pct", "bilateral_router_flip_pct",
                                           "bilateral_epistemic_cosine_min", "bilateral_norm_ratio_max")}

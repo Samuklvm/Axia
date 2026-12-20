@@ -40,20 +40,24 @@ def test_exp029_mx4_nullspace_shardstream_g1_a_g5():
     assert g5["pages"]["tamper_detected"] is True
     assert g5["planner"]["peak_temp_gb"] <= 80.0 and g5["planner"]["within_budget"] is True
     assert g5["planner"]["within_small_budget"] is False
-    assert g5["planner"]["total_layers"] == 80 and g5["planner"]["shards_total"] == 320
-    assert g5["planner"]["resume_markers"] == 80
+    assert g5["planner"]["total_layers"] == 93 and g5["planner"]["shards_total"] == 96
+    assert g5["planner"]["resume_markers"] == 93
+    assert abs(g5["planner"]["total_tb"] - 1.561) < 0.001
+    assert g5["planner"]["kimi_k31"]["camadas"] == 93 and g5["planner"]["kimi_k31"]["shards"] == 96
     fr = g5["forge_resume"]
     assert fr["interrupted"] is True and fr["markers_after_interrupt"] == 2
     assert fr["resumed"] == 2 and fr["forged"] == 1 and fr["all_markers_valid"] is True
     assert fr["subprocess_ok"] is True and fr["axk_ok"] is True
     assert set(g5["profiles"].keys()) == {"A", "B", "C"}
     assert s["all_gates_ok"] is True
-    out = r.OUT / "resultado_exp029_run_01.json"
+    out = r.OUT / "resultado_exp029_run_02.json"
     if out.exists():
         d = json.loads(out.read_text(encoding="utf-8"))
         assert d["summary"]["all_gates_ok"] is True
-        assert (r.OUT / "resumo_exp029_run_01.csv").exists()
-        assert (r.EXP / "conclusao.md").exists()
+        assert d["summary"]["g5_planner_layers"] == 93 and d["summary"]["g5_planner_shards"] == 96
+        assert (r.OUT / "resumo_exp029_run_02.csv").exists()
+    assert (r.EXP / "conclusao.md").exists()
+    assert (r.RUN01 / "resultado_exp029_run_01.json").exists()
 
 
 def test_forge_k31_docs_e_perfis_existem():

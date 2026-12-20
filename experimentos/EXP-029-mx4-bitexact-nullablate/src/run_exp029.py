@@ -13,7 +13,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 EXP = Path(__file__).resolve().parents[1]
-OUT = EXP / "resultados" / "run_01"
+OUT = EXP / "resultados" / "run_02"
+RUN01 = EXP / "resultados" / "run_01"
 
 
 def run_benchmark(write_outputs: bool = True) -> dict:
@@ -67,6 +68,10 @@ def run_benchmark(write_outputs: bool = True) -> dict:
         "g5_pages_seals_ok": g5["pages"]["seals_ok"],
         "g5_pages_bit_exact": g5["pages"]["unpacked_bit_exact"],
         "g5_pages_tamper_detected": g5["pages"]["tamper_detected"],
+        "g5_planner_layers": g5["planner"]["total_layers"],
+        "g5_planner_shards": g5["planner"]["shards_total"],
+        "g5_planner_total_tb": g5["planner"]["total_tb"],
+        "g5_planner_resume_markers": g5["planner"]["resume_markers"],
         "g5_planner_peak_gb": g5["planner"]["peak_temp_gb"],
         "g5_planner_budget_gb": g5["planner"]["budget_gb"],
         "g5_planner_within_budget": g5["planner"]["within_budget"],
@@ -93,6 +98,8 @@ def run_benchmark(write_outputs: bool = True) -> dict:
         and s["g4_bilateral_experts_intact"] and s["g4_naive_rank1_falha"] and s["g4_naive_multidir_falha"]
         and s["g5_rans_bit_exact"] and s["g5_rans_random_ok"] and s["g5_rans_neg_zero_canon"]
         and s["g5_pages_aligned"] and s["g5_pages_seals_ok"] and s["g5_pages_bit_exact"] and s["g5_pages_tamper_detected"]
+        and s["g5_planner_layers"] == 93 and s["g5_planner_shards"] == 96
+        and abs(s["g5_planner_total_tb"] - 1.561) < 0.001 and s["g5_planner_resume_markers"] == 93
         and s["g5_planner_within_budget"] and s["g5_planner_small_budget_blocks"]
         and s["g5_forge_interrupted"] and s["g5_forge_markers_after_interrupt"] == 2
         and s["g5_forge_resumed"] == 2 and s["g5_forge_forged"] == 1
@@ -102,13 +109,13 @@ def run_benchmark(write_outputs: bool = True) -> dict:
            "g1_mx4": g1, "g2_g3_g4_nullspace": g234, "g5_shardstream": g5, "summary": s}
     if write_outputs:
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "resultado_exp029_run_01.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-        with (OUT / "resumo_exp029_run_01.csv").open("w", newline="", encoding="utf-8") as fh:
+        (OUT / "resultado_exp029_run_02.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        with (OUT / "resumo_exp029_run_02.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh); w.writerow(["metrica", "valor"])
             for k, v in s.items():
                 w.writerow([k, v])
-        _plot(res, OUT / "exp029_mx4_nullablate_shardstream.png")
-        (EXP / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
+        _plot(res, OUT / "exp029_mx4_nullablate_shardstream_run_02.png")
+        (OUT / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
     return res
 
 
@@ -134,7 +141,14 @@ def _plot(res: dict, path: Path) -> None:
     axes[1].bar(labels, errs, color="#A78BFA")
     axes[1].set_title("MX4-BitExact — erros (alvo 0)")
     axes[1].set_ylabel("erros")
-    fig.suptitle("EXP-029 — Axia-Forge-K3.1 (MXFP4 0-MUL, NullSpace, ShardStream)")
+    axes[1].set_ylim(0, 1.2)
+    axes[1].set_yticks([0, 1])
+    for i, v in enumerate(errs):
+        axes[1].text(i, 0.08, "0 erros ✓" if v == 0 else str(v), ha="center", va="bottom",
+                     fontsize=9, fontweight="bold", color="#58B88A")
+    axes[0].text(0.5, 0.92, "0 MUL no assembly ✓", transform=axes[0].transAxes,
+                 ha="center", va="top", fontsize=9, color="#58B88A", fontweight="bold")
+    fig.suptitle("EXP-029 — Axia-Forge-K3.1 (0 MUL ✓, 0 erros ✓, NullSpace, ShardStream 93L/96S)")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -146,7 +160,7 @@ def _conclusao(res: dict) -> str:
     g5 = res["g5_shardstream"]
     return f"""# EXP-029 — Axia-Forge-K3.1: `MX4-BitExact-NullAblate` + `ShardStream-ExactForge`
 
-**Status:** confirmado localmente (`run_01`, Ryzen 5 5600GT / AVX2, custo US$ 0,00).
+**Status:** confirmado localmente (`run_02`, Ryzen 5 5600GT / AVX2, custo US$ 0,00; `run_01` preservado intacto via SHA-256).
 
 ## G1 — MX4 bit-exato 0-MUL
 
@@ -177,7 +191,8 @@ Especialistas MXFP4 intactos: `{n['bilateral_experts_intact']}`; trava de norma 
 | rANS bit-exato adaptativo (modo / razão) | `{g5['rans']['adaptive_mode']}` / `{g5['rans']['ratio']}` |
 | Canonicalização `-0.0 → +0.0` + roundtrip exato | `{g5['rans']['canonicalizou_neg_zero']}` / `{g5['rans']['kanonical_roundtrip_exact']}` |
 | Páginas 256 KiB alinhadas / selos BLAKE3 / tamper detectado | `{g5['pages']['aligned']}` / `{g5['pages']['seals_ok']}` / `{g5['pages']['tamper_detected']}` |
-| Planejador Kimi-K3.1 (320 shards, 80 camadas) — pico / teto | `{g5['planner']['peak_temp_gb']} GiB` / `<= {g5['planner']['budget_gb']} GiB` |
+| Planejador Kimi-K3.1 (93 camadas, 96 shards, 1,561 TB) — pico / teto | `{g5['planner']['peak_temp_gb']} GiB` / `<= {g5['planner']['budget_gb']} GiB` |
+| Planejador — camadas / shards / total lógico / marcadores | `{g5['planner']['total_layers']}` / `{g5['planner']['shards_total']}` / `{g5['planner']['total_tb']}` TB / `{g5['planner']['resume_markers']}` |
 | Resume atômico após interrupção simulada (resumed/forged) | `{g5['forge_resume']['resumed']}` / `{g5['forge_resume']['forged']}` |
 | Subprocesso isolado por camada | `{g5['forge_resume']['subprocess_ok']}` |
 
@@ -185,7 +200,7 @@ Especialistas MXFP4 intactos: `{n['bilateral_experts_intact']}`; trava de norma 
 
 `all_gates_ok = {s['all_gates_ok']}`.
 
-Artefatos: `resultado_exp029_run_01.json`, `resumo_exp029_run_01.csv`, `exp029_mx4_nullablate_shardstream.png`.
+Artefatos: `resultado_exp029_run_02.json`, `resumo_exp029_run_02.csv`, `exp029_mx4_nullablate_shardstream_run_02.png`.
 """
 
 

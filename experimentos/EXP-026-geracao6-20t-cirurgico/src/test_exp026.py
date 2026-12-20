@@ -27,12 +27,19 @@ def test_exp026_hermtt_orbit_triguarda_cirurgico():
     assert "formato" in tri["cdag_nodes"] and "limite" in tri["cdag_nodes"]
     assert "obrigatorio" in tri["cdag_nodes"] and "proibicao" in tri["cdag_nodes"]
     assert tri["cdag_reparo_silencioso"] is True and tri["cdag_proibicao_removida"] is True
+    assert tri["cdag_violacoes_depois_reparo"] == 0
+    assert tri["ieeb_intervalos"] == {"[1,5)": 4, "(1,5]": 4, "[1,5]": 5, "(1,5)": 3}
+    assert tri["ieeb_intervalos_ok"] is True
     assert tri["roles_isolados"] is True and tri["vazamento_filtrado"] is True
     assert tri["pipeline"]["ok"] is True
     assert s["all_gates_ok"] is True
-    out = r.OUT / "resultado_exp026_run_01.json"
+    out = r.OUT / "resultado_exp026_run_02.json"
     if out.exists():
         d = json.loads(out.read_text(encoding="utf-8"))
         assert d["summary"]["mul_instructions_total"] == 0
         assert d["summary"]["all_gates_ok"] is True
-        assert (r.OUT / "resumo_exp026_run_01.csv").exists()
+        assert d["summary"]["ieeb_intervalos_ok"] is True
+        assert d["summary"]["cdag_violacoes_depois_reparo"] == 0
+        assert (r.OUT / "resumo_exp026_run_02.csv").exists()
+    # run_01 histórico permanece presente e intacto
+    assert (r.RUN01 / "resultado_exp026_run_01.json").exists()

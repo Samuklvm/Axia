@@ -1,0 +1,286 @@
+{
+  "experimento": "EXP-026",
+  "titulo": "Axia Geracao 6 — HermTT-Orbit-Tri-Guarda @cirurgico",
+  "hermtt_orbit": {
+    "native": {
+      "abi": 6,
+      "sq_lut_bytes": 512,
+      "orbit_group_order": 384,
+      "mul_instructions_total": 0,
+      "zero_mul_assembly": true,
+      "asm_lines": 3799,
+      "avx2_ymm_lines": 33
+    },
+    "orbit": {
+      "n_blocks": 160,
+      "orbit_group_order": 384,
+      "mse_naive": 5.675,
+      "mse_orbit_scalar": 3.975,
+      "mse_orbit_aligned": 1.0890625,
+      "orbit_reduction_pct": 80.80947136563876,
+      "codes_unique": 121
+    },
+    "h2": {
+      "16": {
+        "entries": 16,
+        "table_bytes": 32,
+        "quant_mse": 13.6625,
+        "quant_us": 75.89999586343765
+      },
+      "64": {
+        "entries": 64,
+        "table_bytes": 128,
+        "quant_mse": 3.959375,
+        "quant_us": 58.30000736750662
+      },
+      "256": {
+        "entries": 256,
+        "table_bytes": 512,
+        "quant_mse": 1.0890625,
+        "quant_us": 100.99998326040804
+      }
+    },
+    "sizes_bytes": {
+      "h2_16": 32,
+      "h2_64": 128,
+      "h2_256": 512,
+      "sq_lut": 512
+    },
+    "tucker_tt": {
+      "shape": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "ranks": [
+        4,
+        4,
+        4
+      ],
+      "levels": 5,
+      "dyadic_exponents": [
+        7,
+        7,
+        8,
+        1
+      ],
+      "mse_fp": 2.5742232673720026e-30,
+      "mse_dyadic": 0.0003552623401703674,
+      "tt_elements": 320,
+      "raw_elements": 4096,
+      "compression_ratio": 12.8,
+      "rel_error_dyadic": 0.018848401633263737
+    },
+    "tt_matvec_q8": {
+      "shape": [
+        64,
+        128
+      ],
+      "latency_us": 48.51449994021095,
+      "max_diff_vs_exact": 0,
+      "zero_mul": true,
+      "shift": 4
+    }
+  },
+  "tri_guarda_cirurgico": {
+    "ieeb": {
+      "cases": [
+        "2 + 3 * 4",
+        "1 GiB -> bits",
+        "200 MiB em bytes",
+        "2024 é bissexto?",
+        "dias entre 2024-01-01 e 2024-03-01",
+        "[1,5)",
+        "(1,5]",
+        "verdadeiro e nao falso",
+        "10 % 3",
+        "(12 + 8) / 4"
+      ],
+      "results": [
+        {
+          "ok": true,
+          "tipo": "aritmetica",
+          "entrada": "2 + 3 * 4",
+          "valor": 14,
+          "resultado": "14",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "unidade",
+          "entrada": "1 GiB -> bits",
+          "valor": 8589934592,
+          "resultado": "1 GiB = 8589934592 bits",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "unidade",
+          "entrada": "200 MiB em bytes",
+          "valor": 209715200,
+          "resultado": "200 MiB = 209715200 bytes",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "data",
+          "entrada": "2024 é bissexto",
+          "valor": true,
+          "resultado": "sim",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "data",
+          "entrada": "2024-01-01 e 2024-03-01",
+          "valor": 60,
+          "resultado": "60",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "intervalo",
+          "entrada": "[1,5)",
+          "valor": 4,
+          "resultado": "4",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "intervalo",
+          "entrada": "(1,5]",
+          "valor": 4,
+          "resultado": "4",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "booleano",
+          "entrada": "verdadeiro e nao falso",
+          "valor": true,
+          "resultado": "verdadeiro",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "aritmetica",
+          "entrada": "10 % 3",
+          "valor": 1,
+          "resultado": "1",
+          "exato": true
+        },
+        {
+          "ok": true,
+          "tipo": "aritmetica",
+          "entrada": "(12 + 8) / 4",
+          "valor": 5,
+          "resultado": "5",
+          "exato": true
+        }
+      ],
+      "exatos": 10,
+      "total": 10,
+      "erro_pct": 0.0,
+      "latency_us_p50": 7.2,
+      "latency_us_p95": 13.3,
+      "latency_us_max": 124.1,
+      "limite_us": 20.0,
+      "dentro_do_limite": true
+    },
+    "ieeb_intervalos": {
+      "[1,5)": 4,
+      "(1,5]": 4,
+      "[1,5]": 5,
+      "(1,5)": 3
+    },
+    "ieeb_intervalos_ok": true,
+    "ece_lut_q8": 0.0023046875,
+    "ece_limiar": 0.015,
+    "ece_ok": true,
+    "lut_q8_entries": 256,
+    "cdag_nodes": [
+      "formato",
+      "limite",
+      "obrigatorio",
+      "proibicao"
+    ],
+    "cdag_total": 4,
+    "cdag_violacoes_antes": 2,
+    "cdag_reparo_silencioso": true,
+    "cdag_violacoes_depois_reparo": 0,
+    "cdag_proibicao_removida": true,
+    "cdag_texto_reparado": "{\"resposta\":\"## Resposta\\nA seguranca usa e blah blah.\"}",
+    "portao": {
+      "ok": true,
+      "ece": 0.0023046875,
+      "limiar_ece": 0.015,
+      "total": 1,
+      "abaixo_limiar": 0,
+      "consultar_verbatim": 0,
+      "consultar_web_voi": 0,
+      "mul_no_portao": 0
+    },
+    "roles_isolados": true,
+    "vazamento_filtrado": true,
+    "pipeline": {
+      "ok": true,
+      "passo_timeline": "Tri-Guarda @cirurgico · IEEB n/d · C-DAG 2/2 · Portão ⊢ ECE 0.002",
+      "checks": {
+        "ieeb": {
+          "ok": false,
+          "tipo": "nenhum",
+          "entrada": "Explique em 20 palavras no maximo. Inclua memoria. Nao use senha.",
+          "resultado": "",
+          "exato": false
+        },
+        "cdag": {
+          "ok": true,
+          "total": 2,
+          "cumpridas": 2,
+          "violacoes": 0,
+          "reparo_silencioso": true
+        },
+        "portao": {
+          "ok": true,
+          "ece": 0.0023046875,
+          "limiar": 0.015,
+          "abaixo_limiar": 0,
+          "consultar_verbatim": 0,
+          "consultar_web_voi": 0,
+          "subafirmacoes": 0
+        },
+        "roles_ok": true
+      }
+    }
+  },
+  "summary": {
+    "mul_instructions_total": 0,
+    "zero_mul_assembly": true,
+    "orbit_reduction_pct": 80.80947136563876,
+    "mse_h2_16": 13.6625,
+    "mse_h2_64": 3.959375,
+    "mse_h2_256": 1.0890625,
+    "tt_compression_ratio": 12.8,
+    "tt_rel_error_dyadic": 0.018848401633263737,
+    "tt_matvec_max_diff": 0,
+    "ieeb_erro_pct": 0.0,
+    "ieeb_p95_us": 13.3,
+    "ieeb_dentro_limite": true,
+    "ieeb_intervalos_ok": true,
+    "ieeb_intervalos": {
+      "[1,5)": 4,
+      "(1,5]": 4,
+      "[1,5]": 5,
+      "(1,5)": 3
+    },
+    "cdag_violacoes_antes": 2,
+    "cdag_violacoes_depois_reparo": 0,
+    "ece": 0.0023046875,
+    "ece_ok": true,
+    "cdag_reparo_silencioso": true,
+    "roles_isolados": true,
+    "vazamento_filtrado": true,
+    "all_gates_ok": true
+  }
+}

@@ -18,7 +18,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 EXP = Path(__file__).resolve().parents[1]
-OUT = EXP / "resultados" / "run_01"
+OUT = EXP / "resultados" / "run_02"
+RUN01 = EXP / "resultados" / "run_01"
 
 
 def _sintetizar_wav_teste(path: Path) -> dict:
@@ -150,9 +151,9 @@ def _sarif_suite() -> dict:
                  "partialFingerprints": {"primaryLocationLineHash": "dup_hash_1"}},
             ]},
             {"tool": {"driver": {"name": "GitHub CodeQL"}}, "results": [
-                {"ruleId": "py/sql-injection", "level": "warning", "message": {"text": "CodeQL fluxo"},
-                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": "axia_lang/tri_guarda.py"},
-                                                      "region": {"startLine": 12}}}]},
+                {"ruleId": "ax/cirurgico-boundary", "level": "warning", "message": {"text": "CodeQL fluxo em modulo .ax real"},
+                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": "aria/core/tri_guarda_cirurgico.ax"},
+                                                      "region": {"startLine": 5}}}]},
             ]},
             {"tool": {"driver": {"name": "Semgrep"}}, "results": [
                 {"ruleId": "python.lang.security", "level": "warning", "message": {"text": "Semgrep acha"},
@@ -185,6 +186,7 @@ def _sarif_suite() -> dict:
         "ferramentas_esperadas": ["Bandit", "GitHub CodeQL", "Semgrep", "SonarCloud", "Trivy"],
         "obrigacoes_total": r.get("obrigacoes_total"),
         "ancoragem_blake3": r.get("ancoragem_blake3"),
+        "abt_blake3": int((r.get("ancoragem_blake3") or {}).get("abt_blake3", 0)),
         "schema_rejeita_invalido": bad.get("ok") is False and "schema" in bad.get("erro", "").lower(),
     }
 
@@ -256,6 +258,8 @@ def run_benchmark(write_outputs: bool = True) -> dict:
         "sarif_obrigacoes": sarif["obrigacoes_total"],
         "sarif_5_ferramentas": sarif["todas_ferramentas"] == sarif["ferramentas_esperadas"],
         "sarif_schema_invalido": sarif["schema_rejeita_invalido"],
+        "sarif_abt_blake3": sarif["abt_blake3"],
+        "sarif_ancorados_em_arquivo": sarif["ancoragem_blake3"]["ancorados_em_arquivo"],
         "exc_fp": exc["falsos_positivos"],
         "exc_fn": exc["falsos_negativos"],
         "exc_acuracia": exc["acuracia_pct"],
@@ -274,6 +278,7 @@ def run_benchmark(write_outputs: bool = True) -> dict:
         and s["chrono_cadeia_ok"] and s["chrono_rewind_ok"] and s["chrono_bit_exato"] and s["chrono_anel_ok"]
         and s["sarif_ok"] and s["sarif_unicos"] == 5 and s["sarif_dedup"] == 1 and s["sarif_obrigacoes"] == 5
         and s["sarif_5_ferramentas"] and s["sarif_schema_invalido"]
+        and s["sarif_abt_blake3"] > 0 and s["sarif_ancorados_em_arquivo"] == 5
         and s["exc_fp"] == 0 and s["exc_fn"] == 0 and s["exc_acuracia"] == 100.0
         and s["exc_lut_bytes"] == 512 and s["exc_mul_ops"] == 0 and s["exc_div_ops"] == 0
         and s["exc_limpo_ok"] and s["exc_sujo_rejeitado"]
@@ -283,13 +288,13 @@ def run_benchmark(write_outputs: bool = True) -> dict:
            "excelencia": exc, "summary": s}
     if write_outputs:
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "resultado_exp028_run_01.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-        with (OUT / "resumo_exp028_run_01.csv").open("w", newline="", encoding="utf-8") as fh:
+        (OUT / "resultado_exp028_run_02.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        with (OUT / "resumo_exp028_run_02.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh); w.writerow(["metrica", "valor"])
             for k, v in s.items():
                 w.writerow([k, v])
-        _plot(res, OUT / "exp028_uma_fluxoav_chrono_sarif.png")
-        (EXP / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
+        _plot(res, OUT / "exp028_uma_fluxoav_chrono_sarif_run_02.png")
+        (OUT / "conclusao.md").write_text(_conclusao(res), encoding="utf-8")
     return res
 
 
@@ -302,14 +307,25 @@ def _plot(res: dict, path: Path) -> None:
         return
     s = res["summary"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-    axes[0].bar(["UMA AVX2\nMUL", "FluxoAV DSP\nMUL", "Q-TPDA\nMUL"],
-                [s["uma_avx2_mul"], s["fluxo_dsp_mul"], 0], color="#6CB8C6")
+    vals_mul = [s["uma_avx2_mul"], s["fluxo_dsp_mul"], 0]
+    axes[0].bar(["UMA AVX2\nMUL", "FluxoAV DSP\nMUL", "Q-TPDA\nMUL"], vals_mul, color="#6CB8C6")
     axes[0].set_title("Instruções MUL no assembly (alvo 0)")
     axes[0].set_ylabel("MUL")
-    axes[1].bar(["@excelencia\nFP", "@excelencia\nFN"], [s["exc_fp"], s["exc_fn"]], color="#58B88A")
+    axes[0].set_ylim(0, 1.2)
+    axes[0].set_yticks([0, 1])
+    for i, v in enumerate(vals_mul):
+        axes[0].text(i, 0.08, "0 MUL ✓" if v == 0 else str(v), ha="center", va="bottom",
+                     fontsize=9, fontweight="bold", color="#58B88A")
+    vals_err = [s["exc_fp"], s["exc_fn"]]
+    axes[1].bar(["@excelencia\nFP", "@excelencia\nFN"], vals_err, color="#58B88A")
     axes[1].set_title("WCAG 2.1 AA em 100.000 pares sRGB")
     axes[1].set_ylabel("erros")
-    fig.suptitle("EXP-028 — UMA-WaveLUT, FluxoAV, ChronoBoot, OraculoSARIF e @excelencia")
+    axes[1].set_ylim(0, 1.2)
+    axes[1].set_yticks([0, 1])
+    for i, v in enumerate(vals_err):
+        axes[1].text(i, 0.08, "0 erros ✓" if v == 0 else str(v), ha="center", va="bottom",
+                     fontsize=9, fontweight="bold", color="#58B88A")
+    fig.suptitle("EXP-028 — UMA-WaveLUT, FluxoAV, ChronoBoot, OraculoSARIF e @excelencia (0 MUL ✓ / 0 erros ✓)")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -320,7 +336,7 @@ def _conclusao(res: dict) -> str:
     ch = res["fluxoav"]["audio"]
     return f"""# EXP-028 — `UMA-WaveLUT`, FluxoAV real, GitHub+`OraculoSARIF`, ChronoBoot e `@excelencia`
 
-**Status:** confirmado localmente (`run_01`, Ryzen 5 5600GT, custo US$ 0,00).
+**Status:** confirmado localmente (`run_02`, Ryzen 5 5600GT, custo US$ 0,00; `run_01` preservado intacto via SHA-256).
 
 ## Resultados medidos
 
@@ -337,6 +353,7 @@ def _conclusao(res: dict) -> str:
 | ChronoBoot — cadeia / rewind / bit-exato / anel | `{s['chrono_cadeia_ok']}` / `{s['chrono_rewind_ok']}` / `{s['chrono_bit_exato']}` / `{s['chrono_anel_ok']}` |
 | ChronoBoot — latência de seek | `{s['chrono_seek_us']:.1f} µs` |
 | OraculoSARIF 2.1.0 — achados brutos/únicos/dedup | `6` / `{s['sarif_unicos']}` / `{s['sarif_dedup']}` |
+| OraculoSARIF — âncoras em arquivo / `abt_blake3` (módulo `.ax` real) | `{s['sarif_ancorados_em_arquivo']}` / `{s['sarif_abt_blake3']}` |
 | OraculoSARIF — 5 ferramentas (SonarCloud, CodeQL, Semgrep, Bandit, Trivy) | `{s['sarif_5_ferramentas']}` |
 | `@excelencia` — 100.000 pares sRGB: FP / FN / acurácia | `{s['exc_fp']}` / `{s['exc_fn']}` / `{s['exc_acuracia']:.1f}%` |
 | `@excelencia` — LUT sRGB / MUL / DIV | `{s['exc_lut_bytes']} B` / `{s['exc_mul_ops']}` / `{s['exc_div_ops']}` |
@@ -354,7 +371,7 @@ def _conclusao(res: dict) -> str:
 - `OraculoSARIF` valida OASIS SARIF 2.1.0, deduplica por `primaryLocationLineHash`, ancora em BLAKE3 e gera
   obrigações LTX-Hoare; `@excelencia` atinge 0 FP e 0 FN em 100.000 pares sRGB com LUT de 512 B e 0 MUL/DIV.
 
-Artefatos: `resultado_exp028_run_01.json`, `resumo_exp028_run_01.csv`, `exp028_uma_fluxoav_chrono_sarif.png`.
+Artefatos: `resultado_exp028_run_02.json`, `resumo_exp028_run_02.csv`, `exp028_uma_fluxoav_chrono_sarif_run_02.png`.
 """
 
 

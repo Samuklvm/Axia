@@ -111,12 +111,13 @@ def ieeb_resolve(texto: str) -> Dict[str, Any]:
         dias = (d2 - d1).days
         return {"ok": True, "tipo": "data", "entrada": m.group(0), "valor": dias,
                 "resultado": str(dias), "exato": True}
-    # 4) intervalos [a,b] / [a,b) / (a,b] / (a,b)
+    # 4) intervalos inteiros [a,b] / [a,b) / (a,b] / (a,b)
+    # Cardinalidade: [a,b]=b-a+1, [a,b)=b-a, (a,b]=b-a, (a,b)=max(0,b-a-1)
     m = _INTERVALO_RE.search(t)
     if m:
         a = int(m.group(2)); b = int(m.group(3))
         ab = m.group(1); fe = m.group(4)
-        n = b - a
+        n = b - a - 1
         if ab == "[":
             n += 1
         if fe == "]":
@@ -253,6 +254,21 @@ def _contar_palavras(texto: str) -> int:
     return len(re.findall(r"\S+", texto or ""))
 
 
+def _medir_limite(texto: str, unidade: str) -> int:
+    """Conta a grandeza restringida pelo C-DAG sem heurística ambígua."""
+    if unidade == "palavras":
+        return _contar_palavras(texto)
+    if unidade == "linhas":
+        return len([ln for ln in (texto or "").splitlines() if ln.strip()])
+    if unidade == "caracteres":
+        return len(texto or "")
+    if unidade == "frases":
+        return len([x for x in re.split(r"[.!?]+", texto or "") if x.strip()])
+    if unidade == "itens":
+        return len([ln for ln in (texto or "").splitlines() if re.match(r"^\s*(?:[-*]|\d+[.)])\s+", ln)])
+    return len([ln for ln in (texto or "").splitlines() if re.match(r"^\s*(?:[-*]|\d+[.)])\s+", ln)])
+
+
 def cdag_auditar(grafo: Dict[str, Any], resposta: str) -> Dict[str, Any]:
     resp = resposta or ""
     violacoes: List[Dict[str, Any]] = []
@@ -282,16 +298,7 @@ def cdag_auditar(grafo: Dict[str, Any], resposta: str) -> Dict[str, Any]:
                 if not ok: motivo = "sem estrutura XML"
         elif tipo == "limite":
             maxn = int(val["max"]); un = val["unidade"]
-            if un == "palavras":
-                n = _contar_palavras(resp)
-            elif un == "linhas":
-                n = len([ln for ln in resp.splitlines() if ln.strip()])
-            elif un == "caracteres":
-                n = len(resp)
-            elif un == "frases":
-                n = len([x for x in re.split(r"[.!?]+", resp) if x.strip()])
-            else:
-                n = len([ln for ln in resp.splitlines() if re.match(r"^\s*(?:[-*]|\d+[.)])\s+", ln)])
+            n = _medir_limite(resp, un)
             ok = n <= maxn
             if not ok: motivo = f"limite excedido: {n} > {maxn} {un}"
         elif tipo == "obrigatorio":
@@ -332,27 +339,148 @@ def _truncar_limite(texto: str, val: Dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def _reparar_formato(txt: str, fmt: str) -> str:
+    """Converte o texto para o formato exigido pelo C-DAG sem vazar notas."""
+    t = (txt or "").strip()
+    if fmt == "json":
+        try:
+            json.loads(t)
+            return t
+        except Exception:
+            return json.dumps({"resposta": t}, ensure_ascii=False, separators=(",", ":"))
+    if fmt == "markdown":
+        if not any(tok in t for tok in ("##", "**", "```", "- ", "# ")):
+            return "## Resposta\n\n" + t
+        return t
+    if fmt == "lista":
+        if not any(re.match(r"^\s*(?:[-*]|\d+[.)])\s+", ln) for ln in t.splitlines()):
+            lines = [ln.strip() for ln in t.splitlines() if ln.strip()] or [t]
+            return "\n".join(f"- {ln}" for ln in lines)
+        return t
+    if fmt == "tabela":
+        if "|" in t and re.search(r"\|\s*-{2,}", t):
+            return t
+        lines = [ln.strip() for ln in t.splitlines() if ln.strip()] or [t]
+        rows = ["| item | valor |", "| --- | --- |"]
+        rows += [f"| {i + 1} | {ln.replace('|', '/')} |" for i, ln in enumerate(lines)]
+        return "\n".join(rows)
+    if fmt == "yaml":
+        if re.search(r"^\s*[\w.-]+\s*:\s*\S+", t, re.M):
+            return t
+        lines = [ln.strip() for ln in t.splitlines() if ln.strip()] or [t]
+        return "resposta: |\n" + "\n".join("  " + ln for ln in lines)
+    if fmt == "xml":
+        if re.search(r"<[A-Za-z_][\w.-]*>.*</[A-Za-z_][\w.-]*>", t, re.S):
+            return t
+        esc = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        return f"<resposta>{esc}</resposta>"
+    return t
+
+
+def _json_string_paths(obj: Any, prefix: Tuple[Any, ...] = ()):
+    if isinstance(obj, str):
+        yield prefix, obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _json_string_paths(v, prefix + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _json_string_paths(v, prefix + (i,))
+
+
+def _set_path(obj: Any, path: Tuple[Any, ...], value: Any) -> None:
+    cur = obj
+    for p in path[:-1]:
+        cur = cur[p]
+    cur[path[-1]] = value
+
+
+def _aplicar_limite_respeitando_formato(txt: str, val: Dict[str, Any], formatos: Sequence[str]) -> str:
+    """Aplica limite preservando JSON válido (compacto) e formatos estruturados."""
+    un = val["unidade"]
+    maxn = int(val["max"])
+    if "json" in formatos:
+        try:
+            obj = json.loads(txt)
+        except Exception:
+            return _truncar_limite(txt, val)
+        def _dump(o: Any) -> str:
+            return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+        s = _dump(obj)
+        guard = 0
+        while _medir_limite(s, un) > maxn and guard < 5000:
+            cands = [(len(v), p, v) for p, v in _json_string_paths(obj) if v]
+            if not cands:
+                break
+            _, path, value = max(cands, key=lambda x: x[0])
+            if un == "palavras":
+                words = value.split()
+                new = " ".join(words[:-1]) if len(words) > 1 else ""
+            elif un == "caracteres":
+                new = value[:-1]
+            elif un == "linhas":
+                lines = value.splitlines()
+                new = "\n".join(lines[:-1]) if len(lines) > 1 else value[:-1]
+            elif un == "frases":
+                parts = re.findall(r"[^.!?]+[.!?]?", value)
+                new = "".join(parts[:-1]).strip() if len(parts) > 1 else value[:-1]
+            else:
+                new = value[:-1]
+            _set_path(obj, path, new)
+            s = _dump(obj)
+            guard += 1
+        return s
+    return _truncar_limite(txt, val)
+
+
 def cdag_reparar(grafo: Dict[str, Any], resposta: str, auditoria: Dict[str, Any]) -> Dict[str, Any]:
-    """No máximo 1 reparo silencioso. Nunca agrega notas internas ao texto."""
+    """1 reparo silencioso: saneia TODAS as restrições violadas (formato, limite,
+    obrigatoriedade e proibição) e reaudita. Nunca agrega notas internas."""
     if auditoria.get("ok"):
         return {"texto": resposta, "reparado": False, "tentativas": 0}
     txt = resposta or ""
-    for v in auditoria.get("violacoes", []):
-        tipo = v["tipo"]; val = v["valor"]
-        if tipo == "proibicao":
+    formatos = sorted({str(n["valor"]) for n in grafo.get("nos", []) if n.get("tipo") == "formato"})
+    limites = [n["valor"] for n in grafo.get("nos", []) if n.get("tipo") == "limite"]
+    obrigatorios = [str(n["valor"]) for n in grafo.get("nos", []) if n.get("tipo") == "obrigatorio"]
+    proibicoes = [str(n["valor"]) for n in grafo.get("nos", []) if n.get("tipo") == "proibicao"]
+
+    # 1) proibições primeiro (inclusive as que só aparecem após remoções parciais)
+    for val in proibicoes:
+        if val:
             txt = re.sub(re.escape(val), "", txt, flags=re.I)
-            txt = re.sub(r"[ \t]{2,}", " ", txt).strip()
-        elif tipo == "obrigatorio":
-            if val.lower() not in txt.lower():
-                if txt and not txt.endswith((".", "!", "?", "\n")):
-                    txt += "."
-                txt += f" {val[0].upper() + val[1:]}."
-        elif tipo == "limite":
-            txt = _truncar_limite(txt, val)
-        elif tipo == "formato" and val == "markdown":
-            if not any(tok in txt for tok in ("##", "**", "```", "- ")):
-                txt = "## Resposta\n\n" + txt
-    # reaudita uma única vez
+    txt = re.sub(r"[ \t]{2,}", " ", txt).strip()
+
+    # 2) obrigatoriedades ausentes entram no início para sobreviver à truncagem
+    for val in obrigatorios:
+        if val and val.lower() not in txt.lower():
+            cabeca = val[0].upper() + val[1:]
+            txt = f"{cabeca}. {txt}" if txt.strip() else f"{cabeca}."
+
+    # 3) formato exigido (ex.: JSON válido)
+    for fmt in formatos:
+        txt = _reparar_formato(txt, fmt)
+
+    # 4) limites (preservando JSON válido quando aplicável)
+    for val in limites:
+        txt = _aplicar_limite_respeitando_formato(txt, val, formatos)
+
+    # 5) garante obrigatoriedade após eventual truncagem (em JSON, dentro do valor)
+    for val in obrigatorios:
+        if val and val.lower() not in txt.lower():
+            cabeca = val[0].upper() + val[1:]
+            if "json" in formatos:
+                try:
+                    obj = json.loads(txt)
+                    if isinstance(obj, dict) and isinstance(obj.get("resposta"), str):
+                        obj["resposta"] = f"{cabeca}. {obj['resposta']}" if obj["resposta"] else cabeca
+                        txt = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+                    else:
+                        txt = json.dumps({"resposta": cabeca}, ensure_ascii=False, separators=(",", ":"))
+                except Exception:
+                    txt = json.dumps({"resposta": cabeca}, ensure_ascii=False, separators=(",", ":"))
+            else:
+                txt = f"{cabeca}. {txt}" if txt.strip() else f"{cabeca}."
+    # 6) reaudita uma única vez
     nova = cdag_auditar(grafo, txt)
     return {"texto": txt, "reparado": txt != resposta, "tentativas": 1, "auditoria": nova}
 

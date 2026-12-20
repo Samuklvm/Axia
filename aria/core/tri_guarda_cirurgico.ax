@@ -12,6 +12,22 @@ fn tg_ieeb(texto: Texto) -> Texto {
     retorne gen6.tri_ieeb(texto);
 }
 
+// Cardinalidade exata de intervalo inteiro com extremos abertos/fechados:
+// [a,b] = b-a+1 | [a,b) = b-a | (a,b] = b-a | (a,b) = max(0, b-a-1).
+fn tg_intervalo_cardeal(abertura: Texto, a: Inteiro, b: Inteiro, fechamento: Texto) -> Inteiro {
+    mut n: Inteiro = b - a - 1;
+    se abertura == "[" {
+        n = n + 1;
+    }
+    se fechamento == "]" {
+        n = n + 1;
+    }
+    se n < 0 {
+        retorne 0;
+    }
+    retorne n;
+}
+
 fn tg_cdag_extrair(pedido: Texto) -> Texto {
     retorne gen6.tri_cdag_extrair(pedido);
 }
