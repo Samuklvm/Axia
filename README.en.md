@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>A language with 0-MUL arithmetic, formal provenance and declarative UI — and the first real desktop app written 100% in Axia.</b></p>
-<p align="center">Current release: <b>v0.6.3</b> · <b>RMSNorm-aware G_rms</b> (<code>0%</code> router flip, <code>EXP-029d run_03</code>), <b>MX4Engine Batch 0-MUL</b> (prefill <code>20.9×</code>, RSS ≤ 200 MiB), <b>DFlash2 Speculative</b> lossless K=4..16 (<code>EXP-032</code>) and <b>Axia-Mesh MLS-Diode</b> AEAD anti-PromptEcho (<code>0.0000 bits</code>, <code>EXP-033</code>).</p>
+<p align="center">Current release: <b>v0.6.4</b> · <b>Windows DPAPI Vault</b> + <code>Segredo&lt;T&gt;</code>, real <b>GitHub + SonarCloud</b> connectors (<code>OraculoSARIF 2.1.0</code>), Manual/Automatic <b>RepoEngineer</b> (<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>), <b>Proactive Radar</b> and <code>EXP-034</code> (<code>0/10</code> leaks · <code>12/12</code> adversarial blocks).</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.4 — Windows DPAPI Vault + GitHub/SonarCloud Connectors, Manual/Automatic RepoEngineer, Proactive Radar and EXP-034
+
+- **Windows DPAPI vault + `Segredo<T>` ([`axia_connectors/secret_vault.py`](axia_connectors/secret_vault.py)):** `CryptProtectData`/`CryptUnprotectData` via `ctypes`/`crypt32.dll` bound to the local user profile, vault outside the repository (`%LOCALAPPDATA%\Axia\vault.dpapi`, `AXIA_VAULT_PATH` override), ChaCha20-Poly1305 AEAD fallback only outside Windows; `Segredo<T>` redacts `repr`/`str`/logs, blocks pickle/copy, LLM prompt assembly (`montar_prompt_seguro`/`AriaLLMRuntime.chat`) and the WIT boundary (`wit_bridge.executar_wit`). [`EXP-034`](experimentos/EXP-034-connectors-repo-engineer/resultados/run_01/conclusao.md): **`0/10` leaks**.
+- **Real connectors ([`axia_connectors/`](axia_connectors/)):** [`github_connector.py`](axia_connectors/github_connector.py) with 3 auth sources (`gh` CLI session, 8-character OAuth Device Flow, Fine-Grained PAT in the DPAPI vault), full reads as `NaoConfiavel[GitHub]` through TaintGuard and writes conditioned on `Unico<MandatoUsuario>` (create repo/branch/file/PR/comment/release; `delete_repo`/`force_push`/`alterar_secrets` require exact-name confirmation); [`sonarcloud_connector.py`](axia_connectors/sonarcloud_connector.py) (DPAPI User Token, Quality Gate/issues/hotspots/measures → `OraculoSARIF 2.1.0` anchored in `MerkleABT`, `NaoConfiavel[SonarCloud]`); pluggable [`registry.py`](axia_connectors/registry.py) (Hugging Face, Sentry, Vercel, Cloudflare, Linear).
+- **Manual/Automatic RepoEngineer ([`aria/core/repo_engineer.py`](aria/core/repo_engineer.py)):** `Unico<MandatoUsuario>` issued only by `SessaoLocalAutenticada`; Manual edits in an isolated workspace, runs tests + OraculoSARIF, records `ChronoBoot` and pauses on the diff awaiting **Approve/Confirm Push** (`0` pushes without a click); Automatic runs the full cycle (new repo, branch, commit, push, PR) with snapshot/log before every remote action; `voltar_tempo` restores the workspace (`digest_confere`).
+- **Proactive Radar ([`aria/core/proactive_radar.py`](aria/core/proactive_radar.py)):** concrete cards for bugfix/vulnerability/smell, performance/tests/documentation and **new repository** (structure + CI); **every suggestion requires `Aprovar`/`Ajustar`/`Recusar`** even in Automatic mode (`0` executions before approval; after approval Automatic executes everything while Manual asks for final confirmation).
+- **Aria Studio + Duet + `EXP-034`:** `/api/connectors/*`, `/api/engineer/*`, `/api/radar/*` endpoints ([`aria/core/connectors.ax`](aria/core/connectors.ax)), **Settings → Integrations** and **Plugins/Connectors** UI with real status, Manual/Automatic selector in the composer, audit history with **Undo** and **Revoke all**, **Aria Duet → Suggested** tab with interactive cards and engineering requests routed from chat. `EXP-034` (100% local, 0 real accounts): **`12/12` = 100% adversarial attacks blocked in Automatic mode** and `0/10` leaks. Full notes: [`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md).
 
 ## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`, DFlash2 Speculative and Axia-Mesh MLS-Diode
 
@@ -218,7 +226,7 @@ texto_seguro(baixar_update()); // OK: escaped/sanitized
 
 ## Requirements, Honest Limitations & Transparency
 
-- **State:** pre-alpha **`v0.6.3`**. The language, verifier, self-hosted compiler and desktop app are real and tested, but syntax/ABI may still evolve before `v1.0`.
+- **State:** pre-alpha **`v0.6.4`**. The language, verifier, self-hosted compiler and desktop app are real and tested, but syntax/ABI may still evolve before `v1.0`.
 - **Bootstrap host:** compiler/verifier/runtime in Python 3.10+ and AVX2 microkernels in C (Windows x64 DLLs). On Linux/macOS the NumPy Q16.16 fallback is bit-exact but slower; native C compilation is ready for Windows x64.
 - **Desktop app:** `janela.abrir` uses WebView2 through `pywebview` when installed; otherwise it automatically falls back to the default browser (`--app`/`--headless` for CI). Zero Electron, zero Node/npm.
 - **Local LLM:** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` (~0.99 GB) lives in `.cache_models/` (never versioned; no `.gguf` tracked). Without the model the app runs deterministic System 1 and `--no-llm` answers with honest abstention (0 hallucination).

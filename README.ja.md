@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.6.3</b> · <b>RMSNorm 対応 G_rms</b>（<code>0%</code> ルーターフリップ、<code>EXP-029d run_03</code>）、<b>MX4Engine Batch 0-MUL</b>（prefill <code>20.9×</code>、RSS ≤ 200 MiB）、<b>DFlash2 Speculative</b> ロスレス K=4..16（<code>EXP-032</code>）、および <b>Axia-Mesh MLS-Diode</b> AEAD アンチ PromptEcho（<code>0.0000 ビット</code>、<code>EXP-033</code>）。</p>
+<p align="center">現行リリース：<b>v0.6.4</b> · <b>Windows DPAPI 保管庫</b> + <code>Segredo&lt;T&gt;</code>、実 <b>GitHub + SonarCloud</b> コネクタ（<code>OraculoSARIF 2.1.0</code>）、Manual/Automatic <b>RepoEngineer</b>（<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>）、<b>プロアクティブ Radar</b>、および <code>EXP-034</code>（<code>0/10</code> 漏洩 · <code>12/12</code> 敵対的ブロック）。</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.4 — Windows DPAPI 保管庫 + GitHub/SonarCloud コネクタ、Manual/Automatic RepoEngineer、プロアクティブ Radar、EXP-034
+
+- **Windows DPAPI 保管庫 + `Segredo<T>`（[`axia_connectors/secret_vault.py`](axia_connectors/secret_vault.py)）：**`ctypes`/`crypt32.dll` 経由の `CryptProtectData`/`CryptUnprotectData` をローカルユーザープロファイルに紐付け、保管庫はリポジトリ外（`%LOCALAPPDATA%\Axia\vault.dpapi`、`AXIA_VAULT_PATH` で上書き可）、Windows 以外のみ ChaCha20-Poly1305 AEAD フォールバック。`Segredo<T>` は `repr`/`str`/ログで自動秘匿、pickle/コピー禁止、LLM プロンプト組立（`montar_prompt_seguro`/`AriaLLMRuntime.chat`）と WIT 境界（`wit_bridge.executar_wit`）でブロック。[`EXP-034`](experimentos/EXP-034-connectors-repo-engineer/resultados/run_01/conclusao.md)：**漏洩 `0/10`**。
+- **実コネクタ（[`axia_connectors/`](axia_connectors/)）：**[`github_connector.py`](axia_connectors/github_connector.py) は 3 つの認証源（`gh` CLI セッション、8 文字 OAuth Device Flow、DPAPI 保管庫の Fine-Grained PAT）、読み取りは常に TaintGuard 経由で `NaoConfiavel[GitHub]`、書き込みは `Unico<MandatoUsuario>` に条件付け（リポジトリ/ブランチ/ファイル/PR/コメント/release 作成、`delete_repo`/`force_push`/`alterar_secrets` は正確な名称確認が必要）；[`sonarcloud_connector.py`](axia_connectors/sonarcloud_connector.py)（DPAPI User Token、Quality Gate/issues/hotspots/measures → `MerkleABT` にアンカーされた `OraculoSARIF 2.1.0`、`NaoConfiavel[SonarCloud]`）；プラグイン可能な [`registry.py`](axia_connectors/registry.py)（Hugging Face、Sentry、Vercel、Cloudflare、Linear）。
+- **Manual/Automatic RepoEngineer（[`aria/core/repo_engineer.py`](aria/core/repo_engineer.py)）：**`Unico<MandatoUsuario>` は `SessaoLocalAutenticada` のみが発行；Manual は隔離ワークスペースで編集し、テスト + OraculoSARIF、`ChronoBoot` 記録後、diff で **承認/プッシュ確認** を待機（クリックなしのプッシュ `0`）；Automatic は全サイクル（新規リポジトリ、ブランチ、コミット、プッシュ、PR）を各リモート操作前のスナップショット/ログ付きで完遂；`voltar_tempo` はワークスペースを復元（`digest_confere`）。
+- **プロアクティブ Radar（[`aria/core/proactive_radar.py`](aria/core/proactive_radar.py)）：**bugfix/脆弱性/smell、パフォーマンス/テスト/ドキュメント、**新規リポジトリ**（構造 + CI）の具体的カードを生成；**すべての提案は Automático でも `Aprovar`/`Ajustar`/`Recusar` が必須**（承認前 `0` 実行、承認後は Automático がすべて実行し Manual は最終確認を求める）。
+- **Aria Studio + Duet + `EXP-034`：**`/api/connectors/*`、`/api/engineer/*`、`/api/radar/*` エンドポイント（[`aria/core/connectors.ax`](aria/core/connectors.ax)）、**設定 → Integrações** と **Plugins/Conectores** の実状態 UI、composer 同期の Manual/Automático セレクタ、**Desfazer** と **Revogar tudo** 付き監査履歴、**Aria Duet → Sugeridas** のインタラクティブカード、チャットからのエンジニアリング要求ルーティング。`EXP-034`（100% ローカル、実アカウント 0 件）：**Automático で敵対的攻撃 `12/12` = 100% ブロック**かつ漏洩 `0/10`。詳細ノート：[`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)。
 
 ## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`、DFlash2 Speculative、Axia-Mesh MLS-Diode
 
@@ -218,7 +226,7 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 
 ## 要件、正直な制限、透明性
 
-- **状態：** プレアルファ **`v0.6.3`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
+- **状態：** プレアルファ **`v0.6.4`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
 - **ブートストラップホスト：** コンパイラ/検証器/ランタイムは Python 3.10+、マイクロカーネルは C AVX2（Windows x64 DLL）。Linux/macOS では NumPy Q16.16 フォールバックがビット一致で動作しますが低速です。ネイティブ C ビルドは Windows x64 対応済みです。
 - **デスクトップアプリ：** `pywebview` がある場合 `janela.abrir` は WebView2 を使用し、ない場合は自動的に既定ブラウザへフォールバックします（CI では `--app`/`--headless`）。Electron ゼロ、Node/npm ゼロ。
 - **ローカル LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（約 0.99 GB）は `.cache_models/` に配置（バージョン管理外、`.gguf` は未追跡）。モデルがない場合アプリは決定論的 System 1 で動作し、`--no-llm` は正直に棄権します（0 幻覚）。

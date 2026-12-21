@@ -32,7 +32,7 @@ fn principais() -> Unit {
     }
     let cmd: Texto = texto(lista_obter(args, 0));
     se cmd == "version" {
-        imprimir("axia_stage2 0.6.3");
+        imprimir("axia_stage2 0.6.4");
         retorne;
     }
     se cmd == "check" {

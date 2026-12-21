@@ -234,19 +234,20 @@ def test_v063_versao_0_6_3_sincronizada_notas_4_idiomas_e_sem_binarios_grandes()
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.6.3"
-    assert aria.__version__ == "0.6.3"
-    assert sistema.AXIA_VERSION == "0.6.3"
-    assert sistema.versao() == "0.6.3"
-    assert 'version = "0.6.3"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.3.md").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.6.4"
+    assert aria.__version__ == "0.6.4"
+    assert sistema.AXIA_VERSION == "0.6.4"
+    assert sistema.versao() == "0.6.4"
+    assert 'version = "0.6.4"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.4.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
-    for tok in ("G_rms", "EXP-029d", "run_03", "EXP-032", "DFlash2", "EXP-033", "MLS-Diode",
-                "Axia-Mesh", "PromptEcho", "0,0000", "256 B", "200 MiB", "0-MUL"):
+    for tok in ("DPAPI", "Segredo", "EXP-034", "GitHub", "SonarCloud", "OraculoSARIF", "RepoEngineer",
+                "Manual", "Radar", "0/10", "12/12", "ChronoBoot"):
         assert tok in notes, tok
     for f in ("README.md", "README.en.md", "README.ja.md", "README.zh-CN.md"):
         txt = (REPO_ROOT / f).read_text(encoding="utf-8")
+        assert "v0.6.4" in txt and "RELEASE_NOTES_v0.6.4.md" in txt, f
         assert "v0.6.3" in txt and "RELEASE_NOTES_v0.6.3.md" in txt, f
         assert "v0.6.2" in txt and "RELEASE_NOTES_v0.6.2.md" in txt, f
     # nenhum binário grande proibido rastreado no git

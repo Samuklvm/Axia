@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.6.3</b> · <b>RMSNorm 感知 G_rms</b>（<code>0%</code> 路由翻转、<code>EXP-029d run_03</code>）、<b>MX4Engine Batch 0-MUL</b>（预填充 <code>20.9×</code>、RSS ≤ 200 MiB）、<b>DFlash2 Speculative</b> 无损 K=4..16（<code>EXP-032</code>）以及 <b>Axia-Mesh MLS-Diode</b> AEAD 抗 PromptEcho（<code>0.0000 比特</code>、<code>EXP-033</code>）。</p>
+<p align="center">当前版本：<b>v0.6.4</b> · <b>Windows DPAPI 保险库</b> + <code>Segredo&lt;T&gt;</code>、真实 <b>GitHub + SonarCloud</b> 连接器（<code>OraculoSARIF 2.1.0</code>）、Manual/Automatic <b>RepoEngineer</b>（<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>）、<b>主动雷达</b> 以及 <code>EXP-034</code>（<code>0/10</code> 泄漏 · <code>12/12</code> 对抗拦截）。</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.4 — Windows DPAPI 保险库 + GitHub/SonarCloud 连接器、Manual/Automatic RepoEngineer、主动雷达与 EXP-034
+
+- **Windows DPAPI 保险库 + `Segredo<T>`（[`axia_connectors/secret_vault.py`](axia_connectors/secret_vault.py)）：**通过 `ctypes`/`crypt32.dll` 调用 `CryptProtectData`/`CryptUnprotectData` 并绑定本地用户配置，保险库位于仓库之外（`%LOCALAPPDATA%\Axia\vault.dpapi`，支持 `AXIA_VAULT_PATH` 覆盖），仅在非 Windows 下使用 ChaCha20-Poly1305 AEAD 回退；`Segredo<T>` 在 `repr`/`str`/日志中自动脱敏，禁止 pickle/复制，并在 LLM 提示装配（`montar_prompt_seguro`/`AriaLLMRuntime.chat`）与 WIT 边界（`wit_bridge.executar_wit`）阻断。[`EXP-034`](experimentos/EXP-034-connectors-repo-engineer/resultados/run_01/conclusao.md)：**`0/10` 泄漏**。
+- **真实连接器（[`axia_connectors/`](axia_connectors/)）：**[`github_connector.py`](axia_connectors/github_connector.py) 支持 3 种认证来源（`gh` CLI 会话、8 位 OAuth Device Flow、DPAPI 保险库中的 Fine-Grained PAT），读取始终经 TaintGuard 标记为 `NaoConfiavel[GitHub]`，写入受 `Unico<MandatoUsuario>` 约束（创建仓库/分支/文件/PR/评论/release；`delete_repo`/`force_push`/`alterar_secrets` 需精确名称确认）；[`sonarcloud_connector.py`](axia_connectors/sonarcloud_connector.py)（DPAPI User Token、Quality Gate/issues/hotspots/measures → 锚定在 `MerkleABT` 的 `OraculoSARIF 2.1.0`、`NaoConfiavel[SonarCloud]`）；可插拔 [`registry.py`](axia_connectors/registry.py)（Hugging Face、Sentry、Vercel、Cloudflare、Linear）。
+- **Manual/Automatic RepoEngineer（[`aria/core/repo_engineer.py`](aria/core/repo_engineer.py)）：**`Unico<MandatoUsuario>` 仅由 `SessaoLocalAutenticada` 签发；Manual 在隔离工作区编辑、运行测试 + OraculoSARIF、记录 `ChronoBoot` 并在 diff 处暂停等待 **批准/确认推送**（未点击 `0` 次推送）；Automatic 端到端执行完整周期（新仓库、分支、提交、推送、PR），每次远程操作前记录快照/日志；`voltar_tempo` 恢复工作区（`digest_confere`）。
+- **主动雷达（[`aria/core/proactive_radar.py`](aria/core/proactive_radar.py)）：**生成 bugfix/漏洞/smell、性能/测试/文档以及**新仓库**（结构 + CI）的具体卡片；**每条建议即使 Automático 模式也必须先 `Aprovar`/`Ajustar`/`Recusar`**（批准前 `0` 次执行；批准后 Automático 执行全部，Manual 请求最终确认）。
+- **Aria Studio + Duet + `EXP-034`：**`/api/connectors/*`、`/api/engineer/*`、`/api/radar/*` 端点（[`aria/core/connectors.ax`](aria/core/connectors.ax)）、**设置 → Integrações** 与 **Plugins/Conectores** 界面显示真实状态、composer 同步的 Manual/Automático 选择器、带 **Desfazer** 与 **Revogar tudo** 的审计历史、**Aria Duet → Sugeridas** 交互卡片以及主聊天中的工程请求路由。`EXP-034`（100% 本地、0 个真实账户）：**`12/12` = 100% 对抗攻击在 Automático 模式被阻断**且 `0/10` 泄漏。完整说明：[`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)。
 
 ## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`、DFlash2 Speculative 与 Axia-Mesh MLS-Diode
 
@@ -218,7 +226,7 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.6.3`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.6.4`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。
