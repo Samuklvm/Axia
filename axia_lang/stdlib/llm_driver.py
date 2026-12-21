@@ -554,6 +554,13 @@ class AriaLLMRuntime:
                 if content.strip():
                     messages.append({"role": str(item["role"]), "content": content})
         messages.append({"role": "user", "content": user_prompt})
+        # v0.6.4: Segredo<T> nunca entra no prompt do modelo neural
+        try:
+            from axia_connectors.secret_vault import validar_sem_segredo
+            for _m in messages:
+                validar_sem_segredo(_m.get("content", ""), f"prompt.{_m.get('role')}")
+        except ImportError:
+            pass
         payload = {
             "messages": messages,
             "temperature": float(temperature),

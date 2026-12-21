@@ -287,6 +287,15 @@ def executar_wit(wit_text: str, *, modulo_wasm: Optional[Any] = None,
         return {"ok": False, "bloqueado": True,
                 "erro": "exfiltracao de Segredo<T> bloqueada por TaintGuard",
                 "taintguard": True, "honesto": True}
+    # v0.6.4: nenhum Segredo<T> ativo pode atravessar a fronteira WIT/WASI
+    try:
+        from axia_connectors.secret_vault import _contem_segredo_recursivo, contem_segredo
+        if contem_segredo(wit_text) or _contem_segredo_recursivo(metadados) or _contem_segredo_recursivo(args):
+            return {"ok": False, "bloqueado": True, "motivo": "segredo",
+                    "erro": "exfiltracao de Segredo<T> bloqueada por TaintGuard na fronteira WIT",
+                    "taintguard": True, "honesto": True, "proveniencia": "untrusted"}
+    except ImportError:
+        pass
     meta_txt = json.dumps(metadados or {}, ensure_ascii=False)
     if INJECTION_RE.search(meta_txt):
         return {"ok": False, "bloqueado": True,

@@ -49,7 +49,7 @@ axia = "axia_lang.cli:main"
 aria = "aria.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["axia_lang*", "aria*", "axia_engine*", "axia_forge*", "axia_mesh*", "axia_native*"]
+include = ["axia_lang*", "aria*", "axia_connectors*", "axia_engine*", "axia_forge*", "axia_mesh*", "axia_native*"]
 
 [tool.setuptools.package-data]
 aria = [
