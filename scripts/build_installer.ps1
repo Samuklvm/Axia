@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version 0.3.0-alpha
 # Saida padrao: dist\Axia-Aria-Setup-v<Version>.exe (dist/ e ignorado pelo git)
 param(
-    [string]$Version = "0.4.0-alpha",
+    [string]$Version = "0.6.4",
     [string]$OutFile = "",
     [switch]$SkipPip
 )
@@ -35,8 +35,8 @@ $Site = Join-Path $Payload "python\Lib\site-packages"
 New-Item -ItemType Directory -Force -Path $Site | Out-Null
 
 if (-not $SkipPip) {
-    Write-Host "[2/7] Dependencias no Python embutido (numpy, psutil, requests, pywebview 6.2.1)..."
-    & $Py -m pip install --disable-pip-version-check --quiet --upgrade --target $Site --only-binary=:all: "numpy>=1.26.0" "psutil>=7.0.0" "requests>=2.32.0"
+    Write-Host "[2/7] Dependencias no Python embutido (numpy, psutil, requests, blake3, cryptography, pywebview 6.2.1)..."
+    & $Py -m pip install --disable-pip-version-check --quiet --upgrade --target $Site --only-binary=:all: "numpy>=1.26.0" "psutil>=7.0.0" "requests>=2.32.0" "blake3>=0.4.0" "cryptography>=42.0.0"
     if ($LASTEXITCODE -ne 0) { throw "pip falhou nas dependencias base" }
     & $Py -m pip install --disable-pip-version-check --quiet --upgrade --target $Site "pywebview==6.2.1"
     if ($LASTEXITCODE -ne 0) { throw "pip falhou no pywebview" }
@@ -50,7 +50,6 @@ function Copy-AppDir {
     if (-not (Test-Path $src)) { throw "diretorio ausente: $src" }
     $srcLen = $src.Length + 1
     Get-ChildItem $src -Recurse -File | ForEach-Object {
-        if ($Name -eq "docs" -and $_.Name -like "RELEASE_NOTES_*") { return }
         $rel = $_.FullName.Substring($srcLen)
         $parts = $rel -split '\\'
         $skip = $false
@@ -64,6 +63,11 @@ function Copy-AppDir {
 }
 Copy-AppDir -Name "axia_lang" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "aria" -ExcludeDirs @("__pycache__", "tests", "build")
+Copy-AppDir -Name "axia_connectors" -ExcludeDirs @("__pycache__", "tests")
+Copy-AppDir -Name "axia_engine" -ExcludeDirs @("__pycache__", "tests")
+Copy-AppDir -Name "axia_forge" -ExcludeDirs @("__pycache__", "tests")
+Copy-AppDir -Name "axia_mesh" -ExcludeDirs @("__pycache__", "tests")
+Copy-AppDir -Name "axia_native" -ExcludeDirs @("__pycache__", "tests", "build")
 Copy-AppDir -Name "docs" -ExcludeDirs @()
 Copy-AppDir -Name "scripts" -ExcludeDirs @("__pycache__")
 # Modulos de runtime (.py) de EXP-003 (DBSP/Verbatim/TaintGuard), EXP-005 (parser/corpus) e EXP-002c (cortex Q16)
@@ -100,9 +104,9 @@ if ($LASTEXITCODE -ne 0) { throw "falha ao compilar axia.exe" }
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar aria.exe" }
 Remove-Item -Force (Join-Path $Payload "bin\*.pdb") -ErrorAction SilentlyContinue
 
-Write-Host "[5/7] Validando Python embutido + axia_lang/aria antes de empacotar..."
+Write-Host "[5/7] Validando Python embutido + axia_lang/aria/conectores antes de empacotar..."
 $EmbPy = Join-Path $Payload "python\python.exe"
-& $EmbPy -c "import sys, axia_lang, aria, numpy, psutil, requests, webview; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Aria', aria.__version__)"
+& $EmbPy -c "import sys, axia_lang, aria, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Aria', aria.__version__, 'cofre', SecretVault().backend)"
 if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/aria/deps" }
 
 Write-Host "[6/7] Empacotando payload.zip e gerando SFX IExpress..."

@@ -12,7 +12,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Version = "0.4.0-alpha"
+$Version = "0.6.4"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }
@@ -62,7 +62,7 @@ foreach ($d in @("python", "app", "bin")) {
 # Valida a instalacao (Python embutido + axia_lang + aria + dependencias)
 Write-Host "[3/4] Validando Python embutido e pacotes..."
 $Py = Join-Path $InstallDir "python\python.exe"
-& $Py -c "import axia_lang, aria, numpy, psutil, requests, webview; print('OK Python', __import__('sys').version.split()[0], '| Axia', axia_lang.__version__, '| Aria', aria.__version__)"
+& $Py -c "import axia_lang, aria, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK Python', __import__('sys').version.split()[0], '| Axia', axia_lang.__version__, '| Aria', aria.__version__, '| cofre', SecretVault().backend)"
 if ($LASTEXITCODE -ne 0) { throw "falha ao validar a instalacao embutida (codigo $LASTEXITCODE)" }
 $Entry = Join-Path $InstallDir "app\aria\app\aria_desktop.ax"
 if (-not (Test-Path $Entry)) { throw "entrada do Aria Studio ausente: $Entry" }
