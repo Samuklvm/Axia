@@ -44,6 +44,7 @@ import numpy as np
 from axia_engine import storage_layout as SL
 from axia_forge import full_nullablate_cot as FN
 from axia_forge import hf_stream as HFS
+from axia_forge import moe_tier0_routing as MTR
 from axia_forge import rans_fast as RF
 from axia_forge import sc_slbf_delta as SC
 from axia_forge import surgical_tier0 as T0
@@ -2671,6 +2672,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
         else:
             hot_sink = PageSink(hot_path, append=True)
             cold_sink = None
+        hot_base_off = int(hot_path.stat().st_size) if hot_path.exists() else 0
+        cold_base_off = int(cold_path.stat().st_size) if (mode == "split" and cold_path.exists()) else 0
         frac_cold = float(info.get("cold_gib", 13.48)) / max(float(info.get("hot_gib", 58.54)) + float(info.get("cold_gib", 13.48)), 1e-9)
         hot_ratio = 1.0 - frac_cold
         headers_cache: Dict[str, Dict[str, Any]] = {}
@@ -2686,6 +2689,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 headers_cache = _enrich_hf_layers(hf_info, [cam], hf_token=hf_token)
             else:
                 headers_cache = {}
+            hot_size_before_layer = int(hot_path.stat().st_size) if hot_path.exists() else 0
+            cold_size_before_layer = int(cold_path.stat().st_size) if (mode == "split" and cold_path.exists()) else 0
             stage_log: List[str] = []
             if reporter:
                 reporter.begin_layer(L)
@@ -2785,19 +2790,23 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 stage_log.append("ABLATE_KS")
                 _checar_pausa_imediata()
                 if reporter:
-                    reporter.start_stage("COMPRESS", f"Camada {L}/{reporter.total_layers} · SC-SLBF-Delta streaming 2 passagens", 0)
-                # COMPRESS streaming: spool de registros por camada
+                    reporter.start_stage("COMPRESS", f"Camada {L}/{reporter.total_layers} · Tier-0 cirúrgico + MoE SC-SLBF 3-Tier", 0)
+                # COMPRESS streaming: spool de registros por camada (Tier-0 individual + MoE SC-SLBF)
                 spool_path = tmp_d / f"spool_L{L}.bin"
                 spool_aberto = spool_path
                 spool = spool_path.open("wb")
                 spool_handle = spool
                 record_count = 0
                 group_summaries: List[Dict[str, Any]] = []
+                tier0_summary: Dict[str, Any] = {"n_tensores": 0, "bytes_raw": 0, "bytes_codec": 0,
+                                                 "bytes": 0, "min_cosseno": 1.0, "bandas": {},
+                                                 "cossenos": []}
                 bytes_entrada = sum(int(t.get("nbytes") or 0) for t in tensores)
-                classified = _classify_tensors(hf_info or {}, cam)
-                total_units = sum(len(v) for v in classified["numeric_groups"].values()) + len(classified["raw"])
+                classified = MTR.classificar_tensores_hf(cam)
+                moe_groups = classified["moe_groups"]
+                total_units = (len(classified["tier0"]) + len(classified["raw"])
+                               + sum(len(v) for v in moe_groups.values()))
                 units_done = 0
-                last_rep_ms = 0.0
 
                 def _progress_compress(phase: str, cur: int, tot: int, group_key: str, pcur: int, ptot: int):
                     nonlocal units_done
@@ -2806,111 +2815,134 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     frac = (units_done + (pcur / max(1, ptot))) / max(1, total_units)
                     sub = max(0.0, min(100.0, 100.0 * frac))
                     reporter.update_stage("COMPRESS", sub,
-                                          f"Camada {L}/{reporter.total_layers} · SC-SLBF {phase} · grupo {group_key} · especialista {cur}/{tot}",
+                                          f"Camada {L}/{reporter.total_layers} · {phase} · grupo {group_key} · {cur}/{tot}",
                                           expert_current=cur, expert_total=tot)
 
-                for gkey, descs in classified["numeric_groups"].items():
-                    gshape = descs[0]["shape"]
+                # ---------- 1) Tier-0 INDIVIDUAL (nunca agrupa projeções distintas) ----------
+                for idx_t0, desc_t0 in enumerate(classified["tier0"]):
+                    _checar_pausa_imediata()
+                    rd_t0 = readers.get(desc_t0["shard"])
+                    enc = MTR.comprimir_tier0_tensor(desc_t0, rd_t0)
+                    if enc["cos"] < MTR.TIER0_HARD_MIN_COS:
+                        raise RuntimeError(f"Camada {L}: Tier-0 {desc_t0['name']} cosseno {enc['cos']:.6f} < 0.98 (proibido)")
+                    if enc["cos"] < MTR.TIER0_MIN_COS - 1e-9:
+                        raise RuntimeError(f"Camada {L}: Tier-0 {desc_t0['name']} cosseno {enc['cos']:.6f} < 0.990")
+                    spool.write(MTR.serialize_tier0_record(L, desc_t0, enc))
+                    record_count += 1
+                    tier0_summary["n_tensores"] += 1
+                    tier0_summary["bytes_raw"] += int(enc["bytes_raw"])
+                    tier0_summary["bytes_codec"] += int(enc["bytes"])
+                    tier0_summary["bytes"] = tier0_summary["bytes_codec"]
+                    tier0_summary["min_cosseno"] = min(tier0_summary["min_cosseno"], float(enc["cos"]))
+                    tier0_summary["bandas"][enc["tier"]] = tier0_summary["bandas"].get(enc["tier"], 0) + 1
+                    tier0_summary["cossenos"].append({"tensor": desc_t0["name"], "shape": desc_t0["shape"],
+                                                      "orig_dtype": desc_t0["dtype"], "codec": enc["codec"],
+                                                      "tier": enc["tier"], "cosseno": round(float(enc["cos"]), 6),
+                                                      "bytes_raw": int(enc["bytes_raw"]), "bytes_codec": int(enc["bytes"])})
+                    units_done += 1
+                    _progress_compress("Tier-0", idx_t0 + 1, len(classified["tier0"]), desc_t0["name"], 1, 1)
+                # ---------- 1b) Tier-0 raw não-numérico (individual, rANS lossless) ----------
+                for desc_raw in classified["raw"]:
+                    _checar_pausa_imediata()
+                    rd_raw = readers.get(desc_raw["shard"])
+                    if rd_raw is None:
+                        raise ValueError(f"reader ausente para tensor raw {desc_raw['name']}")
+                    raw_bytes = rd_raw.read_raw(desc_raw["name"])
+                    blob_r, meta_rr = RF.rans_encode_fast(raw_bytes, mode="auto")
+                    if len(blob_r) >= len(raw_bytes):
+                        blob_r = raw_bytes
+                        mode_rr = "raw"
+                    else:
+                        mode_rr = meta_rr.get("mode") or "rans"
+                    meta_t = {"tipo": "tier0", "layer": L, "tensor": desc_raw["name"],
+                              "tensor_name": desc_raw["name"], "shape": desc_raw["shape"],
+                              "orig_dtype": desc_raw["dtype"], "tier": "tier0_band0", "storage": "hot",
+                              "codec": f"{desc_raw['dtype']}-{mode_rr}", "cosseno": 1.0,
+                              "bytes_raw": len(raw_bytes), "bytes_codec": len(blob_r),
+                              "params": {"mode": mode_rr, "lossless": True}}
+                    spool.write(MTR._pack(meta_t, [("data", blob_r)]))
+                    record_count += 1
+                    units_done += 1
+                    _progress_compress("Tier-0 raw", 1, 1, desc_raw["name"], 1, 1)
+                # ---------- 2) Especialistas MoE U8 MXFP4 -> SC-SLBF-Delta 3-Tier ----------
+                for gkey, descs in moe_groups.items():
+                    _checar_pausa_imediata()
+                    gshape = list(descs[0]["shape"])
                     comp = SC.SCSLBFDelta(profile)
                     gcounter = {"n": 0}
 
                     def _read_group(local_id: int, _descs=descs):
                         _checar_pausa_imediata()
-                        d = _descs[local_id]
-                        rd = readers.get(d["shard"])
-                        if rd is not None:
-                            if d.get("slice") is None:
-                                return rd.read(d["name"])
-                            arr = rd.read_rows(d["name"], int(d["slice"]), 1)
-                            return arr.reshape(tuple(d["shape"]))
-                        # fallback local legado: arquivo .bin (tensor shape) via memmap
-                        lp = local_by_shard.get(d["shard"])
-                        if lp and Path(lp).exists():
-                            raw_n = int(np.prod(d["shape"])) * (2 if d["dtype"] == "BF16" else 4)
-                            arr = np.fromfile(lp, dtype="<u2", count=raw_n // 2)
-                            return HFS.raw_to_float32(arr.tobytes(), d["dtype"], d["shape"])
-                        raise ValueError(f"shard {d['shard']} não legível como safetensors")
+                        d_l = _descs[local_id]
+                        rd_l = readers.get(d_l["shard"])
+                        if rd_l is None:
+                            raise ValueError(f"reader ausente para especialista {d_l['expert']} ({d_l['packed_name']})")
+                        pk = rd_l.read_raw(d_l["packed_name"])
+                        sk = rd_l.read_raw(d_l["scale_name"])
+                        return T0.decodificar_mxfp4_packed_u8(pk, sk, d_l["packed_shape"], d_l["scale_shape"])
+
+                    def _read_raw_sec(local_id: int, _descs=descs):
+                        _checar_pausa_imediata()
+                        d_l = _descs[local_id]
+                        rd_l = readers.get(d_l["shard"])
+                        if rd_l is None:
+                            raise ValueError(f"reader ausente para seção MXFP4 de {d_l['packed_name']}")
+                        pk = rd_l.read_raw(d_l["packed_name"])
+                        sk = rd_l.read_raw(d_l["scale_name"])
+                        return {"codec": "MXFP4-E2M1-original", "packed": pk, "scales": sk,
+                                "n": int(d_l["shape"][0]) * int(d_l["shape"][1]),
+                                "nb": int(d_l["shape"][0]) * int(d_l["shape"][1]) // 32,
+                                "shape": list(d_l["shape"]), "bytes": len(pk) + len(sk)}
 
                     def _emit(local_id: int, tipo: str, payload: Dict[str, Any], meta: Dict[str, Any],
-                              _gkey=gkey, _comp=comp):
+                              _gkey=gkey, _descs=descs):
                         nonlocal record_count
                         _checar_pausa_imediata()
-                        spool.write(_serialize_sc_record(_gkey, local_id, tipo, payload, meta))
+                        d_em = _descs[local_id]
+                        rec_bytes, _nb = MTR.serialize_moe_record(L, _gkey, d_em, tipo, payload, meta)
+                        spool.write(rec_bytes)
                         record_count += 1
                         gcounter["n"] += 1
-                        if reporter and (gcounter["n"] % 16 == 0):
-                            _progress_compress("Passagem 2", gcounter["n"], len(descs), _gkey,
-                                               gcounter["n"], len(descs))
-
-                    g_progress_state = {"p1": 0, "p2": 0}
 
                     def _on_prog(ev: Dict[str, Any], _gkey=gkey, _descs=descs):
                         _checar_pausa_imediata()
                         if not reporter:
                             return
                         if ev.get("fase") == "pass1":
-                            _progress_compress("Passagem 1", ev["expert_current"], ev["expert_total"],
+                            _progress_compress("MoE Passagem 1 (esboço)", ev["expert_current"], ev["expert_total"],
                                                _gkey, ev["expert_current"], ev["expert_total"])
                         else:
-                            _progress_compress("Passagem 2", ev["expert_current"], ev["expert_total"],
+                            _progress_compress("MoE Passagem 2 (bases/T-CSD)", ev["expert_current"], ev["expert_total"],
                                                _gkey, ev["expert_current"], ev["expert_total"])
 
-                    sumr = comp.comprimir_streaming(
-                        list(range(len(descs))), _read_group, shape=gshape,
-                        r=None, semente=6501,
-                        max_candidate_bytes=192 * 1024 * 1024,
-                        max_basis_bytes=96 * 1024 * 1024,
-                        max_tier0_bytes=128 * 1024 * 1024,
-                        on_progress=_on_prog, progress_every=16, emitir=_emit,
-                        manter_reconstrucao=False,
+                    raw_by_id = {i: int(dd.get("bytes_source_mxfp4") or 0) for i, dd in enumerate(descs)}
+                    _perfil_kimi = (str(profile).lower() == "72gib")
+                    sumr = comp.comprimir_streaming_moe(
+                        list(range(len(descs))), _read_group, _read_raw_sec, shape=gshape,
+                        super_top_k=int(info.get("H_super", 8)) if _perfil_kimi else None,
+                        K_bases=int(info.get("K_bases", 14)) if _perfil_kimi else None,
+                        M_residual=int(info.get("M_residual", 578)) if _perfil_kimi else None,
+                        rank=int(info.get("tcsd_rank", 64)) if _perfil_kimi else None,
+                        raw_bytes_by_id=raw_by_id, on_progress=_on_prog, progress_every=8,
+                        emitir=_emit, semente=6501,
                     )
                     units_done += len(descs)
                     group_summaries.append({
-                        "grupo": gkey, "n_matrizes": len(descs), "shape": gshape,
-                        "K_bases": sumr.get("K_bases"), "n_super": sumr.get("n_super"),
+                        "grupo": gkey, "tipo": "moe_mxfp4_slbf", "n_matrizes": len(descs),
+                        "shape": gshape, "n_super": sumr.get("n_super"), "K_bases": sumr.get("K_bases"),
                         "M_residual": sumr.get("M_residual"), "tail": sumr.get("tail"),
-                        "bytes": sumr.get("bytes"), "bytes_raw_bf16": sumr.get("bytes_raw_bf16"),
+                        "rank": sumr.get("rank"), "bpw_fatores_medio": sumr.get("bpw_fatores_medio"),
+                        "codec_fatores": sumr.get("codec_fatores"),
+                        "bytes": sumr.get("bytes"), "bytes_super": sumr.get("super_bytes"),
+                        "bytes_bases": sumr.get("bases_bytes"), "bytes_residual": sumr.get("residual_bytes"),
+                        "bytes_tail": sumr.get("tail_bytes"), "bytes_alpha": sumr.get("alpha_bytes"),
+                        "bytes_raw_mxfp4": sumr.get("bytes_raw_mxfp4"),
+                        "bytes_raw_bf16": sumr.get("bytes_raw_bf16"),
+                        "taxa_compressao": sumr.get("taxa_compressao"),
                         "erro_quadratico_relativo": sumr.get("erro_quadratico_relativo"),
                         "cosseno_saida": sumr.get("cosseno_saida"),
-                        "tier0_ok": bool(sumr.get("tier0") and sumr["tier0"].get("banda0_lossless")),
                         "streaming": True, "passes": 2,
                     })
-                # tensores raw (U8 packed, escalas, 1D, etc.) em streaming por chunks
-                for desc in classified["raw"]:
-                    _checar_pausa_imediata()
-                    rd = readers.get(desc["shard"])
-                    if rd is None:
-                        # tenta armazenar bytes crus do arquivo local
-                        lp = local_by_shard.get(desc["shard"])
-                        if lp and Path(lp).exists():
-                            with Path(lp).open("rb") as ff:
-                                ci = 0
-                                while True:
-                                    _checar_pausa_imediata()
-                                    chunk = ff.read(4 << 20)
-                                    if not chunk:
-                                        break
-                                    comp_b, meta_r = RF.rans_encode_fast(chunk, mode="auto")
-                                    if len(comp_b) >= len(chunk):
-                                        comp_b = chunk; mode_r = "raw"
-                                    else:
-                                        mode_r = meta_r.get("mode") or "rans"
-                                    spool.write(_serialize_raw_chunk(desc, ci, comp_b, len(chunk), mode_r))
-                                    record_count += 1; ci += 1
-                    else:
-                        ci = 0
-                        for chunk in rd.iter_raw(desc["name"], chunk_bytes=4 << 20):
-                            _checar_pausa_imediata()
-                            comp_b, meta_r = RF.rans_encode_fast(chunk, mode="auto")
-                            if len(comp_b) >= len(chunk):
-                                comp_b = chunk; mode_r = "raw"
-                            else:
-                                mode_r = meta_r.get("mode") or "rans"
-                            spool.write(_serialize_raw_chunk(desc, ci, comp_b, len(chunk), mode_r))
-                            record_count += 1; ci += 1
-                    units_done += 1
-                    if reporter:
-                        _progress_compress("raw", 1, 1, desc["name"], 1, 1)
                 # fecha readers
                 for rd in readers.values():
                     if rd is not None:
@@ -2919,76 +2951,129 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         except Exception:
                             pass
                 readers_abertos = {}
-                # registro final da camada
+                # registro final da camada (hot)
                 spool.write(pack_record({"tipo": "layer_end", "layer": L, "modelo": idx_model,
-                                         "fonte": "safetensors_real", "tensores": len(tensores)}, []))
+                                         "fonte": "safetensors_real", "tensores": len(tensores),
+                                         "storage": "hot"}, []))
                 record_count += 1
                 _fsync_file(spool)
                 spool.close()
                 spool_aberto = None
                 spool_handle = None
                 comp_bytes_layer = spool_path.stat().st_size
-                # APPEND_PAGES: roteia registros inteiros hot/cold por razão do perfil
-                # (a partir daqui não se aborta no meio: sela páginas + estado atomicamente)
+                # APPEND_PAGES: roteia por `storage` explícito (hot/cold) e monta índice de reconstrução
                 _checar_pausa_imediata()
                 if reporter:
                     reporter.start_stage("APPEND_PAGES", f"Camada {L}/{reporter.total_layers} · selando páginas 256 KiB (BLAKE3)", 0)
                 hot_added = cold_added = 0
                 hot_pages_added = cold_pages_added = 0
-                if mode == "split":
-                    assert hot_sink is not None and cold_sink is not None
-                    hot_tgt = comp_bytes_layer * hot_ratio
-                    pos_acc = 0
-                    with spool_path.open("rb") as fp:
-                        while True:
-                            rec = unpack_record(fp)
-                            if rec is None:
-                                break
-                            meta_r, blobs_r, rec_len = rec
-                            raw_rec = pack_record({k: v for k, v in meta_r.items() if k != "blobs"},
-                                                  [(b["name"], blobs_r[b["name"]]) for b in meta_r.get("blobs", [])])
-                            # usa o tamanho real do registro original para decisão
-                            actual_len = 4 + len(json.dumps({k: v for k, v in meta_r.items() if k != "blobs"}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) + sum(len(v) for v in blobs_r.values())
-                            orig_hdr_len = rec_len - sum(len(v) for v in blobs_r.values())
-                            actual_len = orig_hdr_len + sum(len(v) for v in blobs_r.values())
-                            send_cold = (pos_acc >= hot_tgt) or (meta_r.get("tipo") == "layer_end" and cold_added == 0)
-                            if send_cold:
-                                cold_sink.write(raw_rec); cold_added += actual_len
+                layer_recon: List[Dict[str, Any]] = []
+                hot_tgt = comp_bytes_layer * hot_ratio
+                pos_acc = 0
+                with spool_path.open("rb") as fp:
+                    while True:
+                        rec = unpack_record(fp)
+                        if rec is None:
+                            break
+                        meta_r, blobs_r, rec_len = rec
+                        raw_rec = pack_record({k: v for k, v in meta_r.items() if k != "blobs"},
+                                              [(b["name"], blobs_r[b["name"]]) for b in meta_r.get("blobs", [])])
+                        storage_r = str(meta_r.get("storage") or "")
+                        if mode == "split":
+                            if storage_r == "cold":
+                                send_cold = True
+                            elif storage_r == "hot":
+                                send_cold = False
                             else:
-                                hot_sink.write(raw_rec); hot_added += actual_len
-                            pos_acc += actual_len
-                    hot_sink.flush(); cold_sink.flush()
+                                send_cold = (pos_acc >= hot_tgt) or (meta_r.get("tipo") == "layer_end" and cold_added == 0)
+                        else:
+                            send_cold = False
+                        if send_cold and cold_sink is not None:
+                            off_rec = cold_base_off + cold_sink.bytes_written + len(cold_sink._buf)
+                            cold_sink.write(raw_rec)
+                            cold_added += len(raw_rec)
+                            storage_real = "cold"
+                        else:
+                            off_rec = hot_base_off + hot_sink.bytes_written + len(hot_sink._buf)
+                            hot_sink.write(raw_rec)
+                            hot_added += len(raw_rec)
+                            storage_real = "hot"
+                        if meta_r.get("tier"):
+                            layer_recon.append(MTR.entrada_reconstrucao(meta_r, off_rec, len(raw_rec), storage_real))
+                        pos_acc += len(raw_rec)
+                hot_sink.flush()
+                if cold_sink is not None:
+                    cold_sink.flush()
+                hot_after_file = hot_path.stat().st_size if hot_path.exists() else 0
+                cold_after_file = cold_path.stat().st_size if (mode == "split" and cold_path.exists()) else 0
+                hot_layer_bytes = max(0, int(hot_after_file - hot_size_before_layer))
+                cold_layer_bytes = max(0, int(cold_after_file - cold_size_before_layer))
+                try:
+                    orcamento = MTR.verificar_orcamento_camada(L, hot_layer_bytes, cold_layer_bytes, profile)
+                except MTR.LayerBudgetError:
+                    # remove páginas da camada recusada (não sela estado; aborta imediatamente)
+                    for sk_sink, sz_prev in ((hot_sink, hot_size_before_layer), (cold_sink, cold_size_before_layer)):
+                        if sk_sink is not None:
+                            try:
+                                sk_sink._f.flush()
+                                sk_sink._f.truncate(int(sz_prev))
+                                sk_sink._f.seek(0, 2)
+                            except Exception:
+                                pass
+                            sk_sink.hashes.clear()
+                            sk_sink._buf.clear()
+                    raise
+                if mode == "split":
                     hot_pages_added = hot_sink.pages_written
                     cold_pages_added = cold_sink.pages_written
-                    # zera contadores de páginas do sink (hashes são drenados abaixo)
-                else:
-                    with spool_path.open("rb") as fp:
-                        while True:
-                            rec = unpack_record(fp)
-                            if rec is None:
-                                break
-                            meta_r, blobs_r, _ = rec
-                            raw_rec = pack_record({k: v for k, v in meta_r.items() if k != "blobs"},
-                                                  [(b["name"], blobs_r[b["name"]]) for b in meta_r.get("blobs", [])])
-                            hot_sink.write(raw_rec); hot_added += len(raw_rec)
-                    hot_sink.flush()
                 # drena hashes novos dos sinks
-                new_hot_pages = len(hot_sink.hashes)
-                new_cold_pages = len(cold_sink.hashes) if cold_sink is not None else 0
-                hot_hashes.extend(hot_sink.hashes); hot_sink.hashes = []
+                hot_hashes.extend(hot_sink.hashes)
+                hot_sink.hashes = []
                 if cold_sink is not None:
-                    cold_hashes.extend(cold_sink.hashes); cold_sink.hashes = []
-                stage_log.append("COMPRESS"); stage_log.append("APPEND_PAGES")
+                    cold_hashes.extend(cold_sink.hashes)
+                    cold_sink.hashes = []
+                # índice de reconstrução estruturado da camada (axia-recon-v1)
+                recon_name = f"{pkg_name}.reconstruction.L{L:03d}.json"
+                recon_path = out_p / recon_name
+                counts_recon: Dict[str, int] = {}
+                for e_r in layer_recon:
+                    counts_recon[str(e_r.get("tier"))] = counts_recon.get(str(e_r.get("tier")), 0) + 1
+                recon_doc = {"format": MTR.RECON_FORMAT, "package": pkg_name, "model": idx_model,
+                             "layer": L, "profile": info["id"], "storage_mode": mode,
+                             "hot_file": hot_path.name,
+                             "cold_file": (cold_path.name if mode == "split" else None),
+                             "hot_layer_bytes": hot_layer_bytes, "cold_layer_bytes": cold_layer_bytes,
+                             "total_layer_bytes": hot_layer_bytes + cold_layer_bytes,
+                             "counts": counts_recon, "entries": layer_recon}
+                recon_raw = json.dumps(recon_doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                recon_tmp = recon_path.with_name(recon_path.name + ".tmp")
+                with recon_tmp.open("wb") as f_r:
+                    f_r.write(recon_raw)
+                    _fsync_file(f_r)
+                os.replace(recon_tmp, recon_path)
+                recon_b3 = _b3(recon_raw)
+                stage_log.append("COMPRESS")
+                stage_log.append("APPEND_PAGES")
                 try:
                     spool_path.unlink()
                 except Exception:
                     pass
                 extra_info = {"modo": "safetensors_streaming", "tensores": len(tensores),
-                              "grupos": group_summaries, "registros": record_count,
-                              "attnres": fwd, "hot_payload_bytes": hot_added, "cold_payload_bytes": cold_added,
+                              "grupos": group_summaries, "tier0": tier0_summary,
+                              "registros": record_count, "attnres": fwd,
+                              "hot_payload_bytes": hot_added, "cold_payload_bytes": cold_added,
+                              "hot_layer_bytes": hot_layer_bytes, "cold_layer_bytes": cold_layer_bytes,
+                              "total_layer_bytes": hot_layer_bytes + cold_layer_bytes,
+                              "orcamento": orcamento,
+                              "reconstruction_file": recon_name,
+                              "reconstruction_entries": len(layer_recon),
+                              "reconstruction_counts": counts_recon,
+                              "reconstruction_blake3": recon_b3,
                               "fonte": idx.get("source") or (hf_info or {}).get("source")}
                 if verbose:
-                    print(f"[forge-real] L{L} ok · {len(tensores)} tensores · comp={comp_bytes_layer}B", flush=True)
+                    print(f"[forge-real] L{L} ok · {len(tensores)} tensores · tier0_min_cos={tier0_summary['min_cosseno']:.5f} · "
+                          f"moe_grupos={len(group_summaries)} · hot={hot_layer_bytes/1e9:.3f}GB cold={cold_layer_bytes/1e9:.3f}GB · "
+                          f"comp={comp_bytes_layer}B · recon_entries={len(layer_recon)}", flush=True)
             else:
                 # ------------------ CAMINHO LEGADO SINTÉTICO EXPLÍCITO ------------------
                 stage_log.append("FETCH")
@@ -3195,6 +3280,12 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
         mroot = merkle_root(list(final.get("hot_page_hashes", [])) + list(final.get("cold_page_hashes", [])))
         hot_rel = hot_path.name
         cold_rel = cold_path.name
+        recon_files: Dict[str, str] = {}
+        recon_entries_total = 0
+        for li in layers_info_final:
+            if li.get("reconstruction_file"):
+                recon_files[str(li["layer"])] = str(li["reconstruction_file"])
+                recon_entries_total += int(li.get("reconstruction_entries") or 0)
         manifest = {
             "magic": AXPKG65_MAGIC.decode("ascii"), "format": "axpkg-v6.5",
             "pipeline_version": "0.6.6", "relocatable": True,
@@ -3215,6 +3306,9 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
             "stage_loop": list(STAGES),
             "fetcher_stats": final.get("fetcher", {}),
             "layers_info": layers_info_final,
+            "reconstruction": {"format": MTR.RECON_FORMAT, "dir": str(out_p), "files": recon_files,
+                               "entries_total": int(recon_entries_total),
+                               "layers_indexed": sorted(int(k) for k in recon_files.keys())},
             "fonte_pipeline": "safetensors_real" if is_hf else "sintetico_legado",
             "hf": ({"repo_id": hf_info.get("repo_id"), "total_size_meta": (hf_info.get("metadata") or {}).get("total_size"),
                     "shards": len(hf_info.get("shards") or {}), "weight_map_tensors": len(hf_info.get("weight_map") or {})}

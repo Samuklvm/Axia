@@ -257,9 +257,16 @@ def _mk_safetensors(path: Path, tensors: dict, dtype: str = "BF16") -> Path:
     header = {"__metadata__": {"format": "pt"}}
     blobs = []
     off = 0
-    for name, arr in tensors.items():
+    for name, val in tensors.items():
+        dt = dtype
+        arr = val
+        if isinstance(val, tuple) and len(val) == 2 and isinstance(val[1], str):
+            arr, dt = val
         a = np.asarray(arr)
-        if dtype == "BF16":
+        if dt == "U8":
+            raw = np.ascontiguousarray(a, dtype=np.uint8).tobytes()
+            dt = "U8"
+        elif dt == "BF16":
             u = np.ascontiguousarray(a, dtype="<f4").view("<u4")
             raw = (((u + np.uint32(0x8000)) >> np.uint32(16)).astype("<u2")).tobytes()
             dt = "BF16"
@@ -282,15 +289,21 @@ def _mk_hf_index(root: Path) -> Path:
         "model.layers.0.self_attn.k_proj.weight": rng.normal(0, 0.2, (6, 12)).astype(np.float32),
     })
     l1 = _mk_safetensors(root / "model-00002-of-00002.safetensors", {
-        "model.layers.1.mlp.experts.0.gate_proj.weight": rng.normal(0, 0.2, (6, 12)).astype(np.float32),
-        "model.layers.1.mlp.experts.1.gate_proj.weight": rng.normal(0, 0.2, (6, 12)).astype(np.float32),
+        "model.layers.1.self_attn.q_proj.weight": rng.normal(0, 0.2, (6, 12)).astype(np.float32),
+        "model.layers.1.mlp.experts.0.w1.weight_packed": (rng.integers(0, 256, (8, 16), dtype=np.uint8), "U8"),
+        "model.layers.1.mlp.experts.0.w1.weight_scale": (np.full((8, 1), 124, dtype=np.uint8), "U8"),
+        "model.layers.1.mlp.experts.1.w1.weight_packed": (rng.integers(0, 256, (8, 16), dtype=np.uint8), "U8"),
+        "model.layers.1.mlp.experts.1.w1.weight_scale": (np.full((8, 1), 124, dtype=np.uint8), "U8"),
         "model.layers.1.input_layernorm.weight": rng.normal(0, 1.0, (12,)).astype(np.float32),
     })
     weight_map = {
         "model.layers.0.self_attn.q_proj.weight": l0.name,
         "model.layers.0.self_attn.k_proj.weight": l0.name,
-        "model.layers.1.mlp.experts.0.gate_proj.weight": l1.name,
-        "model.layers.1.mlp.experts.1.gate_proj.weight": l1.name,
+        "model.layers.1.self_attn.q_proj.weight": l1.name,
+        "model.layers.1.mlp.experts.0.w1.weight_packed": l1.name,
+        "model.layers.1.mlp.experts.0.w1.weight_scale": l1.name,
+        "model.layers.1.mlp.experts.1.w1.weight_packed": l1.name,
+        "model.layers.1.mlp.experts.1.w1.weight_scale": l1.name,
         "model.layers.1.input_layernorm.weight": l1.name,
     }
     ip = root / "model.safetensors.index.json"
@@ -313,17 +326,17 @@ def test_pause_now_durante_compress_preserva_camadas_seladas_e_retoma_sem_rebaix
     hot_path = Path(r0["hot_path"]); cold_path = Path(r0["cold_path"])
     size_l0 = (hot_path.stat().st_size, cold_path.stat().st_size)
 
-    # 2) camada 1: ao iniciar COMPRESS, cria forge.pause_now e tenta ler o 1º tensor
-    orig = SC.SCSLBFDelta.comprimir_streaming
+    # 2) camada 1: ao iniciar COMPRESS dos especialistas MoE, cria forge.pause_now e lê o 1º expert
+    orig = SC.SCSLBFDelta.comprimir_streaming_moe
     chamadas = {"n": 0}
 
-    def _wrap(self, expert_ids, read_expert, **kwargs2):
+    def _wrap(self, expert_ids, read_expert, read_raw_section, shape, **kwargs2):
         chamadas["n"] += 1
         (temp / "forge.pause_now").write_text("pausar no meio da compressão", encoding="utf-8")
         read_expert(sorted(int(i) for i in expert_ids)[0])  # _read_group detecta forge.pause_now
-        return orig(self, expert_ids, read_expert, **kwargs2)
+        return orig(self, expert_ids, read_expert, read_raw_section, shape, **kwargs2)
 
-    monkeypatch.setattr(SC.SCSLBFDelta, "comprimir_streaming", _wrap)
+    monkeypatch.setattr(SC.SCSLBFDelta, "comprimir_streaming_moe", _wrap)
     r1 = LF.forjar_local_k31(idx, tmp_path / "out", layers="0..1", model="demo/turbo", **kw)
     assert chamadas["n"] == 1
     assert r1["ok"] is True and r1["paused"] is True and r1["pause_now"] is True
@@ -344,7 +357,7 @@ def test_pause_now_durante_compress_preserva_camadas_seladas_e_retoma_sem_rebaix
     assert prog["overall_pct"] == 50.0
 
     # 3) retomada: remove flag, reusa shard já baixado e conclui L1 com BLAKE3 válido
-    monkeypatch.setattr(SC.SCSLBFDelta, "comprimir_streaming", orig)
+    monkeypatch.setattr(SC.SCSLBFDelta, "comprimir_streaming_moe", orig)
     (temp / "forge.pause_now").unlink()
     r2 = LF.forjar_local_k31(idx, tmp_path / "out", layers="0..1", model="demo/turbo", **kw)
     assert r2["ok"] is True and r2["paused"] is False and r2["layers_done"] == [0, 1]

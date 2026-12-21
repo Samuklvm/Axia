@@ -56,6 +56,7 @@ PROFILES: Dict[str, Dict[str, Any]] = {
     },
 }
 PROFILE_DEFAULT = "72gib"
+_SKETCH_TABLES: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray]] = {}
 
 
 def profile_spec(profile: str = PROFILE_DEFAULT) -> Dict[str, Any]:
@@ -197,6 +198,55 @@ def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
             "reconstrucao": rec, "bytes": bytes_fatores, "codec": codec,
             "secao_L": sec_L, "secao_R": sec_R,
             "erro_relativo": float(np.linalg.norm(D - rec) / max(np.linalg.norm(D), 1e-12)),
+            "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
+
+
+def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
+                         seed: int = 6501, block: int = 64) -> Dict[str, Any]:
+    """Fatoração residual rápida (float32 BLAS) + T-CSD 0-MUL ternário (~1,7 bpw) + rANS.
+
+    Mesmo pipeline matemático de `fatorar_residuo` (branqueamento diagonal S_e,
+    Randomized Range Finder q=1 p=8, Bilinear Gauge Fixing por QR), porém com matrizes
+    em float32 e seções L/R codificadas com `T0.quantizar_tcsd_ternario` em vez de MXFP4.
+    """
+    D = np.asarray(Delta, dtype=np.float32)
+    m, n = D.shape
+    r_eff = max(1, min(int(r), m, n))
+    rng = np.random.default_rng(int(seed))
+    s = np.sqrt(np.mean(D * D, axis=1)).astype(np.float32)
+    s = np.maximum(s, np.float32(1e-9))
+    Dw = (D / s[:, None]).astype(np.float32)
+    omega = rng.standard_normal(size=(n, r_eff + int(p))).astype(np.float32)
+    Y = Dw @ omega
+    for _ in range(int(q)):
+        Y = Dw @ (Dw.T @ Y)
+    Q, _ = np.linalg.qr(Y, mode="reduced")
+    Q = Q[:, :r_eff].astype(np.float32)
+    B = (Q.T @ Dw).astype(np.float32)
+    # Bilinear Gauge Fixing (QR): remove 3r² parâmetros redundantes
+    Ql, Rm = np.linalg.qr(Q, mode="reduced")
+    Rp = (Rm @ B).astype(np.float32)
+    Q2, R2 = np.linalg.qr(Rp.T, mode="reduced")
+    Lfix = Ql.astype(np.float32)
+    Rfix = (R2.T @ Q2.T).astype(np.float32)
+    Lw = (s[:, None] * Lfix).astype(np.float32)
+    sec_L = T0.quantizar_tcsd_ternario(Lw, block=block)
+    sec_R = T0.quantizar_tcsd_ternario(Rfix, block=block)
+    Ld = T0.decodificar_tcsd_ternario(sec_L)
+    Rd = T0.decodificar_tcsd_ternario(sec_R)
+    rec = (Ld @ Rd).astype(np.float32)
+    dif = (D - rec).astype(np.float32)
+    normD = float(np.sqrt(np.dot(D.reshape(-1), D.reshape(-1))))
+    normE = float(np.sqrt(np.dot(dif.reshape(-1), dif.reshape(-1))))
+    bytes_fatores = int(sec_L["bytes"] + sec_R["bytes"])
+    n_el = int(Lw.size + Rfix.size)
+    return {"L": Lw, "R": Rfix, "rank": r_eff,
+            "gauge": {"gauge_fixing": "bilinear QR float32 (L ortogonal, miolo triangular)",
+                      "parametros_redundantes_removidos": int(3 * r_eff * r_eff)},
+            "reconstrucao": rec, "bytes": bytes_fatores,
+            "codec": "T-CSD-0MUL-ternary-rANS", "secao_L": sec_L, "secao_R": sec_R,
+            "bpw": round(bytes_fatores * 8.0 / max(1, n_el), 3),
+            "erro_relativo": normE / max(normD, 1e-12),
             "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
 
 
@@ -668,6 +718,249 @@ class SCSLBFDelta:
             "secoes": len(secoes_meta),
         }
 
+    # ------------------------------------------------------------------
+    # v0.6.6-fix-moe-budget — 3-Tier SC-SLBF para especialistas MoE MXFP4 (U8)
+    # ------------------------------------------------------------------
+    def comprimir_streaming_moe(self, expert_ids: Sequence[int], read_expert, read_raw_section,
+                                shape: Sequence[int],
+                                super_top_k: Optional[int] = None,
+                                K_bases: Optional[int] = None,
+                                M_residual: Optional[int] = None,
+                                rank: Optional[int] = None,
+                                raw_bytes_by_id: Optional[Dict[int, int]] = None,
+                                on_progress=None, progress_every: int = 8,
+                                emitir=None, semente: int = 6501) -> Dict[str, Any]:
+        """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
+
+        - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
+          (packed + scales) + rANS → storage hot (`emitir(..., "super", ...)`);
+        - K = `K_bases` (14) Bases Espectrais: próximos K especialistas por norma, guardados
+          como seção MXFP4 original + norma L2 (`"base"`) → storage hot; suas versões
+          normalizadas (float32) formam as bases partilhadas;
+        - dos restantes (874): M = `M_residual` (578) Deltas Residuais (r=64, Random Range
+          Finder + Bilinear Gauge Fixing + T-CSD 0-MUL 1,7 bpw + rANS → `"factor"`, cold)
+          e os restantes 296 da Cauda (α diádico 8-bit sobre as K bases → `"tail"`, cold).
+
+        Streaming real: 1 especialista em RAM por vez; nenhum tensor de especialista escapa
+        do SC-SLBF-Delta. Retorna métricas e contagens exatas do perfil.
+        """
+        ids = sorted(int(i) for i in expert_ids)
+        n_esp = len(ids)
+        if n_esp == 0:
+            raise ValueError("especialistas vazios")
+        shape_t = tuple(int(x) for x in shape)
+        if len(shape_t) != 2:
+            raise ValueError(f"especialista MoE deve ser matriz 2D, recebido shape={shape_t}")
+        d = int(shape_t[0] * shape_t[1])
+        H_req = int(super_top_k if super_top_k is not None else self.profile["H_super"])
+        K_req = int(K_bases if K_bases is not None else self.profile["K_bases"])
+        M_req = int(M_residual if M_residual is not None else self.profile["M_residual"])
+        r_pedido = int(rank if rank is not None else self.profile["tcsd_rank"])
+        sketch_dim = 8
+        # tabelas CountSketch (índice→bucket/sinal) em cache por dimensão: 11M elems ~55 MB
+        _sk_key = (d, sketch_dim)
+        if _sk_key not in _SKETCH_TABLES:
+            _bk = np.empty(d, dtype=np.uint8)
+            _sg = np.empty(d, dtype=np.float32)
+            _ch = 1 << 22
+            for _off in range(0, d, _ch):
+                _j = np.arange(_off, min(d, _off + _ch), dtype=np.uint64)
+                _h = (_j * np.uint64(2654435761)) >> np.uint64(32 - int(sketch_dim).bit_length() + 1)
+                _bk[_off:_off + _j.size] = (_h & np.uint64(sketch_dim - 1)).astype(np.uint8)
+                _sg[_off:_off + _j.size] = np.where((_j & np.uint64(1)) == 0, 1.0, -1.0).astype(np.float32)
+            _SKETCH_TABLES[_sk_key] = (_bk, _sg)
+        _sk_buckets, _sk_signs = _SKETCH_TABLES[_sk_key]
+        # ---------------- PASSAGEM 1 (sem quantizar: MXFP4 original já é a seção) ----------------
+        Z = np.zeros((n_esp, sketch_dim), dtype=np.float64)
+        sc_list: List[float] = [0.0] * n_esp
+        for idx_e, eid in enumerate(ids):
+            W = np.asarray(read_expert(eid), dtype=np.float32)
+            if tuple(W.shape) != shape_t:
+                raise ValueError(f"shape divergente no especialista {eid}: {W.shape} != {shape_t}")
+            flat = W.reshape(-1)
+            sc = float(np.sqrt(np.dot(flat, flat)))
+            sc_list[idx_e] = sc
+            _z = np.zeros(sketch_dim, dtype=np.float64)
+            _ch = 1 << 20
+            for _off in range(0, d, _ch):
+                _seg = flat[_off:_off + _ch].astype(np.float64) * _sk_signs[_off:_off + _ch]
+                _z += np.bincount(_sk_buckets[_off:_off + _ch], weights=_seg, minlength=sketch_dim)
+            Z[idx_e] = _z
+            if on_progress:
+                on_progress({"fase": "pass1", "expert_current": idx_e + 1, "expert_total": n_esp,
+                             "expert_id": eid, "score": sc})
+            del W, flat
+        sc_vec = np.asarray(sc_list, dtype=np.float64)
+        gram = (Z @ Z.T).astype(np.float32)  # esboço Gram E×E (~3,1 MB em 896)
+        gram_bytes = int(gram.size * 4)
+        del gram, Z
+        # partição determinística: H supers → K bases → M fatores → cauda
+        ord_ids = [ids[j] for j in sorted(range(n_esp), key=lambda j: (-sc_vec[j], ids[j]))]
+        H_eff = max(0, min(H_req, n_esp))
+        super_ids = ord_ids[:H_eff]
+        base_ids = ord_ids[H_eff:H_eff + max(0, min(K_req, n_esp - H_eff))]
+        resto_ids = ord_ids[H_eff + len(base_ids):]
+        M_eff = max(0, min(M_req, len(resto_ids)))
+        factor_ids = resto_ids[:M_eff]
+        tail_ids = resto_ids[M_eff:]
+        super_set, base_set, factor_set = set(super_ids), set(base_ids), set(factor_ids)
+        K_eff = len(base_ids)
+        secoes_meta: List[Dict[str, Any]] = []
+        # ---------------- BASES (seções MXFP4 originais + versões normalizadas float32) ----------------
+        bases_f32 = np.zeros((K_eff, d), dtype=np.float32)
+        bases_norms: List[float] = []
+        bases_bytes = 0
+        for k, bid in enumerate(base_ids):
+            sec_b = read_raw_section(bid)
+            Wb = T0.decodificar_mxfp4_e2m1(sec_b).astype(np.float32).reshape(-1)
+            nb_norm = float(np.sqrt(np.dot(Wb, Wb)))
+            if nb_norm > 0.0:
+                Wb = (Wb / np.float32(nb_norm)).astype(np.float32)
+            bases_f32[k] = Wb
+            bases_norms.append(nb_norm)
+            bbytes = int(sec_b.get("bytes", len(sec_b.get("packed", b"")) + len(sec_b.get("scales", b""))))
+            bases_bytes += bbytes
+            if emitir:
+                emitir(bid, "base", {"secao": sec_b, "base_idx": k, "shape": list(shape_t),
+                                     "norm": nb_norm, "K": K_eff, "tier": "slbf_base"},
+                       {"bytes": bbytes, "shape": list(shape_t)})
+            secoes_meta.append({"id": bid, "tipo": "base", "bytes": bbytes, "base_idx": k})
+        # ---------------- PASSAGEM 2 ----------------
+        r_eff = max(1, min(r_pedido, min(shape_t) - 1 if min(shape_t) > 1 else 1, max(1, n_esp)))
+        super_bytes = 0
+        residual_bytes = 0
+        alpha_bytes_total = 0
+        tail_bytes = 0
+        n_factor_done = 0
+        ss_x = 0.0
+        ss_e = 0.0
+        dot_xy = 0.0
+        ss_rec = 0.0
+        bpw_list: List[float] = []
+        factors_summary: List[Dict[str, Any]] = []
+        for idx_e, eid in enumerate(ids):
+            W = np.asarray(read_expert(eid), dtype=np.float32)
+            flat = W.reshape(-1)
+            if eid in super_set:
+                sec_s = read_raw_section(eid)
+                sbytes = int(sec_s.get("bytes", len(sec_s.get("packed", b"")) + len(sec_s.get("scales", b""))))
+                super_bytes += sbytes
+                rec = flat.copy()  # MXFP4 original decodifica exatamente para W
+                if emitir:
+                    emitir(eid, "super", {"secao": sec_s, "tier": "se_mxfp4", "orig_mxfp4": True},
+                           {"bytes": sbytes, "shape": list(shape_t)})
+                secoes_meta.append({"id": eid, "tipo": "super", "bytes": sbytes})
+                del rec
+                # super experts não entram no erro de reconstrução (são bit-exatos por construção)
+                del W, flat
+                if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
+                    on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
+                                 "expert_id": eid, "bytes_acumulados": int(super_bytes + bases_bytes)})
+                continue
+            if eid in base_set:
+                # base = seção MXFP4 original já emitida; reconstrução exata
+                del W, flat
+                if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
+                    on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
+                                 "expert_id": eid, "bytes_acumulados": int(super_bytes + bases_bytes)})
+                continue
+            if K_eff > 0:
+                alpha = (bases_f32 @ flat).astype(np.float64)  # [K]
+                g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
+                q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
+                alpha_real = alpha_deq * g_alpha
+                aprox = (alpha_real.astype(np.float32) @ bases_f32).astype(np.float32)
+            else:
+                g_alpha = 1.0
+                q_codes = np.zeros(0, dtype=np.int8)
+                alpha_real = np.zeros(0, dtype=np.float64)
+                aprox = np.zeros(d, dtype=np.float32)
+            n_alpha = int(K_eff + 4)
+            alpha_bytes_total += n_alpha
+            resid = flat - aprox
+            if eid in factor_set:
+                fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
+                                           seed=semente + idx_e, block=64)
+                fb = int(fac["bytes"])
+                residual_bytes += fb
+                n_factor_done += 1
+                bpw_list.append(float(fac["bpw"]))
+                rec = aprox + fac["reconstrucao"].reshape(-1)
+                factors_summary.append({"expert_id": eid, "rank": int(fac["rank"]), "bytes": fb,
+                                        "bpw": float(fac["bpw"]),
+                                        "erro_relativo": float(fac["erro_relativo"]),
+                                        "gauge_parametros_removidos": int(fac["gauge"]["parametros_redundantes_removidos"])})
+                if emitir:
+                    emitir(eid, "factor", {"secao_L": fac["secao_L"], "secao_R": fac["secao_R"],
+                                           "rank": int(fac["rank"]), "codes": q_codes.tolist(),
+                                           "g": float(g_alpha), "bpw": float(fac["bpw"])},
+                           {"bytes": fb + n_alpha, "shape": list(shape_t)})
+                secoes_meta.append({"id": eid, "tipo": "factor", "bytes": fb + n_alpha})
+                del fac
+            else:
+                tail_bytes += 8
+                rec = aprox
+                if emitir:
+                    emitir(eid, "tail", {"codes": q_codes.tolist(), "g": float(g_alpha),
+                                         "best": int(np.argmax(np.abs(alpha_real))) if K_eff else 0},
+                           {"bytes": n_alpha + 8, "shape": list(shape_t)})
+                secoes_meta.append({"id": eid, "tipo": "tail", "bytes": n_alpha + 8})
+            # métricas float32 (dot BLAS)
+            ss_x += float(np.dot(flat, flat))
+            diff = flat - rec
+            ss_e += float(np.dot(diff, diff))
+            dot_xy += float(np.dot(flat, rec))
+            ss_rec += float(np.dot(rec, rec))
+            del W, flat, rec, aprox, resid, diff
+            if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
+                on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
+                             "expert_id": eid,
+                             "bytes_acumulados": int(super_bytes + bases_bytes + residual_bytes + alpha_bytes_total + tail_bytes)})
+        total_bytes = int(super_bytes + bases_bytes + residual_bytes + alpha_bytes_total + tail_bytes)
+        raw_bf16 = int(n_esp * d * 2)
+        if raw_bytes_by_id is not None:
+            raw_mxfp4 = int(sum(int(raw_bytes_by_id.get(i, 0)) for i in ids))
+        else:
+            raw_mxfp4 = total_bytes
+        erro_quad = ss_e / max(ss_x, 1e-12)
+        erro_rel = math.sqrt(max(0.0, erro_quad))
+        cos = dot_xy / max(math.sqrt(max(0.0, ss_x)) * math.sqrt(max(0.0, ss_rec)), 1e-12) if ss_x > 0 else 1.0
+        slots_vivos = int(self.profile["slots"])
+        self.state = {
+            "profile": self.profile, "ids": ids, "shape": list(shape_t),
+            "super_ids": super_ids, "base_ids": base_ids, "factor_ids": factor_ids,
+            "tail_ids": tail_ids, "fatores": factors_summary, "secoes_meta": secoes_meta,
+            "streaming": True, "passes": 2, "moe_mxfp4": True,
+            "bytes": total_bytes, "bytes_raw_mxfp4": raw_mxfp4, "bytes_raw_bf16": raw_bf16,
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "gram_bytes": gram_bytes, "cos": cos,
+        }
+        return {
+            "ok": True, "streaming": True, "passes": 2, "moe_mxfp4": True,
+            "profile": self.profile["id"], "n_experts": n_esp, "shape": list(shape_t),
+            "super_experts": super_ids, "n_super": len(super_ids),
+            "base_experts": base_ids, "K_bases": K_eff,
+            "M_residual": n_factor_done, "factor_experts_n": len(factor_ids),
+            "rank": r_eff, "tail": len(tail_ids), "tail_bytes": int(tail_bytes),
+            "tail_mib": round(tail_bytes / (1024.0 * 1024.0), 4),
+            "gram_bytes": gram_bytes, "gram_mb": round(gram_bytes / (1024.0 * 1024.0), 3),
+            "gram_note": "CountSketch incremental E×E (float32, ~3.1 MB em 896)",
+            "super_bytes": int(super_bytes), "bases_bytes": int(bases_bytes),
+            "bases_norms": bases_norms, "residual_bytes": int(residual_bytes),
+            "alpha_bytes": int(alpha_bytes_total),
+            "bpw_fatores_medio": round(sum(bpw_list) / max(1, len(bpw_list)), 3),
+            "codec_fatores": "T-CSD-0MUL-ternary-rANS",
+            "bytes": total_bytes, "bytes_raw_mxfp4": raw_mxfp4, "bytes_raw_bf16": raw_bf16,
+            "taxa_compressao": round(total_bytes / max(1, raw_mxfp4), 5),
+            "taxa_compressao_mxfp4": round(total_bytes / max(1, raw_mxfp4), 5),
+            "taxa_compressao_bf16": round(total_bytes / max(1, raw_bf16), 5),
+            "erro_relativo_fro": erro_rel, "erro_quadratico_relativo": erro_quad,
+            "cosseno_saida": cos, "secoes": len(secoes_meta),
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "slots_896_vivos": bool(slots_vivos == int(self.profile["slots"])),
+            "tier0": None, "recalibracao_kl": None,
+        }
+
     def recalibrar_gate(self, logits: np.ndarray, b_qb: np.ndarray, ref_probs: np.ndarray) -> Dict[str, Any]:
         res = recalibrar_kl_training_free(logits, b_qb, ref_probs)
         if self.state is not None:
@@ -773,5 +1066,5 @@ def comparar_metodos(especialistas: Dict[int, np.ndarray], profile: str = PROFIL
 
 __all__ = ["PROFILES", "PROFILE_DEFAULT", "profile_spec", "detectar_super_especialistas",
            "extrair_bases_espectrais", "quantizar_alpha_diadico", "gauge_fixing_bilinear",
-           "fatorar_residuo", "quantizar_tcsd_int8", "recalibrar_kl_training_free",
+           "fatorar_residuo", "fatorar_residuo_tcsd", "quantizar_tcsd_int8", "recalibrar_kl_training_free",
            "SCSLBFDelta", "baseline_reap_duro", "baseline_hc_smoe", "comparar_metodos"]

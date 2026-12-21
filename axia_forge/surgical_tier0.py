@@ -134,35 +134,43 @@ def _unpack6_rows(packed: bytes, nb: int) -> np.ndarray:
 
 
 def quantizar_mxfp6_e2m3(x: np.ndarray) -> Dict[str, Any]:
-    """Quantiza matriz em blocos de 32 (escala E8M0 + 32 códigos E2M3 empacotados 24 B)."""
-    arr = np.asarray(x, dtype=np.float64)
+    """Quantiza matriz em blocos de 32 (escala E8M0 + 32 códigos E2M3 empacotados 24 B).
+
+    v0.6.6-fix-moe-budget: processamento em chunks float32 (RAM limitada mesmo em
+    matrizes 33792x7168 = 242M elementos), sem cópia float64 do tensor inteiro.
+    """
+    arr = np.asarray(x, dtype=np.float32)
+    if not arr.flags.c_contiguous:
+        arr = np.ascontiguousarray(arr, dtype=np.float32)
     orig_shape = list(arr.shape)
     flat = arr.reshape(-1)
-    n = flat.size
+    n = int(flat.size)
     pad = (-n) % 32
     if pad:
-        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float64)])
-    nb = flat.size // 32
+        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
+    nb = int(flat.size // 32)
     blocks = flat.reshape(nb, 32)
-    mx = np.max(np.abs(blocks), axis=1)
     max_w = float(np.max(np.abs(_E2M3_VALS)))
-    e = np.zeros(nb, dtype=np.int64)
-    nz = mx > 0.0
-    if np.any(nz):
-        e[nz] = np.ceil(np.log2(mx[nz] / max_w)).astype(np.int64)
-    e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
-    scales_f = np.exp2(e8.astype(np.float64) - 127.0)
-    norm = blocks / scales_f[:, None]
-    codes = np.empty((nb, 32), dtype=np.uint8)
+    vals = _E2M3_VALS.astype(np.float32)
+    scales = np.empty(nb, dtype=np.uint8)
+    packed_parts: List[bytes] = []
     chunk = max(1, int(4096 // 32))
-    vals = _E2M3_VALS
     for i0 in range(0, nb, chunk):
-        seg = norm[i0:i0 + chunk]
-        idx = np.argmin(np.abs(seg[:, :, None] - vals[None, None, :]), axis=2)
-        codes[i0:i0 + chunk] = idx.astype(np.uint8)
-    codes[mx <= 0.0] = 0
-    packed = _pack6_rows(codes)
-    return {"codec": "MXFP6-E2M3", "packed": packed, "scales": e8.tobytes(),
+        seg = blocks[i0:i0 + chunk]
+        mx = np.max(np.abs(seg), axis=1)
+        e = np.zeros(seg.shape[0], dtype=np.int64)
+        nz = mx > 0.0
+        if np.any(nz):
+            e[nz] = np.ceil(np.log2(mx[nz].astype(np.float64) / max_w)).astype(np.int64)
+        e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
+        scales[i0:i0 + seg.shape[0]] = e8
+        sc = np.exp2(e8.astype(np.float32) - np.float32(127.0)).astype(np.float32)
+        norm = seg / sc[:, None]
+        idx = np.argmin(np.abs(norm[:, :, None] - vals[None, None, :]), axis=2).astype(np.uint8)
+        idx[mx <= 0.0] = 0
+        packed_parts.append(_pack6_rows(idx))
+    packed = b"".join(packed_parts)
+    return {"codec": "MXFP6-E2M3", "packed": packed, "scales": scales.tobytes(),
             "n": n, "nb": nb, "bytes": len(packed) + nb, "shape": orig_shape}
 
 
@@ -177,37 +185,43 @@ def decodificar_mxfp6_e2m3(section: Dict[str, Any]) -> np.ndarray:
 
 
 def quantizar_mxfp4_e2m1(x: np.ndarray) -> Dict[str, Any]:
-    """Blocos de 32 elementos MXFP4 (16 B nibbles + 1 B escala E8M0), vetorizado."""
-    arr = np.asarray(x, dtype=np.float64)
+    """Blocos de 32 elementos MXFP4 (16 B nibbles + 1 B escala E8M0), vetorizado.
+
+    v0.6.6-fix-moe-budget: chunks float32 (sem cópia float64 integral): pico de RAM
+    ~1 GiB numa matriz 33792x7168 (242M elementos), em vez de ~6 GiB.
+    """
+    arr = np.asarray(x, dtype=np.float32)
+    if not arr.flags.c_contiguous:
+        arr = np.ascontiguousarray(arr, dtype=np.float32)
     orig_shape = list(arr.shape)
     flat = arr.reshape(-1)
-    n = flat.size
+    n = int(flat.size)
     pad = (-n) % 32
     if pad:
-        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float64)])
-    nb = flat.size // 32
+        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
+    nb = int(flat.size // 32)
     blocks = flat.reshape(nb, 32)
-    mx = np.max(np.abs(blocks), axis=1)
-    e = np.zeros(nb, dtype=np.int64)
-    nz = mx > 0.0
-    if np.any(nz):
-        e[nz] = np.ceil(np.log2(mx[nz] / 6.0)).astype(np.int64)
-    e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
-    scales_f = np.exp2(e8.astype(np.float64) - 127.0)
-    norm = blocks / scales_f[:, None]
-    idx = np.empty((nb, 32), dtype=np.uint8)
+    vals = _MXFP4_VALS.astype(np.float32)
+    packed = np.empty((nb, 16), dtype=np.uint8)
+    scales = np.empty(nb, dtype=np.uint8)
     chunk = max(1, int(8192 // 32))
-    vals = _MXFP4_VALS
     for i0 in range(0, nb, chunk):
-        seg = norm[i0:i0 + chunk]
-        idx[i0:i0 + chunk] = np.argmin(np.abs(seg[:, :, None] - vals[None, None, :]), axis=2).astype(np.uint8)
-    zero_rows = mx <= 0.0
-    if np.any(zero_rows):
-        idx[zero_rows] = 0
-    idx2 = idx.reshape(nb, 16, 2)
-    packed = (idx2[:, :, 0] | (idx2[:, :, 1] << 4)).astype(np.uint8).tobytes()
-    return {"codec": "MXFP4-E2M1", "packed": packed, "scales": e8.tobytes(),
-            "n": n, "nb": nb, "bytes": len(packed) + nb, "shape": orig_shape}
+        seg = blocks[i0:i0 + chunk]
+        mx = np.max(np.abs(seg), axis=1)
+        e = np.zeros(seg.shape[0], dtype=np.int64)
+        nz = mx > 0.0
+        if np.any(nz):
+            e[nz] = np.ceil(np.log2(mx[nz].astype(np.float64) / 6.0)).astype(np.int64)
+        e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
+        scales[i0:i0 + seg.shape[0]] = e8
+        sc = np.exp2(e8.astype(np.float32) - np.float32(127.0)).astype(np.float32)
+        norm = seg / sc[:, None]
+        idx = np.argmin(np.abs(norm[:, :, None] - vals[None, None, :]), axis=2).astype(np.uint8)
+        idx[mx <= 0.0] = 0
+        idx2 = idx.reshape(-1, 16, 2)
+        packed[i0:i0 + idx2.shape[0]] = (idx2[:, :, 0] | (idx2[:, :, 1] << 4)).astype(np.uint8)
+    return {"codec": "MXFP4-E2M1", "packed": packed.tobytes(), "scales": scales.tobytes(),
+            "n": n, "nb": nb, "bytes": int(packed.size + scales.size), "shape": orig_shape}
 
 
 def decodificar_mxfp4_e2m1(section: Dict[str, Any]) -> np.ndarray:
@@ -221,6 +235,95 @@ def decodificar_mxfp4_e2m1(section: Dict[str, Any]) -> np.ndarray:
     scales = np.exp2(np.frombuffer(bytes(section["scales"]), dtype=np.uint8).astype(np.float64) - 127.0)
     out = _MXFP4_VALS[codes] * scales[:, None]
     return out.reshape(-1)[:n].reshape(tuple(section["shape"])).astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
+# v0.6.6-fix-moe-budget: decodificação U8 MXFP4 (packed+scale E8M0) via LUT e
+# codec T-CSD ternário 0-MUL (trits {-1,0,+1} * potência de 2 + rANS ~1,7 bpw)
+# ---------------------------------------------------------------------------
+def decodificar_mxfp4_packed_u8(packed: Any, scales: Any, packed_shape: Sequence[int],
+                                scale_shape: Optional[Sequence[int]] = None
+                                ) -> np.ndarray:
+    """Decodifica `weight_packed` (U8, 2 nibbles/byte) + `weight_scale` (U8 E8M0).
+
+    LUT vetorizada MXFP4-E2M1 -> FP32: cada byte contém 2 elementos (low nibble primeiro),
+    cada escala E8M0 cobre 32 elementos. `logical_shape = (rows, packed_cols * 2)`.
+    """
+    rows, cols_p = int(packed_shape[0]), int(packed_shape[1])
+    p = np.frombuffer(bytes(packed), dtype=np.uint8).reshape(rows, cols_p)
+    vals = _MXFP4_VALS.astype(np.float32)
+    elems = np.empty((rows, cols_p * 2), dtype=np.float32)
+    elems[:, 0::2] = vals[p & 15]
+    elems[:, 1::2] = vals[p >> 4]
+    nblocks = int(scale_shape[1]) if scale_shape is not None else max(1, (cols_p * 2) // 32)
+    if scale_shape is not None and int(scale_shape[0]) != rows:
+        raise ValueError(f"scale_shape inválido: {scale_shape} != ({rows}, {nblocks})")
+    if cols_p * 2 != nblocks * 32:
+        raise ValueError(f"MXFP4 packed/scale incompatíveis: cols_p={cols_p} nblocks={nblocks}")
+    s_raw = np.frombuffer(bytes(scales), dtype=np.uint8).astype(np.float32)
+    if s_raw.size != rows * nblocks:
+        raise ValueError(f"scales truncados: {s_raw.size} != {rows * nblocks}")
+    sc = np.exp2(s_raw - 127.0).reshape(rows, nblocks)
+    out = elems.reshape(rows, nblocks, 32) * sc[:, :, None]
+    return out.reshape(rows, nblocks * 32)
+
+
+T_CSD_BLOCK = 64
+
+
+def quantizar_tcsd_ternario(x: np.ndarray, block: int = T_CSD_BLOCK) -> Dict[str, Any]:
+    """T-CSD 0-MUL: trits {-1,0,+1} * escala potência-de-2 (E8M0) por bloco + rANS.
+
+    Quantização de Lloyd-Max ternária (níveis -1.224σ, 0, +1.224σ; limiares ±0.612σ)
+    com escala arredondada para potência de 2: reconstrução = trit << expoente (sem MUL).
+    Atige ~1,6-1,7 bpw após rANS order0.
+    """
+    arr = np.asarray(x, dtype=np.float32)
+    shape = list(arr.shape)
+    flat = arr.reshape(-1)
+    n = int(flat.size)
+    block = max(8, int(block))
+    pad = (-n) % block
+    if pad:
+        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
+    nb = int(flat.size // block)
+    blocks = flat.reshape(nb, block)
+    std = np.sqrt(np.mean(blocks.astype(np.float64) ** 2, axis=1))
+    a = np.maximum(1.224 * std, 1e-12)
+    e = np.rint(np.log2(a)).astype(np.int64)
+    e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
+    scale = np.exp2(e8.astype(np.float64) - 127.0).astype(np.float32)
+    thr = 0.5 * scale[:, None]
+    trits = np.zeros((nb, block), dtype=np.uint8)
+    trits[blocks > thr] = 2    # +1
+    trits[blocks < -thr] = 1   # -1
+    blob, meta = RF.rans_encode_fast(trits.tobytes(), mode="auto")
+    bytes_total = int(len(blob) + nb)
+    return {"codec": "T-CSD-0MUL-ternary-rANS", "blob": blob, "scales": e8.tobytes(),
+            "shape": shape, "n": n, "nb": nb, "block": block, "trits_n": int(nb * block),
+            "bytes": bytes_total, "bpw": round(bytes_total * 8.0 / max(1, n), 3),
+            "rans_mode": meta.get("mode"), "zero_mul": True}
+
+
+def decodificar_tcsd_ternario(sec: Dict[str, Any]) -> np.ndarray:
+    nb = int(sec["nb"])
+    block = int(sec.get("block", T_CSD_BLOCK))
+    n = int(sec["n"])
+    raw = RF.rans_decode_fast(bytes(sec["blob"]))
+    tr = np.frombuffer(raw, dtype=np.uint8)
+    want = nb * block
+    if tr.size < want:
+        tr = np.concatenate([tr, np.zeros(want - tr.size, dtype=np.uint8)])
+    tr = tr[:want].reshape(nb, block)
+    e8 = np.frombuffer(bytes(sec["scales"]), dtype=np.uint8)
+    scale = np.exp2(e8.astype(np.float64) - 127.0).astype(np.float32)
+    sc2 = np.broadcast_to(scale[:, None], (nb, block))
+    out = np.zeros((nb, block), dtype=np.float32)
+    mpos = tr == 2
+    mneg = tr == 1
+    out[mpos] = sc2[mpos]
+    out[mneg] = -sc2[mneg]
+    return out.reshape(-1)[:n].reshape(tuple(sec["shape"]))
 
 
 class SurgicalTier0:
@@ -332,4 +435,5 @@ def particionar_tier0(matrizes: Dict[str, np.ndarray], hessian_diag: Optional[Di
 __all__ = ["fwht_0mul", "fwht_inverse_0mul", "fwht_source_zero_mul", "auditar_fwht_zero_ops",
            "codificar_bf16_rans", "decodificar_bf16_rans", "quantizar_mxfp6_e2m3",
            "decodificar_mxfp6_e2m3", "quantizar_mxfp4_e2m1", "decodificar_mxfp4_e2m1",
-           "SurgicalTier0", "particionar_tier0"]
+           "decodificar_mxfp4_packed_u8", "quantizar_tcsd_ternario", "decodificar_tcsd_ternario",
+           "T_CSD_BLOCK", "SurgicalTier0", "particionar_tier0"]
