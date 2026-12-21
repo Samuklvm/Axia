@@ -372,6 +372,12 @@ def cmd_install(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_forge_local_k31(args: argparse.Namespace) -> int:
+    """axia forge-local-k31: pipeline out-of-core 100% local (v0.6.5, EXP-035)."""
+    from axia_forge.local_forge_k31 import cli_forge_local_k31
+    return int(cli_forge_local_k31(args) or 0)
+
+
 def cmd_engine(args: argparse.Namespace) -> int:
     import json
     from axia_engine.runtime import AxiaEngine
@@ -470,6 +476,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--save", action="store_true", help="salva em %%LOCALAPPDATA%%\\Axia\\storage_paths.json")
     p.add_argument("--dry-run", action="store_true", help="n?o cria diret?rios")
     p.set_defaults(func=cmd_install)
+    p = sub.add_parser("forge-local-k31", help="Axia-LocalForge-K3.1: forja out-of-core Split NVMe+SATA (72gib, EXP-035)")
+    p.add_argument("--profile", default="72gib", help="perfil de cartucho (72gib|64gib|46gib|32gib|20gib)")
+    p.add_argument("--storage-mode", default="split", choices=["split", "single"])
+    p.add_argument("--source-index", default=None, help="model.safetensors.index.json local")
+    p.add_argument("--layers", default="all", help="all | 19-23 | 19,20,21")
+    p.add_argument("--hot-dir", default=None, help="volume quente (NVMe)")
+    p.add_argument("--cold-dir", default=None, help="volume frio (SATA)")
+    p.add_argument("--temp-dir", default=None, help="staging (limite r?gido 48,0 GiB)")
+    p.add_argument("--out-dir", default=None, help="diret?rio de sa?da (.axpkg.hot/.cold/manifest)")
+    p.add_argument("--bw-limit-mbps", type=float, default=0.0, help="token-bucket de download (Mbps, 0=sem limite)")
+    p.add_argument("--schedule", default="", help="janela hor?ria HH:MM-HH:MM (vazio=sempre)")
+    p.add_argument("--resume", action="store_true", help="retoma do forge.state BLAKE3 ap?s interrup??o")
+    p.add_argument("--ablate", default="on", choices=["on", "off"], help="Full-NullAblate-CoT + kill-switches KS-1..KS-5")
+    p.add_argument("--plan", action="store_true", help="imprime plano/comandos sem executar")
+    p.add_argument("--quiet", action="store_true")
+    p.set_defaults(func=cmd_forge_local_k31)
     p = sub.add_parser("engine", help="Axia Engine nativo C/AVX2 0-MUL para modelos .axpkg")
     es = p.add_subparsers(dest="engine_cmd", required=True)
     pb = es.add_parser("bench", help="benchmark de inferência nativa")
