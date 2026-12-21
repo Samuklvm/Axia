@@ -11,7 +11,10 @@
 """
 from __future__ import annotations
 
+import ast
+import inspect
 import json
+import math
 import mmap
 import os
 import struct
@@ -79,7 +82,24 @@ class HotColdSplitReader:
         self.cold_hashes = list(cold.get("page_hashes") or []) if cold else []
         self.stats = {"leituras_hot": 0, "leituras_cold": 0, "paginas_verificadas": 0,
                       "blake3_invalidas": 0, "prefetch_paralelo": 0, "workers": self.max_workers,
-                      "tempo_paralelo_ms": 0.0, "tempo_sequencial_estimado_ms": 0.0}
+                      "tempo_paralelo_ms": 0.0, "tempo_sequencial_estimado_ms": 0.0,
+                      "tempo_sequencial_real_ms": 0.0, "medicoes_sequenciais": 0}
+        self._pool = ThreadPoolExecutor(max_workers=self.max_workers, thread_name_prefix="axpkg-reader")
+
+    def close(self) -> None:
+        pool = getattr(self, "_pool", None)
+        self._pool = None
+        if pool is not None:
+            try:
+                pool.shutdown(wait=True, cancel_futures=True)
+            except Exception:
+                pass
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def _ler_pagina(self, volume: str, idx: int) -> Dict[str, Any]:
         if volume == "hot":
@@ -108,34 +128,71 @@ class HotColdSplitReader:
         return self._ler_pagina(volume, idx)
 
     def prefetch(self, hot_pages: Sequence[int] = (), cold_pages: Sequence[int] = (),
-                 paralelo: bool = True) -> Dict[str, Any]:
-        """Dispara leitura Cold (SATA) simultânea ao tronco Hot (NVMe)."""
+                 paralelo: bool = True, medir_sequencial: bool = True) -> Dict[str, Any]:
+        """Dispara leitura Cold (SATA) simultânea ao Hot (NVMe) em pool persistente de 2 threads.
+
+        v0.6.6: `tempo_sequencial_estimado_ms` deixa de ser constante sintética; medimos
+        de verdade a leitura sequencial das mesmas páginas (quando há Hot+Cold e
+        `medir_sequencial=True`) e reportamos `tempo_sequencial_real_ms`.
+        """
         t0 = time.perf_counter()
         job = [("hot", int(i)) for i in hot_pages] + [("cold", int(i)) for i in cold_pages]
         resultados: List[Dict[str, Any]] = []
-        if paralelo and len({v for v, _ in job}) > 1:
-            with ThreadPoolExecutor(max_workers=self.max_workers) as ex:
-                futs = [ex.submit(self._ler_pagina, v, i) for v, i in job]
-                for f in futs:
-                    resultados.append(f.result())
+        multi_vol = len({v for v, _ in job}) > 1
+        if paralelo and multi_vol:
+            pool = self._pool
+            if pool is None:
+                pool = ThreadPoolExecutor(max_workers=self.max_workers, thread_name_prefix="axpkg-reader")
+                self._pool = pool
+            futs = [pool.submit(self._ler_pagina, v, i) for v, i in job]
+            for f in futs:
+                resultados.append(f.result())
             self.stats["prefetch_paralelo"] += 1
         else:
             for v, i in job:
                 resultados.append(self._ler_pagina(v, i))
         dt_ms = (time.perf_counter() - t0) * 1000.0
         self.stats["tempo_paralelo_ms"] = round(self.stats["tempo_paralelo_ms"] + dt_ms, 3)
-        # estimativa de sequencial: soma de latências individuais (SATA ~3x NVMe no host)
-        est_seq = 0.0
-        for v, i in job:
-            est_seq += 0.6 if v == "hot" else 1.8
-        self.stats["tempo_sequencial_estimado_ms"] = round(self.stats["tempo_sequencial_estimado_ms"] + est_seq, 3)
+        seq_ms = None
+        if medir_sequencial and multi_vol and job:
+            ts0 = time.perf_counter()
+            for v, i in job:
+                self._ler_pagina(v, i)
+            seq_ms = (time.perf_counter() - ts0) * 1000.0
+            self.stats["tempo_sequencial_real_ms"] = round(self.stats["tempo_sequencial_real_ms"] + seq_ms, 3)
+            self.stats["tempo_sequencial_estimado_ms"] = self.stats["tempo_sequencial_real_ms"]
+            self.stats["medicoes_sequenciais"] = int(self.stats.get("medicoes_sequenciais", 0)) + 1
         ok_all = all(r["blake3_ok"] for r in resultados)
         return {"ok": ok_all, "paginas": len(resultados), "tempo_ms": round(dt_ms, 3),
-                "paralelo": bool(paralelo and len({v for v, _ in job}) > 1),
+                "paralelo": bool(paralelo and multi_vol),
+                "tempo_sequencial_real_ms": (round(seq_ms, 3) if seq_ms is not None else None),
+                "tempo_sequencial_estimado_ms": self.stats["tempo_sequencial_estimado_ms"],
                 "hot": sum(1 for r in resultados if r["volume"] == "hot"),
                 "cold": sum(1 for r in resultados if r["volume"] == "cold"),
                 "blake3_validas": sum(1 for r in resultados if r["blake3_ok"]),
                 "resultados": resultados}
+
+    def iter_paginas_streaming(self, volume: str = "hot", usar_pool: bool = False):
+        """Itera páginas validadas por BLAKE3 sem reconstruir o cartucho inteiro em RAM."""
+        if volume == "hot":
+            n = len(self.hot_hashes)
+        elif volume == "cold":
+            n = len(self.cold_hashes)
+        else:
+            raise ValueError("volume inválido (use hot|cold)")
+        for idx in range(n):
+            r = self._ler_pagina(volume, idx)
+            if not r["blake3_ok"]:
+                raise ValueError(f"BLAKE3 inválido na página {volume} {idx}")
+            # remove cabeçalho <II> e padding de página quando presente
+            dados = r["dados"]
+            try:
+                magic, plen = struct.unpack("<II", dados[:8])
+                if magic == 0x41585036 and plen <= len(dados) - 8:
+                    dados = dados[8:8 + plen]
+            except Exception:
+                pass
+            yield idx, dados
 
     def reconstruir_bytes(self) -> Dict[str, Any]:
         """Valida todas as páginas (Hot+Cold) e devolve o payload concatenado (streaming)."""
@@ -194,7 +251,8 @@ class KDAPagedState:
             self._zero_buffer(b)
 
     def escrever(self, indice: int, dados: bytes, anchor_token: bytes) -> Dict[str, Any]:
-        if len(dados) > self.state_bytes - 8:
+        # v0.6.6: payload prefixado por <I comprimento real (4 B) + dados + âncora 8 B
+        if len(dados) > self.state_bytes - 12:
             raise ValueError("dados excedem o estado KDA")
         if not anchor_token:
             raise ValueError("anchor_token obrigatório")
@@ -210,7 +268,8 @@ class KDAPagedState:
         buf = self.buffers[self._active]
         self._zero_buffer(buf)
         payload = bytes(dados)
-        buf[:len(payload)] = payload
+        buf[:4] = struct.pack("<I", len(payload))
+        buf[4:4 + len(payload)] = payload
         buf[-8:] = struct.pack("<Q", int(anchor_hex[:16], 16))
         with self.path.open("r+b") as f:
             f.seek(off); f.write(bytes(buf)); _fsync(f)
@@ -235,8 +294,11 @@ class KDAPagedState:
             raise KDACorruptionError(f"âncora persistida divergente no estado KDA {indice}")
         buf = self.buffers[self._active]
         buf[:] = raw
-        return {"ok": True, "indice": int(indice), "dados": bytes(raw[:-8]).rstrip(b"\x00"),
-                "anchor_blake3": anchor_hex, "lido_no_double_buffer": True}
+        plen = struct.unpack("<I", raw[:4])[0]
+        if plen > self.state_bytes - 12:
+            raise KDACorruptionError(f"comprimento de payload KDA inválido: {plen}")
+        return {"ok": True, "indice": int(indice), "dados": bytes(raw[4:4 + plen]),
+                "payload_len": int(plen), "anchor_blake3": anchor_hex, "lido_no_double_buffer": True}
 
     def reciclar(self, indice: int) -> Dict[str, Any]:
         off = self._slot_off(indice)
@@ -258,8 +320,42 @@ class KDAPagedState:
                 "file_backed": True}
 
 
+def _gated_mul_shift_add_0mul(score: float, gate: float) -> float:
+    """Multiplicação exata de dois floats via decomposição IEEE + shift-add (sem `*`/`/`)."""
+    if score == 0.0 or gate == 0.0:
+        return 0.0
+    neg = (score < 0.0) != (gate < 0.0)
+    ma, ea = math.frexp(abs(score))
+    mb, eb = math.frexp(abs(gate))
+    ia = int(math.ldexp(ma, 53))
+    ib = int(math.ldexp(mb, 53))
+    acc = 0
+    sh = 0
+    x = ib
+    while x:
+        if x & 1:
+            acc += ia << sh
+        x >>= 1
+        sh += 1
+    v = math.ldexp(float(acc), ea + eb - 106)
+    return -v if neg else v
+
+
+def auditar_gated_dsa_zero_mul() -> Dict[str, Any]:
+    tree = ast.parse(inspect.getsource(_gated_mul_shift_add_0mul))
+    mul = div = 0
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp):
+            if isinstance(node.op, ast.Mult):
+                mul += 1
+            elif isinstance(node.op, ast.Div):
+                div += 1
+    return {"mul_ops": mul, "div_ops": div, "zero_mul": mul == 0, "zero_div": div == 0,
+            "modo": "shift_add_fixed_exato_53bits"}
+
+
 class GatedDSATop2048:
-    """Janela quente Gated DSA com seleção Top-2048 e orçamento 27,54 MiB."""
+    """Janela quente Gated DSA com seleção Top-2048 e orçamento 27,54 MiB (gate 0-MUL)."""
 
     def __init__(self, top_k: int = GATED_DSA_TOP, window_bytes: int = GATED_DSA_WINDOW_BYTES) -> None:
         self.top_k = int(top_k)
@@ -271,12 +367,18 @@ class GatedDSATop2048:
         g = np.ones_like(s) if gates is None else np.asarray(gates, dtype=np.float64).reshape(-1)
         if g.size != s.size:
             g = np.ones_like(s)
-        eff = s * g
+        if gates is None or bool(np.all(g == 1.0)):
+            eff = s.copy()
+        else:
+            eff = np.array([_gated_mul_shift_add_0mul(float(a), float(b)) for a, b in zip(s, g)],
+                           dtype=np.float64)
         k = min(self.top_k, s.size)
         idx = np.argsort(-eff)[:k]
+        aud = auditar_gated_dsa_zero_mul()
         return {"ok": True, "top_k": int(k), "top_k_max": self.top_k, "indices": idx.tolist(),
                 "scores": eff[idx].tolist(), "janela_mib": self.window_mib,
-                "janela_bytes": self.window_bytes, "zero_mul_gate": True}
+                "janela_bytes": self.window_bytes, "zero_mul_gate": bool(aud["zero_mul"]),
+                "gate_mode": "shift_add_fixed_0mul", "gate_audit": aud}
 
     def mascarar(self, scores: Sequence[float], gates: Optional[Sequence[float]] = None) -> np.ndarray:
         r = self.selecionar(scores, gates)
@@ -315,14 +417,17 @@ class DuoRatePrefixReader:
         return DUORATE_MAGIC + struct.pack("<I", len(raw)) + raw + bytes(data)
 
     def ler_prefixo(self, n_bytes: int) -> Dict[str, Any]:
+        """Lê até o prefixo absoluto `n_bytes` (cursor explícito, sem soma cumulativa)."""
         n = max(0, int(n_bytes))
-        self.lido = min(len(self.data), self.lido + n)
+        self.cursor = min(len(self.data), n)
+        self.lido = self.cursor
         completos = []
         for nome, s in self.secoes.items():
             if s["offset"] + s["bytes"] <= self.lido:
                 completos.append({"nome": nome, "offset": s["offset"], "bytes": s["bytes"],
                                   "dados": self.data[s["offset"]:s["offset"] + s["bytes"]]})
-        return {"ok": True, "lido_bytes": self.lido, "total_bytes": len(self.data),
+        return {"ok": True, "lido_bytes": self.lido, "cursor": self.cursor, "modo": "absoluto",
+                "total_bytes": len(self.data),
                 "progresso_pct": round(100.0 * self.lido / max(len(self.data), 1), 2),
                 "secoes_completas": completos, "n_completas": len(completos),
                 "prefixo_limitado": self.lido <= self.max_prefixo or self.max_prefixo <= 0}
@@ -441,4 +546,4 @@ class AxpkgV65Runtime:
 __all__ = ["PAGE_SIZE", "DUORATE_MAGIC", "KDA_N_STATES", "KDA_STATE_BYTES", "KDA_DOUBLE_BUFFER_BYTES",
            "KDA_NAIVE_BYTES", "GATED_DSA_TOP", "GATED_DSA_WINDOW_BYTES", "RSS_LIMIT_MIB", "RSS_TARGET_MIB",
            "HotColdSplitReader", "KDAPagedState", "KDACorruptionError", "GatedDSATop2048",
-           "DuoRatePrefixReader", "AxpkgV65Runtime"]
+           "DuoRatePrefixReader", "AxpkgV65Runtime", "auditar_gated_dsa_zero_mul"]

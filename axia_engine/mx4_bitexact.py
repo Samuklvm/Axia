@@ -32,6 +32,7 @@ ASM_NAME = "axia_mx4_avx2.s"
 MUL_RE = re.compile(
     r"^\s*(imul\w*|mul\w*|pmul\w*|vpmul\w*|vfmadd\w*|mulss\w*|mulsd\w*)\b", re.I
 )
+DIV_RE = re.compile(r"^\s*(idiv\w*|div\w*)\b", re.I)
 E2M1_VALUES = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0,
                -0.0, -0.5, -1.0, -1.5, -2.0, -3.0, -4.0, -6.0)
 E2M1_X2 = (0, 1, 2, 3, 4, 6, 8, 12, 0, -1, -2, -3, -4, -6, -8, -12)
@@ -52,12 +53,17 @@ def audit_assembly(asm_path: Any) -> Dict[str, Any]:
     asm = Path(asm_path).read_text(encoding="utf-8", errors="ignore")
     lines = asm.splitlines()
     hits = [ln.strip() for ln in lines if MUL_RE.match(ln.split("#", 1)[0])]
+    dhits = [ln.strip() for ln in lines if DIV_RE.match(ln.split("#", 1)[0])]
     return {
         "asm_path": str(asm_path),
         "asm_lines": len(lines),
         "mul_instructions_total": len(hits),
         "mul_examples": hits[:8],
         "zero_mul_assembly": len(hits) == 0,
+        "div_instructions_total": len(dhits),
+        "div_examples": dhits[:8],
+        "zero_div_assembly": len(dhits) == 0,
+        "zero_mul_div_assembly": len(hits) == 0 and len(dhits) == 0,
         "avx2_ymm_lines": int(sum(1 for ln in lines if "ymm" in ln)),
     }
 

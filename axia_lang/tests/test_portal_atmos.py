@@ -120,7 +120,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert man["default_theme"] == "Obsidiana" and man["themes"] == ["Obsidiana", "CianoSuave"]
     assert man["states"]["inspetor_aberto"] is False
     assert man["states"]["profundidade"] == "padrao"
-    assert man["states"]["modelo_ativo"] == "Axia 20T"
+    assert man["states"]["modelo_ativo"] == "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)"
     assert man["states"]["set_cor_acento"] == "#6CB8C6"
     assert "enviar_mensagem" in man["actions"] and "carregar_modulos" in man["actions"]
 

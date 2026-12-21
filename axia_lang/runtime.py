@@ -11,6 +11,7 @@ Conecta:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -658,7 +659,80 @@ class LLMBridgeRuntime:
         self._runtime = None
         self._perfil = str(kwargs.get("perfil") or "compacto").strip().lower()
         self._model_override: Optional[Path] = None
+        self._motor_sig: Optional[Tuple[str, str, str]] = None
+        self._motor_ativo = "llama_gguf"
         self.work.audit["llm_config"] = {k: _jsonable(v) for k, v in kwargs.items()}
+
+    # ------------------------- v0.6.6: seleção real de motor -------------------------
+    def _settings_path(self) -> Path:
+        env_cfg = os.environ.get("ARIA_CONFIG_PATH", "").strip()
+        if env_cfg:
+            return Path(env_cfg)
+        try:
+            from .stdlib.sistema import resolver_dados
+            return resolver_dados("aria_settings.json", self.work.workdir, para_escrita=False)
+        except Exception:
+            return Path(self.work.workdir) / "aria_settings.json"
+
+    def _settings(self) -> Dict[str, Any]:
+        p = self._settings_path()
+        try:
+            if p.exists():
+                d = json.loads(p.read_text(encoding="utf-8"))
+                return d if isinstance(d, dict) else {}
+        except Exception:
+            pass
+        return {}
+
+    def _find_cartridge(self, name: str = "") -> Optional[Path]:
+        cands: List[Path] = []
+        dirs: List[Path] = list(self._cache_dirs())
+        try:
+            from axia_engine import storage_layout as SL
+            hot = Path(SL.StorageLayout.load().hot_dir)
+            if hot.is_dir() and hot not in dirs:
+                dirs.append(hot)
+        except Exception:
+            pass
+        if name:
+            p = Path(str(name))
+            if p.is_absolute():
+                cands.append(p)
+            else:
+                for d in dirs:
+                    cands.append(d / p.name)
+        else:
+            for d in dirs:
+                cands.append(d / "proxy_k31_exp029d.axpkg")
+            for d in dirs:
+                try:
+                    cands.extend(sorted(d.glob("*.axpkg")))
+                except Exception:
+                    pass
+        for c in cands:
+            try:
+                if c.exists() and c.is_file() and c.suffix.lower() == ".axpkg":
+                    with c.open("rb") as f:
+                        if f.read(8) == b"AXK3PK01":
+                            return c
+            except Exception:
+                continue
+        return None
+
+    def _motor_config(self) -> Tuple[str, str, str]:
+        """Retorna (modo, caminho_cartucho, erro). modo: llama_gguf|axia_mx4_0mul|erro."""
+        s = self._settings()
+        motor = str(s.get("motor_ativo") or "").strip().lower()
+        cerebro = str(s.get("cerebro_local_ativo") or "").strip()
+        if motor in ("axia_mx4_0mul", "axia_engine_mx4", "mx4", "axm4") or (not motor and cerebro):
+            if cerebro and cerebro.lower().endswith(".manifest.json"):
+                return "erro", cerebro, ("cartucho .axpkg-v6.5 Split ainda sem forward de inferência no "
+                                         "MX4Engine (use cartucho AXK3 .axpkg, ex.: proxy_k31_exp029d.axpkg)")
+            cart = self._find_cartridge(cerebro)
+            if cart is None:
+                return "erro", cerebro, f"cartucho .axpkg AXK3 não encontrado: {cerebro or 'auto'}"
+            return "axia_mx4_0mul", str(cart), ""
+        return "llama_gguf", str(self._model_path()) if self._model_path() else "", ""
 
     def _driver(self):
         from .stdlib import llm_driver
@@ -709,12 +783,42 @@ class LLMBridgeRuntime:
         if os.environ.get("ARIA_LLM_DISABLED", "") == "1":
             return False
         try:
+            modo, alvo, _err = self._motor_config()
+            if modo == "axia_mx4_0mul":
+                from axia_engine.mx4_chat_adapter import _find_tokenizer_json
+                cart = Path(alvo)
+                return cart.exists() and _find_tokenizer_json(cart) is not None
+            if modo == "erro":
+                return False
             return self._model_path().exists() and self._server_ok()
         except Exception:
             return False
 
     def _ensure(self):
+        modo, alvo, err = self._motor_config()
+        sig = (modo, alvo, str(self._settings_path()))
+        if self._runtime is not None and sig != self._motor_sig:
+            self._drop_runtime()
         if self._runtime is not None:
+            return self._runtime
+        if modo == "erro":
+            raise RuntimeError(err or "motor/configuração inválida")
+        if modo == "axia_mx4_0mul":
+            from axia_engine.mx4_chat_adapter import AxiaMX4Runtime, _find_tokenizer_json
+            cart = Path(alvo)
+            s = self._settings()
+            budget = int(s.get("cache_budget_mib") or 24)
+            budget = max(8, min(200, budget))
+            self._runtime = AxiaMX4Runtime(
+                cartridge_path=str(cart), tokenizer_json=s.get("tokenizer_json") or _find_tokenizer_json(cart),
+                cache_budget_mib=budget, enable_prefetch=True, idle_timeout_s=120.0,
+            )
+            self._motor_ativo = "axia_mx4_0mul"
+            self._motor_sig = sig
+            self.work.audit["llm_runtime"] = (
+                f"AxiaMX4Runtime(axpkg={cart.name},cache_budget_mib={budget},"
+                "kernels=MX4Native_0MUL,host_numpy=nao_0MUL)"
+            )
             return self._runtime
         from .stdlib.llm_driver import AriaLLMRuntime
         mp = self._model_path()
@@ -722,10 +826,42 @@ class LLMBridgeRuntime:
             model_path=str(mp), auto_start=False, idle_timeout_s=180.0,
             threads=6, ctx_size=2048,
         )
+        self._motor_ativo = "llama_gguf"
+        self._motor_sig = sig
         self.work.audit["llm_runtime"] = (
             f"AriaLLMRuntime(np=1,kv=q8_0,threads=6,perfil={self._perfil},modelo={mp.name})"
         )
         return self._runtime
+
+    def motor_info_json(self) -> str:
+        """Informação honesta do motor ativo/selecionado (para UI/testes)."""
+        import json as _json
+        s = self._settings()
+        modo, alvo, err = self._motor_config()
+        info: Dict[str, Any] = {
+            "ok": modo != "erro", "motor": modo if self._runtime is None else self._motor_ativo,
+            "motor_configurado": str(s.get("motor_ativo") or ("axia_mx4_0mul" if s.get("cerebro_local_ativo") else "llama_gguf")),
+            "cerebro_local_ativo": str(s.get("cerebro_local_ativo") or ""),
+            "alvo": alvo, "erro": err or None,
+            "rotulo": ("Axia Engine MX4 0-MUL (kernel) · cartucho paginado 256 KiB" if modo == "axia_mx4_0mul"
+                       else "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) — NÃO é 0-MUL"),
+            "nota_honesta": ("llama_gguf usa llama.cpp com MUL; axia_mx4_0mul é 0-MUL apenas nos kernels "
+                             "MX4Native (atenção/RMSNorm/RoPE/amostragem em NumPy host)"),
+            "rss_pico_mb": 0.0, "cache_mib": 0.0,
+        }
+        rt = self._runtime
+        if rt is not None:
+            info["motor"] = self._motor_ativo
+            try:
+                info["rss_pico_mb"] = round(float(getattr(rt, "_peak_rss_mb", 0.0) or 0.0), 2)
+            except Exception:
+                pass
+            try:
+                st = rt.reader.cache_stats() if hasattr(rt, "reader") else rt.engine.reader.cache_stats()
+                info["cache_mib"] = float(st.get("cache_mib", 0.0))
+            except Exception:
+                pass
+        return _json.dumps(info, ensure_ascii=False)
 
     def _drop_runtime(self) -> None:
         if self._runtime is not None:
@@ -737,6 +873,7 @@ class LLMBridgeRuntime:
                 except Exception:
                     pass
             self._runtime = None
+            self._motor_sig = None
 
     def perfil_modelo(self) -> str:
         """JSON com perfil atual, disponibilidade e comando de download do 3B/4B."""
@@ -883,15 +1020,41 @@ class LLMBridgeRuntime:
         hist = _historico_para_mensagens(historico)
         tp = float(DEFAULT_TOP_P if base_tp is None else base_tp) if top_p is None else float(top_p)
         sd = int(self.kwargs.get("seed", 42)) if seed is None else int(seed)
-        rec = backend.chat(
-            str(system), str(user),
-            max_tokens=mt, temperature=temp, top_p=tp, seed=sd,
-            history=hist,
-            repeat_penalty=DEFAULT_REPEAT_PENALTY,
-            repeat_last_n=DEFAULT_REPEAT_LAST_N,
-            frequency_penalty=DEFAULT_FREQUENCY_PENALTY,
-            presence_penalty=DEFAULT_PRESENCE_PENALTY,
+        ctx = None
+        try:
+            from .stdlib import portal_server as _ps
+            ctx = _ps.current_stream_context()
+        except Exception:
+            ctx = None
+        kwargs_backend: Dict[str, Any] = dict(
+            max_tokens=mt, temperature=temp, top_p=tp, seed=sd, history=hist,
+            repeat_penalty=DEFAULT_REPEAT_PENALTY, repeat_last_n=DEFAULT_REPEAT_LAST_N,
+            frequency_penalty=DEFAULT_FREQUENCY_PENALTY, presence_penalty=DEFAULT_PRESENCE_PENALTY,
         )
+        use_stream = bool(ctx and getattr(backend, "chat_stream", None) is not None)
+        if use_stream:
+            kwargs_backend["stream_callback"] = ctx.get("emit")
+            kwargs_backend["cancel_event"] = ctx.get("cancel")
+        window = getattr(self.work, "portal_io_window", None)
+        try:
+            if callable(window):
+                with window():
+                    if use_stream:
+                        rec = backend.chat_stream(str(system), str(user), **kwargs_backend)
+                    else:
+                        rec = backend.chat(str(system), str(user), **kwargs_backend)
+            elif use_stream:
+                rec = backend.chat_stream(str(system), str(user), **kwargs_backend)
+            else:
+                rec = backend.chat(str(system), str(user), **kwargs_backend)
+        except TypeError:
+            # backend de teste pode não aceitar parâmetros extras; mantém compatibilidade
+            kwargs_backend.pop("stream_callback", None); kwargs_backend.pop("cancel_event", None)
+            if callable(window):
+                with window():
+                    rec = backend.chat(str(system), str(user), **kwargs_backend)
+            else:
+                rec = backend.chat(str(system), str(user), **kwargs_backend)
         return str(rec.get("text", "")) if rec.get("ok") else ""
 
     def close(self) -> None:
@@ -1322,6 +1485,21 @@ class Runtime:
 
     def _portao_configurar(self, **kwargs: Any) -> PortaoRuntime:
         return PortaoRuntime(self, **kwargs)
+
+    @contextlib.contextmanager
+    def portal_io_window(self):
+        """Libera o lock do interpretador durante I/O de inferência (rotas de status não bloqueiam)."""
+        released = False
+        try:
+            self._portal_lock.release()
+            released = True
+        except Exception:
+            released = False
+        try:
+            yield
+        finally:
+            if released:
+                self._portal_lock.acquire()
 
     def _ponte_llm(self, **kwargs: Any) -> LLMBridgeRuntime:
         llm = LLMBridgeRuntime(self, **kwargs)

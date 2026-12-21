@@ -179,7 +179,7 @@ portal AriaStudio {
     estado_ui mais_anexo_aberto: Booleano = false;
     estado_ui modelo_menu_aberto: Booleano = false;
     estado_ui projeto_menu_aberto: Booleano = false;
-    estado_ui modelo_ativo: Texto = "Axia 20T";
+    estado_ui modelo_ativo: Texto = "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)";
     estado_ui nivel_raciocinio: Texto = "automatico";
     estado_ui inspetor_mais_aberto: Booleano = false;
     estado_ui thread_menu_aberto: Booleano = false;
@@ -2217,7 +2217,7 @@ portal AriaStudio {
         </div>
         <!-- CLEAN MODEL SELECTOR: ONLY MODEL NAME ON BUTTON -->
         <button class="sub-pill" id="btnModelPick" title="Escolher modelo e nível de raciocínio">
-          <span id="lblModel">Axia 20T</span>
+          <span id="lblModel">Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
@@ -2343,7 +2343,7 @@ portal AriaStudio {
     const DEFAULT_CFG = {
       nickname: 'Samuel', uiFont: 'sans', respFont: 'serif', accent: '#6CB8C6',
       wpDataUrl: '', wpVeil: 55, wpBlur: 8, wpSat: 100, wpFit: 'cover',
-      machineId: 'pc_local', model: 'Axia 20T', effort: 'Automático', permMode: 'Manual',
+      machineId: 'pc_local', model: 'Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)', effort: 'Automático', permMode: 'Manual',
       ramCap: 200, threadsCap: 6, umaGpu: true, cirurgico: true, excelencia: true,
       memoryOn: true, offline: false, sleepMode: true, showRecentArts: true,
       reducedMotion: false, density: 'default', textSize: 15,
@@ -2415,7 +2415,7 @@ portal AriaStudio {
 
     /* Mapeamento de modelos/níveis reais do backend */
     const MACHINE_DEFAULT = { id: 'pc_local', name: 'PC Principal', full: 'PC Principal · Ryzen 5 5600GT', spec: 'Vega 7 UMA · Local', on: true };
-    const MODEL_DEFAULT = { name: 'Axia 20T', desc: 'Gen-6 · 200 MiB RAM / 4,50 GiB disco · Tri-Guarda @cirurgico', disponivel: true };
+    const MODEL_DEFAULT = { name: 'Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)', desc: 'Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) · NÃO é 0-MUL', disponivel: true, motor: 'llama_gguf', axpkg: '' };
 
     function escapeHtml(v) {
       return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2505,7 +2505,7 @@ portal AriaStudio {
         if (!MACHINES.length) MACHINES = [MACHINE_DEFAULT];
       }
       if (Array.isArray(resp.modelos) && resp.modelos.length) {
-        MODELS = resp.modelos.map(m => ({ name: m.nome || m.name, desc: m.descricao || m.desc || '', disponivel: m.disponivel !== false, raw: m }));
+        MODELS = resp.modelos.map(m => ({ name: m.nome || m.name, desc: m.descricao || m.desc || '', disponivel: m.disponivel !== false, motor: m.motor || 'llama_gguf', axpkg: m.axpkg || '', raw: m }));
       }
       if (Array.isArray(resp.niveis) && resp.niveis.length) {
         NIVEL_IDS = resp.niveis.map(n => n.id);
@@ -2528,10 +2528,9 @@ portal AriaStudio {
       cfg.wpSat = Number.isFinite(+s.wallpaper_saturacao) ? +s.wallpaper_saturacao : 100;
       cfg.wpFit = s.wallpaper_ajuste === 'contain' ? 'contain' : 'cover';
       cfg.machineId = s.maquina_alvo_id || (MACHINES[0] && MACHINES[0].id) || 'pc_local';
-      cfg.model = s.modelo_ativo || (MODELS[0] && MODELS[0].name) || 'Axia 20T';
-      if (!MODELS.some(m => m.name === cfg.model)) {
-        MODELS.push({ name: cfg.model, desc: 'Modelo ativo no runtime local', disponivel: true });
-      }
+      let chosenModel = MODELS.find(m => m.name === s.modelo_ativo);
+      if (!chosenModel && s.cerebro_local_ativo) chosenModel = MODELS.find(m => m.axpkg === s.cerebro_local_ativo);
+      cfg.model = (chosenModel || MODELS[0] || MODEL_DEFAULT).name;
       cfg.effort = API_LEVEL_TO_EFFORT[String(s.nivel_raciocinio || 'automatico')] || 'Automático';
       cfg.ramCap = Number.isFinite(+s.ram_budget_mib) ? +s.ram_budget_mib : 200;
       cfg.threadsCap = Number.isFinite(+s.threads) ? +s.threads : 6;
@@ -4747,9 +4746,9 @@ portal AriaStudio {
         onHover: () => openEffortFlyout(m.name),
         fn: async () => {
           cfg.model = m.name; applyCfg();
-          await patchSettings({ modelo_ativo: m.name });
+          await patchSettings({ modelo_ativo: m.name, motor_ativo: m.motor || 'llama_gguf', cerebro_local_ativo: m.axpkg || '' });
           openEffortFlyout(m.name);
-          showToast('Modelo ativo: ' + m.name);
+          showToast('Motor ativo: ' + m.name);
         }
       })), { alignRight: true, above: true });
       openEffortFlyout(cfg.model);
@@ -4765,7 +4764,8 @@ portal AriaStudio {
         b.onclick = async (e) => {
           e.stopPropagation();
           cfg.model = modelName; cfg.effort = ef; applyCfg(); closePortals();
-          await patchSettings({ modelo_ativo: modelName, nivel_raciocinio: EFFORT_TO_API[ef] || 'automatico' });
+          const mm = MODELS.find(x => x.name === modelName) || MODEL_DEFAULT;
+          await patchSettings({ modelo_ativo: modelName, motor_ativo: mm.motor || 'llama_gguf', cerebro_local_ativo: mm.axpkg || '', nivel_raciocinio: EFFORT_TO_API[ef] || 'automatico' });
           const d = await API.post('/api/depth', { depth: EFFORT_TO_DEPTH[ef] || 'padrao' });
           showToast(`${modelName} · ${ef}` + (d.ok ? ' (runtime atualizado)' : ' (profundidade não aplicada)'));
         };

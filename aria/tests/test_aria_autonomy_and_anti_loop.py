@@ -377,7 +377,7 @@ def test_reasoner_perfis_registro_modulos_e_endpoint(app_offline, tmp_path):
     # UI de referência v0.6: página de Configurações com Motor, Hardware & Uso + seletor de modelo com flyout
     assert "Motor, Hardware & Uso" in js and "MX4-BitExact" in js
     assert 'id="btnModelPick"' in html and 'id="portalFly"' in html and 'id="view-settings"' in html
-    assert "Axia 20T" in html and "function openEffortFlyout" in js
+    assert "Aria Compacta · Llama.cpp CPU" in html and "function openEffortFlyout" in js
 
     info = requests.get(base + "/api/reasoner", timeout=10).json()
     assert info["ok"] is True and info["perfil"] == "compacto"

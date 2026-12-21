@@ -634,6 +634,169 @@ class AriaLLMRuntime:
             "error": last_err,
         }
 
+    def chat_stream(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        temperature: float = DEFAULT_TEMPERATURE,
+        top_p: float = DEFAULT_TOP_P,
+        seed: Optional[int] = None,
+        timeout_s: Optional[float] = None,
+        retries: int = 1,
+        history: Optional[List[Dict[str, str]]] = None,
+        repeat_penalty: float = DEFAULT_REPEAT_PENALTY,
+        repeat_last_n: int = DEFAULT_REPEAT_LAST_N,
+        frequency_penalty: float = DEFAULT_FREQUENCY_PENALTY,
+        presence_penalty: float = DEFAULT_PRESENCE_PENALTY,
+        stream_callback: Optional[Any] = None,
+        cancel_event: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """Streaming token-a-token real via `stream: true` do llama-server (SSE OpenAI).
+
+        `stream_callback(piece)` é chamado a cada delta; retornar False cancela.
+        `cancel_event` (threading.Event) interrompe a leitura e fecha a resposta HTTP.
+        """
+        if self._closed:
+            raise RuntimeError("runtime ja encerrado")
+        self.wake()
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        try:
+            from ..runtime import _historico_para_mensagens, _sanitizar_conteudo_historico
+            hist_itens = _historico_para_mensagens(history) if history else []
+        except Exception:
+            hist_itens = [h for h in (history or []) if isinstance(h, dict)]
+            _sanitizar_conteudo_historico = None  # type: ignore[assignment]
+        for item in hist_itens:
+            if isinstance(item, dict) and item.get("role") in ("system", "user", "assistant"):
+                content = str(item.get("content") or "")
+                if _sanitizar_conteudo_historico is not None:
+                    content = _sanitizar_conteudo_historico(content)
+                if content.strip():
+                    messages.append({"role": str(item["role"]), "content": content})
+        messages.append({"role": "user", "content": user_prompt})
+        try:
+            from axia_connectors.secret_vault import validar_sem_segredo
+            for _m in messages:
+                validar_sem_segredo(_m.get("content", ""), f"prompt.{_m.get('role')}")
+        except ImportError:
+            pass
+        payload = {
+            "messages": messages,
+            "temperature": float(temperature), "top_p": float(top_p),
+            "seed": int(self.seed if seed is None else seed), "max_tokens": int(max_tokens),
+            "repeat_penalty": float(repeat_penalty), "repeat_last_n": int(repeat_last_n),
+            "frequency_penalty": float(frequency_penalty), "presence_penalty": float(presence_penalty),
+            "stream": True, "stream_options": {"include_usage": True},
+        }
+        timeout = float(timeout_s if timeout_s is not None else self.request_timeout_s)
+        last_err = None
+        for attempt in range(retries + 1):
+            t0 = time.perf_counter()
+            pieces: List[str] = []
+            finish = None
+            usage: Dict[str, Any] = {}
+            cancelled = False
+            try:
+                with requests.post(self.base_url + "/v1/chat/completions", json=payload,
+                                   timeout=(10.0, timeout), stream=True) as r:
+                    if r.status_code >= 400:
+                        raise RuntimeError(f"HTTP {r.status_code}: {(r.text or '')[:200]}")
+                    for raw_line in r.iter_lines(decode_unicode=False):
+                        if cancel_event is not None and cancel_event.is_set():
+                            cancelled = True
+                            break
+                        if not raw_line:
+                            continue
+                        line = raw_line.decode("utf-8", errors="replace") if isinstance(raw_line, (bytes, bytearray)) else str(raw_line)
+                        if not line.startswith("data:"):
+                            continue
+                        data = line[5:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                        except Exception:
+                            continue
+                        if obj.get("usage"):
+                            usage = obj.get("usage") or {}
+                        choices = obj.get("choices") or []
+                        if not choices:
+                            continue
+                        ch0 = choices[0] or {}
+                        delta = ch0.get("delta") or {}
+                        piece = delta.get("content")
+                        if piece:
+                            pieces.append(str(piece))
+                            if stream_callback is not None:
+                                try:
+                                    keep = stream_callback(str(piece))
+                                except Exception:
+                                    keep = False
+                                if keep is False:
+                                    cancelled = True
+                                    break
+                        if ch0.get("finish_reason"):
+                            finish = ch0.get("finish_reason")
+                dt = float(time.perf_counter() - t0)
+                raw_text = "".join(pieces)
+                text = raw_text
+                anti_loop_cut = False
+                truncated = False
+                if not cancelled:
+                    sem_loop = _cortar_loop_repeticao(text)
+                    anti_loop_cut = sem_loop != text
+                    text = sem_loop
+                    truncated = bool(anti_loop_cut)
+                    if finish == "length":
+                        aparado = _aparar_corte_incompleto(text)
+                        truncated = truncated or (aparado != text)
+                        text = aparado
+                comp = int(usage.get("completion_tokens", len(pieces)) or len(pieces))
+                prompt_t = int(usage.get("prompt_tokens", 0) or 0)
+                rec = {
+                    "ok": True, "text": text, "texto_stream_bruto": raw_text, "latency_s": dt,
+                    "prompt_tokens": prompt_t, "completion_tokens": comp,
+                    "total_tokens": int(usage.get("total_tokens", prompt_t + comp) or (prompt_t + comp)),
+                    "tokens_per_s": float(comp / dt) if dt > 0 else 0.0,
+                    "finish_reason": ("cancelled" if cancelled else (finish or "stop")),
+                    "truncated_by_limit": bool(truncated), "anti_loop_cut": bool(anti_loop_cut),
+                    "cancelled": bool(cancelled), "streamed": True, "timeout": False, "error": None,
+                }
+                self.calls.append({
+                    "latency_s": dt, "completion_tokens": comp, "prompt_tokens": prompt_t,
+                    "tokens_per_s": rec["tokens_per_s"], "finish_reason": rec["finish_reason"],
+                    "ok": True, "timeout": False, "streamed": True, "cancelled": bool(cancelled),
+                })
+                self._last_activity = time.perf_counter()
+                return rec
+            except Exception as exc:
+                last_err = f"{type(exc).__name__}: {exc}"
+                dt = float(time.perf_counter() - t0)
+                timed_out = "Timeout" in type(exc).__name__ or "timed out" in str(exc).lower()
+                if pieces and stream_callback is not None:
+                    # já houve streaming parcial: não reenvia para não duplicar tokens
+                    raw_text = "".join(pieces)
+                    rec = {"ok": True, "text": raw_text, "texto_stream_bruto": raw_text, "latency_s": dt,
+                           "prompt_tokens": 0, "completion_tokens": len(pieces),
+                           "total_tokens": len(pieces), "tokens_per_s": 0.0,
+                           "finish_reason": "error_partial", "truncated_by_limit": False,
+                           "anti_loop_cut": False, "cancelled": False, "streamed": True,
+                           "timeout": bool(timed_out), "error": last_err}
+                    self.calls.append({"latency_s": dt, "completion_tokens": len(pieces), "prompt_tokens": 0,
+                                       "tokens_per_s": 0.0, "finish_reason": "error_partial", "ok": False,
+                                       "timeout": bool(timed_out), "error": last_err, "streamed": True})
+                    return rec
+                self.calls.append({"latency_s": dt, "completion_tokens": 0, "prompt_tokens": 0,
+                                   "tokens_per_s": 0.0, "finish_reason": None, "ok": False,
+                                   "timeout": bool(timed_out), "error": last_err})
+                if attempt < retries:
+                    time.sleep(0.2)
+        return {"ok": False, "text": "", "latency_s": float(timeout), "prompt_tokens": 0,
+                "completion_tokens": 0, "total_tokens": 0, "tokens_per_s": 0.0,
+                "finish_reason": "error", "timeout": bool(last_err and "timeout" in last_err.lower()),
+                "error": last_err, "streamed": True}
+
     def stats(self) -> Dict[str, Any]:
         ok = [c for c in self.calls if c.get("ok")]
         lat = [c["latency_s"] for c in ok]

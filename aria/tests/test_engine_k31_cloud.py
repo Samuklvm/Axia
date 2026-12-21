@@ -191,12 +191,12 @@ def test_seletor_modelos_expoe_proxy_axpkg(tmp_path):
     rt = Runtime(prog, workdir=wd)
     lst = json.loads(rt.call_ax_handler("mesh_modelos_json", [], {}))
     nomes = [m["nome"] for m in lst]
-    assert nomes[:4] == ["Axia 20T", "Axia Engine Local", "Aria Compacta", "Axia 20T Pesquisa"]
-    assert len(lst) == 5
-    m5 = lst[4]
+    assert nomes[0].startswith("Aria Compacta · Llama.cpp CPU") and lst[0]["motor"] == "llama_gguf"
+    assert len(lst) == 2 and all("Axia 20T" not in n for n in nomes)
+    m5 = lst[1]
     assert "proxy_k31_exp029d.axpkg" in m5["nome"] and m5["axpkg"] == "proxy_k31_exp029d.axpkg"
     assert m5["formato"] == "axk3_axpkg_v1" and m5["disponivel"] is True
-    assert "256 KiB" in m5["motor"] and "200 MiB" in m5["descricao"]
+    assert m5["motor"] == "axia_mx4_0mul" and "256 KiB" in m5["motor_label"] and "0-MUL" in m5["descricao"]
 
 
 # ---------------------------------------------------------------------------

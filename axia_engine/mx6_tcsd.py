@@ -27,6 +27,7 @@ ASM_NAME = "axia_mx6_tcsd_avx2.s"
 MUL_RE = re.compile(
     r"^\s*(imul\w*|mul\w*|pmul\w*|vpmul\w*|vfmadd\w*|mulss\w*|mulsd\w*)\b", re.I
 )
+DIV_RE = re.compile(r"^\s*(idiv\w*|div\w*)\b", re.I)
 MX6_MAX_S_B = 32 * 16 * 4 * 240  # 491_520 -> |S_b| <= 489_600 com folga 4.386x em int32
 INT32_HEADROOM = ((1 << 31) - 1) / float(489600)  # ~4.386x
 
@@ -42,9 +43,13 @@ def audit_assembly(asm_path: Any) -> Dict[str, Any]:
     asm = Path(asm_path).read_text(encoding="utf-8", errors="ignore")
     lines = asm.splitlines()
     hits = [ln.strip() for ln in lines if MUL_RE.match(ln.split("#", 1)[0])]
+    dhits = [ln.strip() for ln in lines if DIV_RE.match(ln.split("#", 1)[0])]
     return {"asm_path": str(asm_path), "asm_lines": len(lines),
             "mul_instructions_total": len(hits), "mul_examples": hits[:8],
             "zero_mul_assembly": len(hits) == 0,
+            "div_instructions_total": len(dhits), "div_examples": dhits[:8],
+            "zero_div_assembly": len(dhits) == 0,
+            "zero_mul_div_assembly": len(hits) == 0 and len(dhits) == 0,
             "avx2_ymm_lines": int(sum(1 for ln in lines if "ymm" in ln))}
 
 
@@ -53,7 +58,9 @@ def audit_wgsl_mx6(source: Optional[str] = None, path: Any = None) -> Dict[str, 
     src = source if source is not None else p.read_text(encoding="utf-8")
     code = "\n".join(ln.split("//", 1)[0] for ln in src.splitlines())
     return {"path": str(p), "bytes": len(src.encode("utf-8")), "lines": len(src.splitlines()),
-            "mul_ops": int(code.count("*")), "zero_mul_wgsl": code.count("*") == 0,
+            "mul_ops": int(code.count("*")), "div_ops": int(code.count("/")),
+            "zero_mul_wgsl": code.count("*") == 0, "zero_div_wgsl": code.count("/") == 0,
+            "zero_mul_div_wgsl": code.count("*") == 0 and code.count("/") == 0,
             "workgroup_size_64": "@workgroup_size(64, 1, 1)" in code,
             "lds_lut": ("tile_acts" in code or "lds_lut" in code or "wavelut" in code),
             "entry_mxfp6": "mxfp6_tiled_gemm" in code}

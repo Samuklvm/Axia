@@ -419,7 +419,9 @@ fn settings_default() -> Texto {
         "conta_nome", "Samuel",
         "maquina_alvo_id", "pc_local",
         "maquina_alvo_nome", "PC Principal · Ryzen 5 5600GT",
-        "modelo_ativo", "Axia 20T",
+        "modelo_ativo", "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)",
+        "motor_ativo", "llama_gguf",
+        "cerebro_local_ativo", "",
         "nivel_raciocinio", "automatico",
         "ram_budget_mib", 200,
         "threads", 6,
@@ -579,21 +581,14 @@ fn mesh_niveis_json() -> Texto {
 
 fn mesh_modelos_json() -> Texto {
     let axpkgs = sistema.listar_arquivos(".cache_models", ".axpkg");
-    let tem_axpkg: Booleano = v05_contar(axpkgs) > 0;
-    mut tem_proxy: Booleano = falso;
+    mut itens: Lista[Texto] = [];
+    let m_llama = json_obj("id", "llama_gguf", "nome", "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)", "descricao", "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) · NÃO é 0-MUL", "disponivel", verdadeiro, "padrao", verdadeiro, "motor", "llama_gguf", "axpkg", "");
+    itens = itens + [m_llama];
     para nome_ax em axpkgs {
         se nome_ax == "proxy_k31_exp029d.axpkg" {
-            tem_proxy = verdadeiro;
+            let item = json_obj("id", "axia_mx4_0mul", "nome", "Axia Engine MX4 · " + nome_ax, "descricao", "Kernel MX4Native 0-MUL · cartucho AXK3 paginado 256 KiB · RSS ≤ 200 MiB · atenção NumPy host não é 0-MUL", "disponivel", verdadeiro, "padrao", falso, "motor", "axia_mx4_0mul", "axpkg", nome_ax, "formato", "axk3_axpkg_v1", "motor_label", "Axia Engine MX4 256 KiB paginado (0-MUL no kernel)");
+            itens = itens + [item];
         }
-    }
-    let m1 = json_obj("id", "axia_20t", "nome", "Axia 20T", "descricao", "Orquestrador 20T · 200 MiB RAM / 4,50 GiB disco · Gen-6", "disponivel", verdadeiro, "padrao", verdadeiro);
-    let m2 = json_obj("id", "axia_engine_local", "nome", "Axia Engine Local", "descricao", "Axia Engine C/AVX2 0-MUL · .axpkg em .cache_models/", "disponivel", tem_axpkg, "padrao", falso);
-    let m3 = json_obj("id", "aria_compacta", "nome", "Aria Compacta", "descricao", "Dolphin3.0-Qwen2.5-1.5B Q4_K_M local (llama-server)", "disponivel", verdadeiro, "padrao", falso);
-    let m4 = json_obj("id", "axia_20t_pesquisa", "nome", "Axia 20T Pesquisa", "descricao", "Raciocínio profundo com Tri-Guarda @cirurgico", "disponivel", verdadeiro, "padrao", falso);
-    mut itens: Lista[Texto] = [m1, m2, m3, m4];
-    se tem_proxy {
-        let m5 = json_obj("id", "axia_engine_mx4_proxy", "nome", "Axia Engine MX4 · proxy_k31_exp029d.axpkg", "descricao", "Qwen2.5-0.5B-Instruct MXFP4 0-MUL · 272,8 MiB · 1.091 páginas 256 KiB · cache quente ≤ 200 MiB · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "axpkg", "proxy_k31_exp029d.axpkg", "formato", "axk3_axpkg_v1", "motor", "Axia Engine MX4 256 KiB paginado");
-        itens = itens + [m5];
     }
     retorne json_lista(itens);
 }

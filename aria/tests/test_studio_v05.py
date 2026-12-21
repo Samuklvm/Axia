@@ -489,7 +489,7 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     assert st["cor_acento"] == "#6CB8C6" and st["wallpaper_origem"] == "none"
     assert st["wallpaper_ajuste"] == "cover" and int(st["threads"]) == 6 and int(st["ram_budget_mib"]) == 200
     assert st["igpu_uma"] is True and st["anti_slop"] is True and st["modo_cirurgico"] is True
-    assert st["modelo_ativo"] == "Axia 20T" and st["nivel_raciocinio"] == "automatico"
+    assert st["modelo_ativo"] == "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)" and st["nivel_raciocinio"] == "automatico"
     assert st["maquina_alvo_id"] == "pc_local" and "PC Principal" in st["maquina_alvo_nome"]
     for k in ("wallpaper_veu", "wallpaper_blur", "wallpaper_saturacao", "fonte_interface", "tamanho_texto",
               "max_sub_arias", "auto_continuacao", "duet_scan_interval_min", "human_in_the_loop",
@@ -505,11 +505,11 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     assert "Ryzen 5 5600GT" in maqs["pc_local"]["rotulo"] and maqs["pc_local"]["ativa"] is True
     assert maqs["maq_build"]["transporte"] == "MLS-Diode-QUIC"
     modelos = [m["nome"] for m in s0["modelos"]]
-    assert modelos[:4] == ["Axia 20T", "Axia Engine Local", "Aria Compacta", "Axia 20T Pesquisa"]
+    assert modelos[0] == "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)" and s0["modelos"][0]["motor"] == "llama_gguf"
     # v0.6.2: quando .cache_models/proxy_k31_exp029d.axpkg existe, o seletor expõe o cartucho MX4
-    extras = modelos[4:]
+    extras = modelos[1:]
     assert len(extras) <= 1 and all("proxy_k31_exp029d.axpkg" in n for n in extras)
-    assert "200 MiB RAM" in s0["modelos"][0]["descricao"] and "4,50 GiB" in s0["modelos"][0]["descricao"]
+    assert "NÃO é 0-MUL" in s0["modelos"][0]["descricao"] and "1,2 GB" in s0["modelos"][0]["descricao"]
     assert [n["rotulo"] for n in s0["niveis"]] == ["Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"]
 
     # PATCH cobrindo as 7 abas de uma vez
@@ -521,7 +521,7 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
         "conta_nome": "Samuel Arceno", "maquina_alvo_id": "maq_build",
         # 3) Motor & Hardware
         "ram_budget_mib": 150, "threads": 4, "igpu_uma": False, "anti_slop": False, "modo_cirurgico": False,
-        "modelo_ativo": "Axia 20T Pesquisa", "nivel_raciocinio": "muito_alto",
+        "modelo_ativo": "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)", "nivel_raciocinio": "muito_alto",
         # 4) Orquestrador & Duet
         "max_sub_arias": 6, "auto_continuacao": False, "duet_scan_interval_min": 45, "human_in_the_loop": False,
         # 5) Integrações & Mídia
@@ -543,7 +543,7 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
         assert got[k] == v, (k, got[k], v)
     assert got["maquina_alvo_id"] == "maq_build" and "Servidor de build" in got["maquina_alvo_nome"]
     # achatado no topo também
-    assert r["cor_acento"] == "#8FA8E8" and r["modelo_ativo"] == "Axia 20T Pesquisa"
+    assert r["cor_acento"] == "#8FA8E8" and r["modelo_ativo"] == "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)"
 
     # releitura (persistiu em aria_settings.json no workdir isolado) + arquivo real fora do repo
     s2 = _get(base, "/api/settings").json()

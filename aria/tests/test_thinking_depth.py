@@ -123,7 +123,7 @@ def test_ui_seletor_6_niveis_api_depth_e_comando_profundidade(app_offline):
     # v0.6: botão de modelo só com o nome + flyout lateral de esforço (7 níveis) via portal-fly
     assert 'id="btnModelPick"' in html and 'id="lblModel"' in html
     assert 'id="portalPop"' in html and 'id="portalFly"' in html
-    assert "Axia 20T" in html
+    assert "Aria Compacta · Llama.cpp CPU" in html
     assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
     for rotulo in ("Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"):
         assert f"'{rotulo}'" in js, rotulo

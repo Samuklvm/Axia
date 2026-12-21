@@ -7,6 +7,7 @@ Formato:
 """
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import math
@@ -14,6 +15,7 @@ import os
 import struct
 import threading
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -170,13 +172,35 @@ class PagedAxpkgReader:
                          "capacity_pages": self.capacity_pages,
                          "max_pinned_pages": self.max_pinned_pages,
                          "lru_capacity_pages": self.capacity_pages - len(self._pinned)}
+        # v0.6.6: file handle persistente protegido por lock leve (evita open/close por página)
+        self._io_lock = threading.RLock()
+        self._fh = self.path.open("rb")
+        self._open_count = 1
+
+    def close(self) -> None:
+        with getattr(self, "_io_lock", threading.RLock()):
+            fh = getattr(self, "_fh", None)
+            self._fh = None
+            if fh is not None:
+                try:
+                    fh.close()
+                except Exception:
+                    pass
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def _read_page_uncached(self, page_idx: int) -> bytes:
         if page_idx < 0 or page_idx >= self.page_count:
             raise TamperError(f"pagina fora do arquivo: {page_idx}")
-        with self.path.open("rb") as f:
-            f.seek(page_idx * PAGE_SIZE)
-            raw = f.read(PAGE_SIZE)
+        with self._io_lock:
+            if self._fh is None:
+                self._fh = self.path.open("rb")
+            self._fh.seek(int(page_idx) * PAGE_SIZE)
+            raw = self._fh.read(PAGE_SIZE)
         with self._lock:
             self.stats["bytes_read_disk"] += len(raw)
         if len(raw) != PAGE_SIZE:
@@ -509,13 +533,18 @@ class MX4Engine:
 
     def __init__(self, axpkg_path: Any, cache_budget_mib: int = ENGINE_CACHE_DEFAULT_MIB,
                  pin_pages: Optional[Iterable[int]] = None, auto_pin: bool = True,
-                 enable_prefetch: bool = True) -> None:
+                 enable_prefetch: bool = True, kv_dtype: str = "float16",
+                 kv_disk_dir: Optional[Any] = None) -> None:
         from .mx4_bitexact import MX4Native
         from .real_forge_proxy import load_small_pack, SMALL_PACK_NAME
         self.path = Path(axpkg_path)
         probe = PagedAxpkgReader(self.path, cache_budget_mib=cache_budget_mib)
         manifest = probe.manifest
         page_count = probe.page_count
+        try:
+            probe.close()
+        except Exception:
+            pass
         self.pin_info: Dict[str, Any] = {"auto_pin": False}
         if pin_pages is None and auto_pin:
             pin_pages, self.pin_info = plan_engine_pins(manifest, page_count, cache_budget_mib)
@@ -555,11 +584,49 @@ class MX4Engine:
         self.cos_tab: Optional[np.ndarray] = None
         self.sin_tab: Optional[np.ndarray] = None
         self.enable_prefetch = bool(enable_prefetch)
-        self._prefetch_thread: Optional[threading.Thread] = None
+        self.kv_dtype = np.float16 if str(kv_dtype).lower() in ("float16", "f16", "fp16") else np.float64
+        self.kv_disk_dir = Path(str(kv_disk_dir)) if kv_disk_dir else None
+        self._prefetch_pool: Optional[ThreadPoolExecutor] = (
+            ThreadPoolExecutor(max_workers=2, thread_name_prefix="axia-mx4-prefetch")
+            if self.enable_prefetch else None
+        )
+        self._prefetch_future = None
         self._prefetch_requested = 0
-        self.stats = {"prefetch_threads": 0, "prefill_calls": 0, "prefill_tokens": 0,
+        self._closed = False
+        self.stats = {"prefetch_threads": (2 if self.enable_prefetch else 0), "prefetch_tasks": 0,
+                      "prefetch_pool_max_workers": 2, "prefill_calls": 0, "prefill_tokens": 0,
                       "matmat_calls": 0, "matvec_calls": 0}
         self._ensure_rope(max(64, 128))
+
+    def close(self) -> None:
+        if getattr(self, "_closed", False):
+            return
+        self._closed = True
+        fut = getattr(self, "_prefetch_future", None)
+        if fut is not None:
+            try:
+                fut.result(timeout=10)
+            except Exception:
+                pass
+        self._prefetch_future = None
+        pool = getattr(self, "_prefetch_pool", None)
+        self._prefetch_pool = None
+        if pool is not None:
+            try:
+                pool.shutdown(wait=True, cancel_futures=True)
+            except Exception:
+                pass
+        try:
+            self.reader.close()
+        except Exception:
+            pass
+        gc.collect()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
 
     # -- RoPE / cache --
     def _ensure_rope(self, max_len: int) -> None:
@@ -573,8 +640,21 @@ class MX4Engine:
         self.sin_tab = np.sin(emb)
 
     def _new_caches(self, max_len: int) -> List[Dict[str, np.ndarray]]:
-        return [{"k": np.zeros((self.n_kv, max_len, self.head_dim), dtype=np.float64),
-                 "v": np.zeros((self.n_kv, max_len, self.head_dim), dtype=np.float64)}
+        """KV cache float16 (4x menos RAM que float64); opcionalmente memmap em disco."""
+        shape = (self.n_kv, int(max_len), self.head_dim)
+        if self.kv_disk_dir is not None:
+            self.kv_disk_dir.mkdir(parents=True, exist_ok=True)
+            caches: List[Dict[str, np.ndarray]] = []
+            for i in range(self.n_layers):
+                kp = self.kv_disk_dir / f"kv_L{i}_k.npy"
+                vp = self.kv_disk_dir / f"kv_L{i}_v.npy"
+                caches.append({
+                    "k": np.memmap(kp, dtype=self.kv_dtype, mode="w+", shape=shape),
+                    "v": np.memmap(vp, dtype=self.kv_dtype, mode="w+", shape=shape),
+                })
+            return caches
+        return [{"k": np.zeros(shape, dtype=self.kv_dtype),
+                 "v": np.zeros(shape, dtype=self.kv_dtype)}
                 for _ in range(self.n_layers)]
 
     # -- leitura MXFP4 paginada --
@@ -657,28 +737,25 @@ class MX4Engine:
         return pages
 
     def _prefetch_start(self, layer: int) -> None:
-        if (not self.enable_prefetch) or layer < 0 or layer >= self.n_layers:
+        if (not self.enable_prefetch) or self._prefetch_pool is None or layer < 0 or layer >= self.n_layers:
             return
-        if self._prefetch_thread is not None:
+        if self._prefetch_future is not None:
             self._prefetch_wait()
         pages = self._layer_pages(layer)
         if not pages:
             return
         self._prefetch_requested += len(pages)
-        self.stats["prefetch_threads"] += 1
-
-        def _run() -> None:
-            self.reader.prefetch_pages(pages)
-
-        t = threading.Thread(target=_run, name="axia-mx4-prefetch", daemon=True)
-        self._prefetch_thread = t
-        t.start()
+        self.stats["prefetch_tasks"] = int(self.stats.get("prefetch_tasks", 0)) + 1
+        self._prefetch_future = self._prefetch_pool.submit(self.reader.prefetch_pages, pages)
 
     def _prefetch_wait(self) -> None:
-        t = self._prefetch_thread
-        if t is not None:
-            t.join()
-            self._prefetch_thread = None
+        fut = self._prefetch_future
+        if fut is not None:
+            try:
+                fut.result()
+            except Exception:
+                pass
+            self._prefetch_future = None
 
     def _rmsnorm(self, x: np.ndarray, w_name: str) -> np.ndarray:
         xf = np.asarray(x, dtype=np.float64)
@@ -751,11 +828,11 @@ class MX4Engine:
         sin = self.sin_tab[pos]
         q = q * cos + _rotate_half_np(q) * sin
         k = k * cos + _rotate_half_np(k) * sin
-        cache["k"][:, pos, :] = k
-        cache["v"][:, pos, :] = v
+        cache["k"][:, pos, :] = k.astype(cache["k"].dtype, copy=False)
+        cache["v"][:, pos, :] = v.astype(cache["v"].dtype, copy=False)
         T = pos + 1
-        kc = cache["k"][:, :T, :]
-        vc = cache["v"][:, :T, :]
+        kc = cache["k"][:, :T, :].astype(np.float64)
+        vc = cache["v"][:, :T, :].astype(np.float64)
         if self.n_kv != self.n_heads:
             rep = self.n_heads // self.n_kv
             kc = np.repeat(kc, rep, axis=0)
@@ -901,10 +978,10 @@ class MX4Engine:
             sin = self.sin_tab[:T][:, None, :]
             qh = qh * cos + _rotate_half_np(qh) * sin
             kh = kh * cos + _rotate_half_np(kh) * sin
-            caches[i]["k"][:, :T, :] = kh.transpose(1, 0, 2)
-            caches[i]["v"][:, :T, :] = vh.transpose(1, 0, 2)
-            kc = caches[i]["k"][:, :T, :]
-            vc = caches[i]["v"][:, :T, :]
+            caches[i]["k"][:, :T, :] = kh.transpose(1, 0, 2).astype(caches[i]["k"].dtype, copy=False)
+            caches[i]["v"][:, :T, :] = vh.transpose(1, 0, 2).astype(caches[i]["v"].dtype, copy=False)
+            kc = caches[i]["k"][:, :T, :].astype(np.float64)
+            vc = caches[i]["v"][:, :T, :].astype(np.float64)
             if self.n_kv != self.n_heads:
                 rep = self.n_heads // self.n_kv
                 kc = np.repeat(kc, rep, axis=0)
@@ -968,11 +1045,11 @@ class MX4Engine:
             sin = self.sin_tab[P:P + T][:, None, :]
             qh = qh * cos + _rotate_half_np(qh) * sin
             kh = kh * cos + _rotate_half_np(kh) * sin
-            caches[i]["k"][:, P:P + T, :] = kh.transpose(1, 0, 2)
-            caches[i]["v"][:, P:P + T, :] = vh.transpose(1, 0, 2)
+            caches[i]["k"][:, P:P + T, :] = kh.transpose(1, 0, 2).astype(caches[i]["k"].dtype, copy=False)
+            caches[i]["v"][:, P:P + T, :] = vh.transpose(1, 0, 2).astype(caches[i]["v"].dtype, copy=False)
             total = P + T
-            kc = caches[i]["k"][:, :total, :]
-            vc = caches[i]["v"][:, :total, :]
+            kc = caches[i]["k"][:, :total, :].astype(np.float64)
+            vc = caches[i]["v"][:, :total, :].astype(np.float64)
             if self.n_kv != self.n_heads:
                 rep = self.n_heads // self.n_kv
                 kc = np.repeat(kc, rep, axis=0)
@@ -1138,14 +1215,20 @@ class MX4Engine:
                 "modo": "batch_matmat_qfix_f64", "tokens": len(ids),
                 "prefetch": bool(self.enable_prefetch),
                 "prefetch_threads": int(self.stats.get("prefetch_threads", 0)),
+                "prefetch_tasks": int(self.stats.get("prefetch_tasks", 0)),
+                "prefetch_pool_max_workers": int(self.stats.get("prefetch_pool_max_workers", 2)),
                 "prefetch_pages_requested": int(self._prefetch_requested),
             },
             "motor": {
                 "classe": "MX4Engine", "axpkg": str(self.path.name),
                 "kernel": "MX4Native.matmat_qfix_f64 (prefill) + matvec_qfix_f64 (decode) — C/AVX2 0-MUL, Q22",
                 "zero_mul_assembly": bool(self.native.audit.get("zero_mul_assembly")),
+                "div_instructions_total": int(self.native.audit.get("div_instructions_total", 0)),
                 "multiplas_instrucoes_mul": int(self.native.audit.get("mul_instructions_total", -1)),
+                "escopo_zero_mul": "kernels MX4Native; atenção/RMSNorm/RoPE/SiLU/amostragem em NumPy host (NÃO 0-MUL completo)",
                 "quantizacao_ativacao": "ponto fixo Q22 diadico por vetor (24 bits efetivos)",
+                "kv_dtype": str(np.dtype(self.kv_dtype)),
+                "kv_disk_dir": str(self.kv_disk_dir) if self.kv_disk_dir else None,
                 "page_size": PAGE_SIZE, "seal": "BLAKE3-256",
                 "cache_budget_mib": self.reader.cache_budget_mib,
                 "pinned_pages": len(self.reader._pinned),
