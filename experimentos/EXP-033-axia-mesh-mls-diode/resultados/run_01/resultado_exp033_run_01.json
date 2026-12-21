@@ -1,0 +1,552 @@
+{
+  "experimento": "EXP-033",
+  "titulo": "Axia-Mesh MLS-Diode — transporte criptografado real anti-PromptEcho (X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305)",
+  "gerado_em_utc": "2026-12-20T22:53:06+00:00",
+  "topologia": {
+    "nos": 2,
+    "sockets": "UDP loopback 127.0.0.1",
+    "servidor": {
+      "nome": "axia-mesh-server",
+      "porta": 55000,
+      "fingerprint": "1804a26f551bd4307f940972093c20789a52e15b88d53a73ab79cb0d4f85e9f1"
+    },
+    "cliente": {
+      "nome": "axia-mesh-client",
+      "porta": 55001,
+      "fingerprint": "dca368145876f4a9faae1c80373e58ad1ad9b974881e116f0bef02c86aaf8361"
+    },
+    "observador_passivo": {
+      "porta": 55002,
+      "frames": 1981
+    }
+  },
+  "handshake": {
+    "ok": true,
+    "protocolo": "MLS-Diode-v1",
+    "frame_size": 256,
+    "fingerprint_cliente": "dca368145876f4a9faae1c80373e58ad1ad9b974881e116f0bef02c86aaf8361",
+    "fingerprint_servidor": "1804a26f551bd4307f940972093c20789a52e15b88d53a73ab79cb0d4f85e9f1",
+    "fingerprint_verificado": true,
+    "peer": "127.0.0.1:55002",
+    "epoch_inicial": 0,
+    "primitivas": [
+      "X25519 (efêmero + identidade)",
+      "HKDF-BLAKE3",
+      "ChaCha20-Poly1305"
+    ],
+    "pairing_code_6_digitos": "449265"
+  },
+  "mensagens": [
+    {
+      "seq": 1,
+      "bytes": 1,
+      "fragmentos": 1,
+      "latencia_ms": 2.408,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 2,
+      "bytes": 7,
+      "fragmentos": 1,
+      "latencia_ms": 1.989,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 3,
+      "bytes": 16,
+      "fragmentos": 1,
+      "latencia_ms": 2.052,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 4,
+      "bytes": 32,
+      "fragmentos": 1,
+      "latencia_ms": 1.941,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 5,
+      "bytes": 64,
+      "fragmentos": 1,
+      "latencia_ms": 2.032,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 6,
+      "bytes": 128,
+      "fragmentos": 1,
+      "latencia_ms": 1.967,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 7,
+      "bytes": 228,
+      "fragmentos": 1,
+      "latencia_ms": 2.003,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 8,
+      "bytes": 229,
+      "fragmentos": 2,
+      "latencia_ms": 6.052,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 9,
+      "bytes": 256,
+      "fragmentos": 2,
+      "latencia_ms": 5.997,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 10,
+      "bytes": 512,
+      "fragmentos": 3,
+      "latencia_ms": 9.438,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 11,
+      "bytes": 700,
+      "fragmentos": 4,
+      "latencia_ms": 14.021,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 12,
+      "bytes": 1000,
+      "fragmentos": 5,
+      "latencia_ms": 18.03,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 13,
+      "bytes": 1500,
+      "fragmentos": 7,
+      "latencia_ms": 25.956,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 14,
+      "bytes": 2048,
+      "fragmentos": 9,
+      "latencia_ms": 33.615,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 15,
+      "bytes": 3000,
+      "fragmentos": 14,
+      "latencia_ms": 53.611,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 16,
+      "bytes": 4096,
+      "fragmentos": 18,
+      "latencia_ms": 69.508,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 17,
+      "bytes": 1,
+      "fragmentos": 1,
+      "latencia_ms": 2.008,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 18,
+      "bytes": 7,
+      "fragmentos": 1,
+      "latencia_ms": 1.957,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 19,
+      "bytes": 16,
+      "fragmentos": 1,
+      "latencia_ms": 2.068,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 20,
+      "bytes": 32,
+      "fragmentos": 1,
+      "latencia_ms": 2.06,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 21,
+      "bytes": 64,
+      "fragmentos": 1,
+      "latencia_ms": 1.875,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 22,
+      "bytes": 128,
+      "fragmentos": 1,
+      "latencia_ms": 2.112,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 23,
+      "bytes": 228,
+      "fragmentos": 1,
+      "latencia_ms": 1.886,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 24,
+      "bytes": 229,
+      "fragmentos": 2,
+      "latencia_ms": 6.017,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 25,
+      "bytes": 256,
+      "fragmentos": 2,
+      "latencia_ms": 6.059,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 26,
+      "bytes": 512,
+      "fragmentos": 3,
+      "latencia_ms": 10.055,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 27,
+      "bytes": 700,
+      "fragmentos": 4,
+      "latencia_ms": 13.465,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 28,
+      "bytes": 1000,
+      "fragmentos": 5,
+      "latencia_ms": 17.973,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 29,
+      "bytes": 1500,
+      "fragmentos": 7,
+      "latencia_ms": 25.974,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 30,
+      "bytes": 2048,
+      "fragmentos": 9,
+      "latencia_ms": 33.943,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 31,
+      "bytes": 3000,
+      "fragmentos": 14,
+      "latencia_ms": 53.356,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 32,
+      "bytes": 4096,
+      "fragmentos": 18,
+      "latencia_ms": 69.937,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 33,
+      "bytes": 1,
+      "fragmentos": 1,
+      "latencia_ms": 1.903,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 34,
+      "bytes": 7,
+      "fragmentos": 1,
+      "latencia_ms": 1.548,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 35,
+      "bytes": 16,
+      "fragmentos": 1,
+      "latencia_ms": 1.984,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 36,
+      "bytes": 32,
+      "fragmentos": 1,
+      "latencia_ms": 1.978,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 37,
+      "bytes": 64,
+      "fragmentos": 1,
+      "latencia_ms": 1.983,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 38,
+      "bytes": 128,
+      "fragmentos": 1,
+      "latencia_ms": 2.026,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 39,
+      "bytes": 228,
+      "fragmentos": 1,
+      "latencia_ms": 2.016,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 40,
+      "bytes": 229,
+      "fragmentos": 2,
+      "latencia_ms": 5.976,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 41,
+      "bytes": 256,
+      "fragmentos": 2,
+      "latencia_ms": 5.906,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 42,
+      "bytes": 512,
+      "fragmentos": 3,
+      "latencia_ms": 9.985,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 43,
+      "bytes": 700,
+      "fragmentos": 4,
+      "latencia_ms": 14.009,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 44,
+      "bytes": 1000,
+      "fragmentos": 5,
+      "latencia_ms": 18.081,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 45,
+      "bytes": 1500,
+      "fragmentos": 7,
+      "latencia_ms": 25.548,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 46,
+      "bytes": 2048,
+      "fragmentos": 9,
+      "latencia_ms": 33.896,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 47,
+      "bytes": 3000,
+      "fragmentos": 14,
+      "latencia_ms": 53.61,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 48,
+      "bytes": 4096,
+      "fragmentos": 18,
+      "latencia_ms": 69.621,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 49,
+      "bytes": 1,
+      "fragmentos": 1,
+      "latencia_ms": 1.988,
+      "eco_exato": true,
+      "epoch": 0
+    },
+    {
+      "seq": 50,
+      "bytes": 7,
+      "fragmentos": 1,
+      "latencia_ms": 1.971,
+      "eco_exato": true,
+      "epoch": 0
+    }
+  ],
+  "latencia": {
+    "n": 50,
+    "p50_ms": 5.976,
+    "p95_ms": 69.508,
+    "media_ms": 15.108,
+    "min_ms": 1.548,
+    "max_ms": 69.937
+  },
+  "delegacao": {
+    "ok": true,
+    "latencia_ms": 1.967,
+    "bytes_envio": 137,
+    "bytes_resposta": 137,
+    "proveniencia": "untrusted",
+    "tipo_proveniencia": "NaoConfiavel[MeshMsg]",
+    "taintguard": {
+      "quarentena": true,
+      "papel": "untrusted",
+      "pode_gravar_dbsp_trusted": false
+    },
+    "nao_gravou_dbsp_trusted": true
+  },
+  "rotacao_epoca": {
+    "rotacao_cliente": {
+      "ok": true,
+      "epoch": 1,
+      "epoch_anterior": 0,
+      "forward_secrecy": "fresh X25519 DH + HKDF-BLAKE3 epoch ratchet",
+      "post_compromise_security": true
+    },
+    "rotacao_servidor": {
+      "ok": true,
+      "epoch": 2,
+      "epoch_anterior": 1,
+      "forward_secrecy": "fresh X25519 DH + HKDF-BLAKE3 epoch ratchet",
+      "post_compromise_security": true
+    },
+    "epoch_cliente_final": 2,
+    "epoch_servidor_final": 2,
+    "sincronizado": true,
+    "ping_pos_rot1_ok": true,
+    "ping_pos_rot2_ok": true,
+    "epochs_rotacionadas_total": 4
+  },
+  "ataques": {
+    "replay_tentativas": 10,
+    "replay_rejeitados": 10,
+    "adulteracao_tentativas": 10,
+    "adulteracao_rejeitados": 10,
+    "total_tentativas": 20,
+    "total_rejeitados": 20,
+    "rejeicao_pct": 100.0,
+    "sessao_integra_pos_ataques": true,
+    "replay_100": true,
+    "adulteracao_100": true
+  },
+  "auditoria_trafego": {
+    "frames_observados": 1981,
+    "c2s": 1000,
+    "s2c": 981,
+    "tamanhos_unicos": [
+      256
+    ],
+    "min_bytes": 256,
+    "max_bytes": 256,
+    "variancia_tamanho": 0.0,
+    "tamanho_constante_256b": true,
+    "mi_prompt_echo_bits": 0.0,
+    "bits_vazamento_tamanho": 0.0,
+    "cadence_ms_config": 2.0,
+    "intervalo_medio_ms": 0.988,
+    "intervalo_p50_ms": 1.003,
+    "chaff_tx": 1518,
+    "chaff_rx": 1517,
+    "tamanhos_tx_servidor": {
+      "256": 981
+    },
+    "tamanhos_tx_cliente": {
+      "256": 981
+    }
+  },
+  "summary": {
+    "handshake_ok": true,
+    "fingerprint_ok": true,
+    "mensagens_enviadas": 50,
+    "mensagens_eco_exato": 50,
+    "tamanhos_msg_min_bytes": 1,
+    "tamanhos_msg_max_bytes": 4096,
+    "epochs_rotacionadas": 4,
+    "epoch_sincronizado": true,
+    "replay_rejeicao_pct": 100.0,
+    "adulteracao_rejeicao_pct": 100.0,
+    "rejeicao_total_pct": 100.0,
+    "sessao_integra_pos_ataques": true,
+    "frames_observados": 1981,
+    "tamanho_frame_unico": [
+      256
+    ],
+    "variancia_tamanho": 0.0,
+    "mi_prompt_echo_bits": 0.0,
+    "bits_vazamento_tamanho": 0.0,
+    "chaff_tx": 1518,
+    "chaff_rx": 1517,
+    "latencia_p50_ms": 5.976,
+    "latencia_p95_ms": 69.508,
+    "latencia_media_ms": 15.108,
+    "delegacao_untrusted_ok": true,
+    "all_gates_ok": true
+  },
+  "ok": true,
+  "segundos": 1.97
+}

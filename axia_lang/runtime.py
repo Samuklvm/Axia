@@ -1219,6 +1219,7 @@ class Runtime:
                 "wallpaper_sync": self._gen6_wallpaper_sync,
                 "duet_agendador_iniciar": self._gen6_duet_agendador_iniciar,
                 "poliglota_api": self._gen6_poliglota_api,
+                "mesh_api": self._gen6_mesh_api,
             }),
             "media": Namespace("media", {
                 "fluxoav_api": self._media_fluxoav_api,
@@ -1648,6 +1649,11 @@ class Runtime:
     def _gen6_poliglota_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_lang.wit_bridge import poliglota_api
         return poliglota_api(str(metodo), str(rota), str(corpo), workdir=str(self.workdir))
+
+    def _gen6_mesh_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        """v0.6.3 — transporte real Axia-Mesh MLS-Diode (EXP-033): X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305."""
+        from axia_mesh.mls_diode_transport import mesh_api
+        return mesh_api(str(metodo), str(rota), str(corpo), workdir=self.workdir)
 
     def _gen6_excelencia_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.excelencia_audit import excelencia_api

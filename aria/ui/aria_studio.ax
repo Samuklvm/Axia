@@ -2395,6 +2395,7 @@ portal AriaStudio {
     let backendForge = null;
     let backendNative = null;
     let backendPoly = null;
+    let backendMeshTransport = null;
     let projTab = 'yours', projQuery = '';
     let exploreSort = 'trending', exploreOrg = 'all', exploreQuery = '';
     let sciTab = 'all';
@@ -2627,7 +2628,7 @@ portal AriaStudio {
 
     /* Carregamento inicial completo (zero mocks) */
     async function bootBackend() {
-      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly] = await Promise.all([
+      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly, meshT] = await Promise.all([
         API.get('/api/status'),
         API.get('/api/settings'),
         API.get('/api/conversations'),
@@ -2641,7 +2642,8 @@ portal AriaStudio {
         API.get('/api/forge/status'),
         API.get('/api/chronoboot/snapshots'),
         API.get('/api/native/status'),
-        API.get('/api/polydelta/status')
+        API.get('/api/polydelta/status'),
+        API.get('/api/mesh/transport/status')
       ]);
       if (settings.ok && settings.data) applyBackendSettings(settings.data);
       else { MACHINES = [MACHINE_DEFAULT]; MODELS = [MODEL_DEFAULT]; hydrateCfgFromBackend(); }
@@ -2659,6 +2661,7 @@ portal AriaStudio {
       if (forge.ok && forge.data && forge.data.ok) backendForge = forge.data;
       if (native.ok && native.data && native.data.ok) backendNative = native.data;
       if (poly.ok && poly.data && poly.data.ok) backendPoly = poly.data;
+      if (meshT && meshT.ok && meshT.data) backendMeshTransport = meshT.data;
       if (snaps.ok && snaps.data && snaps.data.ok) backendSnapshots = snaps.data.snapshots || [];
       applyCfg();
       renderSidebarRecents();
@@ -3613,6 +3616,7 @@ portal AriaStudio {
       ['privacy', 'Privacidade & Dados'],
       ['wellbeing', 'Bem-estar'],
       ['account', 'Conta & Máquinas'],
+      ['network', 'Rede / Axia-Mesh'],
       ['engine', 'Motor, Hardware & Uso'],
       ['plugins', 'Plugins & Conectores'],
       ['code', 'Aria Code & Orquestrador'],
@@ -3893,6 +3897,110 @@ portal AriaStudio {
             } else showToast('Adicionar máquina: ' + ((r.data && r.data.erro) || 'falha'));
           };
         });
+        return;
+      }
+
+      if (sec === 'network') {
+        const mt = backendMeshTransport || {};
+        const mst = mt.stats || {};
+        const rodando = !!mt.rodando;
+        const sessao = !!mt.sessao_ativa;
+        const diodeOn = mt.diode !== false;
+        const refreshMesh = async (toastMsg) => {
+          const r = await API.get('/api/mesh/transport/status');
+          if (r.ok && r.data) backendMeshTransport = r.data;
+          if (toastMsg) showToast(toastMsg);
+          if (curRoute === 'settings' && curSettingsSec === 'network') renderSettingsPage('network');
+        };
+        col.innerHTML = `${H2}
+          <div class="card" id="meshTransportCard">
+            <div class="set-row"><div><div class="set-lbl">Axia-Mesh MLS-Diode (EXP-033)</div><div class="set-desc">Transporte criptografado real: X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305 · frames fixos de 256 B (0 bits de vazamento de tamanho).</div></div><span class="count-pill" style="border-color:${rodando ? 'var(--green)' : 'var(--accent)'};">${rodando ? 'Nó ativo' : 'Nó parado'}</span></div>
+            <div class="set-row"><span class="set-lbl">Porta / Fingerprint BLAKE3</span><span class="set-desc" style="font-family:var(--font-mono);">${rodando ? escapeHtml(String(mt.porta || '—')) + ' · ' + escapeHtml(String(mt.fingerprint || '').slice(0, 24)) + '…' : '—'}</span></div>
+            <div class="set-row"><span class="set-lbl">Sessão MLS / Época</span><span class="set-desc" style="font-family:var(--font-mono);">${sessao ? 'ativa · peer ' + escapeHtml(String(mt.peer || '—')) : 'sem sessão'} · epoch ${escapeHtml(String(mt.epoch || 0))}</span></div>
+            <div class="set-row"><span class="set-lbl">Código de pareamento (6 dígitos)</span><span class="set-desc" style="font-family:var(--font-mono);">${escapeHtml(String(mt.pairing_code || '—'))}</span></div>
+            <div class="set-row"><span class="set-lbl">Frames · chaff · replay rejeitado · AEAD rejeitado</span><span class="set-desc" style="font-family:var(--font-mono);">${mst.tx_frames || 0} · ${mst.tx_chaff || 0} · ${mst.rx_rejected_replay || 0} · ${mst.rx_rejected_aead || 0}</span></div>
+            <div class="set-row"><div><div class="set-lbl">Diode (cadência fixa + chaff indistinguível)</div><div class="set-desc">Todo datagrama tem 256 B no fio — observador passivo não distingue payload de chaff (MI = 0 bits).</div></div>${swHtml('swMeshDiode', diodeOn)}</div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" id="btnMeshStart">${rodando ? 'Reiniciar nó' : 'Iniciar nó'}</button>
+              <button class="btn-outline" id="btnMeshStop">Parar nó</button>
+              <button class="btn-outline" id="btnMeshPairCode">Gerar código</button>
+              <button class="btn-outline" id="btnMeshRotate">Rotacionar época</button>
+              <button class="btn-outline" id="btnMeshPing">Ping MLS</button>
+              <button class="btn-outline" id="btnMeshDelegate">Delegar (untrusted)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Conectar a nó remoto</div><div class="set-desc">Handshake autenticado por código efêmero de 6 dígitos + fingerprint BLAKE3 esperado.</div></div></div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <input class="input-ctrl" id="meshPairHost" value="127.0.0.1" style="max-width:160px;" />
+              <input class="input-ctrl" id="meshPairPort" placeholder="porta" style="max-width:100px;" />
+              <input class="input-ctrl" id="meshPairCode" placeholder="código 6 dígitos" style="max-width:150px;" />
+              <input class="input-ctrl" id="meshPairFp" placeholder="fingerprint BLAKE3" style="max-width:240px;" />
+              <button class="btn-accent" id="btnMeshConnect">Conectar</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Delegar consulta pela malha</div><div class="set-desc">Toda resposta entra como NaoConfiavel[MeshMsg] — TaintGuard em quarentena (não grava DBSP trusted).</div></div></div>
+            <div class="set-row"><input class="input-ctrl" id="meshDelegText" placeholder="Pergunta para o nó remoto" style="flex:1;" /><button class="btn-outline" id="btnMeshDelegSend">Enviar consulta</button></div>
+            <div class="set-desc" id="meshDelegOut" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+          </div>`;
+        if (!backendMeshTransport) refreshMesh();
+        $('swMeshDiode').onchange = async (e) => {
+          const r = await API.post('/api/mesh/diode', { enabled: e.target.checked });
+          if (r.ok && r.data) { backendMeshTransport = r.data; showToast('Diode: ' + (e.target.checked ? 'ativo (cadência fixa 256 B)' : 'inativo')); renderSettingsPage('network'); }
+          else showToast('Diode: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnMeshStart').onclick = async () => {
+          showToast('Axia-Mesh: iniciando nó MLS-Diode…');
+          const r = await API.post('/api/mesh/node/start', { nome: 'aria-studio', diode: true, cadence_ms: 10.0 });
+          if (r.ok && r.data && r.data.ok) { backendMeshTransport = r.data; showToast('Nó MLS-Diode ativo na porta ' + r.data.porta); renderSettingsPage('network'); }
+          else showToast('Iniciar nó: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnMeshStop').onclick = async () => {
+          const r = await API.post('/api/mesh/node/stop', {});
+          if (r.ok && r.data && r.data.ok) { backendMeshTransport = r.data; showToast('Nó MLS-Diode parado'); renderSettingsPage('network'); }
+          else showToast('Parar nó: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnMeshPairCode').onclick = async () => {
+          const r = await API.get('/api/mesh/pair/code');
+          if (r.ok && r.data && r.data.ok) { showToast('Código de pareamento: ' + r.data.pairing_code + ' (expira em ' + r.data.expira_em_s + ' s)'); refreshMesh(); }
+          else showToast('Código: ' + ((r.data && r.data.erro) || 'inicie o nó primeiro'));
+        };
+        $('btnMeshRotate').onclick = async () => {
+          showToast('Rotacionando época MLS (X25519 + HKDF-BLAKE3)…');
+          const r = await API.post('/api/mesh/epoch/rotate', {});
+          if (r.ok && r.data && r.data.ok) { showToast('Época rotacionada: epoch ' + r.data.epoch + ' (forward secrecy ✓)'); refreshMesh(); }
+          else showToast('Rotação: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnMeshPing').onclick = async () => {
+          const r = await API.post('/api/mesh/ping', { payload: 'ping-aria-studio' });
+          if (r.ok && r.data && r.data.ok) showToast('Ping MLS: ' + r.data.latencia_ms + ' ms · eco exato ' + (r.data.echo_ok ? '✓' : '✗') + ' · epoch ' + r.data.epoch);
+          else showToast('Ping MLS: ' + ((r.data && r.data.erro) || 'sem sessão'));
+          refreshMesh();
+        };
+        const delegSend = async () => {
+          const pergunta = ($('meshDelegText') && $('meshDelegText').value.trim()) || 'Qual é a capital do Brasil?';
+          const r = await API.post('/api/mesh/delegate', { consulta: pergunta });
+          if (r.ok && r.data && r.data.ok) {
+            let resp = String(r.data.resposta || '');
+            try { const j = JSON.parse(resp); resp = j.resposta || resp; } catch (e) {}
+            $('meshDelegOut').textContent = '[' + (r.data.tipo_proveniencia || 'NaoConfiavel[MeshMsg]') + '] ' + resp + ' · ' + r.data.latencia_ms + ' ms';
+            showToast('Delegação MLS concluída (resposta untrusted em quarentena)');
+          } else showToast('Delegar: ' + ((r.data && r.data.erro) || 'sem sessão'));
+        };
+        $('btnMeshDelegSend').onclick = delegSend;
+        $('btnMeshDelegate').onclick = delegSend;
+        $('btnMeshConnect').onclick = async () => {
+          const host = ($('meshPairHost').value || '127.0.0.1').trim();
+          const port = parseInt($('meshPairPort').value || '0', 10);
+          const code = ($('meshPairCode').value || '').trim();
+          const fp = ($('meshPairFp').value || '').trim();
+          if (!port || !code) { showToast('Informe porta e código de 6 dígitos'); return; }
+          showToast('Handshake MLS-Diode (X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305)…');
+          const r = await API.post('/api/mesh/pair/connect', { host, port, code, expected_fingerprint: fp || undefined });
+          if (r.ok && r.data && r.data.ok) { if (r.data.status) backendMeshTransport = r.data.status; showToast('Sessão MLS-Diode estabelecida · epoch ' + r.data.epoch); renderSettingsPage('network'); }
+          else showToast('Handshake: ' + ((r.data && r.data.erro) || 'falha'));
+        };
         return;
       }
 

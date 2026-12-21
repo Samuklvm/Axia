@@ -14,6 +14,8 @@ dependencies = [
   "numpy>=1.26.0",
   "psutil>=7.0.0",
   "requests>=2.32.0",
+  "blake3>=0.4.0",
+  "cryptography>=42.0.0",
 ]
 
 [project.optional-dependencies]
@@ -47,7 +49,7 @@ axia = "axia_lang.cli:main"
 aria = "aria.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["axia_lang*", "aria*"]
+include = ["axia_lang*", "aria*", "axia_engine*", "axia_forge*", "axia_mesh*", "axia_native*"]
 
 [tool.setuptools.package-data]
 aria = [
