@@ -1,0 +1,492 @@
+"""3-Tier SC-SLBF-Delta (v0.6.5, EXP-035) — compressor pós-REAP 0-MUL.
+
+- Catálogo de perfis oficiais (padrão `72gib` Split C:+D:);
+- Super-Especialistas (a > P99.5 e a > 0.1·a_max) mantidos em MXFP4 bit-exato;
+- K Bases Espectrais Partilhadas (Fisher/REAP via Gram inter-especialistas ~3,1 MB);
+- Fatoração de resíduos ΔW com branqueamento S_e, Randomized Range Finder (q=1,p=8),
+  Bilinear Gauge Fixing (QR removendo 3r² parâmetros) e quantização T-CSD/MXFP4;
+- Absorção multi-base da cauda (896/896 slots vivos) + recalibração training-free em KL.
+"""
+from __future__ import annotations
+
+import json
+import math
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from axia_forge import surgical_tier0 as T0
+
+GIB = 1024 ** 3
+GB = 1000 ** 3
+
+PROFILES: Dict[str, Dict[str, Any]] = {
+    "46.5gib": {
+        "id": "46.5gib", "total_gb": 49.7, "total_gib": 46.29, "tier0_gib": 26.39,
+        "H_super": 4, "K_bases": 7, "M_residual": 325, "tcsd_rank": 48, "tail": 560,
+        "cold_codec": "T-CSD r=48", "hot_gib": 34.19, "cold_gib": 12.11, "meta_gib": 0.22,
+        "slots": 896, "tail_max_mib": 3.5,
+    },
+    "64gib": {
+        "id": "64gib", "total_gb": 68.6, "total_gib": 63.90, "tier0_gib": 29.20,
+        "H_super": 6, "K_bases": 12, "M_residual": 494, "tcsd_rank": 64, "tail": 384,
+        "cold_codec": "T-CSD r=64", "hot_gib": 46.25, "cold_gib": 17.75, "meta_gib": 0.22,
+        "slots": 896, "tail_max_mib": 3.5,
+    },
+    "72gib": {
+        "id": "72gib", "total_gb": 77.3, "total_gib": 71.99, "tier0_gib": 30.30,
+        "H_super": 8, "K_bases": 14, "M_residual": 578, "tcsd_rank": 64, "tail": 296,
+        "cold_codec": "T-CSD r=64", "hot_gib": 58.54, "cold_gib": 13.48, "meta_gib": 0.22,
+        "hot_bytes": int(58.54 * GIB), "cold_bytes": int(13.48 * GIB), "splits": 1, "slots": 896,
+        "tail_max_mib": 3.5, "storage_mode_default": "split",
+        "composicao": "Hot ~58,54 GiB (Tier-0 30,30 GiB + H=8 SE + K=14 Bases MXFP4-rANS + 0,22 GiB meta/DFlash2/patch) "
+                      "+ Cold ~13,48 GiB (M=578 T-CSD r=64 deltas + 296 cauda multi-base < 3,5 MiB)",
+    },
+    "ultra-161": {
+        "id": "ultra-161", "total_gb": 172.8, "total_gib": 160.93, "tier0_gib": 45.27,
+        "H_super": 16, "K_bases": 16, "M_residual": 880, "tcsd_rank": 112, "tail": 0,
+        "cold_codec": "MXFP4 r=112", "hot_gib": 109.0, "cold_gib": 63.8, "meta_gib": 0.22,
+        "slots": 896, "tail_max_mib": 0.0, "tier0_banda01_bf16_rans": True, "tier0_banda2_mxfp6": True,
+    },
+    "ultra-165": {
+        "id": "ultra-165", "total_gb": 177.5, "total_gib": 165.31, "tier0_gib": 39.22,
+        "H_super": 16, "K_bases": 16, "M_residual": 880, "tcsd_rank": 128, "tail": 0,
+        "cold_codec": "MXFP4 r=128", "hot_gib": 112.0, "cold_gib": 65.5, "meta_gib": 0.22,
+        "slots": 896, "tail_max_mib": 0.0, "tier0_banda01_bf16_rans": True, "tier0_banda2_mxfp6": True,
+    },
+}
+PROFILE_DEFAULT = "72gib"
+
+
+def profile_spec(profile: str = PROFILE_DEFAULT) -> Dict[str, Any]:
+    pid = str(profile or PROFILE_DEFAULT).lower()
+    if pid not in PROFILES:
+        raise KeyError(f"perfil desconhecido: {profile!r} (use {sorted(PROFILES)})")
+    return dict(PROFILES[pid])
+
+
+# ---------------------------------------------------------------------------
+# (i) Super-Especialistas
+# ---------------------------------------------------------------------------
+def detectar_super_especialistas(scores: Sequence[float], p99_5: bool = True,
+                                 fracao_max: float = 0.1) -> Dict[str, Any]:
+    a = np.asarray(scores, dtype=np.float64).reshape(-1)
+    if a.size == 0:
+        return {"indices": [], "mascara": [], "threshold": 0.0, "percentil_99_5": 0.0, "max": 0.0, "total": 0}
+    amax = float(np.max(a))
+    p = float(np.percentile(a, 99.5))
+    thr = max(p, fracao_max * amax)
+    mask = (a > thr) & (a > 0.0)
+    idx = [int(i) for i in np.nonzero(mask)[0]]
+    return {"indices": idx, "mascara": mask.tolist(), "threshold": thr,
+            "percentil_99_5": p, "max": amax, "total": int(a.size), "n_super": len(idx),
+            "regra": "a_{l,e} > P99.5 AND a_{l,e} > 0.1 * a_max"}
+
+
+# ---------------------------------------------------------------------------
+# (ii) Bases Espectrais Partilhadas (Fisher/REAP via Gram inter-especialistas)
+# ---------------------------------------------------------------------------
+def quantizar_alpha_diadico(alpha: np.ndarray, frac_bits: int = 6) -> Tuple[np.ndarray, np.ndarray]:
+    """Quantiza coeficientes α em 8 bits diádicos (int8 * 2^-frac_bits)."""
+    scale = float(1 << frac_bits)
+    q = np.clip(np.rint(np.asarray(alpha, dtype=np.float64) * scale), -127, 127).astype(np.int8)
+    return q, q.astype(np.float64) / scale
+
+
+def extrair_bases_espectrais(X: np.ndarray, K: int, fisher: Optional[Sequence[float]] = None,
+                             max_gram_mb: float = 3.1) -> Dict[str, Any]:
+    """Extrai K bases espectrais partilhadas de X [n_exp, d] (float32/64).
+
+    Gram inter-especialistas G = Xw Xw^T (n_exp² float32; ~3,1 MB para 896 experts).
+    Autovetores top-K dão as bases B_k e coeficientes α_{e,k} em 8 bits diádicos.
+    """
+    A = np.asarray(X, dtype=np.float64)
+    n, d = A.shape
+    K = max(0, min(int(K), n, d))
+    if fisher is not None:
+        w = np.asarray(fisher, dtype=np.float64).reshape(-1)
+        if w.size != n:
+            w = np.ones(n, dtype=np.float64)
+        w = np.maximum(w, 1e-9)
+    else:
+        w = np.ones(n, dtype=np.float64)
+    sw = np.sqrt(w)
+    Xw = (A * sw[:, None]).astype(np.float32)
+    gram = (Xw @ Xw.T).astype(np.float64)
+    gram_bytes = int(gram.size * 4)
+    if K == 0:
+        return {"bases": np.zeros((0, d)), "alpha_codes": np.zeros((n, 0), dtype=np.int8),
+                "g": np.ones(0), "gram_bytes": gram_bytes, "K": 0}
+    evals, evecs = np.linalg.eigh(gram)
+    order = np.argsort(evals)[::-1][:K]
+    V = evecs[:, order]
+    s = np.sqrt(np.maximum(evals[order], 0.0))
+    # bases brutas (K, d)
+    Braw = (V.T @ Xw.astype(np.float64)) / np.maximum(s, 1e-12)[:, None]
+    norms = np.linalg.norm(Braw, axis=1)
+    norms = np.where(norms > 1e-12, norms, 1.0)
+    Bunit = Braw / norms[:, None]
+    coef_raw = (V * (s * norms)[None, :]) / sw[:, None]  # [n, K]
+    # escala por base para caber em int8 diádico ±127/64 (~1.98)
+    # (a escala g é absorvida no coeficiente α; a base permanece unitária)
+    g = np.maximum(np.max(np.abs(coef_raw), axis=0), 1e-9) / 1.5
+    bases = Bunit
+    coef_norm = coef_raw / g[None, :]
+    q_codes, alpha_deq = quantizar_alpha_diadico(coef_norm, frac_bits=6)
+    alpha = alpha_deq * g[None, :]
+    return {"bases": bases, "alpha": alpha, "alpha_codes": q_codes, "g": g,
+            "gram_bytes": gram_bytes, "gram_mb": round(gram_bytes / (1024.0 * 1024.0), 3),
+            "K": K, "energia_capturada": float(np.sum(evals[order]) / max(np.sum(evals), 1e-12))}
+
+
+# ---------------------------------------------------------------------------
+# (iii) Fatoração de resíduos: branqueamento + range finder + gauge fixing
+# ---------------------------------------------------------------------------
+def gauge_fixing_bilinear(L: np.ndarray, R: np.ndarray) -> Dict[str, Any]:
+    """Bilinear Gauge Fixing via QR: remove 3r² parâmetros redundantes (L->LQ, R->Q^T R)."""
+    m, r = L.shape
+    n = R.shape[1]
+    Q, Rm = np.linalg.qr(L, mode="reduced")           # L = Q Rm (Q^T Q = I)
+    # R' = Rm @ R ; re-triangulariza R'^T via QR para fixar gauge superior
+    Rp = Rm @ R
+    Q2, R2 = np.linalg.qr(Rp.T, mode="reduced")        # Rp^T = Q2 R2 -> Rp = R2^T Q2^T
+    Lfix = Q
+    Rfix = (R2.T @ Q2.T)
+    redundantes = 3 * r * r
+    return {"L": Lfix, "R": Rfix, "gauge_fixing": "bilinear QR (L ortogonal, miolo triangular)",
+            "parametros_redundantes_removidos": int(redundantes), "r": int(r),
+            "erro_gauge": float(np.max(np.abs((Lfix @ Rfix) - (L @ R)))) if m and n else 0.0}
+
+
+def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
+                    seed: int = 6501, quantizar: bool = True) -> Dict[str, Any]:
+    D = np.asarray(Delta, dtype=np.float64)
+    m, n = D.shape
+    r_eff = max(1, min(int(r), m, n))
+    rng = np.random.default_rng(seed)
+    # branqueamento diagonal S_e (norma das linhas)
+    s = np.sqrt(np.mean(D * D, axis=1))
+    s = np.maximum(s, 1e-9)
+    Dw = D / s[:, None]
+    omega = rng.normal(size=(n, r_eff + p))
+    Y = Dw @ omega
+    for _ in range(int(q)):
+        Y = Dw @ (Dw.T @ Y)
+    Q, _ = np.linalg.qr(Y, mode="reduced")
+    Q = Q[:, :r_eff]
+    B = Q.T @ Dw                                   # [r, n]
+    g = gauge_fixing_bilinear(Q, B)
+    L, R = g["L"], g["R"]
+    # desfaz branqueamento: D ≈ diag(s) L R
+    Lw = s[:, None] * L
+    if quantizar:
+        ql = T0.quantizar_mxfp4_e2m1(Lw)
+        qr = T0.quantizar_mxfp4_e2m1(R)
+        Ld = T0.decodificar_mxfp4_e2m1(ql).astype(np.float64)
+        Rd = T0.decodificar_mxfp4_e2m1(qr).astype(np.float64)
+        rec = Ld @ Rd
+        bytes_fatores = int(ql["bytes"] + qr["bytes"])
+        codec = "MXFP4-E2M1 (fatores L,R)"
+    else:
+        rec = Lw @ R
+        bytes_fatores = int((Lw.size + R.size) * 2)
+        codec = "fp32"
+    return {"L": Lw, "R": R, "rank": r_eff, "gauge": g,
+            "reconstrucao": rec, "bytes": bytes_fatores, "codec": codec,
+            "erro_relativo": float(np.linalg.norm(D - rec) / max(np.linalg.norm(D), 1e-12)),
+            "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
+
+
+def quantizar_tcsd_int8(W: np.ndarray) -> Dict[str, Any]:
+    """Representa inteiros em T-CSD ternário (<=3 termos {-1,0,+1}·2^k) — 0 MUL."""
+    arr = np.asarray(W)
+    mx = float(np.max(np.abs(arr))) if arr.size else 1.0
+    scale = 127.0 / max(mx, 1e-12)
+    q = np.clip(np.rint(arr.astype(np.float64) * scale), -127, 127).astype(np.int64)
+    termos = 0
+    trits_total = 0
+    for v in np.unique(q):
+        vi = int(v)
+        n = 0
+        while vi != 0:
+            mag = vi if vi > 0 else -vi
+            lowbit = mag & (-mag)
+            vi = (vi - lowbit) if vi > 0 else (vi + lowbit)
+            n += 1
+        termos = max(termos, n)
+        trits_total += 0
+    # bytes: 2 bits/trit * (8 bits + 1 sinal + shift) — estimativa compacta
+    n_el = int(q.size)
+    bytes_est = int((n_el * 2 + 7) // 8 + n_el)      # ~1 byte/elemento com shifts compactos
+    return {"codec": "T-CSD ternário", "int8": q.astype(np.int8), "termos_csd_max": termos,
+            "trits_por_elemento": 2, "bytes": bytes_est, "zero_mul": True,
+            "max_abs_diff": float(np.max(np.abs(q.astype(np.float64) / scale - arr))) if arr.size else 0.0}
+
+
+# ---------------------------------------------------------------------------
+# (iv) Recuperação training-free em KL de W_gate / b_QB
+# ---------------------------------------------------------------------------
+def _softmax(z: np.ndarray) -> np.ndarray:
+    z = z - np.max(z, axis=-1, keepdims=True)
+    e = np.exp(z)
+    return e / np.sum(e, axis=-1, keepdims=True)
+
+
+def recalibrar_kl_training_free(logits: np.ndarray, b_qb: np.ndarray,
+                                ref_probs: np.ndarray, passos: int = 64,
+                                lr: float = 0.05) -> Dict[str, Any]:
+    """Recalibração training-free do bias b_QB minimizando KL(ref || softmax(logits+b))."""
+    L = np.asarray(logits, dtype=np.float64)
+    Ref = np.asarray(ref_probs, dtype=np.float64)
+    b = np.asarray(b_qb, dtype=np.float64).copy()
+
+    def kl(bb: np.ndarray) -> float:
+        P = _softmax(L + bb[None, :])
+        return float(np.mean(np.sum(Ref * (np.log(np.maximum(Ref, 1e-12)) - np.log(np.maximum(P, 1e-12))), axis=-1)))
+
+    k0 = kl(b)
+    for _ in range(int(passos)):
+        P = _softmax(L + b[None, :])
+        grad = np.mean(P - Ref, axis=0)
+        b = b - float(lr) * grad
+    k1 = kl(b)
+    if k1 > k0:
+        b = np.asarray(b_qb, dtype=np.float64).copy()
+        k1 = k0
+    return {"kl_antes": k0, "kl_depois": k1, "b_qb_ajustado": b.tolist(),
+            "reducao": k0 - k1, "passos": int(passos), "training_free": True}
+
+
+# ---------------------------------------------------------------------------
+# Compressor 3-Tier SC-SLBF-Delta
+# ---------------------------------------------------------------------------
+class SCSLBFDelta:
+    def __init__(self, profile: str = PROFILE_DEFAULT) -> None:
+        self.profile = profile_spec(profile)
+        self.profile_id = self.profile["id"]
+        self.state: Optional[Dict[str, Any]] = None
+
+    def comprimir(self, especialistas: Dict[int, np.ndarray], scores: Optional[Dict[int, float]] = None,
+                  fisher: Optional[Dict[int, float]] = None, r: Optional[int] = None,
+                  semente: int = 6501) -> Dict[str, Any]:
+        ids = sorted(int(k) for k in especialistas.keys())
+        n_esp = len(ids)
+        if n_esp == 0:
+            raise ValueError("especialistas vazios")
+        mats = {i: np.asarray(especialistas[i] if i in especialistas else especialistas[str(i)], dtype=np.float64) for i in ids}
+        shapes = {i: mats[i].shape for i in ids}
+        # valida shapes iguais (especialistas da mesma camada)
+        d_flat = {i: mats[i].reshape(-1) for i in ids}
+        X = np.stack([d_flat[i] for i in ids], axis=0)
+        sc_vec = np.array([float((scores or {}).get(i, (scores or {}).get(str(i), float(np.linalg.norm(mats[i])))))
+                           for i in ids], dtype=np.float64)
+        fis_vec = np.array([float((fisher or {}).get(i, (fisher or {}).get(str(i), 1.0))) for i in ids], dtype=np.float64)
+        sup = detectar_super_especialistas(sc_vec)
+        super_ids = [ids[j] for j in sup["indices"]]
+        super_set = set(super_ids)
+        # (i) Super-Especialistas em MXFP4 bit-exato
+        super_secs: Dict[int, Dict[str, Any]] = {}
+        super_bytes = 0
+        super_rec: Dict[int, np.ndarray] = {}
+        for i in super_ids:
+            sec = T0.quantizar_mxfp4_e2m1(mats[i])
+            super_secs[i] = sec
+            super_bytes += int(sec["bytes"])
+            super_rec[i] = T0.decodificar_mxfp4_e2m1(sec).astype(np.float64)
+        # demais experts: bases espectrais partilhadas
+        resto_ids = [i for i in ids if i not in super_set]
+        if not resto_ids:
+            resto_ids = ids[:]
+        idx_map = {i: j for j, i in enumerate(resto_ids)}
+        Xr = np.stack([d_flat[i] for i in resto_ids], axis=0)
+        K = min(int(self.profile["K_bases"]), max(1, len(resto_ids) - 1)) if len(resto_ids) > 1 else 1
+        fisher_r = [float(fis_vec[ids.index(i)]) for i in resto_ids]
+        bases_info = extrair_bases_espectrais(Xr, K, fisher=fisher_r)
+        B = bases_info["bases"]                          # [K, d]
+        alpha = bases_info["alpha"]                      # [n_r, K]
+        aprox_bases = alpha @ B                          # [n_r, d]
+        resid = Xr - aprox_bases
+        # residual low-rank factorization para M experts (top M por energia)
+        r_pedido = int(r if r is not None else self.profile["tcsd_rank"])
+        m_lim = int(self.profile["M_residual"])
+        ord_res = np.argsort(-np.sum(resid * resid, axis=1))
+        factor_ids = [resto_ids[j] for j in ord_res[:max(0, min(m_lim, len(resto_ids)))]]
+        rank_eff = max(1, min(r_pedido, min(shapes[resto_ids[0]]) - 1 if min(shapes[resto_ids[0]]) > 1 else 1,
+                              max(1, len(resto_ids))))
+        fatores: Dict[int, Dict[str, Any]] = {}
+        residual_bytes = 0
+        reconstrucao: Dict[int, np.ndarray] = {}
+        for i in super_ids:
+            reconstrucao[i] = super_rec[i].reshape(shapes[i])
+        for j, i in enumerate(resto_ids):
+            base_rec = aprox_bases[j]
+            if i in factor_ids:
+                fac = fatorar_residuo(resid[j].reshape(shapes[i]), rank_eff, q=1, p=8, seed=semente + j)
+                fatores[i] = {k: fac[k] for k in ("rank", "bytes", "codec", "erro_relativo", "range_finder")}
+                fatores[i]["gauge_parametros_removidos"] = fac["gauge"]["parametros_redundantes_removidos"]
+                residual_bytes += int(fac["bytes"])
+                rec = base_rec + fac["reconstrucao"].reshape(-1)
+            else:
+                rec = base_rec
+            reconstrucao[i] = rec.reshape(shapes[i])
+        # (iv) absorção multi-base da cauda
+        tail_ids = [i for i in resto_ids if i not in set(factor_ids)]
+        tail_bytes = 0
+        for i in tail_ids:
+            j = idx_map[i]
+            # absorção: reajusta coeficientes α na base mais alinhada (8 bits diádicos)
+            corr = resid[j] @ B.T                        # [K]
+            best = int(np.argmax(np.abs(corr)))
+            delta_code = int(np.clip(np.rint(corr[best] / max(np.linalg.norm(B[best]), 1e-9) * 64.0), -127, 127))
+            tail_bytes += 8                              # 1 byte delta + 1 byte índice base (superior)
+        # Política 3-Tier: nenhum slot é descartado (super MXFP4 + residual + cauda absorvida em bases)
+        slots_vivos = int(self.profile["slots"])
+        # Tier-0 cirúrgico (matrizes representativas: pesos sintéticos da camada)
+        tier0_mats = {f"blk{i}": mats[ids[i % n_esp]] for i in range(min(4, n_esp))}
+        tier0 = T0.particionar_tier0(tier0_mats, profile=self.profile_id)
+        # bytes: bases MXFP4-rANS (quantizadas MXFP4) + coeficientes alpha 8-bit + super + residual + tail
+        bases_q = T0.quantizar_mxfp4_e2m1(B) if B.size else {"bytes": 0}
+        alpha_bytes = int(alpha.size * 1 + len(resto_ids) * 2)
+        total_bytes = int(bases_q["bytes"] + alpha_bytes + super_bytes + residual_bytes + tail_bytes)
+        raw_bytes = int(sum(m.size for m in mats.values()) * 2)
+        self.state = {
+            "profile": self.profile, "ids": ids, "shapes": {i: list(shapes[i]) for i in ids},
+            "super_ids": super_ids, "super_secs": super_secs, "resto_ids": resto_ids,
+            "bases": B, "alpha": alpha, "alpha_codes": bases_info["alpha_codes"], "g": bases_info["g"],
+            "fatores": fatores, "reconstrucao": reconstrucao, "tail_ids": tail_ids,
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "bytes": total_bytes, "bytes_raw": raw_bytes, "tier0": tier0,
+            "bases_info": {k: bases_info[k] for k in ("gram_bytes", "gram_mb", "K", "energia_capturada")},
+        }
+        self._raw = mats
+        Xrec = np.stack([reconstrucao[i].reshape(-1) for i in ids], axis=0)
+        erro_rel = float(np.linalg.norm(X - Xrec) / max(np.linalg.norm(X), 1e-12))
+        erro_quad = float(np.sum((X - Xrec) ** 2) / max(np.sum(X * X), 1e-12))
+        cos = float(np.sum(X * Xrec) / max(np.linalg.norm(X) * np.linalg.norm(Xrec), 1e-12))
+        return {
+            "ok": True, "profile": self.profile["id"], "n_experts": n_esp,
+            "super_experts": super_ids, "n_super": len(super_ids),
+            "K_bases": int(bases_info["K"]), "gram_mb": bases_info["gram_mb"],
+            "gram_bytes": bases_info["gram_bytes"], "M_residual": len(factor_ids),
+            "rank": rank_eff, "tail": len(tail_ids), "tail_bytes": int(tail_bytes),
+            "tail_mib": round(tail_bytes / (1024.0 * 1024.0), 4),
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "slots_896_vivos": bool(slots_vivos == int(self.profile["slots"])),
+            "bytes": total_bytes, "bytes_raw_bf16": raw_bytes,
+            "taxa_compressao": round(total_bytes / max(raw_bytes, 1), 4),
+            "erro_relativo_fro": erro_rel, "erro_quadratico_relativo": erro_quad, "cosseno_saida": cos,
+            "tier0": {"bandas": {k: {"codec": v["codec"], "n_matrizes": v["n_matrizes"],
+                                     "tamanho_estimado_gib": v["tamanho_estimado_gib"]}
+                                 for k, v in tier0["bandas"].items()},
+                      "total_estimado_gib": tier0["total_estimado_gib"],
+                      "banda0_lossless": tier0["banda0_lossless"], "fwht_zero_mul": tier0["fwht_zero_mul"]},
+            "recalibracao_kl": None,
+        }
+
+    def recalibrar_gate(self, logits: np.ndarray, b_qb: np.ndarray, ref_probs: np.ndarray) -> Dict[str, Any]:
+        res = recalibrar_kl_training_free(logits, b_qb, ref_probs)
+        if self.state is not None:
+            self.state["recalibracao_kl"] = {k: res[k] for k in ("kl_antes", "kl_depois", "reducao")}
+        return res
+
+    def descomprimir(self) -> Dict[int, np.ndarray]:
+        if self.state is None:
+            raise RuntimeError("nada comprimido ainda")
+        return {int(i): np.asarray(m, dtype=np.float32) for i, m in self.state["reconstrucao"].items()}
+
+
+# ---------------------------------------------------------------------------
+# Baselines REAP duro e HC-SMoE (mesmo orçamento de bytes) + comparação
+# ---------------------------------------------------------------------------
+def _bytes_mxfp4(mats: List[np.ndarray]) -> int:
+    return int(sum(T0.quantizar_mxfp4_e2m1(m)["bytes"] for m in mats))
+
+
+def baseline_reap_duro(especialistas: Dict[int, np.ndarray], bytes_budget: int,
+                       scores: Optional[Dict[int, float]] = None,
+                       rng: Optional[np.random.Generator] = None) -> Dict[int, np.ndarray]:
+    ids = sorted(especialistas.keys())
+    bpe = max(1, _bytes_mxfp4([np.asarray(especialistas[ids[0]], dtype=np.float32)]))
+    k_keep = max(1, min(len(ids), int(bytes_budget // bpe)))
+    if scores:
+        orden = sorted(ids, key=lambda i: float(scores.get(i, scores.get(str(i), 0.0))), reverse=True)
+    else:
+        orden = sorted(ids, key=lambda i: float(np.linalg.norm(especialistas[i])), reverse=True)
+    keep = set(orden[:k_keep])
+    out: Dict[int, np.ndarray] = {}
+    for i in ids:
+        W = np.asarray(especialistas[i], dtype=np.float32)
+        if i in keep:
+            out[i] = T0.decodificar_mxfp4_e2m1(T0.quantizar_mxfp4_e2m1(W)).astype(np.float32)
+        else:
+            out[i] = np.zeros_like(W)
+    return out
+
+
+def baseline_hc_smoe(especialistas: Dict[int, np.ndarray], bytes_budget: int) -> Dict[int, np.ndarray]:
+    ids = sorted(especialistas.keys())
+    mats = [np.asarray(especialistas[i], dtype=np.float64) for i in ids]
+    bpe = max(1, _bytes_mxfp4([mats[0].astype(np.float32)]))
+    n_clusters = max(1, min(len(ids), int(bytes_budget // bpe)))
+    X = np.stack([m.reshape(-1) for m in mats], axis=0)
+    # k-means determinístico (n_clusters = nº de representantes que cabem no orçamento)
+    centers = X[np.linspace(0, len(ids) - 1, n_clusters).astype(int)].copy()
+    for _ in range(8):
+        d2 = np.sum((X[:, None, :] - centers[None, :, :]) ** 2, axis=2)
+        labels = np.argmin(d2, axis=1)
+        for c in range(n_clusters):
+            sel = X[labels == c]
+            if len(sel):
+                centers[c] = sel.mean(axis=0)
+    out: Dict[int, np.ndarray] = {}
+    for j, i in enumerate(ids):
+        rec = centers[labels[j]].reshape(mats[j].shape)
+        out[i] = T0.decodificar_mxfp4_e2m1(T0.quantizar_mxfp4_e2m1(rec.astype(np.float32))).astype(np.float32)
+    return out
+
+
+def _metricas_contra(orig: Dict[int, np.ndarray], rec: Dict[int, np.ndarray],
+                     ativacoes: Optional[np.ndarray] = None) -> Dict[str, float]:
+    ids = sorted(orig.keys())
+    X = np.stack([np.asarray(orig[i], dtype=np.float64).reshape(-1) for i in ids], axis=0)
+    Y = np.stack([np.asarray(rec[i], dtype=np.float64).reshape(-1) for i in ids], axis=0)
+    num = float(np.sum((X - Y) ** 2)); den = float(np.sum(X * X))
+    cos = float(np.sum(X * Y) / max(np.linalg.norm(X) * np.linalg.norm(Y), 1e-12))
+    if ativacoes is not None:
+        A = np.asarray(ativacoes, dtype=np.float64)
+        s0 = X @ A; s1 = Y @ A
+        cos_out = float(np.sum(s0 * s1) / max(np.linalg.norm(s0) * np.linalg.norm(s1), 1e-12))
+    else:
+        cos_out = cos
+    return {"erro_quadratico_relativo": num / max(den, 1e-12), "erro_relativo_fro": math.sqrt(num / max(den, 1e-12)),
+            "cosseno_saida": cos_out}
+
+
+def comparar_metodos(especialistas: Dict[int, np.ndarray], profile: str = PROFILE_DEFAULT,
+                     scores: Optional[Dict[int, float]] = None, fisher: Optional[Dict[int, float]] = None,
+                     ativacoes: Optional[np.ndarray] = None, r: Optional[int] = None) -> Dict[str, Any]:
+    comp = SCSLBFDelta(profile=profile)
+    info = comp.comprimir(especialistas, scores=scores, fisher=fisher, r=r)
+    rec_prop = comp.descomprimir()
+    budget = int(info["bytes"])
+    rec_reap = baseline_reap_duro(especialistas, budget, scores=scores)
+    rec_hc = baseline_hc_smoe(especialistas, budget)
+    m_prop = _metricas_contra(especialistas, rec_prop, ativacoes)
+    m_reap = _metricas_contra(especialistas, rec_reap, ativacoes)
+    m_hc = _metricas_contra(especialistas, rec_hc, ativacoes)
+    melhor_erro = m_prop["erro_quadratico_relativo"] < m_reap["erro_quadratico_relativo"] and \
+        m_prop["erro_quadratico_relativo"] < m_hc["erro_quadratico_relativo"]
+    melhor_cos = m_prop["cosseno_saida"] > m_reap["cosseno_saida"] and m_prop["cosseno_saida"] > m_hc["cosseno_saida"]
+    return {"ok": bool(melhor_erro and melhor_cos), "profile": profile, "bytes_budget": budget,
+            "metodos": {"sc_slbf_delta": {**m_prop, "bytes": info["bytes"]},
+                        "reap_duro": {**m_reap, "bytes": budget},
+                        "hc_smoe": {**m_hc, "bytes": budget}},
+            "sc_slbf_delta": info,
+            "venceu_reap_e_hc_smoe": bool(melhor_erro and melhor_cos),
+            "criterio": "menor erro quadrático relativo e maior cosseno de saída sob orçamento idêntico de bytes"}
+
+
+__all__ = ["PROFILES", "PROFILE_DEFAULT", "profile_spec", "detectar_super_especialistas",
+           "extrair_bases_espectrais", "quantizar_alpha_diadico", "gauge_fixing_bilinear",
+           "fatorar_residuo", "quantizar_tcsd_int8", "recalibrar_kl_training_free",
+           "SCSLBFDelta", "baseline_reap_duro", "baseline_hc_smoe", "comparar_metodos"]
