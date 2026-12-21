@@ -2343,7 +2343,7 @@
     }
 
     /* =========================================================================
-       FULL-PAGE SETTINGS (/settings/* — 12 REAL SECTIONS)
+       FULL-PAGE SETTINGS (/settings/* — 13 REAL SECTIONS)
        ========================================================================= */
     const SETTINGS_SECS = [
       ['general', 'Geral & Aparência'],
@@ -2354,6 +2354,7 @@
       ['wellbeing', 'Bem-estar'],
       ['account', 'Conta & Máquinas'],
       ['network', 'Rede / Axia-Mesh'],
+      ['integrations', 'Integrações'],
       ['engine', 'Motor, Hardware & Uso'],
       ['plugins', 'Plugins & Conectores'],
       ['code', 'Aria Code & Orquestrador'],
@@ -2448,6 +2449,20 @@
             <div class="set-row" style="gap:8px;flex-wrap:wrap;"><button class="btn-outline" data-toast="Ping MLS: eco exato">Ping MLS</button><button class="btn-outline" data-toast="Resposta NaoConfiavel[MeshMsg] em quarentena">Delegar (untrusted)</button></div>
           </div>`;
         $('sDiode').onchange = (e) => { saveCfg(); };
+      } else if (sec === 'integrations') {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Cofre Windows DPAPI + Segredo&lt;T&gt;</div><div class="set-desc">Tokens nunca em texto puro no repositório, logs ou prompt · bloqueados na fronteira WIT</div></div><button class="btn-outline" style="border-color:var(--red);color:var(--red);" data-toast="Credenciais revogadas">Revogar tudo</button></div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">GitHub — conta real</div><div class="set-desc">gh CLI · OAuth Device Flow (8 dígitos) · Fine-Grained PAT no cofre DPAPI</div></div><button class="btn-outline" data-toast="GitHub conectado (NaoConfiavel[GitHub])">Conectar</button></div>
+            <div class="set-row"><div><div class="set-lbl">SonarCloud → OraculoSARIF 2.1.0</div><div class="set-desc">User Token no cofre · Quality Gate, issues, hotspots e medidas</div></div><button class="btn-outline" data-toast="Achados ancorados no MerkleABT">Ingerir</button></div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">RepoEngineer — Manual / Automático</div><div class="set-desc">Manual prepara diff/testes e pede confirmação; Automático executa até push/PR · ChronoBoot voltar_tempo · Desfazer</div></div><div class="seg"><button class="is-active">Manual</button><button>Automático</button></div></div>
+            <div class="set-row"><span class="set-lbl">Radar Proativo (Aria Duet → Sugeridas)</span><button class="btn-outline" data-toast="Sugestões exigem Aprovar / Ajustar / Recusar">Varrer sugestões (Radar)</button></div>
+          </div>`;
       } else if (sec === 'engine') {
         col.innerHTML = `
           <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>

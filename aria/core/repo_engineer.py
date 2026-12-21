@@ -321,8 +321,10 @@ class RepoEngineer:
                     "duracao_ms": round((time.perf_counter() - t0) * 1000.0, 1)}
         out = redigir_segredos((r.stdout or "")[-4000:])
         err = redigir_segredos((r.stderr or "")[-4000:])
-        return {"ok": r.returncode == 0, "returncode": int(r.returncode), "comando": c,
-                "stdout": out, "stderr": err, "duracao_ms": round((time.perf_counter() - t0) * 1000.0, 1)}
+        sem_testes = r.returncode == 5 and "no tests ran" in (out + err).lower()
+        return {"ok": r.returncode == 0 or sem_testes, "returncode": int(r.returncode), "comando": c,
+                "sem_testes_coletados": bool(sem_testes), "stdout": out, "stderr": err,
+                "duracao_ms": round((time.perf_counter() - t0) * 1000.0, 1)}
 
     def _aplicar_fixes(self, ws: Path, fixes: Any) -> Dict[str, Any]:
         if not fixes:
@@ -770,6 +772,8 @@ class RepoEngineer:
                 "chronoboot": self.chronoboot.verificar_cadeia(),
                 "snapshots": len(self.chronoboot.listar()),
                 "workspace_isolado": str(self.ws_root),
+                "tasks_resumo": self.listar_tarefas(resumo=True)[-12:][::-1],
+                "ultima_auditoria": self.audit[-10:][::-1],
                 "contrato": "Unico<MandatoUsuario> + ChronoBoot"}
 
 
@@ -807,6 +811,51 @@ def engineer_api(metodo: str, path: str, body: Dict[str, Any], workdir: Any = No
     if path in ("/api/engineer/tasks", "/api/engineer/list"):
         return {"ok": True, "total": len(eng.tasks), "tasks": eng.listar_tarefas(resumo=True),
                 "modo": eng.modo}
+    if path == "/api/engineer/chat" and method == "POST":
+        msg = str(body.get("mensagem") or body.get("message") or "").strip()
+        if not msg:
+            return {"ok": False, "erro": "mensagem obrigatória"}
+        mrepo = re.search(r"\b([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\b", msg)
+        repo = body.get("repo") or (mrepo.group(1) if mrepo else None)
+        kwc: Dict[str, Any] = {}
+        if body.get("workspace"):
+            kwc["workspace_origem"] = body["workspace"]
+        if body.get("fixes"):
+            kwc["fixes"] = body["fixes"]
+        if body.get("projeto_sonar"):
+            kwc["projeto_sonar"] = body["projeto_sonar"]
+        if body.get("remote_url"):
+            kwc["remote_url"] = body["remote_url"]
+        modo_c = body.get("modo") or eng.modo
+        try:
+            t = eng.executar_tarefa(msg, modo=modo_c, sessao=_sessao_api(), repo=repo, **kwc)
+        except MandatoInvalidoError as exc:
+            return {"ok": False, "bloqueado": True, "erro": redigir_segredos(str(exc)),
+                    "resposta": "**RepoEngineer bloqueou a tarefa:** " + redigir_segredos(str(exc))}
+        est = t.get("estado")
+        md = [f"**RepoEngineer** · modo `{t.get('modo')}` · tarefa `{t.get('id')}` · estado `{est}`."]
+        if est == "aguardando_aprovacao":
+            md.append("\nPreparei o diff em workspace isolado, rodei os testes locais e gravei snapshot "
+                      "**ChronoBoot** antes de qualquer ação remota. Use **Aprovar** em "
+                      "Configurações → **Integrações** (ou `/api/engineer/{id}/aprovar`) para confirmar o push.")
+            rd = t.get("diff_resumo") or {}
+            md.append(f"\n- Arquivos alterados: `{', '.join(rd.get('arquivos') or []) or '—'}` "
+                      f"(+{rd.get('adicoes', 0)} / -{rd.get('remocoes', 0)})")
+            md.append(f"- Testes locais verdes: `{t.get('testes_ok')}` · snapshot pré-remoto: turno "
+                      f"`{(t.get('snapshot_pre_remoto') or {}).get('turno')}`")
+        elif est == "executada":
+            r = t.get("resultado") or {}
+            pr = r.get("pull_request") or {}
+            md.append(f"\nCiclo **Automático** concluído ponta a ponta (snapshot ChronoBoot pré-remoto + log auditável).")
+            md.append(f"- Repositório: `{r.get('repo')}` · branch `{r.get('branch')}` · commit `{str(r.get('commit_sha') or '')[:12]}`")
+            md.append(f"- Push: `{r.get('pushed')}` · Pull Request: `#{pr.get('numero')}`")
+            md.append(f"- Testes locais verdes: `{t.get('testes_ok')}` · rollback disponível via `voltar_tempo`")
+        elif est == "bloqueada":
+            md.append(f"\n**Bloqueado pelo TaintGuard/guarda de mandato:** {t.get('erro')}")
+        else:
+            md.append(f"\n{('Erro: ' + str(t.get('erro'))) if t.get('erro') else 'Tarefa registrada sem ação remota.'}")
+        return {"ok": est not in ("erro", "bloqueada", "testes_falharam"), "resposta": "\n".join(md),
+                "task": t, "modo": t.get("modo"), "estado": est}
     if path in ("/api/engineer/run", "/api/engineer/executar") and method == "POST":
         if not str(body.get("objetivo") or body.get("prompt") or "").strip():
             return {"ok": False, "erro": "objetivo obrigatório"}

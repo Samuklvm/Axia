@@ -2396,6 +2396,13 @@ portal AriaStudio {
     let backendNative = null;
     let backendPoly = null;
     let backendMeshTransport = null;
+    let backendConnectors = [];
+    let backendConnectorsRaw = null;
+    let backendEngineer = null;
+    let backendRadar = null;
+    let radarSuggestions = [];
+    let engineerAudit = [];
+    let engModoAtual = 'manual';
     let projTab = 'yours', projQuery = '';
     let exploreSort = 'trending', exploreOrg = 'all', exploreQuery = '';
     let sciTab = 'all';
@@ -2628,7 +2635,7 @@ portal AriaStudio {
 
     /* Carregamento inicial completo (zero mocks) */
     async function bootBackend() {
-      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly, meshT] = await Promise.all([
+      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly, meshT, connSt, engSt, radSt, audSt] = await Promise.all([
         API.get('/api/status'),
         API.get('/api/settings'),
         API.get('/api/conversations'),
@@ -2643,7 +2650,11 @@ portal AriaStudio {
         API.get('/api/chronoboot/snapshots'),
         API.get('/api/native/status'),
         API.get('/api/polydelta/status'),
-        API.get('/api/mesh/transport/status')
+        API.get('/api/mesh/transport/status'),
+        API.get('/api/connectors/status'),
+        API.get('/api/engineer/status'),
+        API.get('/api/radar/suggestions'),
+        API.get('/api/engineer/audit')
       ]);
       if (settings.ok && settings.data) applyBackendSettings(settings.data);
       else { MACHINES = [MACHINE_DEFAULT]; MODELS = [MODEL_DEFAULT]; hydrateCfgFromBackend(); }
@@ -2662,6 +2673,11 @@ portal AriaStudio {
       if (native.ok && native.data && native.data.ok) backendNative = native.data;
       if (poly.ok && poly.data && poly.data.ok) backendPoly = poly.data;
       if (meshT && meshT.ok && meshT.data) backendMeshTransport = meshT.data;
+      if (connSt && connSt.ok && connSt.data && connSt.data.ok) { backendConnectorsRaw = connSt.data; backendConnectors = connSt.data.conectores || []; }
+      if (engSt && engSt.ok && engSt.data && engSt.data.ok) { backendEngineer = engSt.data; engModoAtual = engSt.data.modo || 'manual'; }
+      if (radSt && radSt.ok && radSt.data && radSt.data.ok) { backendRadar = radSt.data; radarSuggestions = radSt.data.sugestoes || radSt.data.suggestions || []; }
+      if (audSt && audSt.ok && audSt.data && audSt.data.ok) engineerAudit = audSt.data.auditoria || [];
+      syncEngModeChip();
       if (snaps.ok && snaps.data && snaps.data.ok) backendSnapshots = snaps.data.snapshots || [];
       applyCfg();
       renderSidebarRecents();
@@ -3617,6 +3633,7 @@ portal AriaStudio {
       ['wellbeing', 'Bem-estar'],
       ['account', 'Conta & Máquinas'],
       ['network', 'Rede / Axia-Mesh'],
+      ['integrations', 'Integrações'],
       ['engine', 'Motor, Hardware & Uso'],
       ['plugins', 'Plugins & Conectores'],
       ['code', 'Aria Code & Orquestrador'],
@@ -3900,6 +3917,190 @@ portal AriaStudio {
         return;
       }
 
+      if (sec === 'integrations') {
+        const conns = backendConnectors || [];
+        const ghc = conns.find(c => c.id === 'github') || {};
+        const snc = conns.find(c => c.id === 'sonarcloud') || {};
+        const eng = backendEngineer || {};
+        const modo = engModoAtual || eng.modo || 'manual';
+        const tasks = eng.tasks_resumo || [];
+        const audit = (engineerAudit || []).slice(0, 8);
+        const cofre = (backendConnectorsRaw && backendConnectorsRaw.cofre) || {};
+        const pill = (on) => `<span class="count-pill" style="border-color:${on ? 'var(--green)' : 'var(--accent)'};">${on ? 'Conectado' : 'Desconectado'}</span>`;
+        const numTxt = (v, fb) => (v === undefined || v === null || v === '') ? fb : String(v);
+        col.innerHTML = `${H2}
+          <div class="card" id="integrationsVaultCard">
+            <div class="set-row"><div><div class="set-lbl">Cofre Windows DPAPI + Segredo&lt;T&gt;</div><div class="set-desc">Tokens nunca em texto puro no repositório, em logs ou no prompt do modelo; bloqueados também na fronteira WIT. Cofre fora do repositório (${escapeHtml(String(cofre.backend || 'windows_dpapi'))}).</div></div><span class="count-pill" style="border-color:var(--green);">${cofre.dpapi_nativo ? 'DPAPI nativo ✓' : escapeHtml(String(cofre.backend || ''))}</span></div>
+            <div class="set-row"><span class="set-lbl">Revogar todas as credenciais salvas</span><button class="btn-outline" id="btnRevokeAll" style="border-color:var(--red);color:var(--red);">Revogar tudo</button></div>
+          </div>
+          <div class="card" id="integrationGithubCard">
+            <div class="set-row"><div><div class="set-lbl">GitHub — conta real</div><div class="set-desc">gh CLI: ${ghc.gh_cli ? (ghc.gh_cli.instalado ? (ghc.gh_cli.autenticado ? 'sessão detectada e reutilizável' : 'instalado sem sessão') : 'não encontrado') : '—'} · origem ativa: <b>${escapeHtml(String(ghc.origem || 'sem_token'))}</b> · escopos: ${escapeHtml((ghc.escopos_leitura || []).join(', '))}</div></div>${pill(!!ghc.conectado)}</div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" id="btnGhCli">Conectar via gh CLI</button>
+              <button class="btn-outline" id="btnGhDevice">Device Flow (8 dígitos)</button>
+              <button class="btn-outline" id="btnGhRevoke">Revogar GitHub</button>
+            </div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <input class="input-ctrl" id="ghPatInput" type="password" autocomplete="off" placeholder="Fine-Grained PAT (salvo no cofre DPAPI)" style="flex:1;min-width:220px;" />
+              <button class="btn-accent" id="btnGhPat">Salvar PAT no cofre</button>
+            </div>
+            <div class="set-desc" id="ghDeviceBox" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;"><button class="btn-outline" id="btnGhRepos">Listar repositórios do usuário</button></div>
+            <div class="set-desc" id="ghReposBox" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+          </div>
+          <div class="card" id="integrationSonarCard">
+            <div class="set-row"><div><div class="set-lbl">SonarCloud — Quality Gate, issues e hotspots → OraculoSARIF 2.1.0</div><div class="set-desc">User Token no cofre DPAPI · organização <b>${escapeHtml(String(snc.organizacao || '—'))}</b> · projeto <b>${escapeHtml(String(snc.projeto || '—'))}</b></div></div>${pill(!!snc.conectado)}</div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <input class="input-ctrl" id="snTokenInput" type="password" autocomplete="off" placeholder="User Token SonarCloud (cofre DPAPI)" style="flex:1;min-width:200px;" />
+              <input class="input-ctrl" id="snOrgInput" placeholder="organização" style="max-width:130px;" />
+              <input class="input-ctrl" id="snProjectInput" placeholder="project_key" style="max-width:150px;" />
+              <button class="btn-accent" id="btnSnToken">Salvar User Token</button>
+            </div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" id="btnSnProjects">Listar projetos</button>
+              <button class="btn-outline" id="btnSnIngest">Ingerir → OraculoSARIF</button>
+              <button class="btn-outline" id="btnSnRevoke">Revogar SonarCloud</button>
+            </div>
+            <div class="set-desc" id="snOutBox" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+          </div>
+          <div class="card" id="integrationEngineerCard">
+            <div class="set-row"><div><div class="set-lbl">RepoEngineer — Engenheiro Autônomo de Repositórios</div><div class="set-desc">${modo === 'automatico' ? 'Modo Automático: após Aprovar, executa todo o ciclo (criar repo, branch, editar, testar, commit, push, PR) com snapshot ChronoBoot.' : 'Modo Manual: inspeciona, edita em workspace isolado, roda testes + OraculoSARIF, grava snapshot ChronoBoot e pausa no diff aguardando Aprovar/Confirmar Push.'}</div></div><span class="count-pill" style="border-color:var(--accent);">Modo ${modo === 'automatico' ? 'Automático' : 'Manual'}</span></div>
+            <div class="set-row" style="gap:8px;">
+              <button class="btn-outline" data-engmodo="manual" style="${modo === 'manual' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Manual</button>
+              <button class="btn-outline" data-engmodo="automatico" style="${modo === 'automatico' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Automático</button>
+              <button class="btn-outline" id="btnEngRadarScan">Varrer sugestões (Radar)</button>
+            </div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;"><input class="input-ctrl" id="engObjInput" placeholder="Tarefa do engenheiro (ex.: corrigir bug do repositório owner/repo)" style="flex:1;min-width:220px;" /><button class="btn-accent" id="btnEngRun">Executar tarefa</button></div>
+            <div class="set-row"><span class="set-lbl">Tarefas: ${Number(eng.total_tarefas || 0)} · aguardando aprovação: ${Number(eng.aguardando_aprovacao || 0)} · executadas: ${Number(eng.executadas || 0)} · bloqueadas: ${Number(eng.bloqueadas || 0)}</span><span class="set-desc" style="font-family:var(--font-mono);">ChronoBoot: ${(eng.chronoboot && eng.chronoboot.ok) ? 'cadeia íntegra ✓' : '—'} · snapshots ${Number(eng.snapshots || 0)}</span></div>
+            ${tasks.map(t => `<div class="set-row" style="padding-top:8px;border-top:1px solid var(--border-subtle);"><div><div class="set-lbl">${escapeHtml(String(t.objetivo || t.id))}</div><div class="set-desc" style="font-family:var(--font-mono);">${escapeHtml(String(t.id))} · modo ${escapeHtml(String(t.modo))} · estado ${escapeHtml(String(t.estado))}${t.repo ? ' · ' + escapeHtml(String(t.repo)) : ''}</div></div><div style="display:flex;gap:6px;">${t.estado === 'aguardando_aprovacao' ? `<button class="btn-outline" data-engaprovar="${escapeHtml(String(t.id))}" style="border-color:var(--green);color:var(--green);">Aprovar</button><button class="btn-outline" data-engrecusar="${escapeHtml(String(t.id))}">Recusar</button>` : ''}<button class="btn-outline" data-engundo="${escapeHtml(String(t.id))}">Desfazer</button></div></div>`).join('') || '<div class="set-desc">Nenhuma tarefa ainda. Peça no chat (ex.: “Engenheiro, corrija os bugs do repositório owner/repo”).</div>'}
+          </div>
+          <div class="card" id="integrationAuditCard">
+            <div class="set-row"><span class="set-lbl">Histórico auditável (${Number(eng.audit_total || audit.length)}) — tokens sempre redigidos</span><span class="count-pill">ChronoBoot voltar_tempo</span></div>
+            ${audit.map(a => `<div class="set-row" style="padding-top:6px;border-top:1px solid var(--border-subtle);"><div><div class="set-lbl" style="font-family:var(--font-mono);font-size:11.5px;">${escapeHtml(String(a.quando || ''))} · ${escapeHtml(String(a.acao || ''))}${a.tarefa ? ' · ' + escapeHtml(String(a.tarefa)) : ''}</div><div class="set-desc">${escapeHtml(String(a.detalhe || ''))}</div></div>${a.tarefa ? `<button class="btn-outline" data-engundo="${escapeHtml(String(a.tarefa))}">Desfazer</button>` : ''}</div>`).join('') || '<div class="set-desc">Sem eventos de auditoria ainda.</div>'}
+          </div>`;
+        const refreshAllIntegr = async (msg) => {
+          const [c, e, r, a] = await Promise.all([API.get('/api/connectors/status'), API.get('/api/engineer/status'), API.get('/api/radar/suggestions'), API.get('/api/engineer/audit')]);
+          if (c.ok && c.data && c.data.ok) { backendConnectorsRaw = c.data; backendConnectors = c.data.conectores || []; }
+          if (e.ok && e.data && e.data.ok) { backendEngineer = e.data; engModoAtual = e.data.modo || engModoAtual; }
+          if (r.ok && r.data && r.data.ok) { backendRadar = r.data; radarSuggestions = r.data.sugestoes || []; }
+          if (a.ok && a.data && a.data.ok) engineerAudit = a.data.auditoria || [];
+          if (msg) showToast(msg);
+          syncEngModeChip();
+          if (curRoute === 'settings' && (curSettingsSec === 'integrations' || curSettingsSec === 'plugins')) renderSettingsPage(curSettingsSec);
+        };
+        $('btnRevokeAll').onclick = async () => {
+          const r = await API.post('/api/connectors/revoke_all', {});
+          await refreshAllIntegr(r.ok && r.data && r.data.ok ? 'Credenciais revogadas (GitHub + SonarCloud)' : ('Revogar: ' + ((r.data && r.data.erro) || 'falha')));
+        };
+        $('btnGhCli').onclick = async () => {
+          const r = await API.post('/api/connectors/github/gh', {});
+          if (r.ok && r.data && r.data.ok) await refreshAllIntegr('GitHub conectado via gh CLI (token no cofre DPAPI)');
+          else showToast('gh CLI: ' + ((r.data && r.data.erro) || 'sessão ausente'));
+        };
+        $('btnGhDevice').onclick = async () => {
+          const r = await API.post('/api/connectors/github/device/start', { abrir_navegador: false });
+          if (r.ok && r.data && r.data.ok) {
+            $('ghDeviceBox').textContent = 'Código: ' + r.data.user_code + ' (8 caracteres: ' + r.data.codigo_8 + ') · Abra ' + r.data.verification_uri + ' e autorize. Depois clique em Verificar autorização.';
+            if ($('btnGhDevicePoll')) $('btnGhDevicePoll').remove();
+            const b = document.createElement('button'); b.className = 'btn-accent'; b.id = 'btnGhDevicePoll'; b.textContent = 'Verificar autorização (poll)';
+            $('ghDeviceBox').parentNode.insertBefore(b, $('ghDeviceBox'));
+            b.onclick = async () => {
+              const pr = await API.post('/api/connectors/github/device/poll', { flow_id: r.data.flow_id });
+              if (pr.ok && pr.data && pr.data.ok) await refreshAllIntegr('GitHub conectado via OAuth Device Flow (token no cofre DPAPI)');
+              else showToast('Device Flow: ' + ((pr.data && pr.data.erro) || 'autorização pendente'));
+            };
+          } else showToast('Device Flow: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnGhPat').onclick = async () => {
+          const inp = $('ghPatInput'); const tok = (inp.value || '').trim();
+          if (!tok) { showToast('Informe o Fine-Grained PAT'); return; }
+          const r = await API.post('/api/connectors/github/pat', { token: tok });
+          inp.value = '';
+          if (r.ok && r.data && r.data.ok) await refreshAllIntegr('PAT salvo apenas no cofre Windows DPAPI');
+          else showToast('PAT: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnGhRevoke').onclick = async () => {
+          const r = await API.post('/api/connectors/github/revoke', {});
+          await refreshAllIntegr(r.ok ? 'GitHub desconectado e token removido do cofre' : 'Revogar GitHub: falha');
+        };
+        $('btnGhRepos').onclick = async () => {
+          const r = await API.get('/api/connectors/github/repos');
+          if (r.ok && r.data && r.data.ok) {
+            const reps = r.data.repositorios || [];
+            $('ghReposBox').textContent = reps.map(x => '• ' + x.full_name + (x.privado ? ' (privado)' : '') + ' · ' + (x.default_branch || 'main')).join('\\n') || 'Nenhum repositório.';
+            showToast('Repositórios: ' + reps.length + ' (NaoConfiavel[GitHub])');
+          } else showToast('Repositórios: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnSnToken').onclick = async () => {
+          const inp = $('snTokenInput'); const tok = (inp.value || '').trim();
+          if (!tok) { showToast('Informe o User Token SonarCloud'); return; }
+          const r = await API.post('/api/connectors/sonarcloud/token', { token: tok, organization: ($('snOrgInput').value || '').trim(), project_key: ($('snProjectInput').value || '').trim() });
+          inp.value = '';
+          if (r.ok && r.data && r.data.ok) await refreshAllIntegr('User Token SonarCloud salvo no cofre DPAPI');
+          else showToast('SonarCloud: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnSnProjects').onclick = async () => {
+          const r = await API.get('/api/connectors/sonarcloud/projects');
+          if (r.ok && r.data && r.data.ok) {
+            const comps = (((r.data.dados || {}).projetos || {}).components) || [];
+            $('snOutBox').textContent = comps.map(c => '• ' + c.key + ' — ' + (c.name || '')).join('\\n') || 'Nenhum projeto.';
+            showToast('Projetos SonarCloud: ' + comps.length);
+          } else showToast('Projetos SonarCloud: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnSnIngest').onclick = async () => {
+          const pk = ($('snProjectInput').value || '').trim();
+          const r = await API.post('/api/connectors/sonarcloud/ingest', { project_key: pk });
+          if (r.ok && r.data && r.data.ok) {
+            const rs = ((r.data.dados || {}).resumo) || {};
+            $('snOutBox').textContent = 'OraculoSARIF 2.1.0 · achados=' + numTxt(rs.achados_unicos, '0') + ' · bugs=' + numTxt(rs.bugs, '0') + ' · vulns=' + numTxt(rs.vulnerabilidades, '0') + ' · hotspots=' + numTxt(rs.hotspots, '0') + ' · smells=' + numTxt(rs.code_smells, '0') + ' · cobertura=' + numTxt(rs.cobertura, '—') + '% · duplicação=' + numTxt(rs.duplicacao, '—') + '% · QG=' + numTxt(rs.quality_gate, '—');
+            showToast('SonarCloud ingerido como NaoConfiavel[SonarCloud] → OraculoSARIF');
+          } else showToast('Ingerir SonarCloud: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        $('btnSnRevoke').onclick = async () => {
+          const r = await API.post('/api/connectors/sonarcloud/revoke', {});
+          await refreshAllIntegr(r.ok ? 'SonarCloud desconectado e token removido do cofre' : 'Revogar SonarCloud: falha');
+        };
+        $('btnEngRun').onclick = async () => {
+          const obj = ($('engObjInput').value || '').trim();
+          if (!obj) { showToast('Descreva a tarefa do engenheiro'); return; }
+          showToast('RepoEngineer (' + engModoLabel(engModoAtual) + '): executando…');
+          const r = await API.post('/api/engineer/run', { objetivo: obj, modo: engModoAtual });
+          if (r.ok && r.data && r.data.ok) {
+            await refreshAllIntegr(r.data.estado === 'aguardando_aprovacao' ? 'Diff pronto — aguardando Aprovar/Confirmar Push' : ('RepoEngineer: ' + r.data.estado));
+          } else {
+            const err = (r.data && (r.data.erro || (r.data.task && r.data.task.erro))) || 'falha';
+            showToast('RepoEngineer: ' + (r.data && r.data.bloqueado ? 'bloqueado pelo TaintGuard — ' : '') + err);
+          }
+        };
+        col.querySelectorAll('[data-engmodo]').forEach(b => b.onclick = async () => {
+          const r = await API.post('/api/engineer/mode', { modo: b.dataset.engmodo });
+          if (r.ok && r.data && r.data.ok) await refreshAllIntegr('RepoEngineer: modo ' + (r.data.modo === 'automatico' ? 'Automático' : 'Manual'));
+          else showToast('Modo: falha');
+        });
+        col.querySelectorAll('[data-engaprovar]').forEach(b => b.onclick = async () => {
+          showToast('Aprovando e executando ação remota (push/PR)…');
+          const r = await API.post('/api/engineer/' + encodeURIComponent(b.dataset.engaprovar) + '/aprovar', {});
+          await refreshAllIntegr(r.ok && r.data && r.data.ok ? 'Tarefa aprovada e executada' : ('Aprovar: ' + ((r.data && r.data.erro) || 'falha')));
+        });
+        col.querySelectorAll('[data-engrecusar]').forEach(b => b.onclick = async () => {
+          const r = await API.post('/api/engineer/' + encodeURIComponent(b.dataset.engrecusar) + '/recusar', { motivo: 'Recusado em Integrações' });
+          await refreshAllIntegr(r.ok ? 'Tarefa recusada (nada enviado ao remoto)' : 'Recusar: falha');
+        });
+        col.querySelectorAll('[data-engundo]').forEach(b => b.onclick = async () => {
+          const r = await API.post('/api/engineer/' + encodeURIComponent(b.dataset.engundo) + '/desfazer', {});
+          await refreshAllIntegr(r.ok && r.data && r.data.ok ? ('ChronoBoot voltar_tempo: turno ' + r.data.turno + ' restaurado') : ('Desfazer: ' + ((r.data && r.data.erro) || 'falha')));
+        });
+        $('btnEngRadarScan').onclick = async () => {
+          showToast('Radar Proativo: analisando SonarCloud, Actions e workspace…');
+          const r = await API.post('/api/radar/scan', { modo: engModoAtual });
+          if (r.ok && r.data && r.data.ok) {
+            radarSuggestions = r.data.sugestoes || [];
+            await refreshAllIntegr('Radar: ' + radarSuggestions.length + ' sugestões (aprovação obrigatória na aba Aria Duet → Sugeridas)');
+          } else showToast('Radar: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        return;
+      }
+
       if (sec === 'network') {
         const mt = backendMeshTransport || {};
         const mst = mt.stats || {};
@@ -4059,6 +4260,8 @@ portal AriaStudio {
 
       if (sec === 'plugins') {
         const mods = backendModules || [];
+        const ghP = (backendConnectors || []).find(c => c.id === 'github') || null;
+        const snP = (backendConnectors || []).find(c => c.id === 'sonarcloud') || null;
         col.innerHTML = `${H2}
           <div class="card">
             <div class="set-row"><span class="set-lbl">Módulos registrados no registro.ax (${mods.length})</span><button class="btn-outline" id="btnReloadMods">Recarregar</button></div>
@@ -4069,8 +4272,15 @@ portal AriaStudio {
             <div class="set-row"><div><div class="set-lbl">FluxoAV (Vídeo & YouTube)</div><div class="set-desc">Quadros foveados + áudio sincronizado.</div></div>${swHtml('plFluxo', s.fluxoav_ativo !== false)}</div>
             <div class="set-row"><div><div class="set-lbl">Mimi-T3 (Música & Voz)</div><div class="set-desc">DSP CIC-3 MUL=0 (acordes e BPM).</div></div>${swHtml('plMimi', s.mimi_t3_ativo !== false)}</div>
             <div class="set-row"><div><div class="set-lbl">Google Workspace MCP</div><div class="set-desc">Gmail, Drive e Agenda sob TaintGuard.</div></div>${swHtml('plGws', s.ui_google_workspace !== false)}</div>
+          </div>
+          <div class="card" id="pluginsConnectorsCard">
+            <div class="set-row"><div><div class="set-lbl">Conectores reais (v0.6.4) — GitHub + SonarCloud</div><div class="set-desc">Cofre Windows DPAPI + Segredo&lt;T&gt; · Radar Proativo em Aria Duet → Sugeridas · aprovação obrigatória.</div></div><button class="btn-outline" id="btnOpenIntegrations">Abrir Integrações</button></div>
+            <div class="set-row"><span class="set-lbl">GitHub</span><span class="set-desc" style="font-family:var(--font-mono);">${ghP ? ((ghP.conectado ? 'conectado · origem ' + escapeHtml(String(ghP.origem || '')) : 'desconectado') + ' · gh CLI ' + ((ghP.gh_cli && ghP.gh_cli.autenticado) ? 'autenticado' : 'ausente')) : '—'}</span></div>
+            <div class="set-row"><span class="set-lbl">SonarCloud</span><span class="set-desc" style="font-family:var(--font-mono);">${snP ? (snP.conectado ? 'conectado · projeto ' + escapeHtml(String(snP.projeto || '—')) : 'desconectado') : '—'}</span></div>
+            <div class="set-row"><span class="set-lbl">Sugestões proativas (Radar)</span><span class="set-desc" style="font-family:var(--font-mono);">${(radarSuggestions || []).length} cartões · aprovação obrigatória (Aprovar / Ajustar / Recusar)</span></div>
           </div>`;
         $('btnReloadMods').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados'); renderSettingsPage('plugins'); } else showToast('Módulos: falha'); };
+        $('btnOpenIntegrations').onclick = () => renderSettingsPage('integrations');
         bindSwitch('plGh', 'github_conectado'); bindSwitch('plFluxo', 'fluxoav_ativo'); bindSwitch('plMimi', 'mimi_t3_ativo'); bindSwitch('plGws', 'ui_google_workspace');
         return;
       }
@@ -4340,7 +4550,13 @@ portal AriaStudio {
         detail: t.atividade || t.descricao || ''
       }));
       const routines = duetRoutines.map(r => ({ id: r.id, title: r.nome || r.titulo || 'Rotina', kind: 'scheduled', badge: r.habilitada ? ('agendada · ' + (r.intervalo_min || 0) + ' min') : 'pausada', routine: r }));
-      const list = tasks.concat(routines).filter(t => duetTaskTab === 'all' || t.kind === duetTaskTab);
+      const radarCards = (radarSuggestions || []).map(s => ({
+        id: s.id, title: s.titulo || 'Sugestão do Radar', kind: 'suggested',
+        badge: 'Radar · ' + (s.status || 'pendente'),
+        detail: (s.descricao || '') + ((s.arquivos_afetados && s.arquivos_afetados.length) ? ' · Arquivos: ' + s.arquivos_afetados.join(', ') : '') + ((s.impacto_estimado && Object.keys(s.impacto_estimado).length) ? ' · Impacto: ' + Object.keys(s.impacto_estimado).join(', ') : ''),
+        radar: s
+      }));
+      const list = tasks.concat(routines).concat(radarCards).filter(t => duetTaskTab === 'all' || t.kind === duetTaskTab);
       const sec = duetSecurity || {};
       d.innerHTML = `
         <div class="rd-head">
@@ -4349,10 +4565,11 @@ portal AriaStudio {
             <button class="rd-tab ${duetTaskTab==='suggested'?'is-active':''}" data-dtt="suggested">Sugeridas</button>
             <button class="rd-tab ${duetTaskTab==='scheduled'?'is-active':''}" data-dtt="scheduled">Agendados</button>
           </div>
+          <button class="btn-outline" id="btnRadarScan" title="Varrer sugestões proativas (Radar)">Varrer Radar</button>
           <button class="icon-btn" id="btnAddDuetTask" title="Nova rotina">+</button>
         </div>
         <div class="rd-body">
-          ${list.map(t => `<div class="card" style="padding:12px;"><div class="set-row"><span style="font-size:13px;font-weight:500;">${escapeHtml(t.title)}</span>${t.routine ? `<label class="switch"><input type="checkbox" data-rt="${escapeHtml(t.routine.id)}" ${t.routine.habilitada ? 'checked' : ''}/><span class="slider"></span></label>` : ''}</div>${t.detail ? `<div class="set-desc">${escapeHtml(t.detail)}</div>` : ''}<span class="count-pill" style="align-self:flex-start;">${escapeHtml(t.badge)}</span></div>`).join('') || '<div class="set-desc">Sem itens nesta aba.</div>'}
+          ${list.map(t => `<div class="card" style="padding:12px;"><div class="set-row"><span style="font-size:13px;font-weight:500;">${escapeHtml(t.title)}</span>${t.routine ? `<label class="switch"><input type="checkbox" data-rt="${escapeHtml(t.routine.id)}" ${t.routine.habilitada ? 'checked' : ''}/><span class="slider"></span></label>` : ''}</div>${t.detail ? `<div class="set-desc">${escapeHtml(t.detail)}</div>` : ''}<span class="count-pill" style="align-self:flex-start;">${escapeHtml(t.badge)}</span>${t.radar ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"><button class="btn-accent" data-radar-aprovar="${escapeHtml(t.radar.id)}">Aprovar</button><button class="btn-outline" data-radar-ajustar="${escapeHtml(t.radar.id)}">Ajustar</button><button class="btn-outline" data-radar-recusar="${escapeHtml(t.radar.id)}">Recusar</button></div>` : ''}</div>`).join('') || '<div class="set-desc">Sem itens nesta aba.</div>'}
           <div class="card" style="margin-top:auto;">
             <div style="font-size:12.5px;font-weight:500;color:var(--text-secondary);">Matriz de Segurança (3 Camadas)</div>
             <div style="font-size:12px;color:var(--green);">✓ Camada 1: Leitura, rascunhos e Verbatim-Δ</div>
@@ -4366,6 +4583,40 @@ portal AriaStudio {
         const r = await API.post('/api/duet/routines/' + encodeURIComponent(inp.dataset.rt) + '/toggle', {});
         showToast(r.ok ? 'Rotina atualizada' : ('Rotina: ' + ((r.data && r.data.erro) || 'falha')));
         await reloadDuet(); renderDuetCenter(); renderDuetTasksDrawer();
+      });
+      if ($('btnRadarScan')) $('btnRadarScan').onclick = async () => {
+        showToast('Radar Proativo: varrendo fontes conectadas…');
+        const r = await API.post('/api/radar/scan', { modo: engModoAtual });
+        if (r.ok && r.data && r.data.ok) { radarSuggestions = r.data.sugestoes || []; backendRadar = r.data; showToast('Radar: ' + radarSuggestions.length + ' sugestões — aprovação obrigatória'); renderDuetTasksDrawer(); }
+        else showToast('Radar: ' + ((r.data && r.data.erro) || 'falha'));
+      };
+      d.querySelectorAll('[data-radar-aprovar]').forEach(b => b.onclick = async () => {
+        showToast('Aprovando sugestão (modo ' + engModoLabel(engModoAtual) + ')…');
+        const r = await API.post('/api/radar/' + encodeURIComponent(b.dataset.radarAprovar) + '/aprovar', {});
+        if (r.ok && r.data && r.data.ok) {
+          const st = (r.data.sugestao || {}).status || (r.data.precisa_aprovacao_final ? 'aguardando confirmação final' : 'ok');
+          showToast('Radar aprovado: ' + st);
+        } else showToast('Aprovar sugestão: ' + ((r.data && r.data.erro) || 'falha'));
+        if (backendEngineer) { const e = await API.get('/api/engineer/status'); if (e.ok && e.data && e.data.ok) backendEngineer = e.data; }
+        await reloadRadar(); renderDuetTasksDrawer();
+      });
+      d.querySelectorAll('[data-radar-ajustar]').forEach(b => b.onclick = () => {
+        const card = (radarSuggestions || []).find(s => s.id === b.dataset.radarAjustar) || {};
+        openModal('Ajustar sugestão do Radar', `<div style="display:flex;flex-direction:column;gap:10px;"><input class="input-ctrl" id="radarAdjTitulo" value="${escapeHtml(String(card.titulo || ''))}" /><textarea class="input-ctrl" id="radarAdjDesc" rows="2" placeholder="Descrição/ajustes">${escapeHtml(String(card.descricao || ''))}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="radarAdjCancel">Cancelar</button><button class="btn-accent" id="radarAdjOk">Salvar ajuste</button></div></div>`, 480, () => {
+          $('radarAdjCancel').onclick = closeModal;
+          $('radarAdjOk').onclick = async () => {
+            const r = await API.post('/api/radar/' + encodeURIComponent(card.id) + '/ajustar', { ajustes: { titulo: $('radarAdjTitulo').value.trim() || card.titulo, descricao: $('radarAdjDesc').value.trim() || card.descricao } });
+            closeModal();
+            if (r.ok && r.data && r.data.ok) { showToast('Sugestão ajustada — aprovação continua obrigatória'); await reloadRadar(); renderDuetTasksDrawer(); }
+            else showToast('Ajustar: ' + ((r.data && r.data.erro) || 'falha'));
+          };
+        });
+      });
+      d.querySelectorAll('[data-radar-recusar]').forEach(b => b.onclick = async () => {
+        const r = await API.post('/api/radar/' + encodeURIComponent(b.dataset.radarRecusar) + '/recusar', { motivo: 'Recusado na Aria Duet' });
+        if (r.ok && r.data && r.data.ok) showToast('Sugestão recusada (nada executado)');
+        else showToast('Recusar sugestão: ' + ((r.data && r.data.erro) || 'falha'));
+        await reloadRadar(); renderDuetTasksDrawer();
       });
       $('btnAddDuetTask').onclick = () => openModal('Nova rotina agendada', `<div style="display:flex;flex-direction:column;gap:10px;"><input class="input-ctrl" id="rotNome" placeholder="Nome da rotina" /><textarea class="input-ctrl" id="rotDesc" rows="2" placeholder="Descrição"></textarea><input class="input-ctrl" id="rotInt" type="number" min="1" max="1440" value="30" placeholder="Intervalo (min)" /><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="rotCancel">Cancelar</button><button class="btn-accent" id="rotOk">Criar rotina</button></div></div>`, 440, () => {
         $('rotCancel').onclick = closeModal;
@@ -4459,6 +4710,37 @@ portal AriaStudio {
       if (!b) return;
       b.innerHTML = chips.map((c, i) => `<span class="chip-item"><span>${escapeHtml(c)}</span><button data-rc="${i}">×</button></span>`).join('');
       b.querySelectorAll('[data-rc]').forEach(x => x.onclick = () => { chips.splice(+x.dataset.rc, 1); renderChips(); });
+      syncEngModeChip();
+    }
+
+    function engModoLabel(m) { return (m === 'automatico') ? 'Automático' : 'Manual'; }
+    function syncEngModeChip() {
+      const bar = $('composerChips');
+      if (!bar) return;
+      let el = $('btnEngMode');
+      if (!el) {
+        el = document.createElement('button');
+        el.id = 'btnEngMode'; el.type = 'button'; el.className = 'chip-item';
+        el.style.cssText = 'border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;padding:2px 8px;border-radius:999px;font-size:11.5px;';
+        bar.appendChild(el);
+      }
+      el.textContent = 'Engenheiro: ' + engModoLabel(engModoAtual);
+      el.title = engModoAtual === 'automatico' ? 'Modo Automático: executa o ciclo até push/PR após Aprovar' : 'Modo Manual: prepara diff/testes e pede confirmação antes do push';
+      el.onclick = async () => {
+        const novo = engModoAtual === 'automatico' ? 'manual' : 'automatico';
+        const r = await API.post('/api/engineer/mode', { modo: novo });
+        if (r.ok && r.data && r.data.ok) {
+          engModoAtual = r.data.modo;
+          backendEngineer = Object.assign({}, backendEngineer || {}, { modo: engModoAtual });
+          showToast('RepoEngineer: modo ' + engModoLabel(engModoAtual));
+          syncEngModeChip();
+          if (curRoute === 'settings' && (curSettingsSec === 'integrations' || curSettingsSec === 'plugins')) renderSettingsPage(curSettingsSec);
+        } else showToast('Modo: falha');
+      };
+    }
+    async function reloadRadar() {
+      const r = await API.get('/api/radar/suggestions');
+      if (r.ok && r.data && r.data.ok) { backendRadar = r.data; radarSuggestions = r.data.sugestoes || r.data.suggestions || []; }
     }
 
     /* =========================================================================
