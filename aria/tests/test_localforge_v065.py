@@ -117,7 +117,8 @@ def test_forge_split_hot_cold_estagios_e_manifesto(tmp_path):
     assert cold_path == cold / "demo65.axpkg.cold" and cold_path.exists()
     assert hot_path.parent != cold_path.parent  # Split físico NVMe Hot x SATA Cold
     assert hot_path.stat().st_size > 0 and cold_path.stat().st_size > 0
-    assert res["temps_final_bytes"] == 0 and not any(temp.iterdir())
+    # v0.6.6: apenas a telemetria forge_progress.json permanece no temp (monitor desktop)
+    assert res["temps_final_bytes"] == 0 and not any(p.name != "forge_progress.json" for p in temp.iterdir())
     man = res["manifest"]
     assert man["magic"] == "AXPKG65SPLIT" and man["format"] == "axpkg-v6.5"
     assert man["storage_mode"] == "split" and man["profile"] == "72gib"

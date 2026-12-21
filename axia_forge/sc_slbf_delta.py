@@ -179,6 +179,7 @@ def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
     L, R = g["L"], g["R"]
     # desfaz branqueamento: D ≈ diag(s) L R
     Lw = s[:, None] * L
+    sec_L = sec_R = None
     if quantizar:
         ql = T0.quantizar_mxfp4_e2m1(Lw)
         qr = T0.quantizar_mxfp4_e2m1(R)
@@ -187,12 +188,14 @@ def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
         rec = Ld @ Rd
         bytes_fatores = int(ql["bytes"] + qr["bytes"])
         codec = "MXFP4-E2M1 (fatores L,R)"
+        sec_L, sec_R = ql, qr
     else:
         rec = Lw @ R
         bytes_fatores = int((Lw.size + R.size) * 2)
         codec = "fp32"
     return {"L": Lw, "R": R, "rank": r_eff, "gauge": g,
             "reconstrucao": rec, "bytes": bytes_fatores, "codec": codec,
+            "secao_L": sec_L, "secao_R": sec_R,
             "erro_relativo": float(np.linalg.norm(D - rec) / max(np.linalg.norm(D), 1e-12)),
             "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
 
@@ -381,6 +384,288 @@ class SCSLBFDelta:
                       "total_estimado_gib": tier0["total_estimado_gib"],
                       "banda0_lossless": tier0["banda0_lossless"], "fwht_zero_mul": tier0["fwht_zero_mul"]},
             "recalibracao_kl": None,
+        }
+
+    # ------------------------------------------------------------------
+    # v0.6.6 — compressão streaming em 2 passagens (sem np.stack de experts)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _sketch_countsketch(flat: np.ndarray, dim: int = 8, chunk: int = 1 << 20) -> np.ndarray:
+        """Esboço randomizado O(n) (CountSketch determinístico) de um vetor."""
+        z = np.zeros(dim, dtype=np.float64)
+        n = int(flat.size)
+        if n == 0:
+            return z
+        if dim <= 1:
+            return np.array([float(np.sum(flat, dtype=np.float64))], dtype=np.float64)
+        off = 0
+        while off < n:
+            seg = np.asarray(flat[off:off + chunk], dtype=np.float64)
+            j = np.arange(off, off + seg.size, dtype=np.uint64)
+            h = (j * np.uint64(2654435761)) >> np.uint64(32 - int(dim).bit_length() + 1)
+            buckets = (h & np.uint64(dim - 1)).astype(np.int64)
+            sign = np.where((j & np.uint64(1)) == 0, 1.0, -1.0)
+            z += np.bincount(buckets, weights=seg * sign, minlength=dim)
+            off += seg.size
+        return z
+
+    def comprimir_streaming(self, expert_ids: Sequence[int], read_expert,
+                            shape: Optional[Sequence[int]] = None,
+                            scores: Optional[Dict[int, float]] = None,
+                            fisher: Optional[Dict[int, float]] = None,
+                            r: Optional[int] = None, semente: int = 6501,
+                            max_candidate_bytes: int = 192 * 1024 * 1024,
+                            max_basis_bytes: int = 96 * 1024 * 1024,
+                            max_tier0_bytes: int = 64 * 1024 * 1024,
+                            on_progress=None, progress_every: int = 16,
+                            emitir=None, manter_reconstrucao: bool = False) -> Dict[str, Any]:
+        """2 passagens streaming sobre os especialistas/ matrizes da camada.
+
+        Passagem 1: lê 1 matriz por vez, mede saliência/norma, mantém candidatos a base
+        quantizados em MXFP4 (orçamento ``max_candidate_bytes``) e acumula o esboço
+        randomizado (CountSketch) para o Gram inter-especialistas E×E (~3,1 MB em 896).
+        Passagem 2: projeta cada especialista sobre K bases em float16 (orçamento
+        ``max_basis_bytes``), quantiza α em 8 bits diádicos, fatora resíduos dos top-M
+        por `fatorar_residuo` (Randomized Range Finder + gauge fixing + MXFP4) e emite
+        cada seção via callback ``emitir(id, tipo, payload, meta)`` sem empilhar experts.
+
+        ``read_expert(i)`` deve devolver a matriz (ndarray) do especialista ``i``.
+        Nenhum buffer guarda mais de 1–2 especialistas simultaneamente.
+        """
+        ids = sorted(int(i) for i in expert_ids)
+        n_esp = len(ids)
+        if n_esp == 0:
+            raise ValueError("especialistas vazios")
+        if shape is None:
+            first = np.asarray(read_expert(ids[0]))
+            if first.ndim != 2:
+                raise ValueError(f"especialista deve ser matriz 2D, recebido shape={first.shape}")
+            shape_t = tuple(int(x) for x in first.shape)
+            del first
+        else:
+            shape_t = tuple(int(x) for x in shape)
+            if len(shape_t) != 2:
+                raise ValueError(f"shape de especialista deve ser 2D, recebido {shape_t}")
+        d = int(np.prod(shape_t))
+        k_req = max(1, min(int(self.profile["K_bases"]), n_esp))
+        sketch_dim = 8
+        Z = np.zeros((n_esp, sketch_dim), dtype=np.float64)
+        sc_list: List[float] = []
+        fis_list: List[float] = []
+        cand: List[Dict[str, Any]] = []
+        cand_cap: Optional[int] = None
+        approx_sec_bytes = int(d * 9 // 16 + (d + 31) // 32 + 64) or 1
+        r_pedido = int(r if r is not None else self.profile["tcsd_rank"])
+        r_eff = max(1, min(r_pedido, min(shape_t) - 1 if min(shape_t) > 1 else 1, max(1, n_esp)))
+        m_lim = max(0, min(int(self.profile["M_residual"]), max(1, n_esp - 1)))
+
+        # ---------------- PASSAGEM 1 ----------------
+        for idx_e, eid in enumerate(ids):
+            W = np.asarray(read_expert(eid), dtype=np.float32)
+            if tuple(W.shape) != shape_t:
+                raise ValueError(f"shape divergente no especialista {eid}: {W.shape} != {shape_t}")
+            flat = W.reshape(-1)
+            sc = float(scores.get(eid, scores.get(str(eid), 0.0)) if scores else float(np.linalg.norm(flat)))
+            fis = float(fisher.get(eid, fisher.get(str(eid), 1.0)) if fisher else 1.0)
+            sc_list.append(sc)
+            fis_list.append(fis)
+            Z[idx_e] = self._sketch_countsketch(flat, dim=sketch_dim)
+            if cand_cap is None:
+                cand_cap = max(1, min(k_req + 2, max(1, int(max_candidate_bytes) // approx_sec_bytes)))
+            sec = T0.quantizar_mxfp4_e2m1(W)
+            item = {"id": eid, "score": sc, "sec": sec, "bytes": int(sec["bytes"])}
+            if len(cand) < cand_cap:
+                cand.append(item)
+                cand.sort(key=lambda x: (-x["score"], x["id"]))
+            elif sc > cand[-1]["score"]:
+                cand[-1] = item
+                cand.sort(key=lambda x: (-x["score"], x["id"]))
+            if on_progress:
+                on_progress({"fase": "pass1", "expert_current": idx_e + 1, "expert_total": n_esp,
+                             "expert_id": eid, "score": sc})
+            del W, flat
+
+        sc_vec = np.asarray(sc_list, dtype=np.float64)
+        sup = detectar_super_especialistas(sc_vec)
+        super_ids = [ids[j] for j in sup["indices"]]
+        super_set = set(super_ids)
+        # esboço Gram inter-especialistas E×E (float64 para estabilidade; 896² = 6,1 MB,
+        # reportado em float32 = 3,1 MB conforme perfil)
+        gram = (Z @ Z.T).astype(np.float32)
+        gram_bytes = int(gram.size * 4)
+        del gram
+
+        resto_ids = [i for i in ids if i not in super_set] or list(ids)
+        # candidatos a bases: maiores scores entre não-super (fallback: qualquer candidato)
+        cand_resto = [c for c in cand if c["id"] not in super_set] or list(cand)
+        # limite de K por orçamento de bases decodificadas em float16 (2 B/elem)
+        k_budget = max(1, int(max_basis_bytes) // max(1, 2 * d))
+        K_eff = max(1, min(k_req, len(cand_resto), k_budget))
+        cand_resto = cand_resto[:K_eff]
+        bases_f16: List[np.ndarray] = []
+        bases_secs: List[Dict[str, Any]] = []
+        bases_bytes = 0
+        for c in cand_resto:
+            Wb = T0.decodificar_mxfp4_e2m1(c["sec"]).astype(np.float32).reshape(-1)
+            nb = float(np.linalg.norm(Wb))
+            if nb > 0:
+                Wb = (Wb / np.float32(nb)).astype(np.float16)
+            bases_f16.append(Wb)
+            bases_secs.append(c["sec"])
+            bases_bytes += int(c["sec"]["bytes"])
+        K_bases = len(bases_f16)
+        # matriz identifica top-M residuais por saliência da passagem 1 (sem 3ª passagem)
+        ord_resto = sorted(range(len(ids)), key=lambda j: (-sc_vec[j], ids[j]))
+        factor_ids: List[int] = []
+        for j in ord_resto:
+            eid = ids[j]
+            if eid in super_set:
+                continue
+            factor_ids.append(eid)
+            if len(factor_ids) >= m_lim:
+                break
+        factor_set = set(factor_ids)
+        # escolhe representantes Tier-0 (≤4 matrizes, respeitando max_tier0_bytes)
+        reps: Dict[str, np.ndarray] = {}
+        rep_bytes = 0
+        rep_ids = [eid for eid in resto_ids[:4]]
+        rep_budget = max(1, int(max_tier0_bytes) // max(1, min(4, len(rep_ids)) * 4)) if rep_ids else 1
+
+        # ---------------- PASSAGEM 2 ----------------
+        total_bytes = bases_bytes
+        super_bytes = 0
+        residual_bytes = 0
+        tail_bytes = 0
+        alpha_bytes = 0
+        ss_x = 0.0
+        ss_e = 0.0
+        dot_xy = 0.0
+        ss_rec = 0.0
+        secoes_meta: List[Dict[str, Any]] = []
+        reconstrucao: Dict[int, np.ndarray] = {}
+        tail_ids: List[int] = []
+        fatores_resumo: Dict[int, Dict[str, Any]] = {}
+        n_super_done = 0
+        super_secs_map: Dict[int, Dict[str, Any]] = {}
+        for idx_e, eid in enumerate(ids):
+            W = np.asarray(read_expert(eid), dtype=np.float32)
+            flat = W.reshape(-1).astype(np.float64)
+            if eid in super_set:
+                sec = T0.quantizar_mxfp4_e2m1(W)
+                super_secs_map[eid] = sec
+                super_bytes += int(sec["bytes"])
+                rec = T0.decodificar_mxfp4_e2m1(sec).astype(np.float64).reshape(-1)
+                total_bytes += int(sec["bytes"])
+                n_super_done += 1
+                if emitir:
+                    emitir(eid, "super", {"secao": sec, "tier": "super_mxfp4"},
+                           {"bytes": int(sec["bytes"]), "shape": list(shape_t)})
+                secoes_meta.append({"id": eid, "tipo": "super", "bytes": int(sec["bytes"])})
+            else:
+                if K_bases > 0:
+                    alpha = np.zeros(K_bases, dtype=np.float64)
+                    for k, Bk in enumerate(bases_f16):
+                        alpha[k] = float(np.dot(flat, Bk.astype(np.float64)))
+                    g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9) if K_bases else 1.0
+                    q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
+                    alpha_real = alpha_deq * g_alpha
+                    aprox = np.zeros(d, dtype=np.float64)
+                    for k in range(K_bases):
+                        aprox += alpha_real[k] * bases_f16[k].astype(np.float64)
+                else:
+                    g_alpha = 1.0
+                    q_codes = np.zeros(0, dtype=np.int8)
+                    alpha_real = np.zeros(0, dtype=np.float64)
+                    aprox = np.zeros(d, dtype=np.float64)
+                n_alpha = int(K_bases * 1 + 4 + K_bases * 0)
+                alpha_bytes += n_alpha
+                total_bytes += n_alpha
+                resid = flat - aprox
+                if eid in factor_set:
+                    fac = fatorar_residuo(resid.reshape(shape_t), r_eff, q=1, p=8,
+                                          seed=semente + idx_e, quantizar=True)
+                    sec = {"L": fac["secao_L"], "R": fac["secao_R"], "rank": fac["rank"]}
+                    fb = int(fac["bytes"])
+                    residual_bytes += fb
+                    total_bytes += fb
+                    rec = aprox + fac["reconstrucao"].reshape(-1).astype(np.float64)
+                    fatores_resumo[eid] = {"rank": fac["rank"], "bytes": fb,
+                                           "gauge_parametros_removidos": fac["gauge"]["parametros_redundantes_removidos"]}
+                    if emitir:
+                        emitir(eid, "factor", {"secao_L": fac["secao_L"], "secao_R": fac["secao_R"],
+                                               "rank": fac["rank"], "codes": q_codes.tolist(),
+                                               "g": float(g_alpha)},
+                               {"bytes": fb + n_alpha, "shape": list(shape_t)})
+                    secoes_meta.append({"id": eid, "tipo": "factor", "bytes": fb + n_alpha})
+                else:
+                    tail_ids.append(eid)
+                    tail_bytes += 8
+                    total_bytes += 8
+                    rec = aprox
+                    if emitir:
+                        emitir(eid, "tail", {"codes": q_codes.tolist(), "g": float(g_alpha),
+                                             "best": int(np.argmax(np.abs(alpha_real))) if K_bases else 0},
+                               {"bytes": n_alpha + 8, "shape": list(shape_t)})
+                    secoes_meta.append({"id": eid, "tipo": "tail", "bytes": n_alpha + 8})
+                # representantes Tier-0 (pequenos; cópia só se couber no orçamento)
+                if len(reps) < 4 and (d * 4) <= rep_budget:
+                    reps[f"e{eid}"] = np.asarray(W, dtype=np.float32).copy()
+            ss_x += float(np.sum(flat * flat))
+            diff = flat - rec
+            ss_e += float(np.sum(diff * diff))
+            dot_xy += float(np.sum(flat * rec))
+            ss_rec += float(np.sum(rec * rec))
+            if manter_reconstrucao:
+                reconstrucao[eid] = rec.reshape(shape_t).astype(np.float32)
+            if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
+                on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
+                             "expert_id": eid, "bytes_acumulados": int(total_bytes)})
+            del W, flat, rec
+        tier0 = T0.particionar_tier0(reps, profile=self.profile_id) if reps else None
+        raw_bytes = int(sum(np.prod(shape_t) for _ in ids) * 2)
+        total_bytes += int(tier0["bandas"]["banda0_bf16_rans"]["bytes_reais"] if tier0 else 0)
+        # bytes de tier0 são estimativas de layout; para não inflar o total de forma
+        # desonesta, reportamos separadamente (o cartucho real grava Tier-0 na pipeline).
+        total_bytes -= int(tier0["bandas"]["banda0_bf16_rans"]["bytes_reais"] if tier0 else 0)
+        erro_quad = ss_e / max(ss_x, 1e-12)
+        erro_rel = math.sqrt(erro_quad)
+        cos = dot_xy / max(math.sqrt(ss_x) * math.sqrt(ss_rec), 1e-12)
+        slots_vivos = int(self.profile["slots"])
+        self.state = {
+            "profile": self.profile, "ids": ids, "shapes": {i: list(shape_t) for i in ids},
+            "super_ids": super_ids, "super_secs": super_secs_map, "resto_ids": resto_ids,
+            "bases_f16": None, "bases_bytes": bases_bytes, "K_bases": K_bases,
+            "fatores": fatores_resumo, "tail_ids": tail_ids, "reconstrucao": reconstrucao,
+            "streaming": True, "secoes_meta": secoes_meta,
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "bytes": int(total_bytes), "bytes_raw": raw_bytes, "tier0": tier0,
+            "gram_bytes": gram_bytes,
+        }
+        return {
+            "ok": True, "streaming": True, "passes": 2, "profile": self.profile["id"],
+            "n_experts": n_esp, "shape": list(shape_t),
+            "super_experts": super_ids, "n_super": len(super_ids),
+            "K_bases": K_bases, "K_bases_pedido": k_req, "gram_mb": round(gram_bytes / (1024.0 * 1024.0), 3),
+            "gram_bytes": gram_bytes, "gram_note": "CountSketch incremental E×E (float32)",
+            "M_residual": len(factor_ids), "rank": r_eff, "tail": len(tail_ids),
+            "tail_bytes": int(tail_bytes), "tail_mib": round(tail_bytes / (1024.0 * 1024.0), 4),
+            "bases_bytes": int(bases_bytes), "super_bytes": int(super_bytes),
+            "residual_bytes": int(residual_bytes), "alpha_bytes": int(alpha_bytes),
+            "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
+            "slots_896_vivos": bool(slots_vivos == int(self.profile["slots"])),
+            "bytes": int(total_bytes), "bytes_raw_bf16": raw_bytes,
+            "taxa_compressao": round(total_bytes / max(raw_bytes, 1), 4),
+            "erro_relativo_fro": erro_rel, "erro_quadratico_relativo": erro_quad, "cosseno_saida": cos,
+            "tier0": ({"bandas": {k: {"codec": v["codec"], "n_matrizes": v["n_matrizes"],
+                                      "tamanho_estimado_gib": v["tamanho_estimado_gib"],
+                                      "bytes_reais": v["bytes_reais"]}
+                                  for k, v in tier0["bandas"].items()},
+                       "total_estimado_gib": tier0["total_estimado_gib"],
+                       "banda0_lossless": tier0["banda0_lossless"],
+                       "fwht_zero_mul": tier0["fwht_zero_mul"],
+                       "fwht_audit": tier0.get("fwht_audit")} if tier0 else None),
+            "recalibracao_kl": None,
+            "secoes": len(secoes_meta),
         }
 
     def recalibrar_gate(self, logits: np.ndarray, b_qb: np.ndarray, ref_probs: np.ndarray) -> Dict[str, Any]:

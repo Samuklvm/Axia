@@ -461,6 +461,7 @@ def move_cartridge_verified(src: Any, dst: Any, *, verify: bool = True,
                 "livre_bytes": int(free), "necessario_bytes": int(size * (1.0 + margin)),
                 "origem_intacta": True}
     tmp = d.parent / (d.name + ".tmp-" + secrets.token_hex(4))
+    backup = None
     try:
         h_src = _blake3_file(s) if s.is_file() else _blake3_tree(s)
         if s.is_file():
@@ -497,16 +498,105 @@ def move_cartridge_verified(src: Any, dst: Any, *, verify: bool = True,
         _remove_path(s)
         if backup is not None:
             _remove_path(backup)
+        man_upd = _atualizar_manifest_cartucho(s, d)
         return {"ok": True, "src": str(s), "dst": str(d), "bytes": int(size), "blake3": h_final,
                 "verificado": True, "origem_removida": True, "origem_intacta": False,
-                "destino_ja_identico": False}
+                "destino_ja_identico": False, "manifest_atualizado": bool(man_upd.get("ok")) if man_upd else False,
+                "manifest": man_upd}
     except Exception as exc:
         try:
             if tmp.exists():
                 _remove_path(tmp)
         except Exception:
             pass
-        return {"ok": False, "erro": f"{type(exc).__name__}: {exc}", "origem_intacta": s.exists()}
+        # v0.6.6: restaura o backup se a exceção ocorreu após os.replace(d, backup)
+        restaurado = False
+        try:
+            if backup is not None and Path(backup).exists() and not d.exists():
+                os.replace(backup, d)
+                restaurado = True
+        except Exception:
+            restaurado = False
+        return {"ok": False, "erro": f"{type(exc).__name__}: {exc}", "origem_intacta": s.exists(),
+                "backup_restaurado": restaurado}
+
+
+def _atualizar_manifest_cartucho(src_old: Path, dst_new: Path) -> Optional[Dict[str, Any]]:
+    """Atualiza caminhos hot/cold no manifesto `.axpkg.manifest.json` após migração.
+
+    v0.6.6 (M-14): o manifesto passa a ser relocável; mover `.axpkg.hot`/`.axpkg.cold`
+    reescreve `path`, `relative_path`, `dir` e `drive` da entrada correspondente.
+    """
+    name = dst_new.name
+    if name.endswith(".axpkg.hot"):
+        base = name[:-len(".axpkg.hot")]; chave = "hot"
+    elif name.endswith(".axpkg.cold"):
+        base = name[:-len(".axpkg.cold")]; chave = "cold"
+    elif name.endswith(".axpkg"):
+        base = name[:-len(".axpkg")]; chave = "hot"
+    else:
+        return None
+    candidates = [dst_new.parent / f"{base}.axpkg.manifest.json"]
+    try:
+        candidates.insert(0, src_old.parent / f"{base}.axpkg.manifest.json")
+    except Exception:
+        pass
+    man_path = next((c for c in candidates if c.exists()), None)
+    if man_path is None:
+        # tenta qualquer manifesto irmão em dst_new.parent cujo hot/cold aponte para src_old
+        try:
+            for c in dst_new.parent.glob("*.axpkg.manifest.json"):
+                try:
+                    mm = json.loads(c.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                ent = mm.get(chave) or {}
+                if ent.get("path") == str(src_old) or ent.get("relative_path") == src_old.name:
+                    man_path = c
+                    break
+        except Exception:
+            pass
+    if man_path is None:
+        return {"ok": False, "motivo": "manifesto não encontrado"}
+    try:
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        ent = dict(man.get(chave) or {})
+        ent["path"] = str(dst_new)
+        ent["relative_path"] = dst_new.name
+        ent["dir"] = str(dst_new.parent)
+        try:
+            ent["drive"] = os.path.splitdrive(str(dst_new.resolve()))[0] or ""
+        except Exception:
+            ent["drive"] = os.path.splitdrive(str(dst_new))[0] or ""
+        if chave == "hot":
+            man["hot"] = ent
+            if str(man.get("storage_mode", "")).lower() == "single":
+                man["hot_dir"] = str(dst_new.parent)
+        else:
+            man["cold"] = ent
+            man["cold_dir"] = str(dst_new.parent)
+            if man.get("hot_dir") == str(src_old.parent):
+                man["hot_dir"] = str(dst_new.parent)
+        # grava no diretório do hot (se existir) e ao lado do destino
+        alvo = man_path
+        hot_ent = man.get("hot") or {}
+        hot_dir = Path(hot_ent.get("dir") or dst_new.parent)
+        if chave == "hot":
+            alvo = dst_new.parent / f"{base}.axpkg.manifest.json"
+        elif hot_dir.exists():
+            alvo = hot_dir / f"{base}.axpkg.manifest.json"
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        tmp = alvo.with_name(alvo.name + ".tmp")
+        tmp.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, alvo)
+        if alvo != man_path and man_path.exists():
+            try:
+                man_path.unlink()
+            except Exception:
+                pass
+        return {"ok": True, "manifest_path": str(alvo), "chave": chave}
+    except Exception as exc:
+        return {"ok": False, "erro": f"{type(exc).__name__}: {exc}"}
 
 
 # ---------------------------------------------------------------------------
