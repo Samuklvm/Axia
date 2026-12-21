@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>A language with 0-MUL arithmetic, formal provenance and declarative UI — and the first real desktop app written 100% in Axia.</b></p>
-<p align="center">Current release: <b>v0.6.2</b> · <b>Vega 7 UMA Real</b> (<code>wgpu</code>/Vulkan 0-MUL, <code>gpu_hardware_measured: true</code>, <code>max_diff == 0</code>, <code>EXP-028 run_03</code>), <b>EXP-029d on real weights</b> (Qwen2.5-0.5B-Instruct, 0 MX4 0-MUL errors, bilateral NullSpace), <b>Axia Engine MX4</b> paged in 256 KiB (≤ 200 MiB) and the <b>EXP-029e Kimi-K3.1-Pro</b> cloud kit.</p>
+<p align="center">Current release: <b>v0.6.3</b> · <b>RMSNorm-aware G_rms</b> (<code>0%</code> router flip, <code>EXP-029d run_03</code>), <b>MX4Engine Batch 0-MUL</b> (prefill <code>20.9×</code>, RSS ≤ 200 MiB), <b>DFlash2 Speculative</b> lossless K=4..16 (<code>EXP-032</code>) and <b>Axia-Mesh MLS-Diode</b> AEAD anti-PromptEcho (<code>0.0000 bits</code>, <code>EXP-033</code>).</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`, DFlash2 Speculative and Axia-Mesh MLS-Diode
+
+- **RMSNorm-aware `G_rms` (`EXP-029d run_03`, `run_01`/`run_02` preserved):** `G_rms = G * γ_next[None, :]` in [`axia_forge/nullspace_moe_abliteration.py`](axia_forge/nullspace_moe_abliteration.py), [`axia_engine/real_forge_proxy.py`](axia_engine/real_forge_proxy.py) and [`scripts/cloud_forge_k31_exp029e.py`](scripts/cloud_forge_k31_exp029e.py) (`rmsnorm_aware_plan`); on real Qwen2.5-0.5B-Instruct weights (layer 12, 185 tokens): **`router_flip_pct = 0.00%`** under the RMSNorm-aware read `G_gate·(γ⊙rmsnorm(h_in+Y))` (`run_02`: `3.243%`; `deltaY` diagnostic `3.784%`), remaining refusal `1.949e-05%`, ΔPPL `+0.49%`, min logits cosine `0.99979`, mean KL `0.00151`, `||G_rms ΔW|| = 9.82e-16`, `||Pᵀ ΔW|| = 7.57e-16`. [`EXP-029d run_03`](experimentos/EXP-029d-forge-proxy-real/resultados/run_03/conclusao.md).
+- **Batch Axia Engine MX4 (`EXP-029d run_03`):** C/AVX2 0-MUL `matmat_qfix_f64` kernel (audited assembly `mul_instructions_total = 0`, bit-exact vs matvec `diff 0.0`), batch `prefill()`, async prefetch, pins ≤ 50% of the cache (`272/544` pages), `136 MiB` cache, native C rANS and no double-counted evictions: **prefill `20.91×`** (min `20.42×`), **decode `2.679×`** (min `2.656×`), **`bytes_read_disk` −`2.537×`** (min `2.366×`), **peak RSS `191.5 MiB ≤ 200 MiB`**, identical answers.
+- **DFlash2 — K=4/8/16 lossless speculation (`EXP-032`):** [`axia_engine/dflash2_speculative.py`](axia_engine/dflash2_speculative.py) + `MX4Engine.forward_batch` (one sweep of 256 KiB pages per window, batch logits or argmax, 0 MUL); **0 greedy divergences**, exact rejection sampling, mean τ `3.33 / 5.50 / 9.83`, tok/s speedup `2.05× / 3.27× / 5.38×`, 256 KiB pages/token reduction `1.95× / 2.85× / 4.48×`, peak RSS `192.25 MiB ≤ 200 MiB`. [`EXP-032`](experimentos/EXP-032-dflash2-speculative-nvme/resultados/run_01/conclusao.md).
+- **Axia-Mesh MLS-Diode (`EXP-033`):** [`axia_mesh/mls_diode_transport.py`](axia_mesh/mls_diode_transport.py) with X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305, fixed 256 B frames, diode with indistinguishable chaff, epoch rotation and a real `MeshNode` over UDP: **50/50 messages 1 B–4 KiB**, **100% blocking** of replay/tampering, **0.0000 bits of PromptEcho leakage** (`variance = 0.0`), 4 synchronized rotations; UI **Settings → Network / Axia-Mesh** ([`aria/core/axia_mesh.ax`](aria/core/axia_mesh.ax)) with `/api/mesh/*` routes. [`EXP-033`](experimentos/EXP-033-axia-mesh-mls-diode/resultados/run_01/conclusao.md).
+- **Validation:** `test_mx4_speed_v063.py`, `test_dflash2_v063.py`, `test_axia_mesh_v063.py`, `test_v063_speed_dflash_mesh.py`, `test_exp032.py`, `test_exp033.py`; history preserved by SHA-256; `scripts/check_readme_links.py` 0 broken links; `scripts/run_all_tests.py` 100% green. Full notes: [`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md).
 
 ## v0.6.2 — Vega 7 UMA Real (`wgpu`/Vulkan 0-MUL), EXP-029d on Real Weights, Axia Engine MX4 256 KiB (≤ 200 MiB) and the EXP-029e Kimi-K3.1-Pro Cloud Kit
 
@@ -210,7 +218,7 @@ texto_seguro(baixar_update()); // OK: escaped/sanitized
 
 ## Requirements, Honest Limitations & Transparency
 
-- **State:** pre-alpha **`v0.6.2`**. The language, verifier, self-hosted compiler and desktop app are real and tested, but syntax/ABI may still evolve before `v1.0`.
+- **State:** pre-alpha **`v0.6.3`**. The language, verifier, self-hosted compiler and desktop app are real and tested, but syntax/ABI may still evolve before `v1.0`.
 - **Bootstrap host:** compiler/verifier/runtime in Python 3.10+ and AVX2 microkernels in C (Windows x64 DLLs). On Linux/macOS the NumPy Q16.16 fallback is bit-exact but slower; native C compilation is ready for Windows x64.
 - **Desktop app:** `janela.abrir` uses WebView2 through `pywebview` when installed; otherwise it automatically falls back to the default browser (`--app`/`--headless` for CI). Zero Electron, zero Node/npm.
 - **Local LLM:** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` (~0.99 GB) lives in `.cache_models/` (never versioned; no `.gguf` tracked). Without the model the app runs deterministic System 1 and `--no-llm` answers with honest abstention (0 hallucination).

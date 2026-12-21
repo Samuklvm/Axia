@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.6.2</b> · <b>Vega 7 UMA Real</b>（<code>wgpu</code>/Vulkan 0-MUL、<code>gpu_hardware_measured: true</code>、<code>max_diff == 0</code>、<code>EXP-028 run_03</code>）、真实权重上的 <b>EXP-029d</b>（Qwen2.5-0.5B-Instruct、MX4 0-MUL 零误差、双侧 NullSpace）、256 KiB 分页（≤ 200 MiB）的 <b>Axia Engine MX4</b>，以及 <b>EXP-029e Kimi-K3.1-Pro</b> 云端套件。</p>
+<p align="center">当前版本：<b>v0.6.3</b> · <b>RMSNorm 感知 G_rms</b>（<code>0%</code> 路由翻转、<code>EXP-029d run_03</code>）、<b>MX4Engine Batch 0-MUL</b>（预填充 <code>20.9×</code>、RSS ≤ 200 MiB）、<b>DFlash2 Speculative</b> 无损 K=4..16（<code>EXP-032</code>）以及 <b>Axia-Mesh MLS-Diode</b> AEAD 抗 PromptEcho（<code>0.0000 比特</code>、<code>EXP-033</code>）。</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`、DFlash2 Speculative 与 Axia-Mesh MLS-Diode
+
+- **RMSNorm 感知 `G_rms`（`EXP-029d run_03`，保留 `run_01`/`run_02`）：** 在 [`axia_forge/nullspace_moe_abliteration.py`](axia_forge/nullspace_moe_abliteration.py)、[`axia_engine/real_forge_proxy.py`](axia_engine/real_forge_proxy.py) 与 [`scripts/cloud_forge_k31_exp029e.py`](scripts/cloud_forge_k31_exp029e.py)（`rmsnorm_aware_plan`）中组合 `G_rms = G * γ_next[None, :]`；在真实 Qwen2.5-0.5B-Instruct 权重（第 12 层，185 个 token）：真实 RMSNorm 读取 `G_gate·(γ⊙rmsnorm(h_in+Y))` 下 **`router_flip_pct = 0.00%`**（`run_02`：`3.243%`；`deltaY` 诊断 `3.784%`），剩余拒绝 `1.949e-05%`，ΔPPL `+0.49%`，logits 最小余弦 `0.99979`，平均 KL `0.00151`，`||G_rms ΔW|| = 9.82e-16`，`||Pᵀ ΔW|| = 7.57e-16`。[`EXP-029d run_03`](experimentos/EXP-029d-forge-proxy-real/resultados/run_03/conclusao.md)。
+- **批量 Axia Engine MX4（`EXP-029d run_03`）：** C/AVX2 0-MUL `matmat_qfix_f64` 内核（汇编审计 `mul_instructions_total = 0`，与 matvec 位精确 `diff 0.0`）、批量 `prefill()`、异步预取、固定页 ≤ 缓存的 50%（`272/544` 页）、`136 MiB` 缓存、原生 C rANS 且淘汰不重复计数：**预填充 `20.91×`**（最小 `20.42×`）、**解码 `2.679×`**（最小 `2.656×`）、**`bytes_read_disk` −`2.537×`**（最小 `2.366×`）、**RSS 峰值 `191.5 MiB ≤ 200 MiB`**，回答完全一致。
+- **DFlash2 — K=4/8/16 无损推测（`EXP-032`）：** [`axia_engine/dflash2_speculative.py`](axia_engine/dflash2_speculative.py) + `MX4Engine.forward_batch`（每个窗口单次扫描 256 KiB 页，批量 logits 或 argmax，0 MUL）；**0 个贪心分歧**、精确拒绝采样、平均 τ `3.33 / 5.50 / 9.83`、tok/s 加速 `2.05× / 3.27× / 5.38×`、256 KiB 页/token 减少 `1.95× / 2.85× / 4.48×`、RSS 峰值 `192.25 MiB ≤ 200 MiB`。[`EXP-032`](experimentos/EXP-032-dflash2-speculative-nvme/resultados/run_01/conclusao.md)。
+- **Axia-Mesh MLS-Diode（`EXP-033`）：** [`axia_mesh/mls_diode_transport.py`](axia_mesh/mls_diode_transport.py) 采用 X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305、固定 256 B 帧、带不可区分 chaff 的 diode、纪元轮换与真实 UDP `MeshNode`：**50/50 条 1 B–4 KiB 消息**、**100% 阻断**重放/篡改、**PromptEcho 泄漏 0.0000 比特**（`方差 = 0.0`）、4 次同步轮换；UI **设置 → 网络 / Axia-Mesh**（[`aria/core/axia_mesh.ax`](aria/core/axia_mesh.ax)）及 `/api/mesh/*` 路由。[`EXP-033`](experimentos/EXP-033-axia-mesh-mls-diode/resultados/run_01/conclusao.md)。
+- **验证：** `test_mx4_speed_v063.py`、`test_dflash2_v063.py`、`test_axia_mesh_v063.py`、`test_v063_speed_dflash_mesh.py`、`test_exp032.py`、`test_exp033.py`；历史经 SHA-256 保持完整；`scripts/check_readme_links.py` 0 个断链；`scripts/run_all_tests.py` 100% 通过。完整说明：[`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)。
 
 ## v0.6.2 — Vega 7 UMA Real（`wgpu`/Vulkan 0-MUL）、真实权重上的 EXP-029d、256 KiB（≤ 200 MiB）的 Axia Engine MX4 与 EXP-029e Kimi-K3.1-Pro 云端套件
 
@@ -210,7 +218,7 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.6.2`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.6.3`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。

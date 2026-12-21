@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.6.2</b> · <b>Vega 7 UMA Real</b>（<code>wgpu</code>/Vulkan 0-MUL、<code>gpu_hardware_measured: true</code>、<code>max_diff == 0</code>、<code>EXP-028 run_03</code>）、実ウェイト上の <b>EXP-029d</b>（Qwen2.5-0.5B-Instruct、MX4 0-MUL 誤差 0、双側 NullSpace）、256 KiB ページング（≤ 200 MiB）の <b>Axia Engine MX4</b>、および <b>EXP-029e Kimi-K3.1-Pro</b> クラウドキット。</p>
+<p align="center">現行リリース：<b>v0.6.3</b> · <b>RMSNorm 対応 G_rms</b>（<code>0%</code> ルーターフリップ、<code>EXP-029d run_03</code>）、<b>MX4Engine Batch 0-MUL</b>（prefill <code>20.9×</code>、RSS ≤ 200 MiB）、<b>DFlash2 Speculative</b> ロスレス K=4..16（<code>EXP-032</code>）、および <b>Axia-Mesh MLS-Diode</b> AEAD アンチ PromptEcho（<code>0.0000 ビット</code>、<code>EXP-033</code>）。</p>
 
 ---
 
@@ -67,6 +67,14 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.3 — MX4Engine Batch/rANS-C/`G_rms`、DFlash2 Speculative、Axia-Mesh MLS-Diode
+
+- **RMSNorm 対応 `G_rms`（`EXP-029d run_03`、`run_01`/`run_02` は保持）：** [`axia_forge/nullspace_moe_abliteration.py`](axia_forge/nullspace_moe_abliteration.py)、[`axia_engine/real_forge_proxy.py`](axia_engine/real_forge_proxy.py)、[`scripts/cloud_forge_k31_exp029e.py`](scripts/cloud_forge_k31_exp029e.py)（`rmsnorm_aware_plan`）で `G_rms = G * γ_next[None, :]` を合成；実 Qwen2.5-0.5B-Instruct 重み（第 12 層、185 トークン）：実 RMSNorm 読み取り `G_gate·(γ⊙rmsnorm(h_in+Y))` で **`router_flip_pct = 0.00%`**（`run_02`: `3.243%`、`deltaY` 診断 `3.784%`）、残余拒否 `1.949e-05%`、ΔPPL `+0.49%`、logits 最小コサイン `0.99979`、平均 KL `0.00151`、`||G_rms ΔW|| = 9.82e-16`、`||Pᵀ ΔW|| = 7.57e-16`。[`EXP-029d run_03`](experimentos/EXP-029d-forge-proxy-real/resultados/run_03/conclusao.md)。
+- **バッチ Axia Engine MX4（`EXP-029d run_03`）：** C/AVX2 0-MUL `matmat_qfix_f64` カーネル（asm 監査 `mul_instructions_total = 0`、matvec とのビット厳密 `diff 0.0`）、バッチ `prefill()`、非同期プリフェッチ、ピン留め ≤ キャッシュの 50%（`272/544` ページ）、`136 MiB` キャッシュ、ネイティブ C rANS、追い出しの二重計上なし：**prefill `20.91×`**（最小 `20.42×`）、**decode `2.679×`**（最小 `2.656×`）、**`bytes_read_disk` −`2.537×`**（最小 `2.366×`）、**RSS ピーク `191.5 MiB ≤ 200 MiB`**、回答は完全一致。
+- **DFlash2 — K=4/8/16 ロスレス投機（`EXP-032`）：** [`axia_engine/dflash2_speculative.py`](axia_engine/dflash2_speculative.py) + `MX4Engine.forward_batch`（ウィンドウごとに 256 KiB ページを 1 回走査、バッチ logits または argmax、0 MUL）；**貪欲分歧 0**、厳密 rejection sampling、平均 τ `3.33 / 5.50 / 9.83`、tok/s 高速化 `2.05× / 3.27× / 5.38×`、256 KiB ページ/token 削減 `1.95× / 2.85× / 4.48×`、RSS ピーク `192.25 MiB ≤ 200 MiB`。[`EXP-032`](experimentos/EXP-032-dflash2-speculative-nvme/resultados/run_01/conclusao.md)。
+- **Axia-Mesh MLS-Diode（`EXP-033`）：** [`axia_mesh/mls_diode_transport.py`](axia_mesh/mls_diode_transport.py) は X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305、固定 256 B フレーム、識別不能な chaff の diode、エポックローテーション、実 UDP `MeshNode`：**50/50 の 1 B–4 KiB メッセージ**、リプレイ/改ざんの **100% 遮断**、**PromptEcho 漏洩 0.0000 ビット**（`分散 = 0.0`）、4 回の同期ローテーション；UI **設定 → ネットワーク / Axia-Mesh**（[`aria/core/axia_mesh.ax`](aria/core/axia_mesh.ax)）と `/api/mesh/*` ルート。[`EXP-033`](experimentos/EXP-033-axia-mesh-mls-diode/resultados/run_01/conclusao.md)。
+- **検証：** `test_mx4_speed_v063.py`、`test_dflash2_v063.py`、`test_axia_mesh_v063.py`、`test_v063_speed_dflash_mesh.py`、`test_exp032.py`、`test_exp033.py`；履歴は SHA-256 で不変；`scripts/check_readme_links.py` 0 リンク切れ；`scripts/run_all_tests.py` 100% グリーン。詳細ノート：[`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)。
 
 ## v0.6.2 — Vega 7 UMA Real（`wgpu`/Vulkan 0-MUL）、実ウェイト上の EXP-029d、Axia Engine MX4 256 KiB（≤ 200 MiB）、EXP-029e Kimi-K3.1-Pro クラウドキット
 
@@ -210,7 +218,7 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 
 ## 要件、正直な制限、透明性
 
-- **状態：** プレアルファ **`v0.6.2`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
+- **状態：** プレアルファ **`v0.6.3`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
 - **ブートストラップホスト：** コンパイラ/検証器/ランタイムは Python 3.10+、マイクロカーネルは C AVX2（Windows x64 DLL）。Linux/macOS では NumPy Q16.16 フォールバックがビット一致で動作しますが低速です。ネイティブ C ビルドは Windows x64 対応済みです。
 - **デスクトップアプリ：** `pywebview` がある場合 `janela.abrir` は WebView2 を使用し、ない場合は自動的に既定ブラウザへフォールバックします（CI では `--app`/`--headless`）。Electron ゼロ、Node/npm ゼロ。
 - **ローカル LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（約 0.99 GB）は `.cache_models/` に配置（バージョン管理外、`.gguf` は未追跡）。モデルがない場合アプリは決定論的 System 1 で動作し、`--no-llm` は正直に棄権します（0 幻覚）。

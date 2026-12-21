@@ -170,21 +170,21 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
     for token in ("Padrão de Excelência", "Excellence Standard", "卓越标准", "優秀基準", "Cérebros Locais", "60–120 FPS"):
         assert token in notes, token
-    # notas atuais v0.6.2 em 4 idiomas (fallback local offline)
-    notes_v062 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.2.md").read_text(encoding="utf-8")
+    # notas atuais v0.6.3 em 4 idiomas (fallback local offline)
+    notes_v063 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.3.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
-        assert f"<!-- lang:{lang} -->" in notes_v062 and f"<!-- /lang:{lang} -->" in notes_v062
-    for token in ("Vega 7", "wgpu", "EXP-029d", "EXP-029e", "Axia Engine", "Kimi-K3.1-Pro",
-                  "256 KiB", "200 MiB", "0-MUL", "run_02"):
-        assert token in notes_v062, token
+        assert f"<!-- lang:{lang} -->" in notes_v063 and f"<!-- /lang:{lang} -->" in notes_v063
+    for token in ("G_rms", "EXP-029d", "run_03", "EXP-032", "DFlash2", "EXP-033", "MLS-Diode",
+                  "Axia Engine", "256 KiB", "200 MiB", "0-MUL"):
+        assert token in notes_v063, token
     # fallback local offline: o app lê as notas embutidas nos 4 idiomas da versão atual
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT", lambda url, timeout: "")
     prog = parse_file(ARIA_DIR / "core" / "atualizador.ax")
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.2" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.3" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
     for k in ("pt", "en", "zh", "ja"):
-        assert "Axia Engine" in d["notas_" + k] and "Vega 7" in d["notas_" + k], k
+        assert "Axia Engine" in d["notas_" + k] and "MLS-Diode" in d["notas_" + k], k

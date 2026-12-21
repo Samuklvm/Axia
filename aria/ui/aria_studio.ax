@@ -120,7 +120,7 @@ portal AriaStudio {
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.6.2";
+    estado_ui update_atual: Texto = "0.6.3";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";
@@ -1905,7 +1905,7 @@ portal AriaStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.6.2 · Local</span>
+            <span class="profile-sub">Axia v0.6.3 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -4710,7 +4710,7 @@ portal AriaStudio {
             const r = await API.get('/api/update/check');
             const d = r.data || {};
             const notas = Array.isArray(d.notas) ? d.notas : (d.notas_pt ? [d.notas_pt] : []);
-            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.6.2')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
+            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.6.3')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
           } },
           { div: true },
           { t: 'Sair', danger: true, fn: () => showToast('Sessão local mantida; feche a janela para encerrar o app') }
@@ -6138,7 +6138,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao AriaStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Aria Studio v0.6.2 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Aria Studio v0.6.3 - Axia Gen-6", classe="sr-only");
         }
     }
 }

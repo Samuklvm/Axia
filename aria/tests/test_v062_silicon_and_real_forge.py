@@ -248,22 +248,26 @@ def test_cloud_forge_exp029e_dry_run_plan_93l_96s_e_trava(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 6) Versão 0.6.2 e notas de release em 4 idiomas
+# 6) Versão atual (0.6.3) e notas de release em 4 idiomas
 # ---------------------------------------------------------------------------
 def test_versao_0_6_2_sincronizada_e_notas_quatro_idiomas():
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.6.2"
-    assert aria.__version__ == "0.6.2"
-    assert sistema.AXIA_VERSION == "0.6.2"
-    assert sistema.versao() == "0.6.2"
-    assert 'version = "0.6.2"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.6.3"
+    assert aria.__version__ == "0.6.3"
+    assert sistema.AXIA_VERSION == "0.6.3"
+    assert sistema.versao() == "0.6.3"
+    assert 'version = "0.6.3"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.2.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
     for tok in ("Vega 7", "wgpu", "EXP-029d", "EXP-029e", "Axia Engine", "Kimi-K3.1-Pro", "256 KiB", "200 MiB"):
         assert tok in notes, tok
+    notes3 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.3.md").read_text(encoding="utf-8")
+    for lang in ("pt", "en", "zh-CN", "ja"):
+        assert f"<!-- lang:{lang} -->" in notes3 and f"<!-- /lang:{lang} -->" in notes3
     for f in ("README.md", "README.en.md", "README.ja.md", "README.zh-CN.md"):
         txt = (REPO_ROOT / f).read_text(encoding="utf-8")
         assert "v0.6.2" in txt and "RELEASE_NOTES_v0.6.2.md" in txt, f
+        assert "v0.6.3" in txt and "RELEASE_NOTES_v0.6.3.md" in txt, f

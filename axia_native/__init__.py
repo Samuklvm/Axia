@@ -1,7 +1,7 @@
 """Axia Native — self-hosting Stage0→Stage1→Stage2 (Axia Core) e runtime C99."""
 from __future__ import annotations
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 
 from .selfhost import (  # noqa: F401
     DEFAULT_ENTRY,

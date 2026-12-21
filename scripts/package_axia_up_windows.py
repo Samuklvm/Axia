@@ -7,7 +7,7 @@ Gera um diretório distribuível (e ZIP opcional) com:
   - runtime C99 (axia_native.h, axia_blake3.h) + programas .ax de exemplo
   - axia_up.cmd (launcher 1 passo; usa runtime nativo e delega UI ao host Python quando presente)
   - SHA256SUMS.txt
-Uso: python scripts/package_axia_up_windows.py [--out dist/Axia-Native-0.6.2] [--zip]
+Uso: python scripts/package_axia_up_windows.py [--out dist/Axia-Native-0.6.3] [--zip]
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-VERSION = "0.6.2"
+VERSION = "0.6.3"
 
 
 def _sha256(p: Path) -> str:
