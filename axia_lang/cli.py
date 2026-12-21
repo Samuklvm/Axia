@@ -512,6 +512,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--temp-cap-gb", type=float, default=48.0, help="trava de staging em GB (<=48)")
     p.add_argument("--allow-synthetic", action="store_true", help="permite schema sint?tico expl?cito apenas em testes")
     p.add_argument("--plan", action="store_true", help="imprime plano/comandos sem executar")
+    p.add_argument("--log-file", dest="log_file", default=None,
+                   help="grava stdout/stderr também em arquivo UTF-8 (append; evita UTF-16LE do PowerShell)")
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_forge_local_k31)
     p = sub.add_parser("engine", help="Axia Engine nativo C/AVX2 0-MUL para modelos .axpkg")

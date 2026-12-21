@@ -26,10 +26,14 @@ import json
 import math
 import mmap
 import os
+import re
 import shutil
 import struct
+import sys
 import threading
 import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
@@ -54,7 +58,105 @@ PROFILE_DEFAULT = "72gib"
 MAX_THREADS = 6
 STAGES = ("FETCH", "FORWARD", "ABLATE_KS", "COMPRESS", "APPEND_PAGES", "FSYNC_STATE", "UNLINK_SHARD")
 AXPKG65_MAGIC = b"AXPKG65SPLIT"
-TELEMETRY_NAMES = ("forge_progress.json", "forge_progress.json.tmp", "forge.pause")
+TELEMETRY_NAMES = ("forge_progress.json", "forge_progress.json.tmp", "forge.pause", "forge.pause_now", "forge.state")
+MULTI_RANGE_WORKERS = 12
+MULTI_RANGE_MAX_WORKERS = 192  # turbo adaptativo: 12 base -> 24 -> 48 -> 96 -> 192 (shaping ~0,4 MB/s/conexão)
+MULTI_RANGE_CHUNK_BYTES = 16 * 1024 * 1024
+MULTI_RANGE_BUFFER_BYTES = 2 * 1024 * 1024
+SINGLE_STREAM_BUFFER_BYTES = 4 * 1024 * 1024
+RANGE_CONNECT_TIMEOUT_S = 15.0
+RANGE_READ_TIMEOUT_S = 1.0   # leitura curta: aborta thread de download em ~1 s na pausa imediata
+SINGLE_READ_TIMEOUT_S = 2.0
+HF_MONITOR_INTERVAL_S = 0.5
+HF_STALL_TIMEOUT_S = 10.0
+
+
+class PauseNowRequested(Exception):
+    """Pausa imediata solicitada via <temp_dir>/forge.pause_now."""
+
+
+def _somar_cartuchos(diretorio: Any, sufixo: str) -> int:
+    """Soma arquivos *<sufixo> (ex.: .axpkg.hot/.axpkg.cold) recursivamente."""
+    try:
+        base = Path(str(diretorio))
+        if not base.exists():
+            return 0
+        total = 0
+        for p in base.rglob(f"*{sufixo}"):
+            try:
+                if p.is_file():
+                    total += int(p.stat().st_size)
+            except Exception:
+                pass
+        return total
+    except Exception:
+        return 0
+
+
+def _prealloc_sparse(path: Path, total: int) -> bool:
+    """Pré-aloca `.part` com tamanho lógico `total` SEM zero-fill (NTFS sparse / truncate POSIX).
+
+    No Windows, `truncate()` num arquivo normal NTFS força zero-fill síncrono (~35 s por 4 GB
+    no D: SATA, ~10 min para 17 GB). Marcando o arquivo como esparso via FSCTL_SET_SPARSE e
+    estendendo com SetEndOfFile, a pré-alocação é instantânea e as faixas são gravadas por
+    offset conforme chegam (o bitmap `.part.meta` garante que só bytes escritos contam).
+    """
+    try:
+        total = int(total)
+        if total <= 0:
+            return False
+        if os.name == "nt":
+            import ctypes
+            FSCTL_SET_SPARSE = 0x000900C4
+            GENERIC_WRITE = 0x40000000
+            CREATE_ALWAYS = 2
+            OPEN_EXISTING = 3
+            FILE_ATTRIBUTE_NORMAL = 0x80
+            INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
+            k32 = ctypes.windll.kernel32
+            k32.CreateFileW.restype = ctypes.c_void_p
+            k32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32,
+                                        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+            k32.SetFilePointerEx.argtypes = [ctypes.c_void_p, ctypes.c_longlong, ctypes.c_void_p, ctypes.c_uint32]
+            k32.SetEndOfFile.argtypes = [ctypes.c_void_p]
+            k32.CloseHandle.argtypes = [ctypes.c_void_p]
+            existed = path.exists()
+            h = k32.CreateFileW(str(path), GENERIC_WRITE, 0, None,
+                                OPEN_EXISTING if existed else CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, None)
+            if not h or h == INVALID_HANDLE_VALUE:
+                return False
+            try:
+                ret = ctypes.c_uint32(0)
+                k32.DeviceIoControl(ctypes.c_void_p(h), FSCTL_SET_SPARSE, None, 0, None, 0,
+                                    ctypes.byref(ret), None)
+                k32.SetFilePointerEx(ctypes.c_void_p(h), int(total), None, 0)
+                ok = bool(k32.SetEndOfFile(ctypes.c_void_p(h)))
+            finally:
+                k32.CloseHandle(ctypes.c_void_p(h))
+            if ok:
+                try:
+                    return int(path.stat().st_size) == total
+                except Exception:
+                    return False
+            return False
+        with path.open("wb") as f:
+            f.truncate(total)
+        return True
+    except Exception:
+        return False
+
+
+def calcular_eta_por_bytes(rem_bytes_shard: float, velocidade_mb_s: float,
+                           camadas_restantes: int = 0, avg_layer_source_bytes: float = 0.0) -> Optional[float]:
+    """ETA (s) = bytes restantes do shard / velocidade + proporcional das camadas futuras."""
+    try:
+        speed_b = max(0.0, float(velocidade_mb_s)) * 1_000_000.0
+        if speed_b <= 0.0:
+            return None
+        rem = max(0.0, float(rem_bytes_shard)) + max(0, int(camadas_restantes)) * max(0.0, float(avg_layer_source_bytes))
+        return round(rem / speed_b, 1)
+    except Exception:
+        return None
 
 
 def _now_iso() -> str:
@@ -147,11 +249,16 @@ class ProgressReporter:
     def __init__(self, temp_dir: Any, model: str, profile: str, storage_mode: str,
                  hot_dir: Any, cold_dir: Any, total_layers: int, layers_done: int = 0,
                  temp_cap_gb: float = 48.0, status: str = "STARTING",
-                 hot_bytes: int = 0, cold_bytes: int = 0, min_write_interval_s: float = 0.35) -> None:
+                 hot_bytes: int = 0, cold_bytes: int = 0, min_write_interval_s: float = 0.35,
+                 avg_layer_source_bytes: float = 0.0) -> None:
         self.temp_dir = Path(str(temp_dir))
         self.temp_dir.mkdir(parents=True, exist_ok=True)
         self.path = self.temp_dir / "forge_progress.json"
         self.pause_flag = self.temp_dir / "forge.pause"
+        self.pause_now_flag = self.temp_dir / "forge.pause_now"
+        self.hot_dir = Path(str(hot_dir))
+        self.cold_dir = Path(str(cold_dir))
+        self.avg_layer_source_bytes = float(avg_layer_source_bytes or 0.0)
         self._lock = threading.RLock()
         self._t0 = time.perf_counter()
         self._started_utc = _now_iso()
@@ -168,14 +275,23 @@ class ProgressReporter:
         self.stage_detail = "Inicializando pipeline..."
         self.sub_pct = 0.0
         self.download_speed_mb_s = 0.0
+        self.stage_speed_mb_s: Optional[float] = None
         self._speed_ema = 0.0
         self._last_bytes_t = time.perf_counter()
+        self._speed_samples: List[Tuple[float, float]] = []
+        self._speed_window_s = 10.0
+        self._speed_last_got = 0.0
+        self._dl_bytes_total = 0.0
+        self._work_last_t = time.perf_counter()
+        self._work_last_frac = 0.0
         self.shard_current = 0
         self.shard_total = 0
         self.expert_current = 0
         self.expert_total = 0
         self.hot_bytes = int(hot_bytes)
         self.cold_bytes = int(cold_bytes)
+        self.hot_dir.mkdir(parents=True, exist_ok=True)
+        self.cold_dir.mkdir(parents=True, exist_ok=True)
         self.ram_peak_gib = self._rss_gib()
         self.eta_s: Optional[float] = None
         self._layer_ema_s: Optional[float] = None
@@ -223,6 +339,8 @@ class ProgressReporter:
         eta = self.eta_s
         if self.status == "COMPLETED":
             eta = 0.0
+        hot_real = _somar_cartuchos(self.hot_dir, ".axpkg.hot")
+        cold_real = _somar_cartuchos(self.cold_dir, ".axpkg.cold")
         return {
             "status": self.status, "pid": os.getpid(), "model": self.model,
             "profile": self.profile, "storage_mode": self.storage_mode,
@@ -232,12 +350,14 @@ class ProgressReporter:
             "current_stage": self.current_stage, "stage_detail": self.stage_detail,
             "sub_pct": round(float(self.sub_pct), 2),
             "download_speed_mb_s": round(float(self.download_speed_mb_s), 3),
+            "stage_speed_mb_s": (round(float(self.stage_speed_mb_s), 3) if self.stage_speed_mb_s is not None else None),
             "shard_current": int(self.shard_current), "shard_total": int(self.shard_total),
             "expert_current": int(self.expert_current), "expert_total": int(self.expert_total),
             "ram_rss_gib": rss, "ram_peak_gib": round(self.ram_peak_gib, 3),
             "temp_ssd_gb": self._temp_gb(), "temp_cap_gb": float(self.temp_cap_gb),
-            "hot_gib": round(self.hot_bytes / (1024.0 ** 3), 4),
-            "cold_gib": round(self.cold_bytes / (1024.0 ** 3), 4),
+            "hot_gib": round(float(hot_real) / (1024.0 ** 3), 4),
+            "cold_gib": round(float(cold_real) / (1024.0 ** 3), 4),
+            "hot_bytes": int(hot_real), "cold_bytes": int(cold_real),
             "elapsed_s": elapsed, "eta_s": (round(eta, 1) if eta is not None else None),
             "last_error": self.last_error, "manifest_blake3": self.manifest_blake3,
             "blake3_status": ("OK" if self.status == "COMPLETED" and self.manifest_blake3 else ""),
@@ -282,6 +402,14 @@ class ProgressReporter:
             self.expert_total = 0
             self._layer_t0 = time.perf_counter()
             self._shards_progress = {}
+            self._speed_samples = []
+            self._speed_last_got = 0.0
+            self._speed_ema = 0.0
+            self._dl_bytes_total = 0.0
+            self.stage_speed_mb_s = None
+            self._last_bytes_t = time.perf_counter()
+            self._work_last_t = self._last_bytes_t
+            self._work_last_frac = 0.0
             self.shard_current = 0
             self.stage_detail = f"Camada {layer}/{self.total_layers} · iniciando FETCH"
             self.status = "RUNNING"
@@ -307,19 +435,47 @@ class ProgressReporter:
             self.sub_pct = round(max(0.0, min(100.0, frac * 100.0)), 2)
             now = time.perf_counter()
             dt = max(1e-6, now - self._last_bytes_t)
-            inst = (delta_bytes / (1024.0 * 1024.0)) / dt
-            self._speed_ema = inst if self._speed_ema <= 0 else (0.75 * self._speed_ema + 0.25 * inst)
+            # MB/s decimal (1 MB = 1.000.000 B); Mbps = MB/s * 8.
+            # velocidade = média móvel de 10 s sobre bytes RECEBIDOS neste run (delta_bytes),
+            # estável contra rajadas de buffers de 2 MiB das 192 conexões e sem contar bytes
+            # retomados do .part/.part.meta como se tivessem sido baixados agora.
+            if delta_bytes > 0:
+                self._dl_bytes_total += float(delta_bytes)
+                self._speed_samples.append((now, float(self._dl_bytes_total)))
+            cutoff = now - self._speed_window_s
+            while len(self._speed_samples) >= 2 and self._speed_samples[1][0] <= cutoff:
+                self._speed_samples.pop(0)
+            if self._speed_samples:
+                t_old, b_old = self._speed_samples[0]
+                dtw = now - t_old
+                if dtw >= 0.5 and self._dl_bytes_total > b_old:
+                    self._speed_ema = ((self._dl_bytes_total - b_old) / 1_000_000.0) / dtw
+                elif delta_bytes > 0:
+                    inst = (delta_bytes / 1_000_000.0) / dt
+                    self._speed_ema = inst if self._speed_ema <= 0 else (0.75 * self._speed_ema + 0.25 * inst)
             self.download_speed_mb_s = self._speed_ema
+            self.stage_speed_mb_s = self._speed_ema
             self._last_bytes_t = now
+            self._work_last_t = now
+            self._work_last_frac = self._layer_fraction()
             self.shard_current = max(int(done_shards), int(self.shard_current))
             if shard_total:
                 self.shard_total = int(shard_total)
-            cur_mb = pos / (1024.0 * 1024.0)
-            tot_mb = (total_bytes / (1024.0 * 1024.0)) if total_bytes else 0.0
+            cur_mb = pos / 1_000_000.0
+            tot_mb = (total_bytes / 1_000_000.0) if total_bytes else 0.0
             self.stage_detail = (f"Baixando shard {max(1, self.shard_current)}/{max(1, self.shard_total)} "
-                                 f"({cur_mb:.2f} / {tot_mb:.2f} MB · {self.download_speed_mb_s:.1f} MB/s)")
+                                 f"({cur_mb:.2f} / {tot_mb:.2f} MB · {self.download_speed_mb_s:.2f} MB/s)")
             if self.current_layer is not None:
                 self.stage_detail = f"Camada {self.current_layer}/{self.total_layers} · " + self.stage_detail
+            # ETA por bytes: shard atual restante + proporcional das camadas futuras
+            rem_shard = 0.0
+            for _sid, (_p, _t) in self._shards_progress.items():
+                if _t > 0:
+                    rem_shard += max(0.0, _t - min(_p, _t))
+            later = max(0, self.total_layers - self.layers_done - 1)
+            eta = calcular_eta_por_bytes(rem_shard, self.download_speed_mb_s, later, self.avg_layer_source_bytes)
+            if eta is not None:
+                self.eta_s = eta
             self.write(force=False)
 
     def start_stage(self, stage: str, detail: str, expert_total: int = 0) -> None:
@@ -330,6 +486,12 @@ class ProgressReporter:
             self.expert_total = int(expert_total)
             self.stage_detail = detail
             self.download_speed_mb_s = 0.0 if stage != "FETCH" else self.download_speed_mb_s
+            self.stage_speed_mb_s = None
+            now = time.perf_counter()
+            self._work_last_t = now
+            self._work_last_frac = self._layer_fraction()
+            if stage == "FETCH":
+                self.eta_s = None  # será calculado por bytes em update_fetch
             self.write(force=True)
 
     def update_stage(self, stage: str, sub_pct: float, detail: str,
@@ -342,6 +504,27 @@ class ProgressReporter:
             if expert_total is not None:
                 self.expert_total = int(expert_total)
             self.stage_detail = detail
+            if stage in ("FORWARD", "ABLATE_KS", "COMPRESS", "APPEND_PAGES"):
+                now = time.perf_counter()
+                frac_now = self._layer_fraction()
+                dt = now - self._work_last_t
+                if dt >= 0.3:
+                    df = max(0.0, frac_now - self._work_last_frac)
+                    if self.avg_layer_source_bytes > 0 and df > 0:
+                        inst = (df * self.avg_layer_source_bytes / 1_000_000.0) / dt
+                        if self.stage_speed_mb_s is None or self.stage_speed_mb_s <= 0:
+                            self.stage_speed_mb_s = inst
+                        else:
+                            self.stage_speed_mb_s = 0.7 * self.stage_speed_mb_s + 0.3 * inst
+                    self._work_last_t = now
+                    self._work_last_frac = frac_now
+                # ETA (camada atual projetada pelo progresso + camadas futuras pela EMA de camada)
+                if frac_now > 0.02:
+                    elapsed_layer = max(1e-6, now - self._layer_t0)
+                    layer_total_est = elapsed_layer / max(frac_now, 1e-6)
+                    remaining_after = max(0, self.total_layers - self.layers_done - 1)
+                    unit = self._layer_ema_s if self._layer_ema_s else layer_total_est
+                    self.eta_s = round(max(0.0, layer_total_est - elapsed_layer + remaining_after * unit), 1)
             self.write(force=False)
 
     def layer_complete(self, layer: int) -> None:
@@ -363,6 +546,12 @@ class ProgressReporter:
         except Exception:
             return False
 
+    def pause_now_requested(self) -> bool:
+        try:
+            return self.pause_now_flag.exists()
+        except Exception:
+            return False
+
     def pause(self, layer: Optional[int] = None) -> None:
         with self._lock:
             self.status = "PAUSED"
@@ -370,6 +559,15 @@ class ProgressReporter:
             self.current_layer = layer
             self.stage_detail = (f"Pausado com segurança após a camada {layer}; remova forge.pause e use --resume"
                                  if layer is not None else "Pausado com segurança")
+            self.write(force=True)
+
+    def pause_now(self, layer: Optional[int] = None) -> None:
+        with self._lock:
+            self.status = "PAUSED"
+            self.current_stage = "PAUSED"
+            self.current_layer = layer
+            self.sub_pct = 0.0
+            self.stage_detail = "Pausado pelo usuário (download parcial preservado para retomar)"
             self.write(force=True)
 
     def complete(self, manifest_blake3: str = "", detail: str = "Conversão concluída") -> None:
@@ -394,24 +592,70 @@ class ProgressReporter:
 # ---------------------------------------------------------------------------
 # AsyncShardFetcher: janela 2, orçamento 48 GB, token-bucket, HTTP Range/206, retry
 # ---------------------------------------------------------------------------
+class _FetchAborted(Exception):
+    """Abort interno de faixa (erro em outra faixa / parada)."""
+
+
 class ShardBudgetError(Exception):
     pass
 
 
 class AsyncShardFetcher:
-    """Buscador assíncrono de shards com janela deslizante ≤2 e trava de 48 GB."""
+    """Buscador assíncrono turbo (v0.6.6-turbo-fetch-ui).
+
+    Motor de download em camadas (respeitando `max_temp_bytes` e pausa imediata):
+      1. Hugging Face Hub + hf_xet nativo (`hf_hub_download` em `local_dir=temp_dir`)
+         com watchdog de estagnação e disjuntor (se falhar/estagnar, desliga para os
+         próximos shards desta sessão e cai para o Multi-Range);
+      2. Multi-Range HTTP paralelo: base de 12 conexões (`ThreadPoolExecutor(max_workers=12)`,
+         chunks de 16 MiB, buffer 2 MiB, `.part.meta` com bitmap para retomada exata).
+         Quando a velocidade por conexão é limitada por shaping (~0,4 MB/s medida), o
+         turbo adaptativo eleva o total de conexões (24→48→96→192, até o teto
+         `range_max_workers`) até atingir a meta de 45 MB/s; cada faixa retoma do byte
+         já gravado em caso de timeout/queda;
+      3. stream único com buffer de 4 MiB quando o servidor não suporta `Range`.
+
+    Pausa imediata via `<temp_dir>/forge.pause_now`: verificada em cada chunk (<=0,25 s
+    de granularidade; leitura de socket com timeout curto de 1 s), preservando `.part`
+    + `.part.meta` para retomada. Cache `.cache/huggingface` dentro de `temp_dir` é
+    removido em `unlink_shard()`.
+    """
 
     def __init__(self, temp_dir: Any, max_temp_bytes: int = MAX_TEMP_BYTES,
                  bw_limit_mbps: float = 0.0, window: int = 2, low_priority: bool = True,
                  hf_token: Any = None, progress_cb=None, size_cb=None,
-                 max_workers: int = 1) -> None:
+                 max_workers: int = 1, pause_now_path: Optional[Any] = None,
+                 use_hf_hub: bool = True, range_workers: Optional[int] = None,
+                 range_max_workers: Optional[int] = None,
+                 range_chunk_bytes: Optional[int] = None,
+                 range_buffer_bytes: Optional[int] = None,
+                 auto_escalate: bool = True,
+                 hf_stall_timeout_s: Optional[float] = None) -> None:
         self.temp_dir = Path(str(temp_dir))
         self.temp_dir.mkdir(parents=True, exist_ok=True)
         self.max_temp_bytes = int(max_temp_bytes)
-        self.bw_limit_bytes_s = float(bw_limit_mbps) * 1e6 / 8.0 if bw_limit_mbps and bw_limit_mbps > 0 else 0.0
+        self.bw_limit_bytes_s = (float(bw_limit_mbps) * 1e6 / 8.0) if bw_limit_mbps and bw_limit_mbps > 0 else 0.0
         self.window = max(1, min(int(window), 2))
+        # worker de fila (1 thread) separado do pool de faixas
         self.max_workers = max(1, min(int(max_workers), 2))
+        env_base = str(os.environ.get("AXIA_FORGE_RANGE_WORKERS", "") or "").strip()
+        base = int(range_workers if range_workers is not None else (env_base or MULTI_RANGE_WORKERS))
+        self.range_workers = max(1, min(int(base), 256))
+        env_max = str(os.environ.get("AXIA_FORGE_RANGE_MAX_WORKERS", "") or "").strip()
+        mx = int(range_max_workers if range_max_workers is not None else (env_max or MULTI_RANGE_MAX_WORKERS))
+        self.range_max_workers = max(self.range_workers, min(int(mx), 256))
+        self.auto_escalate = bool(auto_escalate)
+        self.range_chunk_bytes = max(1024, int(range_chunk_bytes or MULTI_RANGE_CHUNK_BYTES))
+        self.range_buffer_bytes = max(1024, int(range_buffer_bytes or MULTI_RANGE_BUFFER_BYTES))
         self.low_priority = _low_io_priority() if low_priority else False
+        self.pause_now_path = Path(str(pause_now_path)) if pause_now_path else (self.temp_dir / "forge.pause_now")
+        self.use_hf_hub = bool(use_hf_hub)
+        if str(os.environ.get("AXIA_FORGE_NO_HF_HUB", "") or "").strip().lower() in ("1", "true", "yes", "on"):
+            self.use_hf_hub = False
+        self.hf_stall_timeout_s = float(hf_stall_timeout_s if hf_stall_timeout_s is not None else HF_STALL_TIMEOUT_S)
+        self._hf_hub_disabled = False
+        self._last_hf_error = ""
+        self._pause_event = threading.Event()
         self._lock = threading.RLock()
         self._cond = threading.Condition(self._lock)
         self._queue: List[Dict[str, Any]] = []
@@ -422,17 +666,41 @@ class AsyncShardFetcher:
         self._thread: Optional[threading.Thread] = None
         self.progress_cb = progress_cb
         self.size_cb = size_cb
-        self.stats = {"enfileirados": 0, "baixados": 0, "bloqueios_orcamento": 0,
-                      "range_resumes": 0, "range_fallbacks_200": 0, "bytes_baixados": 0,
-                      "janela_max": 0, "prioridade_baixa": bool(self.low_priority),
-                      "bw_limit_mbps": float(bw_limit_mbps or 0.0), "retries": 0,
-                      "head_requests": 0, "max_workers": self.max_workers}
         self._token = hf_token
         if self._token is None:
             try:
                 self._token, _origem = HFS.load_hf_token()
             except Exception:
                 self._token = None
+        self._hf_xet_disponivel = False
+        try:
+            import importlib.util as _ilu
+            self._hf_xet_disponivel = _ilu.find_spec("hf_xet") is not None
+        except Exception:
+            pass
+        self.stats = {
+            "enfileirados": 0, "baixados": 0, "bloqueios_orcamento": 0,
+            "range_resumes": 0, "range_fallbacks_200": 0, "bytes_baixados": 0,
+            "janela_max": 0, "prioridade_baixa": bool(self.low_priority),
+            "bw_limit_mbps": float(bw_limit_mbps or 0.0), "retries": 0,
+            "head_requests": 0, "max_workers": self.max_workers,
+            "range_workers": self.range_workers, "range_workers_max": self.range_workers,
+            "range_workers_max_permitido": self.range_max_workers,
+            "range_escalated": False, "range_turbo_added": 0,
+            "range_chunk_bytes": self.range_chunk_bytes,
+            "hf_hub_used": 0, "hf_hub_errors": 0, "hf_xet_disponivel": bool(self._hf_xet_disponivel),
+            "hf_hub_disabled": False, "multi_range_used": 0, "single_stream_used": 0,
+            "range_fallbacks_no_range": 0, "range_chunks_resumed": 0,
+            "reused_existing": 0, "pause_now": 0, "hf_cache_cleaned": 0,
+        }
+
+    # ------------------------------------------------------------------ log/token/headers
+    @staticmethod
+    def _log(msg: str) -> None:
+        try:
+            print(str(msg), flush=True)
+        except Exception:
+            pass
 
     def _token_str(self) -> str:
         try:
@@ -442,9 +710,9 @@ class AsyncShardFetcher:
         except Exception:
             return ""
 
-    def _headers(self) -> Dict[str, str]:
-        tok = self._token_str()
-        h = {"User-Agent": "axia-localforge-v066"}
+    def _headers(self, auth: bool = True) -> Dict[str, str]:
+        h = {"User-Agent": "axia-localforge-v066-turbo"}
+        tok = self._token_str() if auth else ""
         if tok:
             h["Authorization"] = f"Bearer {tok}"
         return h
@@ -455,79 +723,767 @@ class AsyncShardFetcher:
             return str(text).replace(tok, "***")
         return str(text)
 
+    # ------------------------------------------------------------------ pausa imediata
+    def request_pause_now(self) -> None:
+        self._pause_event.set()
+        try:
+            self.stats["pause_now"] = 1
+        except Exception:
+            pass
+
+    def pause_now_requested(self) -> bool:
+        if self._pause_event.is_set():
+            return True
+        try:
+            if self.pause_now_path.exists():
+                self._pause_event.set()
+                self.stats["pause_now"] = 1
+                return True
+        except Exception:
+            pass
+        return False
+
+    def _check_pause(self) -> None:
+        if self.pause_now_requested():
+            raise PauseNowRequested("forge.pause_now")
+
+    def _sleep_interruptible(self, seconds: float) -> None:
+        end = time.perf_counter() + max(0.0, float(seconds))
+        while True:
+            self._check_pause()
+            rem = end - time.perf_counter()
+            if rem <= 0:
+                return
+            time.sleep(min(0.1, rem))
+
+    # ------------------------------------------------------------------ fila
     def start(self) -> None:
         if self._thread is None or not self._thread.is_alive():
             self._stop = False
             self._thread = threading.Thread(target=self._worker, name="localforge-fetcher", daemon=True)
             self._thread.start()
 
-    def stop(self) -> None:
+    def stop(self, timeout: float = 5.0) -> None:
         with self._cond:
             self._stop = True
             self._cond.notify_all()
         if self._thread is not None and self._thread.is_alive():
-            self._thread.join(timeout=5.0)
+            self._thread.join(timeout=float(timeout))
 
     def enfileirar(self, shard: Dict[str, Any]) -> str:
         sid = str(shard.get("id") or shard.get("path") or f"shard_{self.stats['enfileirados']}")
-        item = dict(shard); item["id"] = sid
+        item = dict(shard)
+        item["id"] = sid
         with self._cond:
             self._queue.append(item)
             self.stats["enfileirados"] += 1
             self._cond.notify_all()
         return sid
 
-    def _resolve_size(self, item: Dict[str, Any]) -> int:
-        size = int(item.get("bytes") or 0)
-        if size > 0:
-            return size
-        src = str(item.get("source") or "")
-        if src.startswith("http://") or src.startswith("https://"):
+    # ------------------------------------------------------------------ sonda HTTP
+    def _probe_http(self, src: str) -> Dict[str, Any]:
+        headers = self._headers()
+        size = 0
+        accept: Optional[bool] = None
+        final_url = src
+        try:
             import requests
-            try:
-                self.stats["head_requests"] += 1
-                with requests.head(src, headers=self._headers(), allow_redirects=True, timeout=20) as r:
-                    if r.status_code in (200, 206):
-                        for hk in ("Content-Length", "content-length", "X-Linked-Size", "x-linked-size"):
-                            if r.headers.get(hk):
-                                try:
-                                    size = int(r.headers[hk])
-                                    if size > 0:
-                                        return size
-                                except Exception:
-                                    pass
+            self.stats["head_requests"] += 1
+            with requests.head(src, headers=headers, allow_redirects=True, timeout=20) as r:
+                final_url = r.url or src
+                ar = (r.headers.get("Accept-Ranges") or r.headers.get("accept-ranges") or "").lower().strip()
+                if ar:
+                    accept = ar.startswith("bytes")
+                if r.status_code in (200, 206):
+                    for hk in ("Content-Length", "content-length", "X-Linked-Size", "x-linked-size"):
+                        v = r.headers.get(hk)
+                        if v:
+                            try:
+                                n = int(v)
+                                if n > 0:
+                                    size = n
+                                    break
+                            except Exception:
+                                pass
+                    if size <= 0:
                         cr = r.headers.get("Content-Range") or r.headers.get("content-range") or ""
                         if "/" in cr:
                             try:
-                                size = int(cr.rsplit("/", 1)[1])
-                                if size > 0:
-                                    return size
+                                n = int(cr.rsplit("/", 1)[1])
+                                if n > 0:
+                                    size = n
+                            except Exception:
+                                pass
+        except Exception:
+            pass
+        if size <= 0 or accept is None:
+            try:
+                import requests
+                hdr = self._headers()
+                hdr["Range"] = "bytes=0-0"
+                with requests.get(src, headers=hdr, stream=True, timeout=20) as r:
+                    final_url = r.url or final_url
+                    if r.status_code == 206:
+                        accept = True
+                        cr = r.headers.get("Content-Range") or r.headers.get("content-range") or ""
+                        if "/" in cr:
+                            try:
+                                n = int(cr.rsplit("/", 1)[1])
+                                if n > 0:
+                                    size = n
+                            except Exception:
+                                pass
+                    elif r.status_code == 200:
+                        accept = False
+                        cl = r.headers.get("Content-Length") or r.headers.get("content-length")
+                        if cl:
+                            try:
+                                n = int(cl)
+                                if n > 0:
+                                    size = n
                             except Exception:
                                 pass
             except Exception:
                 pass
-            # fallback: GET Range 0-0 para obter Content-Range total
-            try:
-                with requests.get(src, headers={**self._headers(), "Range": "bytes=0-0"},
-                                  stream=True, timeout=20) as r:
-                    cr = r.headers.get("Content-Range") or r.headers.get("content-range") or ""
-                    if "/" in cr:
-                        size = int(cr.rsplit("/", 1)[1])
-                        if size > 0:
-                            return size
-                    if r.headers.get("Content-Length") and r.status_code == 200:
-                        size = int(r.headers["Content-Length"])
-                        if size > 0:
-                            return size
-            except Exception:
-                pass
+        if accept is None:
+            accept = False
+        return {"size": int(size), "accept_ranges": bool(accept), "final_url": final_url}
+
+    def _resolve_size(self, item: Dict[str, Any]) -> int:
+        probe = item.get("_probe")
+        if probe is not None and int(probe.get("size") or 0) > 0:
+            return int(probe["size"])
+        src = str(item.get("source") or "")
+        if src.startswith("http://") or src.startswith("https://"):
+            probe = self._probe_http(src)
+            item["_probe"] = probe
+            size = int(item.get("bytes") or 0)
+            if size <= 0:
+                size = int(probe.get("size") or 0)
+            else:
+                probe["size"] = size
+            if size > 0:
+                return size
             raise ShardBudgetError(f"tamanho desconhecido para shard remoto {src.split('?')[0]}: "
                                    "HEAD/Content-Range falhou; orçamento não pode ser garantido")
         sp = Path(src)
         if sp.exists():
-            return int(sp.stat().st_size)
-        return 0
+            size = int(item.get("bytes") or sp.stat().st_size)
+            item["bytes"] = size
+            return size
+        return int(item.get("bytes") or 0)
 
+    # ------------------------------------------------------------------ huggingface_hub/hf_xet
+    @staticmethod
+    def _hf_parts(item: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+        src = str(item.get("source") or "")
+        if item.get("no_hf_hub"):
+            return None
+        if item.get("hf_remote"):
+            repo = str(item.get("repo_id") or "").strip()
+            fn = str(item.get("filename") or item.get("name") or "").strip()
+            if repo and fn and "/" in repo:
+                return repo, fn
+        if src.startswith("http://") or src.startswith("https://"):
+            m = re.match(r"https?://(?:www\.)?huggingface\.co/([^/]+/[^/]+)/(?:resolve|blob)/[^/]+/(.+?)(?:\?.*)?$", src)
+            if m:
+                return m.group(1), urllib.parse.unquote(m.group(2))
+        return None
+
+    @staticmethod
+    def _dir_bytes_safe(base: Path) -> int:
+        tot = 0
+        try:
+            if base.exists():
+                for f in base.rglob("*"):
+                    try:
+                        if f.is_file():
+                            tot += int(f.stat().st_size)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        return tot
+
+    def _hf_cache_bytes(self, dest: Path) -> int:
+        total = 0
+        try:
+            if dest.exists():
+                total += int(dest.stat().st_size)
+            total += self._dir_bytes_safe(self.temp_dir / ".cache")
+        except Exception:
+            pass
+        return total
+
+    def _limpar_cache_hf(self) -> None:
+        try:
+            cache = self.temp_dir / ".cache" / "huggingface"
+            if cache.exists():
+                shutil.rmtree(cache, ignore_errors=True)
+                self.stats["hf_cache_cleaned"] = int(self.stats.get("hf_cache_cleaned", 0)) + 1
+            root_cache = self.temp_dir / ".cache"
+            if root_cache.exists() and not any(root_cache.iterdir()):
+                try:
+                    root_cache.rmdir()
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    @staticmethod
+    def _abort_hf_xet() -> None:
+        try:
+            from huggingface_hub.utils._xet import abort_xet_session  # type: ignore
+            abort_xet_session()
+        except Exception:
+            pass
+
+    def _fetch_via_hf_hub(self, item: Dict[str, Any], dest: Path, total: int,
+                          expected: Optional[str], repo: str, filename: str) -> Dict[str, Any]:
+        try:
+            os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
+            os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
+            from huggingface_hub import hf_hub_download  # type: ignore
+        except Exception as exc:
+            raise ImportError(f"huggingface_hub indisponível: {type(exc).__name__}") from exc
+        self._check_pause()
+        result_box: Dict[str, Any] = {}
+
+        def _call() -> None:
+            try:
+                kwargs: Dict[str, Any] = {
+                    "repo_id": repo, "filename": filename,
+                    "local_dir": str(self.temp_dir),
+                    "token": (self._token_str() or None),
+                }
+                try:
+                    res = hf_hub_download(**kwargs)
+                except TypeError:
+                    # assinaturas antigas (huggingface_hub < 0.23)
+                    res = hf_hub_download(**kwargs, local_dir_use_symlinks=False)  # type: ignore[call-arg]
+                result_box["path"] = str(res)
+            except BaseException as exc:  # inclui erros de rede
+                result_box["error"] = exc
+
+        th = threading.Thread(target=_call, name="localforge-hf-hub", daemon=True)
+        th.start()
+        last_pos = 0
+        last_activity_t = time.perf_counter()
+        while th.is_alive():
+            self._check_pause()
+            cur = min(int(total), self._hf_cache_bytes(dest)) if total > 0 else self._hf_cache_bytes(dest)
+            if cur > last_pos:
+                self._notify_progress(item["id"], max(0, cur - last_pos), cur, int(total or cur))
+                last_pos = cur
+                last_activity_t = time.perf_counter()
+            elif (time.perf_counter() - last_activity_t) > self.hf_stall_timeout_s:
+                self._abort_hf_xet()
+                raise RuntimeError(f"hf_hub_download estagnado por {self.hf_stall_timeout_s:.0f}s "
+                                   f"sem progresso (último {cur / 1e6:.2f} MB); fallback Multi-Range")
+            th.join(timeout=HF_MONITOR_INTERVAL_S)
+        self._check_pause()
+        if "error" in result_box:
+            raise result_box["error"]
+        got_path = Path(str(result_box.get("path") or ""))
+        if not got_path.exists():
+            raise RuntimeError("hf_hub_download não retornou arquivo existente")
+        try:
+            same = got_path.resolve() == dest.resolve()
+        except Exception:
+            same = (str(got_path) == str(dest))
+        if not same:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest.exists():
+                try:
+                    dest.unlink()
+                except Exception:
+                    pass
+            try:
+                os.replace(got_path, dest)
+            except Exception:
+                shutil.copy2(got_path, dest)
+        if total > 0 and dest.stat().st_size != total:
+            raise RuntimeError(f"tamanho divergente após hf_hub_download: {dest.stat().st_size} != {total}")
+        got = _b3_file(dest)
+        if expected and got != str(expected):
+            try:
+                dest.unlink()
+            except Exception:
+                pass
+            raise ShardBudgetError(f"BLAKE3 divergente em {dest.name}: esperado {expected}, obtido {got}")
+        cur_final = int(dest.stat().st_size)
+        if cur_final > last_pos:
+            self._notify_progress(item["id"], cur_final - last_pos, cur_final, cur_final)
+        self.stats["hf_hub_used"] = int(self.stats.get("hf_hub_used", 0)) + 1
+        # libera o cache duplicado dentro de temp_dir (o arquivo final já está em dest)
+        self._limpar_cache_hf()
+        mode = "hf_hub_xet" if self._hf_xet_disponivel else "hf_hub"
+        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": cur_final,
+                "blake3": got, "range_resume": False, "source": str(item.get("source") or ""),
+                "total_bytes": cur_final, "download_mode": mode, "hf_xet": bool(self._hf_xet_disponivel)}
+
+    # ------------------------------------------------------------------ multi-range paralelo
+    @staticmethod
+    def _parse_content_range(cr: str) -> Optional[Tuple[int, int, int]]:
+        m = re.match(r"bytes\s+(\d+)-(\d+)/(\d+|\*)", (cr or "").strip(), re.I)
+        if not m:
+            return None
+        ini = int(m.group(1)); fim = int(m.group(2))
+        tot = int(m.group(3)) if m.group(3) != "*" else -1
+        return ini, fim, tot
+
+    @staticmethod
+    def _salvar_part_meta(meta_path: Path, meta: Dict[str, Any]) -> None:
+        try:
+            tmp = meta_path.with_name(meta_path.name + ".tmp")
+            tmp.write_text(json.dumps(meta, ensure_ascii=True, separators=(",", ":")), encoding="utf-8")
+            os.replace(tmp, meta_path)
+        except Exception:
+            pass
+
+    def _fetch_multi_range(self, item: Dict[str, Any], dest: Path, part: Path, meta_path: Path,
+                           src: str, total: int, probe: Dict[str, Any]) -> Dict[str, Any]:
+        import requests
+        from requests.adapters import HTTPAdapter
+        from queue import Queue, Empty
+        self._check_pause()
+        expected = item.get("blake3")
+        base_url = str(probe.get("final_url") or src)
+        cs = max(1024, int(item.get("chunk_bytes") or self.range_chunk_bytes))
+        workers = max(1, int(item.get("range_workers") or self.range_workers))
+        max_workers = max(workers, int(item.get("range_max_workers") or self.range_max_workers))
+        auto_escalate = bool(item.get("auto_escalate", self.auto_escalate)) and max_workers > workers
+        meta: Optional[Dict[str, Any]] = None
+        legacy_prefix = 0
+        if meta_path.exists() and part.exists() and part.stat().st_size == total and item.get("resume", True):
+            try:
+                cand = json.loads(meta_path.read_text(encoding="utf-8"))
+                # comparar pela URL de ORIGEM (estável), nunca pela URL assinada do CDN:
+                # cada HEAD gera nova assinatura/Expires e invalidaria a retomada entre execuções.
+                cand_src = str(cand.get("source") or "")
+                same_src = (cand_src == src) or (not cand_src and str(cand.get("url")) == base_url)
+                if (same_src and int(cand.get("total")) == int(total)
+                        and int(cand.get("chunk_bytes")) == int(cs)
+                        and isinstance(cand.get("ranges"), list) and isinstance(cand.get("completed"), list)
+                        and len(cand["ranges"]) == len(cand["completed"]) and len(cand["ranges"]) > 0):
+                    meta = cand
+                    meta["url"] = base_url  # renova a URL assinada para as faixas pendentes
+            except Exception:
+                meta = None
+        if meta is None:
+            existing = int(part.stat().st_size) if (part.exists() and item.get("resume", True)) else 0
+            if existing >= total:
+                existing = 0
+            legacy_prefix = existing
+            ranges: List[List[int]] = []
+            pos = existing
+            while pos < total:
+                end = min(total - 1, pos + cs - 1)
+                ranges.append([pos, end])
+                pos = end + 1
+            meta = {"url": base_url, "source": src, "total": int(total), "chunk_bytes": cs,
+                    "ranges": ranges, "completed": [False] * len(ranges), "legacy_prefix": legacy_prefix}
+            if existing > 0:
+                self.stats["range_resumes"] += 1
+        else:
+            legacy_prefix = int(meta.get("legacy_prefix", 0) or 0)
+        ranges = meta["ranges"]
+        completed: List[bool] = [bool(x) for x in meta["completed"]]
+        meta["completed"] = completed
+        # pré-aloca .part no tamanho total (preserva prefixo legado se houver) sem zero-fill
+        try:
+            if (not part.exists()) or int(part.stat().st_size) != int(total):
+                if not _prealloc_sparse(part, int(total)):
+                    with part.open(("r+b" if part.exists() else "wb")) as f:
+                        f.truncate(total)
+        except Exception:
+            try:
+                with part.open("wb") as f:
+                    f.truncate(total)
+            except Exception:
+                pass
+            completed = [False] * len(ranges)
+            meta["completed"] = completed
+            legacy_prefix = 0
+            meta["legacy_prefix"] = 0
+        self._salvar_part_meta(meta_path, meta)
+
+        state_lock = threading.Lock()
+        progress_lock = threading.Lock()
+        write_lock = threading.Lock()
+        done_ref = [0]
+        resumed_chunks = 0
+        pending: List[int] = []
+        for i, rng in enumerate(ranges):
+            if completed[i]:
+                done_ref[0] += int(rng[1]) - int(rng[0]) + 1
+                resumed_chunks += 1
+            else:
+                pending.append(i)
+        if resumed_chunks > 0:
+            self.stats["range_chunks_resumed"] = int(self.stats.get("range_chunks_resumed", 0)) + resumed_chunks
+        resumed_bytes_total = int(done_ref[0] + legacy_prefix)
+        if done_ref[0] > 0:
+            self._notify_progress(item["id"], 0, done_ref[0], total)
+
+        if pending:
+            q: "Queue[int]" = Queue()
+            for i in pending:
+                q.put(i)
+            def _fmt_bin(nbytes: int) -> str:
+                for unit, div in (("GiB", 1024 ** 3), ("MiB", 1024 ** 2), ("KiB", 1024)):
+                    if nbytes >= div:
+                        return f"{nbytes / div:.0f} {unit}"
+                return f"{nbytes} B"
+            self._log(f"[forge-fetch] {item['id']}: Multi-Range HTTP paralelo — {workers} conexões base"
+                      f" (turbo adaptativo até {max_workers}), chunk {_fmt_bin(cs)},"
+                      f" buffer {_fmt_bin(self.range_buffer_bytes)},"
+                      f" {len(pending)}/{len(ranges)} faixas pendentes, {total / 1e6:.1f} MB")
+            session = requests.Session()
+            pool_n = max(32, self.range_max_workers + 16)
+            adapter = HTTPAdapter(pool_connections=pool_n, pool_maxsize=pool_n, max_retries=0)
+            session.mount("http://", adapter)
+            session.mount("https://", adapter)
+            inflight: Dict[int, int] = {}
+            stop_evt = threading.Event()
+            paused_flag = [False]
+            errors: List[Exception] = []
+            read1_bytes = max(32768, min(262144, self.range_buffer_bytes))
+
+            def _current_pos() -> int:
+                with progress_lock:
+                    return int(done_ref[0] + sum(inflight.values()))
+
+            def _range_chunk(idx: int, start: int, end: int) -> None:
+                want = end - start + 1
+                written = 0
+                attempt = 0
+                with progress_lock:
+                    inflight[idx] = 0
+                while written < want:
+                    if self.pause_now_requested():
+                        raise PauseNowRequested("multi_range")
+                    if stop_evt.is_set():
+                        raise _FetchAborted()
+                    cur_start = start + written
+                    headers = self._headers()
+                    headers["Range"] = f"bytes={cur_start}-{end}"
+                    try:
+                        with session.get(base_url, headers=headers, stream=True,
+                                         timeout=(RANGE_CONNECT_TIMEOUT_S, RANGE_READ_TIMEOUT_S)) as r:
+                            if r.status_code != 206:
+                                raise RuntimeError(f"HTTP {r.status_code} (esperado 206) na faixa {cur_start}-{end}")
+                            cr = r.headers.get("Content-Range") or r.headers.get("content-range") or ""
+                            parsed = self._parse_content_range(cr)
+                            if (not parsed or parsed[0] != cur_start or parsed[1] != end
+                                    or (parsed[2] != -1 and parsed[2] != total)):
+                                raise RuntimeError(f"Content-Range inválido: {cr!r} (esperado bytes {cur_start}-{end}/{total})")
+                            # leitura em pedaços pequenos via read1 (retorna assim que há dados):
+                            # a pausa é checada a cada pacote (latência << 1 s) e o buffer de 2 MiB
+                            # só é gravado no .part quando completa (buffer semântico de 2 MiB).
+                            buf = bytearray()
+                            raw = r.raw
+                            with part.open("r+b") as f:
+                                try:
+                                    def _flush_buf() -> None:
+                                        nonlocal written, cur_start
+                                        if not buf:
+                                            return
+                                        n = len(buf)
+                                        with write_lock:
+                                            f.seek(cur_start)
+                                            f.write(buf)
+                                        buf.clear()
+                                        written += n
+                                        cur_start += n
+                                        if written > want:
+                                            raise RuntimeError(f"faixa {start}-{end} excedeu {want} bytes")
+                                        with progress_lock:
+                                            inflight[idx] = written
+                                            pos = min(total, int(done_ref[0] + sum(inflight.values())))
+                                        self._notify_progress(item["id"], n, pos, total)
+                                        self._throttle(n)
+
+                                    while True:
+                                        if self.pause_now_requested():
+                                            raise PauseNowRequested("multi_range_chunk")
+                                        if stop_evt.is_set():
+                                            raise _FetchAborted()
+                                        data = raw.read1(read1_bytes, decode_content=True)
+                                        if not data:
+                                            break
+                                        buf.extend(data)
+                                        if len(buf) >= self.range_buffer_bytes:
+                                            _flush_buf()
+                                    _flush_buf()
+                                    f.flush()
+                                finally:
+                                    try:
+                                        f.flush()
+                                    except Exception:
+                                        pass
+                        if written < want:
+                            raise RuntimeError(f"faixa {start}-{end} incompleta: {written}/{want}")
+                    except (PauseNowRequested, _FetchAborted):
+                        raise
+                    except Exception as exc:
+                        if self.pause_now_requested():
+                            raise PauseNowRequested("multi_range") from exc
+                        if stop_evt.is_set():
+                            raise _FetchAborted() from exc
+                        attempt += 1
+                        self.stats["retries"] = int(self.stats.get("retries", 0)) + 1
+                        if attempt >= 10:
+                            with progress_lock:
+                                inflight.pop(idx, None)
+                            raise RuntimeError(f"faixa {start}-{end} falhou após {attempt} tentativas "
+                                               f"({type(exc).__name__}: {exc})") from exc
+                        # retoma do byte já gravado (cur_start = start + written)
+                        self._sleep_interruptible(min(4.0, 0.2 * attempt))
+                        if stop_evt.is_set():
+                            raise _FetchAborted()
+
+            def _worker_loop() -> None:
+                while not stop_evt.is_set():
+                    if self.pause_now_requested():
+                        paused_flag[0] = True
+                        stop_evt.set()
+                        return
+                    try:
+                        idx = q.get_nowait()
+                    except Empty:
+                        return
+                    start, end = int(ranges[idx][0]), int(ranges[idx][1])
+                    want = end - start + 1
+                    try:
+                        _range_chunk(idx, start, end)
+                    except PauseNowRequested:
+                        paused_flag[0] = True
+                        stop_evt.set()
+                        with progress_lock:
+                            inflight.pop(idx, None)
+                        return
+                    except _FetchAborted:
+                        with progress_lock:
+                            inflight.pop(idx, None)
+                        return
+                    except Exception as exc:
+                        with progress_lock:
+                            inflight.pop(idx, None)
+                        errors.append(exc)
+                        stop_evt.set()
+                        return
+                    with state_lock:
+                        if not completed[idx]:
+                            completed[idx] = True
+                            with progress_lock:
+                                inflight.pop(idx, None)
+                                done_ref[0] += want
+                        else:
+                            with progress_lock:
+                                inflight.pop(idx, None)
+                        self._salvar_part_meta(meta_path, meta)
+
+            def _spawn(n: int, prefix: str) -> ThreadPoolExecutor:
+                ex = ThreadPoolExecutor(max_workers=n, thread_name_prefix=prefix)
+                for _ in range(n):
+                    futs.append(ex.submit(_worker_loop))
+                return ex
+
+            futs: List[Any] = []
+            executors: List[ThreadPoolExecutor] = []
+            current_workers = min(workers, len(pending))
+            executors.append(_spawn(current_workers, "axia-range"))
+            peak_workers = current_workers
+            target_speed_mb_s = 45.0
+            ramp_interval_s = 2.0
+            base_pos0 = done_ref[0]  # bytes já retomados do .part.meta (não contam como velocidade nova)
+            t_start = time.perf_counter()
+            last_t = t_start
+            while not all(f.done() for f in futs):
+                time.sleep(0.06)
+                if stop_evt.is_set():
+                    break
+                now = time.perf_counter()
+                if auto_escalate and (now - last_t) >= ramp_interval_s and current_workers < max_workers:
+                    cur_new = max(0, _current_pos() - base_pos0)
+                    elapsed = max(1e-6, now - t_start)
+                    avg_sp = (cur_new / 1e6) / elapsed  # média acumulada só dos bytes novos deste run
+                    last_t = now
+                    remaining = q.qsize()
+                    ocioso = (cur_new == 0 and elapsed >= 6.0)
+                    if (remaining > 0 and not all(f.done() for f in futs)
+                            and ((cur_new > 0 and avg_sp < target_speed_mb_s) or ocioso)):
+                        new_total = min(max_workers, current_workers * 2, current_workers + max(1, remaining))
+                        add = new_total - current_workers
+                        if add > 0:
+                            executors.append(_spawn(add, "axia-range-turbo"))
+                            current_workers = new_total
+                            peak_workers = max(peak_workers, current_workers)
+                            self.stats["range_turbo_added"] = int(self.stats.get("range_turbo_added", 0)) + add
+                            self.stats["range_workers_max"] = max(int(self.stats.get("range_workers_max", 0)), peak_workers)
+                            if peak_workers > workers:
+                                self.stats["range_escalated"] = True
+                            self._log(f"[forge-fetch] {item['id']}: turbo +{add} conexoes "
+                                      f"({current_workers - add} -> {current_workers}); "
+                                      f"velocidade média {avg_sp:.2f} MB/s < meta {target_speed_mb_s:.0f} MB/s")
+            stop_evt.set()
+            for ex in executors:
+                ex.shutdown(wait=True, cancel_futures=True)
+            try:
+                session.close()
+            except Exception:
+                pass
+            self.stats["range_workers_max"] = max(int(self.stats.get("range_workers_max", 0)), peak_workers)
+            if peak_workers > workers:
+                self.stats["range_escalated"] = True
+            with state_lock:
+                self._salvar_part_meta(meta_path, meta)
+            if paused_flag[0] or self.pause_now_requested():
+                raise PauseNowRequested("multi_range")
+            if errors:
+                raise errors[0]
+        else:
+            peak_workers = 0
+        self._check_pause()
+        with part.open("r+b") as f:
+            _fsync_file(f)
+        got = _b3_file(part)
+        if expected and got != str(expected):
+            for pth in (part, meta_path):
+                try:
+                    pth.unlink()
+                except Exception:
+                    pass
+            raise ShardBudgetError(f"BLAKE3 divergente em {dest.name}: esperado {expected}, obtido {got}")
+        os.replace(part, dest)
+        for pth in (meta_path, part.with_name(part.name + ".meta.tmp")):
+            try:
+                if pth.exists():
+                    pth.unlink()
+            except Exception:
+                pass
+        self.stats["multi_range_used"] = int(self.stats.get("multi_range_used", 0)) + 1
+        total_bytes = int(dest.stat().st_size)
+        self._notify_progress(item["id"], 0, total_bytes, total_bytes)
+        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": total_bytes,
+                "blake3": got, "range_resume": bool(legacy_prefix > 0 or resumed_chunks > 0),
+                "source": src, "total_bytes": total_bytes, "download_mode": "multi_range",
+                "range_workers": workers, "range_workers_max": int(peak_workers or 0),
+                "range_chunks": len(ranges), "resumed_bytes": int(resumed_bytes_total)}
+
+    # ------------------------------------------------------------------ fallback stream único
+    def _fetch_single_stream_http(self, item: Dict[str, Any], dest: Path, part: Path, src: str,
+                                  total: int, probe: Dict[str, Any]) -> Dict[str, Any]:
+        import requests
+        self._check_pause()
+        expected = item.get("blake3")
+        base_url = str(probe.get("final_url") or src)
+        offset = 0
+        if part.exists() and item.get("resume", True):
+            offset = int(part.stat().st_size)
+            if offset > total:
+                offset = 0
+        headers = self._headers()
+        if offset > 0:
+            headers["Range"] = f"bytes={offset}-"
+        range_resume = False
+        with requests.get(base_url, headers=headers, stream=True,
+                          timeout=(20, SINGLE_READ_TIMEOUT_S)) as r:
+            if r.status_code == 416 and offset > 0:
+                pass
+            elif r.status_code not in (200, 206):
+                raise RuntimeError(f"HTTP {r.status_code} ao buscar {src.split('?')[0]}")
+            else:
+                if offset > 0 and r.status_code == 200:
+                    self.stats["range_fallbacks_200"] += 1
+                    offset = 0
+                elif offset > 0 and r.status_code == 206:
+                    cr = r.headers.get("Content-Range") or r.headers.get("content-range") or ""
+                    parsed = self._parse_content_range(cr)
+                    if parsed and parsed[0] != offset:
+                        raise RuntimeError(f"Content-Range inicia em {parsed[0]}, esperado {offset}")
+                    range_resume = True
+                    self.stats["range_resumes"] += 1
+                mode = "ab" if offset > 0 else "wb"
+                with part.open(mode) as out:
+                    written = offset
+                    if offset > 0:
+                        self._notify_progress(item["id"], 0, offset, total)
+                    for chunk in r.iter_content(chunk_size=SINGLE_STREAM_BUFFER_BYTES):
+                        if not chunk:
+                            continue
+                        if self.pause_now_requested():
+                            _fsync_file(out)
+                            raise PauseNowRequested("single_stream")
+                        out.write(chunk)
+                        written += len(chunk)
+                        self._notify_progress(item["id"], len(chunk), written, total)
+                        self._throttle(len(chunk))
+                        if self.pause_now_requested():
+                            _fsync_file(out)
+                            raise PauseNowRequested("single_stream")
+                    _fsync_file(out)
+        got = _b3_file(part)
+        if expected and got != str(expected):
+            try:
+                part.unlink()
+            except Exception:
+                pass
+            raise ShardBudgetError(f"BLAKE3 divergente em {dest.name}: esperado {expected}, obtido {got}")
+        os.replace(part, dest)
+        self.stats["single_stream_used"] = int(self.stats.get("single_stream_used", 0)) + 1
+        total_bytes = int(dest.stat().st_size)
+        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": total_bytes,
+                "blake3": got, "range_resume": bool(range_resume or offset > 0), "source": src,
+                "total_bytes": total_bytes, "download_mode": "single_stream"}
+
+    def _fetch_local_file(self, item: Dict[str, Any], dest: Path, part: Path, src: str,
+                          total: int) -> Dict[str, Any]:
+        expected = item.get("blake3")
+        sp = Path(src)
+        if not sp.exists():
+            raise FileNotFoundError(src)
+        total = int(total or sp.stat().st_size)
+        offset = 0
+        if part.exists() and item.get("resume", True):
+            offset = int(part.stat().st_size)
+            if offset > 0:
+                self.stats["range_resumes"] += 1
+                self._notify_progress(item["id"], 0, offset, total)
+        if offset > sp.stat().st_size:
+            offset = 0
+        mode = "ab" if offset > 0 else "wb"
+        with sp.open("rb") as f, part.open(mode) as out:
+            if offset > 0:
+                f.seek(offset)
+            written = offset
+            while True:
+                if self.pause_now_requested():
+                    _fsync_file(out)
+                    raise PauseNowRequested("local_copy")
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                out.write(chunk)
+                written += len(chunk)
+                self._notify_progress(item["id"], len(chunk), written, total)
+                self._throttle(len(chunk))
+            _fsync_file(out)
+        got = _b3_file(part)
+        if expected and got != str(expected):
+            try:
+                part.unlink()
+            except Exception:
+                pass
+            raise ShardBudgetError(f"BLAKE3 divergente em {dest.name}: esperado {expected}, obtido {got}")
+        os.replace(part, dest)
+        total_bytes = int(dest.stat().st_size)
+        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": total_bytes,
+                "blake3": got, "range_resume": bool(offset > 0), "source": src,
+                "total_bytes": total_bytes, "download_mode": "local_copy"}
+
+    # ------------------------------------------------------------------ worker
     def _worker(self) -> None:
         while True:
             with self._cond:
@@ -541,6 +1497,13 @@ class AsyncShardFetcher:
                 self._in_flight[item["id"]] = item
                 self.stats["janela_max"] = max(self.stats["janela_max"], len(self._in_flight))
             try:
+                if self.pause_now_requested():
+                    with self._cond:
+                        self._in_flight.pop(item["id"], None)
+                        self._done[item["id"]] = {"ok": False, "paused": True, "id": item["id"],
+                                                   "erro": "forge.pause_now"}
+                        self._cond.notify_all()
+                    continue
                 size = self._resolve_size(item)
                 if size <= 0:
                     raise ShardBudgetError(f"shard sem tamanho positivo: {item.get('id')}")
@@ -553,7 +1516,10 @@ class AsyncShardFetcher:
                 dest = self.temp_dir / Path(str(item.get("name") or (item["id"] + ".shard"))).name
                 part = dest.with_name(dest.name + ".part")
                 while not self._stop:
+                    if self.pause_now_requested():
+                        break
                     with self._cond:
+                        # .part pré-alocado conta pelo tamanho lógico (trava rígida de 48 GiB)
                         existing = int(part.stat().st_size) if part.exists() else 0
                         delta = max(0, int(size) - existing)
                         du = _dir_size(self.temp_dir)
@@ -561,9 +1527,14 @@ class AsyncShardFetcher:
                             break
                         self.stats["bloqueios_orcamento"] += 1
                         self._cond.wait(timeout=0.05)
-                if self._stop:
+                if self._stop or self.pause_now_requested():
                     with self._cond:
                         self._in_flight.pop(item["id"], None)
+                        if self.pause_now_requested():
+                            self._done[item["id"]] = {"ok": False, "paused": True, "id": item["id"],
+                                                       "erro": "forge.pause_now"}
+                            self._cond.notify_all()
+                            continue
                     return
                 res = None
                 last_exc: Optional[Exception] = None
@@ -571,13 +1542,23 @@ class AsyncShardFetcher:
                     try:
                         res = self._fetch_one(item)
                         break
+                    except PauseNowRequested as exc:
+                        res = {"ok": False, "paused": True, "id": item["id"],
+                               "erro": str(exc) or "forge.pause_now"}
+                        self._pause_event.set()
+                        break
                     except ShardBudgetError:
                         raise
                     except Exception as exc:
                         last_exc = exc
                         self.stats["retries"] += 1
-                        if attempt < 3:
-                            time.sleep(min(8.0, 0.5 * (2 ** attempt)))
+                        if attempt < 3 and not self.pause_now_requested():
+                            try:
+                                self._sleep_interruptible(min(8.0, 0.5 * (2 ** attempt)))
+                            except PauseNowRequested as pexc:
+                                res = {"ok": False, "paused": True, "id": item["id"], "erro": str(pexc)}
+                                self._pause_event.set()
+                                break
                 if res is None:
                     raise last_exc or RuntimeError("falha desconhecida no fetch")
                 with self._cond:
@@ -585,8 +1566,8 @@ class AsyncShardFetcher:
                     self._done[item["id"]] = res
                     if res.get("ok") and res.get("path"):
                         self._paths[item["id"]] = str(res["path"])
-                    self.stats["baixados"] += 1
-                    self.stats["bytes_baixados"] += int(res.get("bytes", 0))
+                        self.stats["baixados"] += 1
+                        self.stats["bytes_baixados"] += int(res.get("bytes", 0))
                     self._cond.notify_all()
             except Exception as exc:
                 msg = self._redact(f"{type(exc).__name__}: {exc}")
@@ -596,87 +1577,78 @@ class AsyncShardFetcher:
                     self._cond.notify_all()
 
     def _fetch_one(self, item: Dict[str, Any]) -> Dict[str, Any]:
-        src = str(item["source"])
+        src = str(item.get("source") or "")
+        self._check_pause()
         dest = self.temp_dir / Path(str(item.get("name") or (item["id"] + ".shard"))).name
         part = dest.with_name(dest.name + ".part")
-        offset = 0
-        if part.exists() and item.get("resume", True):
-            offset = int(part.stat().st_size)
-            if offset > 0:
-                self.stats["range_resumes"] += 1
-                self._notify_progress(item["id"], 0, offset, int(item.get("bytes") or 0))
+        meta_path = part.with_name(part.name + ".meta")
         expected = item.get("blake3")
-        if src.startswith("http://") or src.startswith("https://"):
-            import requests
-            req_headers = self._headers()
-            if offset > 0:
-                req_headers["Range"] = f"bytes={offset}-"
-            with requests.get(src, headers=req_headers, stream=True, timeout=(20, 120)) as r:
-                if r.status_code == 416 and offset > 0:
-                    # .part provavelmente já completo; valida BLAKE3 abaixo
-                    pass
-                elif r.status_code not in (200, 206):
-                    raise RuntimeError(f"HTTP {r.status_code} ao buscar {src.split('?')[0]}")
-                if offset > 0 and r.status_code == 200:
-                    # servidor ignorou Range: recomeça do byte 0 sem duplicar
-                    offset = 0
-                    self.stats["range_fallbacks_200"] += 1
-                elif offset > 0 and r.status_code == 206:
-                    cr = r.headers.get("Content-Range") or ""
-                    try:
-                        ini = int(cr.split(" ", 1)[1].split("-", 1)[0])
-                    except Exception:
-                        raise RuntimeError(f"Content-Range inválido em resume: {cr!r}")
-                    if ini != offset:
-                        raise RuntimeError(f"Content-Range inicia em {ini}, esperado {offset}")
-                if r.status_code == 416 and offset > 0:
-                    # nada a baixar; segue para validação do .part
-                    pass
-                else:
-                    mode = "ab" if offset > 0 else "wb"
-                    with part.open(mode) as out:
-                        written = offset
-                        total = int(item.get("bytes") or 0)
-                        for chunk in r.iter_content(chunk_size=65536):
-                            if not chunk:
-                                continue
-                            out.write(chunk)
-                            written += len(chunk)
-                            self._notify_progress(item["id"], len(chunk), written, total)
-                            self._throttle(len(chunk))
-                        _fsync_file(out)
-        else:
-            sp = Path(src)
-            if not sp.exists():
-                raise FileNotFoundError(src)
-            total = int(item.get("bytes") or sp.stat().st_size)
-            if offset > sp.stat().st_size:
-                offset = 0
-            mode = "ab" if offset > 0 else "wb"
-            with sp.open("rb") as f, part.open(mode) as out:
-                if offset > 0:
-                    f.seek(offset)
-                written = offset
-                while True:
-                    chunk = f.read(65536)
-                    if not chunk:
-                        break
-                    out.write(chunk)
-                    written += len(chunk)
-                    self._notify_progress(item["id"], len(chunk), written, total)
-                    self._throttle(len(chunk))
-                _fsync_file(out)
-        got = _b3_file(part)
-        if expected and got != str(expected):
+        total = int(item.get("bytes") or 0)
+        # reutiliza shard já completo e válido (ex.: retomada após pausa em COMPRESS)
+        if dest.exists() and total > 0 and int(dest.stat().st_size) == total:
             try:
-                part.unlink()
+                got0 = _b3_file(dest)
+                if not expected or got0 == str(expected):
+                    self.stats["reused_existing"] = int(self.stats.get("reused_existing", 0)) + 1
+                    self._notify_progress(item["id"], 0, total, total)
+                    return {"ok": True, "id": item["id"], "path": str(dest), "bytes": total,
+                            "blake3": got0, "range_resume": False, "reused": True, "source": src,
+                            "total_bytes": total, "download_mode": "reused"}
             except Exception:
                 pass
-            raise ShardBudgetError(f"BLAKE3 divergente em {dest.name}: esperado {expected}, obtido {got}")
-        os.replace(part, dest)
-        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": int(dest.stat().st_size),
-                "blake3": got, "range_resume": bool(offset > 0), "source": src,
-                "total_bytes": int(item.get("bytes") or dest.stat().st_size)}
+        is_http = src.startswith("http://") or src.startswith("https://")
+        if is_http:
+            probe = item.get("_probe")
+            if probe is None:
+                probe = self._probe_http(src)
+                item["_probe"] = probe
+            if total <= 0:
+                total = int(probe.get("size") or 0)
+            if total <= 0:
+                raise ShardBudgetError(f"tamanho desconhecido para {src.split('?')[0]}")
+            item["bytes"] = total
+            # 1) camada primária: huggingface_hub + hf_xet nativo (com disjuntor)
+            hf_parts = self._hf_parts(item) if (self.use_hf_hub and item.get("hf_remote", True)
+                                                and not self._hf_hub_disabled) else None
+            if hf_parts is not None:
+                try:
+                    return self._fetch_via_hf_hub(item, dest, total, expected, hf_parts[0], hf_parts[1])
+                except PauseNowRequested:
+                    raise
+                except ShardBudgetError:
+                    raise
+                except Exception as exc:
+                    self.stats["hf_hub_errors"] = int(self.stats.get("hf_hub_errors", 0)) + 1
+                    self._hf_hub_disabled = True
+                    self.stats["hf_hub_disabled"] = True
+                    self._last_hf_error = self._redact(f"{type(exc).__name__}: {exc}")
+                    self._log(f"[forge-fetch] {item['id']}: hf_hub/hf_xet falhou ou estagnou "
+                              f"({self._last_hf_error[:180]}); usando fallback Multi-Range HTTP paralelo")
+            # .part de tamanho completo sem .meta (ex.: tentativa antiga): aceita só com BLAKE3 válido
+            if part.exists() and part.stat().st_size == total and not meta_path.exists():
+                if expected:
+                    try:
+                        got0 = _b3_file(part)
+                    except Exception:
+                        got0 = ""
+                    if got0 == str(expected):
+                        os.replace(part, dest)
+                        self.stats["reused_existing"] = int(self.stats.get("reused_existing", 0)) + 1
+                        self._notify_progress(item["id"], 0, total, total)
+                        return {"ok": True, "id": item["id"], "path": str(dest), "bytes": total,
+                                "blake3": got0, "range_resume": True, "reused": True, "source": src,
+                                "total_bytes": total, "download_mode": "reused"}
+                try:
+                    part.unlink()
+                except Exception:
+                    pass
+            # 2) camada secundária: Multi-Range paralelo (206 + Content-Range + .part.meta)
+            if probe.get("accept_ranges"):
+                return self._fetch_multi_range(item, dest, part, meta_path, src, total, probe)
+            # 3) fallback: stream único com buffer de 4 MiB
+            self.stats["range_fallbacks_no_range"] = int(self.stats.get("range_fallbacks_no_range", 0)) + 1
+            return self._fetch_single_stream_http(item, dest, part, src, total, probe)
+        return self._fetch_local_file(item, dest, part, src, total)
 
     def _notify_progress(self, sid: str, delta: int, pos: int, total: int) -> None:
         if self.progress_cb:
@@ -714,25 +1686,52 @@ class AsyncShardFetcher:
                 paths.append(str(cand))
             removed = False
             for p in paths:
-                if p and Path(p).exists():
+                if not p:
+                    continue
+                pp = Path(p)
+                if pp.exists():
                     try:
-                        Path(p).unlink()
+                        pp.unlink()
                         removed = True
                     except Exception:
                         pass
+                for extra in (pp.with_name(pp.name + ".part"),
+                              pp.with_name(pp.name + ".part.meta"),
+                              pp.with_name(pp.name + ".part.meta.tmp")):
+                    try:
+                        if extra.exists():
+                            extra.unlink()
+                    except Exception:
+                        pass
+            # remove cache duplicado do HF dentro de temp_dir (garante <=48GB)
+            try:
+                has_parts = any(self.temp_dir.glob("*.part"))
+                if not has_parts:
+                    self._limpar_cache_hf()
+            except Exception:
+                pass
             self._cond.notify_all()
             return removed
 
     def limpar_tudo(self, keep_telemetry: bool = True) -> int:
         n = 0
+        preservar = {"forge_progress.json", "forge.state"} if keep_telemetry else set()
         for p in list(self.temp_dir.glob("*")):
-            if p.is_file():
-                if keep_telemetry and p.name in ("forge_progress.json",):
-                    continue
-                try:
-                    p.unlink(); n += 1
-                except Exception:
-                    pass
+            try:
+                if p.is_file():
+                    if keep_telemetry and (p.name in preservar
+                                           or p.suffix.lower() == ".ps1"
+                                           or p.name.startswith("status_")):
+                        # preserva telemetria/estado e os scripts/status operacionais
+                        # (ex.: run_forge_kimi_obliterated.ps1 usado pelo botão Retomar)
+                        continue
+                    p.unlink()
+                    n += 1
+                elif p.is_dir():
+                    shutil.rmtree(p, ignore_errors=True)
+                    n += 1
+            except Exception:
+                pass
         return n
 
 
@@ -1507,12 +2506,22 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
     is_canary = len(camadas) > 0 and max(int(c.get("layer", 0)) for c in camadas) <= 1 and len(camadas) <= 2 \
         and min(int(c.get("layer", 0)) for c in camadas) <= 1
     reporter: Optional[ProgressReporter] = None
+    avg_layer_src = 0.0
+    if is_hf and hf_info is not None:
+        try:
+            tot_meta = int((hf_info.get("metadata") or {}).get("total_size") or 0)
+            n_layers_modelo = max(1, len(hf_info.get("layers") or []))
+            if tot_meta > 0:
+                avg_layer_src = float(tot_meta) / float(n_layers_modelo)
+        except Exception:
+            avg_layer_src = 0.0
     if progress_enabled:
         reporter = ProgressReporter(tmp_d, model=idx_model, profile=info["id"], storage_mode=mode,
                                     hot_dir=hot_d, cold_dir=cold_d, total_layers=len(camadas),
                                     layers_done=len(done_layers), temp_cap_gb=temp_cap_gb,
                                     status=("CANARY" if is_canary else "RUNNING"),
-                                    hot_bytes=hot_bytes_prev, cold_bytes=cold_bytes_prev)
+                                    hot_bytes=hot_bytes_prev, cold_bytes=cold_bytes_prev,
+                                    avg_layer_source_bytes=avg_layer_src)
     try:
         return _executar_forja(
             t0=t0, info=info, idx=idx, idx_model=idx_model, pkg_name=pkg_name, mode=mode,
@@ -1588,15 +2597,73 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
     fetcher = AsyncShardFetcher(
         tmp_d, max_temp_bytes=max_temp_bytes, bw_limit_mbps=bw_limit_mbps, window=2,
         hf_token=hf_token, max_workers=1,
+        pause_now_path=tmp_d / "forge.pause_now",
         progress_cb=(lambda sid, delta, pos, total: reporter.update_fetch(sid, delta, pos, total)) if reporter else None,
         size_cb=(lambda sid, total: reporter.register_shard(sid, total, 0, 0)) if reporter else None,
     )
     fetcher.start()
+
+    def _pause_now_pedida() -> bool:
+        if reporter is not None and reporter.pause_now_requested():
+            return True
+        return fetcher.pause_now_requested()
+
+    def _checar_pausa_imediata() -> None:
+        if _pause_now_pedida():
+            fetcher.request_pause_now()
+            raise PauseNowRequested("forge.pause_now")
+
+    def _aguardar_shard(sid: str, timeout: Optional[float]) -> Dict[str, Any]:
+        deadline = None if timeout is None else (time.time() + float(timeout))
+        while True:
+            try:
+                return fetcher.aguardar(sid, timeout=0.2)
+            except TimeoutError:
+                if _pause_now_pedida():
+                    fetcher.request_pause_now()
+                    raise PauseNowRequested("forge.pause_now durante FETCH")
+                if deadline is not None and time.time() >= deadline:
+                    raise
+
     hot_sink: Optional[PageSink] = None
     cold_sink: Optional[PageSink] = None
     paused = False
     layers_done_this_run = 0
     max_shards_per_layer = 0
+    spool_aberto: Optional[Path] = None
+    spool_handle: Any = None
+    readers_abertos: Dict[str, Any] = {}
+
+    def _sleep_checando(seconds: float) -> None:
+        end = time.perf_counter() + max(0.0, float(seconds))
+        while True:
+            _checar_pausa_imediata()
+            rem = end - time.perf_counter()
+            if rem <= 0:
+                return
+            time.sleep(min(0.05, rem))
+
+    def _resposta_pausado(pause_now: bool) -> Dict[str, Any]:
+        last_done = max(done_layers) if done_layers else None
+        # para o fetcher ANTES de gravar a telemetria final: callbacks em voo não podem
+        # sobrescrever stage_detail/current_stage com "Baixando shard..." após a pausa.
+        try:
+            fetcher.stop(timeout=3.0 if pause_now else 5.0)
+        except Exception:
+            pass
+        if reporter is not None:
+            if pause_now:
+                reporter.pause_now(last_done)
+            else:
+                reporter.pause(last_done)
+        return {"ok": True, "paused": True, "pause_now": bool(pause_now),
+                "layers_done": sorted(done_layers), "n_layers": len(done_layers),
+                "hot_path": str(hot_path), "cold_path": str(cold_path) if mode == "split" else None,
+                "mansagem": ("pausa imediata (forge.pause_now): camadas seladas e download parcial preservados; use --resume"
+                             if pause_now else "pausado com segurança após camada; remova forge.pause e use --resume"),
+                "resume_info": resume_info, "validacao_espaco": validation,
+                "rss_processo_mb": round(_rss_mb(), 2)}
+
     try:
         if mode == "split":
             hot_sink = PageSink(hot_path, append=True)
@@ -1607,13 +2674,18 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
         frac_cold = float(info.get("cold_gib", 13.48)) / max(float(info.get("hot_gib", 58.54)) + float(info.get("cold_gib", 13.48)), 1e-9)
         hot_ratio = 1.0 - frac_cold
         headers_cache: Dict[str, Dict[str, Any]] = {}
-        if is_hf and hf_info is not None:
-            headers_cache = _enrich_hf_layers(hf_info, camadas, hf_token=hf_token)
 
         for cam in camadas:
             L = int(cam.get("layer"))
             if L in done_layers:
                 continue
+            # enriquecimento LAZY por camada pendente: lê o header Range remoto só do(s)
+            # shard(s) desta camada (1 shard ~4 s). Antes enriquecia as 93 camadas de uma vez
+            # (96 shards, ~6-7 min de espera em "Inicializando pipeline..." e ~1-2 GB de headers).
+            if is_hf and hf_info is not None:
+                headers_cache = _enrich_hf_layers(hf_info, [cam], hf_token=hf_token)
+            else:
+                headers_cache = {}
             stage_log: List[str] = []
             if reporter:
                 reporter.begin_layer(L)
@@ -1637,6 +2709,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 if reporter:
                     reporter.start_stage("FETCH", f"Camada {L}/{reporter.total_layers} · preparando {len(shards_needed)} shard(s)", 0)
                 id_to_shard: Dict[str, str] = {}
+                t_fetch0 = time.perf_counter()
                 for idx_sh, sh in enumerate(shards_needed):
                     smeta = (hf_info.get("shards") or {}).get(sh) or {}
                     src = smeta.get("local_existing") or smeta.get("path") or smeta.get("url")
@@ -1645,14 +2718,20 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     sid = f"L{L}_{sh}"
                     shard_ids.append(sid)
                     id_to_shard[sid] = sh
+                    is_hf_url = str(src).startswith("https://huggingface.co/") or str(src).startswith("http://huggingface.co/")
                     item = {"id": sid, "source": src, "bytes": int(smeta.get("bytes") or 0),
                             "name": Path(str(sh)).name, "resume": True,
-                            "blake3": smeta.get("blake3")}
+                            "blake3": smeta.get("blake3"),
+                            "hf_remote": bool(is_hf_url),
+                            "repo_id": (hf_info.get("repo_id") if is_hf_url else None),
+                            "filename": (str(sh) if is_hf_url else None)}
                     fetcher.enfileirar(item)
                 shard_res_list = []
                 done_shards = 0
                 for sid in shard_ids:
-                    r = fetcher.aguardar(sid, timeout=None)
+                    r = _aguardar_shard(sid, timeout=None)
+                    if r.get("paused"):
+                        raise PauseNowRequested("forge.pause_now durante FETCH")
                     if not r.get("ok"):
                         raise RuntimeError(r.get("erro") or "falha no fetch")
                     shard_res_list.append(r)
@@ -1661,6 +2740,20 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         # marca 100% do shard concluído
                         reporter.update_fetch(sid, 0, int(r.get("bytes", 0)), int(r.get("bytes", 0)),
                                               done_shards=done_shards, shard_total=len(shard_ids))
+                if verbose and shard_res_list:
+                    _tot_fetch = sum(int(r.get("bytes", 0) or 0) for r in shard_res_list)
+                    _ret_fetch = sum(int(r.get("resumed_bytes", 0) or 0) for r in shard_res_list)
+                    _dt_fetch = max(1e-6, time.perf_counter() - t_fetch0)
+                    _modos = ",".join(sorted({str(r.get("download_mode") or "?") for r in shard_res_list}))
+                    _extra_ret = ""
+                    if _ret_fetch > 0:
+                        _novo = max(0, _tot_fetch - _ret_fetch)
+                        _extra_ret = (f"retomados {_ret_fetch / 1e6:.1f} MB · baixados agora {_novo / 1e6:.1f} MB "
+                                      f"= {_novo / 1e6 / _dt_fetch:.2f} MB/s reais · ")
+                    print(f"[forge-fetch] L{L} FETCH concluído: {_tot_fetch / 1e6:.1f} MB em {_dt_fetch:.1f} s = "
+                          f"{_tot_fetch / 1e6 / _dt_fetch:.2f} MB/s ({_tot_fetch * 8 / 1e6 / _dt_fetch:.0f} Mbps) · "
+                          f"{_extra_ret}modos={_modos} · "
+                          f"conexões_max={int(fetcher.stats.get('range_workers_max', 0) or 0)}", flush=True)
                 # readers locais dos shards baixados
                 local_by_shard: Dict[str, str] = {}
                 for sid, r in zip(shard_ids, shard_res_list):
@@ -1672,18 +2765,32 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     else:
                         # shard não safetensors (ex.: shard sintético legado): leitura direta
                         readers[sh] = None  # type: ignore
+                readers_abertos = readers
                 # FORWARD real sobre tensores
+                _checar_pausa_imediata()
                 if reporter:
                     reporter.start_stage("FORWARD", f"Camada {L}/{reporter.total_layers} · Block AttnRes real (online softmax)", 0)
+                _total_nbytes_cam = max(1, sum(int(t.get("nbytes") or 0) for t in tensores))
+
+                def _fwd_prog(b: int) -> None:
+                    _checar_pausa_imediata()
+                    if reporter:
+                        reporter.update_stage("FORWARD", min(99.0, 100.0 * b / _total_nbytes_cam),
+                                              f"Camada {L}/{reporter.total_layers} · Block AttnRes streaming ({b/1e6:.1f} MB lidos)")
+
                 fwd = forward_block_attnres_real(readers, tensores, tmp_d, micro_batch=2048,
-                                                progress_cb=(lambda b: reporter.update_stage("FORWARD", min(99.0, 100.0 * b / max(1, sum(int(t.get("nbytes") or 0) for t in tensores))), f"Camada {L}/{reporter.total_layers} · Block AttnRes streaming ({b/1e6:.1f} MB lidos)")) if reporter else None)
+                                                progress_cb=_fwd_prog)
+                _checar_pausa_imediata()
                 stage_log.append("FORWARD")
                 stage_log.append("ABLATE_KS")
+                _checar_pausa_imediata()
                 if reporter:
                     reporter.start_stage("COMPRESS", f"Camada {L}/{reporter.total_layers} · SC-SLBF-Delta streaming 2 passagens", 0)
                 # COMPRESS streaming: spool de registros por camada
                 spool_path = tmp_d / f"spool_L{L}.bin"
+                spool_aberto = spool_path
                 spool = spool_path.open("wb")
+                spool_handle = spool
                 record_count = 0
                 group_summaries: List[Dict[str, Any]] = []
                 bytes_entrada = sum(int(t.get("nbytes") or 0) for t in tensores)
@@ -1708,6 +2815,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     gcounter = {"n": 0}
 
                     def _read_group(local_id: int, _descs=descs):
+                        _checar_pausa_imediata()
                         d = _descs[local_id]
                         rd = readers.get(d["shard"])
                         if rd is not None:
@@ -1726,6 +2834,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     def _emit(local_id: int, tipo: str, payload: Dict[str, Any], meta: Dict[str, Any],
                               _gkey=gkey, _comp=comp):
                         nonlocal record_count
+                        _checar_pausa_imediata()
                         spool.write(_serialize_sc_record(_gkey, local_id, tipo, payload, meta))
                         record_count += 1
                         gcounter["n"] += 1
@@ -1736,6 +2845,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     g_progress_state = {"p1": 0, "p2": 0}
 
                     def _on_prog(ev: Dict[str, Any], _gkey=gkey, _descs=descs):
+                        _checar_pausa_imediata()
                         if not reporter:
                             return
                         if ev.get("fase") == "pass1":
@@ -1767,6 +2877,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     })
                 # tensores raw (U8 packed, escalas, 1D, etc.) em streaming por chunks
                 for desc in classified["raw"]:
+                    _checar_pausa_imediata()
                     rd = readers.get(desc["shard"])
                     if rd is None:
                         # tenta armazenar bytes crus do arquivo local
@@ -1775,6 +2886,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                             with Path(lp).open("rb") as ff:
                                 ci = 0
                                 while True:
+                                    _checar_pausa_imediata()
                                     chunk = ff.read(4 << 20)
                                     if not chunk:
                                         break
@@ -1788,6 +2900,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     else:
                         ci = 0
                         for chunk in rd.iter_raw(desc["name"], chunk_bytes=4 << 20):
+                            _checar_pausa_imediata()
                             comp_b, meta_r = RF.rans_encode_fast(chunk, mode="auto")
                             if len(comp_b) >= len(chunk):
                                 comp_b = chunk; mode_r = "raw"
@@ -1805,14 +2918,19 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                             rd.close()
                         except Exception:
                             pass
+                readers_abertos = {}
                 # registro final da camada
                 spool.write(pack_record({"tipo": "layer_end", "layer": L, "modelo": idx_model,
                                          "fonte": "safetensors_real", "tensores": len(tensores)}, []))
                 record_count += 1
                 _fsync_file(spool)
                 spool.close()
+                spool_aberto = None
+                spool_handle = None
                 comp_bytes_layer = spool_path.stat().st_size
                 # APPEND_PAGES: roteia registros inteiros hot/cold por razão do perfil
+                # (a partir daqui não se aborta no meio: sela páginas + estado atomicamente)
+                _checar_pausa_imediata()
                 if reporter:
                     reporter.start_stage("APPEND_PAGES", f"Camada {L}/{reporter.total_layers} · selando páginas 256 KiB (BLAKE3)", 0)
                 hot_added = cold_added = 0
@@ -1898,7 +3016,9 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         shard_ids.append(fetcher.enfileirar(item))
                 shard_res_list = []
                 for sid in shard_ids:
-                    r = fetcher.aguardar(sid, timeout=120.0)
+                    r = _aguardar_shard(sid, timeout=120.0)
+                    if r.get("paused"):
+                        raise PauseNowRequested("forge.pause_now durante FETCH")
                     if not r.get("ok"):
                         raise RuntimeError(r.get("erro") or "falha no fetch")
                     shard_res_list.append(r)
@@ -1906,35 +3026,46 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     p = tmp_d / Path(sid.split("_", 2)[-1]).name
                     # arquivo já escrito acima (mesmo nome)
                     shard_res_list.append({"ok": True, "id": sid, "path": str(p), "bytes": len(raw), "blake3": _b3(raw)})
+                _checar_pausa_imediata()
                 if delay_ms > 0:
-                    time.sleep(delay_ms / 1000.0)
+                    _sleep_checando(delay_ms / 1000.0)
                 # FORWARD legado
                 blob_entrada = b"".join(Path(r["path"]).read_bytes() for r in shard_res_list if Path(r.get("path", "")).exists())
                 if not blob_entrada:
                     blob_entrada = (f"L{L}".encode() * 8192)
                 bytes_entrada = len(blob_entrada)
+                _checar_pausa_imediata()
                 fwd = forward_block_attnres_online(tmp_d, blob_entrada)
+                _checar_pausa_imediata()
                 stage_log.append("FORWARD"); stage_log.append("ABLATE_KS")
                 if delay_ms > 0:
-                    time.sleep(delay_ms / 1000.0)
+                    _sleep_checando(delay_ms / 1000.0)
                 # COMPRESS legado: rANS por shard em streaming
                 spool_path = tmp_d / f"spool_L{L}.bin"
+                spool_aberto = spool_path
                 spool = spool_path.open("wb")
+                spool_handle = spool
                 record_count = 0
                 comp_total = 0
                 for r in shard_res_list:
+                    _checar_pausa_imediata()
                     raw = Path(r["path"]).read_bytes() if Path(r.get("path", "")).exists() else blob_entrada
                     comp, meta = RF.rans_encode_fast(raw, mode="auto")
+                    _checar_pausa_imediata()
                     comp_total += len(comp)
                     spool.write(pack_record({"tipo": "legacy_shard", "layer": L, "bytes_originais": len(raw),
                                              "mode": meta.get("mode")}, [("rans", comp)]))
                     record_count += 1
+                _checar_pausa_imediata()
                 spool.write(pack_record({"tipo": "layer_end", "layer": L, "modelo": idx_model,
                                          "fonte": "sintetico_legado", "shards": len(shard_res_list)}, []))
                 record_count += 1
                 _fsync_file(spool); spool.close()
+                spool_aberto = None
+                spool_handle = None
                 comp_bytes_layer = spool_path.stat().st_size
-                # APPEND_PAGES
+                # APPEND_PAGES (não aborta no meio: sela páginas + estado atomicamente)
+                _checar_pausa_imediata()
                 hot_added = cold_added = 0
                 if mode == "split":
                     hot_tgt = comp_bytes_layer * hot_ratio
@@ -2032,21 +3163,21 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
             if reporter:
                 reporter.layer_complete(L)
             layers_done_this_run += 1
+            # pausa imediata pedida durante APPEND_PAGES/FSYNC_STATE: camada já selada + fsync
+            # atômico concluídos; encerra limpo preservando L0..LN (BLAKE3) para --resume
+            if _pause_now_pedida():
+                fetcher.request_pause_now()
+                paused = True
+                return _resposta_pausado(True)
             # pausa graciosa: termina camada + FSYNC + UNLINK e para limpo
             if reporter is not None and reporter.pause_requested():
-                reporter.pause(L)
                 paused = True
-                # fecha sinks e preserva forge.state/telemetria para retomada
-                try:
-                    fetcher.stop()
-                except Exception:
-                    pass
-                return {"ok": True, "paused": True, "layers_done": sorted(done_layers),
-                        "n_layers": len(done_layers), "hot_path": str(hot_path),
-                        "cold_path": str(cold_path) if mode == "split" else None,
-                        "mansagem": "pausado com segurança após camada; remova forge.pause e use --resume",
-                        "resume_info": resume_info, "validacao_espaco": validation,
-                        "rss_processo_mb": round(_rss_mb(), 2)}
+                return _resposta_pausado(False)
+
+        # finalização
+        hot_sink.close()
+        if cold_sink is not None:
+            cold_sink.close()
 
         # finalização
         hot_sink.close()
@@ -2132,6 +3263,34 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 "segundos": round(time.perf_counter() - t0, 3), "custo_usd": 0.0,
                 "rss_processo_mb": round(_rss_mb(), 2),
                 "fonte_pipeline": "safetensors_real" if is_hf else "sintetico_legado"}
+    except PauseNowRequested:
+        # Pausa imediata durante FETCH/FORWARD/COMPRESS: nenhuma página parcial é gravada;
+        # camadas já seladas + forge.state + forge_progress ficam íntegros para --resume.
+        paused = True
+        try:
+            if spool_handle is not None:
+                spool_handle.close()
+        except Exception:
+            pass
+        for rd in list(readers_abertos.values()):
+            try:
+                if rd is not None:
+                    rd.close()
+            except Exception:
+                pass
+        for fpath in (spool_aberto, tmp_d / "attnres_8blocks_real.bin", tmp_d / "attnres_8blocks.bin"):
+            try:
+                if fpath is not None and Path(fpath).exists():
+                    Path(fpath).unlink()
+            except Exception:
+                pass
+        for s in (hot_sink, cold_sink):
+            try:
+                if s is not None:
+                    s.close()
+            except Exception:
+                pass
+        return _resposta_pausado(True)
     finally:
         for s in (hot_sink, cold_sink):
             try:
@@ -2171,7 +3330,79 @@ def _rss_mb() -> float:
         return 0.0
 
 
+class _TeeStream:
+    """Espelha stdout/stderr para console + arquivo de log UTF-8 (append)."""
+
+    def __init__(self, orig: Any, fp: Any) -> None:
+        self._orig = orig
+        self._fp = fp
+
+    def write(self, data: str) -> int:
+        try:
+            self._orig.write(data)
+        except Exception:
+            pass
+        try:
+            self._fp.write(data)
+        except Exception:
+            pass
+        return len(data)
+
+    def flush(self) -> None:
+        for x in (self._orig, self._fp):
+            try:
+                x.flush()
+            except Exception:
+                pass
+
+    def isatty(self) -> bool:
+        return False
+
+    def fileno(self) -> int:
+        return self._orig.fileno()
+
+
+class _TeeLog:
+    """Context manager: `--log-file` sempre em UTF-8 (append, line-buffered)."""
+
+    def __init__(self, path: Any) -> None:
+        self.path = str(path)
+
+    def __enter__(self) -> "_TeeLog":
+        self._out, self._err = sys.stdout, sys.stderr
+        try:
+            self._out.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+            self._err.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+        except Exception:
+            pass
+        self._fp = open(self.path, "a", encoding="utf-8", errors="replace", buffering=1, newline="\n")
+        sys.stdout = _TeeStream(self._out, self._fp)  # type: ignore[assignment]
+        sys.stderr = _TeeStream(self._err, self._fp)  # type: ignore[assignment]
+        return self
+
+    def __exit__(self, *exc: Any) -> bool:
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except Exception:
+            pass
+        sys.stdout, sys.stderr = self._out, self._err
+        try:
+            self._fp.close()
+        except Exception:
+            pass
+        return False
+
+
 def cli_forge_local_k31(args: argparse.Namespace) -> int:
+    log_file = getattr(args, "log_file", None)
+    if log_file:
+        with _TeeLog(log_file):
+            return _cli_forge_local_k31_impl(args)
+    return _cli_forge_local_k31_impl(args)
+
+
+def _cli_forge_local_k31_impl(args: argparse.Namespace) -> int:
     if getattr(args, "plan", False) or getattr(args, "dry_run_plan", False):
         plan = montar_plano(args.profile, args.storage_mode, args.layers, args.source_index,
                             args.hot_dir, args.cold_dir, args.temp_dir, args.bw_limit_mbps,
@@ -2204,7 +3435,16 @@ def cli_forge_local_k31(args: argparse.Namespace) -> int:
                            model=getattr(args, "model", None),
                            allow_synthetic=bool(getattr(args, "allow_synthetic", False)),
                            temp_cap_gb=temp_cap)
-    print(json.dumps({k: v for k, v in res.items() if k not in ("manifest", "comandos")}, ensure_ascii=False, indent=2))
+    print(json.dumps({k: v for k, v in res.items() if k not in ("manifest", "comandos")}, ensure_ascii=False, indent=2), flush=True)
+    if res.get("paused") and res.get("pause_now"):
+        # pausa imediata via CLI: telemetria/estado já gravados e fsyncados; saída dura garante
+        # que thread nativa bloqueada (hf_xet/SSL) não segure o processo nem o wrapper.
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except Exception:
+            pass
+        os._exit(0)
     return 0 if res.get("ok") else 2
 
 

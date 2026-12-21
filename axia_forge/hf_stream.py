@@ -68,14 +68,18 @@ def tensor_nbytes(dtype: str, shape: Sequence[int]) -> int:
 
 
 class StreamingSafetensorsReader:
-    """Leitor `.safetensors` streaming com mmap somente-leitura, um tensor por vez."""
+    """Leitor `.safetensors` streaming com seek/read posicional, um tensor por vez.
+
+    v0.6.6-turbo-fetch-ui: leitura via `seek`+`read` (chunks de 4 MiB) em vez de mmap do
+    arquivo inteiro. Em shards de 17 GB, o mmap fazia o working set/RSS crescer junto com
+    as páginas tocadas (~17 GiB); seek/read mantém RSS baixo e usa o page cache do SO.
+    """
 
     def __init__(self, path: Any) -> None:
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(f"safetensors ausente: {self.path}")
         self._fh = None
-        self._mm: Optional[Any] = None
         self._lock = None
         try:
             import threading
@@ -102,10 +106,30 @@ class StreamingSafetensorsReader:
             ent["_nbytes"] = b - a
             ent["_expected_nbytes"] = expected
 
-    def _open_mm(self) -> None:
-        if self._mm is None:
+    def _ensure_fh(self) -> None:
+        if self._fh is None or getattr(self._fh, "closed", False):
             self._fh = self.path.open("rb")
-            self._mm = __import__("mmap").mmap(self._fh.fileno(), 0, access=__import__("mmap").ACCESS_READ)
+
+    def _read_at(self, offset: int, size: int) -> bytes:
+        """Lê exatamente `size` bytes a partir de `offset` via seek/read (sem mmap residente)."""
+        if size <= 0:
+            return b""
+        lock = self._lock
+        if lock is not None:
+            lock.acquire()
+        try:
+            self._ensure_fh()
+            self._fh.seek(int(offset))
+            buf = bytearray()
+            while len(buf) < size:
+                part = self._fh.read(size - len(buf))
+                if not part:
+                    break
+                buf.extend(part)
+            return bytes(buf)
+        finally:
+            if lock is not None:
+                lock.release()
 
     def keys(self) -> List[str]:
         return list(self.tensors.keys())
@@ -126,25 +150,23 @@ class StreamingSafetensorsReader:
         ent = self.tensors[name]
         a, b = (int(x) for x in ent["data_offsets"])
         n = b - a
-        self._open_mm()
-        view = self._mm[self.data_start + a:self.data_start + b]
-        if len(view) != n:
-            raise IOError(f"leitura truncada de {name}: {len(view)} != {n}")
-        return bytes(view)
+        data = self._read_at(self.data_start + a, n)
+        if len(data) != n:
+            raise IOError(f"leitura truncada de {name}: {len(data)} != {n}")
+        return data
 
     def iter_raw(self, name: str, chunk_bytes: int = 1 << 20) -> Iterator[bytes]:
         """Itera bytes brutos do tensor em blocos (sem carregar o tensor inteiro)."""
         ent = self.tensors[name]
         a, b = (int(x) for x in ent["data_offsets"])
         size = b - a
-        self._open_mm()
         off = 0
         while off < size:
             n = min(int(chunk_bytes), size - off)
-            view = self._mm[self.data_start + a + off:self.data_start + a + off + n]
-            if len(view) != n:
+            data = self._read_at(self.data_start + a + off, n)
+            if len(data) != n:
                 raise IOError(f"leitura truncada em streaming de {name}")
-            yield bytes(view)
+            yield data
             off += n
 
     def read_raw_rows(self, name: str, start: int, count: int) -> bytes:
@@ -160,11 +182,10 @@ class StreamingSafetensorsReader:
         nbytes = count * row_bytes
         if off + nbytes > b:
             raise ValueError(f"linhas excedem o tensor {name}")
-        self._open_mm()
-        data = self._mm[self.data_start + off:self.data_start + off + nbytes]
+        data = self._read_at(self.data_start + off, nbytes)
         if len(data) != nbytes:
             raise IOError(f"leitura truncada de linhas de {name}")
-        return bytes(data)
+        return data
 
     def read(self, name: str) -> np.ndarray:
         ent = self.tensors[name]
@@ -190,13 +211,6 @@ class StreamingSafetensorsReader:
         return h.hexdigest()
 
     def close(self) -> None:
-        mm = self._mm
-        self._mm = None
-        if mm is not None:
-            try:
-                mm.close()
-            except Exception:
-                pass
         fh = self._fh
         self._fh = None
         if fh is not None:

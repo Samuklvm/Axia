@@ -117,8 +117,8 @@ def test_forge_split_hot_cold_estagios_e_manifesto(tmp_path):
     assert cold_path == cold / "demo65.axpkg.cold" and cold_path.exists()
     assert hot_path.parent != cold_path.parent  # Split físico NVMe Hot x SATA Cold
     assert hot_path.stat().st_size > 0 and cold_path.stat().st_size > 0
-    # v0.6.6: apenas a telemetria forge_progress.json permanece no temp (monitor desktop)
-    assert res["temps_final_bytes"] == 0 and not any(p.name != "forge_progress.json" for p in temp.iterdir())
+    # v0.6.6-turbo: telemetria forge_progress.json + forge.state (retomada de camadas seladas) permanecem no temp
+    assert res["temps_final_bytes"] == 0 and not any(p.name not in ("forge_progress.json", "forge.state") for p in temp.iterdir())
     man = res["manifest"]
     assert man["magic"] == "AXPKG65SPLIT" and man["format"] == "axpkg-v6.5"
     assert man["storage_mode"] == "split" and man["profile"] == "72gib"
@@ -144,9 +144,10 @@ def test_forge_split_hot_cold_estagios_e_manifesto(tmp_path):
     raw_hot[10] ^= 0xFF
     v_bad = LF.verificar_paginas(bytes(raw_hot), man["hot"]["page_hashes"])
     assert v_bad["ok"] is False and v_bad["invalidas"] == [0]
-    # todas as camadas passaram pelo loop transacional e compactaram via rANS
+    # v0.6.6-turbo: forge.state é preservado ao finalizar para --resume reaproveitar camadas seladas
     info = json.loads((temp / "forge.state").read_text(encoding="utf-8")) if (temp / "forge.state").exists() else None
-    assert info is None  # estado consumido/limpo ao finalizar
+    assert info is not None and info["layers_done"] == [19, 20, 21]
+    assert info["fonte_pipeline"] == "sintetico_legado"
     # caminho de saída padrão sem out_dir: hot em hot_dir, cold em cold_dir
     idx2 = _mk_index(tmp_path / "src2", layers=(19,), size=120_000)
     hot2 = tmp_path / "nvme_hot2"; cold2 = tmp_path / "sata_cold2"; temp2 = tmp_path / "sata_temp2"
@@ -376,7 +377,7 @@ def test_fetcher_orcamento_janela_tokenbucket_http_range_e_blake3(tmp_path):
             r = f4.aguardar(sid, timeout=15)
             assert r["ok"] is True and r["range_resume"] is True
             assert r["blake3"] == _b3(_RangeHandler.payload) and dest.read_bytes() == _RangeHandler.payload
-            assert "bytes=4000-" in _RangeHandler.requests_log
+            assert any(str(h).startswith("bytes=4000-") for h in _RangeHandler.requests_log)
             assert f4.stats["range_resumes"] >= 1
         finally:
             f4.stop(); f4.limpar_tudo()
