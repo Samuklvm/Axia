@@ -468,26 +468,31 @@ def fetch_remote_safetensors_header(url: str, hf_token: Any = None, timeout: flo
             token = ""
     if not token:
         token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
-    headers = {"User-Agent": "axia-localforge-v066", "Range": "bytes=0-65535"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    with requests.get(url, headers=headers, stream=True, timeout=timeout) as r:
-        if r.status_code not in (200, 206):
-            raise RuntimeError(f"HTTP {r.status_code} ao ler header Range de {url.split('?')[0]}")
-        first = r.raw.read(8, decode_content=True)
-        if len(first) != 8:
-            raise ValueError("header safetensors remoto truncado (<8 B)")
-        n = struct.unpack("<Q", first)[0]
-        if n <= 0 or n > 128 * 1024 * 1024:
-            raise ValueError(f"header safetensors remoto inválido: {n} bytes")
-        raw = b""
-        while len(raw) < n:
-            part = r.raw.read(min(1 << 20, n - len(raw)), decode_content=True)
-            if not part:
-                break
-            raw += part
-        if len(raw) != n:
-            raise ValueError(f"header safetensors remoto truncado: {len(raw)}/{n}")
+    def _get_range(byte_range: str, want: int) -> bytes:
+        hdrs = {"User-Agent": "axia-localforge-v066", "Range": byte_range}
+        if token:
+            hdrs["Authorization"] = f"Bearer {token}"
+        with requests.get(url, headers=hdrs, stream=True, timeout=timeout) as r:
+            if r.status_code not in (200, 206):
+                raise RuntimeError(f"HTTP {r.status_code} ao ler header Range de {url.split('?')[0]}")
+            out = b""
+            while len(out) < want:
+                part = r.raw.read(min(1 << 20, want - len(out)), decode_content=True)
+                if not part:
+                    break
+                out += part
+            return out
+
+    # v0.6.6: two-step Range (8 B de comprimento -> header exato), suporta headers >64 KiB
+    first = _get_range("bytes=0-7", 8)
+    if len(first) != 8:
+        raise ValueError("header safetensors remoto truncado (<8 B)")
+    n = struct.unpack("<Q", first)[0]
+    if n <= 0 or n > 128 * 1024 * 1024:
+        raise ValueError(f"header safetensors remoto inválido: {n} bytes")
+    raw = _get_range(f"bytes=8-{8 + n - 1}", n)
+    if len(raw) != n:
+        raise ValueError(f"header safetensors remoto truncado: {len(raw)}/{n}")
     hdr = json.loads(raw.decode("utf-8"))
     return hdr
 
