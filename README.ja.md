@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.6.4</b> · <b>Windows DPAPI 保管庫</b> + <code>Segredo&lt;T&gt;</code>、実 <b>GitHub + SonarCloud</b> コネクタ（<code>OraculoSARIF 2.1.0</code>）、Manual/Automatic <b>RepoEngineer</b>（<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>）、<b>プロアクティブ Radar</b>、および <code>EXP-034</code>（<code>0/10</code> 漏洩 · <code>12/12</code> 敵対的ブロック）。</p>
+<p align="center">現行リリース：<b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> カーネル（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> コンプレッサ、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB の <code>.axpkg-v6.5</code> ランタイム、BLAKE3 移行付きマルチ SSD <b>自由ストレージ</b>（<code>EXP-035</code> 8/8）。</p>
 
 ---
 
@@ -67,6 +67,12 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.5 — Axia-LocalForge-K3.1 NVMe+SATA Split（72 GiB）、MXFP6/T-CSD 0-MUL、SC-SLBF-Delta、Full-NullAblate-CoT、KDA ≤ 200 MiB ランタイム、自由ストレージ（EXP-035）
+
+- **マルチ SSD 自由ストレージ（[`axia_engine/storage_layout.py`](axia_engine/storage_layout.py)、[`aria/core/storage.ax`](aria/core/storage.ax)）：** `%LOCALAPPDATA%\Axia\storage_paths.json` に永続化（`AXIA_STORAGE_CONFIG`、`AXIA_HOME`、`AXIA_HOT_DIR`、`AXIA_COLD_DIR`、`AXIA_TEMP_DIR` で上書き可）、PowerShell/CIM による Windows ドライブ検出（`NVMe`/`SATA`/`HDD`）、`split`（NVMe Hot + SATA Cold/Temp）または `single` の自動提案、**10%** 安全マージン付き容量検証、コピー後 **BLAKE3** 検証付きトランザクション式カートリッジ移行（失敗時は元を保持）。API `/api/storage/*`、CLI `axia install --detect` / `--suggest --save`（`--install-dir`、`--hot-dir`、`--cold-dir`、`--temp-dir`、`--storage-mode split|single`、`--profile 72gib`）、UI **設定 → ストレージとインストール**（`storageCard`）、`-InstallDir/-HotDir/-ColdDir/-TempDir/-StorageMode` で `storage_paths.json` を書くインストーラ。
+- **0-MUL カーネル + 3-Tier コンプレッサ（[`axia_engine/mx6_tcsd.py`](axia_engine/mx6_tcsd.py)、[`axia_engine/csrc/axia_mx6_tcsd_avx2.c`](axia_engine/csrc/axia_mx6_tcsd_avx2.c)、[`axia_engine/shaders/mxfp6_tiled_wgpu.wgsl`](axia_engine/shaders/mxfp6_tiled_wgpu.wgsl)、[`axia_forge/sc_slbf_delta.py`](axia_forge/sc_slbf_delta.py)、[`axia_forge/surgical_tier0.py`](axia_forge/surgical_tier0.py)）：** `MXFP6-E2M3`/`MXFP6-E3M2`/`T-CSD` を AVX2（asm 監査 `mul_instructions_total = 0`、89 行の `ymm`）と Vega 7 WGSL（`mul_ops = 0`、`workgroup_size(64)` + LDS LUT）で実装、厳密なタイル `i32`/`f64` GEMM、**8,192 組で `max_abs_diff == 0.0`**（対 FP64）；**SC-SLBF-Delta 3-Tier** はロスレス Tier-0 `30.30 GiB`（0-MUL FWHT + BF16-rANS）、スペクトル基底、`3r²` ゲージ固定、MXFP4-rANS、896 ライブスロット、訓練不要 KL — 二次誤差 `0.0332` 対 REAP `0.4710` / HC-SMoE `0.3079`、コサイン `0.9836` 対 `0.7274` / `0.8319`。
+- **ローカルフォージとランタイム（[`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py)、[`axia_forge/full_nullablate_cot.py`](axia_forge/full_nullablate_cot.py)、[`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)）：** `python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --source-index <model.safetensors.index.json>`（L19–L23 カナリア）と `--layers all`（完全 72 GiB Split フォージ：Hot `58.54 GiB` NVMe + Cold `13.48 GiB` SATA + meta `0.22 GiB`）；ループ `FETCH → FORWARD → ABLATE_KS → COMPRESS → APPEND_PAGES → FSYNC_STATE → UNLINK_SHARD`、`AsyncShardFetcher` 2 シャード窓 / 48 GiB ロック / トークンバケット / HTTP Range、256 KiB 封印ページ + BLAKE3 Merkle マニフェスト、SIGKILL 後の `--resume` で **0 ビット差**；可逆 **Full-NullAblate-CoT**（`--ablate off` `max_abs_diff = 0.0`、ルータ反転 `0.00%`、ドリフト `7.5e-16`、コサイン `1.000000`、KL `0`、拒否削減 `85.62%`、パッチ `1.45 MiB`、KS-5 router-safe）；Split ランタイムは KDA ダブルバッファ **`6.00 MiB` 対 `207.00 MiB`**（zero-on-recycle、トークン毎 BLAKE3 アンカー）、DSA Top-2048 `27.54 MiB`、DuoRate プレフィックス、予算 **`179.54 MiB ≤ 185 MiB`**（上限 `200 MiB`、ピーク RSS `40.7 MiB`）。`EXP-035`：**`8/8` ゲート** — [`EXP-035 run_01`](experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md)。詳細ノート：[`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)。
 
 ## v0.6.4 — Windows DPAPI 保管庫 + GitHub/SonarCloud コネクタ、Manual/Automatic RepoEngineer、プロアクティブ Radar、EXP-034
 
@@ -226,7 +232,7 @@ texto_seguro(baixar_update()); // OK: エスケープ/無害化
 
 ## 要件、正直な制限、透明性
 
-- **状態：** プレアルファ **`v0.6.4`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
+- **状態：** プレアルファ **`v0.6.5`**。言語、検証器、セルフホストコンパイラ、デスクトップアプリは実在しテスト済みですが、`v1.0` 前に構文/ABI は進化する可能性があります。
 - **ブートストラップホスト：** コンパイラ/検証器/ランタイムは Python 3.10+、マイクロカーネルは C AVX2（Windows x64 DLL）。Linux/macOS では NumPy Q16.16 フォールバックがビット一致で動作しますが低速です。ネイティブ C ビルドは Windows x64 対応済みです。
 - **デスクトップアプリ：** `pywebview` がある場合 `janela.abrir` は WebView2 を使用し、ない場合は自動的に既定ブラウザへフォールバックします（CI では `--app`/`--headless`）。Electron ゼロ、Node/npm ゼロ。
 - **ローカル LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（約 0.99 GB）は `.cache_models/` に配置（バージョン管理外、`.gguf` は未追跡）。モデルがない場合アプリは決定論的 System 1 で動作し、`--no-llm` は正直に棄権します（0 幻覚）。

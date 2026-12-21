@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.6.4</b> · <b>Windows DPAPI 保险库</b> + <code>Segredo&lt;T&gt;</code>、真实 <b>GitHub + SonarCloud</b> 连接器（<code>OraculoSARIF 2.1.0</code>）、Manual/Automatic <b>RepoEngineer</b>（<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>）、<b>主动雷达</b> 以及 <code>EXP-034</code>（<code>0/10</code> 泄漏 · <code>12/12</code> 对抗拦截）。</p>
+<p align="center">当前版本：<b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> 内核（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> 压缩器、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB 的 <code>.axpkg-v6.5</code> 运行时，以及带 BLAKE3 迁移的多 SSD <b>自由存储</b>（<code>EXP-035</code> 8/8）。</p>
 
 ---
 
@@ -67,6 +67,12 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.5 — Axia-LocalForge-K3.1 NVMe+SATA Split（72 GiB）、MXFP6/T-CSD 0-MUL、SC-SLBF-Delta、Full-NullAblate-CoT、KDA ≤ 200 MiB 运行时与自由存储（EXP-035）
+
+- **多 SSD 自由存储（[`axia_engine/storage_layout.py`](axia_engine/storage_layout.py)、[`aria/core/storage.ax`](aria/core/storage.ax)）：** 持久化布局 `%LOCALAPPDATA%\Axia\storage_paths.json`（支持 `AXIA_STORAGE_CONFIG`、`AXIA_HOME`、`AXIA_HOT_DIR`、`AXIA_COLD_DIR`、`AXIA_TEMP_DIR` 覆盖），通过 PowerShell/CIM 检测 Windows 磁盘（`NVMe`/`SATA`/`HDD`），自动建议 `split`（NVMe Hot + SATA Cold/Temp）或 `single`，带 **10%** 安全余量的容量校验，以及复制后 **BLAKE3** 校验的事务式卡匣迁移（任何失败都保持源完整）。API `/api/storage/*`、CLI `axia install --detect` / `--suggest --save`（`--install-dir`、`--hot-dir`、`--cold-dir`、`--temp-dir`、`--storage-mode split|single`、`--profile 72gib`）、UI **设置 → 存储与安装**（`storageCard`）以及支持 `-InstallDir/-HotDir/-ColdDir/-TempDir/-StorageMode` 并写入 `storage_paths.json` 的安装器。
+- **0-MUL 内核 + 三层压缩器（[`axia_engine/mx6_tcsd.py`](axia_engine/mx6_tcsd.py)、[`axia_engine/csrc/axia_mx6_tcsd_avx2.c`](axia_engine/csrc/axia_mx6_tcsd_avx2.c)、[`axia_engine/shaders/mxfp6_tiled_wgpu.wgsl`](axia_engine/shaders/mxfp6_tiled_wgpu.wgsl)、[`axia_forge/sc_slbf_delta.py`](axia_forge/sc_slbf_delta.py)、[`axia_forge/surgical_tier0.py`](axia_forge/surgical_tier0.py)）：** `MXFP6-E2M3`/`MXFP6-E3M2`/`T-CSD` 在 AVX2（汇编审计 `mul_instructions_total = 0`，89 行 `ymm`）与 Vega 7 WGSL（`mul_ops = 0`，`workgroup_size(64)` + LDS LUT）上实现，精确分块 `i32`/`f64` GEMM，**8,192 对 `max_abs_diff == 0.0`**（相对 FP64）；**SC-SLBF-Delta 3-Tier** 压缩器：无损 Tier-0 `30.30 GiB`（0-MUL FWHT + BF16-rANS）、谱基、`3r²` gauge fixing、MXFP4-rANS、896 活跃槽位与免训练 KL — 二次误差 `0.0332` 对 REAP `0.4710` / HC-SMoE `0.3079`，余弦 `0.9836` 对 `0.7274` / `0.8319`。
+- **本地锻造与运行时（[`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py)、[`axia_forge/full_nullablate_cot.py`](axia_forge/full_nullablate_cot.py)、[`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)）：** `python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --source-index <model.safetensors.index.json>`（L19–L23 金丝雀）与 `--layers all`（完整 72 GiB Split 锻造：Hot `58.54 GiB` NVMe + Cold `13.48 GiB` SATA + meta `0.22 GiB`）；循环 `FETCH → FORWARD → ABLATE_KS → COMPRESS → APPEND_PAGES → FSYNC_STATE → UNLINK_SHARD`、`AsyncShardFetcher` 2 分片窗口 / 48 GiB 硬锁 / 令牌桶 / HTTP Range、256 KiB 封存页 + BLAKE3 Merkle 清单、SIGKILL 后 `--resume` **0 位差异**；可逆 **Full-NullAblate-CoT**（`--ablate off` `max_abs_diff = 0.0`、路由翻转 `0.00%`、漂移 `7.5e-16`、余弦 `1.000000`、KL `0`、拒绝率下降 `85.62%`、补丁 `1.45 MiB`、KS-5 router-safe）；Split 运行时 KDA 双缓冲 **`6.00 MiB` vs `207.00 MiB`**（zero-on-recycle、逐 token BLAKE3 锚点）、DSA Top-2048 `27.54 MiB`、DuoRate 前缀与预算 **`179.54 MiB ≤ 185 MiB`**（上限 `200 MiB`、峰值 RSS `40.7 MiB`）。`EXP-035`：**`8/8` 门** — [`EXP-035 run_01`](experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md)。完整说明：[`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)。
 
 ## v0.6.4 — Windows DPAPI 保险库 + GitHub/SonarCloud 连接器、Manual/Automatic RepoEngineer、主动雷达与 EXP-034
 
@@ -226,7 +232,7 @@ texto_seguro(baixar_update()); // 正常：转义/净化
 
 ## 环境要求、诚实的局限性与透明度
 
-- **状态：** 预 alpha **`v0.6.4`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
+- **状态：** 预 alpha **`v0.6.5`**。语言、验证器、自举编译器与桌面应用真实且经过测试，但语法/ABI 在 `v1.0` 前仍可能演进。
 - **引导宿主：** 编译器/验证器/运行时采用 Python 3.10+，微内核采用 C AVX2（Windows x64 DLL）。在 Linux/macOS 上 NumPy Q16.16 回退逐位一致但较慢；原生 C 编译已为 Windows x64 就绪。
 - **桌面应用：** 安装 `pywebview` 时 `janela.abrir` 使用 WebView2；否则自动回退到默认浏览器（CI 可用 `--app`/`--headless`）。零 Electron，零 Node/npm。
 - **本地 LLM：** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf`（约 0.99 GB）存放于 `.cache_models/`（绝不纳入版本控制；未跟踪任何 `.gguf`）。无模型时应用以确定性 System 1 运行，`--no-llm` 会诚实拒答（0 幻觉）。

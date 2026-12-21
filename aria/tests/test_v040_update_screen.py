@@ -170,21 +170,21 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
     for token in ("Padrão de Excelência", "Excellence Standard", "卓越标准", "優秀基準", "Cérebros Locais", "60–120 FPS"):
         assert token in notes, token
-    # notas atuais v0.6.4 em 4 idiomas (fallback local offline)
-    notes_v064 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.4.md").read_text(encoding="utf-8")
+    # notas atuais v0.6.5 em 4 idiomas (fallback local offline)
+    notes_v065 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.5.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
-        assert f"<!-- lang:{lang} -->" in notes_v064 and f"<!-- /lang:{lang} -->" in notes_v064
-    for token in ("DPAPI", "Segredo", "EXP-034", "GitHub", "SonarCloud", "OraculoSARIF", "RepoEngineer",
-                  "Manual", "Radar", "0/10", "12/12", "ChronoBoot"):
-        assert token in notes_v064, token
+        assert f"<!-- lang:{lang} -->" in notes_v065 and f"<!-- /lang:{lang} -->" in notes_v065
+    for token in ("EXP-035", "LocalForge", "SC-SLBF-Delta", "MXFP6", "0-MUL", "Full-NullAblate-CoT",
+                  "Split", "72 GiB", "KDA", "BLAKE3", "NVMe", "SATA", "200 MiB"):
+        assert token in notes_v065, token
     # fallback local offline: o app lê as notas embutidas nos 4 idiomas da versão atual
     monkeypatch.setattr(rede_stdlib, "_TRANSPORT", lambda url, timeout: "")
     prog = parse_file(ARIA_DIR / "core" / "atualizador.ax")
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.4" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.5" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
     for k in ("pt", "en", "zh", "ja"):
-        assert "DPAPI" in d["notas_" + k] and "RepoEngineer" in d["notas_" + k], k
+        assert "LocalForge" in d["notas_" + k] and "EXP-035" in d["notas_" + k], k

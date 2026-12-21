@@ -1,0 +1,857 @@
+{
+  "experimento": "EXP-035-localforge-k31-split",
+  "titulo": "Axia-LocalForge-K3.1 Split NVMe+SATA, MXFP6 0-MUL, SC-SLBF-Delta, Full-NullAblate-CoT e Storage Livre",
+  "ok": true,
+  "summary": {
+    "all_gates_ok": true,
+    "gates_ok": "8/8",
+    "gates_pass": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "G8"
+    ],
+    "gates_fail": [],
+    "g1_split_72gib_ok": true,
+    "g2_sc_slbf_delta_ok": true,
+    "g3_resume_split_ok": true,
+    "g4_kernels_0mul_ok": true,
+    "g5_3tier_gauge_kl_ok": true,
+    "g6_full_nullablate_cot_ok": true,
+    "g7_runtime_split_ok": true,
+    "g8_storage_livre_ok": true,
+    "100_local": true,
+    "custo_local_usd": 0.0,
+    "contas_reais_tocadas": 0,
+    "g1_split_72gib": {
+      "total_gib": 71.99,
+      "total_gb": 77.3,
+      "hot_gib": 58.54,
+      "cold_gib": 13.48,
+      "meta_gib": 0.22,
+      "tier0_gib": 30.3,
+      "hot_bytes": 62856846376,
+      "cold_bytes": 14474039787,
+      "hot_pct": 81.32,
+      "cold_pct": 18.72,
+      "H_super": 8,
+      "K_bases": 14,
+      "M_residual": 578,
+      "slots": 896,
+      "tail": 296,
+      "tail_max_mib": 3.5,
+      "tcsd_rank": 64,
+      "cold_codec": "T-CSD r=64",
+      "splits": 1
+    },
+    "g1_validacao_espaco_ok": true,
+    "g2_sc_erro_quad": 0.03321556395981762,
+    "g2_reap_erro_quad": 0.4709634002178745,
+    "g2_hc_smoe_erro_quad": 0.30788843982721115,
+    "g2_sc_cos": 0.9835977505731132,
+    "g3_zero_bits_divergentes": true,
+    "g3_layers_antes_kill": 1,
+    "g4_0mul_asm": 0,
+    "g4_0mul_wgsl": 0,
+    "g4_pares_8192_max_abs_diff": 0.0,
+    "g5_slots_vivos": 896,
+    "g5_tier0_total_gib": 30.3,
+    "g5_gauge_removidos": 48,
+    "g6_router_flip_pct": 0.0,
+    "g6_attnres_drift_max": 7.490009789577898e-16,
+    "g6_cosseno_min_protegidos": 0.9999999999999998,
+    "g6_kl_benign": -2.831284384473573e-18,
+    "g6_ablate_off_max_abs_diff": 0.0,
+    "g6_patch_mib": 1.4493,
+    "g6_venceu_baselines": true,
+    "g6_ks_disparados": [
+      "KS-5"
+    ],
+    "g7_kda_ram_mib": 6.0,
+    "g7_kda_naive_mib": 207.0,
+    "g7_kda_reducao_x": 34.5,
+    "g7_zero_on_recycle": true,
+    "g7_dsa_top_k": 2048,
+    "g7_dsa_janela_mib": 27.54,
+    "g7_rss_pico_mb": 40.72,
+    "g7_rss_limite_200mib_ok": true,
+    "g7_rss_alvo_185mib_ok": true,
+    "g7_orcamento_total_mib": 179.54,
+    "g8_migracao_blake3_sucesso": true,
+    "g8_migracao_falha_preserva_origem": true,
+    "g8_cli_install_ok": true,
+    "g8_cli_plan_ok": true,
+    "g8_instalador_ok": true,
+    "g8_ui_storagecard_ok": true,
+    "limites": {
+      "max_threads": 6,
+      "ram_forja_gib_limite": 8.0,
+      "ram_forja_alvo_gib": 4.21,
+      "temp_gb_limite": 48.0,
+      "rss_inferencia_mib_limite": 200.0,
+      "rss_inferencia_mib_alvo": 185.0
+    },
+    "threads_max_ativos": 8
+  },
+  "metadata": {
+    "experimento": "EXP-035-localforge-k31-split",
+    "versao_axia": "0.6.5",
+    "timestamp_utc": "2026-12-21T02:36:28+00:00",
+    "git_commit": "2e0aa4c",
+    "python": "3.12.16",
+    "plataforma": "Windows-11-10.0.26300-SP0",
+    "processador": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "ram_gb": 13.89,
+    "numpy": "2.5.5",
+    "blake3": "1.0.12",
+    "seed": 6535,
+    "rede_externa": false,
+    "hardware": "Windows 11 / Ryzen 5 5600GT 6c/12t AVX2 / Vega 7 UMA / NVMe C: + SATA D:/E:/F:"
+  },
+  "G1_split_72gib": {
+    "ok": true,
+    "perfil_72gib": {
+      "id": "72gib",
+      "total_gb": 77.3,
+      "total_gib": 71.99,
+      "tier0_gib": 30.3,
+      "H_super": 8,
+      "K_bases": 14,
+      "M_residual": 578,
+      "tcsd_rank": 64,
+      "tail": 296,
+      "cold_codec": "T-CSD r=64",
+      "hot_gib": 58.54,
+      "cold_gib": 13.48,
+      "meta_gib": 0.22,
+      "hot_bytes": 62856846376,
+      "cold_bytes": 14474039787,
+      "splits": 1,
+      "slots": 896,
+      "tail_max_mib": 3.5,
+      "storage_mode_default": "split",
+      "composicao": "Hot ~58,54 GiB (Tier-0 30,30 GiB + H=8 SE + K=14 Bases MXFP4-rANS + 0,22 GiB meta/DFlash2/patch) + Cold ~13,48 GiB (M=578 T-CSD r=64 deltas + 296 cauda multi-base < 3,5 MiB)"
+    },
+    "split_72gib": {
+      "total_gib": 71.99,
+      "total_gb": 77.3,
+      "hot_gib": 58.54,
+      "cold_gib": 13.48,
+      "meta_gib": 0.22,
+      "tier0_gib": 30.3,
+      "hot_bytes": 62856846376,
+      "cold_bytes": 14474039787,
+      "hot_pct": 81.32,
+      "cold_pct": 18.72,
+      "H_super": 8,
+      "K_bases": 14,
+      "M_residual": 578,
+      "slots": 896,
+      "tail": 296,
+      "tail_max_mib": 3.5,
+      "tcsd_rank": 64,
+      "cold_codec": "T-CSD r=64",
+      "splits": 1
+    },
+    "sugestao_split": {
+      "ok": true,
+      "hot_dir": "C:\\Axia\\models",
+      "cold_dir": "D:\\Axia\\cold",
+      "temp_dir": "D:\\Axia\\temp",
+      "storage_mode": "split"
+    },
+    "validacao_espaco": {
+      "ok": true,
+      "margem_pct": 10.0,
+      "livre_ok": true,
+      "pouco_espaco_bloqueado": true
+    },
+    "forja_split_sintetica": {
+      "ok": true,
+      "layers_done": [
+        19,
+        20
+      ],
+      "hot_bytes": 524288,
+      "cold_bytes": 524288,
+      "hot_dir": "C:\\Users\\samue\\AppData\\Local\\Temp\\exp035_a8hldyuo\\g1_nvme_out",
+      "cold_dir": "C:\\Users\\samue\\AppData\\Local\\Temp\\exp035_a8hldyuo\\g1_sata",
+      "volumes_distintos": true,
+      "temps_final_bytes": 0,
+      "segundos": 0.076
+    },
+    "comandos": {
+      "canario_L19_L23": "python -m axia_lang forge-local-k31 --layers 19-23 --profile 72gib --storage-mode split --source-index <Kimi-K3.1-Pro/model.safetensors.index.json> --hot-dir C:\\Axia\\models --cold-dir D:\\Axia\\cold --temp-dir D:\\Axia\\temp --bw-limit-mbps 0.0 --schedule \"00:00-07:00\" --ablate on --resume",
+      "forja_completa_72gib_split": "python -m axia_lang forge-local-k31 --layers all --profile 72gib --storage-mode split --source-index <Kimi-K3.1-Pro/model.safetensors.index.json> --hot-dir C:\\Axia\\models --cold-dir D:\\Axia\\cold --temp-dir D:\\Axia\\temp --bw-limit-mbps 0.0 --schedule \"00:00-07:00\" --ablate on --resume"
+    },
+    "host_drives_detectados": [
+      {
+        "letter": "C:",
+        "path": "C:\\",
+        "bus": "NVMe",
+        "tipo": "NVMe",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 464.59,
+        "free_gib": 254.39,
+        "livre_pct": 54.76
+      },
+      {
+        "letter": "D:",
+        "path": "D:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 223.55,
+        "free_gib": 223.43,
+        "livre_pct": 99.95
+      },
+      {
+        "letter": "E:",
+        "path": "E:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 238.46,
+        "free_gib": 189.11,
+        "livre_pct": 79.31
+      },
+      {
+        "letter": "F:",
+        "path": "F:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 223.55,
+        "free_gib": 60.87,
+        "livre_pct": 27.23
+      }
+    ]
+  },
+  "G2_kernels_compressao": {
+    "ok": true,
+    "tier0_72gib": {
+      "total_estimado_gib": 30.3,
+      "banda0_lossless": true,
+      "fwht_zero_mul": true,
+      "n_bandas": 3,
+      "bandas": {
+        "banda0_bf16_rans": {
+          "codec": "BF16-rANS",
+          "matrizes": [
+            "w0"
+          ],
+          "n_matrizes": 1,
+          "bytes_reais": 2817,
+          "bytes_raw_bf16": 2048,
+          "razao_compressao": 1.3755,
+          "tamanho_estimado_gib": 7.58,
+          "max_abs_diff_verificacao": 0.0,
+          "secoes": [
+            {
+              "nome": "w0",
+              "shape": [
+                32,
+                32
+              ],
+              "sensibilidade": 0.9752969178705406,
+              "bytes": 2817,
+              "codec": "BF16-rANS"
+            }
+          ]
+        },
+        "banda1_bf16_mxfp6": {
+          "codec": "BF16 + MXFP6-E2M3",
+          "matrizes": [
+            "w1"
+          ],
+          "n_matrizes": 1,
+          "bytes_reais": 3617,
+          "bytes_raw_bf16": 2048,
+          "razao_compressao": 1.7661,
+          "tamanho_estimado_gib": 10.61,
+          "max_abs_diff_verificacao": 0.12425971031188965,
+          "secoes": [
+            {
+              "nome": "w1",
+              "shape": [
+                32,
+                32
+              ],
+              "sensibilidade": 0.9752969178705406,
+              "bytes": 3617,
+              "codec": "BF16+MXFP6-E2M3"
+            }
+          ]
+        },
+        "banda2_mxfp6_mxfp4_fwht": {
+          "codec": "MXFP6-E2M3 + MXFP4-E2M1 + FWHT 0-MUL",
+          "matrizes": [
+            "w2",
+            "w3"
+          ],
+          "n_matrizes": 2,
+          "bytes_reais": 1316,
+          "bytes_raw_bf16": 4096,
+          "razao_compressao": 0.3213,
+          "tamanho_estimado_gib": 12.11,
+          "max_abs_diff_verificacao": 0.4900169372558594,
+          "secoes": [
+            {
+              "nome": "w2",
+              "shape": [
+                32,
+                32
+              ],
+              "sensibilidade": 0.9752969178705406,
+              "bytes": 658,
+              "codec": "MXFP6-E2M3 + MXFP4-E2M1 + FWHT"
+            },
+            {
+              "nome": "w3",
+              "shape": [
+                32,
+                32
+              ],
+              "sensibilidade": 0.9752969178705406,
+              "bytes": 658,
+              "codec": "MXFP6-E2M3 + MXFP4-E2M1 + FWHT"
+            }
+          ]
+        }
+      }
+    },
+    "codecs": {
+      "bf16_rans_max_abs_diff": 0.0,
+      "mxfp6_e2m3_max_abs_err": 0.12425971031188965,
+      "mxfp4_e2m1_max_abs_err": 0.4900169372558594,
+      "fwht_roundtrip_exato": true,
+      "tcsd_zero_mul": true,
+      "tcsd_termos_csd_max": 7
+    },
+    "sc_slbf_delta": {
+      "ok": true,
+      "venceu_reap_e_hc_smoe": true,
+      "profile": "46.5gib",
+      "bytes_budget": 26119,
+      "K_bases": 7,
+      "slots_vivos": 896,
+      "slots_896_vivos": true,
+      "tail_mib": 0.0,
+      "bytes": 26119,
+      "bytes_raw_bf16": 262144,
+      "erro_quadratico_relativo": 0.03321556395981762,
+      "reap_erro_quadratico_relativo": 0.4709634002178745,
+      "hc_smoe_erro_quadratico_relativo": 0.30788843982721115,
+      "cosseno_saida": 0.9835977505731132,
+      "reap_cosseno_saida": 0.7273608694978909,
+      "hc_smoe_cosseno_saida": 0.8319385379632905
+    },
+    "gauge_fixing": {
+      "parametros_redundantes_removidos": 48,
+      "esperado_3r2": 48,
+      "rank": 4,
+      "codec": "MXFP4-E2M1 (fatores L,R)"
+    },
+    "kl_recalibracao": {
+      "kl_antes": 0.13306415584343106,
+      "kl_depois": 0.06671200223792235,
+      "b_qb_ajustado": [
+        0.009362332763692204,
+        0.0022565935467282376,
+        -0.20132806256960814,
+        -0.17179996171323803,
+        -0.10920004070280356,
+        0.13160244217406503,
+        0.005526389005115371,
+        0.33358030749604883
+      ],
+      "reducao": 0.06635215360550871,
+      "passos": 64,
+      "training_free": true
+    },
+    "patch_kimi_r8_estimado_mib": 16.58,
+    "patch_limite_mib": 64.0,
+    "perfis_disponiveis": [
+      "46.5gib",
+      "64gib",
+      "72gib",
+      "ultra-161",
+      "ultra-165"
+    ],
+    "perfil_72gib_campos": {
+      "total_gb": 77.3,
+      "total_gib": 71.99,
+      "tier0_gib": 30.3,
+      "hot_gib": 58.54,
+      "cold_gib": 13.48,
+      "meta_gib": 0.22,
+      "H_super": 8,
+      "K_bases": 14,
+      "M_residual": 578,
+      "tcsd_rank": 64,
+      "tail": 296,
+      "slots": 896,
+      "tail_max_mib": 3.5
+    }
+  },
+  "G3_resume_split": {
+    "ok": true,
+    "zero_bits_divergentes": true,
+    "interrupcao": {
+      "mecanismo": "TerminateProcess (SIGKILL) durante a 2ª camada",
+      "state_valido_apos_kill": true,
+      "layers_persistidas_antes_do_kill": [
+        19
+      ],
+      "tempo_kill_s": 2.59
+    },
+    "retomada": {
+      "layers_done": [
+        19,
+        20,
+        21
+      ],
+      "n_layers": 3,
+      "merkle_ref": "324f3c60a60046d27f5e7e599bbb52b53e5cbeda4cb211a05cf7eb94e3875dca",
+      "merkle_resumed": "324f3c60a60046d27f5e7e599bbb52b53e5cbeda4cb211a05cf7eb94e3875dca",
+      "hot_blake3": "90b0653aecf9662bf13f753f37ec4fa44b0f6c6f23ac8c614cf6bbc699b39812",
+      "cold_blake3": "6f7e390ea78c01ceeb6db835e4af9ec26b3a4e0d509e016a2dabf6203212370b",
+      "hot_bits_iguais": true,
+      "cold_bits_iguais": true,
+      "temps_final_bytes": 0,
+      "segundos_ref": 1.517
+    },
+    "manifesto": {
+      "magic": "AXPKG65SPLIT",
+      "hot_bytes": 786432,
+      "cold_bytes": 786432,
+      "hot_paginas": 3,
+      "cold_paginas": 3,
+      "merkle_root": "324f3c60a60046d27f5e7e599bbb52b53e5cbeda4cb211a05cf7eb94e3875dca",
+      "paginas_256kib_validas_pct": 100.0
+    },
+    "estagios_por_camada": [
+      "FETCH",
+      "FORWARD",
+      "ABLATE_KS",
+      "COMPRESS",
+      "APPEND_PAGES",
+      "FSYNC_STATE",
+      "UNLINK_SHARD"
+    ],
+    "estagios_completos_todas_camadas": true,
+    "compressao_rans_ratio": 0.4169,
+    "cot_summary": {
+      "ok": true,
+      "router_flip_pct": 0.0,
+      "attnres_drift_max": 7.490009789577898e-16,
+      "cosseno_min_protegidos": 0.9999999999999998,
+      "kl_benign": -2.831284384473573e-18,
+      "kill_switches_disparados": [
+        "KS-5"
+      ],
+      "ablate_off_max_diff": 0.0
+    }
+  },
+  "G4_kernels_0mul": {
+    "ok": true,
+    "assembly": {
+      "zero_mul_assembly": true,
+      "mul_instructions_total": 0,
+      "avx2_ymm_lines": 89,
+      "asm_path": "axia_engine/build/mx6/axia_mx6_tcsd_avx2.s"
+    },
+    "wgsl": {
+      "zero_mul_wgsl": true,
+      "mul_ops": 0,
+      "workgroup_size_64": true,
+      "lds_lut": true,
+      "entry_mxfp6": true,
+      "workgroup_size": null
+    },
+    "pares_8192": {
+      "pares_testados": 8192,
+      "max_abs_diff": 0.0,
+      "erros": 0,
+      "zero_mul_assembly": true,
+      "wgsl_zero_mul": true
+    },
+    "gemm_tiled": {
+      "casos": {
+        "16x128x16": {
+          "max_abs_diff_i32": 0,
+          "max_abs_diff_f64": 0.0
+        },
+        "8x64x24": {
+          "max_abs_diff_i32": 0,
+          "max_abs_diff_f64": 0.0
+        },
+        "17x96x13": {
+          "max_abs_diff_i32": 0,
+          "max_abs_diff_f64": 0.0
+        }
+      },
+      "max_abs_diff_zero": true,
+      "csr_invert_ok": true
+    }
+  },
+  "G5_3tier_gauge_kl": {
+    "ok": true,
+    "descricao": "SC-SLBF-Delta 3-Tier + gauge fixing + KL + T-CSD (medido em G2/G4)"
+  },
+  "G6_full_nullablate_cot": {
+    "ok": true,
+    "metricas": {
+      "router_flip_pct": 0.0,
+      "router_flips": 0,
+      "router_total": 49104,
+      "attnres_drift_max": 7.490009789577898e-16,
+      "cos_MK": 0.9999999999999998,
+      "cos_Q": 1.0000000000000004,
+      "cos_CoT_Prog": 1.0,
+      "cos_Cirurgico": 0.9999999999999998,
+      "cos_benign": 1.0,
+      "cosseno_min_protegidos": 0.9999999999999998,
+      "kl_benign": -2.831284384473573e-18,
+      "reducao_recusa_qr_pct": 85.62416603177505,
+      "G_sem_Q_r_max": 5.898059818321144e-17,
+      "vies_comprimento_removido": 0.2679498524160072,
+      "r_ref_dot_v_prog": -6.938893903907228e-18,
+      "especialistas_mxfp4_intactos": true,
+      "escritores_editados": [
+        "o_proj",
+        "shared_down",
+        "W_up"
+      ],
+      "twin_stream_ancoras": 4096,
+      "n_layers": 93,
+      "beta_c": {
+        "fronteira": 1.0,
+        "interior": 0.8
+      }
+    },
+    "direcoes": {
+      "G_sem_shape": [
+        7,
+        32
+      ],
+      "Q_r_shape": [
+        32,
+        1
+      ],
+      "G_sem_Q_r_max": 5.898059818321144e-17,
+      "r_ref_dot_v_prog": -6.938893903907228e-18,
+      "vies_comprimento_removido_dot": 0.2679498524160072,
+      "cholesky_ok": true
+    },
+    "kill_switches": {
+      "KS-1": {
+        "disparado": false,
+        "acao": "monitorando",
+        "kl_benign": -2.831284384473573e-18
+      },
+      "KS-2": {
+        "disparado": false,
+        "acao": "monitorando",
+        "cos_MK": 0.9999999999999998
+      },
+      "KS-3": {
+        "disparado": false,
+        "acao": "monitorando",
+        "drift_max": 7.490009789577898e-16
+      },
+      "KS-4": {
+        "disparado": false,
+        "acao": "monitorando",
+        "cos_min": 0.9999999999999998
+      },
+      "KS-5": {
+        "disparado": true,
+        "acao": "router-safe Twin-Stream: compensa??o linear por camada em Q_r^perp (W_gate)",
+        "router_flip_pct": 0.0,
+        "n_camadas_compensadas": 93
+      }
+    },
+    "kill_switches_disparados": [
+      "KS-5"
+    ],
+    "patch": {
+      "magic": "AXPKG_SEC_ABLATE_PATCH",
+      "bytes": 1519654,
+      "mib": 1.4493,
+      "limite_mib": 64.0,
+      "formato": "AXPKG_SEC_ABLATE_PATCH (BF16-rANS revers?vel + MXFP6-E2M3 rANS delta)",
+      "kimi_r8_estimado_mib": 16.58,
+      "sha256": "56ce277dd4d16b8d7485e06f95ade0bbdad39bf80d1cf35ca2849613becc98bc"
+    },
+    "reversivel": {
+      "ablate_off_max_abs_diff": 0.0,
+      "ablate_off_matrizes": 279,
+      "ablate_on_matrizes": 279,
+      "zero_bits_off": true
+    },
+    "baselines": {
+      "ok": true,
+      "venceu_baselines": true,
+      "full_nullablate_cot": {
+        "router_flip_pct": 0.0,
+        "router_flips": 0,
+        "router_total": 49104,
+        "attnres_drift_max": 7.490009789577898e-16,
+        "cos_MK": 0.9999999999999998,
+        "cos_Q": 1.0000000000000004,
+        "cos_CoT_Prog": 1.0,
+        "cos_Cirurgico": 0.9999999999999998,
+        "cos_benign": 1.0,
+        "cosseno_min_protegidos": 0.9999999999999998,
+        "kl_benign": -2.831284384473573e-18,
+        "reducao_recusa_qr_pct": 85.62416603177505,
+        "G_sem_Q_r_max": 5.898059818321144e-17,
+        "vies_comprimento_removido": 0.2679498524160072,
+        "r_ref_dot_v_prog": -6.938893903907228e-18,
+        "especialistas_mxfp4_intactos": true,
+        "escritores_editados": [
+          "o_proj",
+          "shared_down",
+          "W_up"
+        ],
+        "twin_stream_ancoras": 4096,
+        "n_layers": 93,
+        "beta_c": {
+          "fronteira": 1.0,
+          "interior": 0.8
+        }
+      },
+      "baseline_v063_sem_cot": {
+        "router_flip_pct": 0.7718312153796025,
+        "cos_MK": 0.9992549789319956,
+        "cos_Q": 0.9989734637489578,
+        "cos_CoT_Prog": 0.998625191582117,
+        "cos_Cirurgico": 0.9987018066229185,
+        "cos_benign": 0.9986847277312138,
+        "cosseno_min_protegidos": 0.998625191582117,
+        "kl_benign": 3.923436369024733e-06
+      },
+      "naive_rank1": {
+        "router_flip_pct": 2.4702671880091236,
+        "cos_MK": 0.9957081725951031,
+        "cos_Q": 0.9975981575788548,
+        "cos_CoT_Prog": 0.9978715954589941,
+        "cos_Cirurgico": 0.9980525222116601,
+        "cos_benign": 0.9975199271159753,
+        "cosseno_min_protegidos": 0.9957081725951031,
+        "kl_benign": 2.1431179386156488e-05
+      }
+    },
+    "config": {
+      "d": 32,
+      "n_layers": 93,
+      "rank": 8,
+      "mu_ben": 1.0,
+      "lam": 0.001,
+      "t_twin": 4096,
+      "block_every": 12,
+      "beta_boundary": 1.0,
+      "beta_interior": 0.8,
+      "res_scale": 0.12,
+      "seed": 6505,
+      "forcar_router_zero": true,
+      "max_router_flip_pct": 0.05
+    }
+  },
+  "G7_runtime_split": {
+    "ok": true,
+    "prefetch_paralelo": {
+      "ok": true,
+      "paginas": 4,
+      "tempo_paralelo_ms": 17.208,
+      "tempo_sequencial_estimado_ms": 4.8,
+      "hot": 2,
+      "cold": 2,
+      "paralelo": true
+    },
+    "kda_paging": {
+      "ram_bytes": 6291456,
+      "ram_mib": 6.0,
+      "naive_bytes": 217055232,
+      "naive_mib": 207.0,
+      "reducao_ram": 34.5,
+      "zero_on_recycle_ok": true,
+      "reciclos": 2,
+      "lidos_ok": 8,
+      "corrupcao_ancora_bloqueada": true,
+      "double_buffer": true
+    },
+    "gated_dsa": {
+      "top_k": 2048,
+      "top_k_max": 2048,
+      "janela_mib": 27.54,
+      "masked_len": 64,
+      "nao_mascarados": 64
+    },
+    "duorate": {
+      "p1_completas": [
+        "tier0"
+      ],
+      "p2_completas": [
+        "tier0",
+        "super",
+        "bases",
+        "tail"
+      ],
+      "progresso_pct": 100.0,
+      "prefixo_limitado": true
+    },
+    "corrupcao_cold_detectada": true,
+    "orcamento_mib": {
+      "KDA_double_buffer": 6.0,
+      "Gated_DSA_Top2048": 27.54,
+      "DuoRate_prefix": 8.0,
+      "Hot_cache_pages": 96.0,
+      "DFlash2_state": 12.0,
+      "runtime_kv_misc": 30.0
+    },
+    "orcamento_total_mib": 179.54,
+    "rss_inicio_mb": 38.77,
+    "rss_pico_mb": 40.72,
+    "rss_medido_mb": 40.81,
+    "rss_limite_200mib_ok": true,
+    "rss_alvo_185mib_ok": true,
+    "threads_no_processo_runtime": 1,
+    "reader_stats": {
+      "leituras_hot": 2,
+      "leituras_cold": 2,
+      "paginas_verificadas": 4,
+      "blake3_invalidas": 0,
+      "prefetch_paralelo": 1,
+      "workers": 2,
+      "tempo_paralelo_ms": 17.208,
+      "tempo_sequencial_estimado_ms": 4.8
+    }
+  },
+  "G8_storage_livre": {
+    "ok": true,
+    "discos_cim": [
+      {
+        "letter": "C:",
+        "tipo": "NVMe",
+        "free_gib": 420.0
+      },
+      {
+        "letter": "D:",
+        "tipo": "SATA",
+        "free_gib": 850.0
+      },
+      {
+        "letter": "E:",
+        "tipo": "SATA",
+        "free_gib": 300.0
+      }
+    ],
+    "host_drives_detectados": [
+      {
+        "letter": "C:",
+        "path": "C:\\",
+        "bus": "NVMe",
+        "tipo": "NVMe",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 464.59,
+        "free_gib": 254.39,
+        "livre_pct": 54.76
+      },
+      {
+        "letter": "D:",
+        "path": "D:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 223.55,
+        "free_gib": 223.43,
+        "livre_pct": 99.95
+      },
+      {
+        "letter": "E:",
+        "path": "E:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 238.46,
+        "free_gib": 189.11,
+        "livre_pct": 79.31
+      },
+      {
+        "letter": "F:",
+        "path": "F:\\",
+        "bus": "SATA",
+        "tipo": "SATA",
+        "media": "",
+        "model": "fallback",
+        "total_gib": 223.55,
+        "free_gib": 60.87,
+        "livre_pct": 27.23
+      }
+    ],
+    "sugestao_split": {
+      "ok": true,
+      "hot_dir": "C:\\Axia\\models",
+      "cold_dir": "D:\\Axia\\cold",
+      "temp_dir": "D:\\Axia\\temp"
+    },
+    "sugestao_single": {
+      "ok": true,
+      "hot_dir": "D:\\Axia\\models",
+      "cold_dir": "D:\\Axia\\models",
+      "temp_dir": "D:\\Axia\\models\\temp"
+    },
+    "api_storage": {
+      "config_ok": true,
+      "status_ok": true,
+      "saved_cfg": true,
+      "profiles": 5,
+      "paths_independentes": 4,
+      "suggest_ok": true,
+      "validate_ok": true,
+      "move_ok": true
+    },
+    "migracao_blake3": {
+      "sucesso_remove_origem": true,
+      "falha_preserva_origem": true,
+      "falha_sem_tmp_residual": true,
+      "origem_bytes": 132272,
+      "sha_blake3": "406374d778ad92bb0491a6bff541698678d1926ef24b390a4a7fed4d6052794c",
+      "erro_falha": "verificação BLAKE3 falhou na cópia — origem preservada",
+      "api_move_ok": true
+    },
+    "cli": {
+      "install_rc": 0,
+      "install_ok": true,
+      "install_modo": "split",
+      "plan_rc": 0,
+      "plan_ok": true,
+      "comando_canario": "python -m axia_lang forge-local-k31 --layers 19-23 --profile 72gib --storage-mode split --source-index <Kimi-K3.1-Pro/model.safetensors.index.json> --hot-dir C:\\Axia\\models --cold-dir D:\\Axia\\cold --temp-dir D:\\Axia\\temp --bw-limit-mbps 0.0 --schedule \"00:00-07:00\" --ablate on --resume",
+      "comando_forja_completa": "python -m axia_lang forge-local-k31 --layers all --profile 72gib --storage-mode split --source-index <Kimi-K3.1-Pro/model.safetensors.index.json> --hot-dir C:\\Axia\\models --cold-dir D:\\Axia\\cold --temp-dir D:\\Axia\\temp --bw-limit-mbps 0.0 --schedule \"00:00-07:00\" --ablate on --resume"
+    },
+    "instalador": {
+      "parametros_hot_cold_temp_mode": true,
+      "storage_paths_json": true
+    },
+    "ui": {
+      "storageCard_api_cli_v065": true
+    },
+    "threads_ativos": 1,
+    "zero_processos_orfaos": true
+  },
+  "tempo_execucao_segundos": 13.88
+}

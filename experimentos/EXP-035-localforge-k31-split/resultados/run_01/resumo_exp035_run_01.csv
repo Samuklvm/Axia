@@ -1,0 +1,14 @@
+portao,nome,ok,metrica_principal,valor,limite_alvo
+G1,Split 72 GiB Hot NVMe + Cold SATA + espaço 10%,True,total_gib,71.99,<= 72.0
+G1b,Validação de espaço margem 10%,True,margem_pct,10.0,>= 10%
+G2,SC-SLBF-Delta erro quadrático (vs REAP/HC-SMoE),True,erro_quad,0.03321556395981762,< 0.4710
+G2b,Tier-0 3 bandas total estimado,True,total_gib,30.3,30.30
+G3,Retomada pós-SIGKILL 0 bits divergentes,True,bits_divergentes,0,0
+G4,Kernels 0-MUL AVX2+WGSL bit-exatos 8192 pares,True,max_abs_diff,0.0,0.0
+G5,SC-SLBF-Delta 3-Tier + gauge + KL,True,slots_vivos,896,896
+G6,Full-NullAblate-CoT router flip %,True,router_flip_pct,0.0,<= 0.05
+G6b,Full-NullAblate-CoT reversível off max_abs_diff,True,max_abs_diff,0.0,0.0
+G7,Runtime Split RSS pico (MiB),True,rss_pico_mb,40.72,<= 200 (alvo 185)
+G7b,KDA double-buffer RAM (MiB),True,ram_mib,6.0,6.00 vs 207.00
+G8,Storage livre + migração BLAKE3,True,migracao_sucesso,True,True
+ALL,EXP-035 8 portões,True,gates_ok,8/8,8/8

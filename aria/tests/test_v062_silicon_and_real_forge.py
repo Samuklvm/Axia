@@ -254,24 +254,26 @@ def test_versao_0_6_2_sincronizada_e_notas_quatro_idiomas():
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.6.4"
-    assert aria.__version__ == "0.6.4"
-    assert sistema.AXIA_VERSION == "0.6.4"
-    assert sistema.versao() == "0.6.4"
-    assert 'version = "0.6.4"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.6.5"
+    assert aria.__version__ == "0.6.5"
+    assert sistema.AXIA_VERSION == "0.6.5"
+    assert sistema.versao() == "0.6.5"
+    assert 'version = "0.6.5"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.2.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
     for tok in ("Vega 7", "wgpu", "EXP-029d", "EXP-029e", "Axia Engine", "Kimi-K3.1-Pro", "256 KiB", "200 MiB"):
         assert tok in notes, tok
-    notes4 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.4.md").read_text(encoding="utf-8")
+    notes5 = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.5.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
-        assert f"<!-- lang:{lang} -->" in notes4 and f"<!-- /lang:{lang} -->" in notes4
-    for tok in ("DPAPI", "Segredo", "EXP-034", "GitHub", "SonarCloud", "OraculoSARIF", "RepoEngineer",
-                "Radar", "0/10", "12/12", "ChronoBoot"):
-        assert tok in notes4, tok
+        assert f"<!-- lang:{lang} -->" in notes5 and f"<!-- /lang:{lang} -->" in notes5
+    for tok in ("EXP-035", "LocalForge", "SC-SLBF-Delta", "MXFP6", "0-MUL", "Full-NullAblate-CoT",
+                "Split", "72 GiB", "KDA", "BLAKE3", "NVMe", "SATA", "200 MiB"):
+        assert tok in notes5, tok
     for f in ("README.md", "README.en.md", "README.ja.md", "README.zh-CN.md"):
         txt = (REPO_ROOT / f).read_text(encoding="utf-8")
         assert "v0.6.2" in txt and "RELEASE_NOTES_v0.6.2.md" in txt, f
         assert "v0.6.3" in txt and "RELEASE_NOTES_v0.6.3.md" in txt, f
         assert "v0.6.4" in txt and "RELEASE_NOTES_v0.6.4.md" in txt, f
+        assert "v0.6.5" in txt and "RELEASE_NOTES_v0.6.5.md" in txt, f
+        assert "forge-local-k31" in txt and "--layers 19-23" in txt and "--storage-mode split" in txt, f

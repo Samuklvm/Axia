@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>A linguagem com aritmética 0-MUL, proveniência formal e UI declarativa — e o primeiro aplicativo desktop real escrito 100% em Axia.</b></p>
-<p align="center">Release atual: <b>v0.6.4</b> · <b>Cofre Windows DPAPI</b> + <code>Segredo&lt;T&gt;</code>, conectores reais <b>GitHub + SonarCloud</b> (<code>OraculoSARIF 2.1.0</code>), <b>RepoEngineer</b> Manual/Automático (<code>Unico&lt;MandatoUsuario&gt;</code> + <code>ChronoBoot</code>), <b>Radar Proativo</b> e <code>EXP-034</code> (<code>0/10</code> vazamentos · <code>12/12</code> bloqueios adversariais).</p>
+<p align="center">Release atual: <b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> Split NVMe+SATA 72 GiB, kernels <b>MXFP6/T-CSD 0-MUL</b> (AVX2 + Vega 7 WGSL), compressor <b>SC-SLBF-Delta 3-Tier</b>, <b>Full-NullAblate-CoT</b> reversível, runtime <code>.axpkg-v6.5</code> com KDA ≤ 200 MiB e <b>Storage Livre</b> multi-SSD com migração BLAKE3 (<code>EXP-035</code> 8/8).</p>
 
 ---
 
@@ -67,6 +67,12 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.5 — Axia-LocalForge-K3.1 Split NVMe+SATA (72 GiB), MXFP6/T-CSD 0-MUL, SC-SLBF-Delta, Full-NullAblate-CoT, Runtime KDA ≤ 200 MiB e Storage Livre (EXP-035)
+
+- **Storage Livre multi-SSD ([`axia_engine/storage_layout.py`](axia_engine/storage_layout.py), [`aria/core/storage.ax`](aria/core/storage.ax)):** layout persistente em `%LOCALAPPDATA%\Axia\storage_paths.json` (overrides `AXIA_STORAGE_CONFIG`, `AXIA_HOME`, `AXIA_HOT_DIR`, `AXIA_COLD_DIR`, `AXIA_TEMP_DIR`), detecção de discos Windows via PowerShell/CIM (`NVMe`/`SATA`/`HDD`), sugestão automática `split` (Hot NVMe + Cold/Temp SATA) ou `single`, validação de espaço com margem de **10%** e migração transacional de cartuchos com verificação **BLAKE3** pós-cópia (qualquer falha preserva a origem). API `/api/storage/*`, CLI `axia install --detect` / `--suggest --save` (`--install-dir`, `--hot-dir`, `--cold-dir`, `--temp-dir`, `--storage-mode split|single`, `--profile 72gib`), UI **Configurações → Armazenamento e Instalação** (`storageCard`) e instalador com `-InstallDir/-HotDir/-ColdDir/-TempDir/-StorageMode` gravando `storage_paths.json`.
+- **Kernels 0-MUL + compressor 3-Tier ([`axia_engine/mx6_tcsd.py`](axia_engine/mx6_tcsd.py), [`axia_engine/csrc/axia_mx6_tcsd_avx2.c`](axia_engine/csrc/axia_mx6_tcsd_avx2.c), [`axia_engine/shaders/mxfp6_tiled_wgpu.wgsl`](axia_engine/shaders/mxfp6_tiled_wgpu.wgsl), [`axia_forge/sc_slbf_delta.py`](axia_forge/sc_slbf_delta.py), [`axia_forge/surgical_tier0.py`](axia_forge/surgical_tier0.py)):** `MXFP6-E2M3`/`MXFP6-E3M2`/`T-CSD` em AVX2 (assembly auditado `mul_instructions_total = 0`, 89 linhas `ymm`) e WGSL Vega 7 (`mul_ops = 0`, `workgroup_size(64)` + LUT em LDS), GEMM tiled `i32`/`f64` exato, **8.192 pares com `max_abs_diff == 0.0`** vs FP64; compressor **SC-SLBF-Delta 3-Tier** com Tier-0 lossless `30,30 GiB` (FWHT 0-MUL + BF16-rANS), bases espectrais, gauge fixing `3r²`, MXFP4-rANS, 896 slots vivos e KL training-free — erro quadrático `0,0332` vs REAP `0,4710` / HC-SMoE `0,3079` e cosseno `0,9836` vs `0,7274` / `0,8319`.
+- **Forja local e runtime ([`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py), [`axia_forge/full_nullablate_cot.py`](axia_forge/full_nullablate_cot.py), [`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)):** `python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --source-index <model.safetensors.index.json>` (canário L19–L23) e `--layers all` (forja completa 72 GiB Split: Hot `58,54 GiB` NVMe + Cold `13,48 GiB` SATA + meta `0,22 GiB`); loop `FETCH → FORWARD → ABLATE_KS → COMPRESS → APPEND_PAGES → FSYNC_STATE → UNLINK_SHARD`, `AsyncShardFetcher` janela 2 / trava 48 GiB / token-bucket / HTTP Range, páginas seladas 256 KiB + manifesto Merkle BLAKE3, retomada `--resume` pós-SIGKILL com **0 bits divergentes**; **Full-NullAblate-CoT** reversível (`--ablate off` `max_abs_diff = 0.0`, `0,00%` router flip, drift `7,5e-16`, cosseno `1.000000`, KL `0`, redução de recusa `85,62%`, patch `1,45 MiB`, KS-5 router-safe); runtime Split com KDA double-buffer **`6,00 MiB` vs `207,00 MiB`** (zero-on-recycle, âncora BLAKE3 por token), DSA Top-2048 `27,54 MiB`, DuoRate prefixo e orçamento **`179,54 MiB ≤ 185 MiB`** (limite `200 MiB`, RSS pico `40,7 MiB`). `EXP-035`: **`8/8` portões** — [`EXP-035 run_01`](experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md). Notas completas: [`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md).
 
 ## v0.6.4 — Cofre Windows DPAPI + Conectores GitHub/SonarCloud, RepoEngineer Manual/Automático, Radar Proativo e EXP-034
 
@@ -226,7 +232,7 @@ texto_seguro(baixar_update()); // OK: escapado/sanitizado
 
 ## Requisitos, Limitações Honestas & Transparência
 
-- **Estado:** pré-alpha **`v0.6.4`**. A linguagem, o verificador, o compilador auto-hospedado e o app desktop são reais e testados, mas a sintaxe/ABI ainda podem evoluir antes do `v1.0`.
+- **Estado:** pré-alpha **`v0.6.5`**. A linguagem, o verificador, o compilador auto-hospedado e o app desktop são reais e testados, mas a sintaxe/ABI ainda podem evoluir antes do `v1.0`.
 - **Host de bootstrap:** compilador/verificador/runtime em Python 3.10+ e microkernels em C AVX2 (DLLs Windows x64). Em Linux/macOS o fallback NumPy Q16.16 é bit-a-bit equivalente, porém mais lento; compilação C nativa está pronta para Windows x64.
 - **App desktop:** `janela.abrir` usa WebView2 via `pywebview` quando instalado; sem ele há fallback automático para navegador padrão (`--app`/`--headless` para CI). Zero Electron, zero Node/npm.
 - **LLM local:** `Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf` (~0,99 GB) vive em `.cache_models/` (nunca versionado; nenhum `.gguf` rastreado). Sem o modelo, o app opera em System 1 determinístico e `--no-llm` responde com abstenção honesta (0 alucinação).

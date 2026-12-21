@@ -883,7 +883,7 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (strcmp(argv[1], "version") == 0) {
-        printf("axia_c0 0.6.4\n");
+        printf("axia_c0 0.6.5\n");
         return 0;
     }
     if (strcmp(argv[1], "hash") == 0 && argc >= 3) {
