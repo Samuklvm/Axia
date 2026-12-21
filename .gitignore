@@ -31,8 +31,17 @@ axia_native/build/
 .cache_models/
 *.gguf
 *.axpkg
-*.safetensors
+*.axpkg.hot
+*.axpkg.cold
 *.axpkg.part
+*.safetensors
+*.dll
+*.bin
+*.incomplete
+forge.state
+*.forge.state
+forge_progress.json
+forge.pause
 
 # Saidas de execucoes .ax / chat
 axia_lang_out/

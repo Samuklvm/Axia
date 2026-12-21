@@ -41,4 +41,8 @@ def aria_isolate_real_db(tmp_path, monkeypatch):
     monkeypatch.setenv("ARIA_DB_PATH", str(db_path))
     monkeypatch.setenv("ARIA_CONFIG_PATH", str(config_path))
     monkeypatch.setenv("ARIA_TEST_ISOLATED", "1")
-    return {"data_dir": data_dir, "db_path": db_path, "config_path": config_path}
+    # v0.6.6: isola também storage_paths.json e cofre DPAPI (nunca tocam o usuário real)
+    monkeypatch.setenv("AXIA_STORAGE_CONFIG", str(iso / "storage_paths.json"))
+    monkeypatch.setenv("AXIA_VAULT_PATH", str(iso / "vault.dpapi"))
+    return {"data_dir": data_dir, "db_path": db_path, "config_path": config_path,
+            "storage_config": iso / "storage_paths.json", "vault_path": iso / "vault.dpapi"}

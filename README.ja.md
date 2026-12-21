@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>0-MUL 演算、形式的プロヴェナンス、宣言的 UI を備えた言語 —— そして Axia だけで書かれた初の本物のデスクトップアプリ。</b></p>
-<p align="center">現行リリース：<b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> カーネル（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> コンプレッサ、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB の <code>.axpkg-v6.5</code> ランタイム、BLAKE3 移行付きマルチ SSD <b>自由ストレージ</b>（<code>EXP-035</code> 8/8）。</p>
+<p align="center">現行リリース：<b>v0.6.6</b> · <b>全面硬化作戦</b>（実ストリーミング safetensors フォージ、MX4Engine 統合 ≤ 200 MiB、スタブ排除、<b>EXP-036</b>）· ベース <b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> カーネル（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> コンプレッサ、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB の <code>.axpkg-v6.5</code> ランタイム、BLAKE3 移行付きマルチ SSD <b>自由ストレージ</b>（<code>EXP-035</code> 8/8）。</p>
 
 ---
 
@@ -67,6 +67,13 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.6 — 全面硬化作戦：実ストリーミング `Safetensors` フォージ、`MX4Engine` 統合 ≤ 200 MiB、スタブ排除とハードニング（`EXP-036`）
+
+- **実ストリーミングフォージ（[`axia_forge/hf_stream.py`](axia_forge/hf_stream.py)、[`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py)）：** 公式 `weight_map` パーサ、mmap/seek `StreamingSafetensorsReader`、2 パス `SC-SLBF-Delta`、ベクトル化 `SurgicalTier0`（FWHT 0-MUL/0-DIV）、`--ablate off`、強化 `AsyncShardFetcher`（206/`Content-Range`・HEAD・再試行）、DPAPI 任意 `HF_TOKEN`、`<II>` ページと BLAKE3 再検証 `--resume`。暗黙の合成フォールバックなし。詳細は [`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)。
+- **統合された正直なエンジン（[`axia_engine/mx4_chat_adapter.py`](axia_engine/mx4_chat_adapter.py)、[`axia_engine/mx4_runtime.py`](axia_engine/mx4_runtime.py)、[`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)）：** `LLMBridgeRuntime` が `llama_gguf`（Dolphin 1.5B、約 1.2 GB、**0-MUL ではない**）と `axia_mx4_0mul`（AXK3、0-MUL カーネル、RSS ≤ 200 MiB）を切替。固定 2 スレッドプール、`float16` KV、shift-add 0-MUL `GatedDSATop2048`、長さ明示 KDA、絶対 DuoRate。0-MUL は MX4Native カーネルのみ（注意/RMSNorm/RoPE/サンプリングはホスト NumPy）。監査は MUL と DIV の両方を報告（旧 Q16 v6：23 DIV、EXP-016：10 DIV）。
+- **並行性/ストリーミング/状態/スタブ排除：** 推論中の Portal ロック解放、実トークン SSE とキャンセル、DBSP 永続化、添付永続化、ChronoBoot が検証して DBSP/セッション復元、`/api/forge/trigger` が実ジョブ起動（`/api/forge/job`）、Sub-Aria/ローカル検証、Duet ローカル実検証、CIM NVMe/SATA 修正、Axia-Mesh レート制限/ロックアウトと DPAPI 永続 X25519 アイデンティティ、GitHub Device Flow プレースホルダ除去、HF トークン保管庫、RepoEngineer 任意ローカル LLM パッチ、`axia ui` は実 Portal、検索/パレット修正、Google/Mimi/Sandbox の見せかけ削除。
+- **証拠（`EXP-036`、3/3）：** ローカル Qwen2.5-0.5B 実フォージで resume 時の注入破損検出・合成フォールバックなし、クリーンなサブプロセスで実 `axia_mx4_0mul` チャット RSS ≤ 200 MiB、推論中 `/api/status` < 50 ms、DBSP 永続、Mesh ロックアウト、実 CIM。`forge-local-k31`、`--layers 19-23`、`--storage-mode split` 互換維持。
 
 ## v0.6.5 — Axia-LocalForge-K3.1 NVMe+SATA Split（72 GiB）、MXFP6/T-CSD 0-MUL、SC-SLBF-Delta、Full-NullAblate-CoT、KDA ≤ 200 MiB ランタイム、自由ストレージ（EXP-035）
 

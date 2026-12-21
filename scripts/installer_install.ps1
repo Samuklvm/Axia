@@ -30,7 +30,7 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         "--storage-mode" { $StorageMode = $v; $i++ }
     }
 }
-$Version = "0.6.5"
+$Version = "0.6.6"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }
@@ -89,11 +89,29 @@ if ($LASTEXITCODE -ne 0) { throw "falha ao validar a instalacao embutida (codigo
 $Entry = Join-Path $InstallDir "app\aria\app\aria_desktop.ax"
 if (-not (Test-Path $Entry)) { throw "entrada do Aria Studio ausente: $Entry" }
 
-# v0.6.5 - Seletor livre de instalacao/armazenamento (App/Hot/Cold/Temp, split NVMe+SATA)
+# v0.6.6 - Seletor livre de instalacao/armazenamento (App/Hot/Cold/Temp, split NVMe+SATA)
+# Detecta NVMe/SATA via CIM (storage_layout.detect_windows_drives + suggest_layout) antes dos defaults.
 $Mode = if ($StorageMode -and ($StorageMode.ToLower() -in @("split", "single"))) { $StorageMode.ToLower() } else { "split" }
+if ((-not $HotDir) -or (-not $ColdDir) -or (-not $TempDir)) {
+    try {
+        $prevPyPath = $env:PYTHONPATH
+        $env:PYTHONPATH = Join-Path $InstallDir "app"
+        $sugJs = & $Py -c "import json; from axia_engine import storage_layout as SL; d=SL.detect_windows_drives(); s=SL.suggest_layout(d, storage_mode='$Mode', profile='72gib'); print(json.dumps(s.get('layout') or {}))" 2>$null | Select-Object -Last 1
+        $env:PYTHONPATH = $prevPyPath
+        if ($sugJs) {
+            $sug = $sugJs | ConvertFrom-Json
+            if ((-not $HotDir) -and $sug.hot_dir) { $HotDir = [string]$sug.hot_dir }
+            if ((-not $ColdDir) -and $sug.cold_dir) { $ColdDir = [string]$sug.cold_dir }
+            if ((-not $TempDir) -and $sug.temp_dir) { $TempDir = [string]$sug.temp_dir }
+        }
+    } catch { Write-Host "[storage] deteccao CIM falhou; usando defaults explicitos" }
+}
 if (-not $HotDir) { $HotDir = if ($Mode -eq "split") { Join-Path $env:LOCALAPPDATA "Axia\models" } else { Join-Path $InstallDir "models" } }
 if (-not $ColdDir) { $ColdDir = if ($Mode -eq "split") { Join-Path $InstallDir "cold" } else { $HotDir } }
 if (-not $TempDir) { $TempDir = Join-Path $ColdDir "temp" }
+if ($Mode -eq "split" -and $HotDir.Length -ge 2 -and $ColdDir.Length -ge 2 -and ($HotDir.Substring(0,2).ToLower() -eq $ColdDir.Substring(0,2).ToLower())) {
+    Write-Warning ("HotDir e ColdDir estao no mesmo volume (" + $HotDir.Substring(0,2) + "); Split NVMe+SATA ideal exige volumes distintos.")
+}
 foreach ($d in @($InstallDir, $HotDir, $ColdDir, $TempDir)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 $StorageCfg = if ($env:AXIA_STORAGE_CONFIG) { $env:AXIA_STORAGE_CONFIG } else { Join-Path $env:LOCALAPPDATA "Axia\storage_paths.json" }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $StorageCfg) | Out-Null

@@ -16,19 +16,21 @@ fn principais() -> Unit @ cpu {
     let cortex = atrator.abrir(dll="axia_q16_v6.dll", parametros="run_04/model_params_v4.npz", mul=0);
     let llm = ponte.llm_local(modelo="Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", temperatura=0.45, top_p=0.9, seed=42, max_tokens=420, timeout=30s);
 
-    // Fatos trusted iniciais no DBSP bitemporal (rollback de demonstração)
-    let d1 = parser.extrair_delta("cfg.porta_api = 9090", fonte="trusted", turno_id=1);
-    estado.aplicar(d1, gate.aprovar(d1));
-    memoria.anexar("cfg.porta_api = 9090");
-    let d2 = parser.extrair_delta("cfg.porta_api = 8443", fonte="trusted", turno_id=2);
-    estado.aplicar(d2, gate.aprovar(d2));
-    memoria.anexar("cfg.porta_api = 8443");
-    let d3 = parser.extrair_delta("cfg.timeout_api = 30", fonte="trusted", turno_id=3);
-    estado.aplicar(d3, gate.aprovar(d3));
-    memoria.anexar("cfg.timeout_api = 30");
-    let d4 = parser.extrair_delta("sys.policy = strict-v2", fonte="trusted", turno_id=4);
-    estado.aplicar(d4, gate.aprovar(d4));
-    memoria.anexar("sys.policy = strict-v2");
+    // Fatos trusted iniciais no DBSP bitemporal (somente no primeiro boot; depois reidrata do log persistente)
+    se contar_lista(estado.chaves()) == 0 {
+        let d1 = parser.extrair_delta("cfg.porta_api = 9090", fonte="trusted", turno_id=1);
+        estado.aplicar(d1, gate.aprovar(d1));
+        memoria.anexar("cfg.porta_api = 9090");
+        let d2 = parser.extrair_delta("cfg.porta_api = 8443", fonte="trusted", turno_id=2);
+        estado.aplicar(d2, gate.aprovar(d2));
+        memoria.anexar("cfg.porta_api = 8443");
+        let d3 = parser.extrair_delta("cfg.timeout_api = 30", fonte="trusted", turno_id=3);
+        estado.aplicar(d3, gate.aprovar(d3));
+        memoria.anexar("cfg.timeout_api = 30");
+        let d4 = parser.extrair_delta("sys.policy = strict-v2", fonte="trusted", turno_id=4);
+        estado.aplicar(d4, gate.aprovar(d4));
+        memoria.anexar("sys.policy = strict-v2");
+    }
 
     // Registro modular (5 slots) + plugins locais .ax verificados pelo axia check
     inicializar_registro();
@@ -57,7 +59,7 @@ fn principais() -> Unit @ cpu {
     // Janela nativa WebView2 (pywebview); fallback automático navegador/headless.
     // Ao fechar, Runtime garante parada do servidor + Modo Soneca do llama-server.
     let modo: Texto = janela.abrir(
-        "Aria Studio — Axia v0.6.5",
+        "Aria Studio — Axia v0.6.6",
         url,
         largura=1280,
         altura=820,

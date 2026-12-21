@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>A language with 0-MUL arithmetic, formal provenance and declarative UI — and the first real desktop app written 100% in Axia.</b></p>
-<p align="center">Current release: <b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split, <b>MXFP6/T-CSD 0-MUL</b> kernels (AVX2 + Vega 7 WGSL), <b>SC-SLBF-Delta 3-Tier</b> compressor, reversible <b>Full-NullAblate-CoT</b>, <code>.axpkg-v6.5</code> runtime with KDA ≤ 200 MiB and multi-SSD <b>Free Storage</b> with BLAKE3 migration (<code>EXP-035</code> 8/8).</p>
+<p align="center">Current release: <b>v0.6.6</b> · <b>Total Hardening Operation</b> (real streaming safetensors forge, MX4Engine integrated ≤ 200 MiB, zero stubs, <b>EXP-036</b>) · base <b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split, <b>MXFP6/T-CSD 0-MUL</b> kernels (AVX2 + Vega 7 WGSL), <b>SC-SLBF-Delta 3-Tier</b> compressor, reversible <b>Full-NullAblate-CoT</b>, <code>.axpkg-v6.5</code> runtime with KDA ≤ 200 MiB and multi-SSD <b>Free Storage</b> with BLAKE3 migration (<code>EXP-035</code> 8/8).</p>
 
 ---
 
@@ -67,6 +67,13 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.6 — Total Hardening Operation: Real Streaming `Safetensors` Forge, `MX4Engine` Integrated ≤ 200 MiB, Zero Stubs and Hardening (`EXP-036`)
+
+- **Real streaming forge ([`axia_forge/hf_stream.py`](axia_forge/hf_stream.py), [`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py)):** official `model.safetensors.index.json` parser (`weight_map`), mmap/seek `StreamingSafetensorsReader`, 2-pass `SC-SLBF-Delta`, vectorized `SurgicalTier0` (FWHT 0-MUL/0-DIV), `--ablate off` (`off_pretrained_checkpoint`), hardened `AsyncShardFetcher` (HTTP 206/`Content-Range`, HEAD, retry), optional DPAPI `HF_TOKEN`, `<II>` pages and BLAKE3-verified `--resume`; no silent synthetic fallback. See [`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md).
+- **Integrated, honest engine ([`axia_engine/mx4_chat_adapter.py`](axia_engine/mx4_chat_adapter.py), [`axia_engine/mx4_runtime.py`](axia_engine/mx4_runtime.py), [`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)):** `LLMBridgeRuntime` selects `llama_gguf` (Dolphin 1.5B, ~1.2 GB, **not 0-MUL**) or `axia_mx4_0mul` (AXK3 cartridge, 0-MUL kernel, RSS ≤ 200 MiB); fixed 2-thread pool, `float16` KV, shift-add 0-MUL `GatedDSATop2048`, explicit-length KDA, absolute DuoRate. `llama_gguf` is not 0-MUL; 0-MUL applies to MX4Native kernels (attention/RMSNorm/RoPE/sampling in host NumPy). Auditors report both MUL **and** DIV (legacy Q16 v6: 23 DIV; EXP-016 engine: 10 DIV).
+- **Concurrency, streaming, state and no more stubs:** Portal lock released during inference (`portal_io_window`), real token-by-token SSE with cancellation, persistent DBSP in `.aria/desktop/dbsp_ops.jsonl`, persisted attachments, ChronoBoot validates `snapshot_digest` and restores DBSP/session, `/api/forge/trigger` → real job (`/api/forge/job`), Sub-Arias/local verifier, Duet real local verification, CIM NVMe/SATA fixed (`Get-Partition -DiskNumber`), Axia-Mesh rate-limit/lockout and DPAPI-persisted X25519 identity, GitHub Device Flow without placeholder, HF token in vault, RepoEngineer local-LLM patch generation (opt-in), `axia ui` on real Portal, search/palette fixed, Google/Mimi/Sandbox façades removed.
+- **Evidence (`EXP-036`, 3/3):** real local Qwen2.5-0.5B forge with injected corruption detected on resume and zero synthetic fallback; real `axia_mx4_0mul` chat in a clean subprocess with RSS ≤ 200 MiB; `/api/status` < 50 ms during inference, persistent DBSP, Mesh lockout, real CIM. `forge-local-k31` compatibility kept; `--layers 19-23` and `--storage-mode split` remain documented.
 
 ## v0.6.5 — Axia-LocalForge-K3.1 NVMe+SATA Split (72 GiB), MXFP6/T-CSD 0-MUL, SC-SLBF-Delta, Full-NullAblate-CoT, KDA ≤ 200 MiB Runtime and Free Storage (EXP-035)
 

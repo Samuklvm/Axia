@@ -1,0 +1,264 @@
+{
+  "experimento": "EXP-036",
+  "versao": "0.6.6",
+  "titulo": "Hardening Total: Forja Streaming Safetensors Real, MX4Engine Integrado <=200MiB e Zero Stubs",
+  "timestamp_utc": "2026-12-21T06:00:32+00:00",
+  "ok": true,
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "rss_processo_mb": 68.42
+  },
+  "G1_forja_real_streaming": {
+    "ok": true,
+    "fonte": "safetensors_real_local",
+    "modelo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "schema_invalido_rejeitado": true,
+    "erro_schema": "índice sem 'weight_map' nem 'layers' válidos: recusando fallback sintético (use allow_synthetic=True explicitamente em testes unitários)",
+    "paginas_bordas_ok": true,
+    "pausa_camada0": true,
+    "segundos_forja": 24.6,
+    "layers_done": [
+      0,
+      1
+    ],
+    "fonte_pipeline": "safetensors_real",
+    "resume_info": {
+      "recuperado_ate": null,
+      "paginas_validadas": 2,
+      "paginas_corrompidas": 9,
+      "truncou": true,
+      "corrupt": true,
+      "forcou_reset": true
+    },
+    "resume_detectou_corrupcao": true,
+    "resume_paginas_corrompidas": 9,
+    "zero_fallback_sintetico": true,
+    "ram_pico_mb": 416.24,
+    "ram_limite_6gib_ok": true,
+    "hot_bytes": 4718592,
+    "cold_bytes": 1048576,
+    "hot_paginas": 18,
+    "cold_paginas": 4,
+    "paginas_hot_validas_pct": 100.0,
+    "paginas_cold_validas_pct": 100.0,
+    "tensores_camada0": 12,
+    "grupos": [
+      {
+        "grupo": "2d:896x4864",
+        "n_matrizes": 1,
+        "K_bases": 1,
+        "passes": 2,
+        "cosseno": 0.99266,
+        "bytes_raw_bf16": 8716288,
+        "bytes": 2318329
+      },
+      {
+        "grupo": "2d:4864x896",
+        "n_matrizes": 2,
+        "K_bases": 1,
+        "passes": 2,
+        "cosseno": 0.99296,
+        "bytes_raw_bf16": 17432576,
+        "bytes": 4636653
+      },
+      {
+        "grupo": "2d:128x896",
+        "n_matrizes": 2,
+        "K_bases": 1,
+        "passes": 2,
+        "cosseno": 0.99307,
+        "bytes_raw_bf16": 458752,
+        "bytes": 122949
+      },
+      {
+        "grupo": "2d:896x896",
+        "n_matrizes": 2,
+        "K_bases": 1,
+        "passes": 2,
+        "cosseno": 0.99242,
+        "bytes_raw_bf16": 3211264,
+        "bytes": 854901
+      }
+    ],
+    "temps_final_bytes": 0,
+    "ablate": "off_pretrained_checkpoint",
+    "manifest_blake3": "c33aa55a3e28f3fa2f9959a000d7e12553817080653ebae6fcb46ff37e4bde09",
+    "bytes_escritos_total": 0,
+    "segundos_rss": 63.91
+  },
+  "G2_mx4_integrado": {
+    "ok": true,
+    "chat_ok": true,
+    "resposta": "4",
+    "segundos_chat": 8.24,
+    "rss_pico_mb": 156.64,
+    "rss_limite_200mib_ok": true,
+    "motor": {
+      "ok": true,
+      "motor": "axia_mx4_0mul",
+      "motor_configurado": "axia_mx4_0mul",
+      "cerebro_local_ativo": "proxy_k31_exp029d.axpkg",
+      "alvo": "C:\\Users\\samue\\Documents\\descobertas computacionais\\open code\\axia\\.cache_models\\proxy_k31_exp029d.axpkg",
+      "erro": null,
+      "rotulo": "Axia Engine MX4 0-MUL (kernel) · cartucho paginado 256 KiB",
+      "nota_honesta": "llama_gguf usa llama.cpp com MUL; axia_mx4_0mul é 0-MUL apenas nos kernels MX4Native (atenção/RMSNorm/RoPE/amostragem em NumPy host)",
+      "rss_pico_mb": 130.8,
+      "cache_mib": 24.0
+    },
+    "motor_axia_mx4_0mul": true,
+    "pool_threads": 2,
+    "pool_threads_le_2": true,
+    "prefetch_tasks": 48,
+    "cache_mib": 24.0,
+    "zero_mul_kernel_apenas": true,
+    "gated_dsa": {
+      "audit": {
+        "mul_ops": 0,
+        "div_ops": 0,
+        "zero_mul": true,
+        "zero_div": true,
+        "modo": "shift_add_fixed_exato_53bits"
+      },
+      "zero_mul_gate_verdadeiro": true,
+      "precisao_max_diff": 0.0
+    },
+    "kda_binario": {
+      "ok": true,
+      "len": 6,
+      "esperado_len": 6
+    },
+    "duorate_absoluto": {
+      "p1": 50,
+      "p2": 110,
+      "p_back": 50,
+      "modo": "absoluto"
+    },
+    "hotcold": {
+      "ok": true,
+      "paralelo": true,
+      "tempo_paralelo_ms": 13.161,
+      "tempo_sequencial_real_ms": 0.762,
+      "medicao_real": true,
+      "workers": 2,
+      "pool_persistente": true
+    }
+  },
+  "G3_hardening": {
+    "ok": true,
+    "cim_real": {
+      "ok": true,
+      "drives": [
+        {
+          "letter": "C:",
+          "tipo": "NVMe",
+          "model": "KINGSTON SNV2S500G",
+          "free_gib": 254.12
+        },
+        {
+          "letter": "D:",
+          "tipo": "SATA",
+          "model": "ADATA SU650",
+          "free_gib": 223.43
+        },
+        {
+          "letter": "E:",
+          "tipo": "SATA",
+          "model": "SSD 256GB",
+          "free_gib": 189.11
+        },
+        {
+          "letter": "F:",
+          "tipo": "SATA",
+          "model": "KINGSTON SA400S37240G",
+          "free_gib": 60.87
+        }
+      ],
+      "c_nvme": true,
+      "def_sata": true,
+      "fallback_usado": false
+    },
+    "dbsp_persistente": {
+      "ok": true,
+      "ops_file": "C:\\Users\\samue\\AppData\\Local\\Temp\\exp036_0w3pspfj\\g3\\dbsp_wd\\.aria\\desktop\\dbsp_ops.jsonl",
+      "ops_bytes": 346,
+      "hash_igual_apos_restart": true,
+      "valores": true,
+      "restaurar_por_hash_ok": true
+    },
+    "mesh_hardening": {
+      "ok": true,
+      "fingerprint_persistente": true,
+      "fingerprint": "a64ba4207f88b700922aabfe",
+      "tentativas_aceitas": 0,
+      "lockouts": 1,
+      "bloqueios_apos_lockout": 1,
+      "max_falhas": 5,
+      "stats": {
+        "handshakes_failed": 5,
+        "rx_rejected_aead": 5,
+        "rx_locked_out": 1,
+        "handshake_lockouts": 1
+      }
+    },
+    "concorrencia": {
+      "ok": true,
+      "amostras_status_ms": [
+        24.28,
+        46.89,
+        48.82,
+        46.35,
+        28.31,
+        36.34,
+        32.33,
+        23.05,
+        38.83,
+        20.82,
+        20.56,
+        43.69
+      ],
+      "max_ms": 48.82,
+      "mediana_ms": 36.34,
+      "status_limite_50ms_ok": true,
+      "stream_ativo_durante_medicao": true,
+      "status_pos_cancel_ms": 25.41,
+      "api_responsiva_pos_cancel": true
+    }
+  },
+  "summary": {
+    "ok": true,
+    "all_gates_ok": true,
+    "gates_ok": "3/3",
+    "gates_pass": [
+      "G1",
+      "G2",
+      "G3"
+    ],
+    "gates_fail": [],
+    "g1_zero_fallback_sintetico": true,
+    "g1_resume_detectou_corrupcao": true,
+    "g1_ram_pico_mb": 416.24,
+    "g1_hot_bytes": 4718592,
+    "g1_cold_bytes": 1048576,
+    "g1_paginas_validas_pct": 100.0,
+    "g2_chat_ok": true,
+    "g2_rss_pico_mb": 156.64,
+    "g2_rss_limite_200mib_ok": true,
+    "g2_motor_axia_mx4_0mul": true,
+    "g2_pool_threads": 2,
+    "g2_gated_dsa_zero_mul": true,
+    "g2_gated_dsa_precisao_max_diff": 0.0,
+    "g2_kda_binario_ok": true,
+    "g2_hotcold_medicao_real": true,
+    "g3_cim_real_ok": true,
+    "g3_cim_fallback_usado": false,
+    "g3_dbsp_persistente": true,
+    "g3_mesh_lockout_fingerprint": true,
+    "g3_status_max_ms": 48.82,
+    "g3_status_limite_50ms_ok": true,
+    "segundos_total": 59.1,
+    "custo_local_usd": 0.0,
+    "100_local": true
+  }
+}

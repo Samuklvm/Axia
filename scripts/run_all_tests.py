@@ -36,6 +36,7 @@ EXCLUDE_DIRS = {
 SUMMARY_RE = re.compile(
     r"(\d+)\s+(passed|failed|skipped|errors?|xfailed|xpassed)"
 )
+WARNINGS_RE = re.compile(r"(\d+)\s+warnings?", re.I)
 
 
 def discover_tests() -> List[Path]:
@@ -50,7 +51,7 @@ def discover_tests() -> List[Path]:
 
 
 def parse_summary(output: str) -> Dict[str, int]:
-    totals = {"passed": 0, "failed": 0, "skipped": 0, "error": 0}
+    totals = {"passed": 0, "failed": 0, "skipped": 0, "error": 0, "warnings": 0}
     lines = [ln.strip() for ln in output.splitlines() if ln.strip()]
     # a última linha de resumo do pytest contém os contadores da sessão
     for ln in reversed(lines):
@@ -60,6 +61,9 @@ def parse_summary(output: str) -> Dict[str, int]:
                 key = "error" if kind.startswith("error") else kind
                 if key in totals:
                     totals[key] += int(count)
+            wm = WARNINGS_RE.search(ln)
+            if wm:
+                totals["warnings"] += int(wm.group(1))
             break
     return totals
 
@@ -80,12 +84,14 @@ def run_one(test_file: Path, live: bool, verbose: bool, timeout_s: int) -> Tuple
     env["ARIA_DB_PATH"] = str(iso_root / "aria_core_db.json")
     env["ARIA_CONFIG_PATH"] = str(iso_root / "aria_settings.json")
     env["ARIA_TEST_ISOLATED"] = "1"
+    env["AXIA_STORAGE_CONFIG"] = str(iso_root / "storage_paths.json")
+    env["AXIA_VAULT_PATH"] = str(iso_root / "vault.dpapi")
     if live:
         env["AXIA_TEST_LIVE_LLM"] = "1"
     else:
         env.pop("AXIA_TEST_LIVE_LLM", None)
     cmd = [sys.executable, "-m", "pytest", test_file.name, "-q", "--no-header",
-           "-p", "no:cacheprovider"]
+           "-W", "default", "-p", "no:cacheprovider"]
     t0 = time.perf_counter()
     try:
         try:
@@ -127,7 +133,7 @@ def main(argv: List[str] | None = None) -> int:
     print(f"modo: {'LIVE (inclui llama-server no chat)' if args.live else 'offline (live skip)'}")
     print("-" * 78)
     t_all = time.perf_counter()
-    totals = {"passed": 0, "failed": 0, "skipped": 0, "error": 0}
+    totals = {"passed": 0, "failed": 0, "skipped": 0, "error": 0, "warnings": 0}
     failures: List[str] = []
     for f in files:
         rel = f.relative_to(REPO_ROOT).as_posix()
@@ -143,7 +149,8 @@ def main(argv: List[str] | None = None) -> int:
     print("-" * 78)
     print(
         f"TOTAL: {totals['passed']} passed, {totals['failed']} failed, "
-        f"{totals['skipped']} skipped, {totals['error']} errors "
+        f"{totals['skipped']} skipped, {totals['error']} errors, "
+        f"{totals['warnings']} warnings "
         f"em {len(files)} arquivos | {elapsed:.2f}s"
     )
     if failures:

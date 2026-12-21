@@ -45,31 +45,30 @@ def test_v065_versao_sincronizada_notas_readmes_auditoria():
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.6.5" and aria.__version__ == "0.6.5"
-    assert sistema.AXIA_VERSION == "0.6.5" and sistema.versao() == "0.6.5"
-    assert 'version = "0.6.5"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.5.md").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.6.6" and aria.__version__ == "0.6.6"
+    assert sistema.AXIA_VERSION == "0.6.6" and sistema.versao() == "0.6.6"
+    assert 'version = "0.6.6"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.6.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
         i0 = notes.index(f"<!-- lang:{lang} -->"); i1 = notes.index(f"<!-- /lang:{lang} -->", i0)
         sec = notes[i0:i1]
-        assert "LocalForge" in sec and "EXP-035" in sec and "v0.6.5" in sec, lang
-    for tok in ("LocalForge", "SC-SLBF-Delta", "MXFP6", "0-MUL", "Full-NullAblate-CoT", "Split", "72 GiB",
-                "KDA", "BLAKE3", "NVMe", "SATA", "200 MiB", "forge-local-k31", "--layers 19-23",
-                "--storage-mode split", "v0.6.4...v0.6.5"):
+        assert "v0.6.6" in sec and "EXP-036" in sec, lang
+    for tok in ("EXP-036", "SC-SLBF-Delta", "MXFP6", "0-MUL", "Split", "72 GiB", "KDA", "BLAKE3",
+                "NVMe", "SATA", "200 MiB", "forge-local-k31", "resume", "Hugging Face"):
         assert tok in notes, tok
     for f in ("README.md", "README.en.md", "README.zh-CN.md", "README.ja.md"):
         txt = (REPO_ROOT / f).read_text(encoding="utf-8")
-        for tok in ("v0.6.5", "RELEASE_NOTES_v0.6.5.md", "forge-local-k31", "--layers 19-23", "--storage-mode split"):
+        for tok in ("v0.6.6", "RELEASE_NOTES_v0.6.6.md", "forge-local-k31", "--layers 19-23", "--storage-mode split"):
             assert tok in txt, (f, tok)
     ui = (REPO_ROOT / "aria" / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
-    assert "Axia v0.6.5 · Local" in ui and "storageCard" in ui and "/api/storage/status" in ui
+    assert "Axia v0.6.6 · Local" in ui and "storageCard" in ui and "/api/storage/status" in ui
     ref = (REPO_ROOT / "aria" / "ui" / "aria_studio_reference.html").read_text(encoding="utf-8")
-    assert "Axia v0.6.5" in ref
+    assert "Axia v0.6.6" in ref
     diario = (REPO_ROOT / "docs" / "diario_pesquisa.md").read_text(encoding="utf-8")
-    assert "Sessão #33" in diario and "EXP-035" in diario and "v0.6.5" in diario
+    assert "Sessão #34" in diario and "EXP-036" in diario and "v0.6.6" in diario
     rel = (REPO_ROOT / "docs" / "relatorio_auditoria_completa_axia.md").read_text(encoding="utf-8")
-    assert "24." in rel and "v0.6.5" in rel and "EXP-035" in rel
+    assert "25." in rel and "v0.6.6" in rel and "EXP-036" in rel
 
 
 # ---------------------------------------------------------------------------
@@ -147,7 +146,7 @@ def test_v065_storage_livre_api_cli_e_migracao(tmp_path):
     for tok in ("$HotDir", "$ColdDir", "$TempDir", "$StorageMode"):
         assert tok in bps and tok.strip("$") in ips
     assert "storage_paths.json" in ips
-    assert "0.6.5" in bps and "0.6.5" in ips
+    assert "0.6.6" in bps and "0.6.6" in ips
 
 
 # ---------------------------------------------------------------------------

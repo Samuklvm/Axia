@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version 0.3.0-alpha
 # Saida padrao: dist\Axia-Aria-Setup-v<Version>.exe (dist/ e ignorado pelo git)
 param(
-    [string]$Version = "0.6.5",
+    [string]$Version = "0.6.6",
     [string]$OutFile = "",
     [string]$InstallDir = "",
     [string]$HotDir = "",

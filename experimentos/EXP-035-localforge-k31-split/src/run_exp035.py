@@ -636,7 +636,7 @@ def _gate8(tmp: Path, host_drives: List[Dict[str, Any]]) -> Dict[str, Any]:
         and all(t in inst_ps for t in ("HotDir", "ColdDir", "TempDir", "StorageMode", "storage_paths.json"))
     )
     ui_ok = bool(
-        all(t in ui_ax for t in ("storageCard", "/api/storage/status", "v0.6.5", "split", "single", "pick-folder"))
+        all(t in ui_ax for t in ("storageCard", "/api/storage/status", "v0.6.", "split", "single", "pick-folder"))
         and all(t in st_ax for t in ("/api/storage/status", "/api/storage/suggest", "/api/storage/config",
                                      "/api/storage/move", "storage_manipular_api"))
         and "storage_manipular_api" in ag_ax

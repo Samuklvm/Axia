@@ -7,7 +7,7 @@
 
 <h1 align="center">Axia <code>.ax</code> · Aria Studio</h1>
 <p align="center"><b>一门具备 0-MUL 算术、形式化来源追踪与声明式 UI 的语言 —— 以及第一个完全用 Axia 编写的真实桌面应用。</b></p>
-<p align="center">当前版本：<b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> 内核（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> 压缩器、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB 的 <code>.axpkg-v6.5</code> 运行时，以及带 BLAKE3 迁移的多 SSD <b>自由存储</b>（<code>EXP-035</code> 8/8）。</p>
+<p align="center">当前版本：<b>v0.6.6</b> · <b>全面加固行动</b>（真实流式 safetensors 锻造、MX4Engine 集成 ≤ 200 MiB、消除桩、<b>EXP-036</b>）· 基线 <b>v0.6.5</b> · <b>Axia-LocalForge-K3.1</b> NVMe+SATA 72 GiB Split、<b>MXFP6/T-CSD 0-MUL</b> 内核（AVX2 + Vega 7 WGSL）、<b>SC-SLBF-Delta 3-Tier</b> 压缩器、可逆 <b>Full-NullAblate-CoT</b>、KDA ≤ 200 MiB 的 <code>.axpkg-v6.5</code> 运行时，以及带 BLAKE3 迁移的多 SSD <b>自由存储</b>（<code>EXP-035</code> 8/8）。</p>
 
 ---
 
@@ -67,6 +67,13 @@ flowchart TD
 ```
 
 ---
+
+## v0.6.6 — 全面加固行动：真实流式 `Safetensors` 锻造、`MX4Engine` 集成 ≤ 200 MiB、消除桩与加固（`EXP-036`）
+
+- **真实流式锻造（[`axia_forge/hf_stream.py`](axia_forge/hf_stream.py)、[`axia_forge/local_forge_k31.py`](axia_forge/local_forge_k31.py)）：** 官方 `weight_map` 解析、mmap/seek `StreamingSafetensorsReader`、两遍 `SC-SLBF-Delta`、向量化 `SurgicalTier0`（FWHT 0-MUL/0-DIV）、`--ablate off`、加固 `AsyncShardFetcher`（206/`Content-Range`、HEAD、重试）、DPAPI 可选 `HF_TOKEN`、`<II>` 页与 BLAKE3 复核 `--resume`，无静默合成回退。详见 [`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)。
+- **集成且诚实的引擎（[`axia_engine/mx4_chat_adapter.py`](axia_engine/mx4_chat_adapter.py)、[`axia_engine/mx4_runtime.py`](axia_engine/mx4_runtime.py)、[`axia_engine/axpkg_v65_runtime.py`](axia_engine/axpkg_v65_runtime.py)）：** `LLMBridgeRuntime` 在 `llama_gguf`（Dolphin 1.5B，约 1.2 GB，**非 0-MUL**）与 `axia_mx4_0mul`（AXK3 卡带、0-MUL 内核、RSS ≤ 200 MiB）间切换；固定 2 线程池、`float16` KV、shift-add 0-MUL `GatedDSATop2048`、显式长度 KDA、绝对 DuoRate。0-MUL 仅指 MX4Native 内核（注意力/RMSNorm/RoPE/采样在主机 NumPy）。审计同时报告 MUL 与 DIV（旧 Q16 v6：23 DIV；EXP-016：10 DIV）。
+- **并发/流式/状态/消除桩：** 推理期间释放 Portal 锁、真实逐 token SSE 与取消、DBSP 持久化、附件持久化、ChronoBoot 校验并恢复 DBSP/会话、`/api/forge/trigger` 启动真实任务（`/api/forge/job`）、子 Aria/验证器、Duet 本地真实校验、CIM NVMe/SATA 修复、Axia-Mesh 限速/锁定与 DPAPI 持久身份、GitHub Device Flow 去除占位、HF token 入保险库、RepoEngineer 可选本地 LLM 补丁、`axia ui` 指向真实 Portal、搜索/面板修复、移除 Google/Mimi/Sandbox 门面。
+- **证据（`EXP-036`，3/3）：** 本地 Qwen2.5-0.5B 真实锻造并在 resume 检测注入损坏、零合成回退；干净子进程真实 `axia_mx4_0mul` 聊天 RSS ≤ 200 MiB；推理期间 `/api/status` < 50 ms、DBSP 持久、Mesh 锁定、真实 CIM。保留 `forge-local-k31`、`--layers 19-23`、`--storage-mode split` 兼容。
 
 ## v0.6.5 — Axia-LocalForge-K3.1 NVMe+SATA Split（72 GiB）、MXFP6/T-CSD 0-MUL、SC-SLBF-Delta、Full-NullAblate-CoT、KDA ≤ 200 MiB 运行时与自由存储（EXP-035）
 
