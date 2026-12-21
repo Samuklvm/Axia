@@ -4,15 +4,33 @@
 # e adiciona <installdir>\bin ao PATH do usuario.
 param(
     [string]$InstallDir = "",
+    [string]$HotDir = "",
+    [string]$ColdDir = "",
+    [string]$TempDir = "",
+    [string]$StorageMode = "",
     [string]$DesktopDir = "",
     [string]$StartMenuDir = "",
     [switch]$NoShortcuts,
     [switch]$NoPath,
-    [switch]$KeepExtract
+    [switch]$KeepExtract,
+    [Parameter(ValueFromRemainingArguments = $true)][string[]]$ExtraArgs = @()
 )
 
 $ErrorActionPreference = "Stop"
-$Version = "0.6.4"
+# Aceita tambem flags estilo CLI (--install-dir/--hot-dir/--cold-dir/--temp-dir/--storage-mode)
+$cliArgs = @($ExtraArgs)
+for ($i = 0; $i -lt $cliArgs.Count; $i++) {
+    $a = [string]$cliArgs[$i]
+    $v = if ($i + 1 -lt $cliArgs.Count) { [string]$cliArgs[$i + 1] } else { "" }
+    switch ($a) {
+        "--install-dir" { $InstallDir = $v; $i++ }
+        "--hot-dir" { $HotDir = $v; $i++ }
+        "--cold-dir" { $ColdDir = $v; $i++ }
+        "--temp-dir" { $TempDir = $v; $i++ }
+        "--storage-mode" { $StorageMode = $v; $i++ }
+    }
+}
+$Version = "0.6.5"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }
@@ -22,6 +40,10 @@ if (-not $InstallDir) {
     if ($env:AXIA_INSTALL_DIR) { $InstallDir = $env:AXIA_INSTALL_DIR }
     else { $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\Axia" }
 }
+if (-not $HotDir -and $env:AXIA_HOT_DIR) { $HotDir = $env:AXIA_HOT_DIR }
+if (-not $ColdDir -and $env:AXIA_COLD_DIR) { $ColdDir = $env:AXIA_COLD_DIR }
+if (-not $TempDir -and $env:AXIA_TEMP_DIR) { $TempDir = $env:AXIA_TEMP_DIR }
+if (-not $StorageMode -and $env:AXIA_STORAGE_MODE) { $StorageMode = $env:AXIA_STORAGE_MODE }
 if (-not $DesktopDir) { $DesktopDir = [Environment]::GetFolderPath("Desktop") }
 if (-not $StartMenuDir) { $StartMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "Axia" }
 
@@ -66,6 +88,22 @@ $Py = Join-Path $InstallDir "python\python.exe"
 if ($LASTEXITCODE -ne 0) { throw "falha ao validar a instalacao embutida (codigo $LASTEXITCODE)" }
 $Entry = Join-Path $InstallDir "app\aria\app\aria_desktop.ax"
 if (-not (Test-Path $Entry)) { throw "entrada do Aria Studio ausente: $Entry" }
+
+# v0.6.5 - Seletor livre de instalacao/armazenamento (App/Hot/Cold/Temp, split NVMe+SATA)
+$Mode = if ($StorageMode -and ($StorageMode.ToLower() -in @("split", "single"))) { $StorageMode.ToLower() } else { "split" }
+if (-not $HotDir) { $HotDir = if ($Mode -eq "split") { Join-Path $env:LOCALAPPDATA "Axia\models" } else { Join-Path $InstallDir "models" } }
+if (-not $ColdDir) { $ColdDir = if ($Mode -eq "split") { Join-Path $InstallDir "cold" } else { $HotDir } }
+if (-not $TempDir) { $TempDir = Join-Path $ColdDir "temp" }
+foreach ($d in @($InstallDir, $HotDir, $ColdDir, $TempDir)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
+$StorageCfg = if ($env:AXIA_STORAGE_CONFIG) { $env:AXIA_STORAGE_CONFIG } else { Join-Path $env:LOCALAPPDATA "Axia\storage_paths.json" }
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $StorageCfg) | Out-Null
+$StorageObj = [ordered]@{
+    app_dir = $InstallDir; hot_dir = $HotDir; cold_dir = $ColdDir; temp_dir = $TempDir
+    storage_mode = $Mode; profile = "72gib"
+    atualizado_em = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+}
+$StorageObj | ConvertTo-Json | Set-Content -Path $StorageCfg -Encoding UTF8
+Write-Host ("[storage] " + $StorageCfg + " | modo=" + $Mode + " | hot=" + $HotDir + " | cold=" + $ColdDir + " | temp=" + $TempDir)
 
 if (-not $NoShortcuts) {
     Write-Host "[4/4] Criando atalhos e registrando PATH..."

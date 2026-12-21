@@ -2396,6 +2396,7 @@ portal AriaStudio {
     let backendNative = null;
     let backendPoly = null;
     let backendMeshTransport = null;
+    let backendStorage = null;
     let backendConnectors = [];
     let backendConnectorsRaw = null;
     let backendEngineer = null;
@@ -2635,7 +2636,7 @@ portal AriaStudio {
 
     /* Carregamento inicial completo (zero mocks) */
     async function bootBackend() {
-      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly, meshT, connSt, engSt, radSt, audSt] = await Promise.all([
+      const [st, settings, conv, arts, projs, ths, ctx, duet, sec, mods, forge, snaps, native, poly, meshT, connSt, engSt, radSt, audSt, stgSt] = await Promise.all([
         API.get('/api/status'),
         API.get('/api/settings'),
         API.get('/api/conversations'),
@@ -2654,7 +2655,8 @@ portal AriaStudio {
         API.get('/api/connectors/status'),
         API.get('/api/engineer/status'),
         API.get('/api/radar/suggestions'),
-        API.get('/api/engineer/audit')
+        API.get('/api/engineer/audit'),
+        API.get('/api/storage/status')
       ]);
       if (settings.ok && settings.data) applyBackendSettings(settings.data);
       else { MACHINES = [MACHINE_DEFAULT]; MODELS = [MODEL_DEFAULT]; hydrateCfgFromBackend(); }
@@ -2677,6 +2679,7 @@ portal AriaStudio {
       if (engSt && engSt.ok && engSt.data && engSt.data.ok) { backendEngineer = engSt.data; engModoAtual = engSt.data.modo || 'manual'; }
       if (radSt && radSt.ok && radSt.data && radSt.data.ok) { backendRadar = radSt.data; radarSuggestions = radSt.data.sugestoes || radSt.data.suggestions || []; }
       if (audSt && audSt.ok && audSt.data && audSt.data.ok) engineerAudit = audSt.data.auditoria || [];
+      if (stgSt && stgSt.ok && stgSt.data && stgSt.data.ok) backendStorage = stgSt.data;
       syncEngModeChip();
       if (snaps.ok && snaps.data && snaps.data.ok) backendSnapshots = snaps.data.snapshots || [];
       applyCfg();
@@ -4248,6 +4251,77 @@ portal AriaStudio {
             <div class="set-row"><div><div class="set-lbl">EXP-029d — gatilho local</div><div class="set-desc">Recompila/audita MX4 0-MUL e valida planejador 93L/96S localmente.</div></div><button class="btn-outline" id="btnForgeTrigger">Executar EXP-029d</button></div>
             <div class="set-row"><div><div class="set-lbl">EXP-029e — comando pronto</div><div class="set-desc" style="font-family:var(--font-mono);"><code>python -m axia_lang forge k31 --profile A</code></div></div><span class="count-pill">pronto</span></div>
           </div>`;
+        const stg = backendStorage || {};
+        const stgLay = stg.layout || {};
+        const stgDrives = stg.drives || [];
+        const stgProfs = stg.profiles || [];
+        const stgCard = document.createElement('div');
+        stgCard.className = 'card'; stgCard.id = 'storageCard';
+        stgCard.innerHTML = `<div class="set-row"><div><div class="set-lbl">Armazenamento e Instalação (v0.6.5)</div><div class="set-desc">Escolha livremente App / Hot / Cold / Temp · modo Split (NVMe Hot + SATA Cold) ou Pasta Única · margem de segurança 10% · migração verificada BLAKE3.</div></div><span class="count-pill" style="border-color:var(--green);">${escapeHtml(String(stg.storage_mode || stgLay.storage_mode || 'split'))} · ${escapeHtml(String(stgLay.profile || stg.profile || '72gib'))}</span></div>
+          <div class="set-row" style="gap:8px;flex-wrap:wrap;">${stgDrives.map(d => `<span class="count-pill" style="border-color:${String(d.tipo) === 'NVMe' ? 'var(--accent)' : 'var(--border-subtle)'};">${escapeHtml(String(d.letter))} ${escapeHtml(String(d.tipo))} · ${escapeHtml(String(d.free_gib))} GiB livres</span>`).join('') || '<span class="set-desc">Nenhum SSD detectado.</span>'}</div>
+          <div class="set-row"><span class="set-lbl">Modo de armazenamento</span><div style="display:flex;gap:6px;"><button class="btn-outline" data-stgmode="split" style="${(stg.storage_mode || stgLay.storage_mode) === 'split' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Modo Split (NVMe + SATA)</button><button class="btn-outline" data-stgmode="single" style="${(stg.storage_mode || stgLay.storage_mode) === 'single' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Pasta Única</button></div></div>
+          <div class="set-row"><span class="set-lbl">Perfil de cartucho</span><select class="input-ctrl" id="stgProfile" style="max-width:340px;">${stgProfs.map(p => `<option value="${escapeHtml(String(p.id))}" ${String(p.id) === String(stgLay.profile || '72gib') ? 'selected' : ''}>${escapeHtml(String(p.nome || p.id))}</option>`).join('')}</select></div>
+          <div class="set-row"><span class="set-lbl">App dir (AXIA_HOME)</span><span class="set-desc" style="font-family:var(--font-mono);flex:1;">${escapeHtml(String(stgLay.app_dir || '—'))}</span><button class="btn-outline" data-stgpick="app_dir">Escolher pasta...</button></div>
+          <div class="set-row"><span class="set-lbl">Hot dir (AXIA_HOT_DIR · NVMe)</span><span class="set-desc" style="font-family:var(--font-mono);flex:1;">${escapeHtml(String(stgLay.hot_dir || '—'))}</span><button class="btn-outline" data-stgpick="hot_dir">Escolher pasta...</button></div>
+          <div class="set-row"><span class="set-lbl">Cold dir (AXIA_COLD_DIR · SATA)</span><span class="set-desc" style="font-family:var(--font-mono);flex:1;">${escapeHtml(String(stgLay.cold_dir || '—'))}</span><button class="btn-outline" data-stgpick="cold_dir">Escolher pasta...</button></div>
+          <div class="set-row"><span class="set-lbl">Temp dir (AXIA_TEMP_DIR · staging ≤ 48 GB)</span><span class="set-desc" style="font-family:var(--font-mono);flex:1;">${escapeHtml(String(stgLay.temp_dir || '—'))}</span><button class="btn-outline" data-stgpick="temp_dir">Escolher pasta...</button></div>
+          <div class="set-row" style="gap:8px;flex-wrap:wrap;"><button class="btn-outline" id="btnStgDetect">Detectar SSDs</button><button class="btn-outline" id="btnStgSuggest">Sugerir Split NVMe+SATA</button><button class="btn-outline" id="btnStgValidate">Validar espaço (10%)</button></div>
+          <div class="set-row" style="gap:8px;flex-wrap:wrap;"><input class="input-ctrl" id="stgMoveSrc" placeholder="Cartucho origem (.axpkg.hot/.axpkg.cold)" style="flex:1;min-width:180px;" /><input class="input-ctrl" id="stgMoveDst" placeholder="Destino" style="flex:1;min-width:180px;" /><button class="btn-accent" id="btnStgMove">Mover cartucho com verificação BLAKE3</button></div>
+          <div class="set-desc" id="stgOut" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>`;
+        col.appendChild(stgCard);
+        const refreshStg = async (msg) => {
+          const r = await API.get('/api/storage/status');
+          if (r.ok && r.data && r.data.ok) backendStorage = r.data;
+          if (msg) showToast(msg);
+          renderSettingsPage('engine');
+        };
+        col.querySelectorAll('[data-stgmode]').forEach(b => b.onclick = async () => {
+          const r = await API.post('/api/storage/config', { storage_mode: b.dataset.stgmode });
+          await refreshStg(r.ok && r.data && r.data.ok ? ('Armazenamento: modo ' + b.dataset.stgmode) : ('Modo: ' + ((r.data && r.data.erro) || 'falha')));
+        });
+        if ($('stgProfile')) $('stgProfile').onchange = async (e) => {
+          const r = await API.post('/api/storage/config', { profile: e.target.value });
+          await refreshStg(r.ok && r.data && r.data.ok ? ('Perfil de cartucho: ' + e.target.value) : 'Perfil: falha');
+        };
+        col.querySelectorAll('[data-stgpick]').forEach(b => b.onclick = async () => {
+          const kind = b.dataset.stgpick;
+          const pk = await API.post('/api/storage/pick-folder', { title: 'Escolher pasta para ' + kind, initial: stgLay[kind] || '' });
+          if (pk.ok && pk.data && pk.data.ok && pk.data.path) {
+            const body = {}; body[kind] = pk.data.path;
+            const r = await API.post('/api/storage/config', body);
+            await refreshStg(r.ok && r.data && r.data.ok ? (kind + ' salvo: ' + pk.data.path) : ((pk.data && pk.data.erro) || 'falha ao salvar pasta'));
+          } else showToast('Seletor de pasta: ' + ((pk.data && pk.data.erro) || 'cancelado'));
+        });
+        if ($('btnStgDetect')) $('btnStgDetect').onclick = async () => {
+          const r = await API.post('/api/storage/detect', {});
+          if (r.ok && r.data && r.data.ok) {
+            backendStorage = Object.assign({}, backendStorage || {}, { drives: r.data.drives || [] });
+            showToast('SSDs detectados: ' + (r.data.drives || []).length);
+            renderSettingsPage('engine');
+          } else showToast('Detectar SSDs: falha');
+        };
+        if ($('btnStgSuggest')) $('btnStgSuggest').onclick = async () => {
+          const sg = await API.post('/api/storage/suggest', { storage_mode: 'split', profile: ($('stgProfile') && $('stgProfile').value) || '72gib' });
+          if (sg.ok && sg.data && sg.data.ok) {
+            const lay = sg.data.layout || {};
+            const r = await API.post('/api/storage/config', { app_dir: lay.app_dir, hot_dir: lay.hot_dir, cold_dir: lay.cold_dir, temp_dir: lay.temp_dir, storage_mode: 'split', profile: lay.profile });
+            if (r.ok && r.data && r.data.ok) { backendStorage = r.data.status || backendStorage; showToast('Sugestão Split aplicada: ' + String(sg.data.rationale || '').slice(0, 90)); renderSettingsPage('engine'); }
+            else showToast('Salvar sugestão: falha');
+          } else showToast('Sugestão: ' + ((sg.data && sg.data.erro) || 'falha'));
+        };
+        if ($('btnStgValidate')) $('btnStgValidate').onclick = async () => {
+          const r = await API.post('/api/storage/validate', { profile: ($('stgProfile') && $('stgProfile').value) || '72gib' });
+          const out = $('stgOut'); if (out) out.textContent = JSON.stringify(r.data || {}, null, 1).slice(0, 1400);
+          showToast(r.ok && r.data && r.data.ok ? 'Espaço OK (margem 10%)' : 'Espaço insuficiente ou margem < 10%');
+        };
+        if ($('btnStgMove')) $('btnStgMove').onclick = async () => {
+          const src = ($('stgMoveSrc').value || '').trim(); const dst = ($('stgMoveDst').value || '').trim();
+          if (!src || !dst) { showToast('Informe cartucho origem e destino'); return; }
+          showToast('Movendo cartucho com verificação BLAKE3…');
+          const r = await API.post('/api/storage/move', { src, dst });
+          const out = $('stgOut'); if (out) out.textContent = JSON.stringify(r.data || {}, null, 1).slice(0, 1200);
+          showToast(r.ok && r.data && r.data.ok ? ('Cartucho movido e verificado BLAKE3 (' + r.data.bytes + ' B)') : ('Mover: ' + ((r.data && r.data.erro) || 'falha')));
+        };
         $('sRam').oninput = (e) => { cfg.ramCap = +e.target.value; $('lblRam').textContent = `Teto de RAM UMA (${cfg.ramCap} MiB)`; applyCfg(); schedulePatch({ ram_budget_mib: cfg.ramCap }); };
         $('sThr').oninput = (e) => { cfg.threadsCap = +e.target.value; $('lblThr').textContent = `Threads CPU AVX2 (${cfg.threadsCap} / 6)`; applyCfg(); schedulePatch({ threads: cfg.threadsCap }); };
         bindSwitch('sUma', 'igpu_uma', (v) => { cfg.umaGpu = v; });

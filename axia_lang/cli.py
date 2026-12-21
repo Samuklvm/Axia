@@ -330,6 +330,48 @@ def cmd_forge(args: argparse.Namespace) -> int:
     raise SystemExit("subcomando forge invalido")
 
 
+def cmd_install(args: argparse.Namespace) -> int:
+    """axia install: configura livremente App/Hot/Cold/Temp e modo split|single (v0.6.5)."""
+    from axia_engine import storage_layout as SL
+    if getattr(args, "detect", False):
+        drives = SL.detect_windows_drives()
+        print(json.dumps({"ok": True, "drives": drives}, ensure_ascii=False, indent=2))
+        return 0
+    cur = SL.StorageLayout.load()
+    data = cur.to_dict()
+    for attr, key in (("install_dir", "app_dir"), ("hot_dir", "hot_dir"), ("cold_dir", "cold_dir"),
+                      ("temp_dir", "temp_dir"), ("storage_mode", "storage_mode"), ("profile", "profile")):
+        v = getattr(args, attr, None)
+        if v:
+            data[key] = v
+    mode = str(data.get("storage_mode") or "split").lower()
+    if mode not in ("split", "single"):
+        print(json.dumps({"ok": False, "erro": "storage_mode inv?lido (use split|single)"}, ensure_ascii=False))
+        return 2
+    if getattr(args, "suggest", False):
+        sug = SL.suggest_layout(SL.detect_windows_drives(), storage_mode=mode, profile=data.get("profile") or SL.PROFILE_DEFAULT)
+        print(json.dumps(sug, ensure_ascii=False, indent=2))
+        if not getattr(args, "save", False):
+            return 0 if sug.get("ok") else 2
+        if sug.get("ok"):
+            data.update(sug["layout"])
+    lay = SL.StorageLayout(app_dir=data.get("app_dir", ""), hot_dir=data.get("hot_dir", ""),
+                           cold_dir=data.get("cold_dir", ""), temp_dir=data.get("temp_dir", ""),
+                           storage_mode=data.get("storage_mode", "split"),
+                           profile=data.get("profile") or SL.PROFILE_DEFAULT)
+    cfg = None
+    if getattr(args, "save", False) or any(getattr(args, a, None) for a in ("install_dir", "hot_dir", "cold_dir", "temp_dir", "storage_mode", "profile")):
+        cfg = lay.save()
+    if not getattr(args, "dry_run", False):
+        lay.ensure_dirs()
+    val = SL.validate_space(lay, profile=lay.profile)
+    out = {"ok": True, "layout": lay.to_dict(), "config_path": str(cfg) if cfg else str(SL.default_storage_config_path()),
+           "saved": bool(cfg), "espaco": val, "modo": lay.storage_mode, "perfil": lay.profile,
+           "exemplo_forja": f"axia forge-local-k31 --profile {lay.profile} --storage-mode {lay.storage_mode}"}
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_engine(args: argparse.Namespace) -> int:
     import json
     from axia_engine.runtime import AxiaEngine
@@ -416,6 +458,18 @@ def build_parser() -> argparse.ArgumentParser:
     pk.add_argument("--profile", default="A", choices=["A", "B", "C"])
     pk.add_argument("--dry-run", action="store_true")
     pk.set_defaults(func=cmd_forge)
+    p = sub.add_parser("install", help="axia install: seletor livre App/Hot/Cold/Temp e modo split|single")
+    p.add_argument("--install-dir", "--app-dir", dest="app_dir", default=None, help="AXIA_HOME (app/runtime)")
+    p.add_argument("--hot-dir", default=None, help="AXIA_HOT_DIR (volume quente NVMe)")
+    p.add_argument("--cold-dir", default=None, help="AXIA_COLD_DIR (volume frio SATA)")
+    p.add_argument("--temp-dir", default=None, help="AXIA_TEMP_DIR (staging da forja)")
+    p.add_argument("--storage-mode", default=None, choices=["split", "single"])
+    p.add_argument("--profile", default=None, help="perfil de cartucho (padr?o 72gib)")
+    p.add_argument("--detect", action="store_true", help="lista SSDs detectados (NVMe/SATA, GiB livres)")
+    p.add_argument("--suggest", action="store_true", help="sugere a melhor combina??o split|single")
+    p.add_argument("--save", action="store_true", help="salva em %%LOCALAPPDATA%%\\Axia\\storage_paths.json")
+    p.add_argument("--dry-run", action="store_true", help="n?o cria diret?rios")
+    p.set_defaults(func=cmd_install)
     p = sub.add_parser("engine", help="Axia Engine nativo C/AVX2 0-MUL para modelos .axpkg")
     es = p.add_subparsers(dest="engine_cmd", required=True)
     pb = es.add_parser("bench", help="benchmark de inferência nativa")

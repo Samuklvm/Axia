@@ -4,8 +4,13 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version 0.3.0-alpha
 # Saida padrao: dist\Axia-Aria-Setup-v<Version>.exe (dist/ e ignorado pelo git)
 param(
-    [string]$Version = "0.6.4",
+    [string]$Version = "0.6.5",
     [string]$OutFile = "",
+    [string]$InstallDir = "",
+    [string]$HotDir = "",
+    [string]$ColdDir = "",
+    [string]$TempDir = "",
+    [string]$StorageMode = "split",
     [switch]$SkipPip
 )
 $ErrorActionPreference = "Stop"
@@ -111,11 +116,12 @@ if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/aria/de
 
 Write-Host "[6/7] Empacotando payload.zip e gerando SFX IExpress..."
 Copy-Item -Force (Join-Path $Root "scripts\installer_install.ps1") (Join-Path $Stage "install.ps1")
+$InstallArgs = "-InstallDir `"$InstallDir`" -HotDir `"$HotDir`" -ColdDir `"$ColdDir`" -TempDir `"$TempDir`" -StorageMode `"$StorageMode`""
 $Bat = @(
     "@echo off",
     "setlocal",
     "cd /d `"%~dp0`"",
-    "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0install.ps1`"",
+    ("powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0install.ps1`" " + $InstallArgs + " %*"),
     "set RC=%ERRORLEVEL%",
     "if not `"%AXIA_INSTALL_SILENT%`"==`"1`" pause",
     "exit /b %RC%"

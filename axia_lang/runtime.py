@@ -1221,6 +1221,7 @@ class Runtime:
                 "poliglota_api": self._gen6_poliglota_api,
                 "mesh_api": self._gen6_mesh_api,
                 "connectors_api": self._gen6_connectors_api,
+                "storage_api": self._gen6_storage_api,
             }),
             "media": Namespace("media", {
                 "fluxoav_api": self._media_fluxoav_api,
@@ -1660,6 +1661,11 @@ class Runtime:
         """v0.6.4 — conectores DPAPI (GitHub/SonarCloud), RepoEngineer e ProactiveRadar (EXP-034)."""
         from axia_connectors.api import connectors_api
         return connectors_api(str(metodo), str(rota), str(corpo), workdir=self.workdir)
+
+    def _gen6_storage_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
+        """v0.6.5 — seletor livre de instalação/armazenamento multi-SSD (EXP-035)."""
+        from axia_engine.storage_layout import storage_api
+        return storage_api(str(metodo), str(rota), str(corpo), workdir=self.workdir)
 
     def _gen6_excelencia_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.excelencia_audit import excelencia_api
