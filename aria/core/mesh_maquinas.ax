@@ -637,31 +637,28 @@ fn mesh_conta_atualizar(corpo: Texto) -> Texto {
     mut acc: Texto = json_campo(db, "account");
     let acao: Texto = minusculo(json_campo(corpo, "acao"));
     se acao == "conectar_google" || acao == "google" || acao == "oauth_google" {
-        let email: Texto = json_campo(corpo, "email");
-        let nome: Texto = json_campo(corpo, "nome");
+        // v0.6.6: sem OAuth Google real; não finge conexão nem usa e-mail hardcoded
         acc = json_inserir(acc, "conectada", "true");
-        acc = json_inserir(acc, "google_conectada", "true");
-        acc = json_inserir(acc, "tipo", "\"google\"");
-        acc = json_inserir(acc, "oauth_bridge", "\"google-oauth-local\"");
-        se email != "" {
-            acc = json_inserir(acc, "email", "\"" + json_escapar(email) + "\"");
-        } senao {
-            acc = json_inserir(acc, "email", "\"samuel@gmail.com\"");
-        }
-        se nome != "" {
-            acc = json_inserir(acc, "nome", "\"" + json_escapar(nome) + "\"");
-        }
-        acc = json_inserir(acc, "ultimo_login", "\"" + json_escapar(v05_agora()) + "\"");
+        acc = json_inserir(acc, "google_conectada", "false");
+        acc = json_inserir(acc, "tipo", "\"local\"");
+        acc = json_inserir(acc, "email", "\"local@axia.invalid\"");
+        acc = json_inserir(acc, "oauth_bridge", "\"nenhum\"");
+        db = json_inserir(db, "account", acc);
+        mesh_db_salvar(db);
+        mut out_erro = json_obj("ok", falso, "honesto", verdadeiro,
+                                "erro", "Conta Google não suportada: nenhum OAuth real disponível (use conta local)");
+        out_erro = json_inserir(out_erro, "account", acc);
+        retorne out_erro;
     } senao se acao == "desconectar" || acao == "desconectar_google" || acao == "local" {
         acc = json_inserir(acc, "conectada", "true");
         acc = json_inserir(acc, "google_conectada", "false");
         acc = json_inserir(acc, "tipo", "\"local\"");
-        acc = json_inserir(acc, "email", "\"samuel@local.axia\"");
-        acc = json_inserir(acc, "oauth_bridge", "\"local\"");
+        acc = json_inserir(acc, "email", "\"local@axia.invalid\"");
+        acc = json_inserir(acc, "oauth_bridge", "\"nenhum\"");
     }
     db = json_inserir(db, "account", acc);
     mesh_db_salvar(db);
-    mut out = json_obj("ok", verdadeiro);
+    mut out = json_obj("ok", verdadeiro, "honesto", verdadeiro);
     out = json_inserir(out, "account", acc);
     retorne out;
 }
@@ -721,11 +718,13 @@ fn mesh_parear_maquina(mid: Texto) -> Texto {
     se m == "" {
         retorne v05_json_erro("máquina não encontrada");
     }
-    let m2: Texto = json_inserir(m, "status", "\"online\"");
-    let m3: Texto = json_inserir(m2, "pareamento_token", "\"pareado\"");
+    // v0.6.6: registro é metadado local; pareamento real só via transporte MLS-Diode (/api/mesh/pair/connect)
+    let m2: Texto = json_inserir(m, "status", "\"aguardando_handshake_lan\"");
+    let m3: Texto = json_inserir(m2, "pareamento_token", "\"\"");
     let db2 = v05_inserir_lista(db, "machines", v05_substituir_por_id(maquinas, mid, m3));
     mesh_db_salvar(db2);
-    mut out = json_obj("ok", verdadeiro);
+    mut out = json_obj("ok", verdadeiro, "honesto", verdadeiro,
+                       "mensagem", "Registro local atualizado; pareamento real exige /api/mesh/node/start + /api/mesh/pair/connect (MLS-Diode UDP)");
     out = json_inserir(out, "machine", m3);
     out = json_inserir(out, "machines", json_campo(db2, "machines"));
     retorne out;

@@ -130,18 +130,34 @@ def cmd_build_portal(args: argparse.Namespace) -> int:
 
 
 def cmd_ui(args: argparse.Namespace) -> int:
-    try:
-        from aria.web_ui import main as web_ui_main
-    except Exception as exc:
-        print(f"ui indisponivel: {exc}", file=sys.stderr)
-        return 1
-    argv: list = ["--port", str(args.port)]
-    if args.no_browser:
-        argv.append("--no-browser")
-    if args.no_llm:
-        argv.append("--no-llm")
-    argv.append("--web" if args.web else "--no-web")
-    return int(web_ui_main(argv) or 0)
+    """`axia ui`: servidor REAL do Portal (aria_desktop.ax); legado só com --legacy."""
+    if getattr(args, "legacy", False):
+        try:
+            from aria.web_ui import main as web_ui_main
+        except Exception as exc:
+            print(f"ui legado indisponivel: {exc}", file=sys.stderr)
+            return 1
+        argv: list = ["--port", str(args.port)]
+        if args.no_browser:
+            argv.append("--no-browser")
+        if args.no_llm:
+            argv.append("--no-llm")
+        argv.append("--web" if args.web else "--no-web")
+        return int(web_ui_main(argv) or 0)
+    import os
+    import subprocess
+    repo_root = Path(__file__).resolve().parents[1]
+    entry = repo_root / "aria" / "app" / "aria_desktop.ax"
+    if not entry.exists():
+        print(f"app .ax nao encontrado: {entry}", file=sys.stderr)
+        return 2
+    env = dict(os.environ)
+    if getattr(args, "no_llm", False):
+        env["ARIA_LLM_DISABLED"] = "1"
+    if getattr(args, "no_browser", False):
+        env["ARIA_HEADLESS"] = "1"
+    cmd = [sys.executable, "-m", "axia_lang", "run", str(entry), "--workdir", str(repo_root)]
+    return int(subprocess.call(cmd, cwd=str(repo_root), env=env))
 
 
 def cmd_app(args: argparse.Namespace) -> int:
@@ -479,7 +495,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("forge-local-k31", help="Axia-LocalForge-K3.1: forja out-of-core Split NVMe+SATA (72gib, EXP-035)")
     p.add_argument("--profile", default="72gib", help="perfil de cartucho (72gib|64gib|46gib|32gib|20gib)")
     p.add_argument("--storage-mode", default="split", choices=["split", "single"])
-    p.add_argument("--source-index", default=None, help="model.safetensors.index.json local/URL ou .safetensors")
+    p.add_argument("--source-index", "--index", dest="source_index", default=None,
+                   help="model.safetensors.index.json local/URL ou .safetensors (alias: --index)")
     p.add_argument("--model", default=None, help="repo/modelo (ex.: OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED)")
     p.add_argument("--layers", default="all", help="all | 0..1 | 0..92 | 19-23 | 19,20,21")
     p.add_argument("--hot-dir", default=None, help="volume quente (NVMe)")
@@ -521,6 +538,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-llm", action="store_true")
     p.add_argument("--web", dest="web", action="store_true", default=True)
     p.add_argument("--no-web", dest="web", action="store_false")
+    p.add_argument("--legacy", action="store_true", help="usa o servidor legado aria/web_ui.py (15 rotas)")
     p.set_defaults(func=cmd_ui)
     return ap
 

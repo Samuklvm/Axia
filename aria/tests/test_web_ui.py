@@ -327,7 +327,7 @@ def test_referencia_v06_ux_wallpaper_flyout_threads_duet_e_settings(server):
     assert "Boa noite, Samuel" in trecho_home and 'id="heroGreeting"' in trecho_home
     assert "home-sub" not in html and "home-badge" not in html and "home-badges" not in html
     assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
-    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)", "Música / Áudio (Mimi-T3)",
+    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)", "Análise de Áudio DSP 0-MUL (FluxoAV)",
                 "Repositório GitHub", "Pasta Local", "Nova Sub-Aria", "art-thumb", "recent-arts-wrap"):
         assert tok in js or tok in html, tok
     assert "function thumbPreview" in js and "function renderHomeArtifacts" in js

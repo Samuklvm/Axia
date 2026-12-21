@@ -60,12 +60,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--session-dir", default=None)
     p.set_defaults(func=_cmd_chat)
 
-    p = sub.add_parser("ui", help="servidor local legado da Aria Studio (compatibilidade)")
+    p = sub.add_parser("ui", help="Portal real Aria Studio (aria_desktop.ax); legado só com --legacy")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--no-llm", action="store_true")
     p.add_argument("--web", dest="web", action="store_true", default=True)
     p.add_argument("--no-web", dest="web", action="store_false")
+    p.add_argument("--legacy", action="store_true", help="usa o servidor legado aria/web_ui.py (15 rotas)")
     p.set_defaults(func=_cmd_ui)
     return ap
 
@@ -99,13 +100,19 @@ def _cmd_chat(args: argparse.Namespace) -> int:
 
 
 def _cmd_ui(args: argparse.Namespace) -> int:
-    from aria.web_ui import main as ui_main
-    argv = ["--port", str(args.port), "--web" if args.web else "--no-web"]
-    if args.no_browser:
-        argv.append("--no-browser")
-    if args.no_llm:
-        argv.append("--no-llm")
-    return int(ui_main(argv) or 0)
+    if getattr(args, "legacy", False):
+        from aria.web_ui import main as ui_main
+        argv = ["--port", str(args.port), "--web" if args.web else "--no-web"]
+        if args.no_browser:
+            argv.append("--no-browser")
+        if args.no_llm:
+            argv.append("--no-llm")
+        return int(ui_main(argv) or 0)
+    if getattr(args, "no_browser", False):
+        os.environ["ARIA_HEADLESS"] = "1"
+    if getattr(args, "no_llm", False):
+        os.environ["ARIA_LLM_DISABLED"] = "1"
+    return _run_ax("aria/app/aria_desktop.ax")
 
 
 def main(argv: Optional[List[str]] = None) -> int:

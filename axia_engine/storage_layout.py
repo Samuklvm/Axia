@@ -151,13 +151,19 @@ def parse_cim_drives(cim_text: Any) -> List[Dict[str, Any]]:
     return out
 
 
+_LAST_CIM_DIAG: Dict[str, Any] = {"ok": False, "motivo": "ainda não executado"}
+
+
 def _detect_windows_drives_cim() -> List[Dict[str, Any]]:
+    global _LAST_CIM_DIAG
     if os.name != "nt":
+        _LAST_CIM_DIAG = {"ok": False, "motivo": "não Windows"}
         return []
+    # v0.6.6: Get-Partition por DiskNumber (o pipeline $pd | Get-Partition retornava vazio)
     ps = (
         "$rows = @(); "
         "foreach ($pd in (Get-PhysicalDisk -ErrorAction SilentlyContinue)) { "
-        "  foreach ($part in ($pd | Get-Partition -ErrorAction SilentlyContinue)) { "
+        "  foreach ($part in (Get-Partition -DiskNumber $pd.DeviceId -ErrorAction SilentlyContinue)) { "
         "    if ($part.DriveLetter) { "
         "      $vol = Get-Volume -DriveLetter $part.DriveLetter -ErrorAction SilentlyContinue; "
         "      if ($vol -and $vol.DriveLetter) { "
@@ -171,12 +177,22 @@ def _detect_windows_drives_cim() -> List[Dict[str, Any]]:
         "$rows | ConvertTo-Json -Compress"
     )
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-                           capture_output=True, text=True, timeout=25)
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps],
+            capture_output=True, text=True, timeout=30,
+        )
         if r.returncode == 0 and (r.stdout or "").strip():
-            return parse_cim_drives(r.stdout.strip())
-    except Exception:
-        pass
+            rows = parse_cim_drives(r.stdout.strip())
+            if rows:
+                _LAST_CIM_DIAG = {"ok": True, "motivo": "CIM JSON ok", "discos": len(rows)}
+                return rows
+            _LAST_CIM_DIAG = {"ok": False, "motivo": "CIM retornou JSON sem discos válidos",
+                              "stderr": (r.stderr or "")[:300]}
+        else:
+            _LAST_CIM_DIAG = {"ok": False, "motivo": f"PowerShell rc={r.returncode}",
+                              "stderr": (r.stderr or "")[:300], "stdout": (r.stdout or "")[:200]}
+    except Exception as exc:
+        _LAST_CIM_DIAG = {"ok": False, "motivo": f"{type(exc).__name__}: {exc}"}
     return []
 
 
@@ -620,10 +636,12 @@ def storage_status(workdir: Any = None) -> Dict[str, Any]:
     lay = StorageLayout.load()
     drives = detect_windows_drives()
     return {"ok": True, "layout": lay.to_dict(), "config_path": str(default_storage_config_path()),
-            "drives": drives, "profiles": PROFILES_RESUMO, "profile_default": PROFILE_DEFAULT,
+            "drives": drives, "cim_diagnostics": dict(_LAST_CIM_DIAG),
+            "profiles": PROFILES_RESUMO, "profile_default": PROFILE_DEFAULT,
             "storage_mode": lay.storage_mode, "profile": lay.profile,
             "safety_margin_pct": round(SAFETY_MARGIN * 100.0, 2),
-            "paths_independentes": 4, "migracao_verificada": "BLAKE3"}
+            "paths_independentes": 4, "migracao_verificada": "BLAKE3",
+            "mesmo_volume_hot_cold": bool(_same_root(lay.hot_dir, lay.cold_dir)) if lay.storage_mode == "split" else True}
 
 
 def storage_api(metodo: str, rota: str, corpo: Any = "", workdir: Any = None) -> str:

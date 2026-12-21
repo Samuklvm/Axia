@@ -120,7 +120,7 @@ portal AriaStudio {
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.6.5";
+    estado_ui update_atual: Texto = "0.6.6";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";
@@ -872,7 +872,7 @@ portal AriaStudio {
 
     acao plus_musica [trusted] {
         executar {
-            definir entrada = "Ouvir timbre, acordes e BPM (Mimi-T3): analise o áudio anexado.";
+            definir entrada = "Ouvir timbre, acordes e BPM (Análise de Áudio DSP 0-MUL): analise o áudio anexado.";
             definir mais_anexo_aberto = false;
         }
     }
@@ -1502,7 +1502,7 @@ portal AriaStudio {
             definir conta_email = resposta.account.email;
             definir conta_nome = resposta.account.nome;
             chamar carregar_settings;
-            definir settings_msg = "Conta Google conectada (bridge OAuth local).";
+            definir settings_msg = "Conta local do Axia-Mesh ativa (sem OAuth Google).";
         }
     }
 
@@ -1711,7 +1711,7 @@ portal AriaStudio {
     acao toggle_mimi_t3_ativo [trusted] metodo="PATCH" rota="/api/settings" {
         executar { definir set_mimi_t3_ativo = !set_mimi_t3_ativo; }
         corpo { mimi_t3_ativo: set_mimi_t3_ativo }
-        ao_sucesso { definir settings_msg = "Mimi-T3 atualizado."; }
+        ao_sucesso { definir settings_msg = "Análise de Áudio DSP 0-MUL atualizada."; }
         ao_erro { definir set_mimi_t3_ativo = !set_mimi_t3_ativo; }
     }
 
@@ -1905,7 +1905,7 @@ portal AriaStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.6.5 · Local</span>
+            <span class="profile-sub">Axia v0.6.6 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -2195,7 +2195,7 @@ portal AriaStudio {
             <button class="icon-btn" id="btnMic" title="Ditado por voz">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
             </button>
-            <button class="icon-btn" id="btnVoice" title="Modo voz (Mimi-T3)">
+            <button class="icon-btn" id="btnVoice" title="Análise de áudio DSP 0-MUL">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
             </button>
             <button class="send-circle" id="btnSend" title="Enviar (Enter)">
@@ -2243,7 +2243,7 @@ portal AriaStudio {
           <p style="font-size:15.5px;color:var(--text-secondary);line-height:1.65;">
             Agente proativo assíncrono que trabalha em segundo plano no seu PC ou na malha Axia-Mesh, monitora projetos, prepara briefings e pede sua aprovação apenas quando importa.
           </p>
-          <div style="font-size:13px;color:var(--text-muted);">Conectado como <span style="color:var(--text-primary);">samuel.antonio.csd@gmail.com</span></div>
+          <div style="font-size:13px;color:var(--text-muted);">Conta local · dados no seu PC (sem OAuth Google)</div>
           <div style="display:flex;gap:10px;margin-top:4px;">
             <button class="btn-accent" id="btnEnterDuetWs">Abrir Aria Duet</button>
             <button class="btn-outline" id="btnDuetOpenSetFromHero">Regras e segurança</button>
@@ -3796,12 +3796,11 @@ portal AriaStudio {
       if (sec === 'capabilities') {
         const rows = [
           ['capFluxo', 'fluxoav_ativo', 'FluxoAV (Vídeo / YouTube / Frames)', 'Percepção real de vídeo e áudio (yt-dlp/ffmpeg diagnosticados honestamente).'],
-          ['capMimi', 'mimi_t3_ativo', 'Mimi-T3 (Música / Áudio DSP MUL=0)', 'BPM, croma de 12 notas, acordes e energia via kernel CIC-3 0-MUL.'],
+          ['capMimi', 'mimi_t3_ativo', 'Análise de Áudio DSP 0-MUL (FluxoAV)', 'BPM, croma de 12 notas, acordes e energia via kernel CIC-3 0-MUL (não gera voz/música).'],
           ['capWeb', 'ui_web_voi', 'Web VOI (pesquisa contextual)', 'Busca web em quarentena untrusted com TaintGuard.'],
           ['capGh', 'github_conectado', 'GitHub real (PRs / Issues / CI)', 'Ponte gh CLI ou REST API com token isolado sob Segredo<T>.'],
           ['capSonar', 'sonarcloud_ativo', 'SonarCloud / OraculoSARIF 2.1.0', 'Ingestão SARIF com deduplicação e obrigações LTX-Hoare.'],
-          ['capCodeql', 'ui_codeql', 'GitHub CodeQL / SARIF', 'Achados CodeQL ancorados em BLAKE3.'],
-          ['capGws', 'ui_google_workspace', 'Google Workspace (Gmail / Drive / Agenda)', 'Conector local sob TaintGuard (bridge OAuth local).']
+          ['capCodeql', 'ui_codeql', 'GitHub CodeQL / SARIF', 'Achados CodeQL ancorados em BLAKE3.']
         ];
         col.innerHTML = `${H2}<div class="card">${rows.map(([id, key, lbl, desc]) => `<div class="set-row"><div><div class="set-lbl">${lbl}</div><div class="set-desc">${desc}</div></div>${swHtml(id, s[key] !== false)}</div>`).join('')}</div>`;
         rows.forEach(([id, key]) => bindSwitch(id, key));
@@ -3873,18 +3872,12 @@ portal AriaStudio {
         const googleOn = !!acc.google_conectada;
         col.innerHTML = `${H2}
           <div class="card">
-            <div class="set-row"><div><div class="set-lbl">${googleOn ? 'Conta Google conectada' : 'Conta local conectada'}</div><div class="set-desc">${escapeHtml(acc.email || 'samuel@local.axia')} · Sincronização E2EE (Noise_IK + MLS)</div></div><button class="btn-outline" id="btnAccToggle">${googleOn ? 'Desconectar (usar local)' : '+ Conectar Google'}</button></div>
+            <div class="set-row"><div><div class="set-lbl">Conta local conectada</div><div class="set-desc">${escapeHtml(acc.nome || 'Samuel')} · sem OAuth Google (Conta Google fake removida na v0.6.6) · dados no seu PC</div></div></div>
           </div>
           <div class="card">
             <div class="set-row"><span class="set-lbl">Máquinas pareadas (Axia-Mesh)</span><button class="btn-outline" id="btnAddMachine">+ Parear nova máquina</button></div>
             ${MACHINES.map(m => `<div class="set-row" style="padding-top:8px;border-top:1px solid var(--border-subtle);"><div><div class="set-lbl">${escapeHtml(m.full)}</div><div class="set-desc">${escapeHtml(m.spec)}</div></div><div style="display:flex;gap:6px;">${m.raw && m.raw.tipo === 'remoto' && m.raw.status !== 'online' ? `<button class="btn-outline" data-pairm="${escapeHtml(m.id)}">Parear</button>` : ''}<button class="btn-outline" data-pm="${escapeHtml(m.id)}" style="${cfg.machineId===m.id?'border-color:var(--accent);color:var(--accent);':''}">${cfg.machineId===m.id?'Ativa ✓':'Comandar'}</button></div></div>`).join('')}
           </div>`;
-        $('btnAccToggle').onclick = async () => {
-          const acao = googleOn ? 'desconectar' : 'conectar_google';
-          const r = await API.post('/api/mesh/account', acao === 'conectar_google' ? { acao, email: 'samuel@gmail.com' } : { acao });
-          if (r.ok && r.data && r.data.ok) { if (r.data.account) backendAccount = r.data.account; showToast(googleOn ? 'Conta local ativa' : 'Conta Google conectada (bridge local)'); renderSettingsPage('account'); }
-          else showToast('Conta: ' + ((r.data && r.data.erro) || 'falha'));
-        };
         col.querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => {
           const r = await API.post('/api/mesh/machines/' + encodeURIComponent(b.dataset.pm) + '/select', {});
           if (r.ok) { await patchSettings({ maquina_alvo_id: b.dataset.pm }); showToast('Máquina alvo: ' + b.dataset.pm); renderSettingsPage('account'); }
@@ -3892,7 +3885,7 @@ portal AriaStudio {
         });
         col.querySelectorAll('[data-pairm]').forEach(b => b.onclick = async () => {
           const r = await API.post('/api/mesh/machines/' + encodeURIComponent(b.dataset.pairm) + '/pair', {});
-          showToast(r.ok ? 'Máquina pareada (MLS-Diode-QUIC)' : ('Parear: ' + ((r.data && r.data.erro) || 'falha')));
+          showToast((r.ok && r.data && r.data.mensagem) ? r.data.mensagem : ('Pareamento: use /api/mesh/pair/connect (transporte real na aba Rede) · ' + ((r.data && r.data.erro) || 'registro local')));
         });
         $('btnAddMachine').onclick = () => openModal('Parear nova máquina (Axia-Mesh)', `
           <div style="display:flex;flex-direction:column;gap:10px;">
@@ -3964,6 +3957,15 @@ portal AriaStudio {
               <button class="btn-outline" id="btnSnRevoke">Revogar SonarCloud</button>
             </div>
             <div class="set-desc" id="snOutBox" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+          </div>
+          <div class="card" id="integrationHfCard">
+            <div class="set-row"><div><div class="set-lbl">Hugging Face — HF_TOKEN opcional no cofre DPAPI</div><div class="set-desc">Usado apenas pela forja streaming para evitar rate-limit; repositórios abertos (ungated) funcionam sem token. O valor nunca é exibido nem logado.</div></div><span class="count-pill" id="hfTokenPill">—</span></div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <input class="input-ctrl" id="hfTokenInput" type="password" autocomplete="off" placeholder="hf_... (salvo cifrado no cofre DPAPI)" style="flex:1;min-width:220px;" />
+              <button class="btn-accent" id="btnHfToken">Salvar HF_TOKEN</button>
+              <button class="btn-outline" id="btnHfRevoke">Revogar HF_TOKEN</button>
+            </div>
+            <div class="set-desc" id="hfStatusBox" style="font-family:var(--font-mono);"></div>
           </div>
           <div class="card" id="integrationEngineerCard">
             <div class="set-row"><div><div class="set-lbl">RepoEngineer — Engenheiro Autônomo de Repositórios</div><div class="set-desc">${modo === 'automatico' ? 'Modo Automático: após Aprovar, executa todo o ciclo (criar repo, branch, editar, testar, commit, push, PR) com snapshot ChronoBoot.' : 'Modo Manual: inspeciona, edita em workspace isolado, roda testes + OraculoSARIF, grava snapshot ChronoBoot e pausa no diff aguardando Aprovar/Confirmar Push.'}</div></div><span class="count-pill" style="border-color:var(--accent);">Modo ${modo === 'automatico' ? 'Automático' : 'Manual'}</span></div>
@@ -4062,11 +4064,32 @@ portal AriaStudio {
           const r = await API.post('/api/connectors/sonarcloud/revoke', {});
           await refreshAllIntegr(r.ok ? 'SonarCloud desconectado e token removido do cofre' : 'Revogar SonarCloud: falha');
         };
+        const hfRefresh = async () => {
+          try {
+            const r = await API.get('/api/connectors/huggingface/status');
+            const on = !!(r.ok && r.data && r.data.configurado);
+            if ($('hfTokenPill')) $('hfTokenPill').textContent = on ? 'Token no cofre ✓' : 'Sem token (ungated ok)';
+            if ($('hfStatusBox')) $('hfStatusBox').textContent = on ? 'HF_TOKEN salvo no cofre DPAPI (valor nunca exibido).' : 'Nenhum HF_TOKEN salvo; downloads públicos funcionam sem token.';
+          } catch (e) {}
+        };
+        if ($('btnHfToken')) $('btnHfToken').onclick = async () => {
+          const inp = $('hfTokenInput'); const tok = (inp.value || '').trim();
+          if (!tok) { showToast('Informe o HF_TOKEN'); return; }
+          const r = await API.post('/api/connectors/huggingface/token', { token: tok });
+          inp.value = '';
+          if (r.ok && r.data && r.data.ok) { showToast('HF_TOKEN salvo no cofre DPAPI (nunca exibido)'); hfRefresh(); }
+          else showToast('HF_TOKEN: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+        if ($('btnHfRevoke')) $('btnHfRevoke').onclick = async () => {
+          const r = await API.post('/api/connectors/huggingface/revoke', {});
+          showToast(r.ok ? 'HF_TOKEN removido do cofre' : 'Revogar HF_TOKEN: falha'); hfRefresh();
+        };
+        hfRefresh();
         $('btnEngRun').onclick = async () => {
           const obj = ($('engObjInput').value || '').trim();
           if (!obj) { showToast('Descreva a tarefa do engenheiro'); return; }
           showToast('RepoEngineer (' + engModoLabel(engModoAtual) + '): executando…');
-          const r = await API.post('/api/engineer/run', { objetivo: obj, modo: engModoAtual });
+          const r = await API.post('/api/engineer/run', { objetivo: obj, modo: engModoAtual, usar_llm: true });
           if (r.ok && r.data && r.data.ok) {
             await refreshAllIntegr(r.data.estado === 'aguardando_aprovacao' ? 'Diff pronto — aguardando Aprovar/Confirmar Push' : ('RepoEngineer: ' + r.data.estado));
           } else {
@@ -4130,6 +4153,7 @@ portal AriaStudio {
               <button class="btn-outline" id="btnMeshRotate">Rotacionar época</button>
               <button class="btn-outline" id="btnMeshPing">Ping MLS</button>
               <button class="btn-outline" id="btnMeshDelegate">Delegar (untrusted)</button>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);"><input type="checkbox" id="meshLanBind" /> Expor na LAN (0.0.0.0 · requer firewall/código)</label>
             </div>
           </div>
           <div class="card">
@@ -4155,8 +4179,9 @@ portal AriaStudio {
         };
         $('btnMeshStart').onclick = async () => {
           showToast('Axia-Mesh: iniciando nó MLS-Diode…');
-          const r = await API.post('/api/mesh/node/start', { nome: 'aria-studio', diode: true, cadence_ms: 10.0 });
-          if (r.ok && r.data && r.data.ok) { backendMeshTransport = r.data; showToast('Nó MLS-Diode ativo na porta ' + r.data.porta); renderSettingsPage('network'); }
+          const lanBind = !!($('meshLanBind') && $('meshLanBind').checked);
+          const r = await API.post('/api/mesh/node/start', { nome: 'aria-studio', diode: true, cadence_ms: 10.0, lan: lanBind });
+          if (r.ok && r.data && r.data.ok) { backendMeshTransport = r.data; showToast('Nó MLS-Diode ativo na porta ' + r.data.porta + (lanBind ? ' (LAN 0.0.0.0)' : ' (loopback)')); renderSettingsPage('network'); }
           else showToast('Iniciar nó: ' + ((r.data && r.data.erro) || 'falha'));
         };
         $('btnMeshStop').onclick = async () => {
@@ -4256,7 +4281,7 @@ portal AriaStudio {
         const stgProfs = stg.profiles || [];
         const stgCard = document.createElement('div');
         stgCard.className = 'card'; stgCard.id = 'storageCard';
-        stgCard.innerHTML = `<div class="set-row"><div><div class="set-lbl">Armazenamento e Instalação (v0.6.5)</div><div class="set-desc">Escolha livremente App / Hot / Cold / Temp · modo Split (NVMe Hot + SATA Cold) ou Pasta Única · margem de segurança 10% · migração verificada BLAKE3.</div></div><span class="count-pill" style="border-color:var(--green);">${escapeHtml(String(stg.storage_mode || stgLay.storage_mode || 'split'))} · ${escapeHtml(String(stgLay.profile || stg.profile || '72gib'))}</span></div>
+        stgCard.innerHTML = `<div class="set-row"><div><div class="set-lbl">Armazenamento e Instalação (v0.6.6)</div><div class="set-desc">Escolha livremente App / Hot / Cold / Temp · modo Split (NVMe Hot + SATA Cold) ou Pasta Única · margem de segurança 10% · migração verificada BLAKE3.</div></div><span class="count-pill" style="border-color:var(--green);">${escapeHtml(String(stg.storage_mode || stgLay.storage_mode || 'split'))} · ${escapeHtml(String(stgLay.profile || stg.profile || '72gib'))}</span></div>
           <div class="set-row" style="gap:8px;flex-wrap:wrap;">${stgDrives.map(d => `<span class="count-pill" style="border-color:${String(d.tipo) === 'NVMe' ? 'var(--accent)' : 'var(--border-subtle)'};">${escapeHtml(String(d.letter))} ${escapeHtml(String(d.tipo))} · ${escapeHtml(String(d.free_gib))} GiB livres</span>`).join('') || '<span class="set-desc">Nenhum SSD detectado.</span>'}</div>
           <div class="set-row"><span class="set-lbl">Modo de armazenamento</span><div style="display:flex;gap:6px;"><button class="btn-outline" data-stgmode="split" style="${(stg.storage_mode || stgLay.storage_mode) === 'split' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Modo Split (NVMe + SATA)</button><button class="btn-outline" data-stgmode="single" style="${(stg.storage_mode || stgLay.storage_mode) === 'single' ? 'border-color:var(--accent);color:var(--accent);' : ''}">Pasta Única</button></div></div>
           <div class="set-row"><span class="set-lbl">Perfil de cartucho</span><select class="input-ctrl" id="stgProfile" style="max-width:340px;">${stgProfs.map(p => `<option value="${escapeHtml(String(p.id))}" ${String(p.id) === String(stgLay.profile || '72gib') ? 'selected' : ''}>${escapeHtml(String(p.nome || p.id))}</option>`).join('')}</select></div>
@@ -4343,8 +4368,7 @@ portal AriaStudio {
           <div class="card">
             <div class="set-row"><div><div class="set-lbl">GitHub & SonarCloud SARIF</div><div class="set-desc">PRs, Issues e ingestão SARIF 2.1.0.</div></div>${swHtml('plGh', s.github_conectado !== false)}</div>
             <div class="set-row"><div><div class="set-lbl">FluxoAV (Vídeo & YouTube)</div><div class="set-desc">Quadros foveados + áudio sincronizado.</div></div>${swHtml('plFluxo', s.fluxoav_ativo !== false)}</div>
-            <div class="set-row"><div><div class="set-lbl">Mimi-T3 (Música & Voz)</div><div class="set-desc">DSP CIC-3 MUL=0 (acordes e BPM).</div></div>${swHtml('plMimi', s.mimi_t3_ativo !== false)}</div>
-            <div class="set-row"><div><div class="set-lbl">Google Workspace MCP</div><div class="set-desc">Gmail, Drive e Agenda sob TaintGuard.</div></div>${swHtml('plGws', s.ui_google_workspace !== false)}</div>
+            <div class="set-row"><div><div class="set-lbl">Análise de Áudio DSP 0-MUL (FluxoAV)</div><div class="set-desc">DSP CIC-3 0-MUL (BPM, acordes e croma; não gera voz/música).</div></div>${swHtml('plMimi', s.mimi_t3_ativo !== false)}</div>
           </div>
           <div class="card" id="pluginsConnectorsCard">
             <div class="set-row"><div><div class="set-lbl">Conectores reais (v0.6.4) — GitHub + SonarCloud</div><div class="set-desc">Cofre Windows DPAPI + Segredo&lt;T&gt; · Radar Proativo em Aria Duet → Sugeridas · aprovação obrigatória.</div></div><button class="btn-outline" id="btnOpenIntegrations">Abrir Integrações</button></div>
@@ -4354,7 +4378,7 @@ portal AriaStudio {
           </div>`;
         $('btnReloadMods').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados'); renderSettingsPage('plugins'); } else showToast('Módulos: falha'); };
         $('btnOpenIntegrations').onclick = () => renderSettingsPage('integrations');
-        bindSwitch('plGh', 'github_conectado'); bindSwitch('plFluxo', 'fluxoav_ativo'); bindSwitch('plMimi', 'mimi_t3_ativo'); bindSwitch('plGws', 'ui_google_workspace');
+        bindSwitch('plGh', 'github_conectado'); bindSwitch('plFluxo', 'fluxoav_ativo'); bindSwitch('plMimi', 'mimi_t3_ativo');
         return;
       }
 
@@ -4486,8 +4510,7 @@ portal AriaStudio {
       const connectors = [
         { n: 'GitHub & SonarCloud SARIF', k: 'connector', d: 'PRs, Issues e ingestão SARIF 2.1.0.', key: 'github_conectado', on: backendSettings.github_conectado !== false },
         { n: 'FluxoAV (Vídeo & YouTube)', k: 'connector', d: 'Quadros foveados + áudio sincronizado.', key: 'fluxoav_ativo', on: backendSettings.fluxoav_ativo !== false },
-        { n: 'Mimi-T3 (Música & Voz)', k: 'connector', d: 'DSP CIC-3 MUL=0 (acordes e BPM).', key: 'mimi_t3_ativo', on: backendSettings.mimi_t3_ativo !== false },
-        { n: 'Google Workspace MCP', k: 'connector', d: 'Gmail, Drive e Agenda sob TaintGuard.', key: 'ui_google_workspace', on: backendSettings.ui_google_workspace !== false }
+        { n: 'Análise de Áudio DSP 0-MUL (FluxoAV)', k: 'connector', d: 'DSP CIC-3 0-MUL (BPM, acordes, croma).', key: 'mimi_t3_ativo', on: backendSettings.mimi_t3_ativo !== false }
       ];
       const q = (plugQuery || '').trim().toLowerCase();
       const all = mods.concat(connectors).filter(p => plugTab === 'all' || p.k === plugTab)
@@ -4943,7 +4966,7 @@ portal AriaStudio {
       });
     }
     function openAudioModal() {
-      openModal('Música / Áudio · Mimi-T3 (DSP CIC-3 MUL=0)', `
+      openModal('Análise de Áudio DSP 0-MUL · FluxoAV (CIC-3)', `
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div class="set-desc">Envie um .wav (upload real) ou informe um caminho local. O backend extrai BPM real, croma de 12 notas, progressão de acordes e energia com 0 MUL no assembly.</div>
           <input type="file" id="audioFile" accept=".wav,audio/wav,audio/*" />
@@ -4965,7 +4988,7 @@ portal AriaStudio {
           const d = r.data || {};
           if (d.ok) {
             $('audioRes').innerHTML = `<div class="card"><div class="set-lbl">DSP real concluído</div><div class="set-desc">BPM ${escapeHtml(String(d.bpm))} · acordes: ${escapeHtml((d.progressao || []).join(' → '))} · notas: ${escapeHtml((d.notas_provaveis || []).join(', '))}</div><div class="set-desc" style="font-family:var(--font-mono);margin-top:4px;">MUL no assembly: ${escapeHtml(String(d.dsp && d.dsp.mul_instructions_total))} · CIC-3: ${escapeHtml(JSON.stringify(d.cic3_dualpath || {}))}</div></div>`;
-            showToast('Mimi-T3: BPM ' + d.bpm + ' · ' + (d.progressao || []).join(' → '));
+            showToast('Áudio DSP: BPM ' + d.bpm + ' · ' + (d.progressao || []).join(' → '));
           } else { $('audioRes').innerHTML = `<div class="card"><div class="set-lbl" style="color:var(--amber);">Diagnóstico honesto</div><div class="set-desc">${escapeHtml(d.erro || 'falha')}</div></div>`; showToast('Áudio: ' + (d.erro || 'falha')); }
         };
       });
@@ -5066,7 +5089,7 @@ portal AriaStudio {
             const r = await API.get('/api/update/check');
             const d = r.data || {};
             const notas = Array.isArray(d.notas) ? d.notas : (d.notas_pt ? [d.notas_pt] : []);
-            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.6.5')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
+            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.6.6')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
           } },
           { div: true },
           { t: 'Sair', danger: true, fn: () => showToast('Sessão local mantida; feche a janela para encerrar o app') }
@@ -5125,7 +5148,7 @@ portal AriaStudio {
               else showToast('Imagem: ' + (d.erro || 'formato inválido'));
             }) },
           { t: 'Vídeo / YouTube (FluxoAV)', s: 'Assistir vídeo real com quadros e áudio', ic: '▶', c: '#D9736C', fn: openFluxoAVModal },
-          { t: 'Música / Áudio (Mimi-T3)', s: 'Ouvir timbre, acordes e BPM', ic: '♫', c: '#639922', fn: openAudioModal },
+          { t: 'Análise de Áudio DSP 0-MUL (FluxoAV)', s: 'Ouvir timbre, acordes e BPM (não gera voz/música)', ic: '♫', c: '#639922', fn: openAudioModal },
           { t: 'Repositório GitHub', s: 'Conectar repo, PRs e SonarCloud SARIF', ic: '⎇', c: '#F0EEE6', fn: openGithubModal },
           { t: 'Pasta Local', s: 'Indexar projeto no Verbatim-Δ', ic: '📁', c: '#D4A14A', fn: openFolderModal },
           { t: 'Nova Sub-Aria', s: 'Delegar tarefa paralela em thread', ic: '✦', c: '#7F77DD', fn: openNewSubAriaModal },
@@ -5154,7 +5177,7 @@ portal AriaStudio {
       $('btnModelPick').onclick = (e) => { e.stopPropagation(); openModelPortal(e.currentTarget); };
       $('btnSend').onclick = sendMsg;
       $('btnMic').onclick = () => showToast('Ditado por voz: microfone indisponível neste host WebView; digite no compositor');
-      $('btnVoice').onclick = () => showToast('Voz Mimi-T3: use Música/Áudio no menu + para o DSP CIC-3 MUL=0 real');
+      $('btnVoice').onclick = () => showToast('Análise de áudio DSP 0-MUL disponível no menu + (FluxoAV); não sintetiza voz.');
       $('composerTa').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } };
       $('composerTa').oninput = (e) => {
         const ta = e.target;
@@ -6494,7 +6517,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao AriaStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Aria Studio v0.6.5 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Aria Studio v0.6.6 - Axia Gen-6", classe="sr-only");
         }
     }
 }

@@ -155,6 +155,16 @@ class ChronoBoot:
     def verificar_cadeia(self) -> Dict[str, Any]:
         prev = "0" * 64
         broken: List[int] = []
+        invalid_snaps: List[int] = []
+        digest_validos = set()
+        for t, snap in self.snapshots.items():
+            dig = merkle_abt.blake3_hex(_canon(snap).encode("utf-8"))
+            meta = self.snapshot_meta.get(t, {})
+            if meta.get("snapshot_digest") != dig:
+                invalid_snaps.append(int(t))
+            else:
+                digest_validos.add(dig)
+        eventos_digest_ruins: List[int] = []
         for i, ev in enumerate(self.events):
             if ev.get("prev_hash") != prev:
                 broken.append(i)
@@ -164,14 +174,46 @@ class ChronoBoot:
             calc = merkle_abt.blake3_hex(payload.encode("utf-8"))
             if calc != ev.get("chain_hash"):
                 broken.append(i)
+            if ev.get("snapshot_digest") and ev.get("snapshot_digest") not in digest_validos:
+                # o snapshot pode ter saído do anel (GC legítimo); valida só se o turno ainda está no anel
+                t_ev = ev.get("turno")
+                if t_ev in self.snapshots:
+                    eventos_digest_ruins.append(i)
             prev = ev.get("chain_hash") or prev
-        return {"ok": len(broken) == 0 and (not self.events or prev == self.head),
-                "eventos": len(self.events), "quebrados": broken[:10],
+        ok = (len(broken) == 0 and len(invalid_snaps) == 0 and len(eventos_digest_ruins) == 0
+              and (not self.events or prev == self.head))
+        return {"ok": ok, "eventos": len(self.events), "quebrados": broken[:10],
+                "snapshots_invalidos": invalid_snaps[:10], "eventos_digest_invalidos": eventos_digest_ruins[:10],
+                "snapshots_verificados": len(self.snapshots),
                 "head": self.head, "prev_calculado": prev,
                 "snapshots_no_anel": len(self.snapshots), "ring_size": self.ring_size}
 
 
-def chronoboot_api(metodo: str, rota: str, corpo: str = "") -> str:
+def _restaurar_sessao_arquivo(workdir: Any, extras: Dict[str, Any]) -> Dict[str, Any]:
+    sid = str(extras.get("sessao_id") or "")
+    linhas = extras.get("sessao_linhas")
+    if not sid or linhas is None:
+        return {"restaurada": False, "motivo": "snapshot sem metadados de sessão"}
+    try:
+        env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+        if env_data:
+            sdir = Path(env_data) / "desktop" / "sessoes"
+        else:
+            sdir = Path(str(workdir or ".")) / ".aria" / "desktop" / "sessoes"
+        sf = sdir / f"{sid}.jsonl"
+        if not sf.exists():
+            return {"restaurada": False, "motivo": "arquivo de sessão ausente"}
+        atuais = sf.read_text(encoding="utf-8").splitlines()
+        n = max(0, min(int(linhas), len(atuais)))
+        tmp = sf.with_name(sf.name + ".tmp")
+        tmp.write_text(("\n".join(atuais[:n]) + ("\n" if n else "")), encoding="utf-8")
+        os.replace(tmp, sf)
+        return {"restaurada": True, "sessao_id": sid, "linhas_antes": len(atuais), "linhas_depois": n}
+    except Exception as exc:
+        return {"restaurada": False, "erro": f"{type(exc).__name__}: {exc}"}
+
+
+def chronoboot_api(metodo: str, rota: str, corpo: str = "", estado: Any = None, workdir: Any = None) -> str:
     r = rota.split("?", 1)[0]
     if "/api/chronoboot" not in r:
         return ""
@@ -192,7 +234,16 @@ def chronoboot_api(metodo: str, rota: str, corpo: str = "") -> str:
     if "/api/chronoboot/rewind" in r:
         if "turno" not in body:
             return json.dumps({"ok": False, "erro": "informe turno"}, ensure_ascii=False)
-        return json.dumps(cb.rewind(int(body["turno"])), ensure_ascii=False)
+        res = cb.rewind(int(body["turno"]))
+        if res.get("ok"):
+            est = res.get("estado_restaurado") or {}
+            # v0.6.6: restaura de verdade DBSP e sessão (não apenas exibe o snapshot)
+            res["dbsp"] = (estado.restaurar_por_hash(est.get("estado_hash"))
+                           if estado is not None and hasattr(estado, "restaurar_por_hash")
+                           else {"ok": False, "erro": "nenhum DBSP ativo no runtime"})
+            res["sessao"] = _restaurar_sessao_arquivo(workdir, est if isinstance(est, dict) else {})
+            res["restauracao_real"] = bool(res["dbsp"].get("ok") or res["sessao"].get("restaurada"))
+        return json.dumps(res, ensure_ascii=False)
     if "/api/chronoboot/inspect" in r:
         if "turno" not in body:
             return json.dumps({"ok": False, "erro": "informe turno"}, ensure_ascii=False)
@@ -202,9 +253,19 @@ def chronoboot_api(metodo: str, rota: str, corpo: str = "") -> str:
     return json.dumps({"ok": False, "erro": "rota chronoboot desconhecida"}, ensure_ascii=False)
 
 
-def chronoboot_registrar(resposta: str, estado_hash: str) -> str:
-    cb = ChronoBoot()
-    rec = cb.registrar({"resposta": str(resposta)[:4000], "estado_hash": str(estado_hash)}, evento="turno_chat")
+def chronoboot_registrar(resposta: str, estado_hash: str, extras: Optional[Dict[str, Any]] = None,
+                         workdir: Any = None) -> str:
+    env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+    storage = None
+    if not env_data and workdir:
+        storage = Path(str(workdir)) / ".aria" / "desktop" / "chronoboot"
+    cb = ChronoBoot(storage_dir=storage)
+    est: Dict[str, Any] = {"resposta": str(resposta)[:4000], "estado_hash": str(estado_hash)}
+    if isinstance(extras, dict):
+        for k, v in extras.items():
+            if v not in (None, ""):
+                est[str(k)] = v
+    rec = cb.registrar(est, evento="turno_chat")
     return json.dumps({"ok": True, "turno": rec["turno"], "chain_hash": rec["chain_hash"]}, ensure_ascii=False)
 
 

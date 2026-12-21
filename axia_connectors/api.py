@@ -70,6 +70,9 @@ def _connectors_route(metodo: str, path: str, query: Dict[str, str], body: Dict[
         gh = registry.get_github(workdir)
         if metodo == "GET" and acao == "status":
             return _json(gh.status(validar=bool(query.get("validar"))))
+        if metodo == "POST" and acao in ("client-id", "client_id"):
+            res = gh.configurar_client_id(body.get("client_id") or body.get("clientId") or "")
+            return _json({**res, "status": gh.status()})
         if metodo == "POST" and acao == "gh":
             res = gh.conectar_gh_cli(persistir_no_cofre=bool(body.get("persistir", True)))
             return _json({**res, "status": gh.status()})
@@ -120,6 +123,30 @@ def _connectors_route(metodo: str, path: str, query: Dict[str, str], body: Dict[
                 return _json({"ok": False, "erro": "repo obrigatório"})
             return _json(gh.alertas_dependabot(rp))
         return _json({"ok": False, "erro": f"rota github desconhecida: {metodo} {path}"})
+
+    if cid in ("huggingface", "hf"):
+        try:
+            vault = SecretVault()
+            if metodo == "GET" and acao == "status":
+                seg = vault.obter_ou_none("huggingface.token")
+                meta = vault.metadados("huggingface.token") or {}
+                return _json({"ok": True, "id": "huggingface", "configurado": seg is not None,
+                              "token_exposto": False, "cofre": vault.status(),
+                              "metadados": {k: meta.get(k) for k in ("escopo", "auth_mode", "atualizado_em", "criado_em") if k in meta},
+                              "nota": "token opcional; repositórios abertos (ungated) funcionam sem token"})
+            if metodo == "POST" and acao in ("token", "connect", "conectar"):
+                token = str(body.get("token") or "").strip()
+                if not token:
+                    return _json({"ok": False, "erro": "token Hugging Face vazio"})
+                vault.guardar_token("huggingface.token", token, escopo="huggingface", auth_mode="hf_token")
+                return _json({"ok": True, "configurado": True, "token_exposto": False,
+                              "cofre": vault.status()})
+            if (metodo == "POST" and acao in ("revoke", "revogar", "disconnect", "desconectar")) or metodo == "DELETE":
+                removed = vault.remover("huggingface.token")
+                return _json({"ok": True, "removido": bool(removed), "configurado": vault.contem("huggingface.token")})
+            return _json({"ok": False, "erro": f"rota huggingface desconhecida: {metodo} {path}"})
+        except Exception as exc:
+            return _json({"ok": False, "erro": redigir_segredos(f"{type(exc).__name__}: {exc}"), "honesto": True})
 
     if cid == "sonarcloud":
         sn = registry.get_sonarcloud(workdir)

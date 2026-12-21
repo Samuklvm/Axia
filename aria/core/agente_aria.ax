@@ -3511,7 +3511,16 @@ fn tratar_chat(corpo: Texto, parser: Parser, estado: EstadoDBSP, gate: Portao,
             prof = "padrao";
         }
     }
-    retorne responder_mensagem(mensagem, parser, estado, gate, memoria, llm, caixa, web, prof);
+    let anexos_raw: Texto = json_campo(corpo, "anexos");
+    mut mensagem_efetiva: Texto = mensagem;
+    se anexos_raw != "" && anexos_raw != "[]" {
+        let anexos_res: Texto = gen6.anexos_incorporar(anexos_raw);
+        let anexos_resumo: Texto = json_campo(anexos_res, "resumo");
+        se anexos_resumo != "" {
+            mensagem_efetiva = mensagem + "\n\n[anexos incorporados e persistidos em .aria/desktop/anexos/]\n" + anexos_resumo;
+        }
+    }
+    retorne responder_mensagem(mensagem_efetiva, parser, estado, gate, memoria, llm, caixa, web, prof);
 }
 
 fn sessao_renomear_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
@@ -3866,7 +3875,10 @@ fn executar_artifact_ax_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: P
 }
 
 fn palette_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
-    let q: Texto = minusculo(sanitizar_texto(json_campo(corpo, "q")));
+    mut q: Texto = minusculo(sanitizar_texto(json_campo(corpo, "q")));
+    se q == "" {
+        q = minusculo(sanitizar_texto(json_campo(corpo, "query")));
+    }
     mut itens: Lista[Texto] = [];
     // conversas
     let idx: Texto = sistema.ler_dados(SESSOES_INDEX);
@@ -3901,12 +3913,12 @@ fn palette_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa:
     }
     // acoes de profundidade/tema
     let acoes: Lista[Texto] = [
-        json_obj("categoria", "acao", "titulo", "Profundidade: Padrão", "detalhe", "auto-adaptativo", "acao", "depth", "valor", "padrao"),
-        json_obj("categoria", "acao", "titulo", "Profundidade: Baixo", "detalhe", "resposta rápida", "acao", "depth", "valor", "baixo"),
-        json_obj("categoria", "acao", "titulo", "Profundidade: Médio", "detalhe", "equilibrado e seguro", "acao", "depth", "valor", "medio"),
-        json_obj("categoria", "acao", "titulo", "Profundidade: Alto", "detalhe", "análise em etapas", "acao", "depth", "valor", "alto"),
-        json_obj("categoria", "acao", "titulo", "Profundidade: Extremamente Alto", "detalhe", "pesquisa em profundidade", "acao", "depth", "valor", "extremo"),
-        json_obj("categoria", "acao", "titulo", "Profundidade: Máximo", "detalhe", "verificação completa", "acao", "depth", "valor", "maximo"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Padrão", "detalhe", "auto-adaptativo", "acao", "profundidade", "valor", "padrao"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Baixo", "detalhe", "resposta rápida", "acao", "profundidade", "valor", "baixo"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Médio", "detalhe", "equilibrado e seguro", "acao", "profundidade", "valor", "medio"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Alto", "detalhe", "análise em etapas", "acao", "profundidade", "valor", "alto"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Extremamente Alto", "detalhe", "pesquisa em profundidade", "acao", "profundidade", "valor", "extremo"),
+        json_obj("categoria", "acao", "titulo", "Profundidade: Máximo", "detalhe", "verificação completa", "acao", "profundidade", "valor", "maximo"),
         json_obj("categoria", "acao", "titulo", "Tema: GrafiteQuente", "detalhe", "escuro", "acao", "tema", "valor", "GrafiteQuente"),
         json_obj("categoria", "acao", "titulo", "Tema: Pergaminho", "detalhe", "claro", "acao", "tema", "valor", "Pergaminho"),
         json_obj("categoria", "acao", "titulo", "Abrir Inspetor Axia", "detalhe", "memória, escudo, sistema e módulos", "acao", "inspetor", "valor", "abrir"),

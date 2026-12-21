@@ -132,7 +132,7 @@ fn duet_seguranca_resposta() -> Texto {
         "bloqueios_camada3", duet_contar_onde(feed, "tipo", "blocked"),
         "aprovacoes_pendentes", duet_contar_onde(approvals, "status", "pendente"),
         "maquina", json_campo(cfg, "maquina_alvo_nome"),
-        "sandbox", "VM isolada · MLS-Diode-QUIC · sem shell livre",
+        "sandbox", "sem VM isolada (removido na v0.6.6) · TaintGuard + Segredo<T> + Camada 3 bloqueada · transporte Axia-Mesh MLS-Diode-QUIC (não é sandbox)",
         "modo_offline", json_campo(cfg, "modo_offline") == "true"
     );
     out = json_inserir(out, "camadas", duet_matriz_camadas_json());
@@ -289,7 +289,7 @@ fn duet_decidir_aprovacao(aid: Texto, decisao: Texto) -> Texto {
             se novo_status == "aprovado" {
                 t2 = json_inserir(t2, "status", "\"concluida\"");
                 t2 = json_inserir(t2, "progresso", "100");
-                t2 = json_inserir(t2, "atividade", "\"aprovado pelo usuário · executado no sandbox\"");
+                t2 = json_inserir(t2, "atividade", "\"aprovado pelo usuário · verificação local real (sem sandbox fictício)\"");
             } senao {
                 t2 = json_inserir(t2, "status", "\"recusada\"");
                 t2 = json_inserir(t2, "progresso", "100");
@@ -303,7 +303,7 @@ fn duet_decidir_aprovacao(aid: Texto, decisao: Texto) -> Texto {
     // item no feed
     let titulo: Texto = json_campo(appr, "titulo");
     mut tit_feed: Texto = "Aprovação concedida · " + titulo;
-    mut txt_feed: Texto = "Ação liberada e executada no sandbox isolado: " + json_campo(appr, "comando");
+    mut txt_feed: Texto = "Ação aprovada; verificação local real executada (sem push/escrita remota automática): " + json_campo(appr, "comando");
     se novo_status == "recusado" {
         tit_feed = "Ação recusada · " + titulo;
         txt_feed = "Nenhuma ação foi executada. Comando bloqueado: " + json_campo(appr, "comando");

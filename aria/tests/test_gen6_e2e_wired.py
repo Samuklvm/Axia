@@ -410,9 +410,10 @@ def test_wallpaper_local_mesh_projetos_e_auditoria_estatica_html_servido(app_v06
     assert _get(base, "/api/settings").json()["settings"]["maquina_alvo_id"] == "maq_build"
     _post(base, "/api/mesh/machines/pc_local/select", {})
     acc = _post(base, "/api/mesh/account", {"acao": "conectar_google", "email": "e2e@gmail.com"}).json()
-    assert acc["ok"] is True and acc["account"]["google_conectada"] is True
+    assert acc["ok"] is False and acc.get("honesto") is True and acc["account"]["google_conectada"] is False
+    assert "Google" in acc["erro"]
     loc = _post(base, "/api/mesh/account", {"acao": "desconectar"}).json()
-    assert loc["ok"] is True and loc["account"]["google_conectada"] is False
+    assert loc["ok"] is True and loc["account"]["google_conectada"] is False and loc["account"]["tipo"] == "local"
     # projetos: criar e listar
     pc = _post(base, "/api/projects", {"nome": "Projeto E2E", "descricao": "teste"}).json()
     assert pc["ok"] is True and any(p["nome"] == "Projeto E2E" for p in pc["projects"])
@@ -432,7 +433,7 @@ def test_wallpaper_local_mesh_projetos_e_auditoria_estatica_html_servido(app_v06
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     assert 'href="/portal.css"' in html and 'src="/portal.js"' in html
     assert 'id="portal-root" data-app="AriaStudio"' in html and 'id="view-settings"' in html
-    assert 'id="sbName"' in html and "Axia v0.6.5 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.6.6 · Local" in html
     import re as _re
     body_rule = _re.search(r"html, body \{([^}]*)\}", css, _re.S)
     assert body_rule and "background-color: var(--bg-app);" in body_rule.group(1)

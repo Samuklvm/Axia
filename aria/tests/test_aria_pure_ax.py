@@ -192,7 +192,9 @@ def test_headless_chat_system1_memoria_web_offline(desktop_app):
     assert d["sistema"].startswith("System 1")
     assert "Aria" in d["resposta"]
     nomes = [p["nome"] for p in d["passos"]]
-    assert "IntentParser" in nomes and "Córtex Q16 v6" in nomes and "Verbatim-Δ / DBSP" in nomes
+    assert "IntentParser" in nomes and "Verbatim-Δ / DBSP" in nomes
+    # v0.6.6: Córtex Q16 só entra na timeline se o DLL for realmente invocado (não é o roteador do chat)
+    assert "Córtex Q16 v6" not in nomes
     assert d["latencia_ms"] >= 0
     assert d["ui"]["mensagens"] and d["ui"]["mensagens"][-1]["papel"] == "aria"
 
@@ -278,7 +280,7 @@ def test_headless_rollback_dbsp_e_soneca_e_modulos_ax(desktop_app):
     assert all("ativar_cmd" in c and "bench_cmd" in c for c in mods["cerebros_locais"])
 
     upd = requests.get(base + "/api/update", timeout=10).json()
-    assert upd["ok"] is True and "atual=0.6.5" in upd["texto"]
+    assert upd["ok"] is True and "atual=0.6.6" in upd["texto"]
 
     # Modo Soneca (LLM desligado no modo headless): rotas respondem 200
     sl = requests.post(base + "/api/sleep", json={}, timeout=10)
@@ -304,7 +306,7 @@ def test_atualizador_ax_untrusted_nao_quebra_nem_vaza_proveniencia(monkeypatch):
     rt.close()
     out = str(val)
     assert "ATUALIZACAO_DISPONIVEL" in out
-    assert "atual=0.6.5" in out and "ultima=v0.9.0" in out and "nova=sim" in out
+    assert "atual=0.6.6" in out and "ultima=v0.9.0" in out and "nova=sim" in out
     assert "<script>" not in out and "<b>" not in out
     assert "git pull --ff-only" in out  # comando manual; nunca executado
 

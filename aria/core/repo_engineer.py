@@ -326,6 +326,66 @@ class RepoEngineer:
                 "sem_testes_coletados": bool(sem_testes), "stdout": out, "stderr": err,
                 "duracao_ms": round((time.perf_counter() - t0) * 1000.0, 1)}
 
+    def _gerar_fixes_via_llm(self, objetivo: str, ws: Path, repo: Optional[str] = None) -> Dict[str, Any]:
+        """Gera plano/patch real via llama-server local (opt-in) quando não há fixes manuais.
+
+        Mantém o contrato RepoEngineer: o patch é aplicado em workspace isolado, testado
+        localmente, snapshotado no ChronoBoot e só vai ao remoto após aprovação/mandato.
+        """
+        import json as _json
+        import os as _os
+        if _os.environ.get("ARIA_LLM_DISABLED", "") == "1":
+            return {"ok": False, "erro": "LLM local desligado (ARIA_LLM_DISABLED=1)", "honesto": True}
+        try:
+            from axia_lang.stdlib import llm_driver as LD
+            if not Path(LD.DEFAULT_MODEL).exists():
+                return {"ok": False, "erro": "GGUF local ausente para geração de patch", "honesto": True}
+            # arquivos do workspace (limitado) para contexto
+            arquivos = sorted(str(p.relative_to(ws)).replace("\\", "/") for p in ws.rglob("*")
+                              if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts)
+            contexto = []
+            for rel in arquivos[:8]:
+                try:
+                    txt = (ws / rel).read_text(encoding="utf-8", errors="replace")[:1800]
+                    contexto.append(f"--- {rel} ---\n{txt}")
+                except Exception:
+                    continue
+            sys_p = ("Você é o RepoEngineer da Axia. Gere um patch mínimo como JSON estrito, sem markdown: "
+                     '{"fixes": {"caminho/relativo": "conteudo_completo_do_arquivo"}, "plano": "..."} . '
+                     "Use apenas caminhos relativos sem '..' e no máximo 4 arquivos.")
+            user_p = (f"Objetivo: {objetivo}\nRepo: {repo or 'local'}\nArquivos atuais:\n" + "\n".join(contexto))[:7000]
+            rt = LD.AriaLLMRuntime(model_path=str(LD.DEFAULT_MODEL), auto_start=False,
+                                   idle_timeout_s=60.0, threads=6, ctx_size=2048)
+            try:
+                rec = rt.chat(sys_p, user_p, max_tokens=900, temperature=0.1, top_p=0.9, seed=42)
+            finally:
+                try:
+                    rt.close()
+                except Exception:
+                    pass
+            if not rec.get("ok"):
+                return {"ok": False, "erro": f"LLM local falhou: {rec.get('error')}", "honesto": True}
+            txt = str(rec.get("text") or "").strip()
+            ini, fim = txt.find("{"), txt.rfind("}")
+            if ini < 0 or fim <= ini:
+                return {"ok": False, "erro": "resposta do LLM sem JSON de patch", "honesto": True}
+            data = _json.loads(txt[ini:fim + 1])
+            fixes = data.get("fixes") if isinstance(data, dict) else None
+            if not isinstance(fixes, dict) or not fixes:
+                return {"ok": False, "erro": "JSON do LLM sem 'fixes'", "honesto": True}
+            limpos: Dict[str, str] = {}
+            for rel, conteudo in list(fixes.items())[:4]:
+                rel = str(rel).replace("\\", "/").lstrip("/")
+                if ".." in rel.split("/") or not isinstance(conteudo, str) or len(conteudo) > 120000:
+                    continue
+                limpos[rel] = conteudo
+            if not limpos:
+                return {"ok": False, "erro": "nenhum patch válido gerado pelo LLM", "honesto": True}
+            return {"ok": True, "fixes": limpos, "plano": str(data.get("plano") or "")[:1000],
+                    "modelo": Path(LD.DEFAULT_MODEL).name, "honesto": True}
+        except Exception as exc:
+            return {"ok": False, "erro": redigir_segredos(f"{type(exc).__name__}: {exc}"), "honesto": True}
+
     def _aplicar_fixes(self, ws: Path, fixes: Any) -> Dict[str, Any]:
         if not fixes:
             return {"ok": True, "arquivos": [], "substituicoes": 0}
@@ -536,7 +596,8 @@ class RepoEngineer:
                         tests_cmd: Optional[List[str]] = None, abrir_pr: bool = True,
                         entradas_externas: Optional[List[Dict[str, Any]]] = None,
                         confirmacao_nome: Any = None, origem_objetivo: str = "usuario_local_autenticado",
-                        prov_indice: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                        prov_indice: Optional[Dict[str, Any]] = None,
+                        usar_llm: bool = False) -> Dict[str, Any]:
         modo_eff = normalizar_modo(modo if modo is not None else (mode if mode is not None else self.modo))
         self._exigir_sessao(sessao)
         if str(origem_objetivo or "").strip().lower() not in ("usuario_local_autenticado", "local", "usuario_local"):
@@ -601,6 +662,14 @@ class RepoEngineer:
             escritos += r["arquivos"]
         if arquivos and isinstance(arquivos, dict):
             fixes = {**(fixes or {}), **arquivos} if isinstance(fixes, dict) else fixes
+        if (not fixes) and (not template_files) and usar_llm:
+            ger = self._gerar_fixes_via_llm(task["objetivo"], ws, repo=repo)
+            task["llm_patch"] = {k: v for k, v in ger.items() if k != "fixes"}
+            if ger.get("ok") and ger.get("fixes"):
+                fixes = ger["fixes"]
+                self._audit("llm:patch", f"fixes gerados por {ger.get('modelo')}: {list(fixes)[:4]}", tid)
+            else:
+                self._audit("llm:patch_falhou", str(ger.get("erro"))[:160], tid)
         if fixes:
             r = self._aplicar_fixes(ws, fixes)
             if not r.get("ok"):
@@ -826,6 +895,10 @@ def engineer_api(metodo: str, path: str, body: Dict[str, Any], workdir: Any = No
             kwc["projeto_sonar"] = body["projeto_sonar"]
         if body.get("remote_url"):
             kwc["remote_url"] = body["remote_url"]
+        if "usar_llm" in body:
+            kwc["usar_llm"] = bool(body.get("usar_llm"))
+        elif not body.get("fixes"):
+            kwc["usar_llm"] = True
         modo_c = body.get("modo") or eng.modo
         try:
             t = eng.executar_tarefa(msg, modo=modo_c, sessao=_sessao_api(), repo=repo, **kwc)
@@ -863,7 +936,9 @@ def engineer_api(metodo: str, path: str, body: Dict[str, Any], workdir: Any = No
             "repo", "branch", "workspace", "fixes", "template_files", "arquivos", "criar_repo",
             "nome_repo", "repo_privado", "descricao", "projeto_sonar", "sarif_achados", "remote_url",
             "branch_base", "titulo_pr", "corpo_pr", "tests_cmd", "abrir_pr", "entradas_externas",
-            "confirmacao_nome") if k in body}
+            "confirmacao_nome", "usar_llm") if k in body}
+        if "usar_llm" not in kw and not body.get("fixes") and not body.get("template_files"):
+            kw["usar_llm"] = True
         if "workspace" in body and body.get("isolar_workspace", True):
             kw["workspace_origem"] = body["workspace"]
             kw.pop("workspace", None)

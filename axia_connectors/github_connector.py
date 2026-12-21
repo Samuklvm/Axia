@@ -75,7 +75,16 @@ class GitHubConnector:
         self.timeout = float(timeout)
         self.gh_bin = gh_bin or os.environ.get("AXIA_GH_BIN", "").strip() or None
         self.gh_prefix = list(gh_prefix) if gh_prefix else None
-        self.client_id = client_id or os.environ.get("AXIA_GITHUB_CLIENT_ID", "").strip() or "Iv1.axia-studio"
+        cid = str(client_id or os.environ.get("AXIA_GITHUB_CLIENT_ID", "")).strip()
+        if not cid:
+            try:
+                seg = self.vault.obter_ou_none("github.client_id")
+                if seg is not None:
+                    cid = str(seg.revelar() if hasattr(seg, "revelar") else seg).strip()
+            except Exception:
+                cid = ""
+        # v0.6.6: sem placeholder silencioso "Iv1.axia-studio"; Device Flow exige OAuth App real
+        self.client_id = "" if cid == "Iv1.axia-studio" else cid
         self.workdir = str(workdir) if workdir is not None else None
         self._device_flow: Dict[str, Dict[str, Any]] = {}
         self._flow_seq = 0
@@ -126,9 +135,26 @@ class GitHubConnector:
             return None
         return Segredo(linhas[0], rotulo="gh_cli:github.token")
 
+    def configurar_client_id(self, client_id: str) -> Dict[str, Any]:
+        cid = str(client_id or "").strip()
+        if not cid or cid == "Iv1.axia-studio" or len(cid) < 8:
+            return {"ok": False, "erro": "client_id OAuth App inválido (placeholder não é aceito)", "honesto": True}
+        self.client_id = cid
+        try:
+            self.vault.guardar("github.client_id", cid, escopo="github", auth_mode="oauth_client_id")
+            armazenado = True
+        except Exception:
+            armazenado = False
+        return {"ok": True, "client_id_configurado": True, "client_id_final": cid[-6:],
+                "armazenado_no_cofre": armazenado}
+
     def iniciar_device_flow(self, escopos: Optional[List[str]] = None, client_id: Optional[str] = None,
                             abrir_navegador: bool = False, timeout: Optional[float] = None) -> Dict[str, Any]:
-        cid = str(client_id or self.client_id)
+        cid = str(client_id or self.client_id).strip()
+        if not cid or cid == "Iv1.axia-studio":
+            return {"ok": False, "honesto": True,
+                    "erro": ("client_id OAuth App do GitHub não configurado; defina AXIA_GITHUB_CLIENT_ID, "
+                             "use POST /api/connectors/github/client-id ou conecte via PAT/gh")}
         scope = " ".join(escopos or DEVICE_FLOW_SCOPE.split())
         try:
             r = requests.post(f"{self.api_base}/login/device/code",

@@ -174,13 +174,13 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.6.5 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.6.6 · Local" in html
     assert "Artefatos recentes" in html and "Ver todos" in html and 'id="homeArtifactsGrid"' in html
 
     # 4) menu + completo, artefatos, chat streaming seguro e markdown no script
     for tok in ("Arquivo / PDF", "Analisar código, PDFs ou docs", "Imagem / Tela", "Visão Fovea-ΔFrame & captura",
                 "Vídeo / YouTube (FluxoAV)", "Assistir vídeo real com quadros e áudio",
-                "Música / Áudio (Mimi-T3)", "Ouvir timbre, acordes e BPM", "Repositório GitHub",
+                "Análise de Áudio DSP 0-MUL (FluxoAV)", "Ouvir timbre, acordes e BPM", "Repositório GitHub",
                 "Conectar repo, PRs e SonarCloud SARIF", "Pasta Local", "Indexar projeto no Verbatim-Δ",
                 "Nova Sub-Aria", "Delegar tarefa paralela em thread"):
         assert tok in js, tok

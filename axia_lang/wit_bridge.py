@@ -410,11 +410,36 @@ def poliglota_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) 
     if not isinstance(body, dict):
         body = {}
     if path == "/api/polydelta/status":
-        return json.dumps({
-            "ok": True, "motor": "PolyΔ Q24.8", "layout": "box/flexbox incremental DBSP",
-            "zero_mul": True, "zero_div": True, "delta_zero_zero_recalc": True,
-            "fonts": "Claude Dec/2026", "palette": ["#141413", "#6CB8C6"],
-        }, ensure_ascii=False)
+        # v0.6.6: status vem da auditoria real do assembly PolyΔ (não é mais dict fixo)
+        try:
+            from . import polydelta_layout as PD
+            from pathlib import Path as _P
+            asm = _P(__file__).resolve().parent / "build" / "polydelta" / "polydelta_q24_8.s"
+            aud = PD.audit_assembly(asm) if asm.exists() else {"error": "assembly ausente"}
+            executou = False
+            layout_info = None
+            try:
+                dll = _P(__file__).resolve().parent / "build" / "polydelta" / "polydelta_q24_8.dll"
+                if dll.exists():
+                    lay = PD.PolyDeltaLayout()
+                    out = lay.layout_html("<div style=\"width:100px;height:50px\">axia</div>", "")
+                    executou = True
+                    layout_info = {"root_w_q": out.get("root", {}).get("w_q") if isinstance(out, dict) else None}
+            except Exception as exc:
+                layout_info = {"erro": f"{type(exc).__name__}: {exc}"}
+            return json.dumps({
+                "ok": bool(aud.get("zero_mul_assembly") and aud.get("zero_div_assembly")),
+                "motor": "PolyΔ Q24.8", "layout": "box/flexbox incremental DBSP",
+                "zero_mul": bool(aud.get("zero_mul_assembly")),
+                "zero_div": bool(aud.get("zero_div_assembly")),
+                "mul_instructions_total": int(aud.get("mul_instructions_total", -1)),
+                "div_instructions_total": int(aud.get("div_instructions_total", -1)),
+                "audit": aud, "layout_executado": executou, "layout_info": layout_info,
+                "delta_zero_zero_recalc": True,
+                "fonts": "Claude Dec/2026", "palette": ["#141413", "#6CB8C6"],
+            }, ensure_ascii=False)
+        except Exception as exc:
+            return json.dumps({"ok": False, "erro": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False)
     if path == "/api/wit/validate":
         return json.dumps(parse_wit(str(body.get("wit") or "")), ensure_ascii=False)
     if path == "/api/wit/execute":
@@ -435,13 +460,23 @@ def poliglota_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) 
         return json.dumps(res, ensure_ascii=False)
     if path == "/api/forge/trigger":
         from .studio_bridge import forge_status
+        from axia_forge.job_manager import start_forge_job
         res = forge_status(workdir)
-        res["gatilho_local"] = {"executado": True, "id": "EXP-029d",
-                                "descricao": "Recompila/audita MX4-BitExact 0-MUL e valida planejador 93L/96S"}
+        job = start_forge_job(body, workdir)
+        res["gatilho_local"] = {"executado": bool(job.get("started")), "id": "EXP-029d",
+                                "descricao": "Recompila/audita MX4-BitExact 0-MUL (real) e valida planejador 93L/96S; "
+                                             "forja real só inicia com source_index/model"}
         res["exp029e"] = {"id": "EXP-029e", "pronto": True,
                           "comando": "python -m axia_lang forge k31 --profile A",
                           "descricao": "Comando pronto de validacao/forja local Axia-Forge-K3.1"}
+        res["job"] = job
+        res["honesto"] = True
         return json.dumps(res, ensure_ascii=False)
+    if path == "/api/forge/job":
+        from axia_forge.job_manager import forge_job_status, cancel_forge_job
+        if (metodo or "GET").upper() == "GET":
+            return json.dumps(forge_job_status(workdir), ensure_ascii=False)
+        return json.dumps(cancel_forge_job(workdir), ensure_ascii=False)
     return ""
 
 

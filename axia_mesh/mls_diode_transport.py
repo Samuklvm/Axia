@@ -39,6 +39,10 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 FRAME_SIZE = 256
 NONCE_SIZE = 12
 TAG_SIZE = 16
+# v0.6.6 — rate-limit/lockout contra força bruta no código de 6 dígitos
+HS_MAX_FAILURES = 5
+HS_WINDOW_S = 60.0
+HS_LOCKOUT_S = 60.0
 PLAINTEXT_SIZE = 240
 HEADER_SIZE = 12
 MAX_PAYLOAD = PLAINTEXT_SIZE - HEADER_SIZE
@@ -218,9 +222,11 @@ class MeshNode:
         self.workdir = str(workdir) if workdir is not None else None
         self.on_message = on_message
         self.echo = bool(echo)
-        self._id_priv = X25519PrivateKey.generate()
+        self._id_priv, self.identidade_persistida = _carregar_ou_gerar_identidade(self.name, self.workdir)
         self.id_pub = _raw_pub(self._id_priv)
         self.fingerprint = fingerprint_of(self.id_pub)
+        self._hs_failures: Dict[str, List[float]] = {}
+        self._hs_locked_until: Dict[str, float] = {}
         self._lock = threading.RLock()
         self._qcond = threading.Condition(self._lock)
         self.sock: Optional[socket.socket] = None
@@ -257,7 +263,35 @@ class MeshNode:
             "rx_rejected_replay": 0, "rx_rejected_aead": 0, "rx_rejected_other": 0,
             "rx_malformed": 0, "handshakes_ok": 0, "handshakes_failed": 0,
             "epochs_rotated": 0, "requests_ok": 0, "responses_ok": 0,
+            "rx_locked_out": 0, "handshake_lockouts": 0,
         }
+
+    # -- rate-limit/lockout do handshake (v0.6.6) --
+    def _hs_ip_locked(self, ip: str) -> bool:
+        now = time.time()
+        until = float(self._hs_locked_until.get(ip, 0.0) or 0.0)
+        if until > now:
+            return True
+        if until and until <= now:
+            self._hs_locked_until.pop(ip, None)
+            self._hs_failures.pop(ip, [])
+        return False
+
+    def _hs_registrar_falha(self, ip: str) -> bool:
+        now = time.time()
+        hist = [t for t in self._hs_failures.get(ip, []) if (now - t) <= HS_WINDOW_S]
+        hist.append(now)
+        self._hs_failures[ip] = hist
+        if len(hist) >= HS_MAX_FAILURES:
+            self._hs_locked_until[ip] = now + HS_LOCKOUT_S
+            self._hs_failures[ip] = []
+            self._bump("handshake_lockouts")
+            return True
+        return False
+
+    def _hs_sucesso(self, ip: str) -> None:
+        self._hs_failures.pop(ip, None)
+        self._hs_locked_until.pop(ip, None)
 
     # -- estado / utilidades --
     def _bump(self, key: str, n: int = 1) -> None:
@@ -284,6 +318,11 @@ class MeshNode:
                 "stats": dict(self.stats), "tx_sizes": {str(k): v for k, v in self._tx_sizes.items()},
                 "rx_sizes": {str(k): v for k, v in self._rx_sizes.items()},
                 "sessao_ativa": self.session is not None,
+                "identidade_persistida": bool(getattr(self, "identidade_persistida", False)),
+                "rate_limit": {"max_falhas": HS_MAX_FAILURES, "janela_s": HS_WINDOW_S,
+                               "lockout_s": HS_LOCKOUT_S,
+                               "ips_bloqueados": len([1 for u in self._hs_locked_until.values() if u > now])},
+                "lan": str(self.host) in ("0.0.0.0", "::"),
             }
 
     def generate_pairing_code(self, ttl_s: float = 300.0) -> Optional[str]:
@@ -547,6 +586,10 @@ class MeshNode:
             return
         if self.role in (None, "server") and self.pairing_code:
             now = time.time()
+            peer_ip = str(addr[0]) if addr else "?"
+            if self._hs_ip_locked(peer_ip):
+                self._bump("rx_locked_out")
+                return
             candidates = [c for c, exp in self._pair_codes.items() if exp >= now]
             if self.pairing_code not in candidates and self.pairing_expires >= now:
                 candidates.insert(0, self.pairing_code)
@@ -568,9 +611,11 @@ class MeshNode:
             if plain is None:
                 self._bump("rx_rejected_aead")
                 self._bump("handshakes_failed")
+                self._hs_registrar_falha(peer_ip)
                 return
             if len(plain) != HANDSHAKE_PLAINTEXT or plain[0] != TYPE_HS_HELLO or plain[1] != HANDSHAKE_VERSION:
                 self._bump("rx_malformed")
+                self._hs_registrar_falha(peer_ip)
                 return
             k_mac, k_psk = k_mac_used, k_psk_used
             c_eph_pub = plain[2:34]
@@ -601,6 +646,7 @@ class MeshNode:
             self.peer_addr = addr
             self.peer_id_pub = c_id_pub
             self.peer_fingerprint = fingerprint_of(c_id_pub)
+            self._hs_sucesso(peer_ip)
             self._bump("handshakes_ok")
             self._qcond.notify_all()
             return
@@ -942,6 +988,39 @@ def _json_out(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False)
 
 
+def _vault_identity_name(name: str, workdir: Optional[str]) -> str:
+    wd = ""
+    try:
+        wd = str(Path(str(workdir or os.getcwd())).resolve())
+    except Exception:
+        wd = str(workdir or "")
+    slug = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in str(name))[:24] or "node"
+    return f"mesh.identity.x25519.{slug}.{b3_hex(wd.encode('utf-8'))[:10]}"
+
+
+def _carregar_ou_gerar_identidade(name: str, workdir: Optional[str]) -> Tuple[X25519PrivateKey, bool]:
+    """Persiste a chave de identidade X25519 no SecretVault (DPAPI) para fingerprint estável."""
+    key_name = _vault_identity_name(name, workdir)
+    try:
+        from axia_connectors.secret_vault import SecretVault
+        vault = SecretVault()
+        seg = vault.obter_ou_none(key_name)
+        if seg is not None:
+            raw = base64.b64decode(str(seg.revelar() if hasattr(seg, "revelar") else seg))
+            if len(raw) == 32:
+                return X25519PrivateKey.from_private_bytes(raw), True
+        priv = X25519PrivateKey.generate()
+        try:
+            raw = priv.private_bytes_raw()
+        except Exception:
+            from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
+            raw = priv.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+        vault.guardar(key_name, base64.b64encode(raw).decode("ascii"), escopo="mesh", auth_mode="x25519_identity")
+        return priv, True
+    except Exception:
+        return X25519PrivateKey.generate(), False
+
+
 def mesh_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> str:
     """Endpoints /api/mesh/* do transporte real MLS-Diode (retorna '' se rota não é do transporte)."""
     method = str(metodo or "GET").upper()
@@ -972,15 +1051,20 @@ def mesh_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> st
             old = get_node(workdir)
             if old is not None and old.running:
                 old.stop()
+            lan = bool(body.get("lan") or body.get("bind_all") or body.get("exposto_lan"))
+            host_val = str(body.get("host") or ("0.0.0.0" if lan else "127.0.0.1"))
             node = MeshNode(name=str(body.get("nome") or body.get("name") or "aria-studio"),
-                            host=str(body.get("host") or "127.0.0.1"),
+                            host=host_val,
                             port=int(body.get("port") or 0),
                             cadence_ms=float(body.get("cadence_ms") or 10.0),
                             diode=bool(body.get("diode", True)),
                             workdir=workdir)
             _set_node(workdir, node)
             st = node.start(generate_code=True)
-            return _json_out({"ok": True, "acao": "node_start", **st})
+            aviso = ("ATENÇÃO: nó escutando em 0.0.0.0 (LAN); use código efêmero, firewall e rate-limit "
+                     "(5 falhas/60s) e prefira fingerprint esperado") if host_val == "0.0.0.0" else ""
+            return _json_out({"ok": True, "acao": "node_start", "lan": host_val == "0.0.0.0",
+                              "aviso_lan": aviso, **st})
         if path == "/api/mesh/node/stop" and method == "POST":
             node = get_node(workdir)
             if node is not None:

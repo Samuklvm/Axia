@@ -603,18 +603,20 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     mid = add["machine"]["id"]
     assert add["machine"]["status"] == "pareando" and add["machine"]["transporte"] == "MLS-Diode-QUIC"
     pair = _post(base, f"/api/mesh/machines/{mid}/pair").json()
-    assert pair["ok"] is True and pair["machine"]["status"] == "online" and pair["machine"]["pareamento_token"] == "pareado"
+    # v0.6.6: registro local honesto; pareamento real só pelo transporte MLS-Diode
+    assert pair["ok"] is True and pair["honesto"] is True and pair["machine"]["status"] == "aguardando_handshake_lan"
+    assert pair["machine"]["pareamento_token"] == "" and "MLS-Diode" in pair["mensagem"]
     dele = requests.delete(base + f"/api/mesh/machines/{mid}", timeout=20).json()
     assert dele["ok"] is True and all(m["id"] != mid for m in dele["machines"])
     deny = requests.delete(base + "/api/mesh/machines/pc_local", timeout=20).json()
     assert deny["ok"] is False and "não pode ser removido" in deny["erro"]
     assert _post(base, "/api/mesh/machines", {"nome": ""}).json()["ok"] is False
 
-    # conta Google (bridge local) / conta local
+    # conta Google fake removida (v0.6.6): conectar_google é bloqueado honestamente; conta local funciona
     g = _post(base, "/api/mesh/account", {"acao": "conectar_google", "email": "samuel@gmail.com"}).json()
-    assert g["ok"] is True and g["account"]["google_conectada"] is True and g["account"]["tipo"] == "google"
-    assert g["account"]["email"] == "samuel@gmail.com"
-    assert _get(base, "/api/settings").json()["account"]["google_conectada"] is True
+    assert g["ok"] is False and g["honesto"] is True and g["account"]["google_conectada"] is False
+    assert "Google" in g["erro"] and g["account"]["tipo"] == "local"
+    assert _get(base, "/api/settings").json()["account"]["google_conectada"] is False
     loc = _post(base, "/api/mesh/account", {"acao": "desconectar"}).json()
     assert loc["ok"] is True and loc["account"]["google_conectada"] is False and loc["account"]["tipo"] == "local"
 
@@ -699,7 +701,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.6.5 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.6.6 · Local" in html
     assert ".duet-sb {" in css and "width: 286px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
@@ -710,7 +712,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
 
     # 4) menu + real (7 ferramentas + extras), flyout de esforço, threads, duet, settings, motores Gen-6
     for needle in ("Arquivo / PDF", "Analisar código, PDFs ou docs", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)",
-                   "Música / Áudio (Mimi-T3)", "Repositório GitHub", "Pasta Local", "Nova Sub-Aria",
+                   "Análise de Áudio DSP 0-MUL (FluxoAV)", "Repositório GitHub", "Pasta Local", "Nova Sub-Aria",
                    "function sendMsg", "fetch('/api/chat/stream'", "renderMarkdownHtml", "escapeHtml",
                    "function openModelPortal", "function openEffortFlyout", "const EFFORTS", "EFFORT_TO_API",
                    "function renderDrawer", "function openThreadDetail", "✦ Orquestrador Aria → Sub-Aria",

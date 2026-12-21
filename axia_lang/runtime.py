@@ -264,6 +264,134 @@ class EstadoDBSPRuntime:
         self.bitemporal = bool(bitemporal)
         self.apply_calls = 0
         self.proofs: Dict[int, ProofRuntime] = {}
+        self.ops: List[Dict[str, Any]] = []
+        self._last_selo = "0" * 64
+        self.op_count = 0
+        self.ops_path = self._resolver_ops_path()
+        self.replay_erros = 0
+        self._carregar_ops()
+
+    def _resolver_ops_path(self) -> Path:
+        env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+        if env_data:
+            return Path(env_data) / "desktop" / "dbsp_ops.jsonl"
+        try:
+            from .stdlib.sistema import resolver_dados
+            return resolver_dados(".aria/desktop/dbsp_ops.jsonl", getattr(self.work, "workdir", None), para_escrita=True)
+        except Exception:
+            return Path(getattr(self.work, "workdir", ".")) / ".aria" / "desktop" / "dbsp_ops.jsonl"
+
+    @staticmethod
+    def _selo_ops(prev_selo: str, payload: Dict[str, Any]) -> str:
+        import blake3
+        canon = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+        return blake3.blake3((prev_selo + "|" + canon).encode("utf-8")).hexdigest()
+
+    def _carregar_ops(self) -> None:
+        p = self.ops_path
+        if not p.exists():
+            return
+        prev = "0" * 64
+        self.ops = []
+        self.replay_erros = 0
+        try:
+            lines = p.read_text(encoding="utf-8").splitlines()
+        except Exception:
+            return
+        from dbsp_bitemporal import DBSPStateEngine
+        eng = DBSPStateEngine()
+        for ln in lines:
+            if not ln.strip():
+                continue
+            try:
+                rec = json.loads(ln)
+                payload = {k: rec[k] for k in ("turn_id", "assignments", "provenance", "state_hash")}
+                if rec.get("prev_selo") != prev or rec.get("selo") != self._selo_ops(prev, payload):
+                    self.replay_erros += 1
+                    break
+                actions = [eng.make_fact_action(str(k), str(v), int(rec["turn_id"]), trust="trusted",
+                                                provenance=rec.get("provenance"))
+                           for k, v in (rec.get("assignments") or [])]
+                if actions:
+                    eng.apply_delta(actions)
+                self.ops.append(payload)
+                prev = rec["selo"]
+            except Exception:
+                self.replay_erros += 1
+                break
+        self.engine = eng
+        self._last_selo = prev
+        self.op_count = len(self.ops)
+        if self.ops:
+            self.apply_calls = max(self.apply_calls, len(self.ops))
+
+    def _persistir_ops(self, delta: DeltaRuntime) -> None:
+        payload = {
+            "turn_id": int(delta.turn_id),
+            "assignments": [[str(k), str(v)] for k, v in delta.assignments],
+            "provenance": delta.provenance if isinstance(delta.provenance, dict) else ({"fonte": str(delta.provenance)} if delta.provenance is not None else None),
+            "state_hash": self.hash_estado(),
+        }
+        selo = self._selo_ops(self._last_selo, payload)
+        rec = {**payload, "prev_selo": self._last_selo, "selo": selo}
+        try:
+            self.ops_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.ops_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False, separators=(",", ":"), default=str) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            self.ops.append(payload)
+            self._last_selo = selo
+            self.op_count = len(self.ops)
+        except Exception as exc:
+            try:
+                if isinstance(self.work, object) and hasattr(self.work, "audit"):
+                    self.work.audit["dbsp_persist_error"] = f"{type(exc).__name__}: {exc}"
+            except Exception:
+                pass
+
+    def restaurar_por_hash(self, hash_alvo: str) -> Dict[str, Any]:
+        """Restaura o DBSP ao último estado persistido com `hash_alvo` (rollback ChronoBoot)."""
+        alvo = str(hash_alvo or "").strip()
+        if not alvo:
+            return {"ok": False, "erro": "hash de estado vazio"}
+        idx = -1
+        for i, rec in enumerate(self.ops):
+            if str(rec.get("state_hash")) == alvo:
+                idx = i
+        if idx < 0:
+            return {"ok": False, "erro": "estado_hash não encontrado no log persistente DBSP",
+                    "ops_disponiveis": len(self.ops)}
+        from dbsp_bitemporal import DBSPStateEngine
+        eng = DBSPStateEngine()
+        novops: List[Dict[str, Any]] = []
+        prev = "0" * 64
+        linhas: List[str] = []
+        for rec in self.ops[:idx + 1]:
+            actions = [eng.make_fact_action(str(k), str(v), int(rec["turn_id"]), trust="trusted",
+                                            provenance=rec.get("provenance"))
+                       for k, v in (rec.get("assignments") or [])]
+            if actions:
+                eng.apply_delta(actions)
+            selo = self._selo_ops(prev, rec)
+            linhas.append(json.dumps({**rec, "prev_selo": prev, "selo": selo},
+                                     ensure_ascii=False, separators=(",", ":"), default=str))
+            prev = selo
+            novops.append(rec)
+        self.engine = eng
+        self.ops = novops
+        self._last_selo = prev
+        self.op_count = len(novops)
+        try:
+            tmp = self.ops_path.with_name(self.ops_path.name + ".tmp")
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(("\n".join(linhas) + ("\n" if linhas else "")), encoding="utf-8")
+            os.replace(tmp, self.ops_path)
+        except Exception as exc:
+            return {"ok": False, "erro": f"falha ao reescrever log DBSP: {type(exc).__name__}: {exc}",
+                    "ops_restauradas": len(novops)}
+        return {"ok": True, "ops_restauradas": len(novops), "estado_hash": self.hash_estado(),
+                "hash_confere": self.hash_estado() == alvo, "ops_path": str(self.ops_path)}
 
     def aplicar(self, delta: Any, prova: Any = None) -> Dict[str, Any]:
         if not isinstance(delta, DeltaRuntime):
@@ -280,6 +408,8 @@ class EstadoDBSPRuntime:
             for k, v in delta.assignments]
         res = self.engine.apply_delta(actions) if actions else {"ops": 0, "zero_delta": True}
         self.apply_calls += 1
+        # v0.6.6: toda operação trusted é persistida com selo BLAKE3 e reidratada no boot
+        self._persistir_ops(delta)
         return res
 
     def atual(self, chave: str) -> FatoRuntime:
@@ -808,6 +938,12 @@ class LLMBridgeRuntime:
             cart = Path(alvo)
             s = self._settings()
             budget = int(s.get("cache_budget_mib") or 24)
+            try:
+                ram_cap = int(s.get("ram_budget_mib") or 200)
+                # consome o slider de RAM: teto de cache acompanha o orçamento (<=24 MiB p/ RSS<=200)
+                budget = min(budget, max(8, min(24, ram_cap - 176)))
+            except Exception:
+                pass
             budget = max(8, min(200, budget))
             self._runtime = AxiaMX4Runtime(
                 cartridge_path=str(cart), tokenizer_json=s.get("tokenizer_json") or _find_tokenizer_json(cart),
@@ -822,14 +958,19 @@ class LLMBridgeRuntime:
             return self._runtime
         from .stdlib.llm_driver import AriaLLMRuntime
         mp = self._model_path()
+        try:
+            _s = self._settings()
+            n_threads = max(1, min(6, int(_s.get("threads") or 6)))
+        except Exception:
+            n_threads = 6
         self._runtime = AriaLLMRuntime(
             model_path=str(mp), auto_start=False, idle_timeout_s=180.0,
-            threads=6, ctx_size=2048,
+            threads=n_threads, ctx_size=2048,
         )
         self._motor_ativo = "llama_gguf"
         self._motor_sig = sig
         self.work.audit["llm_runtime"] = (
-            f"AriaLLMRuntime(np=1,kv=q8_0,threads=6,perfil={self._perfil},modelo={mp.name})"
+            f"AriaLLMRuntime(np=1,kv=q8_0,threads={n_threads},perfil={self._perfil},modelo={mp.name})"
         )
         return self._runtime
 
@@ -1265,6 +1406,7 @@ class Runtime:
         self._block_stores: List[MemoriaVerbatimRuntime] = []
         self._llms: List[LLMBridgeRuntime] = []
         self._servers: List[Any] = []
+        self._estados_dbsp: List[EstadoDBSPRuntime] = []
         self._portal_lock = threading.RLock()
         self._plugin_atual: Optional[str] = None
         self.registro_slots: Dict[str, Dict[str, Any]] = {}
@@ -1377,6 +1519,7 @@ class Runtime:
                 "github_api": self._gen6_github_api,
                 "chronoboot_api": self._gen6_chronoboot_api,
                 "chronoboot_registrar": self._gen6_chronoboot_registrar,
+                "anexos_incorporar": self._gen6_anexos_incorporar,
                 "excelencia_api": self._gen6_excelencia_api,
                 "studio_api": self._gen6_studio_api,
                 "wallpaper_sync": self._gen6_wallpaper_sync,
@@ -1478,7 +1621,9 @@ class Runtime:
         return m
 
     def _fluxo_abrir(self, bitemporal: bool = True) -> EstadoDBSPRuntime:
-        return EstadoDBSPRuntime(self, bool(bitemporal))
+        st = EstadoDBSPRuntime(self, bool(bitemporal))
+        self._estados_dbsp.append(st)
+        return st
 
     def _atrator_abrir(self, dll: str = "axia_q16_v5.dll", parametros: str = "run_04/model_params_v4.npz", mul: int = 0) -> CortexRuntime:
         return CortexRuntime(self, str(dll), str(parametros), int(mul))
@@ -1820,11 +1965,104 @@ class Runtime:
 
     def _gen6_chronoboot_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_engine.chronoboot import chronoboot_api
-        return chronoboot_api(str(metodo), str(rota), str(corpo))
+        estado = self._estados_dbsp[-1] if self._estados_dbsp else None
+        return chronoboot_api(str(metodo), str(rota), str(corpo), estado=estado, workdir=self.workdir)
 
     def _gen6_chronoboot_registrar(self, resposta: Any, estado_hash: Any = "") -> str:
         from axia_engine.chronoboot import chronoboot_registrar
-        return chronoboot_registrar(str(resposta), str(estado_hash))
+        extras: Dict[str, Any] = {}
+        try:
+            from .stdlib.sistema import resolver_dados
+            ativa = resolver_dados(".aria/desktop/sessoes/ativa.txt", self.workdir, para_escrita=False)
+            if ativa.exists():
+                sid = ativa.read_text(encoding="utf-8").strip()
+                if sid:
+                    sf = resolver_dados(f".aria/desktop/sessoes/{sid}.jsonl", self.workdir, para_escrita=False)
+                    extras["sessao_id"] = sid
+                    extras["sessao_linhas"] = len(sf.read_text(encoding="utf-8").splitlines()) if sf.exists() else 0
+        except Exception:
+            pass
+        return chronoboot_registrar(str(resposta), str(estado_hash), extras=extras, workdir=str(self.workdir))
+
+    def _gen6_anexos_incorporar(self, anexos_raw: Any) -> str:
+        """Persiste anexos do composer em .aria/desktop/anexos/ e devolve resumo para o prompt."""
+        import hashlib as _hs
+        from datetime import datetime as _dt, timezone as _tz
+        raw = anexos_raw
+        if isinstance(raw, str):
+            try:
+                itens = json.loads(raw)
+            except Exception:
+                itens = [raw] if raw.strip() else []
+        else:
+            itens = raw
+        if not isinstance(itens, list):
+            itens = [itens] if itens else []
+        base_dir = None
+        try:
+            env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+            if env_data:
+                base_dir = Path(env_data) / "desktop" / "anexos"
+            else:
+                from .stdlib.sistema import resolver_dados
+                base_dir = resolver_dados(".aria/desktop/anexos", self.workdir, para_escrita=True)
+        except Exception:
+            base_dir = Path(self.workdir) / ".aria" / "desktop" / "anexos"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        arquivos: List[Dict[str, Any]] = []
+        resumos: List[str] = []
+        for it in itens[:8]:
+            nome = ""
+            conteudo = ""
+            caminho = ""
+            if isinstance(it, dict):
+                nome = str(it.get("nome") or it.get("name") or it.get("arquivo") or "").strip()
+                caminho = str(it.get("caminho") or it.get("path") or "").strip()
+                conteudo = str(it.get("conteudo") or it.get("content") or it.get("texto") or "")
+            else:
+                s = str(it or "").strip()
+                if s:
+                    try:
+                        cand = Path(s)
+                        if not cand.is_absolute():
+                            cand = Path(self.workdir) / cand
+                        if cand.exists() and cand.is_file():
+                            caminho = str(cand)
+                            nome = nome or cand.name
+                    except Exception:
+                        pass
+                    if not caminho:
+                        if nome == "":
+                            nome = s[:80]
+                        conteudo = s if conteudo == "" else conteudo
+            if caminho and not conteudo:
+                try:
+                    cp = Path(caminho)
+                    if cp.exists() and cp.is_file():
+                        raw_b = cp.read_bytes()[:65536]
+                        conteudo = raw_b.decode("utf-8", errors="replace")
+                        nome = nome or cp.name
+                except Exception:
+                    conteudo = ""
+            if not nome:
+                nome = "anexo"
+            blob = conteudo.encode("utf-8", errors="replace")
+            digest = _hs.sha256((nome + "|" + str(caminho) + "|").encode("utf-8") + blob).hexdigest()
+            arq = base_dir / f"anexo_{digest[:12]}.txt"
+            try:
+                arq.write_text(f"# nome: {nome}\n# origem: {caminho or 'colado'}\n# sha256: {digest}\n\n{conteudo}",
+                               encoding="utf-8")
+                meta = {"id": digest[:12], "nome": nome, "origem": caminho, "bytes": len(blob),
+                        "sha256": digest, "arquivo": arq.name,
+                        "quando": _dt.now(_tz.utc).isoformat(timespec="seconds")}
+                with (base_dir / "index.jsonl").open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(meta, ensure_ascii=False) + "\n")
+                arquivos.append(meta)
+                resumos.append(f"- {nome} ({len(blob)} B, sha256 {digest[:12]}): {conteudo[:800]}")
+            except Exception as exc:
+                resumos.append(f"- {nome}: falha ao persistir ({type(exc).__name__})")
+        return json.dumps({"ok": True, "total": len(arquivos), "arquivos": arquivos,
+                           "resumo": "\n".join(resumos)[:4000], "dir": str(base_dir)}, ensure_ascii=False)
 
     def _gen6_poliglota_api(self, metodo: Any, rota: Any, corpo: Any = "") -> str:
         from axia_lang.wit_bridge import poliglota_api

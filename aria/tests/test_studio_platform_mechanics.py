@@ -372,7 +372,7 @@ def test_anexos_upload_chips_remover_e_aceite_tipos(app_offline):
     js = requests.get(base + "/portal.js", timeout=10).text
     # menu + da referência (anexos/mídia) + backend real de anexos coberto acima via /api/attach
     assert 'id="btnPlus"' in html and 'id="portalPop"' in html and 'id="composerChips"' in html
-    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)", "Música / Áudio (Mimi-T3)", "Pasta Local"):
+    for tok in ("Arquivo / PDF", "Imagem / Tela", "Vídeo / YouTube (FluxoAV)", "Análise de Áudio DSP 0-MUL (FluxoAV)", "Pasta Local"):
         assert tok in js, tok
     for needle in ("function pickFile", "function renderChips", "/api/files/ingest", "/api/attach", "/api/media/audio", "/api/media/fluxoav"):
         assert needle in js or needle in html, needle

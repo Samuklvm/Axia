@@ -347,7 +347,8 @@ def test_github_3_fontes_leituras_e_escritas_com_mandato(tmp_path, monkeypatch):
     with _MockServer(_GitHubHandler) as gh_srv:
         gh_srv.state["expected_token"] = GH_TOKEN_MOCK
         conn = GitHubConnector(vault=vault, api_base=gh_srv.url, web_base=gh_srv.url,
-                               gh_prefix=[sys.executable, str(gh_script)])
+                               gh_prefix=[sys.executable, str(gh_script)],
+                               client_id="test-oauth-client-id")
 
         # (i) gh CLI: detecção + reutilização
         det = conn.detectar_gh_cli()
@@ -579,6 +580,13 @@ def test_registry_plugavel_e_connectors_api(tmp_path, monkeypatch):
         assert allrev["ok"] is True and allrev["acao"] == "revogar_tudo"
         assert call("GET", "/api/connectors/github/status")["conectado"] is False
         assert call("GET", "/api/connectors/sonarcloud/status")["conectado"] is False
+        # v0.6.6: conector Hugging Face implementado (HF_TOKEN opcional no cofre DPAPI)
+        hf_st = call("GET", "/api/connectors/huggingface/status")
+        assert hf_st["ok"] is True and hf_st["configurado"] is False and hf_st["token_exposto"] is False
+        hf_tok = call("POST", "/api/connectors/huggingface/token", {"token": "hf_mock_token_nao_real"})
+        assert hf_tok["ok"] is True and "hf_mock_token_nao_real" not in json.dumps(hf_tok)
+        assert call("GET", "/api/connectors/huggingface/status")["configurado"] is True
+        assert call("POST", "/api/connectors/huggingface/revoke", {})["ok"] is True
         planned = call("GET", "/api/connectors/huggingface/status")
-        assert planned["ok"] is False and planned.get("spec", {}).get("planejado") is True
+        assert planned["ok"] is True and planned["configurado"] is False
         registry.reset_cache()

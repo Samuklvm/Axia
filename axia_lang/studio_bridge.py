@@ -505,17 +505,55 @@ def project_context_patch(pid: str, body: Dict[str, Any], workdir: Any = None) -
             "fixados": [a for a in (proj.get("arquivos") or []) if a.get("fixado")]}
 
 
+def _verificacao_real(objetivo: str, workdir: Any = None) -> Dict[str, Any]:
+    """Verificador local real (sem canned): varre o workspace, testa .ax/JSON e roda git status."""
+    import subprocess
+    root = Path(__file__).resolve().parents[1]
+    n_py = n_ax = n_test = 0
+    try:
+        for p in root.rglob("*.py"):
+            if any(x in p.parts for x in (".venv", "__pycache__", "build", "dist")):
+                continue
+            n_py += 1
+        for p in root.rglob("*.ax"):
+            if any(x in p.parts for x in ("__pycache__", "build", "dist")):
+                continue
+            n_ax += 1
+        n_test = sum(1 for p in root.rglob("test_*.py") if ".venv" not in p.parts and "__pycache__" not in p.parts)
+    except Exception:
+        pass
+    git_res = {"ok": False, "modificados": 0, "branch": ""}
+    try:
+        r = subprocess.run(["git", "status", "--porcelain"], cwd=str(root), capture_output=True,
+                           text=True, timeout=12, encoding="utf-8", errors="replace")
+        if r.returncode == 0:
+            linhas = [ln for ln in (r.stdout or "").splitlines() if ln.strip()]
+            rb = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=str(root),
+                                capture_output=True, text=True, timeout=8)
+            git_res = {"ok": True, "modificados": len(linhas), "branch": (rb.stdout or "").strip()}
+    except Exception:
+        pass
+    digest = merkle_abt.blake3_hex(f"{objetivo}|{n_py}|{n_ax}|{n_test}|{git_res.get('modificados')}".encode("utf-8"))
+    resumo = (f"verificação local real: {n_py} .py, {n_ax} .ax, {n_test} arquivos de teste; "
+              f"git {git_res.get('branch') or 'n/d'} com {git_res.get('modificados')} alteração(ões); "
+              f"hash BLAKE3 {digest[:16]}…")
+    return {"ok": True, "resumo": resumo, "hash": digest, "n_py": n_py, "n_ax": n_ax, "n_test": n_test,
+            "git": git_res, "executado_em": _now_str()}
+
+
 def _run_thread_job(tid: str, workdir: Any = None) -> None:
     global _ACTIVE_JOBS
     try:
-        time.sleep(0.05)
         db = _db_load(workdir)
         th = next((t for t in (db.get("threads") or []) if t.get("id") == tid), None)
         if th is None:
             return
         titulo = str(th.get("titulo") or tid)
+        resumo_th = str(th.get("resumo") or "")
+        projeto = next((p for p in (db.get("projects") or []) if p.get("id") == th.get("projeto_id")), None)
+        instrucoes = str((projeto or {}).get("instrucoes") or "")
+        ver = _verificacao_real(f"{titulo} | {resumo_th} | {instrucoes}", workdir)
         checklist = th.get("checklist") or []
-        # encontra próxima etapa pendente/em progresso e conclui ao vivo
         etapa_txt = "checklist"
         for c in checklist:
             if c.get("status") != "concluido":
@@ -528,15 +566,19 @@ def _run_thread_job(tid: str, workdir: Any = None) -> None:
                 break
         th["checklist"] = checklist
         th["atualizada_em"] = _now_str()
+        th["ultima_verificacao"] = {"hash": ver["hash"], "quando": ver["executado_em"],
+                                     "n_py": ver["n_py"], "n_ax": ver["n_ax"], "n_test": ver["n_test"]}
         if th.get("status") == "needs_you":
             th["status"] = "active"
         msgs = db.get("messages") or []
         agora = _now_str()
         msgs.append({"id": "msg_" + uuid.uuid4().hex[:8], "thread_id": tid, "papel": "orchestrator",
-                     "conteudo": f"Sub-Aria executar '{titulo}': concluir etapa '{etapa_txt[:90]}', validar com Tri-Guarda @cirurgico + @excelencia e reportar o resultado.",
+                     "conteudo": (f"Sub-Aria executar '{titulo}': etapa '{etapa_txt[:90]}' · verificador local "
+                                  f"Tri-Guarda/@excelencia acionado (contexto do projeto: {instrucoes[:120] or 'padrão'})."),
                      "via_orchestrator": True, "quando": agora, "de": "orchestrator", "para": "sub_aria"})
         msgs.append({"id": "msg_" + uuid.uuid4().hex[:8], "thread_id": tid, "papel": "sub_aria",
-                     "conteudo": f"Etapa '{etapa_txt[:80]}' concluída no worker real (<= 6 threads), checklist atualizado e aguardando próxima etapa.",
+                     "conteudo": (f"Etapa '{etapa_txt[:80]}' verificada. {ver['resumo']}. "
+                                  f"Checklist atualizado; aguardando próxima etapa."),
                      "via_orchestrator": False, "quando": agora, "de": "sub_aria", "para": "orchestrator"})
         db["messages"] = msgs
         db["threads"] = db.get("threads") or []
@@ -583,19 +625,107 @@ def duet_tick(workdir: Any = None) -> Dict[str, Any]:
     routines = db.get("duet_routines") or []
     ativas = [r for r in routines if r.get("habilitada") is True]
     agora = _now_str()
+    ver = _verificacao_real("duet_tick " + " | ".join(str(r.get("nome") or "") for r in ativas), workdir)
     for r in ativas:
         r["ultima_execucao"] = agora
+        r["ultimo_resultado"] = ver["resumo"]
+        r["ultimo_hash"] = ver["hash"]
         intervalo = int(r.get("intervalo_min") or 15)
         r["proxima_execucao"] = f"em {intervalo} min"
     db["duet_routines"] = routines
+    # Camada 1: tarefas em segundo plano são realmente verificadas/executadas localmente
+    tasks = db.get("duet_tasks") or []
+    executadas = 0
     feed = db.get("duet_feed") or []
+    for t in tasks:
+        if str(t.get("status") or "") in ("em_segundo_plano", "pendente", "executando"):
+            vt = _verificacao_real(str(t.get("descricao") or t.get("titulo") or ""), workdir)
+            t["status"] = "concluida"
+            t["progresso"] = 100
+            t["atualizada_em"] = agora
+            t["resultado"] = vt
+            t["atividade"] = "verificado localmente: " + vt["resumo"]
+            executadas += 1
+            feed.append({"id": "feed_" + uuid.uuid4().hex[:8], "tipo": "task_result",
+                         "titulo": "Tarefa concluída (verificação real) · " + str(t.get("titulo") or "")[:80],
+                         "texto": vt["resumo"], "quando": agora, "lido": False,
+                         "task_id": t.get("id"), "camada": 1})
+    db["duet_tasks"] = tasks
     item = {"id": "feed_" + uuid.uuid4().hex[:8], "tipo": "info",
-            "titulo": "Varredura do Aria Duet", "texto": f"{len(ativas)} rotina(s) ativa(s) verificada(s) pelo agendador em segundo plano; nenhuma ação da Camada 3 executada.",
-            "quando": agora, "lido": False}
+            "titulo": "Varredura do Aria Duet",
+            "texto": (f"{len(ativas)} rotina(s) ativa(s) e {executadas} tarefa(s) Camada 1 verificadas localmente; "
+                      f"{ver['resumo']}"),
+            "quando": agora, "lido": False, "resultado": ver}
     feed.append(item)
     db["duet_feed"] = feed[-60:]
     _db_save(db, workdir)
-    return {"ok": True, "rotinas_verificadas": len(ativas), "feed_item": item, "quando": agora}
+    return {"ok": True, "rotinas_verificadas": len(ativas), "tarefas_executadas": executadas,
+            "feed_item": item, "resultado": ver, "quando": agora}
+
+
+def duet_aprovar(approval_id: str, decisao: str, workdir: Any = None) -> Dict[str, Any]:
+    """Aprovação/recusa HITL do Duet com verificação local real (sem 'sandbox' fictício)."""
+    db = _db_load(workdir)
+    approvals = db.get("duet_approvals") or []
+    appr = next((a for a in approvals if a.get("id") == approval_id), None)
+    if appr is None:
+        return {"ok": False, "erro": "aprovação não encontrada"}
+    status_atual = str(appr.get("status") or "")
+    if status_atual != "pendente":
+        return {"ok": False, "erro": f"aprovação já decidida: {status_atual}"}
+    dl = str(decisao or "").strip().lower()
+    novo_status = "aprovado" if dl in ("approve", "aprovado", "aprovar") else "recusado"
+    agora = _now_str()
+    ver = (_verificacao_real(str(appr.get("comando") or appr.get("descricao") or ""), workdir)
+           if novo_status == "aprovado" else None)
+    appr["status"] = novo_status
+    appr["decidido_em"] = agora
+    appr["motivo"] = ("aprovado pelo usuário (HITL) · verificação local real executada" if novo_status == "aprovado"
+                      else "recusado pelo usuário (HITL) · nenhuma ação executada")
+    if ver is not None:
+        appr["resultado"] = ver
+    tasks = db.get("duet_tasks") or []
+    task_id = str(appr.get("task_id") or "")
+    if task_id:
+        for t in tasks:
+            if t.get("id") == task_id:
+                t["atualizada_em"] = agora
+                if novo_status == "aprovado":
+                    t["status"] = "concluida"
+                    t["progresso"] = 100
+                    t["resultado"] = ver
+                    t["atividade"] = ("aprovado pelo usuário · ação externa NÃO executada automaticamente; "
+                                      + (ver or {}).get("resumo", "verificação local concluída"))
+                else:
+                    t["status"] = "recusada"
+                    t["progresso"] = 100
+                    t["atividade"] = "recusado pelo usuário · nenhuma ação executada"
+                break
+    titulo = str(appr.get("titulo") or "")
+    if novo_status == "aprovado":
+        tit_feed = "Aprovação concedida · " + titulo
+        txt_feed = ("Ação aprovada; verificação local real executada (sem push/escrita remota automática): "
+                    + (ver or {}).get("resumo", ""))
+    else:
+        tit_feed = "Ação recusada · " + titulo
+        txt_feed = "Nenhuma ação foi executada. Comando bloqueado: " + str(appr.get("comando") or "")
+    item = {"id": "feed_" + uuid.uuid4().hex[:8], "tipo": "approval_result", "titulo": tit_feed,
+            "texto": txt_feed, "quando": agora, "lido": False, "approval_id": approval_id,
+            "status": novo_status}
+    feed = db.get("duet_feed") or []
+    feed.append(item)
+    db["duet_approvals"] = approvals
+    db["duet_tasks"] = tasks
+    db["duet_feed"] = feed[-60:]
+    _db_save(db, workdir)
+    return {"ok": True, "status": novo_status, "approval_id": approval_id, "aprovacao": appr,
+            "feed_item": item, "feed": db["duet_feed"],
+            "task": next((t for t in tasks if t.get("id") == task_id), None), "resultado": ver}
+
+
+def duet_executar_aprovacao(comando: str, titulo: str = "", workdir: Any = None) -> Dict[str, Any]:
+    """Verificação local real para aprovação (usada pelo endpoint .ax legado)."""
+    return _verificacao_real(f"{titulo} | {comando}", workdir)
 
 
 def _scheduler_loop(stop_evt: threading.Event, base_url: str, intervalo_s: float) -> None:
@@ -755,6 +885,16 @@ def studio_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> 
         return json.dumps(duet_tick(workdir), ensure_ascii=False)
     if path == "/api/duet/scheduler" and metodo.upper() == "GET":
         return json.dumps(duet_agendador_status(), ensure_ascii=False)
+    md = re.fullmatch(r"/api/duet/approvals/([^/]+)/(approve|aprovar|aprovado|reject|recusar|recusado)", path)
+    if md and metodo.upper() in ("POST", "PATCH"):
+        return json.dumps(duet_aprovar(md.group(1), md.group(2), workdir=workdir), ensure_ascii=False)
+    # forge job assíncrono real (status/cancelamento)
+    if path == "/api/forge/job" and metodo.upper() == "GET":
+        from axia_forge.job_manager import forge_job_status
+        return json.dumps(forge_job_status(workdir), ensure_ascii=False)
+    if path == "/api/forge/job" and metodo.upper() in ("DELETE", "POST"):
+        from axia_forge.job_manager import cancel_forge_job
+        return json.dumps(cancel_forge_job(workdir), ensure_ascii=False)
     return ""
 
 

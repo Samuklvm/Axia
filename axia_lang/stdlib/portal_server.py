@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import re
+import select
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,6 +18,31 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 from . import rede
+
+# v0.6.6: contexto de streaming real por thread de handler (emit token-a-token + cancelamento)
+_STREAM_CTX = threading.local()
+MAX_HTTP_WORKERS = 16
+
+
+def set_stream_context(emit=None, cancel=None) -> None:
+    _STREAM_CTX.emit = emit
+    _STREAM_CTX.cancel = cancel
+
+
+def clear_stream_context() -> None:
+    try:
+        del _STREAM_CTX.emit
+        del _STREAM_CTX.cancel
+    except Exception:
+        pass
+
+
+def current_stream_context() -> Optional[Dict[str, Any]]:
+    emit = getattr(_STREAM_CTX, "emit", None)
+    cancel = getattr(_STREAM_CTX, "cancel", None)
+    if emit is None:
+        return None
+    return {"emit": emit, "cancel": cancel}
 
 _CONTENT_TYPES = {
     "index.html": "text/html; charset=utf-8",
@@ -45,7 +72,28 @@ class _PortalHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, addr, portal: "ServidorPortalRuntime") -> None:
         self.portal = portal
+        self._worker_sem = threading.BoundedSemaphore(MAX_HTTP_WORKERS)
         super().__init__(addr, _PortalHandler)
+
+    def process_request(self, request, client_address) -> None:
+        self._worker_sem.acquire()
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            try:
+                self._worker_sem.release()
+            except Exception:
+                pass
+            raise
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            try:
+                self._worker_sem.release()
+            except Exception:
+                pass
 
 
 class _PortalHandler(BaseHTTPRequestHandler):
@@ -127,8 +175,20 @@ class _PortalHandler(BaseHTTPRequestHandler):
         except Exception:
             return ""
 
+    def _client_gone(self) -> bool:
+        """Detecta fechamento do socket pelo cliente (AbortController) sem bloquear."""
+        try:
+            r, _, _ = select.select([self.connection], [], [], 0)
+            if r:
+                data = self.connection.recv(1, socket.MSG_PEEK)
+                if not data:
+                    return True
+        except Exception:
+            return True
+        return False
+
     def _handle_chat_stream(self, portal: "ServidorPortalRuntime") -> None:
-        """SSE real: stage (progresso do Runtime), delta, artifact, sources, done."""
+        """SSE real: stage, delta token-a-token (callback do LLM), artifact, sources, done."""
         body = self._read_body()
         if not portal.handler_name:
             self._send_json(501, {"ok": False, "erro": "manipulador .ax nao configurado"})
@@ -141,6 +201,8 @@ class _PortalHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.close_connection = True
         aborted = threading.Event()
+        portal._active_cancel = aborted
+        delta_count = {"n": 0}
 
         def emit(event: str, data: Any) -> bool:
             if aborted.is_set():
@@ -154,9 +216,19 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 aborted.set()
                 return False
 
+        def emit_delta_piece(piece: str) -> bool:
+            if aborted.is_set() or self._client_gone():
+                aborted.set()
+                return False
+            ok = emit("delta", {"delta": str(piece), "indice": delta_count["n"]})
+            if ok:
+                delta_count["n"] += 1
+            return ok
+
         result_box: Dict[str, Any] = {}
 
         def run_handler() -> None:
+            set_stream_context(emit=emit_delta_piece, cancel=aborted)
             try:
                 out = portal.work.call_ax_handler(
                     portal.handler_name, ["POST", "/api/chat", body], portal.context,
@@ -164,12 +236,17 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 result_box["text"] = "" if out is None else str(out)
             except Exception as exc:
                 result_box["error"] = f"{type(exc).__name__}: {exc}"
+            finally:
+                clear_stream_context()
 
         th = threading.Thread(target=run_handler, name="aria-sse-chat", daemon=True)
         th.start()
         emit("stage", {"etapa": "Entendendo contexto...", "detalhe": "preparando resposta", "seq": 0})
         last_sig = None
         while th.is_alive() and not aborted.is_set():
+            if self._client_gone():
+                aborted.set()
+                break
             try:
                 prog = portal.work.get_progress() if hasattr(portal.work, "get_progress") else {}
             except Exception:
@@ -182,12 +259,13 @@ class _PortalHandler(BaseHTTPRequestHandler):
             if (etapa or detalhe) and sig != last_sig:
                 emit("stage", {"etapa": etapa, "detalhe": detalhe, "seq": seq})
                 last_sig = sig
-            th.join(timeout=0.04)
+            th.join(timeout=0.03)
         if aborted.is_set():
             try:
                 portal.work.set_progress("Cancelado", "geracao interrompida pelo usuario")
             except Exception:
                 pass
+            portal._active_cancel = None
             return
         if "error" in result_box:
             emit("error", {"erro": result_box["error"]})
@@ -225,16 +303,13 @@ class _PortalHandler(BaseHTTPRequestHandler):
             if len(code) >= 40:
                 titulo = lang.upper() + " · " + str(code.splitlines()[0].strip()[:48] if code else "artifact")
                 emit("artifact", {"titulo": titulo, "linguagem": lang, "codigo": code})
-        # deltas token-a-token (chunks de palavras)
-        chunks = re.findall(r"\S+\s*", resposta)
-        for i in range(0, len(chunks), 3):
-            if aborted.is_set():
-                break
-            piece = "".join(chunks[i:i + 3])
-            if not emit("delta", {"delta": piece, "indice": i // 3}):
-                break
-            time.sleep(0.006)
+        # v0.6.6: se o LLM já transmitiu tokens reais via callback, NÃO reemite chunks
+        # pós-hoc. Sem LLM (System 1/offline), envia a resposta final em um único delta.
+        if delta_count["n"] == 0 and resposta and not aborted.is_set():
+            emit("delta", {"delta": resposta, "indice": 0})
+            delta_count["n"] = 1
         emit("done", {"ok": True, "resposta": obj, "fontes": clean_sources})
+        portal._active_cancel = None
         try:
             portal.work.set_progress("Concluído", "resposta finalizada")
         except Exception:
@@ -243,6 +318,17 @@ class _PortalHandler(BaseHTTPRequestHandler):
     def _handle_api(self, portal: "ServidorPortalRuntime", method: str) -> None:
         parsed = urlparse(self.path)
         rota = parsed.path + (("?" + parsed.query) if parsed.query else "")
+        if parsed.path.rstrip("/") == "/api/chat/cancel" and method.upper() == "POST":
+            ev = getattr(portal, "_active_cancel", None)
+            if ev is not None:
+                ev.set()
+            try:
+                self._read_body()
+            except Exception:
+                pass
+            self._send_json(200, {"ok": True, "cancelado": bool(ev is not None),
+                                  "mensagem": "cancelamento propagado ao backend" if ev is not None else "nenhuma geração ativa"})
+            return
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except Exception:
@@ -365,6 +451,7 @@ class ServidorPortalRuntime:
         self._thread: Optional[threading.Thread] = None
         self._stopped = False
         self._port = int(porta or 0)
+        self._active_cancel: Optional[threading.Event] = None
 
     def iniciar(self) -> "ServidorPortalRuntime":
         if self._httpd is not None:
