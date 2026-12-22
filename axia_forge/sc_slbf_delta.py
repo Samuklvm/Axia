@@ -733,7 +733,8 @@ class SCSLBFDelta:
                                 ram_watchdog: Any = None,
                                 watchdog_every: int = 16,
                                 pause_check_fn: Any = None,
-                                decode_fp16: bool = True) -> Dict[str, Any]:
+                                decode_fp16: bool = True,
+                                cool_sleep_s: float = 0.0) -> Dict[str, Any]:
         """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
 
         - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
@@ -923,6 +924,8 @@ class SCSLBFDelta:
                            {"bytes": fb + n_alpha, "shape": list(shape_t)})
                 secoes_meta.append({"id": eid, "tipo": "factor", "bytes": fb + n_alpha})
                 del fac
+                if cool_sleep_s > 0.0:
+                    time.sleep(float(cool_sleep_s))
             else:
                 tail_bytes += 8
                 rec = aprox

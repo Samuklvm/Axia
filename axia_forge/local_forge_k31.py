@@ -2555,6 +2555,24 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
             max_ram_pct=max_ram_pct,
             on_event=(lambda ev: _on_ram_watchdog_event(reporter, ev)) if reporter else None,
         )
+    # Blindagem térmica/CPU real: limita afinidade e prioridade em forjas grandes reais
+    # para impedir OpenBLAS/SVD de saturar todos os 12 threads AVX2 da APU Ryzen 5 5600GT.
+    if is_hf and progress_enabled and not (validacao_espaco and validacao_espaco.get("modo") == "local_fixture_compacto"):
+        try:
+            import psutil as _ps
+            _proc = _ps.Process(os.getpid())
+            if sys.platform == "win32":
+                _proc.nice(_ps.BELOW_NORMAL_PRIORITY_CLASS)
+            _ncpu = os.cpu_count() or 4
+            _cap = max(1, min(int(eff_threads), MAX_THREADS, _ncpu))
+            # Escolhe núcleos físicos alternados (0, 2, 4...) para evitar calor concentrado em SMT
+            _aff = [c for c in range(0, _ncpu, 2)][:_cap]
+            if len(_aff) < _cap:
+                _aff = list(range(_cap))
+            if hasattr(_proc, "cpu_affinity"):
+                _proc.cpu_affinity(_aff)
+        except Exception:
+            pass
     try:
         return _executar_forja(
             t0=t0, info=info, idx=idx, idx_model=idx_model, pkg_name=pkg_name, mode=mode,
@@ -2967,6 +2985,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         _checar_pausa_imediata()
                         if not reporter:
                             return
+                        if ram_watchdog is not None:
+                            reporter.ram_watchdog_stats = ram_watchdog.stats()
                         if ev.get("fase") == "pass1":
                             _progress_compress("MoE Passagem 1 (esboço)", ev["expert_current"], ev["expert_total"],
                                                _gkey, ev["expert_current"], ev["expert_total"])
@@ -2976,6 +2996,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
 
                     raw_by_id = {i: int(dd.get("bytes_source_mxfp4") or 0) for i, dd in enumerate(descs)}
                     _perfil_kimi = (str(profile).lower() == "72gib")
+                    _cool_s = float(os.environ.get("AXIA_FORGE_COOL_MS", "25" if _perfil_kimi and len(descs) >= 128 else "0")) / 1000.0
                     sumr = comp.comprimir_streaming_moe(
                         list(range(len(descs))), _read_group, _read_raw_sec, shape=gshape,
                         super_top_k=int(info.get("H_super", 8)) if _perfil_kimi else None,
@@ -2986,6 +3007,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         emitir=_emit, semente=6501,
                         ram_watchdog=ram_watchdog, watchdog_every=16,
                         pause_check_fn=_checar_pausa_imediata, decode_fp16=True,
+                        cool_sleep_s=_cool_s,
                     )
                     gc.collect()
                     units_done += len(descs)
