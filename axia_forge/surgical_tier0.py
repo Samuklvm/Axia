@@ -294,23 +294,33 @@ def quantizar_tcsd_ternario(x: np.ndarray, block: int = T_CSD_BLOCK) -> Dict[str
     flat = arr.reshape(-1)
     n = int(flat.size)
     block = max(8, int(block))
-    pad = (-n) % block
-    if pad:
-        flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
-    nb = int(flat.size // block)
-    blocks = flat.reshape(nb, block)
-    std = np.sqrt(np.mean(blocks.astype(np.float64) ** 2, axis=1))
-    a = np.maximum(1.224 * std, 1e-12)
-    e = np.rint(np.log2(a)).astype(np.int64)
-    e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
-    scale = np.exp2(e8.astype(np.float64) - 127.0).astype(np.float32)
-    thr = 0.5 * scale[:, None]
-    trits = np.zeros((nb, block), dtype=np.uint8)
-    trits[blocks > thr] = 2    # +1
-    trits[blocks < -thr] = 1   # -1
-    blob, meta = RF.rans_encode_fast(trits.tobytes(), mode="auto")
+    try:
+        from axia_forge import forge_fast as FF
+        c_res = FF.quantize_tcsd_trits(flat, block=block)
+    except Exception:
+        c_res = None
+    if c_res is not None:
+        trits_bytes, e8_bytes, nb = c_res
+    else:
+        pad = (-n) % block
+        if pad:
+            flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
+        nb = int(flat.size // block)
+        blocks = flat.reshape(nb, block)
+        std = np.sqrt(np.mean(blocks.astype(np.float64) ** 2, axis=1))
+        a = np.maximum(1.224 * std, 1e-12)
+        e = np.rint(np.log2(a)).astype(np.int64)
+        e8 = np.clip(127 + e, 0, 254).astype(np.uint8)
+        scale = np.exp2(e8.astype(np.float64) - 127.0).astype(np.float32)
+        thr = 0.5 * scale[:, None]
+        trits = np.zeros((nb, block), dtype=np.uint8)
+        trits[blocks > thr] = 2    # +1
+        trits[blocks < -thr] = 1   # -1
+        trits_bytes = trits.tobytes()
+        e8_bytes = e8.tobytes()
+    blob, meta = RF.rans_encode_fast(trits_bytes, mode="auto")
     bytes_total = int(len(blob) + nb)
-    return {"codec": "T-CSD-0MUL-ternary-rANS", "blob": blob, "scales": e8.tobytes(),
+    return {"codec": "T-CSD-0MUL-ternary-rANS", "blob": blob, "scales": e8_bytes,
             "shape": shape, "n": n, "nb": nb, "block": block, "trits_n": int(nb * block),
             "bytes": bytes_total, "bpw": round(bytes_total * 8.0 / max(1, n), 3),
             "rans_mode": meta.get("mode"), "zero_mul": True}

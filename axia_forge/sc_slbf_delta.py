@@ -234,11 +234,9 @@ def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
     Q, _ = np.linalg.qr(Y, mode="reduced")
     Q = Q[:, :r_eff].astype(np.float32)
     B = (Q.T @ Dw).astype(np.float32)
-    # Bilinear Gauge Fixing (QR): remove 3r² parâmetros redundantes
-    Ql, Rm = np.linalg.qr(Q, mode="reduced")
-    Rp = (Rm @ B).astype(np.float32)
-    Q2, R2 = np.linalg.qr(Rp.T, mode="reduced")
-    Lfix = Ql.astype(np.float32)
+    # Bilinear Gauge Fixing (QR): Q ja e ortonormal (Q^T Q = I), dispensa QR redundante em Q!
+    Q2, R2 = np.linalg.qr(B.T, mode="reduced")
+    Lfix = Q
     Rfix = (R2.T @ Q2.T).astype(np.float32)
     Lw = (s[:, None] * Lfix).astype(np.float32)
     sec_L = T0.quantizar_tcsd_ternario(Lw, block=block)

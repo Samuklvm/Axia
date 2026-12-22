@@ -14,6 +14,9 @@
 #include <immintrin.h>
 
 #ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <process.h>
 #define AXIA_EXPORT __declspec(dllexport)
 #else
 #define AXIA_EXPORT __attribute__((visibility("default")))
@@ -176,29 +179,30 @@ AXIA_EXPORT double axia_mxfp4_l2_sq(
     return total;
 }
 
-/* 3) Decode MXFP4 U8 -> float32 (1 unica varredura sequencial, bit-exata a FP16->FP32) */
-AXIA_EXPORT void axia_decode_mxfp4_f32(
-    const uint8_t* packed,
-    const uint8_t* scales,
-    int64_t rows,
-    int64_t nblocks,
-    float* out,
-    int fp16_round
-) {
-    float e8_lut[256];
-    for (int e = 0; e < 256; ++e) {
-        float s = e8m0_to_f32((uint8_t)e);
-        if (fp16_round) s = round_f32_via_f16(s);
-        e8_lut[e] = s;
-    }
+/* 3) Decode MXFP4 U8 -> float32 (multi-thread ate 4 nucleos, bit-exato a FP16->FP32) */
+static inline int clamp_threads(int n_threads) {
+    if (n_threads < 1) return 1;
+    if (n_threads > 4) return 4;
+    return n_threads;
+}
 
-    int64_t total_blocks = rows * nblocks;
-    for (int64_t bi = 0; bi < total_blocks; ++bi) {
-        const uint8_t* p = packed + bi * 16;
-        float* dst = out + bi * 32;
-        float sc = e8_lut[scales[bi]];
+typedef struct {
+    const uint8_t* packed;
+    const uint8_t* scales;
+    float* out;
+    const float* e8_lut;
+    int64_t b0;
+    int64_t b1;
+    int fp16_round;
+} DecodeSliceArgs;
+
+static void decode_slice_work(const DecodeSliceArgs* a) {
+    for (int64_t bi = a->b0; bi < a->b1; ++bi) {
+        const uint8_t* p = a->packed + bi * 16;
+        float* dst = a->out + bi * 32;
+        float sc = a->e8_lut[a->scales[bi]];
         __m256 vsc = _mm256_set1_ps(sc);
-        int exact_fp16 = (!fp16_round) || (sc >= 6.103515625e-5f && sc <= 8192.0f);
+        int exact_fp16 = (!a->fp16_round) || (sc >= 6.103515625e-5f && sc <= 8192.0f);
 
         for (int g = 0; g < 4; ++g) {
             const uint8_t* pg = p + g * 4;
@@ -219,6 +223,73 @@ AXIA_EXPORT void axia_decode_mxfp4_f32(
     }
 }
 
+#ifdef _WIN32
+static unsigned __stdcall decode_slice_thread(void* arg) {
+    decode_slice_work((const DecodeSliceArgs*)arg);
+    return 0;
+}
+#endif
+
+/* 3) Decode MXFP4 U8 -> float32 (multi-thread ate 4 nucleos, bit-exato a FP16->FP32) */
+AXIA_EXPORT void axia_decode_mxfp4_f32_mt(
+    const uint8_t* packed,
+    const uint8_t* scales,
+    int64_t rows,
+    int64_t nblocks,
+    float* out,
+    int fp16_round,
+    int n_threads
+) {
+    float e8_lut[256];
+    for (int e = 0; e < 256; ++e) {
+        float s = e8m0_to_f32((uint8_t)e);
+        if (fp16_round) s = round_f32_via_f16(s);
+        e8_lut[e] = s;
+    }
+    int64_t total_blocks = rows * nblocks;
+    int nt = clamp_threads(n_threads);
+#ifdef _WIN32
+    if (nt > 1 && total_blocks >= 4096) {
+        DecodeSliceArgs args[4];
+        HANDLE hs[4];
+        int64_t step = (total_blocks + nt - 1) / nt;
+        int launched = 0;
+        for (int t = 0; t < nt; ++t) {
+            int64_t b0 = t * step;
+            int64_t b1 = b0 + step;
+            if (b0 >= total_blocks) break;
+            if (b1 > total_blocks) b1 = total_blocks;
+            args[t].packed = packed; args[t].scales = scales; args[t].out = out;
+            args[t].e8_lut = e8_lut; args[t].b0 = b0; args[t].b1 = b1; args[t].fp16_round = fp16_round;
+            if (t == 0) {
+                launched = 1;
+            } else {
+                hs[t] = (HANDLE)_beginthreadex(NULL, 0, decode_slice_thread, &args[t], 0, NULL);
+                launched++;
+            }
+        }
+        decode_slice_work(&args[0]);
+        for (int t = 1; t < launched; ++t) {
+            if (hs[t]) { WaitForSingleObject(hs[t], INFINITE); CloseHandle(hs[t]); }
+        }
+        return;
+    }
+#endif
+    DecodeSliceArgs a0 = { packed, scales, out, e8_lut, 0, total_blocks, fp16_round };
+    decode_slice_work(&a0);
+}
+
+AXIA_EXPORT void axia_decode_mxfp4_f32(
+    const uint8_t* packed,
+    const uint8_t* scales,
+    int64_t rows,
+    int64_t nblocks,
+    float* out,
+    int fp16_round
+) {
+    axia_decode_mxfp4_f32_mt(packed, scales, rows, nblocks, out, fp16_round, 1);
+}
+
 static inline float hsum256_ps(__m256 v) {
     __m128 lo = _mm256_castps256_ps128(v);
     __m128 hi = _mm256_extractf128_ps(v, 1);
@@ -228,23 +299,26 @@ static inline float hsum256_ps(__m256 v) {
     return _mm_cvtss_f32(s);
 }
 
-/* 4) Projecao alpha[K] = bases_f16 @ flat direto em F16C + AVX2 FMA (sem copiar bases) */
-AXIA_EXPORT void axia_f16_bases_project(
-    const uint16_t* bases_f16,
-    const float* flat,
-    int64_t K,
-    int64_t d,
-    double* alpha_out
-) {
-    for (int64_t k = 0; k < K; ++k) alpha_out[k] = 0.0;
-    const int64_t TILE = 4096; /* 16 KB de flat cabe 100% no cache L1! */
-    for (int64_t off = 0; off < d; off += TILE) {
+typedef struct {
+    const uint16_t* bases_f16;
+    const float* flat;
+    int64_t K;
+    int64_t d;
+    int64_t off0;
+    int64_t off1;
+    double partial[64];
+} ProjSliceArgs;
+
+static void proj_slice_work(ProjSliceArgs* a) {
+    for (int64_t k = 0; k < a->K; ++k) a->partial[k] = 0.0;
+    const int64_t TILE = 4096;
+    for (int64_t off = a->off0; off < a->off1; off += TILE) {
         int64_t end = off + TILE;
-        if (end > d) end = d;
+        if (end > a->off1) end = a->off1;
         int64_t len = end - off;
-        const float* x = flat + off;
-        for (int64_t k = 0; k < K; ++k) {
-            const uint16_t* bk = bases_f16 + k * d + off;
+        const float* x = a->flat + off;
+        for (int64_t k = 0; k < a->K; ++k) {
+            const uint16_t* bk = a->bases_f16 + k * a->d + off;
             __m256 acc0 = _mm256_setzero_ps();
             __m256 acc1 = _mm256_setzero_ps();
             int64_t j = 0;
@@ -263,12 +337,221 @@ AXIA_EXPORT void axia_f16_bases_project(
                 float bf = _mm_cvtss_f32(_mm_cvtph_ps(h1));
                 s += bf * x[j];
             }
-            alpha_out[k] += (double)s;
+            a->partial[k] += (double)s;
         }
     }
 }
 
-/* 5) Subtrai aprox = alpha_f32 @ bases_f16 in-place de flat E aplica whitening por linha em L1! */
+#ifdef _WIN32
+static unsigned __stdcall proj_slice_thread(void* arg) {
+    proj_slice_work((ProjSliceArgs*)arg);
+    return 0;
+}
+#endif
+
+/* 4) Projecao alpha[K] = bases_f16 @ flat direto em F16C + AVX2 FMA (multi-thread ate 4 nucleos) */
+AXIA_EXPORT void axia_f16_bases_project_mt(
+    const uint16_t* bases_f16,
+    const float* flat,
+    int64_t K,
+    int64_t d,
+    double* alpha_out,
+    int n_threads
+) {
+    for (int64_t k = 0; k < K; ++k) alpha_out[k] = 0.0;
+    int nt = clamp_threads(n_threads);
+#ifdef _WIN32
+    if (nt > 1 && K <= 64 && d >= 65536) {
+        ProjSliceArgs args[4];
+        HANDLE hs[4];
+        int64_t step = ((d + nt - 1) / nt);
+        /* alinha step em multiplo de 4096 para manter tiles exatos */
+        step = ((step + 4095) / 4096) * 4096;
+        int launched = 0;
+        for (int t = 0; t < nt; ++t) {
+            int64_t o0 = t * step;
+            int64_t o1 = o0 + step;
+            if (o0 >= d) break;
+            if (o1 > d) o1 = d;
+            args[t].bases_f16 = bases_f16; args[t].flat = flat; args[t].K = K;
+            args[t].d = d; args[t].off0 = o0; args[t].off1 = o1;
+            if (t == 0) {
+                launched = 1;
+            } else {
+                hs[t] = (HANDLE)_beginthreadex(NULL, 0, proj_slice_thread, &args[t], 0, NULL);
+                launched++;
+            }
+        }
+        proj_slice_work(&args[0]);
+        for (int t = 1; t < launched; ++t) {
+            if (hs[t]) { WaitForSingleObject(hs[t], INFINITE); CloseHandle(hs[t]); }
+        }
+        for (int t = 0; t < launched; ++t) {
+            for (int64_t k = 0; k < K; ++k) alpha_out[k] += args[t].partial[k];
+        }
+        return;
+    }
+#endif
+    ProjSliceArgs a0;
+    a0.bases_f16 = bases_f16; a0.flat = flat; a0.K = K; a0.d = d; a0.off0 = 0; a0.off1 = d;
+    if (K <= 64) {
+        proj_slice_work(&a0);
+        for (int64_t k = 0; k < K; ++k) alpha_out[k] = a0.partial[k];
+    } else {
+        const int64_t TILE = 4096;
+        for (int64_t off = 0; off < d; off += TILE) {
+            int64_t end = off + TILE; if (end > d) end = d;
+            int64_t len = end - off;
+            const float* x = flat + off;
+            for (int64_t k = 0; k < K; ++k) {
+                const uint16_t* bk = bases_f16 + k * d + off;
+                __m256 acc0 = _mm256_setzero_ps();
+                int64_t j = 0;
+                for (; j + 8 <= len; j += 8) {
+                    __m256 b0 = _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(bk + j)));
+                    acc0 = _mm256_fmadd_ps(b0, _mm256_loadu_ps(x + j), acc0);
+                }
+                float s = hsum256_ps(acc0);
+                for (; j < len; ++j) {
+                    __m128i h1 = _mm_cvtsi32_si128((int)bk[j]);
+                    s += _mm_cvtss_f32(_mm_cvtph_ps(h1)) * x[j];
+                }
+                alpha_out[k] += (double)s;
+            }
+        }
+    }
+}
+
+AXIA_EXPORT void axia_f16_bases_project(
+    const uint16_t* bases_f16,
+    const float* flat,
+    int64_t K,
+    int64_t d,
+    double* alpha_out
+) {
+    axia_f16_bases_project_mt(bases_f16, flat, K, d, alpha_out, 1);
+}
+
+typedef struct {
+    const uint16_t* bases_f16;
+    const float* alpha_f32;
+    float* flat;
+    float* s_out;
+    int64_t K;
+    int64_t rows;
+    int64_t cols;
+    int64_t r0;
+    int64_t r1;
+    int do_whiten;
+} SubWhitenArgs;
+
+static void sub_whiten_work(const SubWhitenArgs* a) {
+    int64_t d = a->rows * a->cols;
+    for (int64_t r = a->r0; r < a->r1; ++r) {
+        int64_t row_off = r * a->cols;
+        float* row_ptr = a->flat + row_off;
+
+        for (int64_t k = 0; k < a->K; ++k) {
+            float ak = a->alpha_f32[k];
+            if (ak == 0.0f) continue;
+            __m256 vak = _mm256_set1_ps(ak);
+            const uint16_t* bk = a->bases_f16 + k * d + row_off;
+            int64_t c = 0;
+            for (; c + 16 <= a->cols; c += 16) {
+                __m256 b0 = _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(bk + c)));
+                __m256 x0 = _mm256_loadu_ps(row_ptr + c);
+                _mm256_storeu_ps(row_ptr + c, _mm256_fnmadd_ps(vak, b0, x0));
+
+                __m256 b1 = _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(bk + c + 8)));
+                __m256 x1 = _mm256_loadu_ps(row_ptr + c + 8);
+                _mm256_storeu_ps(row_ptr + c + 8, _mm256_fnmadd_ps(vak, b1, x1));
+            }
+            for (; c < a->cols; ++c) {
+                __m128i h1 = _mm_cvtsi32_si128((int)bk[c]);
+                float bf = _mm_cvtss_f32(_mm_cvtph_ps(h1));
+                row_ptr[c] -= ak * bf;
+            }
+        }
+
+        if (a->do_whiten) {
+            __m256 ss0 = _mm256_setzero_ps();
+            __m256 ss1 = _mm256_setzero_ps();
+            int64_t c = 0;
+            for (; c + 16 <= a->cols; c += 16) {
+                __m256 x0 = _mm256_loadu_ps(row_ptr + c);
+                ss0 = _mm256_fmadd_ps(x0, x0, ss0);
+                __m256 x1 = _mm256_loadu_ps(row_ptr + c + 8);
+                ss1 = _mm256_fmadd_ps(x1, x1, ss1);
+            }
+            float ss = hsum256_ps(_mm256_add_ps(ss0, ss1));
+            for (; c < a->cols; ++c) ss += row_ptr[c] * row_ptr[c];
+            float s = sqrtf(ss / (float)a->cols);
+            if (s < 1e-9f) s = 1e-9f;
+            a->s_out[r] = s;
+            float inv_s = 1.0f / s;
+            __m256 vinv = _mm256_set1_ps(inv_s);
+            c = 0;
+            for (; c + 16 <= a->cols; c += 16) {
+                _mm256_storeu_ps(row_ptr + c, _mm256_mul_ps(_mm256_loadu_ps(row_ptr + c), vinv));
+                _mm256_storeu_ps(row_ptr + c + 8, _mm256_mul_ps(_mm256_loadu_ps(row_ptr + c + 8), vinv));
+            }
+            for (; c < a->cols; ++c) row_ptr[c] *= inv_s;
+        }
+    }
+}
+
+#ifdef _WIN32
+static unsigned __stdcall sub_whiten_thread(void* arg) {
+    sub_whiten_work((const SubWhitenArgs*)arg);
+    return 0;
+}
+#endif
+
+/* 5) Subtrai aprox = alpha_f32 @ bases_f16 in-place de flat E aplica whitening por linha em L1 (multi-thread)! */
+AXIA_EXPORT void axia_f16_bases_sub_and_whiten_mt(
+    const uint16_t* bases_f16,
+    const float* alpha_f32,
+    float* flat,
+    int64_t K,
+    int64_t rows,
+    int64_t cols,
+    float* s_out,
+    int do_whiten,
+    int n_threads
+) {
+    int nt = clamp_threads(n_threads);
+#ifdef _WIN32
+    if (nt > 1 && rows >= 256) {
+        SubWhitenArgs args[4];
+        HANDLE hs[4];
+        int64_t step = (rows + nt - 1) / nt;
+        int launched = 0;
+        for (int t = 0; t < nt; ++t) {
+            int64_t r0 = t * step;
+            int64_t r1 = r0 + step;
+            if (r0 >= rows) break;
+            if (r1 > rows) r1 = rows;
+            args[t].bases_f16 = bases_f16; args[t].alpha_f32 = alpha_f32; args[t].flat = flat;
+            args[t].s_out = s_out; args[t].K = K; args[t].rows = rows; args[t].cols = cols;
+            args[t].r0 = r0; args[t].r1 = r1; args[t].do_whiten = do_whiten;
+            if (t == 0) {
+                launched = 1;
+            } else {
+                hs[t] = (HANDLE)_beginthreadex(NULL, 0, sub_whiten_thread, &args[t], 0, NULL);
+                launched++;
+            }
+        }
+        sub_whiten_work(&args[0]);
+        for (int t = 1; t < launched; ++t) {
+            if (hs[t]) { WaitForSingleObject(hs[t], INFINITE); CloseHandle(hs[t]); }
+        }
+        return;
+    }
+#endif
+    SubWhitenArgs a0 = { bases_f16, alpha_f32, flat, s_out, K, rows, cols, 0, rows, do_whiten };
+    sub_whiten_work(&a0);
+}
+
 AXIA_EXPORT void axia_f16_bases_sub_and_whiten(
     const uint16_t* bases_f16,
     const float* alpha_f32,
@@ -279,57 +562,47 @@ AXIA_EXPORT void axia_f16_bases_sub_and_whiten(
     float* s_out,
     int do_whiten
 ) {
-    int64_t d = rows * cols;
-    for (int64_t r = 0; r < rows; ++r) {
-        int64_t row_off = r * cols;
-        float* row_ptr = flat + row_off;
+    axia_f16_bases_sub_and_whiten_mt(bases_f16, alpha_f32, flat, K, rows, cols, s_out, do_whiten, 1);
+}
 
-        /* Subtrai sum_k alpha[k] * bases_f16[k, row_off..row_off+cols] com row_ptr quente em L1 */
-        for (int64_t k = 0; k < K; ++k) {
-            float ak = alpha_f32[k];
-            if (ak == 0.0f) continue;
-            __m256 vak = _mm256_set1_ps(ak);
-            const uint16_t* bk = bases_f16 + k * d + row_off;
-            int64_t c = 0;
-            for (; c + 16 <= cols; c += 16) {
-                __m256 b0 = _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(bk + c)));
-                __m256 x0 = _mm256_loadu_ps(row_ptr + c);
-                _mm256_storeu_ps(row_ptr + c, _mm256_fnmadd_ps(vak, b0, x0));
-
-                __m256 b1 = _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(bk + c + 8)));
-                __m256 x1 = _mm256_loadu_ps(row_ptr + c + 8);
-                _mm256_storeu_ps(row_ptr + c + 8, _mm256_fnmadd_ps(vak, b1, x1));
-            }
-            for (; c < cols; ++c) {
-                __m128i h1 = _mm_cvtsi32_si128((int)bk[c]);
-                float bf = _mm_cvtss_f32(_mm_cvtph_ps(h1));
-                row_ptr[c] -= ak * bf;
-            }
+/* 6) Quantizacao T-CSD ternaria 0-MUL bit-exata em C99 (substitui blocks.astype(float64)**2 + log2 + masks) */
+AXIA_EXPORT void axia_quantize_tcsd_trits(
+    const float* x,
+    int64_t n,
+    int64_t block,
+    uint8_t* trits_out,
+    uint8_t* e8_out
+) {
+    int64_t nb = (n + block - 1) / block;
+    double inv_b = 1.0 / (double)block;
+    for (int64_t bi = 0; bi < nb; ++bi) {
+        int64_t off = bi * block;
+        int64_t end = off + block;
+        int64_t valid = (end <= n) ? block : (n - off);
+        double ss = 0.0;
+        for (int64_t j = 0; j < valid; ++j) {
+            double v = (double)x[off + j];
+            ss += v * v;
         }
-
-        if (do_whiten) {
-            __m256 ss0 = _mm256_setzero_ps();
-            __m256 ss1 = _mm256_setzero_ps();
-            int64_t c = 0;
-            for (; c + 16 <= cols; c += 16) {
-                __m256 x0 = _mm256_loadu_ps(row_ptr + c);
-                ss0 = _mm256_fmadd_ps(x0, x0, ss0);
-                __m256 x1 = _mm256_loadu_ps(row_ptr + c + 8);
-                ss1 = _mm256_fmadd_ps(x1, x1, ss1);
-            }
-            float ss = hsum256_ps(_mm256_add_ps(ss0, ss1));
-            for (; c < cols; ++c) ss += row_ptr[c] * row_ptr[c];
-            float s = sqrtf(ss / (float)cols);
-            if (s < 1e-9f) s = 1e-9f;
-            s_out[r] = s;
-            float inv_s = 1.0f / s;
-            __m256 vinv = _mm256_set1_ps(inv_s);
-            c = 0;
-            for (; c + 16 <= cols; c += 16) {
-                _mm256_storeu_ps(row_ptr + c, _mm256_mul_ps(_mm256_loadu_ps(row_ptr + c), vinv));
-                _mm256_storeu_ps(row_ptr + c + 8, _mm256_mul_ps(_mm256_loadu_ps(row_ptr + c + 8), vinv));
-            }
-            for (; c < cols; ++c) row_ptr[c] *= inv_s;
+        double std_v = sqrt(ss * inv_b);
+        double a = 1.224 * std_v;
+        if (a < 1e-12) a = 1e-12;
+        long long e = (long long)rint(log2(a));
+        long long e8i = 127 + e;
+        if (e8i < 0) e8i = 0;
+        if (e8i > 254) e8i = 254;
+        uint8_t e8 = (uint8_t)e8i;
+        e8_out[bi] = e8;
+        float sc = (float)exp2((double)e8 - 127.0);
+        float thr = 0.5f * sc;
+        float neg_thr = -thr;
+        uint8_t* dst = trits_out + off;
+        for (int64_t j = 0; j < valid; ++j) {
+            float v = x[off + j];
+            dst[j] = (v > thr) ? (uint8_t)2 : ((v < neg_thr) ? (uint8_t)1 : (uint8_t)0);
+        }
+        for (int64_t j = valid; j < block; ++j) {
+            dst[j] = 0;
         }
     }
 }

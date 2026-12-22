@@ -1,8 +1,8 @@
-"""forge_fast.py — Binding Python para kernels C99 AVX2+FMA+F16C zero-loss da forja Kimi.
+"""forge_fast.py — Binding Python para kernels C99 AVX2+FMA+F16C multi-thread zero-loss da forja Kimi.
 
 Compila `csrc/forge_fast.c` sob demanda via `ziglang cc -O3 -mavx2 -mfma -mf16c`
-(com fallback seguro para `-O3` se a CPU não tiver AVX2/F16C ou fallback Python se
-`ziglang` não estiver presente). Garante 0% de perda matemática/qualitativa.
+(respeitando automaticamente `OPENBLAS_NUM_THREADS`, teto <= 4 threads fisicos).
+Garante 0% de perda matematica/qualitativa.
 """
 from __future__ import annotations
 
@@ -21,6 +21,14 @@ BUILD = ROOT / "build" / "forge_fast"
 LIB_NAME = "forge_fast.dll" if os.name == "nt" else "forge_fast.so"
 _LIB: Optional[ctypes.CDLL] = None
 _UNAVAILABLE = False
+
+
+def _default_threads() -> int:
+    try:
+        t = int(os.environ.get("AXIA_FORGE_THREADS") or os.environ.get("OPENBLAS_NUM_THREADS") or "2")
+        return max(1, min(4, t))
+    except Exception:
+        return 2
 
 
 def build_forge_fast(force: bool = False) -> Optional[ctypes.CDLL]:
@@ -55,22 +63,27 @@ def build_forge_fast(force: bool = False) -> Optional[ctypes.CDLL]:
         ]
         libc.axia_mxfp4_l2_sq.restype = ctypes.c_double
 
-        libc.axia_decode_mxfp4_f32.argtypes = [
+        libc.axia_decode_mxfp4_f32_mt.argtypes = [
             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int64, ctypes.c_int64,
-            ctypes.c_void_p, ctypes.c_int,
+            ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
         ]
-        libc.axia_decode_mxfp4_f32.restype = None
+        libc.axia_decode_mxfp4_f32_mt.restype = None
 
-        libc.axia_f16_bases_project.argtypes = [
-            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p,
+        libc.axia_f16_bases_project_mt.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_int,
         ]
-        libc.axia_f16_bases_project.restype = None
+        libc.axia_f16_bases_project_mt.restype = None
 
-        libc.axia_f16_bases_sub_and_whiten.argtypes = [
+        libc.axia_f16_bases_sub_and_whiten_mt.argtypes = [
             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
-            ctypes.c_int64, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_int,
+            ctypes.c_int64, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
         ]
-        libc.axia_f16_bases_sub_and_whiten.restype = None
+        libc.axia_f16_bases_sub_and_whiten_mt.restype = None
+
+        libc.axia_quantize_tcsd_trits.argtypes = [
+            ctypes.c_void_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p,
+        ]
+        libc.axia_quantize_tcsd_trits.restype = None
 
         _LIB = libc
         return _LIB
@@ -110,6 +123,7 @@ def mxfp4_l2_sq(packed: bytes, scales: bytes, rows: int, nblocks: int, fp16_roun
 def decode_mxfp4_f32(
     packed: bytes, scales: bytes, rows: int, nblocks: int,
     out: Optional[np.ndarray] = None, fp16_round: bool = True,
+    n_threads: Optional[int] = None,
 ) -> Optional[np.ndarray]:
     lib = build_forge_fast()
     if lib is None:
@@ -119,11 +133,14 @@ def decode_mxfp4_f32(
     cols = int(nblocks) * 32
     if out is None or out.shape != (int(rows), cols) or out.dtype != np.float32 or not out.flags.c_contiguous:
         out = np.empty((int(rows), cols), dtype=np.float32)
-    lib.axia_decode_mxfp4_f32(p.ctypes.data, s.ctypes.data, int(rows), int(nblocks), out.ctypes.data, 1 if fp16_round else 0)
+    nt = _default_threads() if n_threads is None else max(1, min(4, int(n_threads)))
+    lib.axia_decode_mxfp4_f32_mt(p.ctypes.data, s.ctypes.data, int(rows), int(nblocks), out.ctypes.data, 1 if fp16_round else 0, nt)
     return out
 
 
-def f16_bases_project(bases_f16: np.ndarray, flat: np.ndarray) -> Optional[np.ndarray]:
+def f16_bases_project(
+    bases_f16: np.ndarray, flat: np.ndarray, n_threads: Optional[int] = None,
+) -> Optional[np.ndarray]:
     lib = build_forge_fast()
     if lib is None:
         return None
@@ -131,13 +148,15 @@ def f16_bases_project(bases_f16: np.ndarray, flat: np.ndarray) -> Optional[np.nd
     x = np.ascontiguousarray(flat, dtype=np.float32).reshape(-1)
     K, d = int(b.shape[0]), int(b.shape[1])
     alpha = np.empty(K, dtype=np.float64)
-    lib.axia_f16_bases_project(b.ctypes.data, x.ctypes.data, K, d, alpha.ctypes.data)
+    nt = _default_threads() if n_threads is None else max(1, min(4, int(n_threads)))
+    lib.axia_f16_bases_project_mt(b.ctypes.data, x.ctypes.data, K, d, alpha.ctypes.data, nt)
     return alpha
 
 
 def f16_bases_sub_and_whiten(
     bases_f16: np.ndarray, alpha_f32: np.ndarray, flat: np.ndarray,
     rows: int, cols: int, do_whiten: bool = True,
+    n_threads: Optional[int] = None,
 ) -> Optional[np.ndarray]:
     lib = build_forge_fast()
     if lib is None:
@@ -147,14 +166,30 @@ def f16_bases_sub_and_whiten(
     assert flat.dtype == np.float32 and flat.flags.c_contiguous
     K = int(b.shape[0])
     s_out = np.empty(int(rows), dtype=np.float32)
-    lib.axia_f16_bases_sub_and_whiten(
+    nt = _default_threads() if n_threads is None else max(1, min(4, int(n_threads)))
+    lib.axia_f16_bases_sub_and_whiten_mt(
         b.ctypes.data, a.ctypes.data, flat.ctypes.data,
-        K, int(rows), int(cols), s_out.ctypes.data, 1 if do_whiten else 0,
+        K, int(rows), int(cols), s_out.ctypes.data, 1 if do_whiten else 0, nt,
     )
     return s_out
+
+
+def quantize_tcsd_trits(x: np.ndarray, block: int = 64) -> Optional[Tuple[bytes, bytes, int]]:
+    lib = build_forge_fast()
+    if lib is None:
+        return None
+    arr = np.ascontiguousarray(x, dtype=np.float32).reshape(-1)
+    n = int(arr.size)
+    blk = max(8, int(block))
+    nb = (n + blk - 1) // blk
+    trits = np.empty(nb * blk, dtype=np.uint8)
+    e8 = np.empty(nb, dtype=np.uint8)
+    lib.axia_quantize_tcsd_trits(arr.ctypes.data, n, blk, trits.ctypes.data, e8.ctypes.data)
+    return trits.tobytes(), e8.tobytes(), nb
 
 
 __all__ = [
     "build_forge_fast", "forward_attnres_chunk", "mxfp4_l2_sq",
     "decode_mxfp4_f32", "f16_bases_project", "f16_bases_sub_and_whiten",
+    "quantize_tcsd_trits",
 ]

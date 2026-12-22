@@ -267,3 +267,27 @@ def test_forge_fast_full_moe_pipeline_zero_degradation_all_criteria():
     assert abs(mean_lerr_f - mean_lerr_r) < 1e-5
     assert min_lcos >= 0.99999
     assert abs(r_fast["bytes"] - r_ref["bytes"]) / max(r_ref["bytes"], 1) < 1e-3
+
+
+def test_forge_fast_quantize_tcsd_200_trials_bit_exact():
+    """200 ensaios aleatorios provando 100.000000% bit-exatidao em C99 vs Python na quantizacao T-CSD."""
+    assert FF.build_forge_fast() is not None
+    rng = np.random.default_rng(999)
+    for trial in range(200):
+        n = int(rng.integers(17, 2049))
+        blk = int(rng.choice([16, 32, 64, 128]))
+        x = (rng.standard_normal(n) * float(10.0 ** rng.uniform(-4, 2))).astype(np.float32)
+        c_tr, c_e8, c_nb = FF.quantize_tcsd_trits(x, block=blk)
+        pad = (-n) % blk
+        flat = np.concatenate([x, np.zeros(pad, dtype=np.float32)]) if pad else x
+        nb = flat.size // blk
+        blocks = flat.reshape(nb, blk)
+        std = np.sqrt(np.mean(blocks.astype(np.float64) ** 2, axis=1))
+        a = np.maximum(1.224 * std, 1e-12)
+        e8 = np.clip(127 + np.rint(np.log2(a)).astype(np.int64), 0, 254).astype(np.uint8)
+        sc = np.exp2(e8.astype(np.float64) - 127.0).astype(np.float32)
+        thr = 0.5 * sc[:, None]
+        tr = np.zeros((nb, blk), dtype=np.uint8)
+        tr[blocks > thr] = 2
+        tr[blocks < -thr] = 1
+        assert c_nb == nb and c_e8 == e8.tobytes() and c_tr == tr.tobytes(), f"trial {trial}"
