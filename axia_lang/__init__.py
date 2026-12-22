@@ -1,7 +1,7 @@
-"""Axia v0.6.7 — compilador, verificador estático e runtime executável.
+"""Axia v0.7.0 — compilador, verificador estático e runtime executável.
 
 Pacote raiz do compilador da linguagem `.ax` descrita em
 `docs/linguagem/01_especificacao_formal_axia_v01.md`.
 """
 
-__version__ = "0.6.7"
+__version__ = "0.7.0"

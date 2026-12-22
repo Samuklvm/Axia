@@ -127,7 +127,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     # 1) base visual oficial (Claude Dec/2026): HTML da referência + fontes + assets absolutos
     assert 'id="portal-root" data-app="AriaStudio"' in html
     assert 'data-tema="Obsidiana"' in html
-    assert "<title>Aria Studio — Axia Gen-6</title>" in html
+    assert "<title>Mako Studio — Axia Gen-6</title>" in html
     assert "fonts.googleapis.com" in html and "Source+Serif+4" in html
     assert "Atkinson+Hyperlegible+Next" in html and "JetBrains+Mono" in html
     assert 'href="/portal.css"' in html and 'src="/portal_delta.js"' in html and 'src="/portal.js"' in html
@@ -174,7 +174,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.6.7 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.0 · Local" in html
     assert "Artefatos recentes" in html and "Ver todos" in html and 'id="homeArtifactsGrid"' in html
 
     # 4) menu + completo, artefatos, chat streaming seguro e markdown no script
@@ -283,11 +283,11 @@ def test_portal_server_serve_assets_biome_e_spa_settings_v06():
         assert requests.get(base + "/assets/..%2Faria_studio.ax", timeout=10).status_code == 404
         html = requests.get(base + "/", timeout=10).text
         assert 'id="portal-root"' in html and 'data-tema="Obsidiana"' in html
-        assert 'id="sidebar"' in html and 'id="view-settings"' in html and "<title>Aria Studio — Axia Gen-6</title>" in html
+        assert 'id="sidebar"' in html and 'id="view-settings"' in html and "<title>Mako Studio — Axia Gen-6</title>" in html
         assert 'id="wpLayer"' in html and 'id="atmos-root"' not in html
         # SPA full-page /settings/<secao> serve o mesmo index compilado
         r_set = requests.get(base + "/settings/general", timeout=10)
-        assert r_set.status_code == 200 and "Aria Studio — Axia Gen-6" in r_set.text and 'id="view-settings"' in r_set.text
+        assert r_set.status_code == 200 and "Mako Studio — Axia Gen-6" in r_set.text and 'id="view-settings"' in r_set.text
         js = requests.get(base + "/portal.js", timeout=10).text
         assert "function initStudio" in js and "function setupFramelessShell" in js
         assert "function bootBackend" in js and "function renderSettingsPage" in js

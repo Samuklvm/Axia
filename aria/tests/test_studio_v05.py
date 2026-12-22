@@ -657,7 +657,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
     # 1) base visual oficial Claude Dec/2026 (HTML+CSS+JS ipsis litteris + camada de dados real)
     assert 'id="portal-root" data-app="AriaStudio"' in html
     assert 'data-tema="Obsidiana"' in html
-    assert "<title>Aria Studio — Axia Gen-6</title>" in html
+    assert "<title>Mako Studio — Axia Gen-6</title>" in html
     assert "fonts.googleapis.com" in html and "Source+Serif+4" in html and "Atkinson+Hyperlegible+Next" in html
     assert 'href="/portal.css"' in html and 'src="/portal_delta.js"' in html and 'src="/portal.js"' in html
     assert 'id="wpLayer"' in html and 'id="wpImg"' in html and 'id="wpVeil"' in html
@@ -701,7 +701,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.6.7 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.0 · Local" in html
     assert ".duet-sb {" in css and "width: 286px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]

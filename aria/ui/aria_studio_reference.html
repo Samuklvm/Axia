@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aria Studio — Axia Gen-6</title>
+  <title>Mako Studio — Axia Gen-6</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Exact Claude Font Stack Only (NO Inter, NO Newsreader) -->
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..500;1,8..60,400&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
-       ARIA STUDIO (AXIA GEN-6) — CLAUDE DEC/2026 ARCHITECTURE + OBSIDIAN/CYAN
+       MAKO STUDIO / ARIA STUDIO (AXIA GEN-6) — CLAUDE DEC/2026 ARCHITECTURE + OBSIDIAN/CYAN
        GPU 60-120 FPS Contract:
          - ZERO transition: all
          - ZERO backdrop-filter inside scrollable feeds
@@ -1210,12 +1210,12 @@
          ======================================================================= -->
     <aside class="sidebar" id="sidebar">
       <div class="sb-top">
-        <button class="brand-btn" id="btnBrandHome" title="Aria Studio">
+        <button class="brand-btn" id="btnBrandHome" title="Mako Studio">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8L12 2.5Z" stroke="var(--accent)" stroke-width="1.6" fill="var(--accent-soft)"/>
             <circle cx="12" cy="12" r="2" fill="var(--accent)"/>
           </svg>
-          <span class="sb-hide">Aria</span>
+          <span class="sb-hide">Mako</span>
         </button>
         <div style="display:flex;align-items:center;gap:2px;">
           <button class="icon-btn" id="btnCollapseSidebar" title="Recolher/expandir barra lateral (Ctrl+Shift+S)">
@@ -1300,7 +1300,7 @@
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.6.7 · Local</span>
+            <span class="profile-sub">Axia v0.7.0 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -1630,7 +1630,7 @@
       </svg>
       <div class="duet-hero-grid">
         <div style="display:flex;flex-direction:column;gap:16px;">
-          <button class="link-muted" id="btnDuetCloseHero" style="align-self:flex-start;">← Voltar ao Aria Studio</button>
+          <button class="link-muted" id="btnDuetCloseHero" style="align-self:flex-start;">← Voltar ao Mako Studio</button>
           <div style="display:flex;align-items:center;gap:10px;">
             <span class="avatar-circle" style="width:34px;height:34px;border-radius:10px;">✦</span>
             <span style="font-family:var(--font-anthropic-serif);font-size:36px;font-weight:300;">Aria Duet</span>
@@ -1662,8 +1662,8 @@
     <div class="duet-ws" id="duetWs">
       <aside class="duet-sb">
         <div class="sb-top">
-          <div class="brand-btn" style="font-size:18px;"><span style="color:var(--accent);">✦</span><span>Aria Duet</span></div>
-          <button class="icon-btn" id="btnDuetBackStudio" title="Voltar ao Aria Studio">←</button>
+          <div class="brand-btn" style="font-size:18px;"><span style="color:var(--accent);">✦</span><span>Mako Duet</span></div>
+          <button class="icon-btn" id="btnDuetBackStudio" title="Voltar ao Mako Studio">←</button>
         </div>
         <div class="sb-scroll">
           <nav class="nav-group" id="duetNav">
@@ -1919,7 +1919,7 @@
         projects: 'Projetos', library: 'Sua biblioteca', explore: 'Explorar', science: 'Ciência',
         plugins: 'Plugins', recents: 'Recentes', settings: 'Configurações'
       };
-      $('tbTitle').textContent = titles[route] || 'Aria Studio';
+      $('tbTitle').textContent = titles[route] || 'Mako Studio';
       $('topbar').classList.toggle('no-border', route === 'new');
       $('btnIncognito').style.display = route === 'new' ? 'inline-flex' : 'none';
 
@@ -2821,7 +2821,7 @@
     $('btnProfileMenu').onclick = (e) => {
       e.stopPropagation();
       openPortal(e.currentTarget, [
-        { t: 'Conta local · sem OAuth Google', s: 'Axia v0.6.7 · Local' },
+        { t: 'Conta local · sem OAuth Google', s: 'Axia v0.7.0 · Local' },
         { div: true },
         { t: 'Configurações', r: 'Ctrl+,', fn: () => navigate('settings', { sec: 'general' }) },
         { t: 'Idioma · Português (BR)', r: '▸', fn: () => showToast('Idioma ativo: Português (BR)') },

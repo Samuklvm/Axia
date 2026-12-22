@@ -9,34 +9,37 @@
 
 <br/>
 
-# Axia `.ax` · Aria Studio
+# Axia `.ax` · Mako Studio
 
-**0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築されたローカルファースト・デスクトップエコシステム。**
+**0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio（旧 Aria Studio）。**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.6.7.md"><img src="https://img.shields.io/badge/Release-v0.6.7-D97757?style=flat-square&labelColor=141413" alt="Release v0.6.7"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.0.md"><img src="https://img.shields.io/badge/Release-v0.7.0-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.0"></a>
+  <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
   <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
-  <img src="https://img.shields.io/badge/Engine%20RSS-%E2%89%A4%20200%20MiB-6CB8C6?style=flat-square&labelColor=141413" alt="RSS <= 200 MiB">
-  <img src="https://img.shields.io/badge/Hardware-13.89%20GiB%20UMA%20Ready-8b5cf6?style=flat-square&labelColor=141413" alt="UMA Ready">
+</p>
+
+<p align="center">
+  <a href="docs/AXIA_NOVIDADES.md"><img src="https://img.shields.io/badge/%E2%9A%A1%20Axia%20%E6%9C%80%E6%96%B0%E6%83%85%E5%A0%B1-%E8%A8%80%E8%AA%9E%20%26%20%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%20%E2%86%92-6CB8C6?style=for-the-badge&labelColor=141413" alt="Axia Updates"></a>
+  &nbsp;
+  <a href="docs/MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/%F0%9F%8C%8A%20Mako%20%E6%9C%80%E6%96%B0%E6%83%85%E5%A0%B1-Mako%20Studio%20%26%20Chrome%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Mako Updates"></a>
 </p>
 
 </div>
 
 ---
 
-## 🚀 v0.6.7 ハイライト — 耐クラッシュ鍛造 + Kimi ハイブリッド推論ブリッジ (`EXP-037`)
+## 🚀 v0.7.0 ハイライト — Mako Browser Study、HUD オーバーレイ & GameSense (`EXP-038`)
 
-> **4言語リリースノート:** [`docs/RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md) · **科学監査レポート:** [`EXP-037 run_01`](experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md)
+> **4言語リリースノート:** [`docs/RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md) · **科学監査レポート:** [`EXP-038 run_01`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md)
 
-**v0.6.7** は `13.89 GiB` 統合メモリ（UMA）の Windows 11 環境において、**Kimi-K3.1-Pro-OBLITERATED**（`.axpkg-v6.5` `72 GiB` NVMe+SATA Split）のストリーミング鍛造とローカル推論をクラッシュゼロで実行し、Aria Studio に直接統合します。
-
-| 柱 | v0.6.7 実装 | `EXP-037` 実測結果 |
+| 柱 | v0.7.0 実装 | `EXP-038` 実測結果 |
 | :--- | :--- | :--- |
-| **ゼロ mmap 読込** | [`StreamingSafetensorsReader`](axia_forge/hf_stream.py) を `seek()` + `readinto()` 固定 `32 MiB` バッファへ刷新 | `mmap_used = False` · Working Set 膨張ゼロ |
-| **全体 RAM ウォッチドッグ** | [`SystemRAMWatchdog`](axia_forge/ram_watchdog.py) が物理 RAM 全体(`psutil`)を監視し `> 75%` で一時停止、`<= 68%` で再開 | チェックポイント完全保持・協調再開を検証 |
-| **FP16 MoE &amp; ≤ 4T 上限** | [`sc_slbf_delta.py`](axia_forge/sc_slbf_delta.py) + [`local_forge_k31.py`](axia_forge/local_forge_k31.py): `float16` 基底、1体ずつデコード | Tier-0 `cos ≥ 0.9931` · `896/896` U8 MXFP4 エキスパート処理 |
-| **Kimi ハイブリッドエンジン** | [`KimiV65HybridEngine`](axia_engine/kimi_v65_engine.py) (`kimi_k31_axpkg65`): 256 KiB ページング、`6 MiB` KDA、0-MUL `GatedDSATop2048` | 独立プロセス **`50.86 MiB`** RSS (`≤ 200 MiB`) · `0` NaN/Inf |
+| **隔離・可視ブラウザ** | [`AriaBrowserAgent`](axia_research/browser_agent.py): 専用プロファイル、`--disable-gpu`、`bring_to_front` ゼロ、`MAX_TABS = 2`、`TaintGuard`、Clean-Room UI 監査 | 最大 `2` タブ · 個人 Cookie `0` · インジェクション `5/5` 防御 |
+| **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) (`127.0.0.1`) | WS 遅延 **`< 1 ms`** (`< 250 ms`) · `@excelencia` 合格 |
+| **`GameSense` ガバナー** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` / `Moderado` / `Modo Jogo (< 350 MiB)` 協調停止 & 30 秒自動再開 | ゲーム時 RSS **`~42 MiB`** · 協調一時停止と自動再開を検証 |
+| **手続き記憶 &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py): Dossiês + Playbooks (`Verbatim-Δ` + `DBSP` BLAKE3) による動的ルール進化 | DBSP チェーン検証済 · 学習ルールがスロップを検出 |
 
 ---
 
@@ -44,29 +47,31 @@
 
 ```mermaid
 flowchart LR
-    subgraph STUDIO["Aria Studio · 100% Axia (.ax)"]
+    subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
         UI["aria_studio.ax<br/>Portal DBSP · SSE"]
-        CORE["agente_aria.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
+        CORE["agente_aria.ax + registro.ax"]
         UI <--> CORE
     end
 
-    subgraph FORGE["耐クラッシュ LocalForge (v0.6.7)"]
-        STREAM["seek() + readinto()<br/>0 mmap · ≤ 4 Threads"]
-        WD["RAMWatchdog ≤ 75%<br/>SC-SLBF-Delta FP16"]
-        SPLIT[".axpkg-v6.5 Split<br/>Hot NVMe + Cold SATA"]
-        STREAM --> WD --> SPLIT
+    subgraph RESEARCH["Mako Research & GameSense (v0.7.0)"]
+        BR["隔離ブラウザ (--disable-gpu · MAX_TABS=2)"]
+        HUD["Mako Research HUD (WS &lt; 250 ms)"]
+        GS["GameSense (Turbo / Moderado / Modo Jogo)"]
+        KS["KnowledgeStore (Verbatim-Δ · DBSP · @excelencia v2)"]
+        BR <--> HUD
+        GS --> HUD
+        BR --> KS
     end
 
     subgraph ENGINE["ハイブリッドエンジン (RSS ≤ 200 MiB)"]
-        KIMI["kimi_k31_axpkg65<br/>KDA 6 MiB · GatedDSA 0-MUL"]
-        MX4["axia_mx4_0mul<br/>AVX2 + Vega 7 WGSL"]
-        GGUF["llama_gguf<br/>Lazy System 2"]
+        KIMI["kimi_k31_axpkg65 (Split 72 GiB)"]
+        MX4["axia_mx4_0mul (AVX2 + Vega 7)"]
     end
 
-    SPLIT --> KIMI
+    CORE <--> KS
+    CORE <--> GS
     CORE <--> KIMI
     CORE <--> MX4
-    CORE <--> GGUF
 ```
 
 ---
@@ -75,37 +80,22 @@ flowchart LR
 
 ```powershell
 pip install -e ".[desktop]"
-aria app
+mako app
 
-# 72 GiB Split 耐クラッシュ鍛造の計画または実行（既定 --ablate off）
 python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
-
-# 静的検証と隔離テストスイート
-axia check aria/app/aria_desktop.ax
 python scripts/run_all_tests.py
 ```
 
----
-
-## 📊 監査済み実験 &amp; リリースアーカイブ
-
-| 実験 | バージョン | 検証済み結果 | レポート |
-| :--- | :---: | :--- | :--- |
-| **`EXP-037`** | `v0.6.7` | **3/3 PASS** · ゼロ mmap · 75% RAM 監視 · RSS **`50.86 MiB`** | [`conclusao.md`](experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md) |
-| **`EXP-036`** | `v0.6.6` | **3/3 PASS** · 実ストリーミング Safetensors · `MX4Engine ≤ 200 MiB` · `/api/status < 50 ms` | [`conclusao.md`](experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md) |
-| **`EXP-035`** | `v0.6.5` | **8/8 PASS** · Split 72 GiB · MXFP6/T-CSD 0-MUL · フリーマルチ SSD ストレージ | [`conclusao.md`](experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md) |
-| **`EXP-034`** | `v0.6.4` | DPAPI 保管庫 · `12/12` 攻撃防御 · `0/10` 漏洩 | [`conclusao.md`](experimentos/EXP-034-connectors-repo-engineer/resultados/run_01/conclusao.md) |
-
 <details>
-<summary><b>過去リリースノート（v0.6.6 → v0.4.0-alpha）</b></summary>
+<summary><b>過去リリースアーカイブ（v0.6.7 → v0.4.0-alpha）</b></summary>
 
-- **`v0.6.6`** ([`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)): 全面硬化（`EXP-036`）、`forge-local-k31` は `--layers 19-23` と `--storage-mode split` を継続サポート。
-- **`v0.6.5`** ([`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)): Axia-LocalForge-K3.1 Split 72 GiB とフリーストレージ（`EXP-035`）。
-- **`v0.6.4`** ([`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)) · **`v0.6.3`** ([`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)) · **`v0.6.2`** ([`docs/RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)) · **`v0.6.1`** ([`docs/RELEASE_NOTES_v0.6.1.md`](docs/RELEASE_NOTES_v0.6.1.md)) · [`docs/manifesto.md`](docs/manifesto.md) · [`experimentos/README.md`](experimentos/README.md).
+- **`v0.6.7`** (`EXP-037`): [`docs/RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)
+- **`v0.6.6`** (`EXP-036`): [`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md) — `forge-local-k31` (`--layers 19-23`, `--storage-mode split`)
+- **`v0.6.5`** (`EXP-035`): [`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md) · **`v0.6.4`**: [`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md) · **`v0.6.3`**: [`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md) · **`v0.6.2`**: [`docs/RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md) · **`v0.6.1`**: [`docs/RELEASE_NOTES_v0.6.1.md`](docs/RELEASE_NOTES_v0.6.1.md) · [`docs/manifesto.md`](docs/manifesto.md) · [`experimentos/README.md`](experimentos/README.md)
 
 </details>
 
 <p align="center">
-  <sub>Axia · Aria Studio · ΔΦ 計算 — 0-MUL、形式的プロベナンス、ローカルファースト工学、再現可能な科学。</sub>
+  <sub>Axia · Mako Studio · ΔΦ 計算 — 0-MUL、形式的プロベナンス、ローカルファースト工学、再現可能な科学。</sub>
 </p>

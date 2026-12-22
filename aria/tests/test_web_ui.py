@@ -69,7 +69,7 @@ def test_compiled_ui_served_with_portal_dbsp_runtime(server):
     assert "portal_delta.js" in html and "portal.js" in html and "portal.css" in html
     assert 'id="portal-root"' in html
     assert "Boa noite, Samuel" in html and "Aria Duet" in html
-    assert 'id="topbar"' in html and 'id="duetOverlay"' in html and "Aria Studio — Axia Gen-6" in html
+    assert 'id="topbar"' in html and 'id="duetOverlay"' in html and "Mako Studio — Axia Gen-6" in html
     assert 'src="/portal.js"' in html and 'href="/portal.css"' in html
 
     css = _get(base, "/portal.css")

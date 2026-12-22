@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import random
 import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 LUT_BYTES = 512
@@ -133,7 +135,79 @@ def _linha_de(texto: str, pos: int) -> int:
     return texto.count("\n", 0, pos) + 1
 
 
-def auditar_codigo(texto: str) -> Dict[str, Any]:
+@dataclass(frozen=True)
+class PlaybookRule:
+    """Regra verificável proposta dinamicamente por um Playbook de conhecimento."""
+    rule_id: str
+    playbook: str
+    description: str
+    pattern: str
+    mode: str = "forbid"  # "forbid" (não pode ocorrer) ou "require" (deve ocorrer)
+    severity: str = "warning"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def validate_playbook_rule(rule: Dict[str, Any]) -> PlaybookRule:
+    """Valida segurança e compilação regex de uma regra proposta por Playbook."""
+    if not isinstance(rule, dict):
+        raise ValueError("regra deve ser um dicionário")
+    rule_id = str(rule.get("rule_id") or "").strip()
+    playbook = str(rule.get("playbook") or "custom").strip()
+    description = str(rule.get("description") or rule_id).strip()
+    pattern = str(rule.get("pattern") or "").strip()
+    mode = str(rule.get("mode") or "forbid").strip().lower()
+    severity = str(rule.get("severity") or "warning").strip().lower()
+    if not rule_id or not re.fullmatch(r"[a-zA-Z0-9_.-]{2,64}", rule_id):
+        raise ValueError(f"rule_id inválido: {rule_id!r}")
+    if not pattern or len(pattern) > 256:
+        raise ValueError("pattern regex vazio ou excede 256 caracteres")
+    if mode not in ("forbid", "require"):
+        raise ValueError(f"mode inválido: {mode!r}")
+    if severity not in ("info", "warning", "error"):
+        severity = "warning"
+    re.compile(pattern, re.I)
+    return PlaybookRule(
+        rule_id=rule_id,
+        playbook=playbook,
+        description=description,
+        pattern=pattern,
+        mode=mode,
+        severity=severity,
+    )
+
+
+def load_playbook_rules(rules_path: Optional[Path] = None) -> List[PlaybookRule]:
+    """Carrega regras verificáveis de `ARIA_DATA_DIR/knowledge/excelencia_rules.json`."""
+    import os
+    if rules_path is None:
+        env = os.environ.get("ARIA_DATA_DIR", "").strip()
+        if not env:
+            return []
+        rules_path = Path(env) / "knowledge" / "excelencia_rules.json"
+    if not rules_path.exists():
+        return []
+    try:
+        raw = json.loads(rules_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: List[PlaybookRule] = []
+    if isinstance(raw, list):
+        for item in raw:
+            try:
+                out.append(validate_playbook_rule(item))
+            except Exception:
+                continue
+    return out
+
+
+def auditar_codigo(
+    texto: str,
+    *,
+    extra_rules: Optional[Sequence[Any]] = None,
+    rules_path: Optional[Path] = None,
+) -> Dict[str, Any]:
     src = texto or ""
     problemas: List[Dict[str, Any]] = []
     for nome, pat in _PLACEHOLDERS:
@@ -168,12 +242,52 @@ def auditar_codigo(texto: str) -> Dict[str, Any]:
             if r1 and r2 and not passa_wcag_aa(r1, r2):
                 problemas.append({"tipo": "contraste_insuficiente", "linha": _linha_de(src, m.start()),
                                   "trecho": f"{fgm.group(1)} sobre {bgm.group(1)}"})
-    return {"ok": len(problemas) == 0, "total": len(problemas), "problemas": problemas[:50],
-            "auditor": "@excelencia v1 (MUL=0/DIV=0)"}
+    # Regras dinâmicas propostas por Playbooks (v0.7.0)
+    dyn_rules: List[PlaybookRule] = []
+    if rules_path is not None:
+        dyn_rules.extend(load_playbook_rules(rules_path))
+    if extra_rules:
+        for r in extra_rules:
+            if isinstance(r, PlaybookRule):
+                dyn_rules.append(r)
+            elif isinstance(r, dict):
+                dyn_rules.append(validate_playbook_rule(r))
+    for dr in dyn_rules:
+        pat = re.compile(dr.pattern, re.I)
+        if dr.mode == "forbid":
+            for m in pat.finditer(src):
+                problemas.append({
+                    "tipo": f"playbook:{dr.rule_id}",
+                    "playbook": dr.playbook,
+                    "severity": dr.severity,
+                    "linha": _linha_de(src, m.start()),
+                    "trecho": dr.description,
+                })
+        elif dr.mode == "require":
+            if not pat.search(src):
+                problemas.append({
+                    "tipo": f"playbook:{dr.rule_id}",
+                    "playbook": dr.playbook,
+                    "severity": dr.severity,
+                    "linha": 1,
+                    "trecho": f"ausente: {dr.description}",
+                })
+    return {
+        "ok": len(problemas) == 0,
+        "total": len(problemas),
+        "problemas": problemas[:50],
+        "playbook_rules_applied": len(dyn_rules),
+        "auditor": "@excelencia v2 (MUL=0/DIV=0 + Playbook Rules)",
+    }
 
 
-def auditar_artifact(texto: str) -> Dict[str, Any]:
-    res = auditar_codigo(texto)
+def auditar_artifact(
+    texto: str,
+    *,
+    extra_rules: Optional[Sequence[Any]] = None,
+    rules_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    res = auditar_codigo(texto, extra_rules=extra_rules, rules_path=rules_path)
     res["artifact_ok"] = bool(res["ok"])
     res["bloqueia_entrega"] = not res["ok"]
     return res
@@ -192,8 +306,20 @@ def excelencia_api(metodo: str, rota: str, corpo: str = "") -> str:
     txt = str(body.get("html") or body.get("texto") or body.get("conteudo") or "")
     if not txt:
         return json.dumps({"ok": False, "erro": "informe html/texto para auditoria @excelencia"}, ensure_ascii=False)
-    return json.dumps(auditar_artifact(txt), ensure_ascii=False)
+    extra = body.get("extra_rules") if isinstance(body.get("extra_rules"), list) else None
+    return json.dumps(auditar_artifact(txt, extra_rules=extra), ensure_ascii=False)
 
 
-__all__ = ["auditar_artifact", "auditar_codigo", "contrast_ratio_float", "excelencia_api",
-           "hex_para_rgb", "passa_wcag_aa", "validar_pares_srgb", "LUT_BYTES"]
+__all__ = [
+    "PlaybookRule",
+    "auditar_artifact",
+    "auditar_codigo",
+    "contrast_ratio_float",
+    "excelencia_api",
+    "hex_para_rgb",
+    "load_playbook_rules",
+    "passa_wcag_aa",
+    "validar_pares_srgb",
+    "validate_playbook_rule",
+    "LUT_BYTES",
+]

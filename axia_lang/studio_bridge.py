@@ -897,6 +897,10 @@ def studio_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> 
     if path == "/api/forge/job" and metodo.upper() in ("DELETE", "POST"):
         from axia_forge.job_manager import cancel_forge_job
         return json.dumps(cancel_forge_job(workdir), ensure_ascii=False)
+    # v0.7.0 — Mako Browser Study, HUD, GameSense e KnowledgeStore (Dossiês + Playbooks)
+    if path.startswith(("/api/gamesense/", "/api/knowledge/", "/api/research/")):
+        from axia_research.research_api import research_api
+        return research_api(metodo, rota, corpo, workdir=str(workdir) if workdir is not None else None)
     return ""
 
 

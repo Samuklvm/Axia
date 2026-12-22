@@ -1,0 +1,48 @@
+<div align="center">
+
+<p align="center">
+  <a href="../README.md"><img src="https://img.shields.io/badge/%E2%86%90%20Voltar%20ao%20README-141413?style=for-the-badge" alt="Voltar ao README"></a>
+  <a href="AXIA_NOVIDADES.md"><img src="https://img.shields.io/badge/Ver%20Novidades%20da%20Axia%20%E2%86%92-6CB8C6?style=for-the-badge&labelColor=141413" alt="Novidades da Axia"></a>
+</p>
+
+# 🌊 Mako Studio — A IA Mako (ex-Aria Studio)
+
+**Tudo o que há de novo na IA Mako: navegação visível no seu Chrome, extensão anti-travamento, GameSense, Memória Procedimental e autonomia local-first.**
+
+</div>
+
+---
+
+## 🚀 Novidades Recentes do Mako Studio
+
+| Release | Marco | Evidência Científica | Notas |
+| :---: | :--- | :--- | :--- |
+| **`v0.7.0`** | **Mako Browser Study + Extensão Chrome Companion & HUD + `GameSense` + Memória Procedimental:** 3 modos de navegador (conectar direto ao seu Chrome real com seus logins, perfil persistente Chrome ou modo isolado), extensão Manifest V3 anti-travamento com pausa em 1 clique, governador 3 marchas (`Turbo` / `Moderado` / `Modo Jogo < 350 MiB`), Dossiês + Playbooks em `Verbatim-Δ`/`DBSP` e regras dinâmicas `@excelencia v2`. | [`EXP-038`](../experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md): **3/3 PASS** · WS **`< 1 ms`** · RSS Jogo **`~42 MiB`** · `5/5` injeções bloqueadas | [`RELEASE_NOTES_v0.7.0.md`](RELEASE_NOTES_v0.7.0.md) |
+| **`v0.6.4`** | **Cofre DPAPI + `RepoEngineer` + Radar Proativo:** `Segredo<T>` vinculado ao usuário Windows (`0/10` vazamentos), engenharia Manual/Automática com `Unico<MandatoUsuario>` + `ChronoBoot` (`voltar_tempo`). | [`EXP-034`](../experimentos/EXP-034-connectors-repo-engineer/resultados/run_01/conclusao.md): **12/12** ataques bloqueados | [`RELEASE_NOTES_v0.6.4.md`](RELEASE_NOTES_v0.6.4.md) |
+| **`v0.5.0`–`v0.6.0`** | **Interface Editorial 100% `.ax`:** Portal DBSP sem Electron/Node, Orquestrador de Threads, Mako Duet, `@excelencia` WCAG 2.1 AA e streaming SSE. | Suíte E2E `Portal DBSP` + `@excelencia` | [`RELEASE_NOTES_v0.6.0-alpha.md`](RELEASE_NOTES_v0.6.0-alpha.md) |
+
+---
+
+## 🌐 Como Usar a Mako no Seu Google Chrome (Com Seus Logins, Sem Travar)
+
+A extensão **`Mako Research HUD & Chrome Companion`** ([`axia_research/hud_extension/`](../axia_research/hud_extension/)) foi desenhada para **nunca congelar abas nem SPAs pesadas**:
+- `all_frames: false` (nunca injeta peso em iframes de anúncios/trackers);
+- Timeout rígido (`<= 4 s`) por comando (`list_tabs`, `open_tab`, `navigate`, `read_page`, `click`, `type`, `scroll`);
+- Corte seguro de texto (`<= 48 KiB`) + quarentena `TaintGuard` (`untrusted @ io.web`) no backend;
+- Botão **`Pausar Mako`** no popup da extensão trava qualquer ação instantaneamente em 1 clique.
+
+### 3 Modos Disponíveis
+1. **Extensão direto no seu Chrome normal (Recomendado para usar seus logins já abertos):**
+   - Abra `chrome://extensions` → ative **Modo do desenvolvedor** → clique em **Carregar sem compactação** → selecione a pasta [`axia_research/hud_extension/`](../axia_research/hud_extension/).
+2. **Conectar direto via CDP (`attach_chrome`) ou Perfil Persistente no `chrome.exe` (`chrome_persistent`):**
+   - Rode `mako chrome-info` para obter o comando/atalho pronto com `--remote-debugging-port=9222` e a extensão já carregada.
+3. **Modo Isolado (`isolated`):**
+   - Usado por padrão em pesquisas limpas, testes automatizados e `EXP-038` (`0` cookies pessoais, `--disable-gpu`, `MAX_TABS = 2`).
+
+```powershell
+# Abrir Mako Studio
+mako app
+
+# Ver comando/atalho pronto para o seu Google Chrome
+mako chrome-info
+```

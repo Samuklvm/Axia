@@ -54,12 +54,12 @@ fn principais() -> Unit @ cpu {
     let url: Texto = servidor.url();
     let duet_sched: Texto = gen6.duet_agendador_iniciar(url, 15);
     imprimir("ARIA_STUDIO_URL=" + url);
-    imprimir("Aria Studio — Portal-DBSP compilado de aria/ui/aria_studio.ax; " + texto(plugins) );
+    imprimir("Mako Studio — Portal-DBSP compilado de aria/ui/aria_studio.ax; " + texto(plugins) );
 
     // Janela nativa WebView2 (pywebview); fallback automático navegador/headless.
     // Ao fechar, Runtime garante parada do servidor + Modo Soneca do llama-server.
     let modo: Texto = janela.abrir(
-        "Aria Studio — Axia v0.6.7",
+        "Mako Studio — Axia v0.7.0",
         url,
         largura=1280,
         altura=820,
@@ -69,5 +69,5 @@ fn principais() -> Unit @ cpu {
     );
     servidor.parar();
     let r: Texto = llm.dormir();
-    imprimir("Aria Studio encerrada (" + modo + "); estado limpo, zero processos órfãos.");
+    imprimir("Mako Studio encerrada (" + modo + "); estado limpo, zero processos órfãos.");
 }

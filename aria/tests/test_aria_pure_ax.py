@@ -96,7 +96,7 @@ def test_aria_studio_compila_portal_com_referencia_e_modulos():
     html_ui, css_ui, js_ui = (comp["files"][k] for k in ("index.html", "portal.css", "portal.js"))
     # v0.6: layout de referência Claude Dec/2026 + backend real de módulos/updates/settings/motores
     for tok in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
-                'id="composerTa"', "Boa noite, Samuel", "Aria Studio — Axia Gen-6"):
+                'id="composerTa"', "Boa noite, Samuel", "Mako Studio — Axia Gen-6"):
         assert tok in html_ui, tok
     for tok in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".portal-pop, .portal-fly {"):
         assert tok in css_ui, tok
@@ -280,7 +280,7 @@ def test_headless_rollback_dbsp_e_soneca_e_modulos_ax(desktop_app):
     assert all("ativar_cmd" in c and "bench_cmd" in c for c in mods["cerebros_locais"])
 
     upd = requests.get(base + "/api/update", timeout=10).json()
-    assert upd["ok"] is True and "atual=0.6.7" in upd["texto"]
+    assert upd["ok"] is True and "atual=0.7.0" in upd["texto"]
 
     # Modo Soneca (LLM desligado no modo headless): rotas respondem 200
     sl = requests.post(base + "/api/sleep", json={}, timeout=10)
@@ -306,7 +306,7 @@ def test_atualizador_ax_untrusted_nao_quebra_nem_vaza_proveniencia(monkeypatch):
     rt.close()
     out = str(val)
     assert "ATUALIZACAO_DISPONIVEL" in out
-    assert "atual=0.6.7" in out and "ultima=v0.9.0" in out and "nova=sim" in out
+    assert "atual=0.7.0" in out and "ultima=v0.9.0" in out and "nova=sim" in out
     assert "<script>" not in out and "<b>" not in out
     assert "git pull --ff-only" in out  # comando manual; nunca executado
 

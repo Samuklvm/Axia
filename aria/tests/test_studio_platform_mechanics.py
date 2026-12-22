@@ -129,7 +129,7 @@ def test_aria_studio_ax_check_e_tipografia_editorial_completa():
     assert "--text-primary: #F0EEE6;" in css and "--text-secondary: #A09F9A;" in css
     assert "backdrop-filter" not in css and "transition: all" not in css
     # rodapé + versão + topbar/composer de referência
-    assert "Aria Studio — Axia Gen-6" in html and "Projeto Axia · Gen-6" in html
+    assert "Mako Studio — Axia Gen-6" in html and "Projeto Axia · Gen-6" in html
     assert "Enter envia" not in html
     assert 'id="btnPlus"' in html and 'id="btnSend"' in html and 'id="composerTa"' in html
     assert 'id="topbar"' in html and 'id="btnMeshMenu"' in html and 'id="meshNameLbl"' in html

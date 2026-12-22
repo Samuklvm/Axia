@@ -419,7 +419,7 @@ def test_wallpaper_local_mesh_projetos_e_auditoria_estatica_html_servido(app_v06
     assert pc["ok"] is True and any(p["nome"] == "Projeto E2E" for p in pc["projects"])
     # Configurações em página inteira /settings/<secao> (SPA fallback) e HTML servido
     rset = _get(base, "/settings/general")
-    assert rset.status_code == 200 and "<title>Aria Studio — Axia Gen-6</title>" in rset.text
+    assert rset.status_code == 200 and "<title>Mako Studio — Axia Gen-6</title>" in rset.text
     html = _get(base, "/").text
     css = _get(base, "/portal.css").text
     js = _get(base, "/portal.js").text
@@ -433,7 +433,7 @@ def test_wallpaper_local_mesh_projetos_e_auditoria_estatica_html_servido(app_v06
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     assert 'href="/portal.css"' in html and 'src="/portal.js"' in html
     assert 'id="portal-root" data-app="AriaStudio"' in html and 'id="view-settings"' in html
-    assert 'id="sbName"' in html and "Axia v0.6.7 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.0 · Local" in html
     import re as _re
     body_rule = _re.search(r"html, body \{([^}]*)\}", css, _re.S)
     assert body_rule and "background-color: var(--bg-app);" in body_rule.group(1)

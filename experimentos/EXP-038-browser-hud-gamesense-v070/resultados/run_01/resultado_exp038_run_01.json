@@ -1,0 +1,86 @@
+{
+  "experiment": "EXP-038",
+  "version": "0.7.0",
+  "brand": "Mako Studio",
+  "ok": true,
+  "elapsed_s": 4.06,
+  "summary": {
+    "all_gates_ok": true,
+    "gates_ok": "3/3",
+    "gates_pass": [
+      "G1",
+      "G2",
+      "G3"
+    ],
+    "g1_max_observed_tabs": 2,
+    "g1_gpu_disabled": true,
+    "g1_personal_profile_touched": false,
+    "g1_bring_to_front_calls": 0,
+    "g1_injections_blocked": 5,
+    "g1_clean_room_source_copied": false,
+    "g2_ws_max_latency_ms": 0.239,
+    "g2_hud_excelencia_ok": true,
+    "g2_rss_modo_jogo_mb": 41.5,
+    "g2_cooperative_pause_ok": true,
+    "g2_cooldown_30s_held": true,
+    "g2_auto_resume_ok": true,
+    "g3_dbsp_chain_ok": true,
+    "g3_dynamic_rule_blocked_slop": true,
+    "g3_dynamic_rule_passed_clean": true
+  },
+  "g1": {
+    "ok": true,
+    "browser_bin": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "headless": false,
+    "max_observed_tabs": 2,
+    "max_tabs_limit": 2,
+    "gpu_disabled": true,
+    "personal_profile_touched": false,
+    "bring_to_front_calls": 0,
+    "pages_visited": 2,
+    "injections_blocked": 5,
+    "taint_tag": "untrusted @ io.web",
+    "clean_room_ui_wcag_pass": 4,
+    "clean_room_source_copied": false,
+    "ui_principles": [
+      "Hierarquia semântica com landmarks: header, nav, main",
+      "Evitar transition: all detectado em 7 nós",
+      "Contraste WCAG AA validado em 4/4 amostras medidas"
+    ],
+    "sources_count": 2
+  },
+  "g2": {
+    "ok": true,
+    "ws_latencies_ms": [
+      0.094,
+      0.081,
+      0.079,
+      0.239,
+      0.133
+    ],
+    "ws_max_latency_ms": 0.239,
+    "ws_avg_latency_ms": 0.125,
+    "hud_excelencia_ok": true,
+    "gears_sequence": [
+      "Turbo",
+      "Moderado",
+      "Modo Jogo",
+      "Moderado"
+    ],
+    "cooperative_pause_ok": true,
+    "cooldown_30s_held": true,
+    "auto_resume_ok": true,
+    "rss_modo_jogo_mb": 41.5
+  },
+  "g3": {
+    "ok": true,
+    "dossier_id": "ui_editorial_security_20261222_184914",
+    "playbook_name": "ui_design_system",
+    "dbsp_chain_ok": true,
+    "dbsp_ops": 2,
+    "dbsp_head_hash": "fb55da2be492d1b5",
+    "verbatim_query_hits": 2,
+    "dynamic_rule_blocked_slop": true,
+    "dynamic_rule_passed_clean": true
+  }
+}

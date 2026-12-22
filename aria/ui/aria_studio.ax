@@ -120,7 +120,7 @@ portal AriaStudio {
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.6.7";
+    estado_ui update_atual: Texto = "0.7.0";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";
@@ -1815,12 +1815,12 @@ portal AriaStudio {
          ======================================================================= -->
     <aside class="sidebar" id="sidebar">
       <div class="sb-top">
-        <button class="brand-btn" id="btnBrandHome" title="Aria Studio">
+        <button class="brand-btn" id="btnBrandHome" title="Mako Studio">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8L12 2.5Z" stroke="var(--accent)" stroke-width="1.6" fill="var(--accent-soft)"/>
             <circle cx="12" cy="12" r="2" fill="var(--accent)"/>
           </svg>
-          <span class="sb-hide">Aria</span>
+          <span class="sb-hide">Mako</span>
         </button>
         <div style="display:flex;align-items:center;gap:2px;">
           <button class="icon-btn" id="btnCollapseSidebar" title="Recolher/expandir barra lateral (Ctrl+Shift+S)">
@@ -1905,7 +1905,7 @@ portal AriaStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.6.7 · Local</span>
+            <span class="profile-sub">Axia v0.7.0 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -5089,7 +5089,7 @@ portal AriaStudio {
             const r = await API.get('/api/update/check');
             const d = r.data || {};
             const notas = Array.isArray(d.notas) ? d.notas : (d.notas_pt ? [d.notas_pt] : []);
-            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.6.7')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
+            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.7.0')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
           } },
           { div: true },
           { t: 'Sair', danger: true, fn: () => showToast('Sessão local mantida; feche a janela para encerrar o app') }
@@ -6517,7 +6517,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao AriaStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Aria Studio v0.6.7 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Aria Studio v0.7.0 - Axia Gen-6", classe="sr-only");
         }
     }
 }

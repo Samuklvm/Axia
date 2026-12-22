@@ -96,7 +96,7 @@ def test_ui_referencia_v06_e_backend_de_updates_4_idiomas():
     man = compile_portal_program(prog, source=src, source_name=str(ax))
     html, css, js = (man["files"][k] for k in ("index.html", "portal.css", "portal.js"))
     for token in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
-                  "Boa noite, Samuel", "Aria Studio — Axia Gen-6"):
+                  "Boa noite, Samuel", "Mako Studio — Axia Gen-6"):
         assert token in html, token
     for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;",
                   ".portal-pop, .portal-fly {", ".duet-overlay {"):
@@ -183,7 +183,7 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.6.7" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.7.0" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
     for k in ("pt", "en", "zh", "ja"):

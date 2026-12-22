@@ -1,0 +1,19 @@
+metrica,valor
+all_gates_ok,True
+gates_ok,3/3
+gates_pass,"['G1', 'G2', 'G3']"
+g1_max_observed_tabs,2
+g1_gpu_disabled,True
+g1_personal_profile_touched,False
+g1_bring_to_front_calls,0
+g1_injections_blocked,5
+g1_clean_room_source_copied,False
+g2_ws_max_latency_ms,0.239
+g2_hud_excelencia_ok,True
+g2_rss_modo_jogo_mb,41.5
+g2_cooperative_pause_ok,True
+g2_cooldown_30s_held,True
+g2_auto_resume_ok,True
+g3_dbsp_chain_ok,True
+g3_dynamic_rule_blocked_slop,True
+g3_dynamic_rule_passed_clean,True

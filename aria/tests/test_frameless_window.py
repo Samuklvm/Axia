@@ -145,7 +145,7 @@ def test_ui_frameless_topbar_controles_nativos_e_referencia_v06():
     assert 'class="topbar no-border" id="topbar"' in html
     assert 'id="btnMeshMenu"' in html and "PC Principal" in html
     assert 'id="btnIncognito"' in html and 'id="btnShare"' in html and 'id="btnToggleRightDrawer"' in html
-    assert "Aria Studio — Axia Gen-6" in html
+    assert "Mako Studio — Axia Gen-6" in html
 
     # CSS: topbar var 44px + drag/no-drag + controles ocultos no browser (aparecem em body.pywebview-host)
     assert "--topbar-h: 44px;" in css

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mako Chrome Companion</title>
+  <style>
+    body {
+      margin: 0;
+      width: 300px;
+      padding: 14px;
+      background-color: #141413;
+      color: #F5F2EB;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+    }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #D97757; }
+    .status { padding: 2px 8px; border-radius: 999px; background-color: #1F2A2D; color: #A7DCE6; font-size: 11px; }
+    .box { background-color: #1C1B19; border: 1px solid #353330; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    label { display: block; color: #C7C1B5; margin-bottom: 4px; font-size: 11px; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid #3E3C38; background-color: #141413; color: #F5F2EB;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    button {
+      flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #3E3C38;
+      background-color: #262522; color: #F5F2EB; cursor: pointer; font-weight: 600; font-size: 11px;
+    }
+    button.accent { background-color: #D97757; color: #141413; border-color: #D97757; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand"><span class="dot"></span><span>Mako Chrome Companion</span></div>
+    <span class="status" id="stBadge">Conectando...</span>
+  </div>
+  <div class="box">
+    <div id="missionInfo">Aguardando sessão ativa da Mako...</div>
+  </div>
+  <div class="box">
+    <label for="wsInput">WebSocket local da Mako (127.0.0.1)</label>
+    <input id="wsInput" type="text" value="ws://127.0.0.1:18765/hud" />
+    <div class="row">
+      <button id="btnSave">Conectar</button>
+      <button class="accent" id="btnPause">Pausar Mako</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
