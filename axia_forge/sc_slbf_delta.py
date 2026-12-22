@@ -867,7 +867,10 @@ class SCSLBFDelta:
         ss_rec = 0.0
         bpw_list: List[float] = []
         factors_summary: List[Dict[str, Any]] = []
-        _proj_chunk = 1 << 20  # 1M elementos (~4 MiB por bloco) -> nunca duplica bases_f16 inteira
+        # Bloco L3-friendly (262144 elementos × K bases × 4 B ≈ 14 MiB em K=14):
+        # cabe no cache L3 da Ryzen 5600GT (16 MiB) e reutiliza 1 único buffer float32 sem realocar 56 MB/bloco!
+        _proj_chunk = 1 << 18
+        _chunk_buf = np.empty((K_eff, min(_proj_chunk, max(1, d))), dtype=np.float32) if K_eff > 0 else None
         # Amostragem diagnóstica bit-exata: nunca altera 1 único bit dos pesos emitidos
         # (em n_esp < 64 mede 100% dos especialistas; em MoE real 896 mede 1 a cada 16 + último).
         diag_step = (int(diagnostic_sample_every) if diagnostic_sample_every is not None
@@ -901,10 +904,14 @@ class SCSLBFDelta:
             del W_raw
             aprox: Optional[np.ndarray] = None
             if K_eff > 0:
+                assert _chunk_buf is not None
                 alpha = np.zeros(K_eff, dtype=np.float64)
                 for _off in range(0, d, _proj_chunk):
                     _end = min(d, _off + _proj_chunk)
-                    alpha += (bases_f16[:, _off:_end].astype(np.float32) @ flat[_off:_end]).astype(np.float64)
+                    _clen = _end - _off
+                    _bv = _chunk_buf[:, :_clen]
+                    np.copyto(_bv, bases_f16[:, _off:_end], casting="unsafe")
+                    alpha += (_bv @ flat[_off:_end]).astype(np.float64)
                 g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
                 q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
                 alpha_real = alpha_deq * g_alpha
@@ -913,7 +920,10 @@ class SCSLBFDelta:
                     aprox = np.empty(d, dtype=np.float32)
                     for _off in range(0, d, _proj_chunk):
                         _end = min(d, _off + _proj_chunk)
-                        aprox[_off:_end] = alpha_f32 @ bases_f16[:, _off:_end].astype(np.float32)
+                        _clen = _end - _off
+                        _bv = _chunk_buf[:, :_clen]
+                        np.copyto(_bv, bases_f16[:, _off:_end], casting="unsafe")
+                        aprox[_off:_end] = alpha_f32 @ _bv
             else:
                 g_alpha = 1.0
                 q_codes = np.zeros(0, dtype=np.int8)
