@@ -194,9 +194,10 @@ def listar_arquivos(diretorio: str, extensao: str = "", workdir: Any = None) -> 
 
 def commit_git() -> str:
     try:
+        cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
         r = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], cwd=str(REPO_ROOT),
-            capture_output=True, text=True, timeout=5,
+            capture_output=True, text=True, timeout=5, creationflags=cflags,
         )
         return (r.stdout or "").strip() or "unknown"
     except Exception:

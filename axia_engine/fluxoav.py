@@ -46,8 +46,11 @@ for _nome, _tri in ACORDES_MAIOR.items():
     _TEMPLATES.append((_nome + "m", (_tri[0], (_tri[0] + 3) % 12, (_tri[0] + 7) % 12)))
 
 
+_SUBPROC_NW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
 def _run(cmd: Sequence[str]) -> subprocess.CompletedProcess:
-    r = subprocess.run(list(cmd), capture_output=True, text=True)
+    r = subprocess.run(list(cmd), capture_output=True, text=True, creationflags=_SUBPROC_NW)
     if r.returncode != 0:
         raise RuntimeError("comando falhou: " + " ".join(cmd) + "\n" + (r.stderr or ""))
     return r
@@ -334,7 +337,7 @@ def analisar_audio(caminho: Any, native: Optional[DSPNative] = None) -> Dict[str
         with tempfile.TemporaryDirectory() as td:
             wav = Path(td) / "conv.wav"
             r = subprocess.run([ffmpeg, "-y", "-i", str(p), "-ac", "1", "-ar", "22050", str(wav)],
-                               capture_output=True, text=True, timeout=60)
+                               capture_output=True, text=True, timeout=60, creationflags=_SUBPROC_NW)
             if r.returncode != 0 or not wav.exists():
                 return {"ok": False, "erro": "falha ao converter com ffmpeg", "detalhe": (r.stderr or "")[-300:], "honesto": True}
             pcm, sr = ler_wav(wav)
@@ -409,7 +412,7 @@ def analisar_video_fonte(fonte: str, native: Optional[DSPNative] = None) -> Dict
             with tempfile.TemporaryDirectory() as td:
                 out_tpl = str(Path(td) / "audio.%(ext)s")
                 r = subprocess.run([ytdlp, "-x", "--audio-format", "wav", "-o", out_tpl, src],
-                                   capture_output=True, text=True, timeout=180)
+                                   capture_output=True, text=True, timeout=180, creationflags=_SUBPROC_NW)
                 wavs = list(Path(td).glob("audio*.wav"))
                 if r.returncode != 0 or not wavs:
                     return {"ok": False, "erro": "yt-dlp falhou", "detalhe": (r.stderr or "")[-300:], "honesto": True}
@@ -434,7 +437,7 @@ def analisar_video_fonte(fonte: str, native: Optional[DSPNative] = None) -> Dict
         with tempfile.TemporaryDirectory() as td:
             wav = Path(td) / "audio.wav"
             r = subprocess.run([ffmpeg, "-y", "-i", str(p), "-vn", "-ac", "1", "-ar", "22050", str(wav)],
-                               capture_output=True, text=True, timeout=120)
+                               capture_output=True, text=True, timeout=120, creationflags=_SUBPROC_NW)
             if r.returncode != 0 or not wav.exists():
                 return {"ok": False, "erro": "ffmpeg falhou ao extrair audio", "detalhe": (r.stderr or "")[-300:], "honesto": True,
                         "ffmpeg_backend": ff_backend}
@@ -446,7 +449,7 @@ def analisar_video_fonte(fonte: str, native: Optional[DSPNative] = None) -> Dict
             fr = subprocess.run(
                 [ffmpeg, "-v", "error", "-i", str(p), "-vf", f"fps={fps_amostra},scale={fw}:{fh}",
                  "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                capture_output=True, timeout=120,
+                capture_output=True, timeout=120, creationflags=_SUBPROC_NW,
             )
             frames: List[np.ndarray] = []
             fsize = fw * fh * 3

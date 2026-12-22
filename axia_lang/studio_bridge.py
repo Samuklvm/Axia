@@ -613,6 +613,56 @@ def _run_thread_job(tid: str, workdir: Any = None) -> None:
             _ACTIVE_JOBS = max(0, _ACTIVE_JOBS - 1)
 
 
+def thread_delete(tid: str, workdir: Any = None) -> Dict[str, Any]:
+    tid_s = str(tid or "").strip()
+    if not tid_s:
+        return {"ok": False, "erro": "thread id obrigatorio"}
+    db = _db_load(workdir)
+    threads = db.get("threads") or []
+    nova = [t for t in threads if str(t.get("id") or "") != tid_s]
+    if len(nova) == len(threads):
+        return {"ok": False, "erro": "thread nao encontrada"}
+    db["threads"] = nova
+    db["messages"] = [m for m in (db.get("messages") or []) if str(m.get("thread_id") or "") != tid_s]
+    _db_save(db, workdir)
+    return {"ok": True, "deleted": tid_s, "threads": nova, "total": len(nova)}
+
+
+def thread_manage(tid: str, body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
+    tid_s = str(tid or "").strip()
+    acao = str((body or {}).get("acao") or "").strip().lower()
+    if not tid_s or not acao:
+        return {"ok": False, "erro": "thread id e acao obrigatorios"}
+    db = _db_load(workdir)
+    threads = db.get("threads") or []
+    th = next((t for t in threads if str(t.get("id") or "") == tid_s), None)
+    if th is None:
+        return {"ok": False, "erro": "thread nao encontrada"}
+    if acao == "renomear":
+        titulo = str((body or {}).get("titulo") or "").strip()[:100]
+        if not titulo:
+            return {"ok": False, "erro": "titulo obrigatorio"}
+        th["titulo"] = titulo
+    elif acao == "fixar":
+        th["fixada"] = True
+        if th.get("status") != "resolved":
+            th["status"] = "pinned"
+    elif acao == "desafixar":
+        th["fixada"] = False
+        if th.get("status") == "pinned":
+            th["status"] = "active"
+    elif acao == "resolver":
+        th["status"] = "resolved"
+    elif acao == "reabrir":
+        th["status"] = "active"
+    else:
+        return {"ok": False, "erro": f"acao desconhecida: {acao}"}
+    th["atualizada_em"] = _now_str()
+    db["threads"] = threads
+    _db_save(db, workdir)
+    return {"ok": True, "thread": th, "threads": threads}
+
+
 def thread_run(tid: str, workdir: Any = None) -> Dict[str, Any]:
     global _ACTIVE_JOBS
     db = _db_load(workdir)
@@ -907,7 +957,13 @@ def studio_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> 
     m = re.fullmatch(r"/api/projects/([^/]+)/context", path)
     if m and metodo.upper() in ("PATCH", "PUT", "POST"):
         return json.dumps(project_context_patch(m.group(1), body, workdir), ensure_ascii=False)
-    # thread run async
+    # thread delete / manage / run async
+    m_tdel = re.fullmatch(r"/api/threads/([^/]+)(?:/delete)?", path)
+    if m_tdel and (metodo.upper() == "DELETE" or (metodo.upper() == "POST" and path.endswith("/delete"))):
+        return json.dumps(thread_delete(m_tdel.group(1), workdir), ensure_ascii=False)
+    m_tmng = re.fullmatch(r"/api/threads/([^/]+)/manage", path)
+    if m_tmng and metodo.upper() in ("POST", "PATCH"):
+        return json.dumps(thread_manage(m_tmng.group(1), body, workdir), ensure_ascii=False)
     m = re.fullmatch(r"/api/threads/([^/]+)/run", path)
     if m and metodo.upper() == "POST":
         return json.dumps(thread_run(m.group(1), workdir), ensure_ascii=False)
@@ -937,5 +993,6 @@ __all__ = [
     "studio_api", "wallpaper_sync", "duet_agendador_iniciar", "duet_agendador_status",
     "parar_agendadores", "artifacts_list", "artifact_save", "artifact_delete",
     "files_ingest", "files_list", "folder_index", "media_image", "forge_status",
-    "project_create", "project_context_patch", "thread_run", "workers_status", "duet_tick",
+    "project_create", "project_delete", "project_archive", "project_context_patch",
+    "thread_delete", "thread_manage", "thread_run", "workers_status", "duet_tick",
 ]

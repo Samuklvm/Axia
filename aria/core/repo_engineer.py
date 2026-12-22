@@ -315,8 +315,9 @@ class RepoEngineer:
                     "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"})
         t0 = time.perf_counter()
         try:
+            cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
             r = subprocess.run(c, cwd=str(ws), capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=180, env=env)
+                               errors="replace", timeout=180, env=env, creationflags=cflags)
         except Exception as exc:
             return {"ok": False, "returncode": -1, "comando": c, "stdout": "", "stderr": str(exc),
                     "duracao_ms": round((time.perf_counter() - t0) * 1000.0, 1)}

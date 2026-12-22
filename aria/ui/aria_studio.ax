@@ -1876,6 +1876,7 @@ portal AriaStudio {
             <div class="sb-item" id="btnOpenProjAxia">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
               <span class="sb-item-text">Projeto Axia · Gen-6</span>
+              <button class="sb-item-more" title="Opções">•••</button>
             </div>
           </div>
 
@@ -2152,6 +2153,9 @@ portal AriaStudio {
                 </div>
                 <button class="btn-outline" id="btnDelRecents" style="color:var(--red);">Excluir selecionados</button>
               </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="recentsFilter" placeholder="Filtrar conversas por título..." />
+              </div>
               <div id="recentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
           </div>
@@ -2205,7 +2209,7 @@ portal AriaStudio {
         </div>
       </div>
       <div class="composer-sub">
-        <div style="display:flex;align-items:center;gap:4px;">
+        <div id="composerSubLeft" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
           <button class="sub-pill" id="btnProjPick">
             <span id="lblProj">Projeto</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -2362,6 +2366,17 @@ portal AriaStudio {
 
     let ARTIFACTS = [];
     let recentChats = [];
+    let activeSessionId = '';
+    let recentsQuery = '';
+    const UNPINNED_PROJ_KEY = 'mako_unpinned_projects_v1';
+    function getUnpinnedProjects() {
+      try { const a = JSON.parse(localStorage.getItem(UNPINNED_PROJ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function setProjectPinnedLocal(pid, pinned) {
+      const cur = new Set(getUnpinnedProjects());
+      if (pinned) cur.delete(pid); else cur.add(pid);
+      try { localStorage.setItem(UNPINNED_PROJ_KEY, JSON.stringify([...cur])); } catch (e) {}
+    }
     let threads = [];
     let resolvedThreads = [];
     let chatMsgs = [];
@@ -2587,20 +2602,27 @@ portal AriaStudio {
       const r = await API.get('/api/conversations');
       const list = (r.ok && r.data && Array.isArray(r.data.conversations)) ? r.data.conversations : [];
       recentChats = list.map(c => ({ id: c.id, title: c.titulo || 'Conversa', date: c.quando || c.dia || '', fixada: !!c.fixada }));
+      renderSidebarFixed();
       renderSidebarRecents();
     }
     async function newSession() {
+      activeSessionId = '';
       const r = await API.post('/api/new_session', {});
       if (r.ok && r.data && r.data.ui) applyStatusUi(r.data.ui);
       else { chatMsgs = []; }
       if (curRoute === 'chat') renderChat();
+      renderSidebarFixed();
+      renderSidebarRecents();
     }
     async function openSession(sid) {
       const r = await API.post('/api/session', { sessao_id: sid });
       if (!r.ok) { showToast('Sessão: ' + ((r.data && r.data.erro) || 'erro')); return; }
+      activeSessionId = sid;
       applyStatusUi(r.data.ui || {});
       const c = recentChats.find(x => x.id === sid);
       navigate('chat', { title: c ? c.title : 'Conversa ativa' });
+      renderSidebarFixed();
+      renderSidebarRecents();
     }
 
     function buildThoughtFromMsg(m) {
@@ -2738,16 +2760,70 @@ portal AriaStudio {
       if (s.ok && s.data && s.data.ok) duetSecurity = s.data;
     }
 
+    function openThreadSidebarMenu(t, anchor) {
+      const isPinned = !!(t.raw && (t.raw.fixada || t.raw.status === 'pinned'));
+      openPortal(anchor, [
+        { t: 'Abrir thread', fn: () => jumpThread(t.id) },
+        { t: isPinned ? 'Desafixar' : 'Fixar', fn: async () => {
+          const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/manage', { acao: isPinned ? 'desafixar' : 'fixar' });
+          if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); renderSidebarFixed(); showToast(isPinned ? 'Thread desafixada' : 'Thread fixada'); }
+          else showToast('Thread: falha ao atualizar');
+        } },
+        { t: 'Renomear', fn: () => {
+          openModal('Renomear thread', `<input class="input-ctrl" id="rnThTitle" value="${escapeHtml(t.title)}" /><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-outline" id="rnThCancel">Cancelar</button><button class="btn-accent" id="rnThOk">Salvar</button></div>`, 420, () => {
+            const inp = $('rnThTitle');
+            if (inp) { inp.focus(); inp.select(); inp.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('rnThOk').click(); } }; }
+            $('rnThCancel').onclick = closeModal;
+            $('rnThOk').onclick = async () => {
+              const nv = (inp && inp.value.trim()) || '';
+              if (!nv) return;
+              const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/manage', { acao: 'renomear', titulo: nv });
+              closeModal();
+              if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); showToast('Thread renomeada'); }
+              else showToast('Falha ao renomear');
+            };
+          });
+        } },
+        { t: 'Marcar como resolvida', fn: async () => {
+          const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/manage', { acao: 'resolver' });
+          if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); showToast('Thread marcada como resolvida'); }
+          else showToast('Falha ao resolver');
+        } },
+        { div: true },
+        { t: 'Excluir', danger: true, fn: () => {
+          openModal('Excluir thread', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir <b>${escapeHtml(t.title)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dtCancel">Cancelar</button><button class="btn-outline" id="dtOk" style="border-color:var(--red);color:var(--red);">Excluir</button></div></div>`, 400, () => {
+            $('dtCancel').onclick = closeModal;
+            $('dtOk').onclick = async () => {
+              const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/delete', {});
+              closeModal();
+              if (r.ok && r.data && r.data.ok) {
+                if (activeThreadId === t.id) activeThreadId = null;
+                applyThreadsPayload(r.data);
+                renderSidebarFixed();
+                showToast('Thread excluída');
+              } else showToast('Excluir: ' + ((r.data && r.data.erro) || 'falha'));
+            };
+          });
+        } }
+      ], { rightOf: true });
+    }
     function renderProjectThreadsSidebar() {
       const box = $('secProjSessions');
       if (!box) return;
       box.innerHTML = '';
-      threads.slice(0, 6).forEach(t => {
+      if (!threads.length) {
+        box.innerHTML = '<div style="padding:4px 10px;font-size:12px;color:var(--text-muted);">Sem threads ativas</div>';
+        return;
+      }
+      threads.slice(0, 8).forEach(t => {
         const d = document.createElement('div');
-        d.className = 'sb-item';
+        d.className = 'sb-item' + (activeThreadId === t.id && curRoute === 'orchestrator' ? ' is-active' : '');
         d.dataset.jumpThread = t.id;
-        d.innerHTML = '<span class="sb-item-text">' + escapeHtml(t.title) + '</span>';
-        d.onclick = () => jumpThread(t.id);
+        const dotColor = t.status === 'needs' ? 'var(--amber)' : (t.raw && t.raw.fixada ? 'var(--accent)' : 'var(--text-muted)');
+        d.innerHTML = `<span class="sb-dot" style="background:${dotColor};"></span><span class="sb-item-text">${escapeHtml(t.title)}</span><button class="sb-item-more" title="Opções">•••</button>`;
+        d.onclick = (e) => { if (!e.target.closest('.sb-item-more')) jumpThread(t.id); };
+        d.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openThreadSidebarMenu(t, d); };
+        d.querySelector('.sb-item-more').onclick = (e) => { e.stopPropagation(); openThreadSidebarMenu(t, e.currentTarget); };
         box.appendChild(d);
       });
     }
@@ -2815,11 +2891,22 @@ portal AriaStudio {
 
       const m = (MACHINES || []).find(x => x.id === cfg.machineId) || (MACHINES && MACHINES[0]) || MACHINE_DEFAULT;
       if ($('meshNameLbl')) $('meshNameLbl').textContent = m.name;
-      if ($('lblModel')) $('lblModel').textContent = cfg.model;
+      if ($('lblModel')) {
+        let shortM = String(cfg.model || '');
+        if (/Aria Compacta.*Dolphin 1\.5B/i.test(shortM)) shortM = 'Mako Compacta · 1.5B';
+        else if (/Kimi-K3\.1/i.test(shortM)) shortM = 'Mako · Kimi-K3.1 Pro';
+        else if (shortM.length > 34) shortM = shortM.slice(0, 32) + '…';
+        $('lblModel').textContent = shortM;
+        $('lblModel').title = String(cfg.model || '');
+      }
       if ($('lblPerm')) $('lblPerm').textContent = cfg.permMode;
       if ($('sbName')) $('sbName').textContent = cfg.nickname;
       if ($('sbAvatar')) $('sbAvatar').textContent = (String(cfg.nickname || 'S')[0] || 'S').toUpperCase();
-      if ($('heroGreeting')) $('heroGreeting').textContent = `Boa noite, ${cfg.nickname}`;
+      if ($('heroGreeting')) {
+        const h = new Date().getHours();
+        const saud = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+        $('heroGreeting').textContent = `${saud}, ${cfg.nickname}`;
+      }
       if ($('coreBadge')) {
         let used = 142;
         try {
@@ -2850,7 +2937,10 @@ portal AriaStudio {
         projects: 'Projetos', library: 'Sua biblioteca', explore: 'Explorar', science: 'Ciência',
         plugins: 'Plugins', recents: 'Recentes', settings: 'Configurações'
       };
-      $('tbTitle').textContent = titles[route] || 'Aria Studio';
+      const tbEl = $('tbTitle');
+      tbEl.textContent = titles[route] || 'Mako Studio';
+      tbEl.classList.toggle('is-chat', route === 'chat' && !!activeSessionId);
+      tbEl.title = (route === 'chat' && activeSessionId) ? 'Clique para renomear, fixar ou excluir esta conversa' : '';
       $('topbar').classList.toggle('no-border', route === 'new');
       $('btnIncognito').style.display = route === 'new' ? 'inline-flex' : 'none';
       try {
@@ -2891,19 +2981,25 @@ portal AriaStudio {
        ========================================================================= */
     async function sessionAction(c, action) {
       if (action === 'pin') {
+        const wasPinned = !!c.fixada;
         const r = await API.post('/api/session/pin', { sessao_id: c.id });
-        showToast(r.ok ? ('Fixado: ' + c.title) : ('Falha: ' + ((r.data && r.data.erro) || '')));
-        loadConversations();
+        showToast(r.ok ? (wasPinned ? ('Desafixado: ' + c.title) : ('Fixado em Fixados: ' + c.title)) : ('Falha: ' + ((r.data && r.data.erro) || '')));
+        await loadConversations();
+        if (curRoute === 'recents') renderRecentsFull();
       } else if (action === 'rename') {
-        openModal('Renomear conversa', `<input class="input-ctrl" id="rnTitle" value="${escapeHtml(c.title)}" /><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="rnCancel">Cancelar</button><button class="btn-accent" id="rnOk">Renomear</button></div>`, 420, () => {
+        openModal('Renomear conversa', `<input class="input-ctrl" id="rnTitle" value="${escapeHtml(c.title)}" /><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-outline" id="rnCancel">Cancelar</button><button class="btn-accent" id="rnOk">Renomear</button></div>`, 420, () => {
+          const inp = $('rnTitle');
+          if (inp) { inp.focus(); inp.select(); inp.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('rnOk').click(); } }; }
           $('rnCancel').onclick = closeModal;
           $('rnOk').onclick = async () => {
-            const t = $('rnTitle').value.trim();
+            const t = (inp && inp.value.trim()) || '';
             if (!t) return;
             const r = await API.post('/api/session/rename', { sessao_id: c.id, titulo: t });
             closeModal();
             showToast(r.ok ? 'Conversa renomeada' : ('Falha: ' + ((r.data && r.data.erro) || '')));
-            loadConversations();
+            if (r.ok && activeSessionId === c.id && curRoute === 'chat') $('tbTitle').textContent = t;
+            await loadConversations();
+            if (curRoute === 'recents') renderRecentsFull();
           };
         });
       } else if (action === 'export') {
@@ -2913,33 +3009,87 @@ portal AriaStudio {
           showToast('Exportado .md (' + (r.data.arquivo || 'conversa.md') + ') copiado');
         } else showToast('Exportar: ' + ((r.data && r.data.erro) || 'sessão sem conteúdo'));
       } else if (action === 'delete') {
-        const r = await API.post('/api/session/delete', { sessao_id: c.id });
-        showToast(r.ok ? 'Conversa removida' : ('Falha: ' + ((r.data && r.data.erro) || '')));
-        await loadConversations();
-        await loadStatus();
-        if (curRoute === 'recents') renderRecentsFull();
+        openModal('Excluir conversa', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir <b>${escapeHtml(c.title)}</b>? Esta ação não pode ser desfeita.</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dsCancel">Cancelar</button><button class="btn-outline" id="dsOk" style="border-color:var(--red);color:var(--red);">Excluir conversa</button></div></div>`, 400, () => {
+          $('dsCancel').onclick = closeModal;
+          $('dsOk').onclick = async () => {
+            const r = await API.post('/api/session/delete', { sessao_id: c.id });
+            closeModal();
+            showToast(r.ok ? 'Conversa excluída' : ('Falha: ' + ((r.data && r.data.erro) || '')));
+            if (r.ok && activeSessionId === c.id) { activeSessionId = ''; chatMsgs = []; navigate('new'); }
+            await loadConversations();
+            await loadStatus();
+            if (curRoute === 'recents') renderRecentsFull();
+          };
+        });
+      }
+    }
+    function openChatActionMenu(c, anchor, opts = {}) {
+      openPortal(anchor, [
+        { t: c.fixada ? 'Desafixar' : 'Fixar', fn: () => sessionAction(c, 'pin') },
+        { t: 'Renomear', fn: () => sessionAction(c, 'rename') },
+        { t: 'Exportar .md', fn: () => sessionAction(c, 'export') },
+        { div: true },
+        { t: 'Excluir', danger: true, fn: () => sessionAction(c, 'delete') }
+      ], opts);
+    }
+    function renderSidebarFixed() {
+      const box = $('secFixados');
+      if (!box) return;
+      box.innerHTML = '';
+      const unpinned = new Set(getUnpinnedProjects());
+      let count = 0;
+      if (!unpinned.has('proj_axia')) {
+        const dp = document.createElement('div');
+        dp.className = 'sb-item' + (curRoute === 'orchestrator' ? ' is-active' : '');
+        dp.id = 'btnOpenProjAxia';
+        dp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg><span class="sb-item-text">Projeto Axia · Gen-6</span><button class="sb-item-more" title="Opções">•••</button>`;
+        dp.onclick = (e) => { if (!e.target.closest('.sb-item-more')) navigate('orchestrator'); };
+        const openProjPinMenu = (anchor) => openPortal(anchor, [
+          { t: 'Abrir Projeto Axia', fn: () => navigate('orchestrator') },
+          { t: 'Gerenciar projetos', fn: () => navigate('projects') },
+          { div: true },
+          { t: 'Desafixar da barra lateral', fn: () => { setProjectPinnedLocal('proj_axia', false); renderSidebarFixed(); showToast('Projeto desafixado'); } }
+        ], { rightOf: true });
+        dp.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openProjPinMenu(dp); };
+        dp.querySelector('.sb-item-more').onclick = (e) => { e.stopPropagation(); openProjPinMenu(e.currentTarget); };
+        box.appendChild(dp);
+        count++;
+      }
+      recentChats.filter(c => c.fixada).forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'sb-item' + (activeSessionId === c.id && curRoute === 'chat' ? ' is-active' : '');
+        d.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;opacity:0.85;"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a2 2 0 0 1 1-1.73V4H8v.27A2 2 0 0 1 9 6z"/></svg><span class="sb-item-text">${escapeHtml(c.title)}</span><button class="sb-item-more" title="Opções">•••</button>`;
+        d.onclick = (e) => { if (!e.target.closest('.sb-item-more')) openSession(c.id); };
+        d.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openChatActionMenu(c, d, { rightOf: true }); };
+        d.querySelector('.sb-item-more').onclick = (e) => { e.stopPropagation(); openChatActionMenu(c, e.currentTarget, { rightOf: true }); };
+        box.appendChild(d);
+        count++;
+      });
+      if (!count) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:4px 10px;font-size:12px;color:var(--text-muted);display:flex;align-items:center;justify-content:space-between;';
+        empty.innerHTML = '<span>Nenhum item fixado</span><button class="link-muted" id="btnRestorePinProj" style="font-size:11.5px;">Fixar Axia</button>';
+        box.appendChild(empty);
+        const rb = empty.querySelector('#btnRestorePinProj');
+        if (rb) rb.onclick = () => { setProjectPinnedLocal('proj_axia', true); renderSidebarFixed(); };
       }
     }
     function renderSidebarRecents() {
       const box = $('secRecentes');
       if (!box) return;
       box.innerHTML = '';
-      recentChats.slice(0, 12).forEach(c => {
+      const unpinned = recentChats.filter(c => !c.fixada);
+      if (!unpinned.length) {
+        box.innerHTML = '<div style="padding:4px 10px;font-size:12px;color:var(--text-muted);">Nenhuma conversa recente</div>';
+        return;
+      }
+      unpinned.slice(0, 14).forEach(c => {
         const d = document.createElement('div');
-        d.className = 'sb-item';
+        d.className = 'sb-item' + (activeSessionId === c.id && curRoute === 'chat' ? ' is-active' : '');
         d.innerHTML = `<span class="sb-item-text">${escapeHtml(c.title)}</span><button class="sb-item-more" title="Opções">•••</button>`;
         d.onclick = (e) => { if (!e.target.closest('.sb-item-more')) openSession(c.id); };
-        d.querySelector('.sb-item-more').onclick = (e) => {
-          e.stopPropagation();
-          openPortal(e.currentTarget, [
-            { t: c.fixada ? 'Desafixar' : 'Fixar', fn: () => sessionAction(c, 'pin') },
-            { t: 'Renomear', fn: () => sessionAction(c, 'rename') },
-            { t: 'Mover para Projeto Axia', fn: () => navigate('orchestrator') },
-            { t: 'Exportar .md', fn: () => sessionAction(c, 'export') },
-            { div: true },
-            { t: 'Excluir', danger: true, fn: () => sessionAction(c, 'delete') }
-          ], { rightOf: true });
-        };
+        d.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openChatActionMenu(c, d, { rightOf: true }); };
+        d.querySelector('.sb-item-more').onclick = (e) => { e.stopPropagation(); openChatActionMenu(c, e.currentTarget, { rightOf: true }); };
         box.appendChild(d);
       });
     }
@@ -3013,7 +3163,23 @@ portal AriaStudio {
           </div>`;
         row.querySelector('.user-bubble').textContent = m.text || '';
         row.querySelector('[data-ucopy]').onclick = () => { copyText(m.text || ''); showToast('Copiado'); };
-        row.querySelector('[data-uedit]').onclick = () => { $('composerTa').value = m.text || ''; $('composerTa').focus(); };
+        row.querySelector('[data-uedit]').onclick = () => {
+          openModal('Editar e reenviar', `<textarea class="input-ctrl" id="edUserMsg" rows="4">${escapeHtml(m.text || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-outline" id="edCancel">Cancelar</button><button class="btn-outline" id="edToComp">Colocar no compositor</button><button class="btn-accent" id="edSend">Reenviar</button></div>`, 520, () => {
+            const ta = $('edUserMsg');
+            if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+            $('edCancel').onclick = closeModal;
+            $('edToComp').onclick = () => { $('composerTa').value = ta.value; closeModal(); $('composerTa').focus(); };
+            $('edSend').onclick = async () => {
+              const nv = (ta && ta.value.trim()) || '';
+              if (!nv) return;
+              closeModal();
+              const idx = chatMsgs.indexOf(m);
+              const r = await API.post('/api/edit_resend', { indice: idx >= 0 ? idx : 0, texto: nv });
+              if (r.ok && r.data && r.data.ui) { applyStatusUi(r.data.ui); showToast('Mensagem editada e reenviada'); }
+              else { $('composerTa').value = nv; sendMsg(); }
+            };
+          });
+        };
         return row;
       }
       const code = extractCode(m);
@@ -4589,7 +4755,33 @@ portal AriaStudio {
     }
 
     function renderRecentsFull() {
-      $('recentsList').innerHTML = recentChats.length ? recentChats.map(c => `<div class="card" style="padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" class="rchk" value="${escapeHtml(c.id)}" style="accent-color:var(--accent);"/><span>${escapeHtml(c.title)}</span></label><span class="set-desc">${escapeHtml(c.date || '')}</span></div>`).join('') : '<div class="set-desc">Nenhuma conversa registrada ainda.</div>';
+      const box = $('recentsList');
+      if (!box) return;
+      const q = (recentsQuery || '').trim().toLowerCase();
+      const filtered = recentChats.filter(c => !q || String(c.title || '').toLowerCase().includes(q));
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card"><div class="set-desc">${q ? 'Nenhuma conversa encontrada para este filtro.' : 'Nenhuma conversa registrada ainda.'}</div></div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(c => `
+        <div class="card rec-row" style="padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <input type="checkbox" class="rchk" value="${escapeHtml(c.id)}" style="accent-color:var(--accent);flex-shrink:0;"/>
+            <button class="rec-open-btn" data-open-rec="${escapeHtml(c.id)}" style="text-align:left;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--text-primary);">${c.fixada ? '<span style="color:var(--accent);margin-right:6px;">★</span>' : ''}${escapeHtml(c.title)}</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="set-desc" style="margin-right:6px;">${escapeHtml(c.date || '')}</span>
+            <button class="btn-outline" data-rec-act="pin" data-rec-id="${escapeHtml(c.id)}" style="padding:3px 8px;font-size:11.5px;">${c.fixada ? 'Desafixar' : 'Fixar'}</button>
+            <button class="btn-outline" data-rec-act="rename" data-rec-id="${escapeHtml(c.id)}" style="padding:3px 8px;font-size:11.5px;">Renomear</button>
+            <button class="btn-outline" data-rec-act="delete" data-rec-id="${escapeHtml(c.id)}" style="padding:3px 8px;font-size:11.5px;color:var(--red);">Excluir</button>
+          </div>
+        </div>`).join('');
+      box.querySelectorAll('[data-open-rec]').forEach(b => b.onclick = () => openSession(b.dataset.openRec));
+      box.querySelectorAll('[data-rec-act]').forEach(b => b.onclick = (ev) => {
+        ev.stopPropagation();
+        const item = recentChats.find(x => x.id === b.dataset.recId);
+        if (item) sessionAction(item, b.dataset.recAct);
+      });
     }
 
     /* =========================================================================
@@ -4881,17 +5073,16 @@ portal AriaStudio {
 
     function engModoLabel(m) { return (m === 'automatico') ? 'Automático' : 'Manual'; }
     function syncEngModeChip() {
-      const bar = $('composerChips');
-      if (!bar) return;
+      const host = $('composerSubLeft') || $('composerChips');
+      if (!host) return;
       let el = $('btnEngMode');
       if (!el) {
         el = document.createElement('button');
-        el.id = 'btnEngMode'; el.type = 'button'; el.className = 'chip-item';
-        el.style.cssText = 'border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;padding:2px 8px;border-radius:999px;font-size:11.5px;';
-        bar.appendChild(el);
+        el.id = 'btnEngMode'; el.type = 'button'; el.className = 'sub-pill';
+        host.appendChild(el);
       }
-      el.textContent = 'Engenheiro: ' + engModoLabel(engModoAtual);
-      el.title = engModoAtual === 'automatico' ? 'Modo Automático: executa o ciclo até push/PR após Aprovar' : 'Modo Manual: prepara diff/testes e pede confirmação antes do push';
+      el.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${engModoAtual === 'automatico' ? 'var(--green)' : 'var(--accent)'};"></span><span>Eng: ${engModoLabel(engModoAtual)}</span>`;
+      el.title = engModoAtual === 'automatico' ? 'RepoEngineer Automático: executa o ciclo até push/PR após Aprovar' : 'RepoEngineer Manual: prepara diff/testes e pede confirmação antes do push';
       el.onclick = async () => {
         const novo = engModoAtual === 'automatico' ? 'manual' : 'automatico';
         const r = await API.post('/api/engineer/mode', { modo: novo });
@@ -5123,7 +5314,13 @@ portal AriaStudio {
       $('btnBrandHome').onclick = async () => { await newSession(); navigate('new'); };
       $('btnCollapseSidebar').onclick = () => $('sidebar').classList.toggle('is-collapsed');
       $('btnNavSearch').onclick = openSearchModal;
-      $('btnOpenProjAxia').onclick = () => navigate('orchestrator');
+      if ($('btnOpenProjAxia')) $('btnOpenProjAxia').onclick = () => navigate('orchestrator');
+      if ($('tbTitle')) $('tbTitle').onclick = (e) => {
+        if (curRoute !== 'chat' || !activeSessionId) return;
+        e.stopPropagation();
+        const c = recentChats.find(x => x.id === activeSessionId) || { id: activeSessionId, title: $('tbTitle').textContent || 'Conversa', fixada: false };
+        openChatActionMenu(c, e.currentTarget, {});
+      };
       document.querySelectorAll('[data-route]').forEach(el => {
         el.onclick = async (ev) => {
           if (el.classList && el.classList.contains('art-card')) return;
@@ -5306,6 +5503,7 @@ portal AriaStudio {
       if ($('exploreFilter')) $('exploreFilter').oninput = (e) => { exploreQuery = e.target.value || ''; renderExplore(); };
       document.querySelectorAll('#sciTabs [data-st]').forEach(b => b.onclick = () => { sciTab = b.dataset.st; renderScience(); });
       if ($('plugFilter')) $('plugFilter').oninput = (e) => { plugQuery = e.target.value || ''; renderPlugins(plugTab); };
+      if ($('recentsFilter')) $('recentsFilter').oninput = (e) => { recentsQuery = e.target.value || ''; renderRecentsFull(); };
       if ($('btnSciActivate')) $('btnSciActivate').onclick = async () => { await patchSettings({ ui_science_ativa: true }); showToast('Aria Ciência ativada e persistida'); };
       $('btnNewProject').onclick = () => openModal('Novo projeto', `
         <div style="display:flex;flex-direction:column;gap:10px;"><input class="input-ctrl" id="npName" placeholder="Nome do projeto" /><textarea class="input-ctrl" id="npDesc" rows="2" placeholder="Descrição"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="npCancel">Cancelar</button><button class="btn-accent" id="npOk">Criar</button></div></div>`, 440, () => {
@@ -5364,8 +5562,10 @@ portal AriaStudio {
       setupFramelessShell();
       wireEvents();
       await bootBackend();
+      renderSidebarFixed();
       renderSidebarRecents();
       renderHomeArtifacts();
+      renderChips();
       const path0 = location.pathname || '/';
       if (path0.startsWith('/settings')) {
         const sec0 = path0.split('/')[2] || 'general';
@@ -5621,7 +5821,7 @@ portal AriaStudio {
 
     .sb-item {
       width: 100%;
-      padding: 6px 8px 6px 10px;
+      padding: 6px 6px 6px 10px;
       border-radius: 8px;
       display: flex;
       align-items: center;
@@ -5629,24 +5829,30 @@ portal AriaStudio {
       font-size: 13.5px;
       color: var(--text-secondary);
       cursor: pointer;
+      position: relative;
       transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
     }
-    .sb-item:hover { background-color: rgba(255,255,255,0.045); color: var(--text-primary); }
-    .sb-item.is-active { background-color: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .sb-item:hover { background-color: rgba(255,255,255,0.055); color: var(--text-primary); }
+    .sb-item.is-active { background-color: rgba(255,255,255,0.09); color: var(--text-primary); font-weight: 500; }
+    .sb-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; opacity: 0.85; }
     .sb-item-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sb-item-more {
       opacity: 0;
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       color: var(--text-muted);
-      transition: opacity 120ms var(--ease-micro), background-color 120ms var(--ease-micro);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      transition: opacity 120ms var(--ease-micro), background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
     }
-    .sb-item:hover .sb-item-more, .sb-item-more:focus { opacity: 1; }
-    .sb-item-more:hover { background-color: rgba(255,255,255,0.09); color: var(--text-primary); }
+    .sb-item:hover .sb-item-more, .sb-item:focus-within .sb-item-more, .sb-item-more:focus { opacity: 1; }
+    .sb-item-more:hover { background-color: rgba(255,255,255,0.11); color: var(--text-primary); }
+    .rec-open-btn:hover { color: var(--accent) !important; text-decoration: underline; }
 
     .sb-footer {
       flex: 0 0 auto;
@@ -5776,8 +5982,14 @@ portal AriaStudio {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 240px;
+      max-width: 280px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      transition: background-color 120ms var(--ease-micro);
     }
+    .tb-title.is-chat { cursor: pointer; }
+    .tb-title.is-chat:hover { background-color: rgba(255,255,255,0.06); }
+    .tb-title.is-chat::after { content: " ▾"; color: var(--text-muted); font-size: 11px; }
 
     .mesh-pill {
       height: 28px;
@@ -5868,11 +6080,12 @@ portal AriaStudio {
       width: 100%;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 14px 10px;
-      transition: border-color 140ms var(--ease-micro);
+      border-radius: 18px;
+      padding: 14px 16px 10px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
+      transition: border-color 140ms var(--ease-micro), box-shadow 140ms var(--ease-micro);
     }
-    .composer-card:focus-within { border-color: var(--accent-border); }
+    .composer-card:focus-within { border-color: var(--accent-border); box-shadow: 0 6px 28px rgba(0, 0, 0, 0.34); }
 
     .chips-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .chips-bar:empty { display: none; margin-bottom: 0; }

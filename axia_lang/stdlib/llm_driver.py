@@ -151,10 +151,11 @@ def _supported_flags(server_exe: Path) -> set:
         return _FLAG_CACHE[key]
     flags: set = set()
     try:
+        cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
         out = subprocess.run(
             [str(server_exe), "--help"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=20,
+            timeout=20, creationflags=cflags,
         ).stdout
         for token in ("--cache-type-k", "--cache-type-v", "--flash-attn",
                       "--parallel", "--batch-size", "--ubatch-size", "--ctx-size",
