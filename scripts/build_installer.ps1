@@ -20,7 +20,7 @@ $Cache = Join-Path $Dist "cache"
 $Work = Join-Path $Dist "installer_build"
 $Payload = Join-Path $Work "payload"
 $Stage = Join-Path $Work "stage"
-if (-not $OutFile) { $OutFile = Join-Path $Dist ("Axia-Aria-Setup-v" + $Version + ".exe") }
+if (-not $OutFile) { $OutFile = Join-Path $Dist ("Axia-Mako-Setup-v" + $Version + ".exe") }
 New-Item -ItemType Directory -Force -Path $Dist, $Cache | Out-Null
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force -Path $Payload, $Stage, (Join-Path $Payload "python"), (Join-Path $Payload "app"), (Join-Path $Payload "bin") | Out-Null
@@ -67,7 +67,9 @@ function Copy-AppDir {
     }
 }
 Copy-AppDir -Name "axia_lang" -ExcludeDirs @("__pycache__", "tests")
+Copy-AppDir -Name "mako" -ExcludeDirs @("__pycache__", "tests", "build")
 Copy-AppDir -Name "aria" -ExcludeDirs @("__pycache__", "tests", "build")
+Copy-AppDir -Name "axia_research" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_connectors" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_engine" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_forge" -ExcludeDirs @("__pycache__", "tests")
