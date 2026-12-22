@@ -43,6 +43,7 @@ import blake3
 import numpy as np
 
 from axia_engine import storage_layout as SL
+from axia_forge import forge_fast as FF
 from axia_forge import full_nullablate_cot as FN
 from axia_forge import hf_stream as HFS
 from axia_forge import moe_tier0_routing as MTR
@@ -2138,20 +2139,24 @@ def forward_block_attnres_real(readers: Dict[str, HFS.StreamingSafetensorsReader
                 if usable <= 0:
                     continue
                 u = np.frombuffer(chunk[:usable], dtype="<u2")
-                if u.size:
-                    exps = ((u >> 7) & 0xFF).astype(np.uint8)
-                    hist += np.bincount(exps, minlength=256)
-                for off in range(0, u.size, micro_batch):
-                    seg = u[off:off + micro_batch]
-                    if seg.size == 0:
-                        continue
-                    logits = (seg & 0x7F).astype(np.float64) / 128.0
-                    m_new = max(m_global, float(np.max(logits)))
-                    corr = np.exp(m_global - m_new) if np.isfinite(m_global) else 0.0
-                    l_global = l_global * corr + float(np.sum(np.exp(logits - m_new)))
-                    acc = acc * corr + float(np.sum(np.exp(logits - m_new) * float(logits.mean())))
-                    m_global = m_new
-                    n_micro += 1
+                _fast_fwd = FF.forward_attnres_chunk(u, micro_batch, hist, m_global, l_global, acc, n_micro) if u.size else None
+                if _fast_fwd is not None:
+                    m_global, l_global, acc, n_micro = _fast_fwd
+                else:
+                    if u.size:
+                        exps = ((u >> 7) & 0xFF).astype(np.uint8)
+                        hist += np.bincount(exps, minlength=256)
+                    for off in range(0, u.size, micro_batch):
+                        seg = u[off:off + micro_batch]
+                        if seg.size == 0:
+                            continue
+                        logits = (seg & 0x7F).astype(np.float64) / 128.0
+                        m_new = max(m_global, float(np.max(logits)))
+                        corr = np.exp(m_global - m_new) if np.isfinite(m_global) else 0.0
+                        l_global = l_global * corr + float(np.sum(np.exp(logits - m_new)))
+                        acc = acc * corr + float(np.sum(np.exp(logits - m_new) * float(logits.mean())))
+                        m_global = m_new
+                        n_micro += 1
                 rss_peak_delta = max(rss_peak_delta, max(0.0, _rss_mb() - rss_start))
                 if progress_cb:
                     progress_cb(bytes_lidos)
@@ -2948,7 +2953,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     comp = SC.SCSLBFDelta(profile)
                     gcounter = {"n": 0}
 
-                    def _read_group(local_id: int, _descs=descs):
+                    _use_ff = FF.build_forge_fast() is not None
+                    _exp_buf = np.empty((int(gshape[0]), int(gshape[1])), dtype=np.float32) if _use_ff else None
+
+                    def _read_group(local_id: int, _descs=descs, _buf=_exp_buf, _ff=_use_ff):
                         _checar_pausa_imediata()
                         d_l = _descs[local_id]
                         rd_l = readers.get(d_l["shard"])
@@ -2956,7 +2964,29 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                             raise ValueError(f"reader ausente para especialista {d_l['expert']} ({d_l['packed_name']})")
                         pk = rd_l.read_raw(d_l["packed_name"])
                         sk = rd_l.read_raw(d_l["scale_name"])
+                        if _ff and _buf is not None:
+                            rows_p = int(d_l["packed_shape"][0])
+                            nblks = int(d_l["scale_shape"][1]) if d_l.get("scale_shape") else max(1, (int(d_l["packed_shape"][1]) * 2) // 32)
+                            out_f = FF.decode_mxfp4_f32(pk, sk, rows_p, nblks, out=_buf, fp16_round=True)
+                            if out_f is not None:
+                                return out_f
                         return T0.decodificar_mxfp4_packed_u8_fp16(pk, sk, d_l["packed_shape"], d_l["scale_shape"])
+
+                    def _read_l2_sq(local_id: int, _descs=descs):
+                        _checar_pausa_imediata()
+                        d_l = _descs[local_id]
+                        rd_l = readers.get(d_l["shard"])
+                        if rd_l is None:
+                            raise ValueError(f"reader ausente para especialista {d_l['expert']} ({d_l['packed_name']})")
+                        pk = rd_l.read_raw(d_l["packed_name"])
+                        sk = rd_l.read_raw(d_l["scale_name"])
+                        rows_p = int(d_l["packed_shape"][0])
+                        nblks = int(d_l["scale_shape"][1]) if d_l.get("scale_shape") else max(1, (int(d_l["packed_shape"][1]) * 2) // 32)
+                        val = FF.mxfp4_l2_sq(pk, sk, rows_p, nblks, fp16_round=True)
+                        if val is not None:
+                            return val
+                        w = T0.decodificar_mxfp4_packed_u8_fp16(pk, sk, d_l["packed_shape"], d_l["scale_shape"]).astype(np.float32).reshape(-1)
+                        return float(np.dot(w, w))
 
                     def _read_raw_sec(local_id: int, _descs=descs):
                         _checar_pausa_imediata()
@@ -2996,7 +3026,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
 
                     raw_by_id = {i: int(dd.get("bytes_source_mxfp4") or 0) for i, dd in enumerate(descs)}
                     _perfil_kimi = (str(profile).lower() == "72gib")
-                    _cool_s = float(os.environ.get("AXIA_FORGE_COOL_MS", "25" if _perfil_kimi and len(descs) >= 128 else "0")) / 1000.0
+                    _cool_s = float(os.environ.get("AXIA_FORGE_COOL_MS", "5" if _perfil_kimi and len(descs) >= 128 else "0")) / 1000.0
                     sumr = comp.comprimir_streaming_moe(
                         list(range(len(descs))), _read_group, _read_raw_sec, shape=gshape,
                         super_top_k=int(info.get("H_super", 8)) if _perfil_kimi else None,
@@ -3008,7 +3038,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         ram_watchdog=ram_watchdog, watchdog_every=16,
                         pause_check_fn=_checar_pausa_imediata, decode_fp16=True,
                         cool_sleep_s=_cool_s,
+                        read_l2_sq=(_read_l2_sq if _use_ff else None),
+                        use_fast_c=_use_ff,
                     )
+                    del _exp_buf
                     gc.collect()
                     units_done += len(descs)
                     group_summaries.append({

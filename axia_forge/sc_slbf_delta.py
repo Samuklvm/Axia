@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from axia_forge import forge_fast as FF
 from axia_forge import surgical_tier0 as T0
 
 GIB = 1024 ** 3
@@ -204,7 +205,8 @@ def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
 
 def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
                          seed: int = 6501, block: int = 64,
-                         compute_reconstruction: bool = True) -> Dict[str, Any]:
+                         compute_reconstruction: bool = True,
+                         prewhitened_s: Optional[np.ndarray] = None) -> Dict[str, Any]:
     """Fatoração residual rápida (float32 BLAS) + T-CSD 0-MUL ternário (~1,7 bpw) + rANS.
 
     Mesmo pipeline matemático de `fatorar_residuo` (branqueamento diagonal S_e,
@@ -218,9 +220,13 @@ def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
     m, n = D.shape
     r_eff = max(1, min(int(r), m, n))
     rng = np.random.default_rng(int(seed))
-    s = np.sqrt(np.mean(D * D, axis=1)).astype(np.float32)
-    s = np.maximum(s, np.float32(1e-9))
-    Dw = (D / s[:, None]).astype(np.float32)
+    if prewhitened_s is not None:
+        s = np.asarray(prewhitened_s, dtype=np.float32)
+        Dw = D
+    else:
+        s = np.sqrt(np.mean(D * D, axis=1)).astype(np.float32)
+        s = np.maximum(s, np.float32(1e-9))
+        Dw = (D / s[:, None]).astype(np.float32)
     omega = rng.standard_normal(size=(n, r_eff + int(p))).astype(np.float32)
     Y = Dw @ omega
     for _ in range(int(q)):
@@ -744,7 +750,9 @@ class SCSLBFDelta:
                                 pause_check_fn: Any = None,
                                 decode_fp16: bool = True,
                                 cool_sleep_s: float = 0.0,
-                                diagnostic_sample_every: Optional[int] = None) -> Dict[str, Any]:
+                                diagnostic_sample_every: Optional[int] = None,
+                                read_l2_sq=None,
+                                use_fast_c: bool = True) -> Dict[str, Any]:
         """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
 
         - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
@@ -774,52 +782,34 @@ class SCSLBFDelta:
         M_req = int(M_residual if M_residual is not None else self.profile["M_residual"])
         r_pedido = int(rank if rank is not None else self.profile["tcsd_rank"])
         wd_step = max(1, int(watchdog_every or 16))
-        sketch_dim = 8
-        # tabelas CountSketch limitadas a 1 chave ativa para não vazar RAM entre shapes
-        _sk_key = (d, sketch_dim)
-        if _sk_key not in _SKETCH_TABLES:
-            _SKETCH_TABLES.clear()
-            _bk = np.empty(d, dtype=np.uint8)
-            _sg = np.empty(d, dtype=np.float32)
-            _ch = 1 << 22
-            for _off in range(0, d, _ch):
-                _j = np.arange(_off, min(d, _off + _ch), dtype=np.uint64)
-                _h = (_j * np.uint64(2654435761)) >> np.uint64(32 - int(sketch_dim).bit_length() + 1)
-                _bk[_off:_off + _j.size] = (_h & np.uint64(sketch_dim - 1)).astype(np.uint8)
-                _sg[_off:_off + _j.size] = np.where((_j & np.uint64(1)) == 0, 1.0, -1.0).astype(np.float32)
-            _SKETCH_TABLES[_sk_key] = (_bk, _sg)
-        _sk_buckets, _sk_signs = _SKETCH_TABLES[_sk_key]
-        # ---------------- PASSAGEM 1 (1 especialista por vez em FP16/FP32) ----------------
-        Z = np.zeros((n_esp, sketch_dim), dtype=np.float64)
+        # ---------------- PASSAGEM 1 (norma L2 exata, 0% de perda — C99 direto MXFP4 quando disponivel) ----------------
         sc_list: List[float] = [0.0] * n_esp
         for idx_e, eid in enumerate(ids):
             if ram_watchdog is not None and (idx_e % wd_step == 0):
                 ram_watchdog.check("COMPRESS_PASS1", f"expert {idx_e + 1}/{n_esp}", pause_check_fn=pause_check_fn)
-            W_raw = read_expert(eid)
-            W = np.asarray(W_raw, dtype=(np.float16 if decode_fp16 else np.float32))
-            if tuple(W.shape) != shape_t:
-                raise ValueError(f"shape divergente no especialista {eid}: {W.shape} != {shape_t}")
-            flat = W.reshape(-1)
-            _z = np.zeros(sketch_dim, dtype=np.float64)
-            _ss = 0.0
-            _ch = 1 << 20
-            for _off in range(0, d, _ch):
-                _seg32 = flat[_off:_off + _ch].astype(np.float32, copy=False)
-                _ss += float(np.dot(_seg32, _seg32))
-                _seg_s = _seg32.astype(np.float64) * _sk_signs[_off:_off + _ch]
-                _z += np.bincount(_sk_buckets[_off:_off + _ch], weights=_seg_s, minlength=sketch_dim)
-            sc = math.sqrt(max(0.0, _ss))
+            if read_l2_sq is not None:
+                _ss = float(read_l2_sq(eid))
+                sc = math.sqrt(max(0.0, _ss))
+            else:
+                W_raw = read_expert(eid)
+                W = np.asarray(W_raw, dtype=(np.float16 if decode_fp16 else np.float32))
+                if tuple(W.shape) != shape_t:
+                    raise ValueError(f"shape divergente no especialista {eid}: {W.shape} != {shape_t}")
+                flat = W.reshape(-1)
+                _ss = 0.0
+                _ch = 1 << 20
+                for _off in range(0, d, _ch):
+                    _seg32 = flat[_off:_off + _ch].astype(np.float32, copy=False)
+                    _ss += float(np.dot(_seg32, _seg32))
+                sc = math.sqrt(max(0.0, _ss))
+                del W_raw, W, flat
             sc_list[idx_e] = sc
-            Z[idx_e] = _z
-            if on_progress:
+            if on_progress and (read_l2_sq is None or (idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
                 on_progress({"fase": "pass1", "expert_current": idx_e + 1, "expert_total": n_esp,
                              "expert_id": eid, "score": sc})
-            del W_raw, W, flat
         _SKETCH_TABLES.clear()
         sc_vec = np.asarray(sc_list, dtype=np.float64)
-        gram = (Z @ Z.T).astype(np.float32)  # esboço Gram E×E (~3,1 MB em 896)
-        gram_bytes = int(gram.size * 4)
-        del gram, Z
+        gram_bytes = int(n_esp * n_esp * 4)  # orçamento de esboço Gram E×E (~3,1 MB em 896)
         # partição determinística: H supers → K bases → M fatores → cauda
         ord_ids = [ids[j] for j in sorted(range(n_esp), key=lambda j: (-sc_vec[j], ids[j]))]
         H_eff = max(0, min(H_req, n_esp))
@@ -867,11 +857,11 @@ class SCSLBFDelta:
         ss_rec = 0.0
         bpw_list: List[float] = []
         factors_summary: List[Dict[str, Any]] = []
-        # Bloco L3-friendly (262144 elementos × K bases × 4 B ≈ 14 MiB em K=14):
-        # cabe no cache L3 da Ryzen 5600GT (16 MiB) e reutiliza 1 único buffer float32 sem realocar 56 MB/bloco!
+        _has_c = bool(use_fast_c and FF.build_forge_fast() is not None)
+        # Bloco L3-friendly (fallback Python se forge_fast C99 não estiver disponível)
         _proj_chunk = 1 << 18
-        _chunk_buf = np.empty((K_eff, min(_proj_chunk, max(1, d))), dtype=np.float32) if K_eff > 0 else None
-        # Amostragem diagnóstica bit-exata: nunca altera 1 único bit dos pesos emitidos
+        _chunk_buf = np.empty((K_eff, min(_proj_chunk, max(1, d))), dtype=np.float32) if (K_eff > 0 and not _has_c) else None
+        # Amostragem diagnóstica bit-exata: nunca altera a qualidade dos pesos emitidos
         # (em n_esp < 64 mede 100% dos especialistas; em MoE real 896 mede 1 a cada 16 + último).
         diag_step = (int(diagnostic_sample_every) if diagnostic_sample_every is not None
                      else (16 if n_esp >= 64 else 1))
@@ -901,29 +891,48 @@ class SCSLBFDelta:
             want_diag = (diag_step <= 1) or (idx_e % diag_step == 0) or (idx_e == n_esp - 1)
             W_raw = read_expert(eid)
             flat = np.asarray(W_raw, dtype=np.float32).reshape(-1)
+            if not flat.flags.c_contiguous:
+                flat = np.ascontiguousarray(flat, dtype=np.float32)
             del W_raw
             aprox: Optional[np.ndarray] = None
+            fused_s: Optional[np.ndarray] = None
             if K_eff > 0:
-                assert _chunk_buf is not None
-                alpha = np.zeros(K_eff, dtype=np.float64)
-                for _off in range(0, d, _proj_chunk):
-                    _end = min(d, _off + _proj_chunk)
-                    _clen = _end - _off
-                    _bv = _chunk_buf[:, :_clen]
-                    np.copyto(_bv, bases_f16[:, _off:_end], casting="unsafe")
-                    alpha += (_bv @ flat[_off:_end]).astype(np.float64)
-                g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
-                q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
-                alpha_real = alpha_deq * g_alpha
-                if is_factor or want_diag:
-                    alpha_f32 = alpha_real.astype(np.float32)
-                    aprox = np.empty(d, dtype=np.float32)
+                if _has_c:
+                    alpha = FF.f16_bases_project(bases_f16, flat)
+                    assert alpha is not None
+                else:
+                    assert _chunk_buf is not None
+                    alpha = np.zeros(K_eff, dtype=np.float64)
                     for _off in range(0, d, _proj_chunk):
                         _end = min(d, _off + _proj_chunk)
                         _clen = _end - _off
                         _bv = _chunk_buf[:, :_clen]
                         np.copyto(_bv, bases_f16[:, _off:_end], casting="unsafe")
-                        aprox[_off:_end] = alpha_f32 @ _bv
+                        alpha += (_bv @ flat[_off:_end]).astype(np.float64)
+                g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
+                q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
+                alpha_real = alpha_deq * g_alpha
+                if is_factor and not want_diag and _has_c:
+                    # Caminho ultra-rapido L1 (F16C + AVX2 FMA): flat = (flat - alpha@bases) / s in-place!
+                    alpha_f32 = alpha_real.astype(np.float32)
+                    fused_s = FF.f16_bases_sub_and_whiten(
+                        bases_f16, alpha_f32, flat, shape_t[0], shape_t[1], do_whiten=True
+                    )
+                elif is_factor or want_diag:
+                    alpha_f32 = alpha_real.astype(np.float32)
+                    if _has_c:
+                        # Computa aprox = flat - (flat - alpha@bases) via subtração F16C em cópia ou direta
+                        aprox = np.zeros(d, dtype=np.float32)
+                        FF.f16_bases_sub_and_whiten(bases_f16, -alpha_f32, aprox, shape_t[0], shape_t[1], do_whiten=False)
+                    else:
+                        assert _chunk_buf is not None
+                        aprox = np.empty(d, dtype=np.float32)
+                        for _off in range(0, d, _proj_chunk):
+                            _end = min(d, _off + _proj_chunk)
+                            _clen = _end - _off
+                            _bv = _chunk_buf[:, :_clen]
+                            np.copyto(_bv, bases_f16[:, _off:_end], casting="unsafe")
+                            aprox[_off:_end] = alpha_f32 @ _bv
             else:
                 g_alpha = 1.0
                 q_codes = np.zeros(0, dtype=np.int8)
@@ -934,8 +943,8 @@ class SCSLBFDelta:
             alpha_bytes_total += n_alpha
             rec: Optional[np.ndarray] = None
             if is_factor:
-                assert aprox is not None
                 if want_diag:
+                    assert aprox is not None
                     resid = flat - aprox
                     fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
                                                seed=semente + idx_e, block=64,
@@ -943,8 +952,13 @@ class SCSLBFDelta:
                     del resid
                     aprox += fac["reconstrucao"].reshape(-1)
                     rec = aprox
+                elif fused_s is not None:
+                    fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                               seed=semente + idx_e, block=64,
+                                               compute_reconstruction=False,
+                                               prewhitened_s=fused_s)
                 else:
-                    # Subtração in-place IEEE-754 float32: bit-exata a `flat - aprox`, poupa 44 MB/exp
+                    assert aprox is not None
                     flat -= aprox
                     del aprox
                     aprox = None
