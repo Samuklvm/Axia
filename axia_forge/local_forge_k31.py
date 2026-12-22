@@ -2470,13 +2470,19 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
     # validação de espaço para o pipeline real (margem 10%)
     validacao_espaco = None
     if is_hf:
-        src_total_bytes = int((idx.get("metadata") or {}).get("total_size") or 0)
-        is_tiny_local_fixture = (
-            src_total_bytes > 0
-            and src_total_bytes < 512 * 1024 * 1024
-            and idx_p.exists()
-            and all((idx_p.parent / str(s)).exists() for s in set((idx.get("weight_map") or {}).values()))
+        local_shards = sorted({str(s) for s in (idx.get("weight_map") or {}).values()})
+        all_local = bool(
+            idx_path_local is not None
+            and idx_path_local.exists()
+            and local_shards
+            and all((idx_path_local.parent / s).exists() for s in local_shards)
         )
+        src_total_bytes = (
+            sum((idx_path_local.parent / s).stat().st_size for s in local_shards)
+            if all_local
+            else 0
+        )
+        is_tiny_local_fixture = all_local and 0 < src_total_bytes < 512 * 1024 * 1024
         layout = SL.StorageLayout(app_dir=str(lay.app_dir), hot_dir=str(hot_d), cold_dir=str(cold_d),
                                   temp_dir=str(tmp_d), storage_mode=mode, profile=info["id"])
         if is_tiny_local_fixture:
