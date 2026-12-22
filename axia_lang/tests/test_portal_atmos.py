@@ -174,7 +174,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.7.1 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.2 · Local" in html
     assert "Artefatos recentes" in html and "Ver todos" in html and 'id="homeArtifactsGrid"' in html
 
     # 4) menu + completo, artefatos, chat streaming seguro e markdown no script

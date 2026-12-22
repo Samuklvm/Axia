@@ -254,11 +254,11 @@ def test_versao_0_6_2_sincronizada_e_notas_quatro_idiomas():
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.7.1"
-    assert aria.__version__ == "0.7.1"
-    assert sistema.AXIA_VERSION == "0.7.1"
-    assert sistema.versao() == "0.7.1"
-    assert 'version = "0.7.1"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.7.2"
+    assert aria.__version__ == "0.7.2"
+    assert sistema.AXIA_VERSION == "0.7.2"
+    assert sistema.versao() == "0.7.2"
+    assert 'version = "0.7.2"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.2.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes

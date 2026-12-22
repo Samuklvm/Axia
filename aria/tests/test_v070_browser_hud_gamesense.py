@@ -1,10 +1,10 @@
-"""Testes unitários e de integração da Fase 2 (v0.7.1):
+"""Testes unitários e de integração da Fase 2 (v0.7.2):
 - Navegador visível isolado (AriaBrowserAgent / Mako Research), MAX_TABS=2, --disable-gpu,
   TaintGuard (untrusted @ io.web), inspeção Clean-Room de UI;
 - Extensão Mako Research HUD + WebSocket local 127.0.0.1 (< 250 ms) + @excelencia;
 - Governador GameSense 3 marchas (Turbo / Moderado / Modo Jogo < 350 MiB + cooldown 30s);
 - Memória procedimental persistente (Dossiers + Playbooks em Verbatim-Δ/DBSP + regras @excelencia);
-- Rotas API /api/gamesense/*, /api/knowledge/*, /api/research/* e versão 0.7.1.
+- Rotas API /api/gamesense/*, /api/knowledge/*, /api/research/* e versão 0.7.2.
 """
 from __future__ import annotations
 
@@ -304,7 +304,7 @@ def test_mako_chrome_companion_rpc_pausa_e_pacote_mako():
     from axia_research.browser_agent import build_mako_chrome_launch_command
     from axia_research.hud_ws_server import HudWebSocketServer, MinimalWSClient
 
-    assert mako.__version__ == "0.7.1" and mako.__brand__ == "Mako Studio"
+    assert mako.__version__ == "0.7.2" and mako.__brand__ == "Mako Studio"
     info = build_mako_chrome_launch_command()
     assert info["debug_port"] == 9222 and "hud_extension" in info["extension_dir"]
 
@@ -314,7 +314,7 @@ def test_mako_chrome_companion_rpc_pausa_e_pacote_mako():
     try:
         ext_cli.connect()
         _ = ext_cli.recv_json(timeout=2.0)  # initial hud_state
-        ext_cli.send_json({"type": "extension_hello", "version": "0.7.1"})
+        ext_cli.send_json({"type": "extension_hello", "version": "0.7.2"})
         ack = ext_cli.recv_json(timeout=2.0)
         assert ack["type"] == "extension_ack" and ack["ok"] is True
         assert srv.extension_connected is True

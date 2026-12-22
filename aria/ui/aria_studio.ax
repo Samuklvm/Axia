@@ -1815,16 +1815,20 @@ portal AriaStudio {
          ======================================================================= -->
     <aside class="sidebar" id="sidebar">
       <div class="sb-top">
-        <button class="brand-btn" id="btnBrandHome" title="Mako Studio">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8L12 2.5Z" stroke="var(--accent)" stroke-width="1.6" fill="var(--accent-soft)"/>
-            <circle cx="12" cy="12" r="2" fill="var(--accent)"/>
-          </svg>
-          <span class="sb-hide">Mako</span>
-        </button>
-        <div style="display:flex;align-items:center;gap:2px;">
-          <button class="icon-btn" id="btnCollapseSidebar" title="Recolher/expandir barra lateral (Ctrl+Shift+S)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <button class="icon-btn" id="btnCollapseSidebar" title="Recolher/expandir barra lateral (Ctrl+B)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          </button>
+          <button class="brand-btn sb-hide" id="btnBrandHome" title="Mako Studio">
+            <span>Mako</span>
+          </button>
+        </div>
+        <div class="sb-mode-seg sb-hide" id="sbModeSeg" role="radiogroup" aria-label="Modo">
+          <button class="sb-mode-btn is-active" data-sbmode="chat" title="Chat">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="sb-mode-btn" data-sbmode="code" title="Código & Orquestrador">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </button>
         </div>
       </div>
@@ -1839,10 +1843,13 @@ portal AriaStudio {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span class="sb-hide">Procurar</span>
           </button>
-          <button class="nav-btn" data-route="projects" data-vis="projects" title="Projetos">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <span class="sb-hide">Projetos</span>
-          </button>
+          <div class="nav-row-wrap" data-vis="projects">
+            <button class="nav-btn" data-route="projects" title="Projetos">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span class="sb-hide">Projetos</span>
+            </button>
+            <button class="nav-quick-add sb-hide" id="btnSbQuickProj" title="Novo projeto">+</button>
+          </div>
           <button class="nav-btn" data-route="library" data-vis="library" title="Sua biblioteca">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span class="sb-hide">Sua biblioteca</span>
@@ -1906,7 +1913,7 @@ portal AriaStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.7.1 · Local</span>
+            <span class="profile-sub">Axia v0.7.2 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -1921,6 +1928,7 @@ portal AriaStudio {
       <header class="topbar no-border" id="topbar">
         <div class="tb-left">
           <span class="tb-title" id="tbTitle">Nova conversa</span>
+          <button class="icon-btn" id="btnChatTopMenu" title="Opções da conversa" style="display:none;width:28px;height:28px;font-size:12px;">•••</button>
           <button class="mesh-pill" id="btnMeshMenu" title="Axia-Mesh · Escolher máquina alvo">
             <span class="dot-green"></span>
             <span id="meshNameLbl">PC Principal</span>
@@ -1970,10 +1978,11 @@ portal AriaStudio {
         </section>
 
         <!-- VIEW: ACTIVE CHAT (/chat/:id) -->
-        <section class="view-pane" id="view-chat">
+        <section class="view-pane" id="view-chat" style="position:relative;">
           <div class="feed-scroll" id="chatScroll">
             <div class="feed-col" id="chatCol"></div>
           </div>
+          <button class="jump-latest-btn" id="btnJumpLatest" title="Ir para o fim">↓</button>
           <div class="dock-wrap"><div class="dock-inner" id="chatComposerSlot"></div></div>
         </section>
 
@@ -2214,16 +2223,19 @@ portal AriaStudio {
             <span id="lblProj">Projeto</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <button class="sub-pill" id="btnPermPick">
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+          <!-- CLAUDE-STYLE COMBINED MODEL + EFFORT SELECTOR + PERMISSION PILL -->
+          <button class="sub-pill" id="btnModelPick" title="Escolher modelo e nível de raciocínio">
+            <span id="lblModel" style="color:var(--text-primary);font-weight:500;">Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)</span>
+            <span id="lblEffort" style="color:var(--text-secondary);">Automático</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button class="sub-pill" id="btnPermPick" title="Modo de permissão">
             <span id="lblPerm">Automático</span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
         </div>
-        <!-- CLEAN MODEL SELECTOR: ONLY MODEL NAME ON BUTTON -->
-        <button class="sub-pill" id="btnModelPick" title="Escolher modelo e nível de raciocínio">
-          <span id="lblModel">Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
       </div>
     </div>
   </div>
@@ -2449,29 +2461,72 @@ portal AriaStudio {
       text = text.replace(/`([^`\n]+)`/g, (m, code) => { inline.push(code); return '\u0000INL' + (inline.length - 1) + '\u0000'; });
       let html = escapeHtml(text);
       html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+      html = html.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
       html = html.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
       html = html.replace(/\u0000INL(\d+)\u0000/g, (m, i) => '<code>' + escapeHtml(inline[+i]) + '</code>');
       const lines = html.split('\n');
       const out = [];
-      let inList = false;
-      for (const raw of lines) {
+      let listTag = '';
+      let inQuote = false;
+      const closeBlocks = () => {
+        if (listTag) { out.push('</' + listTag + '>'); listTag = ''; }
+        if (inQuote) { out.push('</blockquote>'); inQuote = false; }
+      };
+      for (let idx = 0; idx < lines.length; idx++) {
+        const raw = lines[idx];
         const fenceM = raw.match(/^\u0000FENCE(\d+)\u0000$/);
         if (fenceM) {
-          if (inList) { out.push('</ul>'); inList = false; }
+          closeBlocks();
           const f = fences[+fenceM[1]];
-          out.push('<pre class="md-pre"><code>' + escapeHtml(f.code) + '</code></pre>');
+          out.push(`<div class="md-code-card"><div class="md-code-head"><span>${escapeHtml(f.lang)}</span><button type="button" class="md-copy-btn" data-mdcopy="1">Copiar</button></div><pre class="md-pre"><code>${escapeHtml(f.code)}</code></pre></div>`);
           continue;
         }
         const line = raw.trim();
-        if (!line) { if (inList) { out.push('</ul>'); inList = false; } continue; }
+        if (!line) { closeBlocks(); continue; }
+        if (/^---+$/.test(line) || /^\*\*\*+$/.test(line)) { closeBlocks(); out.push('<hr class="md-hr"/>'); continue; }
+        // Markdown table
+        if (line.includes('|') && idx + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[idx + 1].trim())) {
+          closeBlocks();
+          const splitRow = (r) => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          const headers = splitRow(line);
+          idx += 2;
+          const bodyRows = [];
+          while (idx < lines.length && lines[idx].trim().includes('|')) {
+            bodyRows.push(splitRow(lines[idx].trim()));
+            idx++;
+          }
+          idx--;
+          out.push('<div class="md-table-wrap"><table class="md-table"><thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' + bodyRows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+          continue;
+        }
+        const bq = line.match(/^&gt;\s?(.*)$/);
+        if (bq) {
+          if (listTag) { out.push('</' + listTag + '>'); listTag = ''; }
+          if (!inQuote) { out.push('<blockquote class="md-quote">'); inQuote = true; }
+          out.push('<p>' + bq[1] + '</p>');
+          continue;
+        } else if (inQuote) { out.push('</blockquote>'); inQuote = false; }
         const h = line.match(/^(#{1,4})\s+(.+)$/);
-        if (h) { if (inList) { out.push('</ul>'); inList = false; } const lv = Math.min(4, h[1].length) + 2; out.push('<h' + lv + '>' + h[2] + '</h' + lv + '>'); continue; }
-        const li = line.match(/^[-*]\s+(.+)$/);
-        if (li) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + li[1] + '</li>'); continue; }
-        if (inList) { out.push('</ul>'); inList = false; }
+        if (h) { closeBlocks(); const lv = Math.min(4, h[1].length) + 2; out.push('<h' + lv + '>' + h[2] + '</h' + lv + '>'); continue; }
+        const uli = line.match(/^[-*]\s+(.+)$/);
+        if (uli) {
+          if (listTag && listTag !== 'ul') { out.push('</' + listTag + '>'); listTag = ''; }
+          if (!listTag) { out.push('<ul>'); listTag = 'ul'; }
+          out.push('<li>' + uli[1] + '</li>');
+          continue;
+        }
+        const oli = line.match(/^\d+\.\s+(.+)$/);
+        if (oli) {
+          if (listTag && listTag !== 'ol') { out.push('</' + listTag + '>'); listTag = ''; }
+          if (!listTag) { out.push('<ol>'); listTag = 'ol'; }
+          out.push('<li>' + oli[1] + '</li>');
+          continue;
+        }
+        if (listTag) { out.push('</' + listTag + '>'); listTag = ''; }
         out.push('<p>' + line + '</p>');
       }
-      if (inList) out.push('</ul>');
+      closeBlocks();
       return out.join('');
     }
     function extractFirstCode(text) {
@@ -2764,13 +2819,13 @@ portal AriaStudio {
       const isPinned = !!(t.raw && (t.raw.fixada || t.raw.status === 'pinned'));
       openPortal(anchor, [
         { t: 'Abrir thread', fn: () => jumpThread(t.id) },
-        { t: isPinned ? 'Desafixar' : 'Fixar', fn: async () => {
+        { t: isPinned ? 'Desafixar' : 'Fixar', kbd: 'P', fn: async () => {
           const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/manage', { acao: isPinned ? 'desafixar' : 'fixar' });
           if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); renderSidebarFixed(); showToast(isPinned ? 'Thread desafixada' : 'Thread fixada'); }
           else showToast('Thread: falha ao atualizar');
         } },
-        { t: 'Renomear', fn: () => {
-          openModal('Renomear thread', `<input class="input-ctrl" id="rnThTitle" value="${escapeHtml(t.title)}" /><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-outline" id="rnThCancel">Cancelar</button><button class="btn-accent" id="rnThOk">Salvar</button></div>`, 420, () => {
+        { t: 'Mudar o nome', kbd: 'R', fn: () => {
+          openModal('Mudar o nome da thread', `<input class="input-ctrl" id="rnThTitle" value="${escapeHtml(t.title)}" /><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button class="btn-outline" id="rnThCancel">Cancelar</button><button class="btn-accent" id="rnThOk">Salvar</button></div>`, 420, () => {
             const inp = $('rnThTitle');
             if (inp) { inp.focus(); inp.select(); inp.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('rnThOk').click(); } }; }
             $('rnThCancel').onclick = closeModal;
@@ -2784,14 +2839,15 @@ portal AriaStudio {
             };
           });
         } },
-        { t: 'Marcar como resolvida', fn: async () => {
+        { div: true },
+        { t: 'Marcar como resolvida', kbd: 'A', fn: async () => {
           const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/manage', { acao: 'resolver' });
-          if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); showToast('Thread marcada como resolvida'); }
+          if (r.ok && r.data && r.data.ok) { applyThreadsPayload(r.data); showToast('Thread arquivada/resolvida'); }
           else showToast('Falha ao resolver');
         } },
         { div: true },
-        { t: 'Excluir', danger: true, fn: () => {
-          openModal('Excluir thread', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir <b>${escapeHtml(t.title)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dtCancel">Cancelar</button><button class="btn-outline" id="dtOk" style="border-color:var(--red);color:var(--red);">Excluir</button></div></div>`, 400, () => {
+        { t: 'Apagar', kbd: '⌫', danger: true, fn: () => {
+          openModal('Apagar thread', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja apagar <b>${escapeHtml(t.title)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dtCancel">Cancelar</button><button class="btn-outline" id="dtOk" style="border-color:var(--red);color:var(--red);">Apagar</button></div></div>`, 400, () => {
             $('dtCancel').onclick = closeModal;
             $('dtOk').onclick = async () => {
               const r = await API.post('/api/threads/' + encodeURIComponent(t.id) + '/delete', {});
@@ -2800,12 +2856,12 @@ portal AriaStudio {
                 if (activeThreadId === t.id) activeThreadId = null;
                 applyThreadsPayload(r.data);
                 renderSidebarFixed();
-                showToast('Thread excluída');
-              } else showToast('Excluir: ' + ((r.data && r.data.erro) || 'falha'));
+                showToast('Thread apagada');
+              } else showToast('Apagar: ' + ((r.data && r.data.erro) || 'falha'));
             };
           });
         } }
-      ], { rightOf: true });
+      ], { alignRight: true });
     }
     function renderProjectThreadsSidebar() {
       const box = $('secProjSessions');
@@ -2893,12 +2949,13 @@ portal AriaStudio {
       if ($('meshNameLbl')) $('meshNameLbl').textContent = m.name;
       if ($('lblModel')) {
         let shortM = String(cfg.model || '');
-        if (/Aria Compacta.*Dolphin 1\.5B/i.test(shortM)) shortM = 'Mako Compacta · 1.5B';
-        else if (/Kimi-K3\.1/i.test(shortM)) shortM = 'Mako · Kimi-K3.1 Pro';
-        else if (shortM.length > 34) shortM = shortM.slice(0, 32) + '…';
+        if (/Aria Compacta.*Dolphin 1\.5B/i.test(shortM)) shortM = 'Mako Compacta';
+        else if (/Kimi-K3\.1/i.test(shortM)) shortM = 'Kimi-K3.1 Pro';
+        else if (shortM.length > 26) shortM = shortM.slice(0, 24) + '…';
         $('lblModel').textContent = shortM;
         $('lblModel').title = String(cfg.model || '');
       }
+      if ($('lblEffort')) $('lblEffort').textContent = cfg.effort || 'Automático';
       if ($('lblPerm')) $('lblPerm').textContent = cfg.permMode;
       if ($('sbName')) $('sbName').textContent = cfg.nickname;
       if ($('sbAvatar')) $('sbAvatar').textContent = (String(cfg.nickname || 'S')[0] || 'S').toUpperCase();
@@ -2939,8 +2996,14 @@ portal AriaStudio {
       };
       const tbEl = $('tbTitle');
       tbEl.textContent = titles[route] || 'Mako Studio';
-      tbEl.classList.toggle('is-chat', route === 'chat' && !!activeSessionId);
-      tbEl.title = (route === 'chat' && activeSessionId) ? 'Clique para renomear, fixar ou excluir esta conversa' : '';
+      const isChatActive = route === 'chat' && !!activeSessionId;
+      tbEl.classList.toggle('is-chat', isChatActive);
+      tbEl.title = isChatActive ? 'Clique para mudar o nome da conversa' : '';
+      if ($('btnChatTopMenu')) $('btnChatTopMenu').style.display = isChatActive ? 'inline-flex' : 'none';
+      document.querySelectorAll('#sbModeSeg [data-sbmode]').forEach(b => {
+        const wantCode = (route === 'orchestrator' || route === 'projects');
+        b.classList.toggle('is-active', (b.dataset.sbmode === 'code') === wantCode);
+      });
       $('topbar').classList.toggle('no-border', route === 'new');
       $('btnIncognito').style.display = route === 'new' ? 'inline-flex' : 'none';
       try {
@@ -3025,12 +3088,14 @@ portal AriaStudio {
     }
     function openChatActionMenu(c, anchor, opts = {}) {
       openPortal(anchor, [
-        { t: c.fixada ? 'Desafixar' : 'Fixar', fn: () => sessionAction(c, 'pin') },
-        { t: 'Renomear', fn: () => sessionAction(c, 'rename') },
+        { t: c.fixada ? 'Desafixar' : 'Fixar', kbd: 'P', fn: () => sessionAction(c, 'pin') },
+        { t: 'Mudar o nome', kbd: 'R', fn: () => sessionAction(c, 'rename') },
+        { div: true },
+        { t: 'Mover para projeto', r: '›', fn: () => navigate('orchestrator') },
         { t: 'Exportar .md', fn: () => sessionAction(c, 'export') },
         { div: true },
-        { t: 'Excluir', danger: true, fn: () => sessionAction(c, 'delete') }
-      ], opts);
+        { t: 'Apagar', kbd: '⌫', danger: true, fn: () => sessionAction(c, 'delete') }
+      ], Object.assign({ alignRight: true }, opts));
     }
     function renderSidebarFixed() {
       const box = $('secFixados');
@@ -4993,6 +5058,7 @@ portal AriaStudio {
     function closePortals() {
       $('portalPop').classList.remove('is-open');
       $('portalFly').classList.remove('is-open');
+      document.querySelectorAll('.sb-item.is-menu-open').forEach(el => el.classList.remove('is-menu-open'));
     }
     function placeFixed(el, anchor, opts = {}) {
       const r = anchor.getBoundingClientRect();
@@ -5000,23 +5066,26 @@ portal AriaStudio {
       const w = el.offsetWidth;
       const h = el.offsetHeight;
       let left = opts.x !== undefined ? opts.x : (opts.rightOf ? r.right + 8 : (opts.alignRight ? r.right - w : r.left));
-      let top = opts.above ? r.top - h - 8 : (opts.rightOf ? r.top : r.bottom + 8);
+      let top = opts.above ? r.top - h - 8 : (opts.rightOf ? r.top : r.bottom + 6);
       left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
       top = Math.max(10, Math.min(top, window.innerHeight - h - 10));
       el.style.left = left + 'px';
       el.style.top = top + 'px';
     }
     function openPortal(anchor, items, opts = {}) {
+      closePortals();
+      const row = anchor && anchor.closest ? anchor.closest('.sb-item') : null;
+      if (row) row.classList.add('is-menu-open');
       const pop = $('portalPop');
       pop.innerHTML = '';
       items.forEach(it => {
         if (it.div) { const d = document.createElement('div'); d.className = 'pop-div'; pop.appendChild(d); return; }
         const b = document.createElement('button');
-        b.className = 'pop-item' + (it.active ? ' is-active' : '');
+        b.className = 'pop-item' + (it.active ? ' is-active' : '') + (it.danger ? ' is-danger' : '');
         b.innerHTML = `
           ${it.ic ? `<span class="pop-ic" style="color:${it.c || 'var(--accent)'};">${it.ic}</span>` : ''}
           <span class="pop-col"><span class="pop-t" style="${it.danger?'color:var(--red);':it.accent?'color:var(--accent);':''}">${escapeHtml(it.t)}</span>${it.s ? `<span class="pop-s">${escapeHtml(it.s)}</span>` : ''}</span>
-          ${it.r ? `<span style="font-size:12px;color:var(--text-muted);">${escapeHtml(it.r)}</span>` : ''}`;
+          ${it.kbd ? `<kbd class="cds-keyhint">${escapeHtml(it.kbd)}</kbd>` : (it.r ? `<span style="font-size:12px;color:var(--text-muted);">${escapeHtml(it.r)}</span>` : '')}`;
         if (it.onHover) b.onmouseenter = () => it.onHover(b);
         b.onclick = (e) => { e.stopPropagation(); if (!it.keepOpen) closePortals(); if (it.fn) it.fn(b); };
         pop.appendChild(b);
@@ -5314,13 +5383,40 @@ portal AriaStudio {
       $('btnBrandHome').onclick = async () => { await newSession(); navigate('new'); };
       $('btnCollapseSidebar').onclick = () => $('sidebar').classList.toggle('is-collapsed');
       $('btnNavSearch').onclick = openSearchModal;
+      if ($('btnSbQuickProj')) $('btnSbQuickProj').onclick = (e) => { e.stopPropagation(); navigate('projects'); setTimeout(() => { if ($('btnNewProject')) $('btnNewProject').click(); }, 40); };
+      document.querySelectorAll('#sbModeSeg [data-sbmode]').forEach(b => b.onclick = async () => {
+        if (b.dataset.sbmode === 'code') navigate('orchestrator');
+        else { if (activeSessionId) navigate('chat'); else { await newSession(); navigate('new'); } }
+      });
       if ($('btnOpenProjAxia')) $('btnOpenProjAxia').onclick = () => navigate('orchestrator');
       if ($('tbTitle')) $('tbTitle').onclick = (e) => {
         if (curRoute !== 'chat' || !activeSessionId) return;
         e.stopPropagation();
         const c = recentChats.find(x => x.id === activeSessionId) || { id: activeSessionId, title: $('tbTitle').textContent || 'Conversa', fixada: false };
-        openChatActionMenu(c, e.currentTarget, {});
+        sessionAction(c, 'rename');
       };
+      if ($('btnChatTopMenu')) $('btnChatTopMenu').onclick = (e) => {
+        if (curRoute !== 'chat' || !activeSessionId) return;
+        e.stopPropagation();
+        const c = recentChats.find(x => x.id === activeSessionId) || { id: activeSessionId, title: $('tbTitle').textContent || 'Conversa', fixada: false };
+        openChatActionMenu(c, e.currentTarget, { alignRight: false });
+      };
+      if ($('chatScroll') && $('btnJumpLatest')) {
+        $('chatScroll').addEventListener('scroll', () => {
+          const sc = $('chatScroll');
+          const gap = sc.scrollHeight - sc.scrollTop - sc.clientHeight;
+          $('btnJumpLatest').classList.toggle('is-visible', gap > 140);
+        });
+        $('btnJumpLatest').onclick = () => { $('chatScroll').scrollTo({ top: $('chatScroll').scrollHeight, behavior: 'smooth' }); };
+      }
+      document.addEventListener('click', (e) => {
+        const cp = e.target && e.target.closest ? e.target.closest('[data-mdcopy]') : null;
+        if (cp) {
+          const card = cp.closest('.md-code-card');
+          const codeEl = card && card.querySelector('pre code');
+          if (codeEl) { copyText(codeEl.innerText); cp.textContent = 'Copiado ✓'; setTimeout(() => { cp.textContent = 'Copiar'; }, 1400); }
+        }
+      });
       document.querySelectorAll('[data-route]').forEach(el => {
         el.onclick = async (ev) => {
           if (el.classList && el.classList.contains('art-card')) return;
@@ -5457,6 +5553,7 @@ portal AriaStudio {
         const ta = e.target;
         ta.style.height = 'auto';
         ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+        if ($('btnSend')) $('btnSend').classList.toggle('is-ready', ta.value.trim().length > 0);
         if (ta.value === '/') {
           openPortal(ta, ['/deep-research', '/docs', '/design', '/schedule', '/cirurgico'].map(c => ({ t: c, accent: true, fn: () => { ta.value = c + ' '; ta.focus(); } })), { above: true });
         }
@@ -5541,10 +5638,16 @@ portal AriaStudio {
         if (!e.target.closest('.portal-pop') && !e.target.closest('.portal-fly') && !e.target.closest('button')) closePortals();
       });
       document.addEventListener('keydown', (e) => {
+        const inField = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchModal(); }
         else if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); navigate('settings', { sec: 'general' }); }
-        else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); $('sidebar').classList.toggle('is-collapsed'); }
+        else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'b' || (e.shiftKey && e.key.toLowerCase() === 's'))) { e.preventDefault(); $('sidebar').classList.toggle('is-collapsed'); }
         else if (e.key === 'Escape') { closePortals(); closeModal(); }
+        else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && curRoute === 'chat' && activeSessionId) {
+          const cur = recentChats.find(x => x.id === activeSessionId);
+          if (cur && e.key.toLowerCase() === 'p') { e.preventDefault(); sessionAction(cur, 'pin'); }
+          else if (cur && e.key.toLowerCase() === 'r') { e.preventDefault(); sessionAction(cur, 'rename'); }
+        }
       });
       window.addEventListener('popstate', () => {
         const path = location.pathname || '/';
@@ -5597,36 +5700,39 @@ portal AriaStudio {
       --font-ui: var(--font-anthropic-sans);
       --font-response: var(--font-anthropic-serif);
 
-      --bg-app: #141413;
-      --bg-sidebar: #0F0F0E;
-      --bg-surface: #1C1C1A;
-      --bg-surface-hover: #242421;
-      --bg-elevated: #222220;
-      --bg-user-bubble: #232320;
-      --bg-code: #0D0D0C;
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg-app: #191919;
+      --bg-sidebar: #1F1F1F;
+      --bg-surface: #262626;
+      --bg-surface-hover: #303030;
+      --bg-elevated: #303030;
+      --bg-composer: #303030;
+      --bg-user-bubble: #2A2A2A;
+      --bg-code: #151515;
+      --border-subtle: rgba(255, 255, 255, 0.06);
       --border-strong: rgba(255, 255, 255, 0.14);
 
-      --text-primary: #F0EEE6;
-      --text-secondary: #A09F9A;
-      --text-muted: #6F6F69;
+      --text-primary: rgba(255, 255, 255, 0.93);
+      --text-secondary: rgba(255, 255, 255, 0.57);
+      --text-muted: rgba(255, 255, 255, 0.45);
+      --fill-ghost-hover: rgba(255, 255, 255, 0.075);
+      --fill-ghost-selected: rgba(255, 255, 255, 0.15);
 
       --accent: #6CB8C6;
-      --accent-soft: rgba(108, 184, 198, 0.13);
-      --accent-border: rgba(108, 184, 198, 0.30);
+      --accent-soft: rgba(108, 184, 198, 0.14);
+      --accent-border: rgba(108, 184, 198, 0.34);
 
       --amber: #D4A14A;
       --amber-soft: rgba(212, 161, 74, 0.14);
       --amber-border: rgba(212, 161, 74, 0.30);
       --green: #639922;
       --green-soft: rgba(99, 153, 34, 0.16);
-      --red: #D9736C;
-      --red-soft: rgba(217, 115, 108, 0.14);
+      --red: #F17778;
+      --red-soft: rgba(241, 119, 120, 0.15);
       --purple: #7F77DD;
 
-      --sidebar-w: 286px;
+      --sidebar-w: 288px;
       --sidebar-rail: 56px;
-      --topbar-h: 44px;
+      --topbar-h: 45px;
 
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -5741,7 +5847,7 @@ portal AriaStudio {
     .sb-top {
       flex: 0 0 var(--topbar-h);
       height: var(--topbar-h);
-      padding: 0 10px 0 14px;
+      padding: 0 10px 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -5750,45 +5856,88 @@ portal AriaStudio {
     .brand-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-family: var(--font-anthropic-serif);
       font-size: 20px;
-      font-weight: 400;
+      font-weight: 500;
       letter-spacing: -0.015em;
       color: var(--text-primary);
     }
+    .sb-mode-seg {
+      display: inline-flex;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      height: 28px;
+    }
+    .sb-mode-btn {
+      width: 30px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .sb-mode-btn:hover { color: var(--text-primary); }
+    .sb-mode-btn.is-active { background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
 
     .sb-scroll {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
-      padding: 4px 10px 14px;
+      padding: 4px 8px 14px;
     }
 
     .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+    .nav-row-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .nav-row-wrap .nav-btn { padding-right: 30px; }
+    .nav-quick-add {
+      position: absolute;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+      opacity: 0;
+      transition: opacity 110ms var(--ease-micro), background-color 110ms var(--ease-micro), color 110ms var(--ease-micro);
+    }
+    .nav-row-wrap:hover .nav-quick-add, .nav-quick-add:focus { opacity: 1; }
+    .nav-quick-add:hover { background-color: rgba(255,255,255,0.12); color: var(--text-primary); }
     .nav-btn {
       width: 100%;
-      padding: 7px 10px;
+      height: 32px;
+      padding: 0 8px;
       border-radius: 8px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-size: 13.5px;
       font-weight: 400;
-      color: var(--text-secondary);
+      color: var(--text-primary);
       text-align: left;
       transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
     }
-    .nav-btn:hover { background-color: rgba(255,255,255,0.045); color: var(--text-primary); }
-    .nav-btn.is-active { background-color: rgba(255,255,255,0.08); color: var(--text-primary); font-weight: 500; }
+    .nav-btn svg { color: var(--text-secondary); flex-shrink: 0; }
+    .nav-btn:hover { background-color: var(--fill-ghost-hover); color: var(--text-primary); }
+    .nav-btn:hover svg { color: var(--text-primary); }
+    .nav-btn.is-active { background-color: var(--fill-ghost-selected); color: var(--text-primary); font-weight: 500; }
     .nav-btn.is-create {
-      background-color: var(--bg-surface);
+      background-color: rgba(255, 255, 255, 0.075);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-weight: 500;
       margin-bottom: 4px;
     }
-    .nav-btn.is-create:hover { background-color: var(--bg-surface-hover); border-color: var(--border-strong); }
+    .nav-btn.is-create:hover { background-color: rgba(255, 255, 255, 0.12); border-color: var(--border-strong); }
 
     .beta-tag {
       margin-left: auto;
@@ -5820,24 +5969,43 @@ portal AriaStudio {
     .sec-list.is-hidden { display: none; }
 
     .sb-item {
+      --shown: 0;
       width: 100%;
-      padding: 6px 6px 6px 10px;
+      height: 32px;
+      padding: 0 4px 0 8px;
+      margin-bottom: 2px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 13.5px;
-      color: var(--text-secondary);
+      color: var(--text-primary);
       cursor: pointer;
       position: relative;
-      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+      transition: background-color 110ms var(--ease-micro), color 110ms var(--ease-micro);
     }
-    .sb-item:hover { background-color: rgba(255,255,255,0.055); color: var(--text-primary); }
-    .sb-item.is-active { background-color: rgba(255,255,255,0.09); color: var(--text-primary); font-weight: 500; }
+    .sb-item:hover, .sb-item:focus-within, .sb-item.is-menu-open {
+      --shown: 1;
+      background-color: var(--fill-ghost-hover);
+      color: var(--text-primary);
+    }
+    .sb-item.is-active {
+      --shown: 1;
+      background-color: var(--fill-ghost-selected);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
     .sb-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; opacity: 0.85; }
-    .sb-item-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-item-text {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+    }
     .sb-item-more {
-      opacity: 0;
+      opacity: var(--shown);
       width: 24px;
       height: 24px;
       border-radius: 6px;
@@ -5845,13 +6013,12 @@ portal AriaStudio {
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 11px;
       letter-spacing: 0.5px;
-      transition: opacity 120ms var(--ease-micro), background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+      transition: opacity 110ms var(--ease-micro), background-color 110ms var(--ease-micro), color 110ms var(--ease-micro);
     }
-    .sb-item:hover .sb-item-more, .sb-item:focus-within .sb-item-more, .sb-item-more:focus { opacity: 1; }
-    .sb-item-more:hover { background-color: rgba(255,255,255,0.11); color: var(--text-primary); }
+    .sb-item-more:hover { background-color: rgba(255,255,255,0.12); color: var(--text-primary); }
     .rec-open-btn:hover { color: var(--accent) !important; text-decoration: underline; }
 
     .sb-footer {
@@ -6078,14 +6245,14 @@ portal AriaStudio {
     .composer-wrap { width: 100%; }
     .composer-card {
       width: 100%;
-      background-color: var(--bg-surface);
+      background-color: var(--bg-composer);
       border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 14px 16px 10px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
-      transition: border-color 140ms var(--ease-micro), box-shadow 140ms var(--ease-micro);
+      border-radius: 14px;
+      padding: 10px 12px 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
+      transition: border-color 140ms var(--ease-micro), box-shadow 200ms var(--ease-micro);
     }
-    .composer-card:focus-within { border-color: var(--accent-border); box-shadow: 0 6px 28px rgba(0, 0, 0, 0.34); }
+    .composer-card:focus-within { border-color: var(--accent-border); box-shadow: 0 6px 26px rgba(0, 0, 0, 0.30); }
 
     .chips-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .chips-bar:empty { display: none; margin-bottom: 0; }
@@ -6121,18 +6288,42 @@ portal AriaStudio {
     .c-left, .c-right { display: flex; align-items: center; gap: 4px; }
 
     .send-circle {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       background-color: var(--accent);
       color: #0E1416;
+      opacity: 0.48;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 120ms var(--ease-micro), transform 110ms var(--ease-micro);
+      transition: opacity 110ms var(--ease-micro), transform 110ms var(--ease-micro);
     }
-    .send-circle:hover { opacity: 0.9; }
+    .send-circle.is-ready, .send-circle:hover { opacity: 1; }
     .send-circle:active { transform: scale(0.94); }
+
+    .jump-latest-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 132px;
+      transform: translate3d(-50%, 8px, 0);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: var(--z-chrome);
+      transition: opacity 140ms var(--ease-micro), transform 140ms var(--ease-out);
+    }
+    .jump-latest-btn.is-visible { opacity: 1; pointer-events: auto; transform: translate3d(-50%, 0, 0); }
+    .jump-latest-btn:hover { border-color: var(--accent-border); color: var(--accent); }
 
     .composer-sub {
       display: flex;
@@ -6666,20 +6857,20 @@ portal AriaStudio {
        ========================================================================= */
     .portal-pop, .portal-fly {
       position: fixed;
-      background-color: #1C1C1A;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
+      background-color: #303030;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
       padding: 6px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.22);
       display: none;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
-    .portal-pop { z-index: var(--z-popover); min-width: 230px; }
+    .portal-pop { z-index: var(--z-popover); min-width: 204px; max-width: 320px; }
     .portal-fly { z-index: var(--z-flyout); width: 218px; }
     .portal-pop.is-open, .portal-fly.is-open {
       display: flex;
-      animation: popReveal 140ms var(--ease-out);
+      animation: popReveal 120ms var(--ease-out);
     }
     @keyframes popReveal {
       from { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.98); }
@@ -6688,17 +6879,28 @@ portal AriaStudio {
 
     .pop-item {
       width: 100%;
-      padding: 7px 10px;
+      min-height: 28px;
+      padding: 5px 10px;
       border-radius: 8px;
       display: flex;
       align-items: center;
       gap: 10px;
       text-align: left;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-primary);
-      transition: background-color 110ms var(--ease-micro);
+      transition: background-color 100ms var(--ease-micro);
     }
-    .pop-item:hover, .pop-item.is-active { background-color: rgba(255,255,255,0.07); }
+    .pop-item:hover, .pop-item.is-active { background-color: var(--fill-ghost-hover); }
+    .pop-item.is-danger:hover { background-color: var(--red-soft); }
+    .cds-keyhint {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
     .pop-ic {
       width: 26px;
       height: 26px;
@@ -6797,9 +6999,20 @@ body.pywebview-host .win-controls { display: inline-flex; }
 .win-btn.win-close:hover { background-color: var(--red); color: #121211; }
 .topbar.window-bar { -webkit-app-region: drag; }
 .topbar .win-controls, .topbar button, .topbar input, .topbar .mesh-pill, .topbar .no-drag { -webkit-app-region: no-drag; }
-.aria-prose pre.md-pre { background-color: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+.aria-prose .md-code-card { background-color: rgba(31, 31, 31, 0.72); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; margin: 10px 0; position: relative; }
+.aria-prose .md-code-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); }
+.aria-prose .md-copy-btn { font-size: 11.5px; color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; opacity: 0; transition: opacity 110ms var(--ease-micro), background-color 110ms var(--ease-micro), color 110ms var(--ease-micro); }
+.aria-prose .md-code-card:hover .md-copy-btn, .aria-prose .md-copy-btn:focus { opacity: 1; }
+.aria-prose .md-copy-btn:hover { background-color: var(--fill-ghost-hover); color: var(--text-primary); }
+.aria-prose pre.md-pre { background-color: transparent; border: none; border-radius: 0; padding: 12px 14px; overflow-x: auto; margin: 0; }
 .aria-prose pre.md-pre code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--text-primary); background-color: transparent; padding: 0; border-radius: 0; }
-.aria-prose ul { margin: 6px 0 12px 20px; }
+.aria-prose ul, .aria-prose ol { margin: 6px 0 12px 20px; }
+.aria-prose .md-quote { border-left: 2px solid var(--border-strong); padding-left: 10px; margin: 8px 0; color: var(--text-secondary); }
+.aria-prose .md-hr { border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0; }
+.aria-prose .md-table-wrap { overflow-x: auto; margin: 10px 0; }
+.aria-prose .md-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-family: var(--font-ui); }
+.aria-prose .md-table th, .aria-prose .md-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border-subtle); }
+.aria-prose .md-table th { color: var(--text-secondary); font-weight: 500; border-bottom-color: var(--border-strong); }
 .aria-prose h3, .aria-prose h4, .aria-prose h5, .aria-prose h6 { font-family: var(--font-response); margin: 10px 0 6px; font-weight: 500; }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 
@@ -6807,7 +7020,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao AriaStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Aria Studio v0.7.1 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Aria Studio v0.7.2 - Axia Gen-6", classe="sr-only");
         }
     }
 }

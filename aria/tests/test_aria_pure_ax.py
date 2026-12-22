@@ -280,7 +280,7 @@ def test_headless_rollback_dbsp_e_soneca_e_modulos_ax(desktop_app):
     assert all("ativar_cmd" in c and "bench_cmd" in c for c in mods["cerebros_locais"])
 
     upd = requests.get(base + "/api/update", timeout=10).json()
-    assert upd["ok"] is True and "atual=0.7.1" in upd["texto"]
+    assert upd["ok"] is True and "atual=0.7.2" in upd["texto"]
 
     # Modo Soneca (LLM desligado no modo headless): rotas respondem 200
     sl = requests.post(base + "/api/sleep", json={}, timeout=10)
@@ -306,7 +306,7 @@ def test_atualizador_ax_untrusted_nao_quebra_nem_vaza_proveniencia(monkeypatch):
     rt.close()
     out = str(val)
     assert "ATUALIZACAO_DISPONIVEL" in out
-    assert "atual=0.7.1" in out and "ultima=v0.9.0" in out and "nova=sim" in out
+    assert "atual=0.7.2" in out and "ultima=v0.9.0" in out and "nova=sim" in out
     assert "<script>" not in out and "<b>" not in out
     assert "git pull --ff-only" in out  # comando manual; nunca executado
 

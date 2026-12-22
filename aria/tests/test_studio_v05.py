@@ -701,7 +701,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.7.1 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.2 · Local" in html
     assert ".duet-sb {" in css and "width: 286px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
