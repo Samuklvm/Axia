@@ -148,15 +148,15 @@ def test_ui_frameless_topbar_controles_nativos_e_referencia_v06():
     assert "Mako Studio — Axia Gen-6" in html
 
     # CSS: topbar var 44px + drag/no-drag + controles ocultos no browser (aparecem em body.pywebview-host)
-    assert "--topbar-h: 44px;" in css
+    assert "--topbar-h: 45px;" in css
     assert ".topbar {" in css and "height: var(--topbar-h);" in css
     assert ".topbar.window-bar { -webkit-app-region: drag; }" in css
     assert "-webkit-app-region: no-drag;" in css
     assert ".win-controls { display: none;" in css and "body.pywebview-host .win-controls { display: inline-flex; }" in css
     assert ".win-btn.win-close:hover" in css and "var(--red)" in css
-    assert "--bg-app: #141413;" in css and "--accent: #6CB8C6;" in css
-    assert "--bg-sidebar: #0F0F0E;" in css and "--text-primary: #F0EEE6;" in css
-    assert "--sidebar-w: 286px;" in css and "--sidebar-rail: 56px;" in css
+    assert "--bg-app: #191919;" in css and "--accent: #6CB8C6;" in css
+    assert "--bg-sidebar: #1F1F1F;" in css and "--text-primary: rgba(255, 255, 255, 0.93);" in css
+    assert "--sidebar-w: 288px;" in css and "--sidebar-rail: 56px;" in css
 
     # JS: controles nativos via bridge pywebview + compat window.janela + duplo clique + sidebar colapsável
     for needle in (

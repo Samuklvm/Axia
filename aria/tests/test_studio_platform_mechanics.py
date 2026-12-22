@@ -125,8 +125,8 @@ def test_aria_studio_ax_check_e_tipografia_editorial_completa():
     assert ".aria-prose {" in css and "font-family: var(--font-response);" in css
     assert ".msg-user-bubble {" not in css or ".user-bubble {" in css
     assert ".hitl-card {" in css and ".chk-card {" in css
-    assert "--bg-app: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css and "--accent: #6CB8C6;" in css
-    assert "--text-primary: #F0EEE6;" in css and "--text-secondary: #A09F9A;" in css
+    assert "--bg-app: #191919;" in css and "--bg-sidebar: #1F1F1F;" in css and "--accent: #6CB8C6;" in css
+    assert "--text-primary: rgba(255, 255, 255, 0.93);" in css and "--text-secondary: rgba(255, 255, 255, 0.57);" in css
     assert "backdrop-filter" not in css and "transition: all" not in css
     # rodapé + versão + topbar/composer de referência
     assert "Mako Studio — Axia Gen-6" in html and "Projeto Axia · Gen-6" in html

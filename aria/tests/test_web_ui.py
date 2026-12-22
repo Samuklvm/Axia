@@ -74,10 +74,10 @@ def test_compiled_ui_served_with_portal_dbsp_runtime(server):
 
     css = _get(base, "/portal.css")
     assert css.status_code == 200 and "text/css" in css.headers.get("Content-Type", "")
-    assert "#141413" in css.text and "#6CB8C6" in css.text
-    assert "--bg-app: #141413;" in css.text
+    assert "#191919" in css.text and "#6CB8C6" in css.text
+    assert "--bg-app: #191919;" in css.text
     assert "--accent: #6CB8C6;" in css.text
-    assert "Anthropic Serif" in css.text and "--sidebar-w: 286px;" in css.text
+    assert "Anthropic Serif" in css.text and "--sidebar-w: 288px;" in css.text
 
     js = _get(base, "/portal.js")
     assert js.status_code == 200
@@ -311,9 +311,9 @@ def test_referencia_v06_ux_wallpaper_flyout_threads_duet_e_settings(server):
     assert 'id="atmos-root"' not in html and "--atmos-img" not in css
     assert "backdrop-filter" not in css and "transition: all" not in css
     assert "radial-gradient" not in css and "conic-gradient" not in css
-    assert "--bg-app: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
-    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.13);" in css
-    assert "--sidebar-w: 286px;" in css and "--sidebar-rail: 56px;" in css and "--topbar-h: 44px;" in css
+    assert "--bg-app: #191919;" in css and "--bg-sidebar: #1F1F1F;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.14);" in css
+    assert "--sidebar-w: 288px;" in css and "--sidebar-rail: 56px;" in css and "--topbar-h: 45px;" in css
     assert ".wallpaper-layer {" in css and ".wallpaper-layer.is-active { display: block; }" in css
     assert ".wallpaper-veil {" in css and ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     assert "#portal-root { width: 100%; height: 100%; }" in css

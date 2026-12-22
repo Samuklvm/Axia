@@ -426,10 +426,10 @@ def test_wallpaper_local_mesh_projetos_e_auditoria_estatica_html_servido(app_v06
     # auditoria estática: 0 transition: all, 0 backdrop-filter, #6CB8C6 padrão e fontes do Claude
     assert "transition: all" not in html and "transition: all" not in css and "transition: all" not in js
     assert "backdrop-filter" not in html and "backdrop-filter" not in css and "backdrop-filter" not in js
-    assert "--bg-app: #141413;" in css and "--accent: #6CB8C6;" in css
+    assert "--bg-app: #191919;" in css and "--accent: #6CB8C6;" in css
     assert "Anthropic Serif" in css and "Source Serif 4" in css and "Anthropic Sans" in css
     assert "Source Sans 3" in css and "Atkinson Hyperlegible Next" in css and "JetBrains Mono" in css
-    assert "--sidebar-w: 286px;" in css and "--sidebar-rail: 56px;" in css
+    assert "--sidebar-w: 288px;" in css and "--sidebar-rail: 56px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     assert 'href="/portal.css"' in html and 'src="/portal.js"' in html
     assert 'id="portal-root" data-app="AriaStudio"' in html and 'id="view-settings"' in html

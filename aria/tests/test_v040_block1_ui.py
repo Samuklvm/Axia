@@ -110,10 +110,10 @@ def test_ui_referencia_v06_layout_exato_e_motores_reais():
     assert "linear-gradient" not in css[:thr]
     blk = css.index(".think-shimmer {")
     assert "linear-gradient" in css[blk:css.index("}", blk)]
-    for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--bg-surface: #1C1C1A;",
-                  "--accent: #6CB8C6;", "--accent-soft: rgba(108, 184, 198, 0.13);",
-                  "--text-primary: #F0EEE6;", "--text-secondary: #A09F9A;", "--text-muted: #6F6F69;",
-                  "--sidebar-w: 286px;", "--sidebar-rail: 56px;", "--topbar-h: 44px;",
+    for token in ("--bg-app: #191919;", "--bg-sidebar: #1F1F1F;", "--bg-surface: #262626;",
+                  "--accent: #6CB8C6;", "--accent-soft: rgba(108, 184, 198, 0.14);",
+                  "--text-primary: rgba(255, 255, 255, 0.93);", "--text-secondary: rgba(255, 255, 255, 0.57);", "--text-muted: rgba(255, 255, 255, 0.45);",
+                  "--sidebar-w: 288px;", "--sidebar-rail: 56px;", "--topbar-h: 45px;",
                   '--font-anthropic-serif: "Anthropic Serif", "Source Serif 4", Georgia, serif;',
                   '--font-anthropic-sans: "Anthropic Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;',
                   '--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;'):
@@ -127,7 +127,7 @@ def test_ui_referencia_v06_layout_exato_e_motores_reais():
     assert ".duet-sb {" in css and "width: 286px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
-    assert "position: fixed;" in pblk and "background-color: #1C1C1A;" in pblk
+    assert "position: fixed;" in pblk and "background-color: #303030;" in pblk
     assert ".portal-pop { z-index: var(--z-popover);" in css
     assert ".portal-fly { z-index: var(--z-flyout);" in css
     assert ".duet-overlay {" in css and "z-index: var(--z-duet);" in css and "background-color: #0D0D0C;" in css
@@ -189,7 +189,7 @@ def test_v060_referencia_tokens_fontes_sidebar_e_duet_sem_regressao():
     compiled = compile_portal_program(parse_file(STUDIO_AX), source=src, source_name=str(STUDIO_AX))
     html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
     # paleta/fontes do Claude Dec/2026 (referência) preservadas
-    for tok in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;",
+    for tok in ("--bg-app: #191919;", "--bg-sidebar: #1F1F1F;", "--accent: #6CB8C6;",
                 "Anthropic Serif", "Source Serif 4", "Anthropic Sans", "Source Sans 3",
                 "Atkinson Hyperlegible Next", "JetBrains Mono"):
         assert tok in css, tok

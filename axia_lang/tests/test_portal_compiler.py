@@ -107,11 +107,11 @@ def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_pat
     assert 'href="/portal.css"' in html and 'src="/portal.js"' in html
 
     # CSS com os tokens exatos da referência Claude Dec/2026 (Obsidiana #141413 + Ciano Suave #6CB8C6)
-    assert "--bg-app: #141413;" in css and "--bg-sidebar: #0F0F0E;" in css
-    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.13);" in css
-    assert "--text-primary: #F0EEE6;" in css and "--text-secondary: #A09F9A;" in css
-    assert "--amber: #D4A14A;" in css and "--green: #639922;" in css and "--red: #D9736C;" in css
-    assert '--sidebar-w: 286px;' in css and "Anthropic Serif" in css and "JetBrains Mono" in css
+    assert "--bg-app: #191919;" in css and "--bg-sidebar: #1F1F1F;" in css
+    assert "--accent: #6CB8C6;" in css and "--accent-soft: rgba(108, 184, 198, 0.14);" in css
+    assert "--text-primary: rgba(255, 255, 255, 0.93);" in css and "--text-secondary: rgba(255, 255, 255, 0.57);" in css
+    assert "--amber: #D4A14A;" in css and "--green: #639922;" in css and "--red: #F17778;" in css
+    assert '--sidebar-w: 288px;' in css and "Anthropic Serif" in css and "JetBrains Mono" in css
     assert "backdrop-filter" not in css and "transition: all" not in css
     assert ".portal-pop, .portal-fly {" in css and ".duet-overlay {" in css and ".modal-bg {" in css
 

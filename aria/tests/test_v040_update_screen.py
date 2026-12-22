@@ -98,7 +98,7 @@ def test_ui_referencia_v06_e_backend_de_updates_4_idiomas():
     for token in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
                   "Boa noite, Samuel", "Mako Studio — Axia Gen-6"):
         assert token in html, token
-    for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;",
+    for token in ("--bg-app: #191919;", "--bg-sidebar: #1F1F1F;", "--accent: #6CB8C6;",
                   ".portal-pop, .portal-fly {", ".duet-overlay {"):
         assert token in css, token
     assert "update-overlay" not in html and "update-modal" not in html

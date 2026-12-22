@@ -2228,7 +2228,7 @@ portal AriaStudio {
           <!-- CLAUDE-STYLE COMBINED MODEL + EFFORT SELECTOR + PERMISSION PILL -->
           <button class="sub-pill" id="btnModelPick" title="Escolher modelo e nível de raciocínio">
             <span id="lblModel" style="color:var(--text-primary);font-weight:500;">Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)</span>
-            <span id="lblEffort" style="color:var(--text-secondary);">Automático</span>
+            <span id="lblEffort" style="color:var(--text-secondary);"></span>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <button class="sub-pill" id="btnPermPick" title="Modo de permissão">

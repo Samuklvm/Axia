@@ -259,3 +259,49 @@ print(json.dumps({{"ok": res["ok"], "rss_mb": round(rss, 2), "rss_pico_mb": res[
     data = json.loads(r.stdout.strip().splitlines()[-1])
     assert data["ok"] is True and data["tokens"] == 4
     assert data["rss_pico_mb"] <= 200.0 and data["rss_mb"] <= 200.0
+
+
+def test_comprimir_streaming_moe_bit_exact_fast_diagnostics():
+    """Otimização de diagnóstico amostrado no Pass 2 deve emitir bytes 100% bit-a-bit idênticos (SHA-256 == SHA-256)."""
+    import hashlib
+    from axia_forge import sc_slbf_delta as SC
+
+    rng = np.random.default_rng(77)
+    n_esp = 72
+    shape = (128, 64)
+    mats = [rng.standard_normal(shape).astype(np.float32) * (1.0 + 0.08 * (i % 5)) for i in range(n_esp)]
+    raw_secs = [SC.T0.quantizar_mxfp4_e2m1(m) for m in mats]
+    raw_bytes = {i: int(raw_secs[i]["bytes"]) for i in range(n_esp)}
+
+    def _digest(records):
+        h = hashlib.sha256()
+        for eid, tipo, payload, meta in records:
+            h.update(f"{eid}|{tipo}|{json.dumps(meta, sort_keys=True)}".encode())
+            for k in sorted(payload.keys()):
+                v = payload[k]
+                if isinstance(v, dict):
+                    for sk in sorted(v.keys()):
+                        sv = v[sk]
+                        if isinstance(sv, (bytes, bytearray)):
+                            h.update(sk.encode() + b":" + bytes(sv))
+                        elif isinstance(sv, np.ndarray):
+                            h.update(sk.encode() + b":" + sv.tobytes())
+                        else:
+                            h.update(f"{sk}:{sv}".encode())
+                else:
+                    h.update(f"{k}:{v}".encode())
+        return h.hexdigest()
+
+    rec_full, rec_fast = [], []
+    r1 = SC.SCSLBFDelta("72gib").comprimir_streaming_moe(
+        list(range(n_esp)), lambda i: mats[i].copy(), lambda i: raw_secs[i], shape,
+        super_top_k=4, K_bases=8, M_residual=40, rank=8, raw_bytes_by_id=raw_bytes,
+        emitir=lambda *a: rec_full.append(a), diagnostic_sample_every=1,
+    )
+    r2 = SC.SCSLBFDelta("72gib").comprimir_streaming_moe(
+        list(range(n_esp)), lambda i: mats[i].copy(), lambda i: raw_secs[i], shape,
+        super_top_k=4, K_bases=8, M_residual=40, rank=8, raw_bytes_by_id=raw_bytes,
+        emitir=lambda *a: rec_fast.append(a), diagnostic_sample_every=16,
+    )
+    assert _digest(rec_full) == _digest(rec_fast)
+    assert r1["bytes"] == r2["bytes"] and r1["bpw_fatores_medio"] == r2["bpw_fatores_medio"]

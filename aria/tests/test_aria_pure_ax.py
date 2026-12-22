@@ -98,7 +98,7 @@ def test_aria_studio_compila_portal_com_referencia_e_modulos():
     for tok in ('id="portal-root"', 'id="duetOverlay"', 'id="view-settings"', 'id="portalFly"',
                 'id="composerTa"', "Boa noite, Samuel", "Mako Studio — Axia Gen-6"):
         assert tok in html_ui, tok
-    for tok in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--accent: #6CB8C6;", ".portal-pop, .portal-fly {"):
+    for tok in ("--bg-app: #191919;", "--bg-sidebar: #1F1F1F;", "--accent: #6CB8C6;", ".portal-pop, .portal-fly {"):
         assert tok in css_ui, tok
     for tok in ("/api/settings", "/api/mesh/machines/", "/api/projects/proj_axia/threads", "/api/duet/feed",
                 "/api/chat/stream", "/api/files/ingest", "/api/media/fluxoav", "/api/sarif/ingest", "/api/chronoboot/"):

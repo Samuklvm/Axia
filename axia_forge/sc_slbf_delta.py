@@ -203,12 +203,16 @@ def fatorar_residuo(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
 
 
 def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
-                         seed: int = 6501, block: int = 64) -> Dict[str, Any]:
+                         seed: int = 6501, block: int = 64,
+                         compute_reconstruction: bool = True) -> Dict[str, Any]:
     """Fatoração residual rápida (float32 BLAS) + T-CSD 0-MUL ternário (~1,7 bpw) + rANS.
 
     Mesmo pipeline matemático de `fatorar_residuo` (branqueamento diagonal S_e,
     Randomized Range Finder q=1 p=8, Bilinear Gauge Fixing por QR), porém com matrizes
     em float32 e seções L/R codificadas com `T0.quantizar_tcsd_ternario` em vez de MXFP4.
+    Quando `compute_reconstruction=False`, omite apenas a decodificação/reconstrução
+    diagnóstica `Ld @ Rd` (os bytes `secao_L` e `secao_R` emitidos permanecem 100%
+    bit-a-bit idênticos).
     """
     D = np.asarray(Delta, dtype=np.float32)
     m, n = D.shape
@@ -233,12 +237,16 @@ def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
     Lw = (s[:, None] * Lfix).astype(np.float32)
     sec_L = T0.quantizar_tcsd_ternario(Lw, block=block)
     sec_R = T0.quantizar_tcsd_ternario(Rfix, block=block)
-    Ld = T0.decodificar_tcsd_ternario(sec_L)
-    Rd = T0.decodificar_tcsd_ternario(sec_R)
-    rec = (Ld @ Rd).astype(np.float32)
-    dif = (D - rec).astype(np.float32)
-    normD = float(np.sqrt(np.dot(D.reshape(-1), D.reshape(-1))))
-    normE = float(np.sqrt(np.dot(dif.reshape(-1), dif.reshape(-1))))
+    rec: Optional[np.ndarray] = None
+    erro_rel: Optional[float] = None
+    if compute_reconstruction:
+        Ld = T0.decodificar_tcsd_ternario(sec_L)
+        Rd = T0.decodificar_tcsd_ternario(sec_R)
+        rec = (Ld @ Rd).astype(np.float32)
+        dif = (D - rec).astype(np.float32)
+        normD = float(np.sqrt(np.dot(D.reshape(-1), D.reshape(-1))))
+        normE = float(np.sqrt(np.dot(dif.reshape(-1), dif.reshape(-1))))
+        erro_rel = normE / max(normD, 1e-12)
     bytes_fatores = int(sec_L["bytes"] + sec_R["bytes"])
     n_el = int(Lw.size + Rfix.size)
     return {"L": Lw, "R": Rfix, "rank": r_eff,
@@ -247,7 +255,7 @@ def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
             "reconstrucao": rec, "bytes": bytes_fatores,
             "codec": "T-CSD-0MUL-ternary-rANS", "secao_L": sec_L, "secao_R": sec_R,
             "bpw": round(bytes_fatores * 8.0 / max(1, n_el), 3),
-            "erro_relativo": normE / max(normD, 1e-12),
+            "erro_relativo": erro_rel,
             "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
 
 
@@ -735,7 +743,8 @@ class SCSLBFDelta:
                                 watchdog_every: int = 16,
                                 pause_check_fn: Any = None,
                                 decode_fp16: bool = True,
-                                cool_sleep_s: float = 0.0) -> Dict[str, Any]:
+                                cool_sleep_s: float = 0.0,
+                                diagnostic_sample_every: Optional[int] = None) -> Dict[str, Any]:
         """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
 
         - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
@@ -859,6 +868,11 @@ class SCSLBFDelta:
         bpw_list: List[float] = []
         factors_summary: List[Dict[str, Any]] = []
         _proj_chunk = 1 << 20  # 1M elementos (~4 MiB por bloco) -> nunca duplica bases_f16 inteira
+        # Amostragem diagnóstica bit-exata: nunca altera 1 único bit dos pesos emitidos
+        # (em n_esp < 64 mede 100% dos especialistas; em MoE real 896 mede 1 a cada 16 + último).
+        diag_step = (int(diagnostic_sample_every) if diagnostic_sample_every is not None
+                     else (16 if n_esp >= 64 else 1))
+        diag_sampled = 0
         for idx_e, eid in enumerate(ids):
             if ram_watchdog is not None and (idx_e % wd_step == 0):
                 ram_watchdog.check("COMPRESS_PASS2", f"expert {idx_e + 1}/{n_esp}", pause_check_fn=pause_check_fn)
@@ -880,9 +894,12 @@ class SCSLBFDelta:
                     on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
                                  "expert_id": eid, "bytes_acumulados": int(super_bytes + bases_bytes)})
                 continue
+            is_factor = eid in factor_set
+            want_diag = (diag_step <= 1) or (idx_e % diag_step == 0) or (idx_e == n_esp - 1)
             W_raw = read_expert(eid)
             flat = np.asarray(W_raw, dtype=np.float32).reshape(-1)
             del W_raw
+            aprox: Optional[np.ndarray] = None
             if K_eff > 0:
                 alpha = np.zeros(K_eff, dtype=np.float64)
                 for _off in range(0, d, _proj_chunk):
@@ -891,32 +908,46 @@ class SCSLBFDelta:
                 g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
                 q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
                 alpha_real = alpha_deq * g_alpha
-                alpha_f32 = alpha_real.astype(np.float32)
-                aprox = np.empty(d, dtype=np.float32)
-                for _off in range(0, d, _proj_chunk):
-                    _end = min(d, _off + _proj_chunk)
-                    aprox[_off:_end] = alpha_f32 @ bases_f16[:, _off:_end].astype(np.float32)
+                if is_factor or want_diag:
+                    alpha_f32 = alpha_real.astype(np.float32)
+                    aprox = np.empty(d, dtype=np.float32)
+                    for _off in range(0, d, _proj_chunk):
+                        _end = min(d, _off + _proj_chunk)
+                        aprox[_off:_end] = alpha_f32 @ bases_f16[:, _off:_end].astype(np.float32)
             else:
                 g_alpha = 1.0
                 q_codes = np.zeros(0, dtype=np.int8)
                 alpha_real = np.zeros(0, dtype=np.float64)
-                aprox = np.zeros(d, dtype=np.float32)
+                if is_factor or want_diag:
+                    aprox = np.zeros(d, dtype=np.float32)
             n_alpha = int(K_eff + 4)
             alpha_bytes_total += n_alpha
-            if eid in factor_set:
-                resid = flat - aprox
-                fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
-                                           seed=semente + idx_e, block=64)
-                del resid
+            rec: Optional[np.ndarray] = None
+            if is_factor:
+                assert aprox is not None
+                if want_diag:
+                    resid = flat - aprox
+                    fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
+                                               seed=semente + idx_e, block=64,
+                                               compute_reconstruction=True)
+                    del resid
+                    aprox += fac["reconstrucao"].reshape(-1)
+                    rec = aprox
+                else:
+                    # Subtração in-place IEEE-754 float32: bit-exata a `flat - aprox`, poupa 44 MB/exp
+                    flat -= aprox
+                    del aprox
+                    aprox = None
+                    fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                               seed=semente + idx_e, block=64,
+                                               compute_reconstruction=False)
                 fb = int(fac["bytes"])
                 residual_bytes += fb
                 n_factor_done += 1
                 bpw_list.append(float(fac["bpw"]))
-                aprox += fac["reconstrucao"].reshape(-1)
-                rec = aprox
                 factors_summary.append({"expert_id": eid, "rank": int(fac["rank"]), "bytes": fb,
                                         "bpw": float(fac["bpw"]),
-                                        "erro_relativo": float(fac["erro_relativo"]),
+                                        "erro_relativo": (float(fac["erro_relativo"]) if fac.get("erro_relativo") is not None else None),
                                         "gauge_parametros_removidos": int(fac["gauge"]["parametros_redundantes_removidos"])})
                 if emitir:
                     emitir(eid, "factor", {"secao_L": fac["secao_L"], "secao_R": fac["secao_R"],
@@ -935,12 +966,14 @@ class SCSLBFDelta:
                                          "best": int(np.argmax(np.abs(alpha_real))) if K_eff else 0},
                            {"bytes": n_alpha + 8, "shape": list(shape_t)})
                 secoes_meta.append({"id": eid, "tipo": "tail", "bytes": n_alpha + 8})
-            # métricas float32 (dot BLAS)
-            ss_x += float(np.dot(flat, flat))
-            dot_xy += float(np.dot(flat, rec))
-            ss_rec += float(np.dot(rec, rec))
-            flat -= rec
-            ss_e += float(np.dot(flat, flat))
+            if want_diag and rec is not None:
+                # métricas float32 (dot BLAS)
+                diag_sampled += 1
+                ss_x += float(np.dot(flat, flat))
+                dot_xy += float(np.dot(flat, rec))
+                ss_rec += float(np.dot(rec, rec))
+                flat -= rec
+                ss_e += float(np.dot(flat, flat))
             del flat, rec, aprox
             if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
                 on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,

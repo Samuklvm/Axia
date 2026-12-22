@@ -143,7 +143,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
 
     # 2) popovers/flutuantes fixos e opacos (sem sobrepor sidebar) + Duet 419px
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
-    assert "position: fixed;" in pblk and "background-color: #1C1C1A;" in pblk
+    assert "position: fixed;" in pblk and "background-color: #303030;" in pblk
     assert ".portal-pop { z-index: var(--z-popover);" in css
     assert ".portal-fly { z-index: var(--z-flyout);" in css
     duet = css.index(".duet-overlay {"); dblk = css[duet:css.index("}", duet)]
@@ -154,14 +154,14 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert ".duet-sb {" in css and "width: 286px;" in css
 
     # 3) paleta/fontes/larguras da referência (zero blur/transition-all; sem gradiente no fundo padrão)
-    for token in ("--bg-app: #141413;", "--bg-sidebar: #0F0F0E;", "--bg-surface: #1C1C1A;",
-                  "--bg-surface-hover: #242421;", "--bg-code: #0D0D0C;",
-                  "--border-subtle: rgba(255, 255, 255, 0.08);", "--border-strong: rgba(255, 255, 255, 0.14);",
-                  "--text-primary: #F0EEE6;", "--text-secondary: #A09F9A;", "--text-muted: #6F6F69;",
-                  "--accent: #6CB8C6;", "--accent-soft: rgba(108, 184, 198, 0.13);",
-                  "--accent-border: rgba(108, 184, 198, 0.30);", "--amber: #D4A14A;",
-                  "--green: #639922;", "--red: #D9736C;",
-                  "--sidebar-w: 286px;", "--sidebar-rail: 56px;", "--topbar-h: 44px;",
+    for token in ("--bg-app: #191919;", "--bg-sidebar: #1F1F1F;", "--bg-surface: #262626;",
+                  "--bg-surface-hover: #303030;", "--bg-code: #151515;",
+                  "--border-subtle: rgba(255, 255, 255, 0.06);", "--border-strong: rgba(255, 255, 255, 0.14);",
+                  "--text-primary: rgba(255, 255, 255, 0.93);", "--text-secondary: rgba(255, 255, 255, 0.57);", "--text-muted: rgba(255, 255, 255, 0.45);",
+                  "--accent: #6CB8C6;", "--accent-soft: rgba(108, 184, 198, 0.14);",
+                  "--accent-border: rgba(108, 184, 198, 0.34);", "--amber: #D4A14A;",
+                  "--green: #639922;", "--red: #F17778;",
+                  "--sidebar-w: 288px;", "--sidebar-rail: 56px;", "--topbar-h: 45px;",
                   '--font-anthropic-serif: "Anthropic Serif", "Source Serif 4", Georgia, serif;',
                   '--font-anthropic-sans: "Anthropic Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;',
                   '--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;'):
@@ -292,7 +292,7 @@ def test_portal_server_serve_assets_biome_e_spa_settings_v06():
         assert "function initStudio" in js and "function setupFramelessShell" in js
         assert "function bootBackend" in js and "function renderSettingsPage" in js
         css = requests.get(base + "/portal.css", timeout=10).text
-        assert "--bg-app: #141413;" in css and "--accent: #6CB8C6;" in css
+        assert "--bg-app: #191919;" in css and "--accent: #6CB8C6;" in css
         assert "--atmos-img" not in css
         prog = requests.get(base + "/api/progress", timeout=10).json()
         assert prog["ok"] is True and "etapa" in prog and "detalhe" in prog

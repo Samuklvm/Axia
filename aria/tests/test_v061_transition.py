@@ -186,7 +186,7 @@ def test_v061_axia_up_isolado_tmp_path_e_paineis_reais(tmp_path):
                     "btnForgeTrigger", "btnNativeCheck", "0 MUL · 0 DIV", "renderScience"):
             assert tok in js, tok
         assert "transition: all" not in css and "backdrop-filter" not in css
-        assert "--bg-app: #141413;" in css and "--accent: #6CB8C6;" in css
+        assert "--bg-app: #191919;" in css and "--accent: #6CB8C6;" in css
         # isolamento: dados do runtime dentro de tmp_path (workdir), nunca no repo real
         assert (work / ".aria").exists() or (tmp_path / ".aria").exists()
     finally:
