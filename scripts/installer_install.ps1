@@ -53,7 +53,7 @@ if (-not (Test-Path $PayloadZip)) { throw "payload.zip nao encontrado em $Here" 
 
 Write-Host ""
 Write-Host "============================================================"
-Write-Host "  Instalador Axia + Aria Studio v$Version"
+Write-Host "  Instalador Axia + Mako Studio v$Version"
 Write-Host "============================================================"
 Write-Host "Destino: $InstallDir"
 Write-Host ""
@@ -139,17 +139,18 @@ if (-not $NoShortcuts) {
         $sc.WindowStyle = 1
         $sc.Save()
     }
-    $AriaExe = Join-Path $InstallDir "bin\aria.exe"
+    $MakoExe = Join-Path $InstallDir "bin\mako.exe"
+    if (-not (Test-Path $MakoExe)) { $MakoExe = Join-Path $InstallDir "bin\aria.exe" }
     $AxiaExe = Join-Path $InstallDir "bin\axia.exe"
     $Icon = Join-Path $InstallDir "app\aria\assets\aria_icon.ico"
     $WorkApp = Join-Path $InstallDir "app"
-    New-Sc -LnkPath (Join-Path $DesktopDir "Aria Studio.lnk") -Target $AriaExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Aria Studio - app desktop 100% Axia (.ax) + Axia Gen-3"
-    New-Sc -LnkPath (Join-Path $StartMenuDir "Aria Studio.lnk") -Target $AriaExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Aria Studio - app desktop 100% Axia (.ax)"
+    New-Sc -LnkPath (Join-Path $DesktopDir "Mako Studio.lnk") -Target $MakoExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Mako Studio - app desktop 100% Axia (.ax)"
+    New-Sc -LnkPath (Join-Path $StartMenuDir "Mako Studio.lnk") -Target $MakoExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Mako Studio - app desktop 100% Axia (.ax)"
     New-Sc -LnkPath (Join-Path $StartMenuDir "Axia (CLI).lnk") -Target $AxiaExe -Args "" -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Axia CLI (.ax): axia check | axia run | axia build-portal"
     $Uninst = Join-Path $InstallDir "app\scripts\uninstall_axia.ps1"
     $PsExe = Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.exe"
-    New-Sc -LnkPath (Join-Path $StartMenuDir "Desinstalar Axia.lnk") -Target $PsExe -Args ('-NoProfile -ExecutionPolicy Bypass -File "' + $Uninst + '"') -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Desinstalar Axia + Aria Studio"
-    Write-Host "      Atalhos: $DesktopDir\Aria Studio.lnk | $StartMenuDir"
+    New-Sc -LnkPath (Join-Path $StartMenuDir "Desinstalar Axia.lnk") -Target $PsExe -Args ('-NoProfile -ExecutionPolicy Bypass -File "' + $Uninst + '"') -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Desinstalar Axia + Mako Studio"
+    Write-Host "      Atalhos: $DesktopDir\Mako Studio.lnk | $StartMenuDir"
 
     if (-not $NoPath) {
         $BinDir = Join-Path $InstallDir "bin"
@@ -174,18 +175,25 @@ if (-not $KeepExtract) {
     Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }
 
-if ($env:AXIA_INSTALL_RELAUNCH -eq "1") {
+if ($env:AXIA_INSTALL_SILENT -ne "1") {
     try {
-        Start-Process -FilePath (Join-Path $InstallDir "bin\aria.exe") -WorkingDirectory (Join-Path $InstallDir "app") | Out-Null
-        Write-Host "Aria Studio relancado automaticamente apos a atualizacao."
+        $LaunchBin = Join-Path $InstallDir "bin\mako.exe"
+        if (-not (Test-Path $LaunchBin)) { $LaunchBin = Join-Path $InstallDir "bin\aria.exe" }
+        Start-Process -FilePath $LaunchBin -WorkingDirectory (Join-Path $InstallDir "app") | Out-Null
+        Write-Host "Mako Studio iniciado automaticamente."
+    } catch { }
+} elseif ($env:AXIA_INSTALL_RELAUNCH -eq "1") {
+    try {
+        Start-Process -FilePath (Join-Path $InstallDir "bin\mako.exe") -WorkingDirectory (Join-Path $InstallDir "app") | Out-Null
+        Write-Host "Mako Studio relancado automaticamente apos a atualizacao."
     } catch { }
 }
 
 Write-Host ""
 Write-Host "============================================================"
-Write-Host "  Axia + Aria Studio v$Version instalados com sucesso!"
+Write-Host "  Axia + Mako Studio v$Version instalados com sucesso!"
 Write-Host "  Pasta:   $InstallDir"
-Write-Host "  Aria:    $InstallDir\bin\aria.exe  (atalho 'Aria Studio')"
+Write-Host "  Mako:    $InstallDir\bin\mako.exe  (atalho 'Mako Studio')"
 Write-Host "  Axia:    $InstallDir\bin\axia.exe  (nova janela: axia --help)"
 Write-Host "  Modelo:  opcional em $InstallDir\app\.cache_models\*.gguf"
 Write-Host "============================================================"
