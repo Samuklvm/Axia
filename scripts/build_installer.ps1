@@ -90,8 +90,10 @@ Copy-Item -Force (Join-Path $exp2c "resultados\run_04\model_params_v4.npz") (Joi
 foreach ($bf in @("axia_q16_v6.dll", "kernel_axia_q16_v6.s", "euc_fp32.dll")) {
     $srcB = Join-Path $exp2c ("build\" + $bf)
     if (-not (Test-Path $srcB)) {
-        if ($bf -eq "axia_q16_v6.dll") {
+        if ($bf -eq "axia_q16_v6.dll" -or $bf -eq "kernel_axia_q16_v6.s") {
             & $Py (Join-Path $exp2c "src\build_native_v6.py") | Out-Null
+        } elseif ($bf -eq "euc_fp32.dll") {
+            & $Py (Join-Path $exp2c "src\build_native.py") | Out-Null
         }
     }
     if (Test-Path $srcB) { Copy-Item -Force $srcB (Join-Path $dst2c ("build\" + $bf)) }
@@ -100,20 +102,21 @@ foreach ($bf in @("axia_q16_v6.dll", "kernel_axia_q16_v6.s", "euc_fp32.dll")) {
 foreach ($f in @("README.md", "README.en.md", "README.zh-CN.md", "README.ja.md", "pyproject.toml", "requirements.txt")) {
     Copy-Item -Force (Join-Path $Root $f) (Join-Path $Payload ("app\" + $f))
 }
-Set-Content -Path (Join-Path $Payload "app\INSTALLER_VERSION.txt") -Value ("Axia + Aria Studio v" + $Version) -Encoding Ascii
+Set-Content -Path (Join-Path $Payload "app\INSTALLER_VERSION.txt") -Value ("Axia + Mako Studio v" + $Version) -Encoding Ascii
 
-Write-Host "[4/7] Compilando launchers nativos (axia.exe e aria.exe) com zig cc..."
+Write-Host "[4/7] Compilando launchers nativos (axia.exe, mako.exe e aria.exe) com zig cc..."
 $Zig = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $Zig)) { $Zig = $Py }
 & $Zig -m ziglang cc -O2 -municode -o (Join-Path $Payload "bin\axia.exe") (Join-Path $Root "scripts\installer_launcher_axia.c")
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar axia.exe" }
 & $Zig -m ziglang cc -O2 -municode "-Wl,--subsystem,windows" -o (Join-Path $Payload "bin\aria.exe") (Join-Path $Root "scripts\installer_launcher_aria.c")
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar aria.exe" }
+Copy-Item -Force (Join-Path $Payload "bin\aria.exe") (Join-Path $Payload "bin\mako.exe")
 Remove-Item -Force (Join-Path $Payload "bin\*.pdb") -ErrorAction SilentlyContinue
 
-Write-Host "[5/7] Validando Python embutido + axia_lang/aria/conectores antes de empacotar..."
+Write-Host "[5/7] Validando Python embutido + axia_lang/mako/aria/conectores antes de empacotar..."
 $EmbPy = Join-Path $Payload "python\python.exe"
-& $EmbPy -c "import sys, axia_lang, aria, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Aria', aria.__version__, 'cofre', SecretVault().backend)"
+& $EmbPy -c "import sys, axia_lang, mako, aria, axia_research, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Mako', mako.__version__, 'cofre', SecretVault().backend)"
 if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/aria/deps" }
 
 Write-Host "[6/7] Empacotando payload.zip e gerando SFX IExpress..."
@@ -155,7 +158,7 @@ $Sed = @(
     "DisplayLicense=",
     "FinishMessage=",
     ("TargetName=" + $TargetExe),
-    ("FriendlyName=Axia + Aria Studio v" + $Version),
+    ("FriendlyName=Axia + Mako Studio v" + $Version),
     "AppLaunched=cmd.exe /c install.cmd",
     "PostInstallCmd=<None>",
     "AdminQuietInstCmd=",

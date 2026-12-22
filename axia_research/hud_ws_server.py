@@ -400,6 +400,33 @@ class MinimalWSClient:
         self.url = url
         self.timeout = float(timeout)
         self._sock: Optional[socket.socket] = None
+        self._rx_buf = bytearray()
+
+    def _read_exact(self, n: int) -> bytes:
+        assert self._sock is not None
+        while len(self._rx_buf) < n:
+            chunk = self._sock.recv(max(4096, n - len(self._rx_buf)))
+            if not chunk:
+                raise ConnectionError("socket closed during WebSocket frame read")
+            self._rx_buf.extend(chunk)
+        out = bytes(self._rx_buf[:n])
+        del self._rx_buf[:n]
+        return out
+
+    def _decode_frame(self) -> Tuple[int, bytes]:
+        b1, b2 = self._read_exact(2)
+        opcode = b1 & 0x0F
+        masked = bool(b2 & 0x80)
+        length = b2 & 0x7F
+        if length == 126:
+            length = struct.unpack("!H", self._read_exact(2))[0]
+        elif length == 127:
+            length = struct.unpack("!Q", self._read_exact(8))[0]
+        mask_key = self._read_exact(4) if masked else b""
+        payload = self._read_exact(length) if length else b""
+        if masked and payload:
+            payload = bytes(b ^ mask_key[i & 3] for i, b in enumerate(payload))
+        return opcode, payload
 
     def connect(self) -> None:
         parsed = urlparse(self.url)
@@ -427,11 +454,15 @@ class MinimalWSClient:
                 s.close()
                 raise ConnectionError("WebSocket handshake failed: EOF")
             resp += chunk
-        status_line = resp.split(b"\r\n", 1)[0].decode("ascii", errors="replace")
+        sep_idx = resp.index(b"\r\n\r\n")
+        head_bytes = resp[:sep_idx]
+        leftover = resp[sep_idx + 4:]
+        status_line = head_bytes.split(b"\r\n", 1)[0].decode("ascii", errors="replace")
         if "101" not in status_line:
             s.close()
             raise ConnectionError(f"WebSocket handshake rejected: {status_line}")
         self._sock = s
+        self._rx_buf = bytearray(leftover)
 
     def send_text(self, text: str) -> None:
         if self._sock is None:
@@ -449,7 +480,7 @@ class MinimalWSClient:
             self._sock.settimeout(timeout)
         try:
             while True:
-                opcode, payload = decode_ws_frame(self._sock)
+                opcode, payload = self._decode_frame()
                 if opcode == 0x1:
                     return payload.decode("utf-8", errors="replace")
                 if opcode == 0x9:
