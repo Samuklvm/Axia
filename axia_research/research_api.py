@@ -43,6 +43,29 @@ def research_api(metodo: str, rota: str, corpo: str = "", *, workdir: Optional[s
     if r == "/api/gamesense/evaluate" and m == "POST":
         return json.dumps(gov.evaluate_once(), ensure_ascii=False)
 
+    # Conexão 1-clique com o Google Chrome + Extensão Mako Companion & HUD
+    if r == "/api/chrome/status":
+        from .chrome_launcher import chrome_status
+        return json.dumps(chrome_status(workdir=workdir), ensure_ascii=False)
+    if r == "/api/chrome/connect" and m == "POST":
+        from .chrome_launcher import chrome_connect_one_click
+        return json.dumps(
+            chrome_connect_one_click(
+                workdir=workdir,
+                launch_if_needed=bool(body.get("launch", True)),
+                start_url=str(body.get("url") or "https://www.google.com"),
+            ),
+            ensure_ascii=False,
+        )
+    if r == "/api/chrome/pause" and m == "POST":
+        from .chrome_launcher import chrome_toggle_pause
+        p = body.get("paused")
+        return json.dumps(chrome_toggle_pause(workdir=workdir, paused=None if p is None else bool(p)), ensure_ascii=False)
+    if r == "/api/chrome/shortcut" and m == "POST":
+        from .chrome_launcher import chrome_create_desktop_shortcut
+        desk = Path(body["desktop_dir"]) if body.get("desktop_dir") else None
+        return json.dumps(chrome_create_desktop_shortcut(workdir=workdir, desktop_dir=desk), ensure_ascii=False)
+
     if r == "/api/knowledge/dossiers":
         if m == "GET":
             return json.dumps({"ok": True, "dossiers": ks.list_dossiers(), "dbsp": ks.verify_dbsp_chain()}, ensure_ascii=False)

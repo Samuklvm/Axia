@@ -3924,6 +3924,15 @@ portal AriaStudio {
         const pill = (on) => `<span class="count-pill" style="border-color:${on ? 'var(--green)' : 'var(--accent)'};">${on ? 'Conectado' : 'Desconectado'}</span>`;
         const numTxt = (v, fb) => (v === undefined || v === null || v === '') ? fb : String(v);
         col.innerHTML = `${H2}
+          <div class="card" id="integrationMakoChromeCard">
+            <div class="set-row"><div><div class="set-lbl">Mako Chrome Companion &amp; HUD — Conexão 1-clique</div><div class="set-desc">Abre o Google Chrome com a extensão Mako já carregada automaticamente (sem precisar ir em chrome://extensions), mantém seus logins salvos, respeita --disable-gpu e oferece pausa instantânea.</div></div><span class="count-pill" id="makoChromePill">Verificando...</span></div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;">
+              <button class="btn-accent" id="btnMakoChromeConnect">Conectar ao meu Chrome (1 clique)</button>
+              <button class="btn-outline" id="btnMakoChromeShortcut">Criar atalho na Área de Trabalho</button>
+              <button class="btn-outline" id="btnMakoChromePause">Pausar Mako no Chrome</button>
+            </div>
+            <div class="set-desc" id="makoChromeStatusBox" style="font-family:var(--font-mono);white-space:pre-wrap;">—</div>
+          </div>
           <div class="card" id="integrationsVaultCard">
             <div class="set-row"><div><div class="set-lbl">Cofre Windows DPAPI + Segredo&lt;T&gt;</div><div class="set-desc">Tokens nunca em texto puro no repositório, em logs ou no prompt do modelo; bloqueados também na fronteira WIT. Cofre fora do repositório (${escapeHtml(String(cofre.backend || 'windows_dpapi'))}).</div></div><span class="count-pill" style="border-color:var(--green);">${cofre.dpapi_nativo ? 'DPAPI nativo ✓' : escapeHtml(String(cofre.backend || ''))}</span></div>
             <div class="set-row"><span class="set-lbl">Revogar todas as credenciais salvas</span><button class="btn-outline" id="btnRevokeAll" style="border-color:var(--red);color:var(--red);">Revogar tudo</button></div>
@@ -3991,6 +4000,40 @@ portal AriaStudio {
           if (msg) showToast(msg);
           syncEngModeChip();
           if (curRoute === 'settings' && (curSettingsSec === 'integrations' || curSettingsSec === 'plugins')) renderSettingsPage(curSettingsSec);
+        };
+        const refreshMakoChrome = async (msg) => {
+          const r = await API.get('/api/chrome/status');
+          if (r.ok && r.data && r.data.ok) {
+            const d = r.data;
+            const p = $('makoChromePill');
+            if (p) {
+              p.textContent = d.connected ? (d.paused ? 'Conectado (Pausado)' : 'Conectado ✓') : 'Pronto para conectar';
+              p.style.borderColor = d.connected ? 'var(--green)' : 'var(--accent)';
+            }
+            const b = $('makoChromeStatusBox');
+            if (b) b.textContent = msg || (d.connected ? ('Modo ativo: ' + d.mode + (d.ws_url ? ' · ' + d.ws_url : '')) : ('Chrome detectado: ' + (d.chrome_found ? 'sim' : 'não') + ' · clique em Conectar para abrir já com a extensão carregada.'));
+            const bp = $('btnMakoChromePause');
+            if (bp) bp.textContent = d.paused ? 'Retomar Mako no Chrome' : 'Pausar Mako no Chrome';
+          }
+        };
+        refreshMakoChrome();
+        $('btnMakoChromeConnect').onclick = async () => {
+          const r = await API.post('/api/chrome/connect', { launch: true });
+          const txt = (r.ok && r.data && r.data.mensagem) ? r.data.mensagem : ((r.data && r.data.erro) || 'Falha ao conectar Chrome');
+          showToast(txt);
+          await refreshMakoChrome(txt);
+        };
+        $('btnMakoChromeShortcut').onclick = async () => {
+          const r = await API.post('/api/chrome/shortcut', {});
+          const txt = (r.ok && r.data && r.data.mensagem) ? r.data.mensagem : ((r.data && r.data.erro) || 'Falha ao criar atalho');
+          showToast(txt);
+          await refreshMakoChrome(txt);
+        };
+        $('btnMakoChromePause').onclick = async () => {
+          const r = await API.post('/api/chrome/pause', {});
+          const txt = (r.ok && r.data && r.data.mensagem) ? r.data.mensagem : 'Estado de pausa atualizado';
+          showToast(txt);
+          await refreshMakoChrome(txt);
         };
         $('btnRevokeAll').onclick = async () => {
           const r = await API.post('/api/connectors/revoke_all', {});

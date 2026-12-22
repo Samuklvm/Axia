@@ -199,3 +199,27 @@ def test_phase3_api_lab_amplifier_e_self_upgrade(tmp_path, monkeypatch):
 
     su = json.loads(studio_api("GET", "/api/self_upgrade/status", "{}", workdir=tmp_path))
     assert su["ok"] is True and su["chronoboot_rollback"] is True
+
+    # Conexão 1-clique com o Chrome: status, dry-run connect, pausa e criação real de atalho .lnk em tmp_path
+    cs = json.loads(studio_api("GET", "/api/chrome/status", "{}", workdir=tmp_path))
+    assert cs["ok"] is True and "profile_dir" in cs
+
+    cc = json.loads(studio_api("POST", "/api/chrome/connect", json.dumps({"launch": False}), workdir=tmp_path))
+    assert cc["ok"] is True and cc["action"] in ("prepared_dry_run", "reused_existing_chrome")
+    if cc["action"] == "prepared_dry_run":
+        assert any("--load-extension=" in a for a in cc["command"])
+        assert "--disable-gpu" in cc["command"]
+        assert Path(cc["extension_dir"], "hud_config.json").exists()
+
+    cp = json.loads(studio_api("POST", "/api/chrome/pause", json.dumps({"paused": True}), workdir=tmp_path))
+    assert cp["ok"] is True and cp["paused"] is True
+    cp2 = json.loads(studio_api("POST", "/api/chrome/pause", json.dumps({"paused": False}), workdir=tmp_path))
+    assert cp2["ok"] is True and cp2["paused"] is False
+
+    sc = json.loads(studio_api("POST", "/api/chrome/shortcut", json.dumps({"desktop_dir": str(tmp_path / "desk")}), workdir=tmp_path))
+    if cs["chrome_found"]:
+        assert sc["ok"] is True and Path(sc["shortcut_path"]).exists()
+
+    # Garante que o botão 1-clique está presente na UI oficial .ax
+    ui_txt = (Path(__file__).resolve().parents[1] / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
+    assert "btnMakoChromeConnect" in ui_txt and "/api/chrome/connect" in ui_txt

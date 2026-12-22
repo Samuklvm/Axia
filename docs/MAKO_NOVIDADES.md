@@ -32,11 +32,12 @@ A extensão **`Mako Research HUD & Chrome Companion`** ([`axia_research/hud_exte
 - Corte seguro de texto (`<= 48 KiB`) + quarentena `TaintGuard` (`untrusted @ io.web`) no backend;
 - Botão **`Pausar Mako`** no popup da extensão trava qualquer ação instantaneamente em 1 clique.
 
-### 3 Modos Disponíveis
-1. **Extensão direto no seu Chrome normal (Recomendado para usar seus logins já abertos):**
-   - Abra `chrome://extensions` → ative **Modo do desenvolvedor** → clique em **Carregar sem compactação** → selecione a pasta [`axia_research/hud_extension/`](../axia_research/hud_extension/).
-2. **Conectar direto via CDP (`attach_chrome`) ou Perfil Persistente no `chrome.exe` (`chrome_persistent`):**
-   - Rode `mako chrome-info` para obter o comando/atalho pronto com `--remote-debugging-port=9222` e a extensão já carregada.
+### Conexão em 1 Clique Direto no Mako Studio (Recomendado)
+1. **Botão 1-Clique em `Configurações → Integrações` → `Conectar ao meu Chrome (1 clique)`:**
+   - Sobe automaticamente o servidor WebSocket local (`127.0.0.1`), sincroniza `hud_config.json` e abre o Google Chrome com a extensão **`Mako Chrome Companion & HUD`** já carregada automaticamente (`--load-extension`, `--disable-gpu`, `--remote-debugging-port=9222` e perfil persistente para seus logins ficarem salvos) — **zero passos manuais em `chrome://extensions`**.
+   - Também oferece botões de 1 clique para **Criar atalho `Mako Chrome` na Área de Trabalho** e **Pausar/Retomar Mako no Chrome**.
+2. **Extensão manual no seu Chrome já aberto (opcional):**
+   - Caso prefira injetar no perfil pessoal já aberto, carregue [`axia_research/hud_extension/`](../axia_research/hud_extension/) em `chrome://extensions`.
 3. **Modo Isolado (`isolated`):**
    - Usado por padrão em pesquisas limpas, testes automatizados e `EXP-038` (`0` cookies pessoais, `--disable-gpu`, `MAX_TABS = 2`).
 
