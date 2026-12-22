@@ -230,6 +230,7 @@ def chrome_create_desktop_shortcut(
             encoding="utf-8",
             errors="replace",
             timeout=15,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if r.returncode != 0 or not lnk_path.exists():
             return {"ok": False, "erro": (r.stderr or r.stdout or "falha ao criar .lnk").strip()}

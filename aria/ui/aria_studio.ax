@@ -4486,8 +4486,34 @@ portal AriaStudio {
       const q = (projQuery || '').trim().toLowerCase();
       const filtered = list.filter(p => (projTab === 'archived' ? p.arch : !p.arch))
         .filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q));
-      $('projectsGrid').innerHTML = filtered.map(p => `<div class="card is-click" data-op="${escapeHtml(p.id)}"><div class="set-row"><span class="set-lbl">${escapeHtml(p.name)}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${escapeHtml(p.desc)}</p><div class="set-row" style="margin-top:auto;"><span class="set-desc" style="font-family:var(--font-mono);">Verbatim-Δ · Orquestrador</span><span class="count-pill">${p.arch ? 'arquivado' : 'ativo'}</span></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum projeto encontrado neste filtro.</div></div>';
+      $('projectsGrid').innerHTML = filtered.map(p => `<div class="card is-click" data-op="${escapeHtml(p.id)}"><div class="set-row"><span class="set-lbl">${escapeHtml(p.name)}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${escapeHtml(p.desc || 'Workspace Mako Studio')}</p><div class="set-row" style="margin-top:auto;gap:6px;flex-wrap:wrap;"><span class="set-desc" style="font-family:var(--font-mono);">Verbatim-Δ · Orquestrador</span><div style="display:flex;gap:6px;align-items:center;"><button class="btn-outline" style="padding:3px 8px;font-size:11px;" data-arch-proj="${escapeHtml(p.id)}" data-arch-val="${p.arch ? '0' : '1'}">${p.arch ? 'Restaurar' : 'Arquivar'}</button><button class="btn-outline" style="padding:3px 8px;font-size:11px;border-color:var(--red);color:var(--red);" data-del-proj="${escapeHtml(p.id)}" data-del-name="${escapeHtml(p.name)}">Excluir</button></div></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum projeto encontrado neste filtro.</div></div>';
       $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = () => navigate('orchestrator'));
+      $('projectsGrid').querySelectorAll('[data-arch-proj]').forEach(b => b.onclick = async (ev) => {
+        ev.stopPropagation();
+        const pid = b.dataset.archProj;
+        const arq = b.dataset.archVal === '1';
+        const r = await API.post('/api/projects/' + encodeURIComponent(pid) + '/archive', { arquivado: arq });
+        if (r.ok && r.data && r.data.ok) {
+          backendProjects = r.data.projects || backendProjects;
+          showToast(arq ? 'Projeto arquivado' : 'Projeto restaurado');
+          renderProjects(projTab);
+        } else showToast('Falha ao atualizar projeto');
+      });
+      $('projectsGrid').querySelectorAll('[data-del-proj]').forEach(b => b.onclick = async (ev) => {
+        ev.stopPropagation();
+        const pid = b.dataset.delProj;
+        const pname = b.dataset.delName || pid;
+        openModal('Excluir projeto', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir o projeto <b>${escapeHtml(pname)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dpCancel">Cancelar</button><button class="btn-outline" id="dpOk" style="border-color:var(--red);color:var(--red);">Excluir projeto</button></div></div>`, 400, () => {
+          $('dpCancel').onclick = closeModal;
+          $('dpOk').onclick = async () => {
+            const r = await API.post('/api/projects/' + encodeURIComponent(pid) + '/delete', {});
+            if (r.ok && r.data && r.data.ok) {
+              backendProjects = r.data.projects || backendProjects.filter(x => x.id !== pid);
+              closeModal(); showToast('Projeto excluído'); renderProjects(projTab);
+            } else { closeModal(); showToast('Excluir: ' + ((r.data && r.data.erro) || 'falha')); }
+          };
+        });
+      });
     }
 
     function renderLibrary(tab) {
@@ -5203,10 +5229,18 @@ portal AriaStudio {
 
       $('btnProjPick').onclick = (e) => {
         e.stopPropagation();
-        openPortal(e.currentTarget, [
+        const activeProjs = (backendProjects && backendProjects.length ? backendProjects : [{ id: 'proj_axia', nome: 'Projeto Axia · Gen-6' }])
+          .filter(p => !p.arquivado);
+        const items = [
           { t: 'Sem projeto', fn: () => { $('lblProj').textContent = 'Projeto'; } },
-          { t: 'Projeto Axia · Gen-6', fn: () => { $('lblProj').textContent = 'Projeto Axia'; navigate('orchestrator'); } }
-        ], { above: true });
+          ...activeProjs.map(p => ({
+            t: p.nome || p.name || p.id,
+            fn: () => { $('lblProj').textContent = (p.nome || p.name || 'Projeto').slice(0, 22); navigate('orchestrator'); }
+          })),
+          { t: '+ Novo projeto', s: 'Criar workspace agora', fn: () => { if ($('btnNewProject')) $('btnNewProject').click(); } },
+          { t: 'Gerenciar projetos →', s: 'Criar, arquivar ou excluir', fn: () => navigate('projects') }
+        ];
+        openPortal(e.currentTarget, items, { above: true });
       };
 
       $('btnPermPick').onclick = (e) => {

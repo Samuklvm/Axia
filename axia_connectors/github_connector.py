@@ -111,7 +111,8 @@ class GitHubConnector:
             return {"instalado": False, "autenticado": False, "origem": "gh_cli",
                     "detalhe": "gh CLI não encontrado"}
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=8,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except Exception as exc:
             return {"instalado": True, "autenticado": False, "origem": "gh_cli",
                     "detalhe": f"falha ao executar gh: {type(exc).__name__}"}
@@ -125,7 +126,8 @@ class GitHubConnector:
         if cmd is None:
             return None
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=8,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except Exception:
             return None
         if r.returncode != 0:
@@ -518,7 +520,8 @@ class GitHubConnector:
             env.update(env_extra)
         try:
             r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=timeout, env=env)
+                               encoding="utf-8", errors="replace", timeout=timeout, env=env,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except Exception as exc:
             return {"ok": False, "returncode": -1, "stdout": "", "stderr": redigir_segredos(str(exc))}
         return {"ok": r.returncode == 0, "returncode": int(r.returncode),

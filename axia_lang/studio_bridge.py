@@ -199,7 +199,8 @@ def _extrair_texto(nome: str, data: bytes) -> Dict[str, Any]:
             with tempfile.TemporaryDirectory() as td:
                 fp = Path(td) / "in.pdf"; fp.write_bytes(data)
                 out = Path(td) / "out.txt"
-                r = subprocess.run([exe, str(fp), str(out)], capture_output=True, text=True, timeout=30)
+                r = subprocess.run([exe, str(fp), str(out)], capture_output=True, text=True, timeout=30,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 if r.returncode == 0 and out.exists():
                     return {"extraido": True, "extrator": "pdftotext", "texto": out.read_text(encoding="utf-8", errors="replace")}
         return {"extraido": False, "extrator": None,
@@ -472,19 +473,40 @@ def project_create(body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
     nome = str(body.get("nome") or body.get("name") or "").strip()[:100]
     if not nome:
         return {"ok": False, "erro": "nome do projeto obrigatorio"}
-    if not _db_path(workdir).exists():
-        return {"ok": False, "erro": "banco ainda nao inicializado; carregue /api/settings primeiro"}
     db = _db_load(workdir)
     projects = db.get("projects") or []
     pid = "proj_" + merkle_abt.blake3_hex((nome + str(time.time())).encode("utf-8"))[:8]
     proj = {"id": pid, "nome": nome, "descricao": str(body.get("descricao") or "")[:300],
             "instrucoes": str(body.get("instrucoes") or "Operar sob Tri-Guarda @cirurgico e @excelencia."),
-            "armazenamento_mb": 0.0, "criado_em": _now_str(), "pastas": [], "arquivos": []}
+            "armazenamento_mb": 0.0, "criado_em": _now_str(), "arquivado": False, "pastas": [], "arquivos": []}
     projects.append(proj)
     db["projects"] = projects
     ok = _db_save(db, workdir)
-    return {"ok": ok, "project": proj, "projects": [{"id": p.get("id"), "nome": p.get("nome"),
-                                                      "descricao": p.get("descricao")} for p in projects]}
+    return {"ok": ok, "project": proj, "projects": projects}
+
+
+def project_delete(pid: str, workdir: Any = None) -> Dict[str, Any]:
+    db = _db_load(workdir)
+    projects = db.get("projects") or []
+    kept = [p for p in projects if str(p.get("id")) != str(pid)]
+    if len(kept) == len(projects):
+        return {"ok": False, "erro": f"projeto {pid} nao encontrado"}
+    db["projects"] = kept
+    db["threads"] = [t for t in (db.get("threads") or []) if str(t.get("projeto_id")) != str(pid)]
+    ok = _db_save(db, workdir)
+    return {"ok": ok, "deleted_id": pid, "projects": kept}
+
+
+def project_archive(pid: str, arquivado: bool = True, workdir: Any = None) -> Dict[str, Any]:
+    db = _db_load(workdir)
+    projects = db.get("projects") or []
+    proj = next((p for p in projects if str(p.get("id")) == str(pid)), None)
+    if proj is None:
+        return {"ok": False, "erro": f"projeto {pid} nao encontrado"}
+    proj["arquivado"] = bool(arquivado)
+    db["projects"] = projects
+    ok = _db_save(db, workdir)
+    return {"ok": ok, "project": proj, "projects": projects}
 
 
 def project_context_patch(pid: str, body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
@@ -525,13 +547,14 @@ def _verificacao_real(objetivo: str, workdir: Any = None) -> Dict[str, Any]:
     except Exception:
         pass
     git_res = {"ok": False, "modificados": 0, "branch": ""}
+    _nw = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         r = subprocess.run(["git", "status", "--porcelain"], cwd=str(root), capture_output=True,
-                           text=True, timeout=12, encoding="utf-8", errors="replace")
+                           text=True, timeout=12, encoding="utf-8", errors="replace", creationflags=_nw)
         if r.returncode == 0:
             linhas = [ln for ln in (r.stdout or "").splitlines() if ln.strip()]
             rb = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=str(root),
-                                capture_output=True, text=True, timeout=8)
+                                capture_output=True, text=True, timeout=8, creationflags=_nw)
             git_res = {"ok": True, "modificados": len(linhas), "branch": (rb.stdout or "").strip()}
     except Exception:
         pass
@@ -872,9 +895,15 @@ def studio_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> 
     # conversations
     if path == "/api/conversations" and metodo.upper() == "GET":
         return json.dumps(conversations_list(workdir), ensure_ascii=False)
-    # projects create / context patch
+    # projects create / delete / archive / context patch
     if path == "/api/projects" and metodo.upper() == "POST":
         return json.dumps(project_create(body, workdir), ensure_ascii=False)
+    m_del = re.fullmatch(r"/api/projects/([^/]+)(?:/delete)?", path)
+    if m_del and (metodo.upper() == "DELETE" or (metodo.upper() == "POST" and path.endswith("/delete"))):
+        return json.dumps(project_delete(m_del.group(1), workdir), ensure_ascii=False)
+    m_arch = re.fullmatch(r"/api/projects/([^/]+)/archive", path)
+    if m_arch and metodo.upper() in ("POST", "PATCH"):
+        return json.dumps(project_archive(m_arch.group(1), bool(body.get("arquivado", True)), workdir), ensure_ascii=False)
     m = re.fullmatch(r"/api/projects/([^/]+)/context", path)
     if m and metodo.upper() in ("PATCH", "PUT", "POST"):
         return json.dumps(project_context_patch(m.group(1), body, workdir), ensure_ascii=False)

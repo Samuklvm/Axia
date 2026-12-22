@@ -180,6 +180,7 @@ def _detect_windows_drives_cim() -> List[Dict[str, Any]]:
         r = subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps],
             capture_output=True, text=True, timeout=30,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if r.returncode == 0 and (r.stdout or "").strip():
             rows = parse_cim_drives(r.stdout.strip())

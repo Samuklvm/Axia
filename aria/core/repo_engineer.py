@@ -81,7 +81,8 @@ def _git(args: List[str], cwd: Optional[Any] = None, timeout: float = 90.0) -> D
     env.setdefault("OMP_NUM_THREADS", "1")
     try:
         r = subprocess.run(["git"] + args, cwd=str(cwd) if cwd else None, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
+                           text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception as exc:
         return {"ok": False, "returncode": -1, "stdout": "", "stderr": redigir_segredos(str(exc))}
     return {"ok": r.returncode == 0, "returncode": int(r.returncode),

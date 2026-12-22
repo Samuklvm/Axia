@@ -29,7 +29,8 @@ def _resolver_token(explicito: Optional[str] = None) -> Tuple[Optional[str], str
     gh = shutil.which("gh")
     if gh:
         try:
-            r = subprocess.run([gh, "auth", "token"], capture_output=True, text=True, timeout=8)
+            r = subprocess.run([gh, "auth", "token"], capture_output=True, text=True, timeout=8,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if r.returncode == 0 and r.stdout.strip():
                 return r.stdout.strip().splitlines()[0], "gh_cli", True
         except Exception:
