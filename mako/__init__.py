@@ -5,7 +5,7 @@ GameSense, Memória Procedimental (Dossiês + Playbooks), Mako Lab e Self-Upgrad
 """
 from __future__ import annotations
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __brand__ = "Mako Studio"
 
 __all__ = ["__version__", "__brand__"]

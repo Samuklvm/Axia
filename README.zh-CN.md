@@ -14,10 +14,10 @@
 **基于 0-MUL 算术、形式化溯源与声明式 UI 的认知编程语言——以及 100% 由 Axia 构建的本地优先自主桌面生态 Mako Studio（原 Aria Studio）。**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.0.md"><img src="https://img.shields.io/badge/Release-v0.7.0-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.0"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.1.md"><img src="https://img.shields.io/badge/Release-v0.7.1-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.1"></a>
+  <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
-  <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
 </p>
 
 <p align="center">

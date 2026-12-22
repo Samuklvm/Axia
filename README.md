@@ -14,11 +14,11 @@
 **Linguagem de computação cognitiva 0-MUL com proveniência formal e UI declarativa — e o Mako Studio (ex-Aria Studio), ecossistema desktop autônomo local-first escrito 100% em Axia.**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.0.md"><img src="https://img.shields.io/badge/Release-v0.7.0-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.0"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.1.md"><img src="https://img.shields.io/badge/Release-v0.7.1-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.1"></a>
+  <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
   <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
-  <img src="https://img.shields.io/badge/GameSense-Turbo%20%C2%B7%20Moderado%20%C2%B7%20Jogo-8b5cf6?style=flat-square&labelColor=141413" alt="GameSense 3 Gears">
 </p>
 
 <p align="center">
@@ -62,7 +62,19 @@
 
 ---
 
-## 🚀 Destaque — v0.7.0: Mako Browser Study, HUD Editorial & GameSense (`EXP-038`)
+## 🚀 Destaque — v0.7.1: Mako Lab Cronometrado, Criatividade Pragmática & Self-Upgrade (`EXP-039`)
+
+> **Notas completas em 4 idiomas:** [`docs/RELEASE_NOTES_v0.7.1.md`](docs/RELEASE_NOTES_v0.7.1.md) · **Auditoria científica:** [`EXP-039 run_01`](experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md)
+
+| Pilar | Implementação v0.7.1 | Evidência Auditada (`EXP-039`) |
+| :--- | :--- | :--- |
+| **Mako Lab Cronometrado** | [`TimedMissionRunner`](axia_research/mission_runner.py): 4 fases (`0–35 / 35–75 / 75–90 / 90–100%`), micro-experimentos reais em sandbox, diário JSONL, checkpoint `90%` (`+1h/+3h/+6h/Encerrar`) e proteção anti-zumbi | `23h` parseado · `4/4` fases · PASS + FAIL honestos · anti-zumbi + DBSP OK |
+| **Amplificador Criativo** | [`IntentAmplifier`](mako/core/intent_amplifier.py): expansão em 4 etapas consultando Playbooks + Portão de Utilidade e Elegância (Uso Real + Atrito Zero + Anti-Slop + Viabilidade UMA) | `2/2` ideias pragmáticas aprovadas · `3/3` gimmicks/slop rejeitados |
+| **Self-Upgrade Governado** | [`SelfUpgradeOrchestrator`](mako/core/self_upgrade.py): `git worktree` isolado, Portão Duplo (Código + Olhos visual real com screenshot e auto-correção), `preview_pr` / `direct_release` sob mandato e rollback `ChronoBoot` | `0` erros JS · `0` HTTP 404 · auto-correção visual + rollback `digest_confere=True` |
+
+---
+
+## 🌐 Base v0.7.0 — Mako Browser Study, Chrome Companion HUD & GameSense (`EXP-038`)
 
 > **Notas completas em 4 idiomas:** [`docs/RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md) · **Auditoria científica:** [`EXP-038 run_01`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md)
 
@@ -143,6 +155,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Relatório |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-039`** | `v0.7.1` | Mako Lab Cronometrado (`4` fases + anti-zumbi), `IntentAmplifier` Anti-Slop, `Self-Upgrade` Worktree + Olhos Visual + `ChronoBoot` | **3/3 PASS** · `3/3` slop rejeitado · `0` JS/HTTP erros · rollback OK | [`conclusao.md`](experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md) |
 | **`EXP-038`** | `v0.7.0` | Browser Visível Isolado (`<=2` abas, `--disable-gpu`), HUD `< 250 ms`, `GameSense`, `KnowledgeStore` + `@excelencia v2` | **3/3 PASS** · WS **`< 1 ms`** · RSS Jogo **`~42 MiB`** · DBSP BLAKE3 OK | [`conclusao.md`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md) |
 | **`EXP-037`** | `v0.6.7` | Forja Anti-Crash (`seek/readinto`, RAM Watchdog `75%`, FP16, `≤4T`) + `kimi_k31_axpkg65` | **3/3 PASS** · RSS **`50,86 MiB`** · Tier-0 `cos ≥ 0,9931` · `896` experts | [`conclusao.md`](experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md) |
 | **`EXP-036`** | `v0.6.6` | Endurecimento Total: forja streaming real, `MX4Engine ≤ 200 MiB`, `/api/status < 50 ms`, DBSP, Mesh | **3/3 PASS** · `0` fallback sintético · CIM real | [`conclusao.md`](experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md) |

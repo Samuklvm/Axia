@@ -14,11 +14,11 @@
 **A 0-MUL cognitive programming language with formal provenance and declarative UI — and Mako Studio (formerly Aria Studio), its local-first autonomous desktop ecosystem written 100% in Axia.**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.0.md"><img src="https://img.shields.io/badge/Release-v0.7.0-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.0"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.1.md"><img src="https://img.shields.io/badge/Release-v0.7.1-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.1"></a>
+  <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
   <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
-  <img src="https://img.shields.io/badge/GameSense-Turbo%20%C2%B7%20Moderado%20%C2%B7%20Jogo-8b5cf6?style=flat-square&labelColor=141413" alt="GameSense">
 </p>
 
 <p align="center">
@@ -100,6 +100,7 @@ python scripts/run_all_tests.py
 
 | Experiment | Release | Verified Result | Report |
 | :--- | :---: | :--- | :--- |
+| **`EXP-039`** | `v0.7.1` | **3/3 PASS** · Timed 4-phase Lab + Anti-Zombie · 3/3 slop rejected · Worktree Eyes Gate + ChronoBoot rollback | [`conclusao.md`](experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md) |
 | **`EXP-038`** | `v0.7.0` | **3/3 PASS** · Visible browser `<=2` tabs · WS `< 1 ms` · Game-mode RSS `~42 MiB` | [`conclusao.md`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md) |
 | **`EXP-037`** | `v0.6.7` | **3/3 PASS** · Zero-mmap `seek/readinto` · 75% RAM Watchdog · Kimi RSS `50.86 MiB` | [`conclusao.md`](experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md) |
 | **`EXP-036`** | `v0.6.6` | **3/3 PASS** · Real streaming forge · `MX4Engine ≤ 200 MiB` · `/api/status < 50 ms` | [`conclusao.md`](experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md) |

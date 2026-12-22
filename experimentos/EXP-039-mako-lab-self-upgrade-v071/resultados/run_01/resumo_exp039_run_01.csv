@@ -1,0 +1,21 @@
+metrica,valor
+all_gates_ok,True
+gates_ok,3/3
+gates_pass,"['G1', 'G2', 'G3']"
+g1_parsed_hours,23.0
+g1_phases_count,4
+g1_experiments_passed,1
+g1_experiments_failed,1
+g1_auto_closed_anti_zombie,True
+g1_dbsp_chain_ok,True
+g2_steps_count,4
+g2_pragmatic_accepted,2
+g2_slop_gimmicks_rejected,3
+g3_code_gate_ok,True
+g3_eyes_gate_ok,True
+g3_eyes_fix_iterations,1
+g3_js_errors,0
+g3_http_errors,0
+g3_screenshot_captured,True
+g3_direct_without_mandate_blocked,True
+g3_chronoboot_rollback_ok,True

@@ -1,0 +1,72 @@
+{
+  "experiment": "EXP-039",
+  "version": "0.7.1",
+  "brand": "Mako Studio",
+  "ok": true,
+  "elapsed_s": 10.14,
+  "summary": {
+    "all_gates_ok": true,
+    "gates_ok": "3/3",
+    "gates_pass": [
+      "G1",
+      "G2",
+      "G3"
+    ],
+    "g1_parsed_hours": 23.0,
+    "g1_phases_count": 4,
+    "g1_experiments_passed": 1,
+    "g1_experiments_failed": 1,
+    "g1_auto_closed_anti_zombie": true,
+    "g1_dbsp_chain_ok": true,
+    "g2_steps_count": 4,
+    "g2_pragmatic_accepted": 2,
+    "g2_slop_gimmicks_rejected": 3,
+    "g3_code_gate_ok": true,
+    "g3_eyes_gate_ok": true,
+    "g3_eyes_fix_iterations": 1,
+    "g3_js_errors": 0,
+    "g3_http_errors": 0,
+    "g3_screenshot_captured": true,
+    "g3_direct_without_mandate_blocked": true,
+    "g3_chronoboot_rollback_ok": true
+  },
+  "g1": {
+    "ok": true,
+    "parsed_hours": 23.0,
+    "phases_visited": [
+      "exploring",
+      "hypothesizing",
+      "stress_testing",
+      "consolidating"
+    ],
+    "experiments_passed": 1,
+    "experiments_failed": 1,
+    "extension_prompt_shown": true,
+    "auto_closed_anti_zombie": true,
+    "journal_entries": 11,
+    "dossier_id": "formas_novas_de_compactar_o_modelo_sem_perder_0_de_capacidade_20261222_192414",
+    "playbook_name": "compression_playbook",
+    "dbsp_chain_ok": true
+  },
+  "g2": {
+    "ok": true,
+    "steps_count": 4,
+    "pragmatic_accepted": 2,
+    "slop_gimmicks_rejected": 3,
+    "spec_chars": 1316
+  },
+  "g3": {
+    "ok": true,
+    "code_gate_ok": true,
+    "eyes_gate_ok": true,
+    "eyes_fix_iterations": 1,
+    "js_errors": 0,
+    "http_errors": 0,
+    "excelencia_ok": true,
+    "screenshot_captured": true,
+    "preview_pr_status": "awaiting_user_approval_pr",
+    "direct_without_mandate_blocked": true,
+    "direct_with_mandate_ok": true,
+    "chronoboot_rollback_ok": true
+  }
+}
