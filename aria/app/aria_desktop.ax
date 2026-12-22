@@ -59,7 +59,7 @@ fn principais() -> Unit @ cpu {
     // Janela nativa WebView2 (pywebview); fallback automático navegador/headless.
     // Ao fechar, Runtime garante parada do servidor + Modo Soneca do llama-server.
     let modo: Texto = janela.abrir(
-        "Aria Studio — Axia v0.6.6",
+        "Aria Studio — Axia v0.6.7",
         url,
         largura=1280,
         altura=820,

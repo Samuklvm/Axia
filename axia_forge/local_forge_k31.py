@@ -21,6 +21,7 @@ v0.6.6 (Operação Endurecimento Total):
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import math
@@ -45,6 +46,7 @@ from axia_engine import storage_layout as SL
 from axia_forge import full_nullablate_cot as FN
 from axia_forge import hf_stream as HFS
 from axia_forge import moe_tier0_routing as MTR
+from axia_forge import ram_watchdog as RW
 from axia_forge import rans_fast as RF
 from axia_forge import sc_slbf_delta as SC
 from axia_forge import surgical_tier0 as T0
@@ -56,7 +58,7 @@ PAGE_HEADER_BYTES = PAGE_HEADER.size  # 8
 PAGE_PAYLOAD_MAX = PAGE_SIZE - PAGE_HEADER_BYTES  # 262136
 MAX_TEMP_BYTES = int(48.0 * (1024 ** 3))
 PROFILE_DEFAULT = "72gib"
-MAX_THREADS = 6
+MAX_THREADS = 4  # v0.6.7: compressão limitada a <= 3-4 threads para preservar fluidez do Windows 11 (Ryzen 5 5600GT)
 STAGES = ("FETCH", "FORWARD", "ABLATE_KS", "COMPRESS", "APPEND_PAGES", "FSYNC_STATE", "UNLINK_SHARD")
 AXPKG65_MAGIC = b"AXPKG65SPLIT"
 TELEMETRY_NAMES = ("forge_progress.json", "forge_progress.json.tmp", "forge.pause", "forge.pause_now", "forge.state")
@@ -301,6 +303,8 @@ class ProgressReporter:
         self.last_error = ""
         self._shards_progress: Dict[str, List[float]] = {}
         self.manifest_blake3 = ""
+        self.ram_watchdog_stats: Dict[str, Any] = {}
+        self.threads_limit: int = MAX_THREADS
         self.write(force=True)
 
     @staticmethod
@@ -355,6 +359,9 @@ class ProgressReporter:
             "shard_current": int(self.shard_current), "shard_total": int(self.shard_total),
             "expert_current": int(self.expert_current), "expert_total": int(self.expert_total),
             "ram_rss_gib": rss, "ram_peak_gib": round(self.ram_peak_gib, 3),
+            "system_ram_pct": RW.system_ram_percent(),
+            "ram_watchdog": dict(self.ram_watchdog_stats),
+            "threads_limit": int(self.threads_limit),
             "temp_ssd_gb": self._temp_gb(), "temp_cap_gb": float(self.temp_cap_gb),
             "hot_gib": round(float(hot_real) / (1024.0 ** 3), 4),
             "cold_gib": round(float(cold_real) / (1024.0 ** 3), 4),
@@ -2159,19 +2166,18 @@ def forward_block_attnres_real(readers: Dict[str, HFS.StreamingSafetensorsReader
             f.write(bb[:block_cap])
         _fsync_file(f)
     size = block_path.stat().st_size
-    # releitura via mmap real para validar integridade do arquivo de blocos
-    with block_path.open("r+b") as f:
-        mm = mmap.mmap(f.fileno(), size, access=mmap.ACCESS_READ)
-        try:
-            check_sum = 0
-            for off in range(0, size, 1 << 20):
-                check_sum += len(mm[off:off + (1 << 20)])
-        finally:
-            mm.close()
+    # v0.6.7: validação por seek/read em blocos (zero mmap no caminho real safetensors)
+    check_sum = 0
+    with block_path.open("rb") as f:
+        while True:
+            part = f.read(1 << 20)
+            if not part:
+                break
+            check_sum += len(part)
     attn_hash = _b3_file(block_path)
     block_path.unlink()
     hist_blob, hist_meta = RF.rans_encode_fast(hist.astype("<u4").tobytes(), mode="auto")
-    return {"ok": True, "fonte": "safetensors_real",
+    return {"ok": True, "fonte": "safetensors_real", "mmap_used": False,
             "online_softmax": {"m": float(m_global), "l": float(l_global), "acc": float(acc),
                                "micro_lotes": n_micro, "micro_batch_tokens": int(micro_batch)},
             "micro_batch_tokens": int(micro_batch), "n_blocos_attnres": int(n_blocks),
@@ -2236,14 +2242,14 @@ def montar_plano(profile: str = PROFILE_DEFAULT, storage_mode: str = "split",
     comum = [f"--profile {info['id']}", f"--storage-mode {mode}", f"--source-index {fonte}",
              f"--model {modelo}", f"--hot-dir {hot}", f"--cold-dir {cold}", f"--temp-dir {temp}",
              f"--bw-limit-mbps {bw_limit_mbps}", f"--schedule \"{schedule}\"",
-             f"--ablate {ablate}", "--threads 6", "--temp-cap-gb 48"] + (["--resume"] if resume else [])
+             f"--ablate {ablate}", f"--threads {MAX_THREADS}", "--temp-cap-gb 48"] + (["--resume"] if resume else [])
     cmd_canario_legado = " ".join(base + ["--layers 19-23"] + comum)
     cmd_canario = " ".join(base + ["--layers 0..1"] + comum)
     cmd_completo = " ".join(base + ["--layers all"] + comum)
     return {"ok": True, "modelo": modelo, "perfil": info, "storage_mode": mode,
             "layers": layers, "source_index": fonte, "hot_dir": hot, "cold_dir": cold, "temp_dir": temp,
-            "max_temp_gb": 48.0, "max_ram_gib": 8.0, "alvo_ram_gib": 4.21,
-            "max_threads": 6, "stage_loop": list(STAGES),
+            "max_temp_gb": 48.0, "max_ram_gib": 6.0, "max_system_ram_pct": RW.DEFAULT_MAX_RAM_PCT,
+            "alvo_ram_gib": 4.21, "max_threads": MAX_THREADS, "stage_loop": list(STAGES),
             "comando_canario_L19_L23": cmd_canario_legado,
             "comando_canario_0_1": cmd_canario,
             "comando_forja_completa_72gib_split": cmd_completo,
@@ -2370,19 +2376,22 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
                      schedule: str = "00:00-07:00", resume: bool = True,
                      ablate: str = "off", max_temp_bytes: int = MAX_TEMP_BYTES,
                      verbose: bool = False, hf_token: Any = None,
-                     allow_synthetic: bool = False, threads: int = 6,
+                     allow_synthetic: bool = False, threads: int = MAX_THREADS,
                      force: bool = False, model: Optional[str] = None,
-                     progress_enabled: bool = True, temp_cap_gb: float = 48.0) -> Dict[str, Any]:
-    """Executa o loop transacional completo (100% local).
+                     progress_enabled: bool = True, temp_cap_gb: float = 48.0,
+                     max_ram_pct: Optional[float] = None,
+                     ram_watchdog: Optional[RW.SystemRAMWatchdog] = None) -> Dict[str, Any]:
+    """Executa o loop transacional completo (100% local, v0.6.7 anti-crash).
 
     Aceita:
     - índice Hugging Face real (`model.safetensors.index.json` com `weight_map` ou URL),
-      processando tensores via `StreamingSafetensorsReader` + `SC-SLBF-Delta` 2-passagens;
+      processando tensores via `StreamingSafetensorsReader` (`seek()` + `readinto()` sem `mmap`)
+      + `SC-SLBF-Delta` 2-passagens em FP16 + Watchdog de RAM global do SO (<= 75%);
     - índice sintético explícito com `"layers"` (compatibilidade EXP-035/testes; nunca
       acionado silenciosamente para um índice HF inválido).
     """
     t0 = time.perf_counter()
-    _apply_thread_limits(threads)
+    eff_threads = _apply_thread_limits(threads)
     info = SC.profile_spec(profile)
     lay = SL.StorageLayout.load()
     mode = "split" if str(storage_mode).lower() == "split" else "single"
@@ -2523,6 +2532,13 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
                                     status=("CANARY" if is_canary else "RUNNING"),
                                     hot_bytes=hot_bytes_prev, cold_bytes=cold_bytes_prev,
                                     avg_layer_source_bytes=avg_layer_src)
+        reporter.threads_limit = eff_threads
+    wd = ram_watchdog
+    if wd is None:
+        wd = RW.SystemRAMWatchdog(
+            max_ram_pct=max_ram_pct,
+            on_event=(lambda ev: _on_ram_watchdog_event(reporter, ev)) if reporter else None,
+        )
     try:
         return _executar_forja(
             t0=t0, info=info, idx=idx, idx_model=idx_model, pkg_name=pkg_name, mode=mode,
@@ -2535,8 +2551,8 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
             schedule=schedule, verbose=verbose, hf_token=hf_token, reporter=reporter,
             validation=validacao_espaco, source_index=source_index, layers=layers,
             out_dir=out_dir, hot_dir=hot_dir, cold_dir=cold_dir, temp_dir=temp_dir,
-            profile=profile, storage_mode=storage_mode, threads=threads, model=model,
-            progress_enabled=progress_enabled)
+            profile=profile, storage_mode=storage_mode, threads=eff_threads, model=model,
+            progress_enabled=progress_enabled, ram_watchdog=wd)
     except Exception as exc:
         if reporter is not None:
             reporter.error(f"{type(exc).__name__}: {exc}")
@@ -2557,6 +2573,18 @@ def _parse_hf_dict(idx_raw: Dict[str, Any], repo_id: Optional[str]) -> Dict[str,
             pass
 
 
+def _on_ram_watchdog_event(reporter: Optional[ProgressReporter], ev: Dict[str, Any]) -> None:
+    if reporter is None:
+        return
+    try:
+        reporter.ram_watchdog_stats = dict(ev)
+        if ev.get("evento") == "ram_watchdog_pause":
+            reporter.set_status("RUNNING",
+                                f"Watchdog RAM: {ev.get('ram_pct', 0):.1f}% >= {ev.get('max_ram_pct', 75):.0f}% · GC e estabilização")
+    except Exception:
+        pass
+
+
 def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx_model: str,
                     pkg_name: str, mode: str, hot_d: Path, cold_d: Path, tmp_d: Path, out_p: Path,
                     hot_path: Path, cold_path: Path, camadas: List[Dict[str, Any]], base_dir: Path,
@@ -2569,7 +2597,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     validation: Optional[Dict[str, Any]], source_index: Any, layers: str,
                     out_dir: Any, hot_dir: Any, cold_dir: Any, temp_dir: Any, profile: str,
                     storage_mode: str, threads: int, model: Optional[str],
-                    progress_enabled: bool = True) -> Dict[str, Any]:
+                    progress_enabled: bool = True,
+                    ram_watchdog: Optional[RW.SystemRAMWatchdog] = None) -> Dict[str, Any]:
     delay_ms = float(os.environ.get("AXIA_FORGE_TEST_SLEEP_MS", "0") or 0)
     ablate_norm = str(ablate).lower()
     if is_hf and ablate_norm == "on":
@@ -2644,7 +2673,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 return
             time.sleep(min(0.05, rem))
 
-    def _resposta_pausado(pause_now: bool) -> Dict[str, Any]:
+    def _resposta_pausado(pause_now: bool, pause_reason: str = "") -> Dict[str, Any]:
         last_done = max(done_layers) if done_layers else None
         # para o fetcher ANTES de gravar a telemetria final: callbacks em voo não podem
         # sobrescrever stage_detail/current_stage com "Baixando shard..." após a pausa.
@@ -2653,16 +2682,23 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
         except Exception:
             pass
         if reporter is not None:
+            if ram_watchdog is not None:
+                reporter.ram_watchdog_stats = ram_watchdog.stats()
             if pause_now:
                 reporter.pause_now(last_done)
+                if pause_reason:
+                    reporter.set_status("PAUSED", pause_reason)
             else:
                 reporter.pause(last_done)
         return {"ok": True, "paused": True, "pause_now": bool(pause_now),
+                "pause_reason": pause_reason or ("pause_now" if pause_now else "pause_after_layer"),
                 "layers_done": sorted(done_layers), "n_layers": len(done_layers),
                 "hot_path": str(hot_path), "cold_path": str(cold_path) if mode == "split" else None,
-                "mansagem": ("pausa imediata (forge.pause_now): camadas seladas e download parcial preservados; use --resume"
-                             if pause_now else "pausado com segurança após camada; remova forge.pause e use --resume"),
+                "mansagem": (pause_reason or ("pausa imediata (forge.pause_now): camadas seladas e download parcial preservados; use --resume"
+                                              if pause_now else "pausado com segurança após camada; remova forge.pause e use --resume")),
                 "resume_info": resume_info, "validacao_espaco": validation,
+                "ram_watchdog": (ram_watchdog.stats() if ram_watchdog is not None else None),
+                "threads_limit": int(threads),
                 "rss_processo_mb": round(_rss_mb(), 2)}
 
     try:
@@ -2773,6 +2809,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 readers_abertos = readers
                 # FORWARD real sobre tensores
                 _checar_pausa_imediata()
+                if ram_watchdog is not None:
+                    ram_watchdog.check("FORWARD", f"Camada {L}", pause_check_fn=_checar_pausa_imediata)
                 if reporter:
                     reporter.start_stage("FORWARD", f"Camada {L}/{reporter.total_layers} · Block AttnRes real (online softmax)", 0)
                 _total_nbytes_cam = max(1, sum(int(t.get("nbytes") or 0) for t in tensores))
@@ -2821,6 +2859,8 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 # ---------- 1) Tier-0 INDIVIDUAL (nunca agrupa projeções distintas) ----------
                 for idx_t0, desc_t0 in enumerate(classified["tier0"]):
                     _checar_pausa_imediata()
+                    if ram_watchdog is not None:
+                        ram_watchdog.check("COMPRESS_TIER0", desc_t0["name"], pause_check_fn=_checar_pausa_imediata)
                     rd_t0 = readers.get(desc_t0["shard"])
                     enc = MTR.comprimir_tier0_tensor(desc_t0, rd_t0)
                     if enc["cos"] < MTR.TIER0_HARD_MIN_COS:
@@ -2840,6 +2880,9 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                                                       "tier": enc["tier"], "cosseno": round(float(enc["cos"]), 6),
                                                       "bytes_raw": int(enc["bytes_raw"]), "bytes_codec": int(enc["bytes"])})
                     units_done += 1
+                    if int(enc["bytes_raw"]) >= (64 << 20):
+                        del enc
+                        gc.collect()
                     _progress_compress("Tier-0", idx_t0 + 1, len(classified["tier0"]), desc_t0["name"], 1, 1)
                 # ---------- 1b) Tier-0 raw não-numérico (individual, rANS lossless) ----------
                 for desc_raw in classified["raw"]:
@@ -2879,7 +2922,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                             raise ValueError(f"reader ausente para especialista {d_l['expert']} ({d_l['packed_name']})")
                         pk = rd_l.read_raw(d_l["packed_name"])
                         sk = rd_l.read_raw(d_l["scale_name"])
-                        return T0.decodificar_mxfp4_packed_u8(pk, sk, d_l["packed_shape"], d_l["scale_shape"])
+                        return T0.decodificar_mxfp4_packed_u8_fp16(pk, sk, d_l["packed_shape"], d_l["scale_shape"])
 
                     def _read_raw_sec(local_id: int, _descs=descs):
                         _checar_pausa_imediata()
@@ -2925,7 +2968,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         rank=int(info.get("tcsd_rank", 64)) if _perfil_kimi else None,
                         raw_bytes_by_id=raw_by_id, on_progress=_on_prog, progress_every=8,
                         emitir=_emit, semente=6501,
+                        ram_watchdog=ram_watchdog, watchdog_every=16,
+                        pause_check_fn=_checar_pausa_imediata, decode_fp16=True,
                     )
+                    gc.collect()
                     units_done += len(descs)
                     group_summaries.append({
                         "grupo": gkey, "tipo": "moe_mxfp4_slbf", "n_matrizes": len(descs),
@@ -2943,14 +2989,21 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         "cosseno_saida": sumr.get("cosseno_saida"),
                         "streaming": True, "passes": 2,
                     })
-                # fecha readers
+                # fecha readers e coleta estatísticas anti-crash (zero mmap, readinto)
+                readers_stats = []
                 for rd in readers.values():
                     if rd is not None:
+                        try:
+                            if hasattr(rd, "stats"):
+                                readers_stats.append(rd.stats())
+                        except Exception:
+                            pass
                         try:
                             rd.close()
                         except Exception:
                             pass
                 readers_abertos = {}
+                gc.collect()
                 # registro final da camada (hot)
                 spool.write(pack_record({"tipo": "layer_end", "layer": L, "modelo": idx_model,
                                          "fonte": "safetensors_real", "tensores": len(tensores),
@@ -3061,6 +3114,11 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 extra_info = {"modo": "safetensors_streaming", "tensores": len(tensores),
                               "grupos": group_summaries, "tier0": tier0_summary,
                               "registros": record_count, "attnres": fwd,
+                              "readers_stats": readers_stats,
+                              "mmap_used": any(bool(rs.get("mmap_used")) for rs in readers_stats) or bool(fwd.get("mmap_used")),
+                              "readinto_calls": int(sum(int(rs.get("readinto_calls", 0)) for rs in readers_stats)),
+                              "ram_watchdog": (ram_watchdog.stats() if ram_watchdog is not None else None),
+                              "threads_limit": int(threads),
                               "hot_payload_bytes": hot_added, "cold_payload_bytes": cold_added,
                               "hot_layer_bytes": hot_layer_bytes, "cold_layer_bytes": cold_layer_bytes,
                               "total_layer_bytes": hot_layer_bytes + cold_layer_bytes,
@@ -3244,6 +3302,9 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     pass
             for sid in shard_ids:
                 fetcher.unlink_shard(sid)
+            gc.collect()
+            if reporter and ram_watchdog is not None:
+                reporter.ram_watchdog_stats = ram_watchdog.stats()
             stage_log.append("UNLINK_SHARD")
             if reporter:
                 reporter.layer_complete(L)
@@ -3258,11 +3319,6 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
             if reporter is not None and reporter.pause_requested():
                 paused = True
                 return _resposta_pausado(False)
-
-        # finalização
-        hot_sink.close()
-        if cold_sink is not None:
-            cold_sink.close()
 
         # finalização
         hot_sink.close()
@@ -3288,7 +3344,9 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                 recon_entries_total += int(li.get("reconstruction_entries") or 0)
         manifest = {
             "magic": AXPKG65_MAGIC.decode("ascii"), "format": "axpkg-v6.5",
-            "pipeline_version": "0.6.6", "relocatable": True,
+            "pipeline_version": "0.6.7", "relocatable": True,
+            "threads_limit": int(threads),
+            "ram_watchdog": (ram_watchdog.stats() if ram_watchdog is not None else None),
             "model": idx_model, "profile": info["id"], "storage_mode": mode,
             "created_utc": _now_iso(), "layers": sorted(done_layers),
             "hot": {"path": str(hot_path), "relative_path": hot_rel, "dir": str(hot_path.parent),
@@ -3356,11 +3414,14 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                                          bw_limit_mbps, schedule, resume, ablate, out_dir=out_dir, model=model),
                 "segundos": round(time.perf_counter() - t0, 3), "custo_usd": 0.0,
                 "rss_processo_mb": round(_rss_mb(), 2),
+                "threads_limit": int(threads),
+                "ram_watchdog": (ram_watchdog.stats() if ram_watchdog is not None else None),
                 "fonte_pipeline": "safetensors_real" if is_hf else "sintetico_legado"}
-    except PauseNowRequested:
-        # Pausa imediata durante FETCH/FORWARD/COMPRESS: nenhuma página parcial é gravada;
+    except (PauseNowRequested, RW.RAMWatchdogPauseRequested) as pause_exc:
+        # Pausa imediata ou Watchdog de RAM (>= 75%): nenhuma página parcial é gravada;
         # camadas já seladas + forge.state + forge_progress ficam íntegros para --resume.
         paused = True
+        pause_reason = (str(pause_exc) if isinstance(pause_exc, RW.RAMWatchdogPauseRequested) else "")
         try:
             if spool_handle is not None:
                 spool_handle.close()
@@ -3384,7 +3445,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     s.close()
             except Exception:
                 pass
-        return _resposta_pausado(True)
+        return _resposta_pausado(True, pause_reason=pause_reason)
     finally:
         for s in (hot_sink, cold_sink):
             try:
@@ -3524,11 +3585,12 @@ def _cli_forge_local_k31_impl(args: argparse.Namespace) -> int:
                            bw_limit_mbps=args.bw_limit_mbps, schedule=args.schedule,
                            resume=args.resume, ablate=args.ablate, verbose=not args.quiet,
                            max_temp_bytes=max_temp,
-                           threads=int(getattr(args, "threads", 6) or 6),
+                           threads=int(getattr(args, "threads", MAX_THREADS) or MAX_THREADS),
                            force=bool(getattr(args, "force", False)),
                            model=getattr(args, "model", None),
                            allow_synthetic=bool(getattr(args, "allow_synthetic", False)),
-                           temp_cap_gb=temp_cap)
+                           temp_cap_gb=temp_cap,
+                           max_ram_pct=getattr(args, "max_ram_pct", None))
     print(json.dumps({k: v for k, v in res.items() if k not in ("manifest", "comandos")}, ensure_ascii=False, indent=2), flush=True)
     if res.get("paused") and res.get("pause_now"):
         # pausa imediata via CLI: telemetria/estado já gravados e fsyncados; saída dura garante

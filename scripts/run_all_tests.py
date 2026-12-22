@@ -86,6 +86,7 @@ def run_one(test_file: Path, live: bool, verbose: bool, timeout_s: int) -> Tuple
     env["ARIA_TEST_ISOLATED"] = "1"
     env["AXIA_STORAGE_CONFIG"] = str(iso_root / "storage_paths.json")
     env["AXIA_VAULT_PATH"] = str(iso_root / "vault.dpapi")
+    env.setdefault("AXIA_FORGE_RAM_WATCHDOG_DISABLE", "1")
     if live:
         env["AXIA_TEST_LIVE_LLM"] = "1"
     else:

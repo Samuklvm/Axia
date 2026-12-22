@@ -333,7 +333,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("uso: python -m axia_native.stage0_py compile <fonte.ax> [-o saida.c|saida.exe]")
         return 0
     if args[0] == "version":
-        print("axia_stage0_py 0.6.6")
+        print("axia_stage0_py 0.6.7")
         return 0
     if args[0] == "compile" and len(args) >= 2:
         src = Path(args[1])

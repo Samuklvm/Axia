@@ -510,16 +510,18 @@ def _verificacao_real(objetivo: str, workdir: Any = None) -> Dict[str, Any]:
     import subprocess
     root = Path(__file__).resolve().parents[1]
     n_py = n_ax = n_test = 0
+    _skip = {".venv", "venv", "__pycache__", "build", "dist", ".git", ".pytest_cache",
+             ".cache_models", ".aria", "node_modules"}
     try:
-        for p in root.rglob("*.py"):
-            if any(x in p.parts for x in (".venv", "__pycache__", "build", "dist")):
-                continue
-            n_py += 1
-        for p in root.rglob("*.ax"):
-            if any(x in p.parts for x in ("__pycache__", "build", "dist")):
-                continue
-            n_ax += 1
-        n_test = sum(1 for p in root.rglob("test_*.py") if ".venv" not in p.parts and "__pycache__" not in p.parts)
+        for _dp, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in _skip]
+            for fn in filenames:
+                if fn.endswith(".py"):
+                    n_py += 1
+                    if fn.startswith("test_"):
+                        n_test += 1
+                elif fn.endswith(".ax"):
+                    n_ax += 1
     except Exception:
         pass
     git_res = {"ok": False, "modificados": 0, "branch": ""}

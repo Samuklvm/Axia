@@ -30,7 +30,7 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         "--storage-mode" { $StorageMode = $v; $i++ }
     }
 }
-$Version = "0.6.6"
+$Version = "0.6.7"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }

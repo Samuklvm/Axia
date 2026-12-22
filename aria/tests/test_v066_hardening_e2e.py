@@ -22,9 +22,9 @@ def test_v066_versao_notas_readmes_radiografia_e_exp036_3_de_3():
     import aria
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.6.6" and aria.__version__ == "0.6.6"
-    assert sistema.AXIA_VERSION == "0.6.6" and sistema.versao() == "0.6.6"
-    assert 'version = "0.6.6"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.6.7" and aria.__version__ == "0.6.7"
+    assert sistema.AXIA_VERSION == "0.6.7" and sistema.versao() == "0.6.7"
+    assert 'version = "0.6.7"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.6.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes

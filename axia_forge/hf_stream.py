@@ -68,14 +68,19 @@ def tensor_nbytes(dtype: str, shape: Sequence[int]) -> int:
 
 
 class StreamingSafetensorsReader:
-    """Leitor `.safetensors` streaming com seek/read posicional, um tensor por vez.
+    """Leitor `.safetensors` streaming com `seek()` + `readinto()` em buffer reutilizável.
 
-    v0.6.6-turbo-fetch-ui: leitura via `seek`+`read` (chunks de 4 MiB) em vez de mmap do
-    arquivo inteiro. Em shards de 17 GB, o mmap fazia o working set/RSS crescer junto com
-    as páginas tocadas (~17 GiB); seek/read mantém RSS baixo e usa o page cache do SO.
+    v0.6.7 (Forja Anti-Crash): proibido `mmap` de shard inteiro (16,99 GB). Lê apenas
+    os 8 B iniciais + cabeçalho JSON e busca 1 tensor/especialista por vez via
+    `file.seek(data_start + offset)` + `file.readinto(reusable_buffer)` usando um
+    buffer fixo pré-alocado (padrão 32 MiB, sob demanda).
     """
 
-    def __init__(self, path: Any) -> None:
+    DEFAULT_REUSABLE_BUFFER_BYTES = 32 * 1024 * 1024
+    MIN_REUSABLE_BUFFER_BYTES = 1 * 1024 * 1024
+    MAX_REUSABLE_BUFFER_BYTES = 64 * 1024 * 1024
+
+    def __init__(self, path: Any, reusable_buffer_bytes: int = DEFAULT_REUSABLE_BUFFER_BYTES) -> None:
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(f"safetensors ausente: {self.path}")
@@ -86,6 +91,13 @@ class StreamingSafetensorsReader:
             self._lock = threading.RLock()
         except Exception:
             self._lock = None
+        cap = int(reusable_buffer_bytes or self.DEFAULT_REUSABLE_BUFFER_BYTES)
+        self.reusable_buffer_bytes = max(self.MIN_REUSABLE_BUFFER_BYTES,
+                                         min(cap, self.MAX_REUSABLE_BUFFER_BYTES))
+        self._reusable_buf: Optional[bytearray] = None
+        self.mmap_used = False
+        self.readinto_calls = 0
+        self.bytes_read_total = 0
         with self.path.open("rb") as f:
             n = struct.unpack("<Q", f.read(8))[0]
             if n <= 0 or n > 128 * 1024 * 1024:
@@ -110,8 +122,26 @@ class StreamingSafetensorsReader:
         if self._fh is None or getattr(self._fh, "closed", False):
             self._fh = self.path.open("rb")
 
+    def _ensure_buf(self) -> bytearray:
+        if self._reusable_buf is None:
+            self._reusable_buf = bytearray(self.reusable_buffer_bytes)
+        return self._reusable_buf
+
+    def _readinto_exact(self, mv: memoryview) -> int:
+        """Lê exatamente `len(mv)` bytes do file handle atual usando `readinto`."""
+        total = 0
+        want = len(mv)
+        while total < want:
+            n = self._fh.readinto(mv[total:])
+            self.readinto_calls += 1
+            if not n:
+                break
+            total += int(n)
+        self.bytes_read_total += total
+        return total
+
     def _read_at(self, offset: int, size: int) -> bytes:
-        """Lê exatamente `size` bytes a partir de `offset` via seek/read (sem mmap residente)."""
+        """Lê exatamente `size` bytes a partir de `offset` via `seek()` + `readinto()`."""
         if size <= 0:
             return b""
         lock = self._lock
@@ -120,16 +150,41 @@ class StreamingSafetensorsReader:
         try:
             self._ensure_fh()
             self._fh.seek(int(offset))
-            buf = bytearray()
-            while len(buf) < size:
-                part = self._fh.read(size - len(buf))
-                if not part:
+            buf = self._ensure_buf()
+            cap = len(buf)
+            if size <= cap:
+                mv = memoryview(buf)[:size]
+                got = self._readinto_exact(mv)
+                return bytes(mv[:got])
+            out = bytearray(size)
+            mv_out = memoryview(out)
+            pos = 0
+            while pos < size:
+                take = min(cap, size - pos)
+                mv_chunk = memoryview(buf)[:take]
+                got = self._readinto_exact(mv_chunk)
+                if got <= 0:
                     break
-                buf.extend(part)
-            return bytes(buf)
+                mv_out[pos:pos + got] = mv_chunk[:got]
+                pos += got
+                if got < take:
+                    break
+            return bytes(mv_out[:pos])
         finally:
             if lock is not None:
                 lock.release()
+
+    def stats(self) -> Dict[str, Any]:
+        return {
+            "path": str(self.path),
+            "file_size": int(self.file_size),
+            "tensors": len(self.tensors),
+            "mmap_used": False,
+            "reusable_buffer_bytes": int(self.reusable_buffer_bytes),
+            "buffer_allocated": self._reusable_buf is not None,
+            "readinto_calls": int(self.readinto_calls),
+            "bytes_read_total": int(self.bytes_read_total),
+        }
 
     def keys(self) -> List[str]:
         return list(self.tensors.keys())
@@ -213,6 +268,7 @@ class StreamingSafetensorsReader:
     def close(self) -> None:
         fh = self._fh
         self._fh = None
+        self._reusable_buf = None
         if fh is not None:
             try:
                 fh.close()

@@ -849,15 +849,52 @@ class LLMBridgeRuntime:
                 continue
         return None
 
+    def _find_kimi_manifest(self, name: str = "") -> Optional[Path]:
+        cands: List[Path] = []
+        dirs: List[Path] = list(self._cache_dirs())
+        try:
+            from axia_engine import storage_layout as SL
+            hot = Path(SL.StorageLayout.load().hot_dir)
+            if hot.is_dir() and hot not in dirs:
+                dirs.append(hot)
+        except Exception:
+            pass
+        if name:
+            p = Path(str(name))
+            if p.is_absolute():
+                cands.append(p)
+            else:
+                for d in dirs:
+                    cands.append(d / p.name)
+        else:
+            for d in dirs:
+                try:
+                    cands.extend(sorted(d.glob("*.axpkg.manifest.json")))
+                except Exception:
+                    pass
+        for c in cands:
+            try:
+                if c.exists() and c.is_file() and c.name.lower().endswith(".manifest.json"):
+                    man = json.loads(c.read_text(encoding="utf-8"))
+                    if isinstance(man, dict) and man.get("format") == "axpkg-v6.5":
+                        return c
+            except Exception:
+                continue
+        return None
+
     def _motor_config(self) -> Tuple[str, str, str]:
-        """Retorna (modo, caminho_cartucho, erro). modo: llama_gguf|axia_mx4_0mul|erro."""
+        """Retorna (modo, caminho_cartucho, erro). modo: llama_gguf|axia_mx4_0mul|kimi_k31_axpkg65|erro."""
         s = self._settings()
         motor = str(s.get("motor_ativo") or "").strip().lower()
         cerebro = str(s.get("cerebro_local_ativo") or "").strip()
+        if motor in ("kimi_k31_axpkg65", "kimi_v65", "axpkg_v65", "kimi") or (
+            cerebro and cerebro.lower().endswith(".manifest.json")
+        ):
+            man = self._find_kimi_manifest(cerebro)
+            if man is None:
+                return "erro", cerebro, f"manifesto .axpkg-v6.5 não encontrado: {cerebro or 'auto'}"
+            return "kimi_k31_axpkg65", str(man), ""
         if motor in ("axia_mx4_0mul", "axia_engine_mx4", "mx4", "axm4") or (not motor and cerebro):
-            if cerebro and cerebro.lower().endswith(".manifest.json"):
-                return "erro", cerebro, ("cartucho .axpkg-v6.5 Split ainda sem forward de inferência no "
-                                         "MX4Engine (use cartucho AXK3 .axpkg, ex.: proxy_k31_exp029d.axpkg)")
             cart = self._find_cartridge(cerebro)
             if cart is None:
                 return "erro", cerebro, f"cartucho .axpkg AXK3 não encontrado: {cerebro or 'auto'}"
@@ -914,6 +951,8 @@ class LLMBridgeRuntime:
             return False
         try:
             modo, alvo, _err = self._motor_config()
+            if modo == "kimi_k31_axpkg65":
+                return Path(alvo).exists()
             if modo == "axia_mx4_0mul":
                 from axia_engine.mx4_chat_adapter import _find_tokenizer_json
                 cart = Path(alvo)
@@ -933,6 +972,27 @@ class LLMBridgeRuntime:
             return self._runtime
         if modo == "erro":
             raise RuntimeError(err or "motor/configuração inválida")
+        if modo == "kimi_k31_axpkg65":
+            from axia_engine.kimi_v65_engine import KimiV65ChatRuntime
+            man = Path(alvo)
+            s = self._settings()
+            budget = int(s.get("cache_budget_mib") or 24)
+            budget = max(8, min(96, budget))
+            self._runtime = KimiV65ChatRuntime(
+                manifest_path=str(man),
+                config_path=s.get("kimi_config_json") or None,
+                tokenizer_json=s.get("tokenizer_json") or None,
+                tokenizer_config=s.get("tokenizer_config_json") or None,
+                cache_budget_mib=budget,
+                idle_timeout_s=120.0,
+            )
+            self._motor_ativo = "kimi_k31_axpkg65"
+            self._motor_sig = sig
+            self.work.audit["llm_runtime"] = (
+                f"KimiV65ChatRuntime(manifest={man.name},cache_budget_mib={budget},"
+                "topology=KDA+GatedDSA_0MUL+MoE_Split)"
+            )
+            return self._runtime
         if modo == "axia_mx4_0mul":
             from axia_engine.mx4_chat_adapter import AxiaMX4Runtime, _find_tokenizer_json
             cart = Path(alvo)
@@ -984,10 +1044,13 @@ class LLMBridgeRuntime:
             "motor_configurado": str(s.get("motor_ativo") or ("axia_mx4_0mul" if s.get("cerebro_local_ativo") else "llama_gguf")),
             "cerebro_local_ativo": str(s.get("cerebro_local_ativo") or ""),
             "alvo": alvo, "erro": err or None,
-            "rotulo": ("Axia Engine MX4 0-MUL (kernel) · cartucho paginado 256 KiB" if modo == "axia_mx4_0mul"
-                       else "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) — NÃO é 0-MUL"),
-            "nota_honesta": ("llama_gguf usa llama.cpp com MUL; axia_mx4_0mul é 0-MUL apenas nos kernels "
-                             "MX4Native (atenção/RMSNorm/RoPE/amostragem em NumPy host)"),
+            "rotulo": ("Kimi-K3.1-Pro · Axia Hybrid .axpkg-v6.5 Split (KDA+DSA+MoE, <=200 MiB)"
+                       if modo == "kimi_k31_axpkg65"
+                       else ("Axia Engine MX4 0-MUL (kernel) · cartucho paginado 256 KiB" if modo == "axia_mx4_0mul"
+                             else "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) — NÃO é 0-MUL")),
+            "nota_honesta": ("kimi_k31_axpkg65 usa Hot+Cold Split 256 KiB (BLAKE3), KDA paginado <=6 MiB e "
+                             "Gated DSA 0-MUL/0-DIV; llama_gguf usa llama.cpp com MUL; axia_mx4_0mul é 0-MUL apenas "
+                             "nos kernels MX4Native (atenção/RMSNorm/RoPE/amostragem em NumPy host)"),
             "rss_pico_mb": 0.0, "cache_mib": 0.0,
         }
         rt = self._runtime

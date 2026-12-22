@@ -242,17 +242,20 @@ def decodificar_mxfp4_e2m1(section: Dict[str, Any]) -> np.ndarray:
 # codec T-CSD ternário 0-MUL (trits {-1,0,+1} * potência de 2 + rANS ~1,7 bpw)
 # ---------------------------------------------------------------------------
 def decodificar_mxfp4_packed_u8(packed: Any, scales: Any, packed_shape: Sequence[int],
-                                scale_shape: Optional[Sequence[int]] = None
+                                scale_shape: Optional[Sequence[int]] = None,
+                                out_dtype: Any = np.float32
                                 ) -> np.ndarray:
     """Decodifica `weight_packed` (U8, 2 nibbles/byte) + `weight_scale` (U8 E8M0).
 
-    LUT vetorizada MXFP4-E2M1 -> FP32: cada byte contém 2 elementos (low nibble primeiro),
-    cada escala E8M0 cobre 32 elementos. `logical_shape = (rows, packed_cols * 2)`.
+    LUT vetorizada MXFP4-E2M1 -> FP16 ou FP32 (in-place scaling, sem cópia dupla):
+    cada byte contém 2 elementos (low nibble primeiro), cada escala E8M0 cobre 32
+    elementos. `logical_shape = (rows, packed_cols * 2)`.
     """
     rows, cols_p = int(packed_shape[0]), int(packed_shape[1])
+    dt = np.dtype(out_dtype)
     p = np.frombuffer(bytes(packed), dtype=np.uint8).reshape(rows, cols_p)
-    vals = _MXFP4_VALS.astype(np.float32)
-    elems = np.empty((rows, cols_p * 2), dtype=np.float32)
+    vals = _MXFP4_VALS.astype(dt)
+    elems = np.empty((rows, cols_p * 2), dtype=dt)
     elems[:, 0::2] = vals[p & 15]
     elems[:, 1::2] = vals[p >> 4]
     nblocks = int(scale_shape[1]) if scale_shape is not None else max(1, (cols_p * 2) // 32)
@@ -263,9 +266,17 @@ def decodificar_mxfp4_packed_u8(packed: Any, scales: Any, packed_shape: Sequence
     s_raw = np.frombuffer(bytes(scales), dtype=np.uint8).astype(np.float32)
     if s_raw.size != rows * nblocks:
         raise ValueError(f"scales truncados: {s_raw.size} != {rows * nblocks}")
-    sc = np.exp2(s_raw - 127.0).reshape(rows, nblocks)
-    out = elems.reshape(rows, nblocks, 32) * sc[:, :, None]
-    return out.reshape(rows, nblocks * 32)
+    sc = np.exp2(s_raw - np.float32(127.0)).astype(dt).reshape(rows, nblocks)
+    view = elems.reshape(rows, nblocks, 32)
+    view *= sc[:, :, None]
+    return elems
+
+
+def decodificar_mxfp4_packed_u8_fp16(packed: Any, scales: Any, packed_shape: Sequence[int],
+                                     scale_shape: Optional[Sequence[int]] = None) -> np.ndarray:
+    """Decodifica 1 especialista MXFP4 U8 diretamente em FP16 (metade da RAM de FP32)."""
+    return decodificar_mxfp4_packed_u8(packed, scales, packed_shape, scale_shape=scale_shape,
+                                       out_dtype=np.float16)
 
 
 T_CSD_BLOCK = 64
@@ -435,5 +446,6 @@ def particionar_tier0(matrizes: Dict[str, np.ndarray], hessian_diag: Optional[Di
 __all__ = ["fwht_0mul", "fwht_inverse_0mul", "fwht_source_zero_mul", "auditar_fwht_zero_ops",
            "codificar_bf16_rans", "decodificar_bf16_rans", "quantizar_mxfp6_e2m3",
            "decodificar_mxfp6_e2m3", "quantizar_mxfp4_e2m1", "decodificar_mxfp4_e2m1",
-           "decodificar_mxfp4_packed_u8", "quantizar_tcsd_ternario", "decodificar_tcsd_ternario",
+           "decodificar_mxfp4_packed_u8", "decodificar_mxfp4_packed_u8_fp16",
+           "quantizar_tcsd_ternario", "decodificar_tcsd_ternario",
            "T_CSD_BLOCK", "SurgicalTier0", "particionar_tier0"]

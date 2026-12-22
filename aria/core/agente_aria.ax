@@ -3218,25 +3218,33 @@ fn cerebros_locais_json(caixa: Caixa) -> Texto {
 
 fn ativar_cerebro_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa: Caixa) -> Texto {
     let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
-    se nome == "" || contem_literal(nome, "/") || contem_literal(nome, "\\") || contem_literal(nome, "..") || !termina_com(nome, ".axpkg") {
-        retorne json_obj("ok", falso, "erro", "nome de cérebro .axpkg inválido");
+    let eh_axpkg: Booleano = termina_com(nome, ".axpkg");
+    let eh_v65: Booleano = termina_com(nome, ".axpkg.manifest.json");
+    se nome == "" || contem_literal(nome, "/") || contem_literal(nome, "\\") || contem_literal(nome, "..") || (!eh_axpkg && !eh_v65) {
+        retorne json_obj("ok", falso, "erro", "nome de cérebro .axpkg ou .axpkg.manifest.json inválido");
     }
     let caminho: Texto = ".cache_models/" + nome;
     se !sistema.arquivo_existe(caminho) {
-        retorne json_obj("ok", falso, "erro", "arquivo .axpkg não encontrado em .cache_models/");
+        retorne json_obj("ok", falso, "erro", "arquivo de cérebro não encontrado em .cache_models/");
     }
     caixa.guardar("cerebro_local_ativo", nome);
     mut cfg_atual: Texto = sistema.ler_dados("aria_settings.json");
     se cfg_atual == "" {
         cfg_atual = json_obj("settings_versao", 1);
     }
-    cfg_atual = json_inserir(cfg_atual, "motor_ativo", "\"axia_mx4_0mul\"");
+    mut motor_id: Texto = "axia_mx4_0mul";
+    mut rotulo_m: Texto = "Axia Engine MX4 · ";
+    se eh_v65 {
+        motor_id = "kimi_k31_axpkg65";
+        rotulo_m = "Kimi-K3.1-Pro Hybrid · ";
+    }
+    cfg_atual = json_inserir(cfg_atual, "motor_ativo", "\"" + motor_id + "\"");
     cfg_atual = json_inserir(cfg_atual, "cerebro_local_ativo", "\"" + json_escapar(nome) + "\"");
-    cfg_atual = json_inserir(cfg_atual, "modelo_ativo", "\"Axia Engine MX4 · " + json_escapar(nome) + "\"");
+    cfg_atual = json_inserir(cfg_atual, "modelo_ativo", "\"" + rotulo_m + json_escapar(nome) + "\"");
     sistema.salvar_dados("aria_settings.json", cfg_atual);
     let ui = montar_ui(estado, llm, gate, caixa);
-    mut out = json_obj("ok", verdadeiro, "ativo", nome,
-                       "mensagem", "Cérebro local .axpkg salvo em aria_settings.json (motor_ativo=axia_mx4_0mul): " + caminho);
+    mut out = json_obj("ok", verdadeiro, "ativo", nome, "motor", motor_id,
+                       "mensagem", "Cérebro local salvo em aria_settings.json (motor_ativo=" + motor_id + "): " + caminho);
     out = json_inserir(out, "ui", ui);
     retorne out;
 }

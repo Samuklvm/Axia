@@ -719,7 +719,7 @@ class SCSLBFDelta:
         }
 
     # ------------------------------------------------------------------
-    # v0.6.6-fix-moe-budget — 3-Tier SC-SLBF para especialistas MoE MXFP4 (U8)
+    # v0.6.7 — 3-Tier SC-SLBF anti-crash para especialistas MoE MXFP4 (U8)
     # ------------------------------------------------------------------
     def comprimir_streaming_moe(self, expert_ids: Sequence[int], read_expert, read_raw_section,
                                 shape: Sequence[int],
@@ -729,20 +729,26 @@ class SCSLBFDelta:
                                 rank: Optional[int] = None,
                                 raw_bytes_by_id: Optional[Dict[int, int]] = None,
                                 on_progress=None, progress_every: int = 8,
-                                emitir=None, semente: int = 6501) -> Dict[str, Any]:
+                                emitir=None, semente: int = 6501,
+                                ram_watchdog: Any = None,
+                                watchdog_every: int = 16,
+                                pause_check_fn: Any = None,
+                                decode_fp16: bool = True) -> Dict[str, Any]:
         """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
 
         - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
           (packed + scales) + rANS → storage hot (`emitir(..., "super", ...)`);
         - K = `K_bases` (14) Bases Espectrais: próximos K especialistas por norma, guardados
           como seção MXFP4 original + norma L2 (`"base"`) → storage hot; suas versões
-          normalizadas (float32) formam as bases partilhadas;
+          normalizadas em `float16` (metade da RAM de `float32`, ~308 MiB em 11M×14)
+          formam as bases partilhadas;
         - dos restantes (874): M = `M_residual` (578) Deltas Residuais (r=64, Random Range
           Finder + Bilinear Gauge Fixing + T-CSD 0-MUL 1,7 bpw + rANS → `"factor"`, cold)
           e os restantes 296 da Cauda (α diádico 8-bit sobre as K bases → `"tail"`, cold).
 
-        Streaming real: 1 especialista em RAM por vez; nenhum tensor de especialista escapa
-        do SC-SLBF-Delta. Retorna métricas e contagens exatas do perfil.
+        Streaming real anti-crash (v0.6.7): 1 especialista em RAM por vez (FP16 na leitura,
+        projeção/resíduo em blocos sem copiar `bases_f32`), watchdog de RAM global do SO a
+        cada `watchdog_every` (16) especialistas.
         """
         ids = sorted(int(i) for i in expert_ids)
         n_esp = len(ids)
@@ -756,10 +762,12 @@ class SCSLBFDelta:
         K_req = int(K_bases if K_bases is not None else self.profile["K_bases"])
         M_req = int(M_residual if M_residual is not None else self.profile["M_residual"])
         r_pedido = int(rank if rank is not None else self.profile["tcsd_rank"])
+        wd_step = max(1, int(watchdog_every or 16))
         sketch_dim = 8
-        # tabelas CountSketch (índice→bucket/sinal) em cache por dimensão: 11M elems ~55 MB
+        # tabelas CountSketch limitadas a 1 chave ativa para não vazar RAM entre shapes
         _sk_key = (d, sketch_dim)
         if _sk_key not in _SKETCH_TABLES:
+            _SKETCH_TABLES.clear()
             _bk = np.empty(d, dtype=np.uint8)
             _sg = np.empty(d, dtype=np.float32)
             _ch = 1 << 22
@@ -770,26 +778,33 @@ class SCSLBFDelta:
                 _sg[_off:_off + _j.size] = np.where((_j & np.uint64(1)) == 0, 1.0, -1.0).astype(np.float32)
             _SKETCH_TABLES[_sk_key] = (_bk, _sg)
         _sk_buckets, _sk_signs = _SKETCH_TABLES[_sk_key]
-        # ---------------- PASSAGEM 1 (sem quantizar: MXFP4 original já é a seção) ----------------
+        # ---------------- PASSAGEM 1 (1 especialista por vez em FP16/FP32) ----------------
         Z = np.zeros((n_esp, sketch_dim), dtype=np.float64)
         sc_list: List[float] = [0.0] * n_esp
         for idx_e, eid in enumerate(ids):
-            W = np.asarray(read_expert(eid), dtype=np.float32)
+            if ram_watchdog is not None and (idx_e % wd_step == 0):
+                ram_watchdog.check("COMPRESS_PASS1", f"expert {idx_e + 1}/{n_esp}", pause_check_fn=pause_check_fn)
+            W_raw = read_expert(eid)
+            W = np.asarray(W_raw, dtype=(np.float16 if decode_fp16 else np.float32))
             if tuple(W.shape) != shape_t:
                 raise ValueError(f"shape divergente no especialista {eid}: {W.shape} != {shape_t}")
             flat = W.reshape(-1)
-            sc = float(np.sqrt(np.dot(flat, flat)))
-            sc_list[idx_e] = sc
             _z = np.zeros(sketch_dim, dtype=np.float64)
+            _ss = 0.0
             _ch = 1 << 20
             for _off in range(0, d, _ch):
-                _seg = flat[_off:_off + _ch].astype(np.float64) * _sk_signs[_off:_off + _ch]
-                _z += np.bincount(_sk_buckets[_off:_off + _ch], weights=_seg, minlength=sketch_dim)
+                _seg32 = flat[_off:_off + _ch].astype(np.float32, copy=False)
+                _ss += float(np.dot(_seg32, _seg32))
+                _seg_s = _seg32.astype(np.float64) * _sk_signs[_off:_off + _ch]
+                _z += np.bincount(_sk_buckets[_off:_off + _ch], weights=_seg_s, minlength=sketch_dim)
+            sc = math.sqrt(max(0.0, _ss))
+            sc_list[idx_e] = sc
             Z[idx_e] = _z
             if on_progress:
                 on_progress({"fase": "pass1", "expert_current": idx_e + 1, "expert_total": n_esp,
                              "expert_id": eid, "score": sc})
-            del W, flat
+            del W_raw, W, flat
+        _SKETCH_TABLES.clear()
         sc_vec = np.asarray(sc_list, dtype=np.float64)
         gram = (Z @ Z.T).astype(np.float32)  # esboço Gram E×E (~3,1 MB em 896)
         gram_bytes = int(gram.size * 4)
@@ -806,17 +821,20 @@ class SCSLBFDelta:
         super_set, base_set, factor_set = set(super_ids), set(base_ids), set(factor_ids)
         K_eff = len(base_ids)
         secoes_meta: List[Dict[str, Any]] = []
-        # ---------------- BASES (seções MXFP4 originais + versões normalizadas float32) ----------------
-        bases_f32 = np.zeros((K_eff, d), dtype=np.float32)
+        # ---------------- BASES (seções MXFP4 originais + versões normalizadas float16) ----------------
+        bases_f16 = np.zeros((K_eff, d), dtype=np.float16)
         bases_norms: List[float] = []
         bases_bytes = 0
         for k, bid in enumerate(base_ids):
+            if ram_watchdog is not None:
+                ram_watchdog.check("COMPRESS_BASES", f"base {k + 1}/{K_eff}", pause_check_fn=pause_check_fn)
             sec_b = read_raw_section(bid)
             Wb = T0.decodificar_mxfp4_e2m1(sec_b).astype(np.float32).reshape(-1)
             nb_norm = float(np.sqrt(np.dot(Wb, Wb)))
             if nb_norm > 0.0:
-                Wb = (Wb / np.float32(nb_norm)).astype(np.float32)
-            bases_f32[k] = Wb
+                Wb /= np.float32(nb_norm)
+            bases_f16[k] = Wb.astype(np.float16)
+            del Wb
             bases_norms.append(nb_norm)
             bbytes = int(sec_b.get("bytes", len(sec_b.get("packed", b"")) + len(sec_b.get("scales", b""))))
             bases_bytes += bbytes
@@ -825,7 +843,7 @@ class SCSLBFDelta:
                                      "norm": nb_norm, "K": K_eff, "tier": "slbf_base"},
                        {"bytes": bbytes, "shape": list(shape_t)})
             secoes_meta.append({"id": bid, "tipo": "base", "bytes": bbytes, "base_idx": k})
-        # ---------------- PASSAGEM 2 ----------------
+        # ---------------- PASSAGEM 2 (1 especialista por vez, projeção chunked FP16->FP32) ----------------
         r_eff = max(1, min(r_pedido, min(shape_t) - 1 if min(shape_t) > 1 else 1, max(1, n_esp)))
         super_bytes = 0
         residual_bytes = 0
@@ -838,38 +856,44 @@ class SCSLBFDelta:
         ss_rec = 0.0
         bpw_list: List[float] = []
         factors_summary: List[Dict[str, Any]] = []
+        _proj_chunk = 1 << 20  # 1M elementos (~4 MiB por bloco) -> nunca duplica bases_f16 inteira
         for idx_e, eid in enumerate(ids):
-            W = np.asarray(read_expert(eid), dtype=np.float32)
-            flat = W.reshape(-1)
+            if ram_watchdog is not None and (idx_e % wd_step == 0):
+                ram_watchdog.check("COMPRESS_PASS2", f"expert {idx_e + 1}/{n_esp}", pause_check_fn=pause_check_fn)
             if eid in super_set:
                 sec_s = read_raw_section(eid)
                 sbytes = int(sec_s.get("bytes", len(sec_s.get("packed", b"")) + len(sec_s.get("scales", b""))))
                 super_bytes += sbytes
-                rec = flat.copy()  # MXFP4 original decodifica exatamente para W
                 if emitir:
                     emitir(eid, "super", {"secao": sec_s, "tier": "se_mxfp4", "orig_mxfp4": True},
                            {"bytes": sbytes, "shape": list(shape_t)})
                 secoes_meta.append({"id": eid, "tipo": "super", "bytes": sbytes})
-                del rec
-                # super experts não entram no erro de reconstrução (são bit-exatos por construção)
-                del W, flat
                 if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
                     on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
                                  "expert_id": eid, "bytes_acumulados": int(super_bytes + bases_bytes)})
                 continue
             if eid in base_set:
                 # base = seção MXFP4 original já emitida; reconstrução exata
-                del W, flat
                 if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
                     on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
                                  "expert_id": eid, "bytes_acumulados": int(super_bytes + bases_bytes)})
                 continue
+            W_raw = read_expert(eid)
+            flat = np.asarray(W_raw, dtype=np.float32).reshape(-1)
+            del W_raw
             if K_eff > 0:
-                alpha = (bases_f32 @ flat).astype(np.float64)  # [K]
+                alpha = np.zeros(K_eff, dtype=np.float64)
+                for _off in range(0, d, _proj_chunk):
+                    _end = min(d, _off + _proj_chunk)
+                    alpha += (bases_f16[:, _off:_end].astype(np.float32) @ flat[_off:_end]).astype(np.float64)
                 g_alpha = max(float(np.max(np.abs(alpha))) / 1.5, 1e-9)
                 q_codes, alpha_deq = quantizar_alpha_diadico(alpha / g_alpha, frac_bits=6)
                 alpha_real = alpha_deq * g_alpha
-                aprox = (alpha_real.astype(np.float32) @ bases_f32).astype(np.float32)
+                alpha_f32 = alpha_real.astype(np.float32)
+                aprox = np.empty(d, dtype=np.float32)
+                for _off in range(0, d, _proj_chunk):
+                    _end = min(d, _off + _proj_chunk)
+                    aprox[_off:_end] = alpha_f32 @ bases_f16[:, _off:_end].astype(np.float32)
             else:
                 g_alpha = 1.0
                 q_codes = np.zeros(0, dtype=np.int8)
@@ -877,15 +901,17 @@ class SCSLBFDelta:
                 aprox = np.zeros(d, dtype=np.float32)
             n_alpha = int(K_eff + 4)
             alpha_bytes_total += n_alpha
-            resid = flat - aprox
             if eid in factor_set:
+                resid = flat - aprox
                 fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
                                            seed=semente + idx_e, block=64)
+                del resid
                 fb = int(fac["bytes"])
                 residual_bytes += fb
                 n_factor_done += 1
                 bpw_list.append(float(fac["bpw"]))
-                rec = aprox + fac["reconstrucao"].reshape(-1)
+                aprox += fac["reconstrucao"].reshape(-1)
+                rec = aprox
                 factors_summary.append({"expert_id": eid, "rank": int(fac["rank"]), "bytes": fb,
                                         "bpw": float(fac["bpw"]),
                                         "erro_relativo": float(fac["erro_relativo"]),
@@ -907,15 +933,16 @@ class SCSLBFDelta:
                 secoes_meta.append({"id": eid, "tipo": "tail", "bytes": n_alpha + 8})
             # métricas float32 (dot BLAS)
             ss_x += float(np.dot(flat, flat))
-            diff = flat - rec
-            ss_e += float(np.dot(diff, diff))
             dot_xy += float(np.dot(flat, rec))
             ss_rec += float(np.dot(rec, rec))
-            del W, flat, rec, aprox, resid, diff
+            flat -= rec
+            ss_e += float(np.dot(flat, flat))
+            del flat, rec, aprox
             if on_progress and ((idx_e + 1) % max(1, int(progress_every)) == 0 or idx_e + 1 == n_esp):
                 on_progress({"fase": "pass2", "expert_current": idx_e + 1, "expert_total": n_esp,
                              "expert_id": eid,
                              "bytes_acumulados": int(super_bytes + bases_bytes + residual_bytes + alpha_bytes_total + tail_bytes)})
+        del bases_f16
         total_bytes = int(super_bytes + bases_bytes + residual_bytes + alpha_bytes_total + tail_bytes)
         raw_bf16 = int(n_esp * d * 2)
         if raw_bytes_by_id is not None:
@@ -931,12 +958,15 @@ class SCSLBFDelta:
             "super_ids": super_ids, "base_ids": base_ids, "factor_ids": factor_ids,
             "tail_ids": tail_ids, "fatores": factors_summary, "secoes_meta": secoes_meta,
             "streaming": True, "passes": 2, "moe_mxfp4": True,
+            "decode_fp16": bool(decode_fp16), "bases_dtype": "float16",
             "bytes": total_bytes, "bytes_raw_mxfp4": raw_mxfp4, "bytes_raw_bf16": raw_bf16,
             "slots_vivos": slots_vivos, "slots_total": int(self.profile["slots"]),
             "gram_bytes": gram_bytes, "cos": cos,
         }
         return {
             "ok": True, "streaming": True, "passes": 2, "moe_mxfp4": True,
+            "decode_fp16": bool(decode_fp16), "bases_dtype": "float16",
+            "ram_watchdog": (ram_watchdog.stats() if ram_watchdog is not None else None),
             "profile": self.profile["id"], "n_experts": n_esp, "shape": list(shape_t),
             "super_experts": super_ids, "n_super": len(super_ids),
             "base_experts": base_ids, "K_bases": K_eff,

@@ -581,6 +581,7 @@ fn mesh_niveis_json() -> Texto {
 
 fn mesh_modelos_json() -> Texto {
     let axpkgs = sistema.listar_arquivos(".cache_models", ".axpkg");
+    let manifests = sistema.listar_arquivos(".cache_models", ".axpkg.manifest.json");
     mut itens: Lista[Texto] = [];
     let m_llama = json_obj("id", "llama_gguf", "nome", "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)", "descricao", "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) · NÃO é 0-MUL", "disponivel", verdadeiro, "padrao", verdadeiro, "motor", "llama_gguf", "axpkg", "");
     itens = itens + [m_llama];
@@ -589,6 +590,10 @@ fn mesh_modelos_json() -> Texto {
             let item = json_obj("id", "axia_mx4_0mul", "nome", "Axia Engine MX4 · " + nome_ax, "descricao", "Kernel MX4Native 0-MUL · cartucho AXK3 paginado 256 KiB · RSS ≤ 200 MiB · atenção NumPy host não é 0-MUL", "disponivel", verdadeiro, "padrao", falso, "motor", "axia_mx4_0mul", "axpkg", nome_ax, "formato", "axk3_axpkg_v1", "motor_label", "Axia Engine MX4 256 KiB paginado (0-MUL no kernel)");
             itens = itens + [item];
         }
+    }
+    para nome_m em manifests {
+        let item_k = json_obj("id", "kimi_k31_axpkg65", "nome", "Kimi-K3.1-Pro Hybrid · " + nome_m, "descricao", "Motor híbrido KDA (<=6 MiB) + Gated DSA 0-MUL + MoE Split NVMe/SATA · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Kimi-K3.1-Pro .axpkg-v6.5 Split");
+        itens = itens + [item_k];
     }
     retorne json_lista(itens);
 }

@@ -16,6 +16,10 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+_REPO_ROOT = str(Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from axia_lang import merkle_abt
 
 RANS_L = 1 << 23
@@ -400,7 +404,10 @@ def forge_dataset(index_json: Dict[str, Any], src_dir: Any, out_dir: Any,
         if subprocess_isolation:
             cmd = [sys.executable, str(Path(__file__).resolve()), "--worker", str(layer),
                    str(src_file), str(out), "1" if canonicalizar_mxfp4 else "0"]
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            env = dict(os.environ)
+            prev_pp = env.get("PYTHONPATH", "")
+            env["PYTHONPATH"] = _REPO_ROOT + (os.pathsep + prev_pp if prev_pp else "")
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, env=env)
             if r.returncode != 0:
                 raise RuntimeError(f"worker da layer {layer} falhou: {r.stderr[-300:]}")
             markers = list(out.glob(f"layer_{layer:02d}.blake3.done"))

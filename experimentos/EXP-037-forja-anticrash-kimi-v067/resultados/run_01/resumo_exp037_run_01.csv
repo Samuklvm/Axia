@@ -1,0 +1,13 @@
+gate,metrica,valor,alvo
+G1,mmap_used,False,False
+G1,threads_limit,4,<=4
+G1,watchdog_75pct_ok,True,True
+G1,l0_tier0_min_cos,0.993215,>=0.990
+G1,l1_tier0_min_cos,0.993103,>=0.990
+G1,l1_moe_experts,896,896
+G2,motor,kimi_k31_axpkg65,kimi_k31_axpkg65
+G2,rss_pico_mb,50.86,<=200.0
+G2,gated_dsa_zero_mul,True,True
+G2,nan_inf_detected,0,0
+G3,kimi_selector_wired,True,True
+G3,exp001_036_intactos,True,True

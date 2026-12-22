@@ -1,0 +1,190 @@
+{
+  "experimento": "EXP-037",
+  "versao": "0.6.7",
+  "titulo": "Forja Anti-Crash (seek/readinto, Watchdog 75% RAM, FP16, <=4 threads) + Ponte Híbrida Kimi-K3.1-Pro",
+  "timestamp_utc": "2026-12-21T14:21:17+00:00",
+  "ok": true,
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "rss_processo_mb": 73.05
+  },
+  "G1_forja_anticrash_896_moe": {
+    "ok": true,
+    "pipeline_version": "0.6.7",
+    "threads_limit": 4,
+    "omp_num_threads": "4",
+    "mmap_used": false,
+    "readinto_calls_total": 5406,
+    "watchdog_75pct_ok": true,
+    "watchdog_run_checks": 143,
+    "l0_tier0_min_cos": 0.993215,
+    "l1_tier0_min_cos": 0.993103,
+    "l1_moe_experts": 896,
+    "l1_moe_split": {
+      "H_super": 8,
+      "K_bases": 14,
+      "M_residual": 578,
+      "tail": 296,
+      "rank": 63
+    },
+    "l1_moe_bpw": 1.679,
+    "l1_moe_taxa_compressao": 0.40546,
+    "l0_orcamento": {
+      "ok": true,
+      "profile": "72gib",
+      "hot_gib": 0.0002,
+      "cold_gib": 0.0,
+      "total_gib": 0.0002
+    },
+    "l1_orcamento": {
+      "ok": true,
+      "profile": "72gib",
+      "hot_gib": 0.0002,
+      "cold_gib": 0.0022,
+      "total_gib": 0.0024
+    },
+    "l1_recon_counts": {
+      "tier0_band2": 5,
+      "tier0_band0": 1,
+      "slbf_base": 14,
+      "slbf_tail_alpha": 296,
+      "slbf_delta_tcsd": 578,
+      "se_mxfp4": 8
+    },
+    "hot_paginas_validas_pct": 100.0,
+    "cold_paginas_validas_pct": 100.0,
+    "temps_final_bytes": 0,
+    "host_kimi_audit": {
+      "presente": true,
+      "config": {
+        "model_name": "OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED",
+        "hidden_size": 7168,
+        "vocab_size": 163840,
+        "num_hidden_layers": 93,
+        "num_kda_layers": 69,
+        "num_dsa_layers": 24,
+        "num_experts": 896,
+        "num_experts_per_token": 16,
+        "attn_res_block_size": 12,
+        "dsa_topk": 2048,
+        "bos_token_id": 163584,
+        "eos_token_id": 163586
+      },
+      "kda_69_dsa_24_ok": true,
+      "experts_896_top16_ok": true,
+      "l0_real_selada": {
+        "tensores": 23,
+        "hot_gib": 0.5793,
+        "min_cosseno": 0.992556,
+        "cos_ge_0990": true,
+        "orcamento_ok": true
+      }
+    },
+    "segundos": 5.22
+  },
+  "G2_kimi_v65_hybrid_engine": {
+    "ok": true,
+    "motor": "kimi_k31_axpkg65",
+    "rss_inicio_mb": 36.75,
+    "rss_pos_chat_mb": 50.77,
+    "rss_pico_mb": 50.86,
+    "rss_limite_200mib_ok": true,
+    "completion_tokens": 6,
+    "latency_s": 18.4975,
+    "engine_stats": {
+      "tokens_forwarded": 369,
+      "kda_steps": 1107,
+      "dsa_steps": 369,
+      "moe_layers_executed": 1107,
+      "experts_routed_total": 4428,
+      "attnres_blocks_aggregated": 738,
+      "gated_dsa_zero_mul": true,
+      "kda_ram_mib": 0.008
+    },
+    "store_stats": {
+      "page_hits": 67477,
+      "page_misses": 10,
+      "evictions": 0,
+      "hot_pages_read": 7,
+      "cold_pages_read": 3,
+      "tier0_reconstructed": 15867,
+      "experts_reconstructed": 13284,
+      "experts_by_tier": {
+        "slbf_base": 5611,
+        "slbf_delta_tcsd": 4404,
+        "se_mxfp4": 3269
+      },
+      "nan_inf_detected": 0,
+      "cache_budget_mib": 16,
+      "cache_mib": 0.983,
+      "reader": {
+        "leituras_hot": 3082,
+        "leituras_cold": 2724,
+        "paginas_verificadas": 5806,
+        "blake3_invalidas": 0,
+        "prefetch_paralelo": 2721,
+        "workers": 2,
+        "tempo_paralelo_ms": 1202.331,
+        "tempo_sequencial_estimado_ms": 0.0,
+        "tempo_sequencial_real_ms": 0.0,
+        "medicoes_sequenciais": 0
+      }
+    },
+    "kda_stats": {
+      "n_states": 3,
+      "state_bytes": 4096,
+      "ram_bytes": 8192,
+      "ram_mib": 0.01,
+      "naive_bytes": 12288,
+      "naive_mib": 0.01,
+      "reducao_ram": 1.5,
+      "double_buffer": true,
+      "zero_on_recycle_ok": true,
+      "recycles": 1107,
+      "arquivo_bytes": 12288,
+      "file_backed": true
+    },
+    "cancel_ok": true,
+    "kimi_template_ok": true,
+    "segundos": 35.31
+  },
+  "G3_studio_selector_e_integridade": {
+    "ok": true,
+    "ax_checks": {
+      "aria/core/mesh_maquinas.ax": true,
+      "aria/core/agente_aria.ax": true,
+      "aria/app/aria_desktop.ax": true
+    },
+    "kimi_selector_wired": true,
+    "exp001_036_resultados_intactos": true,
+    "exp001_036_alterados": []
+  },
+  "summary": {
+    "ok": true,
+    "all_gates_ok": true,
+    "gates_ok": "3/3",
+    "gates_pass": [
+      "G1",
+      "G2",
+      "G3"
+    ],
+    "gates_fail": [],
+    "g1_mmap_used": false,
+    "g1_threads_limit": 4,
+    "g1_watchdog_75pct_ok": true,
+    "g1_l0_min_cos": 0.993215,
+    "g1_l1_min_cos": 0.993103,
+    "g1_moe_896": 896,
+    "g2_motor": "kimi_k31_axpkg65",
+    "g2_rss_pico_mb": 50.86,
+    "g2_rss_limite_200mib_ok": true,
+    "g2_gated_dsa_zero_mul": true,
+    "g3_kimi_selector_wired": true,
+    "g3_exp001_036_intactos": true,
+    "segundos_total": 73.37,
+    "custo_local_usd": 0.0,
+    "100_local": true
+  }
+}

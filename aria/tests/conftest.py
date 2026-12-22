@@ -44,5 +44,8 @@ def aria_isolate_real_db(tmp_path, monkeypatch):
     # v0.6.6: isola também storage_paths.json e cofre DPAPI (nunca tocam o usuário real)
     monkeypatch.setenv("AXIA_STORAGE_CONFIG", str(iso / "storage_paths.json"))
     monkeypatch.setenv("AXIA_VAULT_PATH", str(iso / "vault.dpapi"))
+    # v0.6.7: testes genéricos não bloqueiam por pressão de RAM global do host;
+    # os testes dedicados do watchdog injetam `enabled=True` / `mem_percent_fn` explicitamente.
+    monkeypatch.setenv("AXIA_FORGE_RAM_WATCHDOG_DISABLE", "1")
     return {"data_dir": data_dir, "db_path": db_path, "config_path": config_path,
             "storage_config": iso / "storage_paths.json", "vault_path": iso / "vault.dpapi"}
