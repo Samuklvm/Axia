@@ -191,7 +191,7 @@ class EdgeAwareRangeSession:
                 headers = {"Range": f"bytes={start}-{end_inclusive}"}
                 if self.token and "huggingface.co" in target_url:
                     headers["Authorization"] = f"Bearer {self.token}"
-                with self._session.get(target_url, headers=headers, stream=False, timeout=timeout) as r:
+                with self._session.get(target_url, headers=headers, stream=False, timeout=(10.0, min(timeout, 20.0))) as r:
                     if r.status_code in (401, 403, 404, 429, 500, 502, 503, 504):
                         with self._lock:
                             self._direct_urls.pop(url, None)
@@ -248,8 +248,25 @@ class EdgeAwareRangeSession:
         futs = [pool.submit(self.fetch_range, url, a, b, timeout) for (_, a, b) in tasks]
         grouped: List[List[bytes]] = [[] for _ in range(len(spans))]
         total_bytes = 0
-        for (s_idx, _, _), fut in zip(tasks, futs):
-            chunk = fut.result()[0]
+        for (s_idx, a, b), fut in zip(tasks, futs):
+            try:
+                chunk = fut.result(timeout=60.0)[0]
+            except concurrent.futures.TimeoutError:
+                # Socket half-closed silencioso no Windows: re-baixa apenas este sub-bloco de 1 MiB em sessao limpa!
+                fresh = requests.Session()
+                try:
+                    with self._lock:
+                        self._direct_urls.pop(url, None)
+                    t_url = self.resolve_direct_url(url, timeout=15.0)
+                    hdr = {"Range": f"bytes={a}-{b}"}
+                    if self.token and "huggingface.co" in t_url:
+                        hdr["Authorization"] = f"Bearer {self.token}"
+                    r_fb = fresh.get(t_url, headers=hdr, timeout=(10.0, 25.0))
+                    if r_fb.status_code not in (200, 206) or len(r_fb.content) < (b - a + 1):
+                        raise RuntimeError(f"Fallback range falhou ({r_fb.status_code})")
+                    chunk = r_fb.content
+                finally:
+                    fresh.close()
             grouped[s_idx].append(chunk)
             total_bytes += len(chunk)
 
