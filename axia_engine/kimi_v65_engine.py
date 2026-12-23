@@ -533,7 +533,7 @@ class AxpkgV65WeightStore:
             tname = str(e.get("tensor_name") or "")
             by_name[tname] = e
             tier = str(e.get("tier") or "")
-            if tier in ("se_mxfp4", "slbf_base", "slbf_delta_tcsd", "slbf_tail_alpha"):
+            if tier in ("se_mxfp4", "slbf_base", "slbf_delta_tcsd", "slbf_delta_mxfp4", "slbf_tail_alpha"):
                 proj = str(e.get("proj") or "w1")
                 eid = int(e.get("expert_id", 0))
                 moe_by_proj.setdefault(proj, {})[eid] = e
@@ -672,6 +672,21 @@ class AxpkgV65WeightStore:
             R_mat = T0.decodificar_tcsd_ternario({
                 "blob": blobs["R_trits"], "scales": blobs["R_scales"],
                 "shape": pR["shape"], "n": pR["n"], "nb": pR["nb"], "block": pR.get("block", 64),
+            })
+            out = out + (L_mat @ R_mat).astype(np.float32)
+        elif tier == "slbf_delta_mxfp4":
+            _m, blobs = self.read_record(entry)
+            pL = params["L"]
+            pR = params["R"]
+            L_mat = T0.decodificar_mxfp4_e2m1({
+                "packed": RF.rans_decode_fast(blobs["L_packed_rans"]),
+                "scales": RF.rans_decode_fast(blobs["L_scales_rans"]),
+                "shape": pL["shape"], "n": pL["n"], "nb": pL["nb"],
+            })
+            R_mat = T0.decodificar_mxfp4_e2m1({
+                "packed": RF.rans_decode_fast(blobs["R_packed_rans"]),
+                "scales": RF.rans_decode_fast(blobs["R_scales_rans"]),
+                "shape": pR["shape"], "n": pR["n"], "nb": pR["nb"],
             })
             out = out + (L_mat @ R_mat).astype(np.float32)
         return self._check_finite(out)

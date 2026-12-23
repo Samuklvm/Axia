@@ -606,3 +606,289 @@ AXIA_EXPORT void axia_quantize_tcsd_trits(
         }
     }
 }
+
+/* 7) Quantizacao MXFP4-E2M1 bit-exata em C99 (multi-thread <= 4 nucleos, 0% perda) */
+static inline uint8_t mxfp4_code_exact(float norm) {
+    if (!(norm == norm)) return 0; /* NaN -> 0 como argmin */
+    if (norm >= 0.0f) {
+        if (norm <= 0.25f) return 0;
+        if (norm <= 0.75f) return 1;
+        if (norm <= 1.25f) return 2;
+        if (norm <= 1.75f) return 3;
+        if (norm <= 2.50f) return 4;
+        if (norm <= 3.50f) return 5;
+        if (norm <= 5.00f) return 6;
+        return 7;
+    } else {
+        float a = -norm;
+        if (a <= 0.25f) return 0; /* empate |norm-0| <= |norm-(-0.5)| e idx 0 < idx 8,9 */
+        if (a <= 0.75f) return 9;
+        if (a <= 1.25f) return 10;
+        if (a <= 1.75f) return 11;
+        if (a <= 2.50f) return 12;
+        if (a <= 3.50f) return 13;
+        if (a <= 5.00f) return 14;
+        return 15;
+    }
+}
+
+typedef struct {
+    const float* x;
+    int64_t n;
+    uint8_t* packed;
+    uint8_t* scales;
+    int64_t b0;
+    int64_t b1;
+} QuantMX4Args;
+
+static void quant_mx4_work(const QuantMX4Args* a) {
+    for (int64_t bi = a->b0; bi < a->b1; ++bi) {
+        int64_t off = bi * 32;
+        int64_t valid = a->n - off;
+        if (valid > 32) valid = 32;
+        float seg[32];
+        float mx = 0.0f;
+        for (int64_t j = 0; j < valid; ++j) {
+            float v = a->x[off + j];
+            seg[j] = v;
+            float av = fabsf(v);
+            if (av > mx) mx = av;
+        }
+        for (int64_t j = valid; j < 32; ++j) seg[j] = 0.0f;
+
+        uint8_t* dst = a->packed + bi * 16;
+        if (mx <= 0.0f) {
+            a->scales[bi] = 127;
+            for (int k = 0; k < 16; ++k) dst[k] = 0;
+            continue;
+        }
+        long long e = (long long)ceil(log2((double)mx / 6.0));
+        long long e8i = 127 + e;
+        if (e8i < 0) e8i = 0;
+        if (e8i > 254) e8i = 254;
+        uint8_t e8 = (uint8_t)e8i;
+        a->scales[bi] = e8;
+        float sc = e8m0_to_f32(e8);
+        for (int k = 0; k < 16; ++k) {
+            uint8_t c0 = mxfp4_code_exact(seg[2 * k] / sc);
+            uint8_t c1 = mxfp4_code_exact(seg[2 * k + 1] / sc);
+            dst[k] = (uint8_t)(c0 | (uint8_t)(c1 << 4));
+        }
+    }
+}
+
+#ifdef _WIN32
+static unsigned __stdcall quant_mx4_thread(void* arg) {
+    quant_mx4_work((const QuantMX4Args*)arg);
+    return 0;
+}
+#endif
+
+AXIA_EXPORT void axia_quantize_mxfp4_e2m1_mt(
+    const float* x,
+    int64_t n,
+    uint8_t* packed_out,
+    uint8_t* scales_out,
+    int n_threads
+) {
+    int64_t nb = (n + 31) / 32;
+    if (nb <= 0) return;
+    int nt = clamp_threads(n_threads);
+#ifdef _WIN32
+    if (nt > 1 && nb >= 2048) {
+        QuantMX4Args args[4];
+        HANDLE hs[4];
+        int64_t step = (nb + nt - 1) / nt;
+        int launched = 0;
+        for (int t = 0; t < nt; ++t) {
+            int64_t b0 = t * step;
+            int64_t b1 = b0 + step;
+            if (b0 >= nb) break;
+            if (b1 > nb) b1 = nb;
+            args[t].x = x; args[t].n = n; args[t].packed = packed_out; args[t].scales = scales_out;
+            args[t].b0 = b0; args[t].b1 = b1;
+            if (t == 0) {
+                launched = 1;
+            } else {
+                hs[t] = (HANDLE)_beginthreadex(NULL, 0, quant_mx4_thread, &args[t], 0, NULL);
+                launched++;
+            }
+        }
+        quant_mx4_work(&args[0]);
+        for (int t = 1; t < launched; ++t) {
+            if (hs[t]) { WaitForSingleObject(hs[t], INFINITE); CloseHandle(hs[t]); }
+        }
+        return;
+    }
+#endif
+    QuantMX4Args a0 = { x, n, packed_out, scales_out, 0, nb };
+    quant_mx4_work(&a0);
+}
+
+/* 8) Quantizacao MXFP6-E2M3 bit-exata em C99 + cosseno float64 em 1 passada (multi-thread <= 4) */
+static const float E2M3_POS[32] = {
+    0.0f, 0.125f, 0.25f, 0.375f, 0.5f, 0.625f, 0.75f, 0.875f,
+    1.0f, 1.125f, 1.25f, 1.375f, 1.5f, 1.625f, 1.75f, 1.875f,
+    2.0f, 2.25f,  2.5f,  2.75f,  3.0f, 3.25f,  3.5f,  3.75f,
+    4.0f, 4.5f,   5.0f,  5.5f,   6.0f, 6.5f,   7.0f,  7.5f
+};
+static const float E2M3_MID[31] = {
+    0.0625f, 0.1875f, 0.3125f, 0.4375f, 0.5625f, 0.6875f, 0.8125f, 0.9375f,
+    1.0625f, 1.1875f, 1.3125f, 1.4375f, 1.5625f, 1.6875f, 1.8125f, 1.9375f,
+    2.125f,  2.375f,  2.625f,  2.875f,  3.125f,  3.375f,  3.625f,  3.875f,
+    4.25f,   4.75f,   5.25f,   5.75f,   6.25f,   6.75f,   7.25f
+};
+
+static inline uint8_t mxfp6_code_exact(float norm) {
+    if (!(norm == norm)) return 0;
+    float a = fabsf(norm);
+    /* Busca binaria exata de 5 passos em E2M3_MID[0..30] (tie -> menor indice) */
+    int lo = 0, hi = 31;
+    while (lo < hi) {
+        int mid = (lo + hi) >> 1;
+        if (a <= E2M3_MID[mid]) hi = mid;
+        else lo = mid + 1;
+    }
+    if (lo == 0) return 0;
+    return (norm < 0.0f) ? (uint8_t)(32 + lo) : (uint8_t)lo;
+}
+
+typedef struct {
+    const float* x;
+    int64_t n;
+    uint8_t* packed;
+    uint8_t* scales;
+    int64_t b0;
+    int64_t b1;
+    int do_cos;
+    double dot_xy;
+    double ss_x;
+    double ss_y;
+} QuantMX6Args;
+
+static void quant_mx6_work(QuantMX6Args* a) {
+    double dot = 0.0, sx = 0.0, sy = 0.0;
+    for (int64_t bi = a->b0; bi < a->b1; ++bi) {
+        int64_t off = bi * 32;
+        int64_t valid = a->n - off;
+        if (valid > 32) valid = 32;
+        float seg[32];
+        float mx = 0.0f;
+        for (int64_t j = 0; j < valid; ++j) {
+            float v = a->x[off + j];
+            seg[j] = v;
+            float av = fabsf(v);
+            if (av > mx) mx = av;
+        }
+        for (int64_t j = valid; j < 32; ++j) seg[j] = 0.0f;
+
+        uint8_t* dst = a->packed + bi * 24;
+        if (mx <= 0.0f) {
+            a->scales[bi] = 127;
+            for (int k = 0; k < 24; ++k) dst[k] = 0;
+            continue;
+        }
+        long long e = (long long)ceil(log2((double)mx / 7.5));
+        long long e8i = 127 + e;
+        if (e8i < 0) e8i = 0;
+        if (e8i > 254) e8i = 254;
+        uint8_t e8 = (uint8_t)e8i;
+        a->scales[bi] = e8;
+        float sc = e8m0_to_f32(e8);
+        double sc64 = (double)sc;
+        uint8_t codes[32];
+        for (int j = 0; j < 32; ++j) {
+            uint8_t c = mxfp6_code_exact(seg[j] / sc);
+            codes[j] = c;
+            if (a->do_cos && j < valid) {
+                double xv = (double)seg[j];
+                double mv = (double)E2M3_POS[c & 31];
+                if (c >= 32) mv = -mv;
+                float recf = (float)(mv * sc64);
+                double yv = (double)recf;
+                dot += xv * yv;
+                sx += xv * xv;
+                sy += yv * yv;
+            }
+        }
+        for (int g = 0; g < 8; ++g) {
+            uint32_t w = (uint32_t)codes[4 * g]
+                       | ((uint32_t)codes[4 * g + 1] << 6)
+                       | ((uint32_t)codes[4 * g + 2] << 12)
+                       | ((uint32_t)codes[4 * g + 3] << 18);
+            dst[3 * g]     = (uint8_t)(w & 0xFFu);
+            dst[3 * g + 1] = (uint8_t)((w >> 8) & 0xFFu);
+            dst[3 * g + 2] = (uint8_t)((w >> 16) & 0xFFu);
+        }
+    }
+    a->dot_xy = dot;
+    a->ss_x = sx;
+    a->ss_y = sy;
+}
+
+#ifdef _WIN32
+static unsigned __stdcall quant_mx6_thread(void* arg) {
+    quant_mx6_work((QuantMX6Args*)arg);
+    return 0;
+}
+#endif
+
+AXIA_EXPORT void axia_quantize_mxfp6_e2m3_mt(
+    const float* x,
+    int64_t n,
+    uint8_t* packed_out,
+    uint8_t* scales_out,
+    double* cos_out,
+    int n_threads
+) {
+    int64_t nb = (n + 31) / 32;
+    int do_cos = (cos_out != NULL) ? 1 : 0;
+    if (nb <= 0) {
+        if (cos_out) *cos_out = 1.0;
+        return;
+    }
+    int nt = clamp_threads(n_threads);
+    double dot = 0.0, sx = 0.0, sy = 0.0;
+#ifdef _WIN32
+    if (nt > 1 && nb >= 1024) {
+        QuantMX6Args args[4];
+        HANDLE hs[4];
+        int64_t step = (nb + nt - 1) / nt;
+        int launched = 0;
+        for (int t = 0; t < nt; ++t) {
+            int64_t b0 = t * step;
+            int64_t b1 = b0 + step;
+            if (b0 >= nb) break;
+            if (b1 > nb) b1 = nb;
+            args[t].x = x; args[t].n = n; args[t].packed = packed_out; args[t].scales = scales_out;
+            args[t].b0 = b0; args[t].b1 = b1; args[t].do_cos = do_cos;
+            args[t].dot_xy = 0.0; args[t].ss_x = 0.0; args[t].ss_y = 0.0;
+            if (t == 0) {
+                launched = 1;
+            } else {
+                hs[t] = (HANDLE)_beginthreadex(NULL, 0, quant_mx6_thread, &args[t], 0, NULL);
+                launched++;
+            }
+        }
+        quant_mx6_work(&args[0]);
+        for (int t = 1; t < launched; ++t) {
+            if (hs[t]) { WaitForSingleObject(hs[t], INFINITE); CloseHandle(hs[t]); }
+        }
+        for (int t = 0; t < launched; ++t) {
+            dot += args[t].dot_xy; sx += args[t].ss_x; sy += args[t].ss_y;
+        }
+    } else
+#endif
+    {
+        QuantMX6Args a0 = { x, n, packed_out, scales_out, 0, nb, do_cos, 0.0, 0.0, 0.0 };
+        quant_mx6_work(&a0);
+        dot = a0.dot_xy; sx = a0.ss_x; sy = a0.ss_y;
+    }
+    if (cos_out) {
+        double den = sqrt((sx > 0.0 ? sx : 0.0) * (sy > 0.0 ? sy : 0.0));
+        double c = (den <= 1e-30) ? 1.0 : (dot / den);
+        if (c > 1.0) c = 1.0;
+        if (c < -1.0) c = -1.0;
+        *cos_out = c;
+    }
+}

@@ -133,11 +133,14 @@ def _unpack6_rows(packed: bytes, nb: int) -> np.ndarray:
     return out.reshape(nb, 32)
 
 
-def quantizar_mxfp6_e2m3(x: np.ndarray) -> Dict[str, Any]:
+def quantizar_mxfp6_e2m3(x: np.ndarray, *, return_cos: bool = False,
+                         use_fast_c: bool = True) -> Dict[str, Any]:
     """Quantiza matriz em blocos de 32 (escala E8M0 + 32 códigos E2M3 empacotados 24 B).
 
     v0.6.6-fix-moe-budget: processamento em chunks float32 (RAM limitada mesmo em
     matrizes 33792x7168 = 242M elementos), sem cópia float64 do tensor inteiro.
+    v0.6.7-ultra214: usa kernel C99 bit-exato (`forge_fast.quantize_mxfp6_e2m3`)
+    quando disponível (~100× mais rápido, SHA-256 idêntico e cosseno em 1 passada).
     """
     arr = np.asarray(x, dtype=np.float32)
     if not arr.flags.c_contiguous:
@@ -145,6 +148,21 @@ def quantizar_mxfp6_e2m3(x: np.ndarray) -> Dict[str, Any]:
     orig_shape = list(arr.shape)
     flat = arr.reshape(-1)
     n = int(flat.size)
+    if use_fast_c and n > 0:
+        try:
+            from axia_forge import forge_fast as FF
+            c_res = FF.quantize_mxfp6_e2m3(flat, compute_cos=return_cos)
+        except Exception:
+            c_res = None
+        if c_res is not None:
+            packed, scales_b, nb, cos_val = c_res
+            out: Dict[str, Any] = {
+                "codec": "MXFP6-E2M3", "packed": packed, "scales": scales_b,
+                "n": n, "nb": nb, "bytes": len(packed) + nb, "shape": orig_shape,
+            }
+            if return_cos:
+                out["cos"] = float(cos_val if cos_val is not None else 1.0)
+            return out
     pad = (-n) % 32
     if pad:
         flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])
@@ -170,8 +188,17 @@ def quantizar_mxfp6_e2m3(x: np.ndarray) -> Dict[str, Any]:
         idx[mx <= 0.0] = 0
         packed_parts.append(_pack6_rows(idx))
     packed = b"".join(packed_parts)
-    return {"codec": "MXFP6-E2M3", "packed": packed, "scales": scales.tobytes(),
-            "n": n, "nb": nb, "bytes": len(packed) + nb, "shape": orig_shape}
+    res: Dict[str, Any] = {"codec": "MXFP6-E2M3", "packed": packed, "scales": scales.tobytes(),
+                           "n": n, "nb": nb, "bytes": len(packed) + nb, "shape": orig_shape}
+    if return_cos:
+        rec = decodificar_mxfp6_e2m3(res).reshape(-1)
+        va = arr.reshape(-1)
+        num = float(np.dot(va.astype(np.float64), rec.astype(np.float64)))
+        na = float(np.dot(va.astype(np.float64), va.astype(np.float64)))
+        nb2 = float(np.dot(rec.astype(np.float64), rec.astype(np.float64)))
+        den = float(np.sqrt(max(0.0, na) * max(0.0, nb2)))
+        res["cos"] = 1.0 if den <= 1e-30 else max(-1.0, min(1.0, num / den))
+    return res
 
 
 def decodificar_mxfp6_e2m3(section: Dict[str, Any]) -> np.ndarray:
@@ -184,11 +211,13 @@ def decodificar_mxfp6_e2m3(section: Dict[str, Any]) -> np.ndarray:
     return out.reshape(-1)[:n].reshape(tuple(section["shape"])).astype(np.float32)
 
 
-def quantizar_mxfp4_e2m1(x: np.ndarray) -> Dict[str, Any]:
+def quantizar_mxfp4_e2m1(x: np.ndarray, *, use_fast_c: bool = True) -> Dict[str, Any]:
     """Blocos de 32 elementos MXFP4 (16 B nibbles + 1 B escala E8M0), vetorizado.
 
     v0.6.6-fix-moe-budget: chunks float32 (sem cópia float64 integral): pico de RAM
     ~1 GiB numa matriz 33792x7168 (242M elementos), em vez de ~6 GiB.
+    v0.6.7-ultra214: usa kernel C99 bit-exato (`forge_fast.quantize_mxfp4_e2m1`)
+    quando disponível (~30× mais rápido, SHA-256 idêntico).
     """
     arr = np.asarray(x, dtype=np.float32)
     if not arr.flags.c_contiguous:
@@ -196,6 +225,16 @@ def quantizar_mxfp4_e2m1(x: np.ndarray) -> Dict[str, Any]:
     orig_shape = list(arr.shape)
     flat = arr.reshape(-1)
     n = int(flat.size)
+    if use_fast_c and n > 0:
+        try:
+            from axia_forge import forge_fast as FF
+            c_res = FF.quantize_mxfp4_e2m1(flat)
+        except Exception:
+            c_res = None
+        if c_res is not None:
+            packed_b, scales_b, nb = c_res
+            return {"codec": "MXFP4-E2M1", "packed": packed_b, "scales": scales_b,
+                    "n": n, "nb": nb, "bytes": int(len(packed_b) + len(scales_b)), "shape": orig_shape}
     pad = (-n) % 32
     if pad:
         flat = np.concatenate([flat, np.zeros(pad, dtype=np.float32)])

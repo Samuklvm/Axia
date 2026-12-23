@@ -82,6 +82,20 @@ ETAPAS_HUMANAS = {
 
 MENSAGEM_PAUSA_NOW = "Pausado pelo usuário (download parcial preservado para retomar)"
 
+PERFIS_METAS: Dict[str, Dict[str, Any]] = {
+    "72gib": {"hot_gib": 58.54, "cold_gib": 13.48, "total_gib": 71.99, "label": "72gib"},
+    "ultra214": {"hot_gib": 86.1, "cold_gib": 127.6, "total_gib": 213.7, "label": "ultra214"},
+    "ultra-214": {"hot_gib": 86.1, "cold_gib": 127.6, "total_gib": 213.7, "label": "ultra214"},
+    "ultra-165": {"hot_gib": 112.0, "cold_gib": 65.5, "total_gib": 165.31, "label": "ultra-165"},
+    "ultra165": {"hot_gib": 112.0, "cold_gib": 65.5, "total_gib": 165.31, "label": "ultra-165"},
+    "ultra-161": {"hot_gib": 109.0, "cold_gib": 63.8, "total_gib": 160.93, "label": "ultra-161"},
+}
+
+
+def resumo_meta_perfil(profile: Any) -> Dict[str, Any]:
+    key = str(profile or "72gib").strip().lower()
+    return dict(PERFIS_METAS.get(key, {"hot_gib": 58.54, "cold_gib": 13.48, "total_gib": 71.99, "label": str(profile or "72gib")}))
+
 
 # ------------------------------------------------------------------ helpers puros (testáveis headless)
 def ler_progresso(temp_dir: Any) -> Dict[str, Any]:
@@ -868,9 +882,14 @@ class ForgeMonitorUI:
         sub = float(p.get("sub_pct") or 0.0)
         self.lbl_model.configure(text=str(p.get("model") or "Modelo sem nome"))
         prof = str(p.get("profile") or "72gib")
+        meta_p = resumo_meta_perfil(prof)
         mode = str(p.get("storage_mode") or "split")
         cap = float(p.get("temp_cap_gb") or 48.0)
-        self.lbl_profile.configure(text=f"Perfil {prof} · modo {mode} · cartucho Hot + Cold com trava de {_num_br(cap, 1)} GB")
+        self.lbl_profile.configure(
+            text=(f"Perfil {meta_p['label']} · modo {mode} · "
+                  f"alvo ~{_num_br(meta_p['hot_gib'], 1)} GiB Hot + ~{_num_br(meta_p['cold_gib'], 1)} GiB Cold · "
+                  f"trava {_num_br(cap, 1)} GB")
+        )
         self.lbl_pct.configure(text=f"{_num_br(pct, 2)}%")
         self.bar_main.set(pct)
         self.bar_sub.set(sub)
@@ -944,7 +963,10 @@ class ForgeMonitorUI:
         self.cards["split"]["v1"].configure(text=f"{total_txt} salvos")
         hd_lbl = f"Hot {hd}" if str(hd).endswith(":") else f"Hot {hd}:"
         cd_lbl = f"Cold {cd}" if str(cd).endswith(":") else f"Cold {cd}:"
-        self.cards["split"]["v2"].configure(text=f"{hd_lbl} {hot_txt}\n{cd_lbl} {cold_txt}")
+        self.cards["split"]["v2"].configure(
+            text=(f"{hd_lbl} {hot_txt} / ~{_num_br(meta_p['hot_gib'], 1)} GiB\n"
+                  f"{cd_lbl} {cold_txt} / ~{_num_br(meta_p['cold_gib'], 1)} GiB")
+        )
 
         # banner contextual
         if status == "COMPLETED":

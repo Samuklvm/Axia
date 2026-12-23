@@ -524,6 +524,20 @@ def load_hf_token(vault: Any = None) -> Tuple[Any, str]:
     env_tok = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
     if env_tok:
         return env_tok, "env"
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
+                for kname in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+                    try:
+                        val, _ = winreg.QueryValueEx(key, kname)
+                        s = str(val or "").strip()
+                        if s:
+                            return s, "win_user_env"
+                    except FileNotFoundError:
+                        continue
+        except Exception:
+            pass
     return None, "sem_token"
 
 

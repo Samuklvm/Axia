@@ -85,6 +85,16 @@ def build_forge_fast(force: bool = False) -> Optional[ctypes.CDLL]:
         ]
         libc.axia_quantize_tcsd_trits.restype = None
 
+        libc.axia_quantize_mxfp4_e2m1_mt.argtypes = [
+            ctypes.c_void_p, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int,
+        ]
+        libc.axia_quantize_mxfp4_e2m1_mt.restype = None
+
+        libc.axia_quantize_mxfp6_e2m3_mt.argtypes = [
+            ctypes.c_void_p, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int,
+        ]
+        libc.axia_quantize_mxfp6_e2m3_mt.restype = None
+
         _LIB = libc
         return _LIB
     except Exception:
@@ -188,8 +198,53 @@ def quantize_tcsd_trits(x: np.ndarray, block: int = 64) -> Optional[Tuple[bytes,
     return trits.tobytes(), e8.tobytes(), nb
 
 
+def quantize_mxfp4_e2m1(
+    x: np.ndarray, n_threads: Optional[int] = None,
+) -> Optional[Tuple[bytes, bytes, int]]:
+    lib = build_forge_fast()
+    if lib is None:
+        return None
+    arr = np.ascontiguousarray(x, dtype=np.float32).reshape(-1)
+    n = int(arr.size)
+    nb = (n + 31) // 32
+    packed = np.empty((nb, 16), dtype=np.uint8)
+    scales = np.empty(nb, dtype=np.uint8)
+    nt = _default_threads() if n_threads is None else max(1, min(4, int(n_threads)))
+    if nb > 0:
+        lib.axia_quantize_mxfp4_e2m1_mt(arr.ctypes.data, n, packed.ctypes.data, scales.ctypes.data, nt)
+    return packed.tobytes(), scales.tobytes(), nb
+
+
+def quantize_mxfp6_e2m3(
+    x: np.ndarray, compute_cos: bool = False, n_threads: Optional[int] = None,
+) -> Optional[Tuple[bytes, bytes, int, Optional[float]]]:
+    lib = build_forge_fast()
+    if lib is None:
+        return None
+    arr = np.ascontiguousarray(x, dtype=np.float32).reshape(-1)
+    n = int(arr.size)
+    nb = (n + 31) // 32
+    packed = np.empty((nb, 24), dtype=np.uint8)
+    scales = np.empty(nb, dtype=np.uint8)
+    nt = _default_threads() if n_threads is None else max(1, min(4, int(n_threads)))
+    cos_val: Optional[float] = None
+    if compute_cos:
+        c_cos = ctypes.c_double(1.0)
+        if nb > 0:
+            lib.axia_quantize_mxfp6_e2m3_mt(
+                arr.ctypes.data, n, packed.ctypes.data, scales.ctypes.data, ctypes.byref(c_cos), nt,
+            )
+        cos_val = float(c_cos.value)
+    else:
+        if nb > 0:
+            lib.axia_quantize_mxfp6_e2m3_mt(
+                arr.ctypes.data, n, packed.ctypes.data, scales.ctypes.data, None, nt,
+            )
+    return packed.tobytes(), scales.tobytes(), nb, cos_val
+
+
 __all__ = [
     "build_forge_fast", "forward_attnres_chunk", "mxfp4_l2_sq",
     "decode_mxfp4_f32", "f16_bases_project", "f16_bases_sub_and_whiten",
-    "quantize_tcsd_trits",
+    "quantize_tcsd_trits", "quantize_mxfp4_e2m1", "quantize_mxfp6_e2m3",
 ]

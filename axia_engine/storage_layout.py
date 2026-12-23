@@ -45,7 +45,13 @@ PROFILES_RESUMO: List[Dict[str, Any]] = [
     {"id": "ultra-161", "nome": "ultra-161", "bytes": int(172.8 * GB), "hot_gib": 109.0, "cold_gib": 63.8,
      "split_recomendado": True, "descricao": "Tier-0 Elite 45,27 GiB (Banda 0+1 BF16-rANS, Banda 2 MXFP6) · H=16 SE · K=16 Bases · M=880 MXFP4 r=112"},
     {"id": "ultra-165", "nome": "ultra-165", "bytes": int(177.5 * GB), "hot_gib": 112.0, "cold_gib": 65.5,
-     "split_recomendado": True, "descricao": "Tier-0 39,22 GiB · H=16 SE · K=16 Bases · M=880 MXFP4 r=128 · 0 cauda"},
+     "split_recomendado": True, "hot_bytes": int(112.0 * GIB), "cold_bytes": int(65.5 * GIB),
+     "descricao": "Tier-0 39,22 GiB · H=16 SE · K=16 Bases · M=880 MXFP4 r=128 · 0 cauda"},
+    {"id": "ultra214", "nome": "ultra214 (Máxima Inteligência Split C:+D:)", "bytes": int(229.5 * GB),
+     "hot_gib": 86.1, "cold_gib": 127.6, "split_recomendado": True,
+     "hot_bytes": int(86.1 * GIB), "cold_bytes": int(127.6 * GIB),
+     "descricao": "Hot ~86,1 GiB C: NVMe (Tier-0 Elite 45,3 GiB Banda 0+1 BF16-rANS + Banda 2 MXFP6 + H=16 SE + K=16 Bases) + "
+                  "Cold ~127,6 GiB D: SATA (M=880 deltas MXFP4 r=192 + rANS · 0 cauda)"},
 ]
 PROFILE_DEFAULT = "72gib"
 
@@ -318,6 +324,8 @@ class StorageLayout:
 
 def profile_info(profile: str = PROFILE_DEFAULT) -> Dict[str, Any]:
     pid = str(profile or PROFILE_DEFAULT).strip().lower()
+    aliases = {"ultra165": "ultra-165", "ultra161": "ultra-161", "ultra-214": "ultra214"}
+    pid = aliases.get(pid, pid)
     for p in PROFILES_RESUMO:
         if p["id"].lower() == pid:
             return dict(p)

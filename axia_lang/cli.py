@@ -492,8 +492,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--save", action="store_true", help="salva em %%LOCALAPPDATA%%\\Axia\\storage_paths.json")
     p.add_argument("--dry-run", action="store_true", help="n?o cria diret?rios")
     p.set_defaults(func=cmd_install)
-    p = sub.add_parser("forge-local-k31", help="Axia-LocalForge-K3.1: forja out-of-core Split NVMe+SATA (72gib, EXP-035)")
-    p.add_argument("--profile", default="72gib", help="perfil de cartucho (72gib|64gib|46gib|32gib|20gib)")
+    p = sub.add_parser("forge-local-k31", help="Axia-LocalForge-K3.1: forja out-of-core Split NVMe+SATA (72gib/ultra214, EXP-035)")
+    p.add_argument("--profile", default="72gib", help="perfil de cartucho (ultra214|ultra165|ultra-165|ultra-161|72gib|64gib|46.5gib)")
     p.add_argument("--storage-mode", default="split", choices=["split", "single"])
     p.add_argument("--source-index", "--index", dest="source_index", default=None,
                    help="model.safetensors.index.json local/URL ou .safetensors (alias: --index)")
@@ -510,6 +510,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--ablate", default="off", choices=["on", "off"], help="Full-NullAblate-CoT (sint?tico legado) ou off_pretrained_checkpoint")
     p.add_argument("--threads", type=int, default=4, help="limite de threads na compressão (<=4)")
     p.add_argument("--max-ram-pct", type=float, default=None, help="teto de RAM global do SO em %% (watchdog padrão 75)")
+    p.add_argument("--cpu-priority", default=None, choices=["idle", "below_normal", "normal"],
+                   help="prioridade do processo no SO (idle permite jogar liso sem travamentos)")
     p.add_argument("--temp-cap-gb", type=float, default=48.0, help="trava de staging em GB (<=48)")
     p.add_argument("--allow-synthetic", action="store_true", help="permite schema sint?tico expl?cito apenas em testes")
     p.add_argument("--plan", action="store_true", help="imprime plano/comandos sem executar")

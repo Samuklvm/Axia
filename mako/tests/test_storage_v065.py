@@ -154,10 +154,10 @@ def test_storage_api_cli_e_scripts_instalador(tmp_path, monkeypatch):
         monkeypatch.delenv(e, raising=False)
     assert storage_api("GET", "/api/mesh/transport/status", "{}") == ""
     st = json.loads(storage_api("GET", "/api/storage/status", "{}"))
-    assert st["ok"] is True and st["profile_default"] == "72gib" and len(st["profiles"]) == 5
+    assert st["ok"] is True and st["profile_default"] == "72gib" and len(st["profiles"]) == 6
     assert st["paths_independentes"] == 4 and st["safety_margin_pct"] == 10.0
     profs = {p["id"]: p for p in st["profiles"]}
-    assert set(profs) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165"}
+    assert set(profs) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165", "ultra214"}
     assert "30,30 GiB" in profs["72gib"]["descricao"] or "58,54" in profs["72gib"]["descricao"]
     cfg_res = json.loads(storage_api("POST", "/api/storage/config", json.dumps({
         "app_dir": str(tmp_path / "app"), "hot_dir": str(tmp_path / "hot"),

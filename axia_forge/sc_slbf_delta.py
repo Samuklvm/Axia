@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from axia_forge import forge_fast as FF
+from axia_forge import rans_fast as RF
 from axia_forge import surgical_tier0 as T0
 
 GIB = 1024 ** 3
@@ -26,19 +27,19 @@ PROFILES: Dict[str, Dict[str, Any]] = {
     "46.5gib": {
         "id": "46.5gib", "total_gb": 49.7, "total_gib": 46.29, "tier0_gib": 26.39,
         "H_super": 4, "K_bases": 7, "M_residual": 325, "tcsd_rank": 48, "tail": 560,
-        "cold_codec": "T-CSD r=48", "hot_gib": 34.19, "cold_gib": 12.11, "meta_gib": 0.22,
+        "cold_codec": "T-CSD r=48", "factor_codec": "tcsd", "hot_gib": 34.19, "cold_gib": 12.11, "meta_gib": 0.22,
         "slots": 896, "tail_max_mib": 3.5,
     },
     "64gib": {
         "id": "64gib", "total_gb": 68.6, "total_gib": 63.90, "tier0_gib": 29.20,
         "H_super": 6, "K_bases": 12, "M_residual": 494, "tcsd_rank": 64, "tail": 384,
-        "cold_codec": "T-CSD r=64", "hot_gib": 46.25, "cold_gib": 17.75, "meta_gib": 0.22,
+        "cold_codec": "T-CSD r=64", "factor_codec": "tcsd", "hot_gib": 46.25, "cold_gib": 17.75, "meta_gib": 0.22,
         "slots": 896, "tail_max_mib": 3.5,
     },
     "72gib": {
         "id": "72gib", "total_gb": 77.3, "total_gib": 71.99, "tier0_gib": 30.30,
         "H_super": 8, "K_bases": 14, "M_residual": 578, "tcsd_rank": 64, "tail": 296,
-        "cold_codec": "T-CSD r=64", "hot_gib": 58.54, "cold_gib": 13.48, "meta_gib": 0.22,
+        "cold_codec": "T-CSD r=64", "factor_codec": "tcsd", "hot_gib": 58.54, "cold_gib": 13.48, "meta_gib": 0.22,
         "hot_bytes": int(58.54 * GIB), "cold_bytes": int(13.48 * GIB), "splits": 1, "slots": 896,
         "tail_max_mib": 3.5, "storage_mode_default": "split",
         "composicao": "Hot ~58,54 GiB (Tier-0 30,30 GiB + H=8 SE + K=14 Bases MXFP4-rANS + 0,22 GiB meta/DFlash2/patch) "
@@ -47,22 +48,43 @@ PROFILES: Dict[str, Dict[str, Any]] = {
     "ultra-161": {
         "id": "ultra-161", "total_gb": 172.8, "total_gib": 160.93, "tier0_gib": 45.27,
         "H_super": 16, "K_bases": 16, "M_residual": 880, "tcsd_rank": 112, "tail": 0,
-        "cold_codec": "MXFP4 r=112", "hot_gib": 109.0, "cold_gib": 63.8, "meta_gib": 0.22,
+        "cold_codec": "MXFP4 r=112", "factor_codec": "mxfp4", "hot_gib": 109.0, "cold_gib": 63.8, "meta_gib": 0.22,
         "slots": 896, "tail_max_mib": 0.0, "tier0_banda01_bf16_rans": True, "tier0_banda2_mxfp6": True,
+        "tier0_min_cos": 0.995, "storage_mode_default": "split",
     },
     "ultra-165": {
         "id": "ultra-165", "total_gb": 177.5, "total_gib": 165.31, "tier0_gib": 39.22,
         "H_super": 16, "K_bases": 16, "M_residual": 880, "tcsd_rank": 128, "tail": 0,
-        "cold_codec": "MXFP4 r=128", "hot_gib": 112.0, "cold_gib": 65.5, "meta_gib": 0.22,
+        "cold_codec": "MXFP4 r=128", "factor_codec": "mxfp4", "hot_gib": 112.0, "cold_gib": 65.5, "meta_gib": 0.22,
+        "hot_bytes": int(112.0 * GIB), "cold_bytes": int(65.5 * GIB), "splits": 1,
         "slots": 896, "tail_max_mib": 0.0, "tier0_banda01_bf16_rans": True, "tier0_banda2_mxfp6": True,
+        "tier0_min_cos": 0.995, "storage_mode_default": "split",
     },
+    "ultra214": {
+        "id": "ultra214", "total_gb": 229.5, "total_gib": 213.7, "tier0_gib": 45.3,
+        "H_super": 16, "K_bases": 16, "M_residual": 880, "tcsd_rank": 192, "tail": 0,
+        "cold_codec": "MXFP4 r=192", "factor_codec": "mxfp4",
+        "hot_gib": 86.1, "cold_gib": 127.6, "meta_gib": 0.22,
+        "hot_bytes": int(86.1 * GIB), "cold_bytes": int(127.6 * GIB),
+        "splits": 1, "slots": 896, "tail_max_mib": 0.0,
+        "tier0_banda01_bf16_rans": True, "tier0_banda2_mxfp6": True,
+        "tier0_min_cos": 0.995, "storage_mode_default": "split",
+        "composicao": "Hot ~86,1 GiB C: NVMe (Tier-0 Elite 45,3 GiB Banda 0+1 BF16-rANS + Banda 2 MXFP6-E2M3 + "
+                      "H=16 SE + K=16 Bases MXFP4-rANS) + Cold ~127,6 GiB D: SATA (M=880 deltas MXFP4 r=192 + rANS, 0 cauda)",
+    },
+}
+PROFILE_ALIASES: Dict[str, str] = {
+    "ultra165": "ultra-165",
+    "ultra161": "ultra-161",
+    "ultra-214": "ultra214",
 }
 PROFILE_DEFAULT = "72gib"
 _SKETCH_TABLES: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray]] = {}
 
 
 def profile_spec(profile: str = PROFILE_DEFAULT) -> Dict[str, Any]:
-    pid = str(profile or PROFILE_DEFAULT).lower()
+    pid = str(profile or PROFILE_DEFAULT).strip().lower()
+    pid = PROFILE_ALIASES.get(pid, pid)
     if pid not in PROFILES:
         raise KeyError(f"perfil desconhecido: {profile!r} (use {sorted(PROFILES)})")
     return dict(PROFILES[pid])
@@ -257,7 +279,87 @@ def fatorar_residuo_tcsd(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
             "gauge": {"gauge_fixing": "bilinear QR float32 (L ortogonal, miolo triangular)",
                       "parametros_redundantes_removidos": int(3 * r_eff * r_eff)},
             "reconstrucao": rec, "bytes": bytes_fatores,
-            "codec": "T-CSD-0MUL-ternary-rANS", "secao_L": sec_L, "secao_R": sec_R,
+            "codec": "T-CSD-0MUL-ternary-rANS", "factor_codec": "tcsd",
+            "secao_L": sec_L, "secao_R": sec_R,
+            "bpw": round(bytes_fatores * 8.0 / max(1, n_el), 3),
+            "erro_relativo": erro_rel,
+            "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
+
+
+def _rans_wrap_mxfp4(sec: Dict[str, Any]) -> Dict[str, Any]:
+    """Comprime `packed` e `scales` de uma seção MXFP4 com rANS bit-exato (0% perda)."""
+    pb, pm = RF.rans_encode_fast(bytes(sec["packed"]), mode="auto")
+    sb, sm = RF.rans_encode_fast(bytes(sec["scales"]), mode="auto")
+    n_el = max(1, int(sec.get("n", 0)))
+    tot = len(pb) + len(sb)
+    return {
+        "codec": "MXFP4-E2M1-rANS",
+        "packed": sec["packed"], "scales": sec["scales"],
+        "packed_rans": pb, "scales_rans": sb,
+        "packed_mode": pm.get("mode"), "scales_mode": sm.get("mode"),
+        "packed_n": len(sec["packed"]), "scales_n": len(sec["scales"]),
+        "n": int(sec["n"]), "nb": int(sec["nb"]),
+        "shape": list(sec["shape"]),
+        "bytes": int(tot),
+        "bpw": round(tot * 8.0 / n_el, 3),
+        "zero_mul": True,
+    }
+
+
+def fatorar_residuo_mxfp4_fast(Delta: np.ndarray, r: int, q: int = 1, p: int = 8,
+                               seed: int = 6501,
+                               compute_reconstruction: bool = True,
+                               prewhitened_s: Optional[np.ndarray] = None) -> Dict[str, Any]:
+    """Fatoração residual rápida (float32 BLAS) + MXFP4-E2M1 0-MUL + rANS (perfil ultra214/ultra165).
+
+    Mesmo pipeline matemático anti-crash de `fatorar_residuo_tcsd` (branqueamento S_e,
+    Randomized Range Finder q=1 p=8, Bilinear Gauge Fixing QR único em float32),
+    quantizando fatores L e R em MXFP4-E2M1 bit-exato (kernel C99 multi-thread) + rANS.
+    """
+    D = np.asarray(Delta, dtype=np.float32)
+    m, n = D.shape
+    r_eff = max(1, min(int(r), m, n))
+    rng = np.random.default_rng(int(seed))
+    if prewhitened_s is not None:
+        s = np.asarray(prewhitened_s, dtype=np.float32)
+        Dw = D
+    else:
+        s = np.sqrt(np.mean(D * D, axis=1)).astype(np.float32)
+        s = np.maximum(s, np.float32(1e-9))
+        Dw = (D / s[:, None]).astype(np.float32)
+    omega = rng.standard_normal(size=(n, r_eff + int(p))).astype(np.float32)
+    Y = Dw @ omega
+    for _ in range(int(q)):
+        Y = Dw @ (Dw.T @ Y)
+    Q, _ = np.linalg.qr(Y, mode="reduced")
+    Q = Q[:, :r_eff].astype(np.float32)
+    B = (Q.T @ Dw).astype(np.float32)
+    Q2, R2 = np.linalg.qr(B.T, mode="reduced")
+    Lfix = Q
+    Rfix = (R2.T @ Q2.T).astype(np.float32)
+    Lw = (s[:, None] * Lfix).astype(np.float32)
+    raw_L = T0.quantizar_mxfp4_e2m1(Lw)
+    raw_R = T0.quantizar_mxfp4_e2m1(Rfix)
+    sec_L = _rans_wrap_mxfp4(raw_L)
+    sec_R = _rans_wrap_mxfp4(raw_R)
+    rec: Optional[np.ndarray] = None
+    erro_rel: Optional[float] = None
+    if compute_reconstruction:
+        Ld = T0.decodificar_mxfp4_e2m1(raw_L)
+        Rd = T0.decodificar_mxfp4_e2m1(raw_R)
+        rec = (Ld @ Rd).astype(np.float32)
+        dif = (D - rec).astype(np.float32)
+        normD = float(np.sqrt(np.dot(D.reshape(-1), D.reshape(-1))))
+        normE = float(np.sqrt(np.dot(dif.reshape(-1), dif.reshape(-1))))
+        erro_rel = normE / max(normD, 1e-12)
+    bytes_fatores = int(sec_L["bytes"] + sec_R["bytes"])
+    n_el = int(Lw.size + Rfix.size)
+    return {"L": Lw, "R": Rfix, "rank": r_eff,
+            "gauge": {"gauge_fixing": "bilinear QR float32 (L ortogonal, miolo triangular)",
+                      "parametros_redundantes_removidos": int(3 * r_eff * r_eff)},
+            "reconstrucao": rec, "bytes": bytes_fatores,
+            "codec": "MXFP4-E2M1-rANS", "factor_codec": "mxfp4",
+            "secao_L": sec_L, "secao_R": sec_R,
             "bpw": round(bytes_fatores * 8.0 / max(1, n_el), 3),
             "erro_relativo": erro_rel,
             "range_finder": {"q": int(q), "p": int(p), "oversampling": int(p), "seed": int(seed)}}
@@ -750,7 +852,8 @@ class SCSLBFDelta:
                                 cool_sleep_s: float = 0.0,
                                 diagnostic_sample_every: Optional[int] = None,
                                 read_l2_sq=None,
-                                use_fast_c: bool = True) -> Dict[str, Any]:
+                                use_fast_c: bool = True,
+                                factor_codec: Optional[str] = None) -> Dict[str, Any]:
         """Particiona especialistas MoE empacotados em MXFP4 original (U8 + E8M0):
 
         - H = `super_top_k` (perfil 72gib: 8) Super-Especialistas: seção MXFP4 ORIGINAL bit-exata
@@ -779,6 +882,12 @@ class SCSLBFDelta:
         K_req = int(K_bases if K_bases is not None else self.profile["K_bases"])
         M_req = int(M_residual if M_residual is not None else self.profile["M_residual"])
         r_pedido = int(rank if rank is not None else self.profile["tcsd_rank"])
+        eff_factor_codec = str(
+            factor_codec
+            or self.profile.get("factor_codec")
+            or ("mxfp4" if str(self.profile.get("cold_codec", "")).upper().startswith("MXFP4") else "tcsd")
+        ).strip().lower()
+        use_mxfp4_factors = (eff_factor_codec == "mxfp4")
         wd_step = max(1, int(watchdog_every or 16))
         # ---------------- PASSAGEM 1 (norma L2 exata, 0% de perda — C99 direto MXFP4 quando disponivel) ----------------
         sc_list: List[float] = [0.0] * n_esp
@@ -944,25 +1053,38 @@ class SCSLBFDelta:
                 if want_diag:
                     assert aprox is not None
                     resid = flat - aprox
-                    fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
-                                               seed=semente + idx_e, block=64,
-                                               compute_reconstruction=True)
+                    if use_mxfp4_factors:
+                        fac = fatorar_residuo_mxfp4_fast(resid.reshape(shape_t), r_eff, q=1, p=8,
+                                                         seed=semente + idx_e, compute_reconstruction=True)
+                    else:
+                        fac = fatorar_residuo_tcsd(resid.reshape(shape_t), r_eff, q=1, p=8,
+                                                   seed=semente + idx_e, block=64,
+                                                   compute_reconstruction=True)
                     del resid
                     aprox += fac["reconstrucao"].reshape(-1)
                     rec = aprox
                 elif fused_s is not None:
-                    fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
-                                               seed=semente + idx_e, block=64,
-                                               compute_reconstruction=False,
-                                               prewhitened_s=fused_s)
+                    if use_mxfp4_factors:
+                        fac = fatorar_residuo_mxfp4_fast(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                                         seed=semente + idx_e, compute_reconstruction=False,
+                                                         prewhitened_s=fused_s)
+                    else:
+                        fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                                   seed=semente + idx_e, block=64,
+                                                   compute_reconstruction=False,
+                                                   prewhitened_s=fused_s)
                 else:
                     assert aprox is not None
                     flat -= aprox
                     del aprox
                     aprox = None
-                    fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
-                                               seed=semente + idx_e, block=64,
-                                               compute_reconstruction=False)
+                    if use_mxfp4_factors:
+                        fac = fatorar_residuo_mxfp4_fast(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                                         seed=semente + idx_e, compute_reconstruction=False)
+                    else:
+                        fac = fatorar_residuo_tcsd(flat.reshape(shape_t), r_eff, q=1, p=8,
+                                                   seed=semente + idx_e, block=64,
+                                                   compute_reconstruction=False)
                 fb = int(fac["bytes"])
                 residual_bytes += fb
                 n_factor_done += 1
@@ -974,7 +1096,8 @@ class SCSLBFDelta:
                 if emitir:
                     emitir(eid, "factor", {"secao_L": fac["secao_L"], "secao_R": fac["secao_R"],
                                            "rank": int(fac["rank"]), "codes": q_codes.tolist(),
-                                           "g": float(g_alpha), "bpw": float(fac["bpw"])},
+                                           "g": float(g_alpha), "bpw": float(fac["bpw"]),
+                                           "factor_codec": ("mxfp4" if use_mxfp4_factors else "tcsd")},
                            {"bytes": fb + n_alpha, "shape": list(shape_t)})
                 secoes_meta.append({"id": eid, "tipo": "factor", "bytes": fb + n_alpha})
                 del fac
@@ -1038,7 +1161,8 @@ class SCSLBFDelta:
             "bases_norms": bases_norms, "residual_bytes": int(residual_bytes),
             "alpha_bytes": int(alpha_bytes_total),
             "bpw_fatores_medio": round(sum(bpw_list) / max(1, len(bpw_list)), 3),
-            "codec_fatores": "T-CSD-0MUL-ternary-rANS",
+            "codec_fatores": ("MXFP4-E2M1-rANS" if use_mxfp4_factors else "T-CSD-0MUL-ternary-rANS"),
+            "factor_codec": ("mxfp4" if use_mxfp4_factors else "tcsd"),
             "bytes": total_bytes, "bytes_raw_mxfp4": raw_mxfp4, "bytes_raw_bf16": raw_bf16,
             "taxa_compressao": round(total_bytes / max(1, raw_mxfp4), 5),
             "taxa_compressao_mxfp4": round(total_bytes / max(1, raw_mxfp4), 5),
@@ -1153,7 +1277,8 @@ def comparar_metodos(especialistas: Dict[int, np.ndarray], profile: str = PROFIL
             "criterio": "menor erro quadrático relativo e maior cosseno de saída sob orçamento idêntico de bytes"}
 
 
-__all__ = ["PROFILES", "PROFILE_DEFAULT", "profile_spec", "detectar_super_especialistas",
+__all__ = ["PROFILES", "PROFILE_ALIASES", "PROFILE_DEFAULT", "profile_spec", "detectar_super_especialistas",
            "extrair_bases_espectrais", "quantizar_alpha_diadico", "gauge_fixing_bilinear",
-           "fatorar_residuo", "fatorar_residuo_tcsd", "quantizar_tcsd_int8", "recalibrar_kl_training_free",
+           "fatorar_residuo", "fatorar_residuo_tcsd", "fatorar_residuo_mxfp4_fast",
+           "quantizar_tcsd_int8", "recalibrar_kl_training_free",
            "SCSLBFDelta", "baseline_reap_duro", "baseline_hc_smoe", "comparar_metodos"]

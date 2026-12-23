@@ -2385,7 +2385,8 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
                      force: bool = False, model: Optional[str] = None,
                      progress_enabled: bool = True, temp_cap_gb: float = 48.0,
                      max_ram_pct: Optional[float] = None,
-                     ram_watchdog: Optional[RW.SystemRAMWatchdog] = None) -> Dict[str, Any]:
+                     ram_watchdog: Optional[RW.SystemRAMWatchdog] = None,
+                     cpu_priority: Optional[str] = None) -> Dict[str, Any]:
     """Executa o loop transacional completo (100% local, v0.6.7 anti-crash).
 
     Aceita:
@@ -2560,17 +2561,23 @@ def forjar_local_k31(source_index: Any, out_dir: Any = None, *, profile: str = P
             max_ram_pct=max_ram_pct,
             on_event=(lambda ev: _on_ram_watchdog_event(reporter, ev)) if reporter else None,
         )
-    # Blindagem térmica/CPU real: limita afinidade e prioridade em forjas grandes reais
-    # para impedir OpenBLAS/SVD de saturar todos os 12 threads AVX2 da APU Ryzen 5 5600GT.
+    # Blindagem térmica/CPU/jogos real: limita afinidade e prioridade em forjas grandes reais
+    # para impedir OpenBLAS/SVD de saturar todos os threads AVX2 (evita picos VRM e permite jogar liso).
     if is_hf and progress_enabled and not (validacao_espaco and validacao_espaco.get("modo") == "local_fixture_compacto"):
         try:
             import psutil as _ps
             _proc = _ps.Process(os.getpid())
+            _prio = str(cpu_priority or os.environ.get("AXIA_FORGE_PRIORITY") or "below_normal").strip().lower()
             if sys.platform == "win32":
-                _proc.nice(_ps.BELOW_NORMAL_PRIORITY_CLASS)
+                if _prio == "idle":
+                    _proc.nice(_ps.IDLE_PRIORITY_CLASS)
+                elif _prio == "normal":
+                    _proc.nice(_ps.NORMAL_PRIORITY_CLASS)
+                else:
+                    _proc.nice(_ps.BELOW_NORMAL_PRIORITY_CLASS)
             _ncpu = os.cpu_count() or 4
             _cap = max(1, min(int(eff_threads), MAX_THREADS, _ncpu))
-            # Escolhe núcleos físicos alternados (0, 2, 4...) para evitar calor concentrado em SMT
+            # Escolhe núcleos físicos alternados (0, 2, 4...) para evitar calor/pico VRM concentrado em SMT
             _aff = [c for c in range(0, _ncpu, 2)][:_cap]
             if len(_aff) < _cap:
                 _aff = list(range(_cap))
@@ -2900,16 +2907,25 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                                           expert_current=cur, expert_total=tot)
 
                 # ---------- 1) Tier-0 INDIVIDUAL (nunca agrupa projeções distintas) ----------
+                _is_dsa_layer = any(
+                    ("kv_a_proj_with_mqa" in str(t.get("name") or "") or ".indexer." in str(t.get("name") or ""))
+                    for t in tensores
+                )
+                _tier0_min_cos_req = float(info.get("tier0_min_cos") or MTR.TIER0_MIN_COS)
                 for idx_t0, desc_t0 in enumerate(classified["tier0"]):
                     _checar_pausa_imediata()
                     if ram_watchdog is not None:
                         ram_watchdog.check("COMPRESS_TIER0", desc_t0["name"], pause_check_fn=_checar_pausa_imediata)
                     rd_t0 = readers.get(desc_t0["shard"])
-                    enc = MTR.comprimir_tier0_tensor(desc_t0, rd_t0)
+                    enc = MTR.comprimir_tier0_tensor(
+                        desc_t0, rd_t0, profile=info["id"], layer_idx=L, is_dsa_layer=_is_dsa_layer,
+                    )
                     if enc["cos"] < MTR.TIER0_HARD_MIN_COS:
                         raise RuntimeError(f"Camada {L}: Tier-0 {desc_t0['name']} cosseno {enc['cos']:.6f} < 0.98 (proibido)")
-                    if enc["cos"] < MTR.TIER0_MIN_COS - 1e-9:
-                        raise RuntimeError(f"Camada {L}: Tier-0 {desc_t0['name']} cosseno {enc['cos']:.6f} < 0.990")
+                    if enc["cos"] < _tier0_min_cos_req - 1e-9:
+                        raise RuntimeError(
+                            f"Camada {L}: Tier-0 {desc_t0['name']} cosseno {enc['cos']:.6f} < {_tier0_min_cos_req:.3f} (perfil {info['id']})"
+                        )
                     spool.write(MTR.serialize_tier0_record(L, desc_t0, enc))
                     record_count += 1
                     tier0_summary["n_tensores"] += 1
@@ -3029,14 +3045,18 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                                                _gkey, ev["expert_current"], ev["expert_total"])
 
                     raw_by_id = {i: int(dd.get("bytes_source_mxfp4") or 0) for i, dd in enumerate(descs)}
-                    _perfil_kimi = (str(profile).lower() == "72gib")
-                    _cool_s = float(os.environ.get("AXIA_FORGE_COOL_MS", "5" if _perfil_kimi and len(descs) >= 128 else "0")) / 1000.0
+                    _pid_norm = str(info.get("id") or profile).lower()
+                    _cool_default = "5" if (_pid_norm == "72gib" and len(descs) >= 128) else "0"
+                    _cool_s = float(os.environ.get("AXIA_FORGE_COOL_MS", _cool_default)) / 1000.0
+                    _factor_codec = info.get("factor_codec") or (
+                        "mxfp4" if str(info.get("cold_codec") or "").upper().startswith("MXFP4") else "tcsd"
+                    )
                     sumr = comp.comprimir_streaming_moe(
                         list(range(len(descs))), _read_group, _read_raw_sec, shape=gshape,
-                        super_top_k=int(info.get("H_super", 8)) if _perfil_kimi else None,
-                        K_bases=int(info.get("K_bases", 14)) if _perfil_kimi else None,
-                        M_residual=int(info.get("M_residual", 578)) if _perfil_kimi else None,
-                        rank=int(info.get("tcsd_rank", 64)) if _perfil_kimi else None,
+                        super_top_k=int(info.get("H_super", 8)),
+                        K_bases=int(info.get("K_bases", 14)),
+                        M_residual=int(info.get("M_residual", 578)),
+                        rank=int(info.get("tcsd_rank", 64)),
                         raw_bytes_by_id=raw_by_id, on_progress=_on_prog, progress_every=8,
                         emitir=_emit, semente=6501,
                         ram_watchdog=ram_watchdog, watchdog_every=16,
@@ -3044,6 +3064,7 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                         cool_sleep_s=_cool_s,
                         read_l2_sq=(_read_l2_sq if _use_ff else None),
                         use_fast_c=_use_ff,
+                        factor_codec=_factor_codec,
                     )
                     del _exp_buf
                     gc.collect()
@@ -3204,8 +3225,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                               "reconstruction_blake3": recon_b3,
                               "fonte": idx.get("source") or (hf_info or {}).get("source")}
                 if verbose:
-                    print(f"[forge-real] L{L} ok · {len(tensores)} tensores · tier0_min_cos={tier0_summary['min_cosseno']:.5f} · "
-                          f"moe_grupos={len(group_summaries)} · hot={hot_layer_bytes/1e9:.3f}GB cold={cold_layer_bytes/1e9:.3f}GB · "
+                    print(f"[forge-real] L{L} ok · perfil={info['id']} · {len(tensores)} tensores · "
+                          f"tier0_min_cos={tier0_summary['min_cosseno']:.5f} · "
+                          f"moe_grupos={len(group_summaries)} · "
+                          f"hot={hot_layer_bytes / (1024**3):.3f}GiB cold={cold_layer_bytes / (1024**3):.3f}GiB · "
                           f"comp={comp_bytes_layer}B · recon_entries={len(layer_recon)}", flush=True)
             else:
                 # ------------------ CAMINHO LEGADO SINTÉTICO EXPLÍCITO ------------------
@@ -3668,7 +3691,8 @@ def _cli_forge_local_k31_impl(args: argparse.Namespace) -> int:
                            model=getattr(args, "model", None),
                            allow_synthetic=bool(getattr(args, "allow_synthetic", False)),
                            temp_cap_gb=temp_cap,
-                           max_ram_pct=getattr(args, "max_ram_pct", None))
+                           max_ram_pct=getattr(args, "max_ram_pct", None),
+                           cpu_priority=getattr(args, "cpu_priority", None))
     print(json.dumps({k: v for k, v in res.items() if k not in ("manifest", "comandos")}, ensure_ascii=False, indent=2), flush=True)
     if res.get("paused") and res.get("pause_now"):
         # pausa imediata via CLI: telemetria/estado já gravados e fsyncados; saída dura garante
