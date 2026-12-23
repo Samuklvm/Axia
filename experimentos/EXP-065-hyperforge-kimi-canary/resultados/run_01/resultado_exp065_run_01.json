@@ -1,0 +1,55 @@
+{
+  "experimento": "EXP-065",
+  "ok": true,
+  "mode": "selective-first",
+  "model": "OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED",
+  "layout": "c-light-zero-loss",
+  "ioring_version": 3,
+  "xet_concurrency": "4",
+  "temp_bytes": 0,
+  "rss_peak_gib": 2.402,
+  "layers_completed": 2,
+  "native_hybrid_kernel_ref_exp061": {
+    "combined_gbps": 7.192,
+    "projected_kimi_layer_s": 2.336,
+    "speedup_vs_150s": 64.21
+  },
+  "layer_reports": [
+    {
+      "layer": 0,
+      "net_bytes": 2341213184,
+      "net_mbps": 9.63,
+      "compute_s": 10.029,
+      "compute_gbps": 0.233,
+      "wall_s": 262.68,
+      "hot_bytes": 1658652311,
+      "cold_bytes": 0,
+      "hot_pages_blake3": 6330,
+      "divergent_bits": 0,
+      "sha_verified_tensors": 4,
+      "temp_bytes": 0,
+      "ioring_version": 3
+    },
+    {
+      "layer": 1,
+      "net_bytes": 1829256704,
+      "net_mbps": 5.38,
+      "compute_s": 6.68,
+      "compute_gbps": 0.274,
+      "wall_s": 359.07,
+      "hot_bytes": 1390568773,
+      "cold_bytes": 0,
+      "hot_pages_blake3": 5312,
+      "divergent_bits": 0,
+      "sha_verified_tensors": 4,
+      "temp_bytes": 0,
+      "ioring_version": 3
+    }
+  ],
+  "drives_free_gib_after_canary": {
+    "C:": 230.42,
+    "D:": 223.43,
+    "E:": 189.11,
+    "F:": 60.87
+  }
+}
