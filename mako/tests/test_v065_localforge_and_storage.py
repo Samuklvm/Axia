@@ -77,9 +77,9 @@ def test_v065_versao_sincronizada_notas_readmes_auditoria():
 def test_v065_storage_livre_api_cli_e_migracao(tmp_path):
     from axia_engine import storage_layout as SL
     st = json.loads(SL.storage_api("GET", "/api/storage/status", "{}"))
-    assert st["ok"] is True and st["profile_default"] == "72gib" and len(st["profiles"]) == 5
+    assert st["ok"] is True and st["profile_default"] == "72gib" and len(st["profiles"]) == 6
     profs = {p["id"]: p for p in st["profiles"]}
-    assert set(profs) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165"}
+    assert set(profs) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165", "ultra214"}
     cim = json.dumps([
         {"letter": "C", "bus": "NVMe", "size_bytes": 950 * SL.GIB, "free_bytes": 400 * SL.GIB},
         {"letter": "D", "bus": "SATA", "size_bytes": 2000 * SL.GIB, "free_bytes": 800 * SL.GIB},

@@ -90,8 +90,8 @@ def test_tier0_fwht_rans_mxfp6_mxfp4_e_sc_slbf(tmp_path):
     assert rec4.shape == W.shape and float(np.max(np.abs(rec4 - W))) < 0.55
     tcsd = SC.quantizar_tcsd_int8(np.array([0, 1, -1, 7, -7, 120, -127]))
     assert tcsd["codec"] == "T-CSD ternário" and tcsd["zero_mul"] is True and tcsd["termos_csd_max"] <= 8
-    # catálogo oficial de perfis (72gib como padrão)
-    assert set(SC.PROFILES) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165"}
+    # catálogo oficial de perfis (72gib como padrão + ultra214)
+    assert set(SC.PROFILES) == {"46.5gib", "64gib", "72gib", "ultra-161", "ultra-165", "ultra214"}
     p72 = SC.profile_spec("72gib")
     assert p72["total_gb"] == 77.3 and p72["tier0_gib"] == 30.30 and p72["H_super"] == 8 and p72["K_bases"] == 14
     assert p72["M_residual"] == 578 and p72["tcsd_rank"] == 64 and p72["tail"] == 296

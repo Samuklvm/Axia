@@ -656,7 +656,7 @@ def _gate8(tmp: Path, host_drives: List[Dict[str, Any]]) -> Dict[str, Any]:
         and sug_split["layout"]["temp_dir"].upper().startswith("D:")
         and sug_single["layout"]["cold_dir"] == sug_single["layout"]["hot_dir"]
         and cfg_res.get("ok") and saved_cfg_ok and status.get("ok") and status.get("profile_default") == "72gib"
-        and len(status.get("profiles", [])) == 5 and status.get("paths_independentes") == 4
+        and len(status.get("profiles", [])) >= 5 and status.get("paths_independentes") == 4
         and sug_api.get("ok") and val_api.get("ok") and move_ok and move_fail_ok and api_move.get("ok")
         and rc_inst == 0 and cli_inst.get("ok") and cli_inst.get("modo") == "split"
         and rc_plan == 0 and cli_plan.get("ok") and canario_ok

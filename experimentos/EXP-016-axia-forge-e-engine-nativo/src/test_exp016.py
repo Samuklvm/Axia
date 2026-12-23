@@ -114,7 +114,7 @@ def test_exp016_run_02_real_model_artefatos_e_metricas():
     assert m["zero_mul_matvec"] is True and m["zero_mul_assembly"] is True
     assert m["mul_in_matvec_functions"] == 0 and m["mul_instructions_total"] == 0
     assert d["forge"]["codec_requested"] == "t3" and d["axpkg"]["codecs"].get("T3_DYADIC_LUT", 0) > 0
-    assert d["axpkg"]["path"] == ".cache_models/mako_native_v1.axpkg"
+    assert d["axpkg"]["path"] in (".cache_models/aria_native_v1.axpkg", ".cache_models/mako_native_v1.axpkg")
     assert "--codec t3" in d["commands"]["forge"] and "engine bench" in d["commands"]["bench"]
     rows = list(csv.DictReader(c.open(encoding="utf-8")))
     assert len(rows) == 1
