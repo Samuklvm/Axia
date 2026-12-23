@@ -1,0 +1,122 @@
+{
+  "experimento": "EXP-052",
+  "ok": true,
+  "pqlut16_vega7": {
+    "ok": true,
+    "max_diff": 0,
+    "bit_exact": true,
+    "wgsl_audit": {
+      "path": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_engine\\shaders\\pqlut16_wave64_lds_0mul.wgsl",
+      "bytes": 5221,
+      "lines": 124,
+      "mul_ops": 0,
+      "zero_mul_wgsl": true,
+      "workgroup_size_64": true,
+      "m_tile": 64,
+      "t_tile": 64,
+      "ddr4_amortization_factor": 64,
+      "lds_lut_bytes": 32768,
+      "lds_acc_bytes": 16384,
+      "lds_total_bytes": 49152,
+      "lds_fits_vega7_64k": true,
+      "bank_conflict_free_indexing": true,
+      "has_cooperative_load": true
+    },
+    "c_ref_audit": {
+      "zero_mul_assembly": true,
+      "mul_instructions": 0
+    },
+    "c_ref_ms": 98.09,
+    "gpu_hardware_measured": true,
+    "adapter_name": "AMD Radeon(TM) Graphics",
+    "gpu_latency_us": 19925.5,
+    "gpu_effective_gflops": 26.94,
+    "m_tile": 64,
+    "ddr4_amortization_factor": 64,
+    "gpu_effective_tops": 0.02694
+  },
+  "overdrive_step_avx2_0mul": {
+    "dll": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_engine\\build\\mako_overdrive\\mako_overdrive_step.dll",
+    "asm": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_engine\\build\\mako_overdrive\\mako_overdrive_step.s",
+    "zero_mul_assembly": true,
+    "mul_instructions": 0,
+    "hits": [],
+    "pqlut16_avx2_max_diff": 0
+  },
+  "sheaf_h1_avx2": {
+    "h1_coboundary_l1": 12,
+    "latency_us": 0.014,
+    "sub_microsecond": true,
+    "drift_alert": false,
+    "n_elems": 256
+  },
+  "kda_dag_wy": {
+    "fp32": {
+      "dtype": "float32",
+      "max_abs_err": 7.450580596923828e-08,
+      "s_in_independent": true,
+      "dual_state_ram_mib": 278.16,
+      "tau_max": 4096.0
+    },
+    "fp64": {
+      "dtype": "float64",
+      "max_abs_err": 1.6653345369377348e-16,
+      "s_in_independent": true,
+      "dual_state_ram_mib": 278.16,
+      "tau_max": 4096.0
+    },
+    "o1_swap_count": 1
+  },
+  "dcpv3": {
+    "ok": true,
+    "n_samples": 100000,
+    "certified_pct": 88.91,
+    "false_certifications": 0,
+    "eps_0": 0.08
+  },
+  "dice_tev_dag": {
+    "ok": true,
+    "kl_divergence": 0.0,
+    "acceptance_rate": 0.1983,
+    "max_prob_diff": 1.734723475976807e-18,
+    "n_trials": 4096
+  },
+  "bitnest_fallback": {
+    "rank_plano0": 192,
+    "strict_unfolded_93l": true,
+    "state_drift_pct": 0.0
+  },
+  "suffix_decoding_draft": [
+    40,
+    50,
+    99,
+    10
+  ],
+  "ioring_4ssd_read": {
+    "ok": true,
+    "ioring_version": 3,
+    "n_files": 4,
+    "bytes_read": 4194304,
+    "elapsed_ms": 23.831,
+    "mbps": 176.0
+  },
+  "ram_budget": {
+    "identity": {
+      "agent": "Mako",
+      "foundation": "Axia",
+      "legacy_compat": "aria"
+    },
+    "budget_ceiling_mib": 1536.0,
+    "total_allocated_mib": 1502.16,
+    "headroom_mib": 33.84,
+    "within_1536_mib": true,
+    "breakdown": {
+      "kda_dfloat11_s0_mib": 139.08,
+      "kda_dfloat11_shat_mib": 139.08,
+      "ioring_4ssd_preregistered_mib": 64.0,
+      "tier0_active_window_mib": 640.0,
+      "plane0_plane1_hot_cache_mib": 448.0,
+      "runtime_scratch_and_sheaf_mib": 72.0
+    }
+  }
+}
