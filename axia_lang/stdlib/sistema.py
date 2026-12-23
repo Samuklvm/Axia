@@ -16,7 +16,7 @@ from typing import Any, Dict, List
 import psutil
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AXIA_VERSION = "0.7.2"
+AXIA_VERSION = "0.7.3"
 
 
 
@@ -146,8 +146,17 @@ def cortar_loop_repeticao(texto: str) -> str:
     return _cortar_loop_repeticao(texto)
 
 
+def _storage_hot_dir() -> Optional[Path]:
+    try:
+        from axia_engine.storage_layout import StorageLayout
+        hot = Path(StorageLayout.load().hot_dir)
+        return hot if hot.is_dir() else None
+    except Exception:
+        return None
+
+
 def arquivo_existe(caminho: str, workdir: Any = None) -> bool:
-    """Conector minimo: existe arquivo/diretorio (workdir ou raiz do repo)."""
+    """Conector minimo: existe arquivo/diretorio (workdir, repo ou hot_dir para cartuchos)."""
     try:
         p = Path(str(caminho))
         if p.is_absolute():
@@ -157,36 +166,60 @@ def arquivo_existe(caminho: str, workdir: Any = None) -> bool:
             return True
         if workdir is not None and (Path(workdir) / p).exists():
             return True
-        return (REPO_ROOT / p).exists()
+        if (REPO_ROOT / p).exists():
+            return True
+        rel = p.as_posix()
+        if rel.startswith("./"):
+            rel = rel[2:]
+        if rel.startswith(".cache_models/") and (
+            rel.lower().endswith(".axpkg") or rel.lower().endswith(".axpkg.manifest.json")
+        ):
+            hot = _storage_hot_dir()
+            if hot is not None and (hot / p.name).is_file():
+                return True
+        return False
     except Exception:
         return False
 
 
 def listar_arquivos(diretorio: str, extensao: str = "", workdir: Any = None) -> List[str]:
-    """Conector minimo: lista nomes de arquivos de um diretorio (workdir ou repo)."""
+    """Conector minimo: lista nomes de arquivos de um diretorio (workdir, repo e hot_dir p/ cartuchos)."""
     try:
         d = Path(str(diretorio))
-        base = None
+        bases: List[Path] = []
         if d.is_absolute():
-            base = d
+            if d.is_dir():
+                bases.append(d)
         else:
             cand = resolver_dados(str(diretorio), workdir, para_escrita=False)
             if cand.is_dir():
-                base = cand
+                bases.append(cand)
             elif workdir is not None and (Path(workdir) / d).is_dir():
-                base = Path(workdir) / d
-            else:
-                base = REPO_ROOT / d
-        if not base.is_dir():
+                bases.append(Path(workdir) / d)
+            elif (REPO_ROOT / d).is_dir():
+                bases.append(REPO_ROOT / d)
+            rel_dir = d.as_posix().rstrip("/")
+            if rel_dir.startswith("./"):
+                rel_dir = rel_dir[2:]
+            ext_low = str(extensao or "").lower()
+            if rel_dir == ".cache_models" and ext_low in (".axpkg", ".axpkg.manifest.json"):
+                hot = _storage_hot_dir()
+                if hot is not None and hot not in bases:
+                    bases.append(hot)
+        if not bases:
             return []
         ext = str(extensao or "").lower()
-        out = []
-        for f in sorted(base.iterdir(), key=lambda x: x.name.lower()):
-            if not f.is_file():
-                continue
-            if ext and not f.name.lower().endswith(ext):
-                continue
-            out.append(f.name)
+        seen: set[str] = set()
+        out: List[str] = []
+        for base in bases:
+            for f in sorted(base.iterdir(), key=lambda x: x.name.lower()):
+                if not f.is_file():
+                    continue
+                if ext and not f.name.lower().endswith(ext):
+                    continue
+                if f.name not in seen:
+                    seen.add(f.name)
+                    out.append(f.name)
         return out
     except Exception:
         return []

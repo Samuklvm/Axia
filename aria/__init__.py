@@ -7,4 +7,4 @@ Módulos principais:
 """
 
 __all__ = ["llm_runtime", "web_search", "web_ui"]
-__version__ = "0.7.2"
+__version__ = "0.7.3"

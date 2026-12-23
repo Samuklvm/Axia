@@ -199,12 +199,15 @@ class AxiaMX4Runtime:
             ids = [int(x) for x in (enc.ids if hasattr(enc, "ids") else enc)]
             if not ids:
                 raise ValueError("prompt tokenizado vazio")
-            mt = max(1, int(max_tokens))
             ctx = int(self.max_context_tokens)
+            unlimited = (max_tokens is None) or (int(max_tokens) <= 0)
+            mt = max(1, ctx - len(ids) - 1) if unlimited else max(1, int(max_tokens))
             if len(ids) + mt + 1 > ctx:
                 # preserva o final do prompt (system inicial pode ser cortado se enorme)
                 keep = max(16, ctx - mt - 1)
                 ids = ids[-keep:]
+                if unlimited:
+                    mt = max(1, ctx - len(ids) - 1)
             max_len = len(ids) + mt + 1
             eng._ensure_rope(max_len)
             rng = np.random.default_rng(int(seed if seed is not None else 42))

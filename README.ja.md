@@ -14,7 +14,7 @@
 **0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio（旧 Aria Studio）。**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.2.md"><img src="https://img.shields.io/badge/Release-v0.7.2-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.2"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.3.md"><img src="https://img.shields.io/badge/Release-v0.7.3-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.3"></a>
   <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>

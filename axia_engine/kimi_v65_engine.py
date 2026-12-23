@@ -1070,7 +1070,7 @@ class KimiV65HybridEngine:
             p /= max(float(np.sum(p)), 1e-30)
         return int(rng.choice(len(p), p=p))
 
-    def generate(self, prompt_ids: Sequence[int], max_new_tokens: int = 16,
+    def generate(self, prompt_ids: Sequence[int], max_new_tokens: Optional[int] = 0,
                  temperature: float = 0.0, top_p: float = 0.9, seed: int = 42,
                  stream_callback: Optional[Callable[[str], Any]] = None,
                  cancel_event: Optional[threading.Event] = None) -> Dict[str, Any]:
@@ -1081,10 +1081,13 @@ class KimiV65HybridEngine:
         generated: List[int] = []
         stop_set = set(self.tokenizer.stop_ids)
         pos = len(ids) - 1
-        finish_reason = "length"
+        unlimited = (max_new_tokens is None) or (int(max_new_tokens) <= 0)
+        limit = 0 if unlimited else int(max_new_tokens)
+        finish_reason = "stop" if unlimited else "length"
         cancelled = False
 
-        for step in range(max(1, int(max_new_tokens))):
+        step = 0
+        while True:
             if cancel_event is not None and cancel_event.is_set():
                 cancelled = True
                 finish_reason = "cancelled"
@@ -1105,8 +1108,10 @@ class KimiV65HybridEngine:
             if tok in stop_set:
                 finish_reason = "stop"
                 break
-            if step + 1 >= int(max_new_tokens):
+            if (not unlimited) and (step + 1 >= limit):
+                finish_reason = "length"
                 break
+            step += 1
             pos += 1
             logits = self.forward_token(tok, pos)
 
@@ -1140,7 +1145,7 @@ class KimiV65ChatRuntime:
     def __init__(self, manifest_path: Any, config_path: Optional[Any] = None,
                  tokenizer_json: Optional[Any] = None, tokenizer_config: Optional[Any] = None,
                  cache_budget_mib: int = DEFAULT_CACHE_MIB, idle_timeout_s: float = 120.0,
-                 max_context_tokens: int = 2048, **kwargs: Any) -> None:
+                 max_context_tokens: int = 131072, **kwargs: Any) -> None:
         self.manifest_path = Path(str(manifest_path))
         if not self.manifest_path.exists():
             raise FileNotFoundError(f"manifesto .axpkg-v6.5 ausente: {self.manifest_path}")
@@ -1203,12 +1208,18 @@ class KimiV65ChatRuntime:
         self.sleep()
 
     def model_info(self) -> Dict[str, Any]:
+        is_obl = "obliterated" in self.manifest_path.name.lower()
         return {
             "arquivo": self.manifest_path.name,
             "motor": self.motor,
-            "rotulo": "Kimi-K3.1-Pro · Axia Hybrid .axpkg-v6.5 Split (KDA+DSA+MoE, <=200 MiB)",
+            "rotulo": (
+                "Mako obl 1.0 (Kimi-K3.1-Pro-OBLITERATED · .axpkg-v6.5 Split, <=200 MiB, sem limite de tokens)"
+                if is_obl
+                else "Kimi-K3.1-Pro · Axia Hybrid .axpkg-v6.5 Split (KDA+DSA+MoE, <=200 MiB, sem limite de tokens)"
+            ),
             "cache_budget_mib": self.cache_budget_mib,
             "max_context_tokens": self.max_context_tokens,
+            "unlimited_output_tokens": True,
             "nota_honesta": ("Hot+Cold Split paginado 256 KiB (BLAKE3), KDA paginado <=6 MiB e "
                              "Gated DSA 0-MUL/0-DIV; reconstrução MoE sob demanda apenas dos especialistas ativos"),
         }
@@ -1240,7 +1251,7 @@ class KimiV65ChatRuntime:
             "model": self.model_info(),
         }
 
-    def chat(self, system_prompt: str, user_prompt: str, max_tokens: int = 32,
+    def chat(self, system_prompt: str, user_prompt: str, max_tokens: Optional[int] = 0,
              temperature: float = 0.0, top_p: float = 0.9, seed: Optional[int] = None,
              history: Optional[List[Dict[str, str]]] = None,
              stream_callback=None, cancel_event=None, **kwargs: Any) -> Dict[str, Any]:
@@ -1254,9 +1265,12 @@ class KimiV65ChatRuntime:
             ids = self.engine.tokenizer.encode(prompt)
             if not ids:
                 ids = [self.engine.config.bos_token_id % max(1, self.engine.config.vocab_size)]
-            mt = max(1, int(max_tokens))
-            if len(ids) + mt + 1 > self.max_context_tokens:
+            unlimited = (max_tokens is None) or (int(max_tokens) <= 0)
+            mt = 0 if unlimited else max(1, int(max_tokens))
+            if (not unlimited) and (len(ids) + mt + 1 > self.max_context_tokens):
                 ids = ids[-max(8, self.max_context_tokens - mt - 1):]
+            elif unlimited and len(ids) > self.max_context_tokens:
+                ids = ids[-self.max_context_tokens:]
             gen = self.engine.generate(
                 ids, max_new_tokens=mt, temperature=float(temperature), top_p=float(top_p),
                 seed=int(seed if seed is not None else 42),

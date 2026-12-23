@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 from axia_engine.gamesense_governor import get_default_governor
 from mako.core.intent_amplifier import IntentAmplifier, evaluate_creative_idea
 from .knowledge_store import KnowledgeStore
-from .mission_runner import TimedMissionRunner, parse_mission_command
+from .mission_runner import TimedMissionRunner, cross_verify_sources, parse_mission_command
 
 _RUNNERS: Dict[str, TimedMissionRunner] = {}
 
@@ -102,6 +102,23 @@ def research_api(metodo: str, rota: str, corpo: str = "", *, workdir: Optional[s
         lim = int(body.get("limit") or 5)
         return json.dumps({"ok": True, "query": q, "results": ks.query(q, limit=lim)}, ensure_ascii=False)
 
+    if r == "/api/knowledge/document":
+        key = str(body.get("key") or "")
+        doc = ks.get_document(key)
+        if doc is None:
+            return json.dumps({"ok": False, "erro": f"documento não encontrado: {key}"}, ensure_ascii=False)
+        return json.dumps({"ok": True, "document": doc}, ensure_ascii=False)
+
+    if r == "/api/knowledge/artifact" and m == "POST":
+        res = ks.write_research_artifact(
+            mission_id=str(body.get("mission_id") or "general"),
+            filename=str(body.get("filename") or "artifact.md"),
+            content=str(body.get("content") or ""),
+            summary=str(body.get("summary") or ""),
+            source_refs=list(body.get("source_refs") or []),
+        )
+        return json.dumps(res, ensure_ascii=False)
+
     if r == "/api/knowledge/rules":
         if m == "GET":
             return json.dumps({"ok": True, "rules": ks.load_excelencia_rules()}, ensure_ascii=False)
@@ -133,6 +150,8 @@ def research_api(metodo: str, rota: str, corpo: str = "", *, workdir: Optional[s
         mid = str(body.get("mission_id") or "")
         q = str(body.get("query") or "")
         return json.dumps({"ok": True, "entries": runner.search_journal(mid, q)}, ensure_ascii=False)
+    if r == "/api/lab/verify_sources" and m == "POST":
+        return json.dumps({"ok": True, **cross_verify_sources(list(body.get("sources") or []))}, ensure_ascii=False)
 
     # v0.7.1 — Amplificador de Intenção & Filtro Pragmático
     if r == "/api/amplifier/expand" and m == "POST":

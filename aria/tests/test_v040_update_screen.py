@@ -183,7 +183,7 @@ def test_release_notes_v040_quatro_idiomas_e_fallback_local(monkeypatch):
     val, rt = run_program(prog, workdir=REPO_ROOT, entry="verificar_update_json")
     rt.close()
     d = json.loads(str(val))
-    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.7.2" and d["nova"] is False
+    assert d["ok"] is True and d["status"] == "offline" and d["atual"] == "0.7.3" and d["nova"] is False
     for k in ("pt", "en", "zh", "ja"):
         assert len(d["notas_" + k]) > 100, k
     for k in ("pt", "en", "zh", "ja"):

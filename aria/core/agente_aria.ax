@@ -783,7 +783,7 @@ fn finalizar_chat(caixa: Caixa, estado: EstadoDBSP, llm: LLM, gate: Portao,
 }
 
 // ----------------------------------------------- personalidade e roteamento natural
-const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Aria, uma IA local que mora no Aria Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil como uma amiga: curta (1 a 3 frases), casual, sincera, com opinião própria e bom humor leve — nunca como atendente. Nunca escreva 'Aria:' no começo nem chame o usuário de 'operador'; não use listas, títulos, *ações* nem diagramas Mermaid sem pedido; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Aria Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, llama-server) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar. Regras de conversa: responda como uma parceira natural, simpática e direta, focada no que o usuário disse; NUNCA mencione RAM, MB, GB, 'LLM dormindo', soneca, System 1/2, DBSP, TaintGuard, 0 MUL ou métricas técnicas a menos que o usuário pergunte explicitamente sobre memória, desempenho, RAM ou status técnico. Responda em português natural, direto, inteligente e coerente com o que o usuário disse; nunca invente 'versões bitemporais' ou 'Google Cloud', nunca cite RAM/LLM dormindo e nunca inclua notas internas de auditoria, crítica, fontes úteis ou referências de arquivos no texto final.";
+const SYSTEM_PROMPT_ARIA_AX: Texto = "Você é a Mako (ex-Aria), uma IA local que mora no Mako Studio (PC do usuário, linguagem Axia). Conversa em português do Brasil de forma natural, clara, sincera, com opinião própria e bom humor leve — nunca como atendente. Por padrão prefira respostas objetivas e bem organizadas, mas NÃO existe limite artificial de tokens, tamanho de resposta, tempo de raciocínio nem tamanho de arquivos gerados: sempre que o usuário pedir aprofundamento, pesquisa completa, explicação detalhada ou arquivos extensos, escreva respostas e arquivos completos do tamanho que for necessário, sem truncar. Nunca escreva 'Aria:' ou 'Mako:' no começo nem chame o usuário de 'operador'; não invente links nem fatos; termine a resposta sem oferecer ajuda genérica. Você conhece a Axia por dentro: é uma linguagem de programação e laboratório científico em .ax (não é sistema operacional), com aritmética 0-MUL no AVX2, geometria hiperbólica, proveniência trusted/untrusted, UI declarativa Portal-DBSP, TaintGuard e memória DBSP bitemporal. O app Mako Studio é 100% .ax; só o host mínimo (janela WebView2, HTTP, runtime) é Python. Se não tiver certeza de algo, diga que não sabe em vez de inventar. Regras de conversa: responda como uma parceira natural, simpática e direta, focada no que o usuário disse; NUNCA mencione RAM, MB, GB, 'LLM dormindo', soneca, System 1/2, DBSP, TaintGuard, 0 MUL ou métricas técnicas a menos que o usuário pergunte explicitamente sobre memória, desempenho, RAM ou status técnico. Responda em português natural, direto, inteligente e coerente com o que o usuário disse; nunca invente 'versões bitemporais' ou 'Google Cloud', nunca cite RAM/LLM dormindo e nunca inclua notas internas de auditoria, crítica, fontes úteis ou referências de arquivos no texto final.";
 
 fn contar_atributos(itens: Lista[Registro]) -> Inteiro {
     mut n: Inteiro = 0;
@@ -911,7 +911,7 @@ fn refinar_com_excelencia(txt: Texto, dominio: Texto, mensagem: Texto, sys_ref: 
             sistema.progresso("Refinando acabamento...", "padrão de excelência · 1 refinamento silencioso");
             let sys_r: Texto = sys_ref + "\n" + instrucao_refino_excelencia(dominio);
             let pedido: Texto = prompt_refino_excelencia(mensagem, txt, dominio, problemas);
-            let bruto: Texto = llm.chat(sys_r, pedido, temperatura=0.35, max_tokens=1600, historico=historico, top_p=0.9);
+            let bruto: Texto = llm.chat(sys_r, pedido, temperatura=0.35, max_tokens=0, historico=historico, top_p=0.9);
             let limpo: Texto = sanitizar_resposta_final(cortar_loop_repeticao(limpar_resposta_llm(bruto)));
             se limpo != "" {
                 final = limpo;
@@ -1566,7 +1566,11 @@ fn decompor_deterministico(mensagem: Texto) -> Texto {
 }
 
 fn detalhe_llm_call(rotulo: Texto, etapa: Texto, passada: Inteiro, total: Inteiro, max_tok: Inteiro, primeira: Booleano, dormia: Booleano, tempo_ms: Real) -> Texto {
-    mut d: Texto = "auto_wake_system2 · " + rotulo + " · " + etapa + " · passada " + texto(passada) + "/" + texto(total) + " · max_tokens=" + texto(max_tok) + " · ";
+    mut tok_txt: Texto = texto(max_tok);
+    se max_tok <= 0 {
+        tok_txt = "ilimitado";
+    }
+    mut d: Texto = "auto_wake_system2 · " + rotulo + " · " + etapa + " · passada " + texto(passada) + "/" + texto(total) + " · max_tokens=" + tok_txt + " · ";
     se primeira && dormia {
         d = d + "acordou sob demanda · ";
     } senao {
@@ -2699,10 +2703,10 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         let tlb0: Real = sistema.tempo_ms();
         se disp {
             progresso_llm(llm, "Escrevendo...");
-            let bruto_b = llm.chat(sys_base, mensagem + "\n(Responda direto e curto, em 1 a 2 frases, sem lista.)", temperatura=0.45, max_tokens=220, historico=hist_llm, top_p=0.9);
+            let bruto_b = llm.chat(sys_base, mensagem + "\n(Prefira responder de forma direta e concisa, mas sem cortes artificiais caso o pedido exija mais detalhes.)", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
             let t_llm_b: Real = sistema.tempo_ms() - tlb0;
             let limpo_b: Texto = limpar_resposta_llm(bruto_b);
-            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Baixo", "resposta rápida", 1, 1, 220, verdadeiro, dormia_ini, t_llm_b), t_llm_b, "llm")];
+            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Baixo", "resposta rápida", 1, 1, 0, verdadeiro, dormia_ini, t_llm_b), t_llm_b, "llm")];
             se limpo_b != "" {
                 txt_b = limpo_b;
                 sistema_nome = "System 2";
@@ -2750,12 +2754,12 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         mut txt_m: Texto = "";
         let tlm0: Real = sistema.tempo_ms();
         se disp {
-            let sys_m: Texto = sys_base + "\nResponda em português do Brasil, de forma natural e objetiva (até 4 frases). Se houver fontes web numeradas [1], [2]..., cite-as. Não invente fatos fora do contexto.";
+            let sys_m: Texto = sys_base + "\nResponda em português do Brasil, de forma natural e objetiva (prefira resumir, mas expanda livremente sem limite de tamanho se o pedido exigir). Se houver fontes web numeradas [1], [2]..., cite-as. Não invente fatos fora do contexto.";
             progresso_llm(llm, "Escrevendo...");
-            let bruto_m = llm.chat(sys_m, mensagem, temperatura=0.45, max_tokens=420, historico=hist_llm, top_p=0.9);
+            let bruto_m = llm.chat(sys_m, mensagem, temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
             let t_llm_m: Real = sistema.tempo_ms() - tlm0;
             let limpo_m: Texto = limpar_resposta_llm(bruto_m);
-            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Médio", "equilibrado", 1, 1, 420, verdadeiro, dormia_ini, t_llm_m), t_llm_m, "llm")];
+            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Médio", "equilibrado", 1, 1, 0, verdadeiro, dormia_ini, t_llm_m), t_llm_m, "llm")];
             se limpo_m != "" {
                 txt_m = limpo_m;
                 sistema_nome = "System 2";
@@ -2820,16 +2824,16 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             let sys_a: Texto = sys_base;
             let tp0: Real = sistema.tempo_ms();
             progresso_llm(llm, "Planejando...");
-            let plano_bruto = llm.chat(sys_a + "\nFaça um plano interno conciso (2 a 4 tópicos), sem responder ao usuário ainda.", "Pergunta: " + mensagem + "\nPlano interno conciso:", temperatura=0.45, max_tokens=650, historico=hist_llm, top_p=0.9);
+            let plano_bruto = llm.chat(sys_a + "\nFaça um plano interno estruturado, sem responder ao usuário ainda.", "Pergunta: " + mensagem + "\nPlano interno:", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
             let t_plan: Real = sistema.tempo_ms() - tp0;
             let plano: Texto = limpar_resposta_llm(plano_bruto);
-            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Alto", "plano interno", 1, 2, 650, verdadeiro, dormia_ini, t_plan), t_plan, "llm")];
+            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Alto", "plano interno", 1, 2, 0, verdadeiro, dormia_ini, t_plan), t_plan, "llm")];
             let tf0: Real = sistema.tempo_ms();
             progresso_llm(llm, "Escrevendo...");
-            let final_bruto = llm.chat(sys_a + "\nUse o plano interno e o contexto para responder em português do Brasil, objetivamente, sem citar o plano como texto interno. Confira números/fatos contra o DBSP.", "Pergunta: " + mensagem + "\nPlano interno:\n" + plano + "\nResposta final:", temperatura=0.45, max_tokens=650, historico=hist_llm, top_p=0.9);
+            let final_bruto = llm.chat(sys_a + "\nUse o plano interno e o contexto para responder em português do Brasil, de forma completa e sem limite artificial de tamanho, sem citar o plano como texto interno. Confira números/fatos contra o DBSP.", "Pergunta: " + mensagem + "\nPlano interno:\n" + plano + "\nResposta final:", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
             let t_fin: Real = sistema.tempo_ms() - tf0;
             let final_limpo: Texto = limpar_resposta_llm(final_bruto);
-            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Alto", "resposta final", 2, 2, 650, falso, dormia_ini, t_fin), t_fin, "llm")];
+            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Alto", "resposta final", 2, 2, 0, falso, dormia_ini, t_fin), t_fin, "llm")];
             se final_limpo != "" {
                 txt_a = final_limpo;
                 sistema_nome = "System 2";
@@ -2896,10 +2900,10 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
             let td0: Real = sistema.tempo_ms();
             let draft_user: Texto = "Pergunta: " + mensagem + "\n(Se houver fontes web numeradas, cite [n]; se usar código, cite arquivo:linha.)\nRascunho objetivo:";
             progresso_llm(llm, "Escrevendo...");
-            let draft_bruto = llm.chat(sys_e + "\nFaça um rascunho objetivo da resposta (até 5 frases), sem se preocupar ainda com polimento.", draft_user, temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+            let draft_bruto = llm.chat(sys_e + "\nFaça um rascunho completo e aprofundado da resposta (sem limite artificial de tamanho), sem se preocupar ainda com polimento.", draft_user, temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
             let t_draft: Real = sistema.tempo_ms() - td0;
             rascunho_e = limpar_resposta_llm(draft_bruto);
-            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "rascunho", 1, 2, 950, verdadeiro, dormia_ini, t_draft), t_draft, "llm")];
+            passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "rascunho", 1, 2, 0, verdadeiro, dormia_ini, t_draft), t_draft, "llm")];
             se rascunho_e != "" {
                 let ta0: Real = sistema.tempo_ms();
                 sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
@@ -2908,12 +2912,12 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
                 let aud_det: Texto = "H1=" + json_campo(audit_d, "h1") + " · consistência=" + json_campo(audit_d, "score") + "/100 · contradições DBSP=" + json_campo(audit_d, "contradicoes") + " · flags=" + json_campo(audit_d, "flags");
                 passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_det, t_aud, "guard")];
                 let tf0: Real = sistema.tempo_ms();
-                let refine_user: Texto = "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_e + "\nNotas internas de verificação (NUNCA escreva estas notas, rótulos de auditoria, crítica ou referências de arquivos na resposta): " + json_campo(audit_d, "flags") + "\nReveja internamente o rascunho, corrija contradições e devolva apenas a resposta final ao usuário, em português natural, direto, inteligente e coerente com o que o usuário perguntou. Se citar fontes web, use [n]; não inclua títulos de auditoria, crítica ou lista de referências. Resposta final:";
+                let refine_user: Texto = "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_e + "\nNotas internas de verificação (NUNCA escreva estas notas, rótulos de auditoria, crítica ou referências de arquivos na resposta): " + json_campo(audit_d, "flags") + "\nReveja internamente o rascunho, corrija contradições e devolva apenas a resposta final ao usuário, em português natural, direto, inteligente e coerente com o que o usuário perguntou (sem limite artificial de tamanho). Se citar fontes web, use [n]; não inclua títulos de auditoria, crítica ou lista de referências. Resposta final:";
                 progresso_llm(llm, "Refinando...");
-                let ref_bruto = llm.chat(sys_e + "\nVocê está refinando um rascunho internamente; devolva apenas a resposta final ao usuário, em português natural e direto, sem citar auditoria, crítica ou notas internas.", refine_user, temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+                let ref_bruto = llm.chat(sys_e + "\nVocê está refinando um rascunho internamente; devolva apenas a resposta final ao usuário, em português natural e completo, sem citar auditoria, crítica ou notas internas.", refine_user, temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
                 let t_ref: Real = sistema.tempo_ms() - tf0;
                 let ref_limpo: Texto = limpar_resposta_llm(ref_bruto);
-                passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "refinamento", 2, 2, 950, falso, dormia_ini, t_ref), t_ref, "llm")];
+                passos = passos + [passo_json("LLM Local", detalhe_llm_call("Extremamente Alto", "refinamento", 2, 2, 0, falso, dormia_ini, t_ref), t_ref, "llm")];
                 se ref_limpo != "" {
                     txt_e = ref_limpo;
                 } senao {
@@ -2984,19 +2988,19 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     se disp {
         let t10: Real = sistema.tempo_ms();
         progresso_llm(llm, "Planejando...");
-        let dec_bruto = llm.chat("Você decompõe perguntas em sub-perguntas objetivas, sem responder. Responda só com a lista numerada, em português do Brasil.", "Pergunta: " + mensagem + "\nSub-perguntas (2 a 4):", temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+        let dec_bruto = llm.chat("Você decompõe perguntas em sub-perguntas objetivas, sem responder. Responda só com a lista numerada, em português do Brasil.", "Pergunta: " + mensagem + "\nSub-perguntas:", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
         let t1: Real = sistema.tempo_ms() - t10;
         subqs = limpar_resposta_llm(dec_bruto);
-        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "decomposição", 1, 4, 950, verdadeiro, dormia_ini, t1), t1, "llm")];
+        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "decomposição", 1, 4, 0, verdadeiro, dormia_ini, t1), t1, "llm")];
         se subqs == "" {
             subqs = decompor_deterministico(mensagem);
         }
         let t20: Real = sistema.tempo_ms();
         progresso_llm(llm, "Escrevendo...");
-        let draft_bruto = llm.chat(sys_x + "\nResponda às sub-perguntas de forma estruturada e concisa (rascunho auditável, até 6 frases).", "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:", temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+        let draft_bruto = llm.chat(sys_x + "\nResponda às sub-perguntas de forma profunda, estruturada e sem limite artificial de tamanho (rascunho auditável completo).", "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
         let t2: Real = sistema.tempo_ms() - t20;
         rascunho_x = limpar_resposta_llm(draft_bruto);
-        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "rascunho", 2, 4, 950, falso, dormia_ini, t2), t2, "llm")];
+        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "rascunho", 2, 4, 0, falso, dormia_ini, t2), t2, "llm")];
         let t30: Real = sistema.tempo_ms();
         sistema.progresso("Verificando consistência...", "TaintGuard + Sheaf-⊢");
         let audit_x = sheaf_auditar(estado, rascunho_x, n_fontes);
@@ -3005,17 +3009,17 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
         passos = passos + [passo_json("Auditoria Sheaf-⊢ (rascunho)", aud_x_det, t3, "guard")];
         let t40: Real = sistema.tempo_ms();
         progresso_llm(llm, "Criticando...");
-        let crit_bruto = llm.chat("Você é um revisor rigoroso contra alucinação. Dado pergunta, rascunho e notas internas, liste em até 3 itens curtos erros, omissões ou afirmações não sustentadas. Não reescreva a resposta; este texto é interno e não será mostrado ao usuário.", "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_x + "\nNotas internas: " + json_campo(audit_x, "flags") + "\nApontamentos internos (não copiar):", temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+        let crit_bruto = llm.chat("Você é um revisor rigoroso contra alucinação. Dado pergunta, rascunho e notas internas, liste erros, omissões ou afirmações não sustentadas. Não reescreva a resposta; este texto é interno e não será mostrado ao usuário.", "Pergunta: " + mensagem + "\nRascunho:\n" + rascunho_x + "\nNotas internas: " + json_campo(audit_x, "flags") + "\nApontamentos internos (não copiar):", temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
         let t4: Real = sistema.tempo_ms() - t40;
         critica_x = limpar_resposta_llm(crit_bruto);
-        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "crítica", 3, 4, 950, falso, dormia_ini, t4), t4, "llm")];
+        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "crítica", 3, 4, 0, falso, dormia_ini, t4), t4, "llm")];
         let t50: Real = sistema.tempo_ms();
-        let rep_user: Texto = "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:\n" + rascunho_x + "\nNotas internas de verificação (NUNCA copie): " + json_campo(audit_x, "flags") + "\nApontamentos internos para corrigir (NUNCA copie):\n" + critica_x + "\nReescreva a resposta final corrigindo os problemas apontados e devolva apenas a resposta final limpa ao usuário, em português natural, direto, inteligente e coerente com a pergunta, sem incluir auditoria, crítica, notas internas, fontes úteis ou referências de arquivos. Se citar fontes web, use [n]. Resposta final:";
+        let rep_user: Texto = "Pergunta: " + mensagem + "\nSub-perguntas:\n" + subqs + "\nRascunho:\n" + rascunho_x + "\nNotas internas de verificação (NUNCA copie): " + json_campo(audit_x, "flags") + "\nApontamentos internos para corrigir (NUNCA copie):\n" + critica_x + "\nReescreva a resposta final corrigindo os problemas apontados e devolva apenas a resposta final limpa ao usuário, em português natural, completo e sem limite artificial de tamanho, sem incluir auditoria, crítica, notas internas, fontes úteis ou referências de arquivos. Se citar fontes web, use [n]. Resposta final:";
         progresso_llm(llm, "Refinando...");
-        let rep_bruto = llm.chat(sys_x + "\nFaça o reparo final internamente; devolva apenas a resposta final ao usuário, em português natural, direto e coerente, sem auditoria, crítica ou notas internas.", rep_user, temperatura=0.45, max_tokens=950, historico=hist_llm, top_p=0.9);
+        let rep_bruto = llm.chat(sys_x + "\nFaça o reparo final internamente; devolva apenas a resposta final ao usuário, em português natural, completo e coerente, sem auditoria, crítica ou notas internas.", rep_user, temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
         let t5: Real = sistema.tempo_ms() - t50;
         let rep_limpo: Texto = limpar_resposta_llm(rep_bruto);
-        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "reparo final", 4, 4, 950, falso, dormia_ini, t5), t5, "llm")];
+        passos = passos + [passo_json("LLM Local", detalhe_llm_call("Máximo", "reparo final", 4, 4, 0, falso, dormia_ini, t5), t5, "llm")];
         se rep_limpo != "" {
             txt_x = rep_limpo;
         } senao se rascunho_x != "" {
@@ -3198,6 +3202,7 @@ fn cerebros_comandos_json() -> Texto {
 
 fn cerebros_locais_json(caixa: Caixa) -> Texto {
     let arquivos = sistema.listar_arquivos(".cache_models", ".axpkg");
+    let manifests = sistema.listar_arquivos(".cache_models", ".axpkg.manifest.json");
     let ativo: Texto = caixa.obter("cerebro_local_ativo");
     mut itens: Lista[Texto] = [];
     para nome em arquivos {
@@ -3212,6 +3217,23 @@ fn cerebros_locais_json(caixa: Caixa) -> Texto {
             "bench_cmd", "axia engine bench " + caminho + " --tokens 8 --repeats 2"
         );
         itens = itens + [item];
+    }
+    para nome_m em manifests {
+        mut apelido: Texto = nome_m;
+        se contem(minusculo(nome_m), "obliterated") {
+            apelido = "Mako obl 1.0";
+        }
+        mut status_m: Texto = "pronto para ativar";
+        se ativo != "" && ativo == nome_m {
+            status_m = "ativo";
+        }
+        let item_m = json_obj(
+            "nome", nome_m, "rotulo", apelido, "caminho", ".cache_models/" + nome_m, "status", status_m,
+            "motor", "kimi_k31_axpkg65",
+            "ativar_cmd", "mako app",
+            "bench_cmd", "axia forge-local-k31 --plan --profile 72gib --storage-mode split"
+        );
+        itens = itens + [item_m];
     }
     retorne json_lista(itens);
 }
@@ -3233,14 +3255,18 @@ fn ativar_cerebro_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao,
         cfg_atual = json_obj("settings_versao", 1);
     }
     mut motor_id: Texto = "axia_mx4_0mul";
-    mut rotulo_m: Texto = "Axia Engine MX4 · ";
+    mut rotulo_m: Texto = "Axia Engine MX4 · " + json_escapar(nome);
     se eh_v65 {
         motor_id = "kimi_k31_axpkg65";
-        rotulo_m = "Kimi-K3.1-Pro Hybrid · ";
+        se contem(minusculo(nome), "obliterated") {
+            rotulo_m = "Mako obl 1.0";
+        } senao {
+            rotulo_m = "Kimi-K3.1-Pro Hybrid · " + json_escapar(nome);
+        }
     }
     cfg_atual = json_inserir(cfg_atual, "motor_ativo", "\"" + motor_id + "\"");
     cfg_atual = json_inserir(cfg_atual, "cerebro_local_ativo", "\"" + json_escapar(nome) + "\"");
-    cfg_atual = json_inserir(cfg_atual, "modelo_ativo", "\"" + rotulo_m + json_escapar(nome) + "\"");
+    cfg_atual = json_inserir(cfg_atual, "modelo_ativo", "\"" + rotulo_m + "\"");
     sistema.salvar_dados("aria_settings.json", cfg_atual);
     let ui = montar_ui(estado, llm, gate, caixa);
     mut out = json_obj("ok", verdadeiro, "ativo", nome, "motor", motor_id,
@@ -4133,7 +4159,7 @@ fn principais() -> Unit @ cpu {
     let estado = fluxo_delta.abrir(bitemporal=true);
     let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true);
     let memoria = memoria_verbatim.abrir(bloco=256KiB, cache=4MiB, trilha=".aria/agente_turnos.bin");
-    let llm = ponte.llm_local(modelo="Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", temperatura=0.45, top_p=0.9, seed=42, max_tokens=420, timeout=30s);
+    let llm = ponte.llm_local(modelo="Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", temperatura=0.45, top_p=0.9, seed=42, max_tokens=0, timeout=3600s);
     let caixa = portal.caixa();
     let d1 = parser.extrair_delta("cfg.porta_api = 9090", fonte="trusted", turno_id=1);
     estado.aplicar(d1, gate.aprovar(d1));

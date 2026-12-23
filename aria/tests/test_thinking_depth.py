@@ -373,19 +373,19 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         pytest.skip("modelo/llama-server ausente para teste live")
     proc, base, stop_file = _start(tmp_path, disable_llm=False)
     try:
-        # Baixo: 1 passada curta real, max_tokens=220
+        # Baixo: 1 passada direta real, sem corte artificial de tokens (max_tokens=ilimitado)
         d = _chat(base, "o que voce acha de cafe?", depth="baixo", timeout=120)
         assert d["profundidade_efetiva"] == "baixo"
         ls = _llm_steps(d)
         assert len(ls) == 1 and "passada 1/1" in ls[0]["detalhe"]
-        assert "Baixo" in ls[0]["detalhe"] and "max_tokens=220" in ls[0]["detalhe"]
+        assert "Baixo" in ls[0]["detalhe"] and "max_tokens=ilimitado" in ls[0]["detalhe"]
         assert d["sistema"] == "System 2" and d["resposta"].strip()
 
         # Médio: 1 passada real + checagem TaintGuard/Sheaf-⊢
         d = _chat(base, "o que e uma lista em python?", depth="medio", timeout=120)
         assert d["profundidade_efetiva"] == "medio"
         ls = _llm_steps(d)
-        assert len(ls) == 1 and "Médio" in ls[0]["detalhe"] and "max_tokens=420" in ls[0]["detalhe"]
+        assert len(ls) == 1 and "Médio" in ls[0]["detalhe"] and "max_tokens=ilimitado" in ls[0]["detalhe"]
         assert "TaintGuard + Sheaf-⊢" in _steps(d)
         assert "+ Sheaf-⊢" in d["sistema"]
 
@@ -394,8 +394,8 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         assert d["profundidade_efetiva"] == "alto"
         ls = _llm_steps(d)
         assert len(ls) == 2
-        assert "plano interno" in ls[0]["detalhe"] and "passada 1/2" in ls[0]["detalhe"] and "max_tokens=650" in ls[0]["detalhe"]
-        assert "resposta final" in ls[1]["detalhe"] and "passada 2/2" in ls[1]["detalhe"] and "max_tokens=650" in ls[1]["detalhe"]
+        assert "plano interno" in ls[0]["detalhe"] and "passada 1/2" in ls[0]["detalhe"] and "max_tokens=ilimitado" in ls[0]["detalhe"]
+        assert "resposta final" in ls[1]["detalhe"] and "passada 2/2" in ls[1]["detalhe"] and "max_tokens=ilimitado" in ls[1]["detalhe"]
         assert "Recuperação (código + memória)" in _steps(d) and "Verificação determinística" in _steps(d)
 
         # Extremamente Alto: rascunho (1/2) -> auditoria -> refinamento (2/2)
@@ -413,9 +413,9 @@ def test_live_depth_passadas_llm_reais_threads_6(tmp_path):
         assert d["profundidade_efetiva"] == "maximo"
         ls = _llm_steps(d)
         assert len(ls) == 4, [p["detalhe"] for p in ls]
-        for i, (etapa, tok) in enumerate((("decomposição", 950), ("rascunho", 950), ("crítica", 950), ("reparo final", 950))):
+        for i, etapa in enumerate(("decomposição", "rascunho", "crítica", "reparo final")):
             det = ls[i]["detalhe"]
-            assert etapa in det and f"passada {i+1}/4" in det and f"max_tokens={tok}" in det, det
+            assert etapa in det and f"passada {i+1}/4" in det and "max_tokens=ilimitado" in det, det
         st = _steps(d)
         assert "Auditoria Sheaf-⊢ (rascunho)" in st and "Verificação completa final" in st
         assert len(d["ui"]["mensagens"][-1]["passos"]) == len(d["passos"])

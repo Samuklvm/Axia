@@ -1044,7 +1044,9 @@ class LLMBridgeRuntime:
             "motor_configurado": str(s.get("motor_ativo") or ("axia_mx4_0mul" if s.get("cerebro_local_ativo") else "llama_gguf")),
             "cerebro_local_ativo": str(s.get("cerebro_local_ativo") or ""),
             "alvo": alvo, "erro": err or None,
-            "rotulo": ("Kimi-K3.1-Pro · Axia Hybrid .axpkg-v6.5 Split (KDA+DSA+MoE, <=200 MiB)"
+            "rotulo": (("Mako obl 1.0 (Kimi-K3.1-Pro-OBLITERATED · .axpkg-v6.5 Split, <=200 MiB, sem limite de tokens)"
+                        if "obliterated" in str(alvo).lower()
+                        else "Kimi-K3.1-Pro · Axia Hybrid .axpkg-v6.5 Split (KDA+DSA+MoE, <=200 MiB)")
                        if modo == "kimi_k31_axpkg65"
                        else ("Axia Engine MX4 0-MUL (kernel) · cartucho paginado 256 KiB" if modo == "axia_mx4_0mul"
                              else "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) — NÃO é 0-MUL")),

@@ -47,11 +47,13 @@ class KnowledgeStore:
         self.root = self.aria_data_dir / "knowledge"
         self.dossiers_dir = self.root / "dossiers"
         self.playbooks_dir = self.root / "playbooks"
+        self.artifacts_dir = self.root / "artifacts"
         self.dbsp_log_path = self.root / "dbsp_knowledge.jsonl"
         self.verbatim_path = self.root / "verbatim_knowledge.jsonl"
         self.rules_path = self.root / "excelencia_rules.json"
         self.dossiers_dir.mkdir(parents=True, exist_ok=True)
         self.playbooks_dir.mkdir(parents=True, exist_ok=True)
+        self.artifacts_dir.mkdir(parents=True, exist_ok=True)
 
     def _append_dbsp_and_verbatim(
         self,
@@ -99,7 +101,7 @@ class KnowledgeStore:
             "key": key,
             "kind": kind,
             "title": title,
-            "summary": summary[:400],
+            "summary": summary,
             "trust": trust,
             "content_blake3": content_hash,
             "prev_hash": prev_hash,
@@ -318,9 +320,64 @@ class KnowledgeStore:
             })
         return out
 
+    def get_document(self, key: str) -> Optional[Dict[str, Any]]:
+        """Recupera um documento completo (sem truncamento) indexado no Verbatim-Δ."""
+        if not key or not self.verbatim_path.exists():
+            return None
+        latest: Optional[Dict[str, Any]] = None
+        for line in self.verbatim_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+                if str(rec.get("key", "")) == str(key):
+                    latest = rec
+            except Exception:
+                continue
+        return latest
+
+    def write_research_artifact(
+        self,
+        mission_id: str,
+        filename: str,
+        content: str,
+        *,
+        summary: str = "",
+        source_refs: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Cria arquivo de pesquisa de tamanho ilimitado (sem corte artificial) ancorado em BLAKE3."""
+        safe_mid = _slugify(mission_id or "general")
+        safe_name = Path(str(filename or "artifact.md")).name
+        safe_name = re.sub(r"[^a-zA-Z0-9._-]+", "_", safe_name).strip("._") or "artifact.md"
+        mdir = self.artifacts_dir / safe_mid
+        mdir.mkdir(parents=True, exist_ok=True)
+        out_path = mdir / safe_name
+        full_text = str(content or "")
+        out_path.write_text(full_text, encoding="utf-8")
+        idx = self._append_dbsp_and_verbatim(
+            key=f"artifact:{safe_mid}/{safe_name}",
+            kind="artifact",
+            title=safe_name,
+            summary=summary or f"Artefato de pesquisa ({len(full_text)} chars)",
+            content_md=full_text,
+            trust="trusted",
+            source_refs=source_refs,
+        )
+        return {
+            "ok": True,
+            "mission_id": safe_mid,
+            "filename": safe_name,
+            "path": str(out_path),
+            "bytes": len(full_text.encode("utf-8")),
+            "chars": len(full_text),
+            "verbatim_blake3": idx["verbatim_blake3"],
+            "dbsp_state_hash": idx["dbsp_state_hash"],
+        }
+
     def query(self, query_text: str, *, limit: int = 5) -> List[Dict[str, Any]]:
-        """Consulta playbooks e dossiês indexados no Verbatim-Δ por relevância léxica."""
-        tokens = [t for t in re.findall(r"[a-zA-Z0-9_À-ÿ]{2,}", (query_text or "").lower())]
+        """Consulta playbooks, dossiês e artefatos no Verbatim-Δ com ranqueamento ponderado por campo."""
+        raw_q = (query_text or "").strip().lower()
+        tokens = [t for t in re.findall(r"[a-zA-Z0-9_À-ÿ]{2,}", raw_q)]
         if not self.verbatim_path.exists():
             return []
         latest_by_key: Dict[str, Dict[str, Any]] = {}
@@ -334,8 +391,18 @@ class KnowledgeStore:
                 continue
         scored: List[tuple[int, Dict[str, Any]]] = []
         for rec in latest_by_key.values():
-            hay = f"{rec.get('title', '')} {rec.get('key', '')} {rec.get('content', '')}".lower()
-            score = sum(hay.count(tok) for tok in tokens) if tokens else 1
+            title_l = str(rec.get("title", "")).lower()
+            key_l = str(rec.get("key", "")).lower()
+            content_s = str(rec.get("content", ""))
+            content_l = content_s.lower()
+            if not tokens:
+                score = 1
+            else:
+                score = 0
+                if raw_q and (raw_q in title_l or raw_q in content_l):
+                    score += 5
+                for tok in tokens:
+                    score += 4 * title_l.count(tok) + 3 * key_l.count(tok) + min(20, content_l.count(tok))
             if score > 0:
                 scored.append((score, {
                     "key": rec["key"],
@@ -343,7 +410,8 @@ class KnowledgeStore:
                     "title": rec["title"],
                     "blake3": rec["blake3"],
                     "score": score,
-                    "snippet": str(rec.get("content", ""))[:500],
+                    "full_chars": len(content_s),
+                    "snippet": content_s[:1200],
                 }))
         scored.sort(key=lambda x: (-x[0], x[1]["key"]))
         return [item for _, item in scored[: max(1, int(limit))]]

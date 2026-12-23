@@ -592,8 +592,13 @@ fn mesh_modelos_json() -> Texto {
         }
     }
     para nome_m em manifests {
-        let item_k = json_obj("id", "kimi_k31_axpkg65", "nome", "Kimi-K3.1-Pro Hybrid · " + nome_m, "descricao", "Motor híbrido KDA (<=6 MiB) + Gated DSA 0-MUL + MoE Split NVMe/SATA · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Kimi-K3.1-Pro .axpkg-v6.5 Split");
-        itens = itens + [item_k];
+        se contem(minusculo(nome_m), "obliterated") {
+            let item_obl = json_obj("id", "mako_obl_1_0", "nome", "Mako obl 1.0", "descricao", "Kimi-K3.1-Pro-OBLITERATED · .axpkg-v6.5 Split NVMe/SATA · Saída & raciocínio sem limite de tokens · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Mako obl 1.0 · .axpkg-v6.5 Split (ilimitado)");
+            itens = itens + [item_obl];
+        } senao {
+            let item_k = json_obj("id", "kimi_k31_axpkg65", "nome", "Kimi-K3.1-Pro Hybrid · " + nome_m, "descricao", "Motor híbrido KDA (<=6 MiB) + Gated DSA 0-MUL + MoE Split NVMe/SATA · Sem limite de tokens · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Kimi-K3.1-Pro .axpkg-v6.5 Split");
+            itens = itens + [item_k];
+        }
     }
     retorne json_lista(itens);
 }

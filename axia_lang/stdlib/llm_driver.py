@@ -562,17 +562,18 @@ class AriaLLMRuntime:
                 validar_sem_segredo(_m.get("content", ""), f"prompt.{_m.get('role')}")
         except ImportError:
             pass
-        payload = {
+        payload: Dict[str, Any] = {
             "messages": messages,
             "temperature": float(temperature),
             "top_p": float(top_p),
             "seed": int(self.seed if seed is None else seed),
-            "max_tokens": int(max_tokens),
             "repeat_penalty": float(repeat_penalty),
             "repeat_last_n": int(repeat_last_n),
             "frequency_penalty": float(frequency_penalty),
             "presence_penalty": float(presence_penalty),
         }
+        if max_tokens is not None and int(max_tokens) > 0:
+            payload["max_tokens"] = int(max_tokens)
         timeout = float(timeout_s if timeout_s is not None else self.request_timeout_s)
         last_err = None
         for attempt in range(retries + 1):
@@ -682,14 +683,16 @@ class AriaLLMRuntime:
                 validar_sem_segredo(_m.get("content", ""), f"prompt.{_m.get('role')}")
         except ImportError:
             pass
-        payload = {
+        payload: Dict[str, Any] = {
             "messages": messages,
             "temperature": float(temperature), "top_p": float(top_p),
-            "seed": int(self.seed if seed is None else seed), "max_tokens": int(max_tokens),
+            "seed": int(self.seed if seed is None else seed),
             "repeat_penalty": float(repeat_penalty), "repeat_last_n": int(repeat_last_n),
             "frequency_penalty": float(frequency_penalty), "presence_penalty": float(presence_penalty),
             "stream": True, "stream_options": {"include_usage": True},
         }
+        if max_tokens is not None and int(max_tokens) > 0:
+            payload["max_tokens"] = int(max_tokens)
         timeout = float(timeout_s if timeout_s is not None else self.request_timeout_s)
         last_err = None
         for attempt in range(retries + 1):

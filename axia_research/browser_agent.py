@@ -147,7 +147,7 @@ def quarantine_web_content(url: str, title: str, raw_text: str) -> Dict[str, Any
         "taint_tag": "untrusted @ io.web",
         "injection_detected": len(threats) > 0,
         "threats_blocked": threats,
-        "sanitized_text": sanitized[:65536],
+        "sanitized_text": sanitized[:524288],
         "raw_len": len(text),
         "sha256": sha256,
         "collected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

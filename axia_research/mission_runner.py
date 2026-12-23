@@ -81,9 +81,66 @@ def parse_mission_command(command: str) -> Dict[str, Any]:
         topic = text or "Pesquisa técnica autônoma"
     return {
         "raw_command": text,
-        "topic": topic[:180],
+        "topic": topic,
         "duration_s": round(duration_s, 3),
         "domain": domain,
+    }
+
+
+def cross_verify_sources(sources: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Cruza múltiplas fontes, mede diversidade de domínio, detecta tensões/contradições e calcula confiança."""
+    from urllib.parse import urlparse
+    domains: set[str] = set()
+    trusted_count = 0
+    untrusted_count = 0
+    positive_cues: List[Dict[str, str]] = []
+    negative_cues: List[Dict[str, str]] = []
+    pos_re = re.compile(r"\b(lossless|zero[- ]?loss|sem perda|melhor|ganho|aceler|est[aá]vel|pass|confirm|recomenda|vantag)", re.I)
+    neg_re = re.compile(r"\b(degrada|perda|falha|risco|limita[cç][aã]o|gargalo|inst[aá]vel|lento|cuidado|trade-?off|contra)\b", re.I)
+
+    for src in (sources or []):
+        url = str(src.get("url") or "")
+        title = str(src.get("title") or url or "Fonte")
+        summary = str(src.get("summary") or src.get("text") or "")
+        tag = str(src.get("taint_tag") or "untrusted @ io.web")
+        host = urlparse(url).netloc or url.split("://")[0] or "local"
+        domains.add(host.lower())
+        if tag.startswith("trusted"):
+            trusted_count += 1
+        else:
+            untrusted_count += 1
+        blob = f"{title} {summary}"
+        if pos_re.search(blob):
+            positive_cues.append({"stance": f"Evidência favorável ({title})", "summary": summary or title})
+        if neg_re.search(blob):
+            negative_cues.append({"stance": f"Ressalva / trade-off ({title})", "summary": summary or title})
+
+    contrasting: List[Dict[str, str]] = []
+    if positive_cues and negative_cues:
+        contrasting.extend(positive_cues[:4])
+        contrasting.extend(negative_cues[:4])
+    elif negative_cues:
+        contrasting.extend(negative_cues[:4])
+
+    n_src = len(sources or [])
+    n_dom = len(domains)
+    confidence = min(100, 20 * min(3, n_src) + 15 * min(2, n_dom) + (10 if trusted_count > 0 else 0))
+    flags: List[str] = []
+    if n_src <= 1:
+        flags.append("fonte_unica_requer_corroboracao")
+    if n_dom <= 1 and n_src > 1:
+        flags.append("baixa_diversidade_de_dominios")
+    if positive_cues and negative_cues:
+        flags.append("opinioes_contrastantes_mapeadas")
+
+    return {
+        "sources_total": n_src,
+        "unique_domains": n_dom,
+        "trusted_sources": trusted_count,
+        "untrusted_sources": untrusted_count,
+        "confidence_score": int(confidence),
+        "flags": flags,
+        "contrasting_opinions": contrasting,
     }
 
 
@@ -104,7 +161,7 @@ def run_sandbox_micro_experiment(
     name: str,
     code: str,
     *,
-    timeout_s: float = 8.0,
+    timeout_s: float = 30.0,
     work_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Executa um micro-experimento Python real em subprocesso isolado com medição honesta."""
@@ -144,11 +201,11 @@ def run_sandbox_micro_experiment(
                 "returncode": proc.returncode,
                 "elapsed_ms": elapsed_ms,
                 "metrics": metrics,
-                "stdout": stdout[:2000],
-                "stderr": stderr[:1000],
+                "stdout": stdout,
+                "stderr": stderr,
                 "summary": (
                     f"{name}: {'PASS' if ok else 'FAIL'} em {elapsed_ms} ms"
-                    + (f" ({json.dumps(metrics, ensure_ascii=False)[:180]})" if metrics else "")
+                    + (f" ({json.dumps(metrics, ensure_ascii=False)})" if metrics else "")
                 ),
             }
         except subprocess.TimeoutExpired:
@@ -185,8 +242,10 @@ class MissionSnapshot:
     experiments_failed: int = 0
     journal_path: str = ""
     checkpoint_path: str = ""
+    report_path: str = ""
     dossier_id: str = ""
     playbook_name: str = ""
+    source_confidence: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -293,6 +352,22 @@ class TimedMissionRunner:
                         "na = math.sqrt(sum(a*a for a in w)); nb = math.sqrt(sum(b*b for b in q))\n"
                         "cos = dot / (na * nb)\n"
                         "print(json.dumps({'ok': cos >= 0.995, 'cos': round(cos, 6), 'block_size': 32}))\n"
+                    ),
+                },
+                {
+                    "name": "H3_outliers_e_entropia_zero_perda",
+                    "description": "Separação de outliers pesados + codificação entrópica sem perda (distribuição Mako obl 1.0)",
+                    "code": (
+                        "import json, math, zlib\n"
+                        "w = [math.sin(i * 0.13) * (12.0 if i % 64 == 0 else 0.5) for i in range(512)]\n"
+                        "out_idx = [i for i, x in enumerate(w) if abs(x) > 3.0]\n"
+                        "out_val = [w[i] for i in out_idx]\n"
+                        "res = [0.0 if i in out_idx else x for i, x in enumerate(w)]\n"
+                        "rec = [out_val[out_idx.index(i)] if i in out_idx else res[i] for i in range(len(w))]\n"
+                        "max_err = max(abs(a - b) for a, b in zip(w, rec))\n"
+                        "raw_b = json.dumps([round(x, 4) for x in w]).encode()\n"
+                        "cmp_b = zlib.compress(raw_b, 9)\n"
+                        "print(json.dumps({'ok': max_err == 0.0 and len(cmp_b) < len(raw_b), 'max_err': max_err, 'ratio': round(len(raw_b)/max(1,len(cmp_b)), 3)}))\n"
                     ),
                 },
             ]
@@ -412,7 +487,12 @@ class TimedMissionRunner:
                     "summary": f"Síntese inicial de padrões e discussões sobre {snap.topic}.",
                 }
             ]
-        _sync_phase(0.30, f"Exploração concluída: {len(sources)} fonte(s) catalogada(s).")
+        cross = cross_verify_sources(sources)
+        snap.source_confidence = int(cross["confidence_score"])
+        _sync_phase(
+            0.30,
+            f"Exploração concluída: {len(sources)} fonte(s), {cross['unique_domains']} domínio(s), confiança {cross['confidence_score']}/100.",
+        )
 
         # ---- FASE 2 (35% - 75%): Hipóteses inéditas + Micro-Experimentos em Sandbox ----
         _sync_phase(0.40, "Formulando hipóteses inéditas para teste em sandbox isolada.", "running", "preparando sandbox")
@@ -493,19 +573,46 @@ class TimedMissionRunner:
                     "note": "Sem resposta no prazo final; consolidando Dossiê e encerrando limpo.",
                 })
 
-        # ---- FASE 4 (90% - 100%): Consolidação obrigatória de Dossiê + Playbook ----
+        # ---- FASE 4 (90% - 100%): Consolidação obrigatória de Dossiê + Relatório Completo + Playbook ----
         snap.status = "running"
-        _sync_phase(0.95, "Consolidando Dossiê científico e atualizando Playbooks no DBSP.")
+        _sync_phase(0.95, "Consolidando Dossiê científico, relatório integral sem truncamento e Playbooks no DBSP.")
+        failed_diagnostics = [
+            f"Diagnóstico de falha ({e['name']}): métricas={json.dumps(e.get('metrics') or {}, ensure_ascii=False)} — descartada com segurança e substituída pelas vencedoras."
+            for e in exp_results if not e.get("ok")
+        ]
         findings = [
-            f"Hipóteses testadas em sandbox isolada: {snap.hypotheses_count} ({snap.experiments_passed} PASS, {snap.experiments_failed} FAIL registradas honestamente)."
-        ] + stress_notes
+            f"Hipóteses testadas em sandbox isolada: {snap.hypotheses_count} ({snap.experiments_passed} PASS, {snap.experiments_failed} FAIL registradas honestamente).",
+            f"Verificação cruzada de fontes: {cross['sources_total']} fonte(s), {cross['unique_domains']} domínio(s), confiança={cross['confidence_score']}/100 ({', '.join(cross['flags']) or 'consistente'}).",
+        ] + stress_notes + failed_diagnostics
+        report_md = "\n".join([
+            f"# Relatório Integral Mako Lab — {snap.topic}",
+            "",
+            f"- **Missão:** `{mission_id}` · **Domínio:** `{snap.domain}` · **Duração:** `{snap.total_s}s`",
+            f"- **Confiança cruzada de fontes:** `{cross['confidence_score']}/100` (`{cross['sources_total']}` fonte(s) / `{cross['unique_domains']}` domínio(s))",
+            f"- **Saída sem limites:** geração de relatório, raciocínio e artefatos sem corte artificial de tokens.",
+            "",
+            "## Achados & Diagnósticos",
+            *[f"- {f}" for f in findings],
+            "",
+            "## Resultados Completos dos Micro-Experimentos",
+            *[f"### {e['name']} ({'PASS' if e['ok'] else 'FAIL'})\n- Hipótese: {e.get('hypothesis', '')}\n- Tempo: `{e['elapsed_ms']} ms`\n- Métricas: `{json.dumps(e.get('metrics') or {}, ensure_ascii=False)}`\n" for e in exp_results],
+        ]).strip() + "\n"
+        report_path = mdir / "report.md"
+        report_path.write_text(report_md, encoding="utf-8")
+        snap.report_path = str(report_path)
+        self.knowledge.write_research_artifact(
+            mission_id, "report.md", report_md,
+            summary=f"Relatório integral da missão {snap.topic}",
+            source_refs=[str(s.get("url") or "") for s in sources],
+        )
         dos = self.knowledge.save_dossier(
             title=f"Mako Lab — {snap.topic}",
             topic=snap.topic,
             sources=sources,
             findings=findings,
+            contrasting_opinions=cross.get("contrasting_opinions") or None,
             experiments=exp_results,
-            summary=f"Missão cronometrada ({snap.total_s}s) executada nas 4 fases do relógio com verificação em sandbox.",
+            summary=f"Missão cronometrada ({snap.total_s}s) executada nas 4 fases do relógio com verificação cruzada ({cross['confidence_score']}/100), sandbox isolada e relatório integral em {report_path.name}.",
         )
         pb_name = f"{snap.domain}_playbook"
         pb = self.knowledge.save_playbook(

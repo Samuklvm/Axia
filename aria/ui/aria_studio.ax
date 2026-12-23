@@ -120,7 +120,7 @@ portal AriaStudio {
     estado_ui update_modal_aberto: Booleano = false;
     estado_ui update_idioma: Texto = "pt";
     estado_ui update_status: Texto = "nao_verificado";
-    estado_ui update_atual: Texto = "0.7.1";
+    estado_ui update_atual: Texto = "0.7.3";
     estado_ui update_ultima: Texto = "";
     estado_ui update_nova: Booleano = false;
     estado_ui update_nome: Texto = "";
@@ -1850,9 +1850,20 @@ portal AriaStudio {
             </button>
             <button class="nav-quick-add sb-hide" id="btnSbQuickProj" title="Novo projeto">+</button>
           </div>
-          <button class="nav-btn" data-route="library" data-vis="library" title="Sua biblioteca">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span class="sb-hide">Sua biblioteca</span>
+          <div class="nav-row-wrap" data-vis="library">
+            <button class="nav-btn" data-route="library" title="Sua biblioteca">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span class="sb-hide">Sua biblioteca</span>
+            </button>
+            <button class="nav-quick-add sb-hide" id="btnSbQuickLib" title="Criar artefato">+</button>
+          </div>
+          <button class="nav-btn" data-route="scheduled" title="Tarefas agendadas">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="sb-hide">Agendados</span>
+          </button>
+          <button class="nav-btn" id="btnNavDuet" title="Aria Duet — agente assíncrono">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+            <span class="sb-hide">Duet</span>
           </button>
           <button class="nav-btn" data-route="explore" data-vis="explore" title="Explorar">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
@@ -1913,7 +1924,7 @@ portal AriaStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.7.2 · Local</span>
+            <span class="profile-sub">Axia v0.7.3 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -1965,6 +1976,7 @@ portal AriaStudio {
               </div>
 
               <div class="composer-wrap" id="homeComposerSlot"></div>
+              <div class="incognito-notice" id="incognitoNotice">As sessões anônimas ficam fora do seu histórico e da pesquisa local.</div>
 
               <div class="recent-arts-wrap" id="recentArtsWrap">
                 <div class="recent-arts-head">
@@ -2020,7 +2032,10 @@ portal AriaStudio {
                   <h1 class="page-title">Projetos</h1>
                   <p class="page-sub">Workspaces com instruções, memória Verbatim-Δ e Orquestrador Multi-Thread.</p>
                 </div>
-                <button class="btn-accent" id="btnNewProject">+ Novo projeto</button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button class="btn-outline" id="btnProjSort" title="Ordenar projetos">Última atualização ▾</button>
+                  <button class="btn-primary-white" id="btnNewProject">+ Novo projeto</button>
+                </div>
               </div>
               <div class="tab-bar" id="projTabs">
                 <button class="tab-pill is-active" data-pt="yours">Seus projetos</button>
@@ -2043,12 +2058,36 @@ portal AriaStudio {
                   <h1 class="page-title">Sua biblioteca</h1>
                   <p class="page-sub">Artefatos interativos, documentos colaborativos e histórico de conversas.</p>
                 </div>
-                <div class="seg" id="libSeg">
-                  <button class="is-active" data-lt="artifacts">Artefatos</button>
-                  <button data-lt="chats">Conversas</button>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <input class="input-ctrl" id="libFilter" placeholder="Procurar na biblioteca..." style="width:200px;height:30px;padding:4px 10px;" />
+                  <div class="seg" id="libSeg">
+                    <button data-lt="recents">Recentes</button>
+                    <button class="is-active" data-lt="artifacts">Artefatos</button>
+                    <button data-lt="chats">Conversas</button>
+                    <button data-lt="scheduled">Agendadas</button>
+                  </div>
                 </div>
               </div>
               <div id="libContent"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SCHEDULED TASKS (/scheduled-task — Agendados estilo Claude) -->
+        <section class="view-pane" id="view-scheduled">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Agendados</h1>
+                  <p class="page-sub">Programe rotinas recorrentes no agendador local do Mako Studio.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input class="input-ctrl" id="schedFilter" placeholder="Pesquisar tarefas agendadas..." style="width:220px;height:30px;padding:4px 10px;" />
+                  <button class="btn-primary-white" id="btnNewScheduled">+ Criar</button>
+                </div>
+              </div>
+              <div id="schedContent"></div>
             </div>
           </div>
         </section>
@@ -2431,7 +2470,10 @@ portal AriaStudio {
     let radarSuggestions = [];
     let engineerAudit = [];
     let engModoAtual = 'manual';
-    let projTab = 'yours', projQuery = '';
+    let projTab = 'yours', projQuery = '', projSort = 'recent';
+    let libTab = 'artifacts', libQuery = '';
+    let schedQuery = '';
+    let settingsSearchQuery = '';
     let exploreSort = 'trending', exploreOrg = 'all', exploreQuery = '';
     let sciTab = 'all';
     let plugTab = 'all', plugQuery = '';
@@ -2950,6 +2992,7 @@ portal AriaStudio {
       if ($('lblModel')) {
         let shortM = String(cfg.model || '');
         if (/Aria Compacta.*Dolphin 1\.5B/i.test(shortM)) shortM = 'Mako Compacta';
+        else if (/Mako obl 1\.0/i.test(shortM)) shortM = 'Mako obl 1.0';
         else if (/Kimi-K3\.1/i.test(shortM)) shortM = 'Kimi-K3.1 Pro';
         else if (shortM.length > 26) shortM = shortM.slice(0, 24) + '…';
         $('lblModel').textContent = shortM;
@@ -2991,7 +3034,7 @@ portal AriaStudio {
 
       const titles = {
         new: 'Nova conversa', chat: opts.title || 'Conversa ativa', orchestrator: 'Projeto Axia · Gen-6',
-        projects: 'Projetos', library: 'Sua biblioteca', explore: 'Explorar', science: 'Ciência',
+        projects: 'Projetos', library: 'Sua biblioteca', scheduled: 'Agendados', explore: 'Explorar', science: 'Ciência',
         plugins: 'Plugins', recents: 'Recentes', settings: 'Configurações'
       };
       const tbEl = $('tbTitle');
@@ -3000,10 +3043,12 @@ portal AriaStudio {
       tbEl.classList.toggle('is-chat', isChatActive);
       tbEl.title = isChatActive ? 'Clique para mudar o nome da conversa' : '';
       if ($('btnChatTopMenu')) $('btnChatTopMenu').style.display = isChatActive ? 'inline-flex' : 'none';
+      const wantCode = (route === 'orchestrator' || route === 'projects');
       document.querySelectorAll('#sbModeSeg [data-sbmode]').forEach(b => {
-        const wantCode = (route === 'orchestrator' || route === 'projects');
         b.classList.toggle('is-active', (b.dataset.sbmode === 'code') === wantCode);
       });
+      const bSpan = $('btnBrandHome') && $('btnBrandHome').querySelector('span');
+      if (bSpan) bSpan.textContent = wantCode ? 'Code' : 'Mako';
       $('topbar').classList.toggle('no-border', route === 'new');
       $('btnIncognito').style.display = route === 'new' ? 'inline-flex' : 'none';
       try {
@@ -3030,7 +3075,8 @@ portal AriaStudio {
       }
 
       if (route === 'projects') renderProjects(projTab);
-      if (route === 'library') renderLibrary('artifacts');
+      if (route === 'library') renderLibrary(libTab || 'artifacts');
+      if (route === 'scheduled') renderScheduled();
       if (route === 'explore') renderExplore();
       if (route === 'science') renderScience();
       if (route === 'plugins') renderPlugins(plugTab);
@@ -3930,8 +3976,21 @@ portal AriaStudio {
       curSettingsSec = sec;
       try { if (location.pathname !== '/settings/' + sec) history.pushState({ route: 'settings', sec }, '', '/settings/' + sec); } catch (e) {}
       const nav = $('settingsSubNav');
-      nav.innerHTML = `<div style="font-family:var(--font-anthropic-serif);font-size:22px;padding:0 10px 12px;">Configurações</div>` +
-        SETTINGS_SECS.map(([id, l]) => `<button class="snav-btn ${sec===id?'is-active':''}" data-ss="${id}">${l}</button>`).join('');
+      const sq = (settingsSearchQuery || '').trim().toLowerCase();
+      const filteredSecs = SETTINGS_SECS.filter(([id, l]) => !sq || l.toLowerCase().includes(sq) || id.toLowerCase().includes(sq));
+      nav.innerHTML = `<div style="font-family:var(--font-anthropic-serif);font-size:22px;padding:0 10px 8px;">Configurações</div>
+        <div style="padding:0 4px 10px;"><input class="input-ctrl" id="setNavSearch" value="${escapeHtml(settingsSearchQuery)}" placeholder="Pesquisar configurações..." style="height:28px;font-size:12.5px;padding:4px 9px;" /></div>` +
+        filteredSecs.map(([id, l]) => `<button class="snav-btn ${sec===id?'is-active':''}" data-ss="${id}">${l}</button>`).join('');
+      const sInp = $('setNavSearch');
+      if (sInp) {
+        sInp.oninput = (e) => {
+          settingsSearchQuery = e.target.value || '';
+          const pos = sInp.selectionStart || settingsSearchQuery.length;
+          renderSettingsPage(curSettingsSec);
+          const nInp = $('setNavSearch');
+          if (nInp) { nInp.focus(); try { nInp.setSelectionRange(pos, pos); } catch (er) {} }
+        };
+      }
       nav.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => renderSettingsPage(b.dataset.ss));
       const col = $('settingsMainCol');
       const entry = SETTINGS_SECS.find(x => x[0] === sec) || SETTINGS_SECS[0];
@@ -3961,8 +4020,15 @@ portal AriaStudio {
               </div>
             </div>
             <div class="set-row">
-              <div><div class="set-lbl">Cor de acento</div><div class="set-desc">Padrão oficial Aria: Ciano Suave (#6CB8C6)</div></div>
+              <div><div class="set-lbl">Cor de acento</div><div class="set-desc">Padrão oficial Mako: Ciano Suave (#6CB8C6)</div></div>
               <div style="display:flex;gap:8px;">${swatches.map(c => `<button data-ac="${c}" title="${c}" style="width:24px;height:24px;border-radius:50%;background:${c};border:2px solid ${cfg.accent===c?'#fff':'transparent'};"></button>`).join('')}</div>
+            </div>
+            <div style="padding-top:6px;">
+              <div class="set-desc" style="margin-bottom:6px;">Prévia do tema de código · Mako Dark (#151515)</div>
+              <pre class="code-preview-box"><span class="tok-kw">fn</span> <span class="tok-fn">comprimir_0mul</span>(camada: <span class="tok-ty">Tensor</span>) -&gt; <span class="tok-ty">AxPkg</span> {
+  <span class="tok-cm">// 0-MUL AVX2 + 0% perda verificada</span>
+  <span class="tok-kw">retornar</span> selar_merkle(camada, <span class="tok-str">"BLAKE3"</span>);
+}</pre>
             </div>
           </div>
           <div class="card">
@@ -4087,14 +4153,27 @@ portal AriaStudio {
       }
 
       if (sec === 'wellbeing') {
+        const quietDays = Array.isArray(s.ui_quiet_days) ? s.ui_quiet_days : [0, 6];
+        const dayLabels = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
         col.innerHTML = `${H2}
           <div class="card">
             <div class="set-row"><div><div class="set-lbl">Modo Soneca automático</div><div class="set-desc">Libera RAM do LLM local quando ocioso (Lazy System 2).</div></div>${swHtml('wbSleep', s.ui_sleep_mode !== false)}</div>
             <div class="set-row"><div><div class="set-lbl">Animações reduzidas</div><div class="set-desc">Respeita sensibilidade a movimento.</div></div>${swHtml('wbReduced', cfg.reducedMotion)}</div>
+            <div class="set-row">
+              <div><div class="set-lbl">Horário de silêncio (Quiet hours)</div><div class="set-desc">Silencia notificações proativas do Duet nos dias selecionados (22:00 – 07:00).</div></div>
+              <div style="display:flex;gap:6px;">${dayLabels.map((dl, idx) => `<button type="button" class="quiet-day-btn ${quietDays.includes(idx) ? 'is-on' : ''}" data-qday="${idx}" title="Alternar dia">${dl}</button>`).join('')}</div>
+            </div>
             <div class="set-row"><div><div class="set-lbl">Limite de threads CPU</div><div class="set-desc">Hardware Ryzen 5 5600GT: máximo estrito 6 threads.</div></div><span class="count-pill">${cfg.threadsCap} / 6 threads</span></div>
           </div>`;
         bindSwitch('wbSleep', 'ui_sleep_mode', (v) => { cfg.sleepMode = v; });
         bindSwitch('wbReduced', 'ui_reduced_motion', (v) => { cfg.reducedMotion = v; applyCfg(); });
+        col.querySelectorAll('[data-qday]').forEach(btn => btn.onclick = async () => {
+          const idx = +btn.dataset.qday;
+          const next = quietDays.includes(idx) ? quietDays.filter(x => x !== idx) : quietDays.concat([idx]).sort();
+          await patchSettings({ ui_quiet_days: next });
+          showToast('Horário de silêncio atualizado');
+          renderSettingsPage('wellbeing');
+        });
         return;
       }
 
@@ -4710,66 +4789,218 @@ portal AriaStudio {
     function renderProjects(tab) {
       projTab = tab || 'yours';
       document.querySelectorAll('#projTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pt === projTab));
+      if ($('btnProjSort')) $('btnProjSort').textContent = (projSort === 'alpha' ? 'Alfabética ▾' : 'Última atualização ▾');
+      const unpinned = new Set(getUnpinnedProjects());
       const list = backendProjects.length ? backendProjects.map(p => ({
         id: p.id, name: p.nome || p.name || 'Projeto', desc: p.descricao || '',
-        n: Number(p.threads_total || (p.id === 'proj_axia' ? (threads.length + resolvedThreads.length) : 0)), arch: !!p.arquivado
-      })) : [{ id: 'proj_axia', name: 'Projeto Axia · Gen-6', desc: 'Compilador self-hosted, motor 20T e Aria Studio.', n: threads.length + resolvedThreads.length, arch: false }];
+        n: Number(p.threads_total || (p.id === 'proj_axia' ? (threads.length + resolvedThreads.length) : 0)),
+        arch: !!p.arquivado, pinned: !unpinned.has(p.id)
+      })) : [{ id: 'proj_axia', name: 'Projeto Axia · Gen-6', desc: 'Compilador self-hosted, motor 20T e Mako Studio.', n: threads.length + resolvedThreads.length, arch: false, pinned: !unpinned.has('proj_axia') }];
       const q = (projQuery || '').trim().toLowerCase();
-      const filtered = list.filter(p => (projTab === 'archived' ? p.arch : !p.arch))
+      let filtered = list.filter(p => (projTab === 'archived' ? p.arch : !p.arch))
         .filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q));
-      $('projectsGrid').innerHTML = filtered.map(p => `<div class="card is-click" data-op="${escapeHtml(p.id)}"><div class="set-row"><span class="set-lbl">${escapeHtml(p.name)}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${escapeHtml(p.desc || 'Workspace Mako Studio')}</p><div class="set-row" style="margin-top:auto;gap:6px;flex-wrap:wrap;"><span class="set-desc" style="font-family:var(--font-mono);">Verbatim-Δ · Orquestrador</span><div style="display:flex;gap:6px;align-items:center;"><button class="btn-outline" style="padding:3px 8px;font-size:11px;" data-arch-proj="${escapeHtml(p.id)}" data-arch-val="${p.arch ? '0' : '1'}">${p.arch ? 'Restaurar' : 'Arquivar'}</button><button class="btn-outline" style="padding:3px 8px;font-size:11px;border-color:var(--red);color:var(--red);" data-del-proj="${escapeHtml(p.id)}" data-del-name="${escapeHtml(p.name)}">Excluir</button></div></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum projeto encontrado neste filtro.</div></div>';
-      $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = () => navigate('orchestrator'));
-      $('projectsGrid').querySelectorAll('[data-arch-proj]').forEach(b => b.onclick = async (ev) => {
-        ev.stopPropagation();
-        const pid = b.dataset.archProj;
-        const arq = b.dataset.archVal === '1';
+      if (projSort === 'alpha') filtered = filtered.slice().sort((a, b) => a.name.localeCompare(b.name));
+      $('projectsGrid').innerHTML = filtered.map(p => `
+        <div class="card is-click proj-card" data-op="${escapeHtml(p.id)}">
+          <div class="set-row" style="gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">▤</span>
+              <span class="set-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+              ${p.pinned ? '<span style="color:var(--accent);font-size:11px;" title="Fixado na sidebar">★</span>' : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <span class="count-pill">${p.n} threads</span>
+              <button class="icon-btn proj-more" data-pmore="${escapeHtml(p.id)}" title="Opções do projeto" style="width:26px;height:26px;font-size:11px;">•••</button>
+            </div>
+          </div>
+          <p class="set-desc">${escapeHtml(p.desc || 'Workspace Mako Studio com memória Verbatim-Δ')}</p>
+          <div class="set-row" style="margin-top:auto;gap:6px;flex-wrap:wrap;">
+            <span class="set-desc" style="font-family:var(--font-mono);font-size:11.5px;">Verbatim-Δ · Orquestrador</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn-outline" style="padding:3px 8px;font-size:11px;" data-arch-proj="${escapeHtml(p.id)}" data-arch-val="${p.arch ? '0' : '1'}">${p.arch ? 'Restaurar' : 'Arquivar'}</button>
+              <button class="btn-outline" style="padding:3px 8px;font-size:11px;border-color:var(--red);color:var(--red);" data-del-proj="${escapeHtml(p.id)}" data-del-name="${escapeHtml(p.name)}">Excluir</button>
+            </div>
+          </div>
+        </div>`).join('') || '<div class="card"><div class="set-desc">Nenhum projeto encontrado neste filtro.</div></div>';
+      const doArchiveProj = async (pid, arq) => {
         const r = await API.post('/api/projects/' + encodeURIComponent(pid) + '/archive', { arquivado: arq });
         if (r.ok && r.data && r.data.ok) {
           backendProjects = r.data.projects || backendProjects;
           showToast(arq ? 'Projeto arquivado' : 'Projeto restaurado');
           renderProjects(projTab);
         } else showToast('Falha ao atualizar projeto');
-      });
-      $('projectsGrid').querySelectorAll('[data-del-proj]').forEach(b => b.onclick = async (ev) => {
-        ev.stopPropagation();
-        const pid = b.dataset.delProj;
-        const pname = b.dataset.delName || pid;
-        openModal('Excluir projeto', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir o projeto <b>${escapeHtml(pname)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dpCancel">Cancelar</button><button class="btn-outline" id="dpOk" style="border-color:var(--red);color:var(--red);">Excluir projeto</button></div></div>`, 400, () => {
+      };
+      const doDeleteProj = (pid, pname) => {
+        openModal('Apagar projeto', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja apagar o projeto <b>${escapeHtml(pname)}</b>?</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="dpCancel">Cancelar</button><button class="btn-outline" id="dpOk" style="border-color:var(--red);color:var(--red);">Apagar projeto</button></div></div>`, 400, () => {
           $('dpCancel').onclick = closeModal;
           $('dpOk').onclick = async () => {
             const r = await API.post('/api/projects/' + encodeURIComponent(pid) + '/delete', {});
             if (r.ok && r.data && r.data.ok) {
               backendProjects = r.data.projects || backendProjects.filter(x => x.id !== pid);
-              closeModal(); showToast('Projeto excluído'); renderProjects(projTab);
-            } else { closeModal(); showToast('Excluir: ' + ((r.data && r.data.erro) || 'falha')); }
+              closeModal(); showToast('Projeto apagado'); renderProjects(projTab); renderSidebarFixed();
+            } else { closeModal(); showToast('Apagar: ' + ((r.data && r.data.erro) || 'falha')); }
           };
         });
+      };
+      $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = (ev) => {
+        if (ev.target.closest('button')) return;
+        navigate('orchestrator');
+      });
+      $('projectsGrid').querySelectorAll('[data-pmore]').forEach(b => b.onclick = (ev) => {
+        ev.stopPropagation();
+        const p = filtered.find(x => x.id === b.dataset.pmore);
+        if (!p) return;
+        openPortal(b, [
+          { t: 'Abrir projeto', fn: () => navigate('orchestrator') },
+          { t: p.pinned ? 'Desafixar' : 'Fixar na barra lateral', kbd: 'P', fn: () => { setProjectPinnedLocal(p.id, !p.pinned); renderSidebarFixed(); renderProjects(projTab); showToast(p.pinned ? 'Projeto desafixado' : 'Projeto fixado'); } },
+          { t: p.arch ? 'Restaurar' : 'Arquivar', kbd: 'A', fn: () => doArchiveProj(p.id, !p.arch) },
+          { div: true },
+          { t: 'Apagar', kbd: '⌫', danger: true, fn: () => doDeleteProj(p.id, p.name) }
+        ], { alignRight: true });
+      });
+      $('projectsGrid').querySelectorAll('[data-arch-proj]').forEach(b => b.onclick = async (ev) => {
+        ev.stopPropagation();
+        await doArchiveProj(b.dataset.archProj, b.dataset.archVal === '1');
+      });
+      $('projectsGrid').querySelectorAll('[data-del-proj]').forEach(b => b.onclick = (ev) => {
+        ev.stopPropagation();
+        doDeleteProj(b.dataset.delProj, b.dataset.delName || b.dataset.delProj);
       });
     }
 
     function renderLibrary(tab) {
-      document.querySelectorAll('#libSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.lt === tab));
+      libTab = tab || 'artifacts';
+      document.querySelectorAll('#libSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.lt === libTab));
       const box = $('libContent');
-      if (tab === 'chats') {
-        box.innerHTML = recentChats.length ? recentChats.map(c => `<div class="card is-click" style="padding:12px 14px;flex-direction:row;justify-content:space-between;margin-bottom:8px;" data-oc="${escapeHtml(c.id)}"><span>${escapeHtml(c.title)}</span><span class="set-desc">${escapeHtml(c.date || '')}</span></div>`).join('') : '<div class="set-desc">Nenhuma conversa registrada ainda.</div>';
-        box.querySelectorAll('[data-oc]').forEach(el => el.onclick = () => openSession(el.dataset.oc));
+      const q = (libQuery || '').trim().toLowerCase();
+      if (libTab === 'recents' || libTab === 'chats') {
+        const chats = recentChats.filter(c => !q || String(c.title || '').toLowerCase().includes(q));
+        box.innerHTML = chats.length ? chats.map(c => `
+          <div class="card is-click" style="padding:11px 14px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:8px;" data-oc="${escapeHtml(c.id)}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              ${c.fixada ? '<span style="color:var(--accent);">★</span>' : ''}
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.title)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span class="set-desc">${escapeHtml(c.date || '')}</span>
+              <button class="icon-btn" data-lib-cmore="${escapeHtml(c.id)}" style="width:26px;height:26px;font-size:11px;" title="Opções">•••</button>
+            </div>
+          </div>`).join('') : '<div class="card"><div class="set-desc">Nenhuma conversa encontrada.</div></div>';
+        box.querySelectorAll('[data-oc]').forEach(el => el.onclick = (ev) => { if (!ev.target.closest('button')) openSession(el.dataset.oc); });
+        box.querySelectorAll('[data-lib-cmore]').forEach(b => b.onclick = (ev) => {
+          ev.stopPropagation();
+          const c = recentChats.find(x => x.id === b.dataset.libCmore);
+          if (c) openChatActionMenu(c, b, { alignRight: true });
+        });
         return;
       }
+      if (libTab === 'scheduled') {
+        box.innerHTML = `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;"><div><div class="set-lbl">Tarefas agendadas (${duetRoutines.length})</div><div class="set-desc">Gerencie rotinas recorrentes e modelos prontos na tela dedicada.</div></div><button class="btn-primary-white" id="btnLibGoSched">Abrir Agendados →</button></div>`;
+        if ($('btnLibGoSched')) $('btnLibGoSched').onclick = () => navigate('scheduled');
+        return;
+      }
+      const tiles = [
+        { t: 'Documentos', ic: '📄', c: '#6CB8C6' }, { t: 'Apresentações', ic: '▣', c: '#D4A14A' },
+        { t: 'Planilha', ic: '⊞', c: '#639922' }, { t: 'Design', ic: '✦', c: '#D97757' },
+        { t: 'Dados', ic: '◔', c: '#7F77DD' }, { t: 'Quadro branco', ic: '✎', c: '#7FA8C9' },
+        { t: 'Crie o seu', ic: '+', c: '#A09F9A' }
+      ];
+      const arts = ARTIFACTS.filter(a => !q || String(a.title || '').toLowerCase().includes(q) || String(a.type || '').toLowerCase().includes(q));
       box.innerHTML = `
-        <div style="margin-bottom:16px;"><div class="set-desc" style="margin-bottom:8px;">Criar algo novo (envia o pedido ao backend real)</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${['Docs', 'Slides', 'Design', 'Sheets', 'Whiteboards', 'Data', 'Motion'].map(t => `<button class="btn-outline" data-newart="${t}">+ ${t}</button>`).join('')}</div></div>
+        <div style="margin-bottom:18px;">
+          <div class="set-desc" style="margin-bottom:10px;font-weight:500;color:var(--text-primary);">Crie algo novo</div>
+          <div class="lib-tile-row">${tiles.map(x => `<button class="lib-tile" data-newart="${escapeHtml(x.t)}"><span class="lib-tile-ic" style="color:${x.c};background:${hexRgba(x.c, 0.14)};">${x.ic}</span><span>${escapeHtml(x.t)}</span></button>`).join('')}</div>
+        </div>
         <div class="art-grid-3" id="libArts"></div>`;
       box.querySelectorAll('[data-newart]').forEach(b => b.onclick = () => {
         navigate('new');
-        $('composerTa').value = 'Crie um artefato ' + b.dataset.newart + ' completo e auditado por @excelencia para o Projeto Axia.';
+        $('composerTa').value = 'Crie um artefato de ' + b.dataset.newart + ' completo e auditado por @excelencia para o Projeto Axia.';
         $('composerTa').focus();
-        showToast('Prompt de criação preenchido no compositor');
+        showToast('Prompt preenchido no compositor');
       });
-      ARTIFACTS.forEach(a => {
+      if (!arts.length) {
+        $('libArts').innerHTML = '<div class="card"><div class="set-desc">Nenhum artefato encontrado neste filtro.</div></div>';
+        return;
+      }
+      arts.forEach(a => {
         const b = document.createElement('button');
         b.className = 'art-card';
         b.innerHTML = `<div class="art-thumb">${thumbPreview(a)}</div><div class="art-foot"><span class="art-title">${escapeHtml(a.title)}</span><span class="art-date">${escapeHtml(a.date || '')}</span></div>`;
         b.onclick = () => openArtifact(a);
         $('libArts').appendChild(b);
+      });
+    }
+
+    function openCreateRoutineModal(preset = {}) {
+      openModal('Nova tarefa agendada', `<div style="display:flex;flex-direction:column;gap:10px;">
+        <input class="input-ctrl" id="schNome" value="${escapeHtml(preset.nome || '')}" placeholder="Nome da rotina (ex.: Resumo diário)" />
+        <textarea class="input-ctrl" id="schDesc" rows="3" placeholder="Instruções do que o Mako deve executar...">${escapeHtml(preset.desc || '')}</textarea>
+        <div class="set-row"><span class="set-lbl">Intervalo (minutos)</span><input class="input-ctrl" id="schInt" type="number" min="1" max="10080" value="${escapeHtml(String(preset.intervalo || 60))}" style="width:120px;" /></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;"><button class="btn-outline" id="schCancel">Cancelar</button><button class="btn-primary-white" id="schOk">Agendar tarefa</button></div>
+      </div>`, 460, () => {
+        if ($('schNome')) $('schNome').focus();
+        $('schCancel').onclick = closeModal;
+        $('schOk').onclick = async () => {
+          const nome = ($('schNome').value || '').trim();
+          if (!nome) { showToast('Nome obrigatório'); return; }
+          const r = await API.post('/api/duet/routines', { nome, descricao: ($('schDesc').value || '').trim(), intervalo_min: parseInt($('schInt').value || '60', 10) || 60 });
+          closeModal();
+          if (r.ok && r.data && r.data.ok) { showToast('Tarefa agendada e persistida'); await reloadDuet(); renderScheduled(); }
+          else showToast('Agendar: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+      });
+    }
+
+    function renderScheduled() {
+      const box = $('schedContent');
+      if (!box) return;
+      const q = (schedQuery || '').trim().toLowerCase();
+      const list = (duetRoutines || []).filter(r => !q || String((r.nome || '') + ' ' + (r.descricao || '')).toLowerCase().includes(q));
+      const templates = [
+        { nome: 'Resumo diário', desc: 'Compilar commits, status da forja Kimi, alertas de segurança e prioridades do dia.', intervalo: 1440, ic: '☀' },
+        { nome: 'Triagem de caixa de entrada', desc: 'Revisar notificações do GitHub, PRs pendentes e sugestões do Radar Proativo.', intervalo: 180, ic: '✉' },
+        { nome: 'Notícias sobre um tema', desc: 'Pesquisar novidades técnicas sobre LLMs locais, quantização 0-MUL e Axia.', intervalo: 720, ic: '◎' },
+        { nome: 'Resumo semanal', desc: 'Consolidar experimentos concluídos, releases publicadas e próximos marcos.', intervalo: 10080, ic: '▤' }
+      ];
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+          ${list.length ? list.map(r => `
+            <div class="card" style="padding:13px 16px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="min-width:0;flex:1;">
+                <div class="set-lbl">${escapeHtml(r.nome || r.id)}</div>
+                <div class="set-desc">${escapeHtml(r.descricao || 'Rotina local recorrente')} · a cada ${escapeHtml(String(r.intervalo_min || 30))} min</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button class="btn-outline" data-sch-run="1" style="padding:4px 10px;font-size:12px;">Executar agora</button>
+                <label class="switch"><input type="checkbox" data-sch-tog="${escapeHtml(r.id)}" ${r.habilitada !== false ? 'checked' : ''}/><span class="slider"></span></label>
+              </div>
+            </div>`).join('') : `
+            <div class="card" style="align-items:center;text-align:center;padding:30px 20px;gap:10px;">
+              <div style="font-family:var(--font-anthropic-serif);font-size:22px;">Programe tarefas para se repetirem</div>
+              <p class="set-desc" style="max-width:460px;">O agendador local do Mako executa rotinas em segundo plano sem sair do seu PC e registra o resultado no Feed do Duet.</p>
+              <button class="btn-primary-white" id="btnSchedEmptyNew">+ Criar tarefa agendada</button>
+            </div>`}
+        </div>
+        <div>
+          <div class="set-desc" style="margin-bottom:10px;font-weight:500;color:var(--text-primary);">Modelos prontos</div>
+          <div class="grid-2">${templates.map((t, i) => `
+            <button class="card is-click" data-sch-tpl="${i}" style="flex-direction:row;align-items:center;gap:12px;padding:13px 15px;text-align:left;">
+              <span style="width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${t.ic}</span>
+              <span style="min-width:0;"><span class="set-lbl" style="display:block;">${escapeHtml(t.nome)}</span><span class="set-desc" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.desc)}</span></span>
+            </button>`).join('')}
+          </div>
+        </div>`;
+      if ($('btnSchedEmptyNew')) $('btnSchedEmptyNew').onclick = () => openCreateRoutineModal();
+      box.querySelectorAll('[data-sch-tpl]').forEach(b => b.onclick = () => openCreateRoutineModal(templates[+b.dataset.schTpl]));
+      box.querySelectorAll('[data-sch-tog]').forEach(inp => inp.onchange = async () => {
+        const r = await API.post('/api/duet/routines/' + encodeURIComponent(inp.dataset.schTog) + '/toggle', {});
+        showToast(r.ok ? 'Rotina atualizada' : 'Falha ao atualizar rotina');
+        await reloadDuet(); renderScheduled();
+      });
+      box.querySelectorAll('[data-sch-run]').forEach(b => b.onclick = async () => {
+        showToast('Executando varredura do agendador...');
+        const r = await API.post('/api/duet/tick', {});
+        showToast(r.ok ? 'Varredura executada ✓' : ('Agendador: ' + ((r.data && r.data.erro) || 'falha')));
       });
     }
 
@@ -4790,7 +5021,19 @@ portal AriaStudio {
       else list = list.slice().sort((a, b) => (b.views / 100 + b.ts) - (a.views / 100 + a.ts));
       document.querySelectorAll('#exploreSeg [data-es]').forEach(b => b.classList.toggle('is-active', b.dataset.es === exploreSort));
       document.querySelectorAll('#exploreTabs [data-et]').forEach(b => b.classList.toggle('is-active', b.dataset.et === exploreOrg));
-      $('exploreGrid').innerHTML = list.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${escapeHtml(i.c)}</span><span class="set-lbl">${escapeHtml(i.t)}</span><p class="set-desc">${escapeHtml(i.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">${i.views} usos</span><button class="btn-outline" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum painel encontrado neste filtro.</div></div>';
+      const heroHtml = (!q && list.length) ? `<div class="explore-hero" style="grid-column:1/-1;">
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:560px;">
+          <span class="beta-tag" style="align-self:flex-start;margin:0;">Destaque · ${escapeHtml(list[0].c)}</span>
+          <div style="font-family:var(--font-anthropic-serif);font-size:22px;color:var(--text-primary);">${escapeHtml(list[0].t)}</div>
+          <p class="set-desc" style="font-size:13.5px;">${escapeHtml(list[0].d)}</p>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn-primary-white" data-expl="${escapeHtml(list[0].prompt)}">Abrir</button>
+            <button class="btn-outline" data-expl="${escapeHtml(list[0].prompt)}">Usar no chat</button>
+          </div>
+        </div>
+        <span class="count-pill">${list[0].views} usos</span>
+      </div>` : '';
+      $('exploreGrid').innerHTML = heroHtml + (list.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${escapeHtml(i.c)}</span><span class="set-lbl">${escapeHtml(i.t)}</span><p class="set-desc">${escapeHtml(i.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">${i.views} usos</span><button class="btn-outline" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum painel encontrado neste filtro.</div></div>');
       $('exploreGrid').querySelectorAll('[data-expl]').forEach(b => b.onclick = () => {
         navigate('new'); $('composerTa').value = b.dataset.expl; $('composerTa').focus(); showToast('Prompt preenchido no compositor');
       });
@@ -5095,7 +5338,9 @@ portal AriaStudio {
     function openModelPortal(anchor) {
       const list = (MODELS.length ? MODELS : [MODEL_DEFAULT]);
       openPortal(anchor, list.map(m => ({
-        t: m.name, s: m.desc, active: cfg.model === m.name, r: m.disponivel === false ? 'off' : '›', keepOpen: true,
+        t: m.name, s: m.desc, active: cfg.model === m.name,
+        r: m.disponivel === false ? 'off' : (/Mako obl 1\.0/i.test(m.name) ? '∞ ›' : '›'),
+        keepOpen: true,
         onHover: () => openEffortFlyout(m.name),
         fn: async () => {
           cfg.model = m.name; applyCfg();
@@ -5108,12 +5353,22 @@ portal AriaStudio {
     }
     function openEffortFlyout(modelName) {
       const fly = $('portalFly');
-      fly.innerHTML = `<div style="padding:5px 10px 6px;font-size:11.5px;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);margin-bottom:3px;">Esforço · ${escapeHtml(modelName)}</div>`;
+      const EFFORT_DESC = {
+        'Automático': 'Equilíbrio adaptativo por turno',
+        'Baixo': 'Respostas rápidas e diretas',
+        'Padrão': 'Raciocínio balanceado diário',
+        'Médio': 'Profundidade equilibrada para código',
+        'Alto': 'Análise aprofundada multi-etapas',
+        'Muito Alto': 'Raciocínio extenso para arquitetura',
+        'Máximo': 'Profundidade máxima de verificação'
+      };
+      fly.innerHTML = `<div style="padding:6px 10px 7px;border-bottom:1px solid var(--border-subtle);margin-bottom:3px;"><div style="font-size:12px;font-weight:500;color:var(--text-primary);">Nível de esforço · ${escapeHtml(modelName)}</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Ajusta profundidade de raciocínio e latência</div></div>`;
       EFFORTS.forEach(ef => {
         const sel = cfg.model === modelName && cfg.effort === ef;
+        const rec = (ef === 'Automático' || ef === 'Médio') ? `<span class="count-pill" style="font-size:10px;padding:1px 6px;">Recomendado</span>` : '';
         const b = document.createElement('button');
         b.className = 'pop-item' + (sel ? ' is-active' : '');
-        b.innerHTML = `<span class="pop-t" style="flex:1;${sel?'color:var(--accent);':''}">${ef}</span>${sel?'<span style="color:var(--accent);">✓</span>':''}`;
+        b.innerHTML = `<span style="display:flex;flex-direction:column;flex:1;min-width:0;text-align:left;"><span style="display:flex;align-items:center;gap:6px;"><span class="pop-t" style="${sel?'color:var(--accent);':''}">${ef}</span>${rec}</span><span class="pop-s">${EFFORT_DESC[ef] || ''}</span></span>${sel?'<span style="color:var(--accent);">✓</span>':''}`;
         b.onclick = async (e) => {
           e.stopPropagation();
           cfg.model = modelName; cfg.effort = ef; applyCfg(); closePortals();
@@ -5184,53 +5439,83 @@ portal AriaStudio {
     }
     function openSearchModal() {
       const box = $('modalBox');
-      box.className = 'modal-box'; box.style.width = 'min(686px, 94vw)';
+      box.className = 'modal-box'; box.style.width = 'min(672px, 94vw)';
+      let activeCat = 'all';
+      let selIdx = 0;
+      let curItems = [];
+      const cats = [['all', 'Todos'], ['artifacts', 'Artefatos'], ['chats', 'Sessões'], ['code', 'Code'], ['projects', 'Projetos'], ['scheduled', 'Agendados']];
       box.innerHTML = `
         <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;">
-          <span>⌕</span>
-          <input id="cmdIn" style="flex:1;border:none;outline:none;background:transparent;font-size:14.5px;" placeholder="Procurar conversas, projetos, artefatos ou comandos..." />
-          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">ESC</span>
+          <span style="color:var(--text-secondary);">⌕</span>
+          <input id="cmdIn" style="flex:1;border:none;outline:none;background:transparent;font-size:14.5px;color:var(--text-primary);" placeholder="Procurar conversas, projetos, artefatos ou comandos..." />
+          <button class="icon-btn" id="cmdCls" style="width:24px;height:24px;">×</button>
         </div>
-        <div id="cmdList" style="padding:8px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;"></div>`;
-      const baseActs = [
-        { t: 'Nova conversa', fn: async () => { await newSession(); navigate('new'); } },
-        { t: 'Projeto Axia · Orquestrador Multi-Thread', fn: () => navigate('orchestrator') },
-        { t: 'Abrir Aria Duet ↗', fn: () => openDuet(false) },
-        { t: 'Configurações · Geral & Wallpaper', fn: () => navigate('settings', { sec: 'general' }) },
-        { t: 'Configurações · Conta & Máquinas (Axia-Mesh)', fn: () => navigate('settings', { sec: 'account' }) },
-        { t: 'Configurações · Motor & Hardware / MX4', fn: () => navigate('settings', { sec: 'engine' }) }
-      ];
+        <div id="cmdCats" style="padding:8px 14px;border-bottom:1px solid var(--border-subtle);display:flex;gap:6px;flex-wrap:wrap;">
+          ${cats.map(([id, l]) => `<button class="tab-pill ${id==='all'?'is-active':''}" data-ccat="${id}" style="padding:4px 10px;font-size:12px;">${l}</button>`).join('')}
+        </div>
+        <div id="cmdList" style="padding:8px;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;"></div>
+        <div style="padding:8px 14px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--text-muted);">
+          <span>Fechar <kbd class="cds-keyhint">Esc</kbd></span>
+          <span>Navegar <kbd class="cds-keyhint">↑↓</kbd></span>
+          <span>Abrir <kbd class="cds-keyhint">Enter</kbd></span>
+        </div>`;
+      $('cmdCls').onclick = closeModal;
       const draw = async (q = '') => {
         const l = $('cmdList'); if (!l) return;
-        l.innerHTML = '';
-        const ql = String(q || '').toLowerCase();
-        const local = baseActs.filter(a => a.t.toLowerCase().includes(ql));
-        const addItem = (t, detail, fn) => {
-          const b = document.createElement('button');
-          b.className = 'pop-item';
-          b.innerHTML = `<span class="pop-col"><span class="pop-t">${escapeHtml(t)}</span>${detail ? `<span class="pop-s">${escapeHtml(detail)}</span>` : ''}</span>`;
-          b.onclick = () => { closeModal(); fn(); };
-          l.appendChild(b);
+        const ql = String(q || '').trim().toLowerCase();
+        curItems = [];
+        const pushIt = (cat, t, detail, fn) => {
+          if (activeCat !== 'all' && activeCat !== cat) return;
+          if (ql && !(t + ' ' + detail).toLowerCase().includes(ql)) return;
+          curItems.push({ cat, t, detail, fn });
         };
-        local.forEach(a => addItem(a.t, '', a.fn));
-        if (q || !local.length) {
-          const r = await API.post('/api/palette', { query: q || '' });
+        pushIt('chats', '+ Nova sessão', 'Iniciar conversa limpa', async () => { await newSession(); navigate('new'); });
+        (backendProjects || []).forEach(p => pushIt('projects', p.nome || p.id, 'Projeto · ' + (p.descricao || 'Orquestrador'), () => navigate('orchestrator')));
+        (ARTIFACTS || []).forEach(a => pushIt('artifacts', a.title || 'Artefato', 'Artefato · ' + (a.type || '.ax'), () => openArtifact(a)));
+        (recentChats || []).forEach(c => pushIt('chats', c.title || 'Conversa', (c.fixada ? '★ Fixada · ' : '') + (c.date || 'Recente'), () => openSession(c.id)));
+        (threads || []).forEach(th => pushIt('code', th.title || 'Thread', 'Thread Code · ' + (th.git || 'Projeto Axia'), () => jumpThread(th.id)));
+        (duetRoutines || []).forEach(rt => pushIt('scheduled', rt.nome || 'Rotina', 'Agendada · ' + (rt.intervalo_min || 30) + ' min', () => navigate('scheduled')));
+        if (ql) {
+          const r = await API.post('/api/palette', { query: q });
           const results = (r.ok && r.data && Array.isArray(r.data.resultados)) ? r.data.resultados : [];
-          results.slice(0, 20).forEach(it => addItem((it.categoria ? '[' + it.categoria + '] ' : '') + (it.titulo || ''), it.detalhe || '', () => {
+          results.slice(0, 12).forEach(it => pushIt('code', (it.categoria ? '[' + it.categoria + '] ' : '') + (it.titulo || ''), it.detalhe || '', () => {
             if (it.acao === 'nova_conversa') { newSession(); navigate('new'); }
             else if (it.acao === 'modulos') navigate('settings', { sec: 'plugins' });
             else if (it.acao === 'profundidade') { API.post('/api/depth', { depth: it.valor }); showToast('Profundidade: ' + it.titulo); }
             else if (it.acao === 'arquivo') { navigate('new'); $('composerTa').value = 'Analise o arquivo ' + it.valor; $('composerTa').focus(); }
             else navigate('orchestrator');
           }));
-          if (!results.length) addItem('Nenhum resultado no backend para: ' + (q || '(vazio)'), 'palette /api/palette', () => {});
         }
+        selIdx = Math.min(selIdx, Math.max(0, curItems.length - 1));
+        l.innerHTML = '';
+        if (!curItems.length) {
+          l.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">Nenhum resultado encontrado.</div>`;
+          return;
+        }
+        curItems.slice(0, 30).forEach((it, idx) => {
+          const b = document.createElement('button');
+          b.className = 'pop-item' + (idx === selIdx ? ' is-active' : '');
+          b.innerHTML = `<span class="pop-col"><span class="pop-t">${escapeHtml(it.t)}</span>${it.detail ? `<span class="pop-s">${escapeHtml(it.detail)}</span>` : ''}</span>`;
+          b.onmouseenter = () => { selIdx = idx; l.querySelectorAll('.pop-item').forEach((x, j) => x.classList.toggle('is-active', j === selIdx)); };
+          b.onclick = () => { closeModal(); it.fn(); };
+          l.appendChild(b);
+        });
       };
+      $('cmdCats').querySelectorAll('[data-ccat]').forEach(b => b.onclick = () => {
+        activeCat = b.dataset.ccat;
+        $('cmdCats').querySelectorAll('[data-ccat]').forEach(x => x.classList.toggle('is-active', x.dataset.ccat === activeCat));
+        selIdx = 0; draw($('cmdIn').value);
+      });
       draw('');
       $('modalBg').classList.add('is-open');
       $('cmdIn').focus();
+      $('cmdIn').onkeydown = (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (curItems.length) { selIdx = (selIdx + 1) % Math.min(30, curItems.length); $('cmdList').querySelectorAll('.pop-item').forEach((x, j) => x.classList.toggle('is-active', j === selIdx)); } }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (curItems.length) { const n = Math.min(30, curItems.length); selIdx = (selIdx - 1 + n) % n; $('cmdList').querySelectorAll('.pop-item').forEach((x, j) => x.classList.toggle('is-active', j === selIdx)); } }
+        else if (e.key === 'Enter') { e.preventDefault(); if (curItems[selIdx]) { closeModal(); curItems[selIdx].fn(); } }
+      };
       let deb = null;
-      $('cmdIn').oninput = (e) => { clearTimeout(deb); const v = e.target.value; deb = setTimeout(() => draw(v), 160); };
+      $('cmdIn').oninput = (e) => { clearTimeout(deb); const v = e.target.value; selIdx = 0; deb = setTimeout(() => draw(v), 140); };
     }
     function openEditSidebarModal() {
       const keys = [['sidebar_procurar', 'Procurar', 'search'], ['sidebar_projetos', 'Projetos', 'projects'], ['sidebar_biblioteca', 'Sua biblioteca', 'library'], ['sidebar_explorar', 'Explorar', 'explore'], ['sidebar_ciencia', 'Ciência', 'science'], ['sidebar_plugins', 'Plugins', 'plugins']];
@@ -5384,6 +5669,12 @@ portal AriaStudio {
       $('btnCollapseSidebar').onclick = () => $('sidebar').classList.toggle('is-collapsed');
       $('btnNavSearch').onclick = openSearchModal;
       if ($('btnSbQuickProj')) $('btnSbQuickProj').onclick = (e) => { e.stopPropagation(); navigate('projects'); setTimeout(() => { if ($('btnNewProject')) $('btnNewProject').click(); }, 40); };
+      if ($('btnSbQuickLib')) $('btnSbQuickLib').onclick = (e) => { e.stopPropagation(); navigate('library'); };
+      if ($('btnNavDuet')) $('btnNavDuet').onclick = () => openDuet(false);
+      if ($('btnProjSort')) $('btnProjSort').onclick = () => { projSort = (projSort === 'recent' ? 'alpha' : 'recent'); renderProjects(projTab); };
+      if ($('libFilter')) $('libFilter').oninput = (e) => { libQuery = e.target.value || ''; renderLibrary(libTab); };
+      if ($('schedFilter')) $('schedFilter').oninput = (e) => { schedQuery = e.target.value || ''; renderScheduled(); };
+      if ($('btnNewScheduled')) $('btnNewScheduled').onclick = () => openCreateRoutineModal();
       document.querySelectorAll('#sbModeSeg [data-sbmode]').forEach(b => b.onclick = async () => {
         if (b.dataset.sbmode === 'code') navigate('orchestrator');
         else { if (activeSessionId) navigate('chat'); else { await newSession(); navigate('new'); } }
@@ -5437,21 +5728,31 @@ portal AriaStudio {
         ], { x: $('sidebar').classList.contains('is-collapsed') ? 62 : 292, rightOf: true });
       };
 
+      const openShortcutsModal = () => openModal('Atalhos de teclado', `<div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="set-row"><span>Procurar (Paleta de comandos)</span><span class="core-badge">Ctrl+K</span></div>
+        <div class="set-row"><span>Configurações</span><span class="core-badge">Ctrl+,</span></div>
+        <div class="set-row"><span>Recolher / expandir barra lateral</span><span class="core-badge">Ctrl+B</span></div>
+        <div class="set-row"><span>Modo anônimo</span><span class="core-badge">Ctrl+Shift+I</span></div>
+        <div class="set-row"><span>Fixar / Renomear conversa ativa</span><span class="core-badge">P / R</span></div>
+        <div class="set-row"><span>Atalhos de teclado</span><span class="core-badge">Ctrl+/</span></div>
+      </div>`, 440);
+
       $('btnProfileMenu').onclick = (e) => {
         e.stopPropagation();
         const email = backendAccount.email || 'samuel@local.axia';
         openPortal(e.currentTarget, [
-          { t: email, s: 'Aria Studio v0.6 · ' + (backendAccount.tipo === 'google' ? 'Conta Google' : 'Conta local') + ' · 200 MiB' },
+          { t: email, s: 'Mako Studio v0.7.3 · ' + (backendAccount.tipo === 'google' ? 'Conta Google' : 'Conta local') + ' · 200 MiB' },
           { div: true },
           { t: 'Configurações', r: 'Ctrl+,', fn: () => navigate('settings', { sec: 'general' }) },
+          { t: 'Uso & Motor local', fn: () => navigate('settings', { sec: 'engine' }) },
           { t: 'Idioma · Português (BR)', r: '▸', fn: () => showToast('Idioma ativo: Português (BR) — notas da release em 4 idiomas') },
-          { t: 'Atalhos de teclado', r: 'Ctrl+/', fn: () => openModal('Atalhos de teclado', `<div class="set-row"><span>Procurar</span><span class="core-badge">Ctrl+K</span></div><div class="set-row"><span>Configurações</span><span class="core-badge">Ctrl+,</span></div><div class="set-row"><span>Recolher sidebar</span><span class="core-badge">Ctrl+Shift+S</span></div>`, 420) },
+          { t: 'Atalhos de teclado', r: 'Ctrl+/', fn: openShortcutsModal },
           { t: 'Ajuda', fn: () => openModal('Central de ajuda local', `<div class="card"><p class="set-desc">Backend real: /api/chat/stream, /api/projects, /api/duet, /api/settings, /api/chronoboot, /api/media e /api/sarif/ingest. Documentação no repositório em docs/ e README.md.</p></div>`, 480) },
           { t: 'Novidades', fn: async () => {
             const r = await API.get('/api/update/check');
             const d = r.data || {};
             const notas = Array.isArray(d.notas) ? d.notas : (d.notas_pt ? [d.notas_pt] : []);
-            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.7.1')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
+            openModal('Novidades da atualização', `<div class="card"><div class="set-lbl">${escapeHtml(d.atual || '0.7.3')} · ${escapeHtml(d.status || 'offline')}</div><p class="set-desc" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:8px;">${escapeHtml(notas.join('\n').slice(0, 1800) || 'Sem notas disponíveis offline.')}</p></div>`, 560);
           } },
           { div: true },
           { t: 'Sair', danger: true, fn: () => showToast('Sessão local mantida; feche a janela para encerrar o app') }
@@ -5477,13 +5778,19 @@ portal AriaStudio {
         ]);
       };
 
-      $('btnIncognito').onclick = () => {
+      const toggleIncognito = () => {
         incognito = !incognito;
         $('appShell').classList.toggle('is-incognito', incognito);
         $('btnIncognito').classList.toggle('is-active', incognito);
-        $('tbTitle').textContent = incognito ? 'Chat incógnito' : 'Nova conversa';
-        showToast(incognito ? 'Modo incógnito ativo (sem persistência de novas sessões)' : 'Modo incógnito desativado');
+        if ($('incognitoNotice')) $('incognitoNotice').classList.toggle('is-visible', incognito);
+        $('tbTitle').textContent = incognito ? 'Modo anônimo' : 'Nova conversa';
+        if ($('heroGreeting')) {
+          if (incognito) $('heroGreeting').textContent = 'Você está no modo anônimo';
+          else applyCfg();
+        }
+        showToast(incognito ? 'Modo anônimo ativo (fora do histórico)' : 'Modo anônimo desativado');
       };
+      $('btnIncognito').onclick = toggleIncognito;
       $('btnShare').onclick = () => { copyText(location.href); showToast('Link local copiado: ' + location.href); };
       $('btnToggleRightDrawer').onclick = () => {
         if ($('rightDrawer').classList.contains('is-open')) $('rightDrawer').classList.remove('is-open');
@@ -5493,7 +5800,7 @@ portal AriaStudio {
       $('btnPlus').onclick = (e) => {
         e.stopPropagation();
         openPortal(e.currentTarget, [
-          { t: 'Arquivo / PDF', s: 'Analisar código, PDFs ou docs', ic: '📄', fn: () => pickFile('*/*', async (f) => {
+          { t: 'Arquivo / PDF', s: 'Analisar código, PDFs ou docs', ic: '📄', kbd: 'Ctrl+U', fn: () => pickFile('*/*', async (f) => {
               const b64 = await fileToDataURL(f);
               const r = await API.post('/api/files/ingest', { nome: f.name, tipo: f.type, conteudo_base64: b64 });
               const d = r.data || {};
@@ -5515,7 +5822,8 @@ portal AriaStudio {
           { t: 'Pasta Local', s: 'Indexar projeto no Verbatim-Δ', ic: '📁', c: '#D4A14A', fn: openFolderModal },
           { t: 'Nova Sub-Aria', s: 'Delegar tarefa paralela em thread', ic: '✦', c: '#7F77DD', fn: openNewSubAriaModal },
           { div: true },
-          { t: 'Pesquisa Profunda', s: 'Pesquisa iterativa multi-salto', fn: () => { addChipAndToast('Pesquisa Profunda', 'Pesquisa Profunda anexada ao próximo envio'); $('composerTa').focus(); } },
+          { t: 'Pesquisa Profunda', s: 'Pesquisa iterativa multi-salto', r: !cfg.offline ? '✓' : '', fn: () => { addChipAndToast('Pesquisa Profunda', 'Pesquisa Profunda anexada ao próximo envio'); $('composerTa').focus(); } },
+          { t: 'Memória Verbatim-Δ', s: 'Consultar e gravar memória persistente', r: cfg.memoryOn ? '✓' : '', fn: async () => { cfg.memoryOn = !cfg.memoryOn; applyCfg(); await patchSettings({ taintguard_ativo: cfg.memoryOn }); showToast(cfg.memoryOn ? 'Memória ativa ✓' : 'Memória pausada'); } },
           { t: 'Ciência', s: 'Workbench científico + Reviewer', fn: () => navigate('science') }
         ], { above: true });
       };
@@ -5524,24 +5832,40 @@ portal AriaStudio {
         e.stopPropagation();
         const activeProjs = (backendProjects && backendProjects.length ? backendProjects : [{ id: 'proj_axia', nome: 'Projeto Axia · Gen-6' }])
           .filter(p => !p.arquivado);
-        const items = [
-          { t: 'Sem projeto', fn: () => { $('lblProj').textContent = 'Projeto'; } },
-          ...activeProjs.map(p => ({
-            t: p.nome || p.name || p.id,
-            fn: () => { $('lblProj').textContent = (p.nome || p.name || 'Projeto').slice(0, 22); navigate('orchestrator'); }
-          })),
-          { t: '+ Novo projeto', s: 'Criar workspace agora', fn: () => { if ($('btnNewProject')) $('btnNewProject').click(); } },
-          { t: 'Gerenciar projetos →', s: 'Criar, arquivar ou excluir', fn: () => navigate('projects') }
-        ];
-        openPortal(e.currentTarget, items, { above: true });
+        const pop = $('portalPop');
+        closePortals();
+        pop.style.width = '310px';
+        pop.innerHTML = `<div style="padding:4px 4px 6px;"><input class="input-ctrl" id="ppSearch" placeholder="Pesquisar projetos..." style="height:28px;font-size:12.5px;padding:4px 9px;" /></div><div id="ppList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;"></div><div class="pop-div"></div><button class="pop-item" id="ppNew"><span class="pop-col"><span class="pop-t" style="color:var(--accent);">+ Novo projeto</span><span class="pop-s">Criar workspace agora</span></span></button><button class="pop-item" id="ppMgr"><span class="pop-col"><span class="pop-t">Gerenciar projetos →</span></span></button>`;
+        const fill = (q = '') => {
+          const ql = q.trim().toLowerCase();
+          const list = activeProjs.filter(p => !ql || String(p.nome || p.name || p.id).toLowerCase().includes(ql));
+          const box = $('ppList');
+          box.innerHTML = `<button class="pop-item" data-ppid=""><span class="pop-t">Sem projeto</span></button>` +
+            list.map(p => `<button class="pop-item" data-ppid="${escapeHtml(p.id)}" data-ppname="${escapeHtml(p.nome || p.name || p.id)}"><span class="pop-t">${escapeHtml(p.nome || p.name || p.id)}</span></button>`).join('');
+          box.querySelectorAll('[data-ppid]').forEach(b => b.onclick = (ev) => {
+            ev.stopPropagation(); closePortals();
+            if (!b.dataset.ppid) { $('lblProj').textContent = 'Projeto'; return; }
+            $('lblProj').textContent = (b.dataset.ppname || 'Projeto').slice(0, 22);
+            navigate('orchestrator');
+          });
+        };
+        fill('');
+        $('ppSearch').onclick = (ev) => ev.stopPropagation();
+        $('ppSearch').oninput = (ev) => fill(ev.target.value);
+        $('ppNew').onclick = (ev) => { ev.stopPropagation(); closePortals(); navigate('projects'); setTimeout(() => { if ($('btnNewProject')) $('btnNewProject').click(); }, 40); };
+        $('ppMgr').onclick = (ev) => { ev.stopPropagation(); closePortals(); navigate('projects'); };
+        placeFixed(pop, e.currentTarget, { above: true });
+        $('ppSearch').focus();
       };
 
       $('btnPermPick').onclick = (e) => {
         e.stopPropagation();
         openPortal(e.currentTarget, [
-          { t: 'Automático', s: 'Valida ações seguras automaticamente', active: cfg.permMode === 'Automático', fn: async () => { cfg.permMode = 'Automático'; applyCfg(); await patchSettings({ human_in_the_loop: false }); } },
-          { t: 'Manual', s: 'Pede aprovação antes de cada ferramenta', active: cfg.permMode === 'Manual', fn: async () => { cfg.permMode = 'Manual'; applyCfg(); await patchSettings({ human_in_the_loop: true }); } }
-        ], { above: true });
+          { t: 'Modo de permissão', s: 'Controle como o Mako usa ferramentas locais' },
+          { div: true },
+          { t: 'Manual', s: 'O Mako pergunta antes de usar novas ferramentas ou abrir sites.', active: cfg.permMode === 'Manual', r: cfg.permMode === 'Manual' ? '✓' : '', fn: async () => { cfg.permMode = 'Manual'; applyCfg(); await patchSettings({ human_in_the_loop: true }); } },
+          { t: 'Automático', s: 'Opera de forma autônoma e faz pausas se algo parecer inseguro.', active: cfg.permMode === 'Automático', r: cfg.permMode === 'Automático' ? '✓' : '', fn: async () => { cfg.permMode = 'Automático'; applyCfg(); await patchSettings({ human_in_the_loop: false }); } }
+        ], { above: true, alignRight: true });
       };
 
       $('btnModelPick').onclick = (e) => { e.stopPropagation(); openModelPortal(e.currentTarget); };
@@ -5641,7 +5965,9 @@ portal AriaStudio {
         const inField = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchModal(); }
         else if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); navigate('settings', { sec: 'general' }); }
+        else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i') { e.preventDefault(); toggleIncognito(); }
         else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'b' || (e.shiftKey && e.key.toLowerCase() === 's'))) { e.preventDefault(); $('sidebar').classList.toggle('is-collapsed'); }
+        else if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); openShortcutsModal(); }
         else if (e.key === 'Escape') { closePortals(); closeModal(); }
         else if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && curRoute === 'chat' && activeSessionId) {
           const cur = recentChats.find(x => x.id === activeSessionId);
@@ -6001,8 +6327,6 @@ portal AriaStudio {
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
-      mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
     }
     .sb-item-more {
       opacity: var(--shown);
@@ -6999,6 +7323,27 @@ body.pywebview-host .win-controls { display: inline-flex; }
 .win-btn.win-close:hover { background-color: var(--red); color: #121211; }
 .topbar.window-bar { -webkit-app-region: drag; }
 .topbar .win-controls, .topbar button, .topbar input, .topbar .mesh-pill, .topbar .no-drag { -webkit-app-region: no-drag; }
+.btn-primary-white { padding: 6px 13px; border-radius: 8px; background-color: #F2F2EE; color: #191919; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: opacity 120ms var(--ease-micro); }
+.btn-primary-white:hover { opacity: 0.9; }
+.explore-hero { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 20px 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.quiet-day-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-subtle); background-color: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro), border-color 120ms var(--ease-micro); }
+.quiet-day-btn:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
+.quiet-day-btn.is-on { background-color: #F2F2EE; color: #191919; border-color: #F2F2EE; }
+.code-preview-box { background-color: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--text-primary); overflow-x: auto; margin: 0; }
+.code-preview-box .tok-kw { color: #C586C0; }
+.code-preview-box .tok-fn { color: #6CB8C6; }
+.code-preview-box .tok-ty { color: #7FA8C9; }
+.code-preview-box .tok-str { color: #A6D189; }
+.code-preview-box .tok-cm { color: #7E7C74; }
+.sb-item-text { mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+.incognito-notice { display: none; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); text-align: center; }
+.incognito-notice.is-visible { display: block; }
+.proj-card .proj-more { opacity: 0; transition: opacity 110ms var(--ease-micro), background-color 110ms var(--ease-micro); }
+.proj-card:hover .proj-more, .proj-card:focus-within .proj-more { opacity: 1; }
+.lib-tile-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.lib-tile { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--text-primary); transition: background-color 120ms var(--ease-micro), border-color 120ms var(--ease-micro), transform 140ms var(--ease-out); }
+.lib-tile:hover { background-color: var(--bg-surface-hover); border-color: var(--border-strong); transform: translate3d(0, -2px, 0); }
+.lib-tile-ic { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 .aria-prose .md-code-card { background-color: rgba(31, 31, 31, 0.72); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; margin: 10px 0; position: relative; }
 .aria-prose .md-code-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); }
 .aria-prose .md-copy-btn { font-size: 11.5px; color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; opacity: 0; transition: opacity 110ms var(--ease-micro), background-color 110ms var(--ease-micro), color 110ms var(--ease-micro); }
@@ -7020,7 +7365,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao AriaStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Aria Studio v0.7.2 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Aria Studio v0.7.3 - Axia Gen-6", classe="sr-only");
         }
     }
 }
