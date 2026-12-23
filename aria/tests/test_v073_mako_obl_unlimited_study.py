@@ -24,6 +24,13 @@ def test_mako_obl_1_0_auto_discovery_and_unlimited_kimi_engine(tmp_path: Path, m
     obl_man = hot_dir / "Kimi-K3.1-Pro-OBLITERATED.axpkg.manifest.json"
     obl_man.write_text(src_man.read_text(encoding="utf-8"), encoding="utf-8")
 
+    # StorageLayout.load deve tolerar UTF-8 BOM (PowerShell 5.1)
+    from axia_engine.storage_layout import StorageLayout
+    bom_cfg = tmp_path / "storage_bom.json"
+    bom_cfg.write_bytes(b"\xef\xbb\xbf" + json.dumps({"hot_dir": str(hot_dir), "cold_dir": str(tmp_path), "temp_dir": str(tmp_path)}).encode("utf-8"))
+    loaded = StorageLayout.load(path=bom_cfg, use_env=False)
+    assert Path(loaded.hot_dir) == hot_dir
+
     # sistema.listar_arquivos + arquivo_existe enxergam hot_dir automaticamente
     monkeypatch.setattr(sistema, "_storage_hot_dir", lambda: hot_dir)
     manifests = sistema.listar_arquivos(".cache_models", ".axpkg.manifest.json", workdir=str(tmp_path))

@@ -277,7 +277,7 @@ class StorageLayout:
         data: Dict[str, Any] = {}
         if cfg.exists():
             try:
-                d = json.loads(cfg.read_text(encoding="utf-8"))
+                d = json.loads(cfg.read_text(encoding="utf-8-sig"))
                 if isinstance(d, dict):
                     data = d
             except Exception:
@@ -564,7 +564,7 @@ def _atualizar_manifest_cartucho(src_old: Path, dst_new: Path) -> Optional[Dict[
         try:
             for c in dst_new.parent.glob("*.axpkg.manifest.json"):
                 try:
-                    mm = json.loads(c.read_text(encoding="utf-8"))
+                    mm = json.loads(c.read_text(encoding="utf-8-sig"))
                 except Exception:
                     continue
                 ent = mm.get(chave) or {}
@@ -576,7 +576,7 @@ def _atualizar_manifest_cartucho(src_old: Path, dst_new: Path) -> Optional[Dict[
     if man_path is None:
         return {"ok": False, "motivo": "manifesto não encontrado"}
     try:
-        man = json.loads(man_path.read_text(encoding="utf-8"))
+        man = json.loads(man_path.read_text(encoding="utf-8-sig"))
         ent = dict(man.get(chave) or {})
         ent["path"] = str(dst_new)
         ent["relative_path"] = dst_new.name

@@ -120,7 +120,7 @@ $StorageObj = [ordered]@{
     storage_mode = $Mode; profile = "72gib"
     atualizado_em = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 }
-$StorageObj | ConvertTo-Json | Set-Content -Path $StorageCfg -Encoding UTF8
+[System.IO.File]::WriteAllText($StorageCfg, ($StorageObj | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host ("[storage] " + $StorageCfg + " | modo=" + $Mode + " | hot=" + $HotDir + " | cold=" + $ColdDir + " | temp=" + $TempDir)
 
 if (-not $NoShortcuts) {
