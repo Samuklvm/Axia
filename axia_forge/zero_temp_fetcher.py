@@ -175,37 +175,49 @@ class EdgeAwareRangeSession:
     def edge_rotations(self) -> int:
         return self._edge_rotations
 
-    def fetch_range(self, url: str, start: int, end_inclusive: int, timeout: float = 30.0) -> Tuple[bytes, float]:
-        t0 = time.perf_counter()
-        target_url = self.resolve_direct_url(url, timeout=min(timeout, 20.0))
-        headers = {"Range": f"bytes={start}-{end_inclusive}"}
-        if self.token and "huggingface.co" in target_url:
-            headers["Authorization"] = f"Bearer {self.token}"
-        s = self._get_session()
-        with s.get(target_url, headers=headers, stream=True, timeout=timeout) as r:
-            if r.status_code not in (200, 206):
-                # Re-resolve caso link assinado tenha expirado
-                with self._lock:
-                    self._direct_urls.pop(url, None)
+    def fetch_range(self, url: str, start: int, end_inclusive: int, timeout: float = 30.0, max_retries: int = 8) -> Tuple[bytes, float]:
+        expected = end_inclusive - start + 1
+        last_err: Optional[Exception] = None
+        for attempt in range(max_retries):
+            t0 = time.perf_counter()
+            try:
                 target_url = self.resolve_direct_url(url, timeout=min(timeout, 20.0))
+                headers = {"Range": f"bytes={start}-{end_inclusive}"}
                 if self.token and "huggingface.co" in target_url:
                     headers["Authorization"] = f"Bearer {self.token}"
-                with s.get(target_url, headers=headers, stream=True, timeout=timeout) as r2:
-                    if r2.status_code not in (200, 206):
-                        raise RuntimeError(f"HTTP Range falhou ({r2.status_code}) em {url}")
-                    data = b"".join(ch for ch in r2.iter_content(chunk_size=1024 * 1024) if ch)
-                    if r2.status_code == 200 and start > 0:
+                s = self._get_session()
+                with s.get(target_url, headers=headers, stream=True, timeout=timeout) as r:
+                    if r.status_code in (401, 403, 404, 429, 500, 502, 503, 504):
+                        with self._lock:
+                            self._direct_urls.pop(url, None)
+                        raise RuntimeError(f"HTTP Range transitorio ({r.status_code}) em {url}")
+                    if r.status_code not in (200, 206):
+                        raise RuntimeError(f"HTTP Range falhou ({r.status_code}) em {url}")
+                    data = b"".join(ch for ch in r.iter_content(chunk_size=1024 * 1024) if ch)
+                    if r.status_code == 200 and start > 0:
                         data = data[start : end_inclusive + 1]
-            else:
-                data = b"".join(ch for ch in r.iter_content(chunk_size=1024 * 1024) if ch)
-                if r.status_code == 200 and start > 0:
-                    data = data[start : end_inclusive + 1]
-        dt = max(time.perf_counter() - t0, 1e-6)
-        mbps = (len(data) / 1e6) / dt
-        host = urllib.parse.urlparse(target_url).hostname or ""
-        if len(data) >= 4 * 1024 * 1024 and host and host not in ("127.0.0.1", "localhost"):
-            self.rotate_edge_if_slow(host, mbps)
-        return data, mbps
+                if len(data) < expected and expected > 0:
+                    raise RuntimeError(f"HTTP Range truncado: {len(data)} < {expected}")
+                dt = max(time.perf_counter() - t0, 1e-6)
+                mbps = (len(data) / 1e6) / dt
+                host = urllib.parse.urlparse(target_url).hostname or ""
+                if len(data) >= 4 * 1024 * 1024 and host and host not in ("127.0.0.1", "localhost"):
+                    self.rotate_edge_if_slow(host, mbps)
+                return data, mbps
+            except Exception as exc:
+                last_err = exc
+                with self._lock:
+                    self._direct_urls.pop(url, None)
+                old = getattr(self._tls, "session", None)
+                if old is not None:
+                    try:
+                        old.close()
+                    except Exception:
+                        pass
+                    self._tls.session = None
+                if attempt + 1 < max_retries:
+                    time.sleep(min(0.5 * (2 ** attempt), 12.0))
+        raise RuntimeError(f"fetch_range falhou apos {max_retries} tentativas ({url} {start}-{end_inclusive}): {last_err}")
 
     def fetch_range_parallel(
         self,

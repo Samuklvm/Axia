@@ -3853,17 +3853,35 @@ def run_hyper_forge_kimi(
             divergent_bits_total = 0
             FLUSH_WATERMARK = 64 * 1024 * 1024  # 64 MiB UMA Output Ring -> RSS travado <= 1.0 GiB!
 
+            def _c_has_headroom() -> bool:
+                if allow_heavy_c or not str(hot_p).upper().startswith("C:"):
+                    return True
+                try:
+                    return (psutil.disk_usage("C:\\").free / (1024 ** 3)) >= 175.0
+                except Exception:
+                    return True
+
             def _flush_hot(force_flush: bool = False) -> None:
                 nonlocal hot_buf_bytes, hot_part_idx, hot_total_bytes, hot_pages_total
+                nonlocal cold_part_idx, cold_total_bytes, cold_pages_total
                 if not hot_blobs or (not force_flush and hot_buf_bytes < FLUSH_WATERMARK):
                     return
                 chunk = b"".join(hot_blobs)
                 hot_blobs.clear()
                 hot_buf_bytes = 0
-                hot_pages_total += len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
-                HF.ioring_write_striped([hot_p / f"kimi_hf_L{lid:02d}_p{hot_part_idx:03d}.axpkg.hot"], chunk)
-                hot_total_bytes += len(chunk)
-                hot_part_idx += 1
+                n_pg = len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
+                if _c_has_headroom():
+                    hot_pages_total += n_pg
+                    HF.ioring_write_striped([hot_p / f"kimi_hf_L{lid:02d}_p{hot_part_idx:03d}.axpkg.hot"], chunk)
+                    hot_total_bytes += len(chunk)
+                    hot_part_idx += 1
+                else:
+                    # Guarda C:-Light (>= 170 GiB livres no C: NVMe): desvia automaticamente para D:/E:/F: SATA!
+                    cold_pages_total += n_pg
+                    stripe_paths = [cp / f"kimi_hf_L{lid:02d}_spill{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(cold_ps)]
+                    HF.ioring_write_striped(stripe_paths, chunk)
+                    cold_total_bytes += len(chunk)
+                    cold_part_idx += 1
 
             def _flush_cold(force_flush: bool = False) -> None:
                 nonlocal cold_buf_bytes, cold_part_idx, cold_total_bytes, cold_pages_total
