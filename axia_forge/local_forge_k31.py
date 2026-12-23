@@ -3853,6 +3853,18 @@ def run_hyper_forge_kimi(
             divergent_bits_total = 0
             FLUSH_WATERMARK = 64 * 1024 * 1024  # 64 MiB UMA Output Ring -> RSS travado <= 1.0 GiB!
 
+            def _active_cold_dirs() -> List[Path]:
+                """Seleciona dinamicamente apenas SSDs SATA com margem TRIM >= 12 GiB livres."""
+                avail = []
+                for cp in cold_ps:
+                    try:
+                        free_g = psutil.disk_usage(str(cp.anchor or cp)).free / (1024 ** 3)
+                        if free_g >= 12.0:
+                            avail.append(cp)
+                    except Exception:
+                        avail.append(cp)
+                return avail if avail else list(cold_ps[:1])
+
             def _c_has_headroom() -> bool:
                 if allow_heavy_c or not str(hot_p).upper().startswith("C:"):
                     return True
@@ -3876,9 +3888,10 @@ def run_hyper_forge_kimi(
                     hot_total_bytes += len(chunk)
                     hot_part_idx += 1
                 else:
-                    # Guarda C:-Light (>= 170 GiB livres no C: NVMe): desvia automaticamente para D:/E:/F: SATA!
+                    # Guarda C:-Light (>= 170 GiB livres no C: NVMe): desvia automaticamente para SSDs SATA com >= 12 GiB!
                     cold_pages_total += n_pg
-                    stripe_paths = [cp / f"kimi_hf_L{lid:02d}_spill{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(cold_ps)]
+                    act_cold = _active_cold_dirs()
+                    stripe_paths = [cp / f"kimi_hf_L{lid:02d}_spill{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(act_cold)]
                     HF.ioring_write_striped(stripe_paths, chunk)
                     cold_total_bytes += len(chunk)
                     cold_part_idx += 1
@@ -3891,7 +3904,8 @@ def run_hyper_forge_kimi(
                 cold_blobs.clear()
                 cold_buf_bytes = 0
                 cold_pages_total += len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
-                stripe_paths = [cp / f"kimi_hf_L{lid:02d}_p{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(cold_ps)]
+                act_cold = _active_cold_dirs()
+                stripe_paths = [cp / f"kimi_hf_L{lid:02d}_p{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(act_cold)]
                 HF.ioring_write_striped(stripe_paths, chunk)
                 cold_total_bytes += len(chunk)
                 cold_part_idx += 1
