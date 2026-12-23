@@ -1,0 +1,10 @@
+{
+  "experimento": "EXP-064",
+  "ok": true,
+  "is_orthogonal_PTP_eq_I": true,
+  "divergent_experts": 0,
+  "bpw_lossless": 1.6967,
+  "perm_meta_bpw": 0.000168,
+  "router_flips_top16": 0,
+  "max_orth_err": 3.552713678800501e-15
+}

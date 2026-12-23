@@ -1,0 +1,48 @@
+{
+  "experimento": "EXP-061",
+  "ok": true,
+  "asm_0mul": {
+    "zero_mul_assembly": true,
+    "mul_instructions": 0,
+    "hits": [],
+    "asm_path": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_forge\\build\\hyper_forge\\axia_hyper_forge_stream.s"
+  },
+  "wgsl_audit": {
+    "path": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_forge\\shaders\\hyper_forge_mxfp4_multirow_lds.wgsl",
+    "zero_mul_wgsl": true,
+    "mul_ops": 0,
+    "tile_m": 16,
+    "tile_b": 64,
+    "lds_bytes": 21696,
+    "lds_kib": 21.19,
+    "lds_fits_2wg_per_cu_32k": true,
+    "ay_stride_65_bank_free": true,
+    "centroids_1kib": true,
+    "fix1_explicit_neg_lut": true,
+    "fix1_signed_shift": true,
+    "fix2_zero_race_inner_loop": true,
+    "fix3_ldexp_0mul": true
+  },
+  "hybrid_benchmark": {
+    "ok": true,
+    "adapter_name": "AMD Radeon(TM) Graphics",
+    "sample_bytes": 66846720,
+    "wall_ms": 898.65,
+    "eff_gbps": 0.074,
+    "gpu_rans_gbps": 4.794,
+    "cpu_5t_rans_gbps": 2.398,
+    "combined_gbps": 7.192,
+    "projected_kimi_layer_s": 2.336,
+    "speedup_vs_150s": 64.21,
+    "gpu_vs_cpu_sketch_max_diff": 0.0,
+    "sha256_orig": "d90711f7ea96fc4f8a9e2ed046f63667581256d9cf5052d447911ccb2ae927bc",
+    "sha256_rec": "d90711f7ea96fc4f8a9e2ed046f63667581256d9cf5052d447911ccb2ae927bc",
+    "zero_divergent_bits": true,
+    "gpu_rans_bit_exact": true
+  },
+  "dfloat11_bf16": {
+    "exact": true,
+    "bpw": 10.5682,
+    "elapsed_ms": 1.81
+  }
+}

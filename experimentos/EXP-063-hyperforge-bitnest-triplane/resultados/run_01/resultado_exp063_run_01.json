@@ -1,0 +1,15 @@
+{
+  "experimento": "EXP-063",
+  "ok": true,
+  "sketch_shape": [
+    128,
+    128
+  ],
+  "unshuffle_bit_exact": true,
+  "cos_plane0_plus_plane1": 0.989772,
+  "plane012_sha256_orig": "2012f783139992d505fb56ae39b79dad98c689f37ef44443f4d570dae82d5dfc",
+  "plane012_sha256_rec": "2012f783139992d505fb56ae39b79dad98c689f37ef44443f4d570dae82d5dfc",
+  "plane012_zero_divergent_bits": true,
+  "max_ulp_diff": 0.0,
+  "negzero_literal_preserved": true
+}

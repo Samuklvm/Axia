@@ -1,0 +1,50 @@
+{
+  "experimento": "EXP-062",
+  "ok": true,
+  "stream_result": {
+    "ok": true,
+    "bytes_streamed": 33554432,
+    "elapsed_s": 0.2803,
+    "net_mbps": 119.7,
+    "ioring_version": 3,
+    "ioring_write_mbps": 914.94,
+    "temp_bytes_created": 0,
+    "rss_peak_gib": 0.193,
+    "system_ram_pct": 78.9,
+    "xet_concurrency_env": "4",
+    "edge_rotations": 0,
+    "pages_sealed": 128,
+    "merkle_root": "5b93e465cc83e91f872a58f1ebc2844b3e788ada568c69046e7569e5d2201de7",
+    "deterministic_seed": "0x41584941"
+  },
+  "ioring_readback": {
+    "ok": true,
+    "ioring_version": 3,
+    "n_files": 4,
+    "bytes_read": 33554432,
+    "elapsed_ms": 53.334,
+    "mbps": 629.13
+  },
+  "readback_sha256_exact": true,
+  "edge_worker_merkle_identical": true,
+  "c_light_layout": {
+    "layout": "c-light-zero-loss",
+    "hot_dir": "C:\\Axia\\models",
+    "cold_dirs": [
+      "D:\\Axia\\cold",
+      "E:\\Axia\\cold",
+      "F:\\Axia\\cold"
+    ],
+    "c_free_gib": 222.54,
+    "projected_c_after_c_light_gib": 144.65,
+    "c_safe_ge_170gib_before": true,
+    "allow_heavy_c": false,
+    "drives_free_gib": {
+      "C:\\": 222.54,
+      "D:\\": 179.69,
+      "E:\\": 189.11,
+      "F:\\": 60.87
+    },
+    "temp_bytes_budget": 0
+  }
+}

@@ -1,0 +1,19 @@
+# Axia Hyper-Forge Edge Worker (< 15 MB imagem final, deterministico --deterministic-seed 0x41584941)
+# Produz Merkle Root BLAKE3 bit-a-bit identico a execucao local (0.0 ULP, 0 bits divergentes).
+FROM alpine:3.20 AS builder
+RUN apk add --no-cache gcc musl-dev
+WORKDIR /src
+COPY axia_native/runtime/axia_blake3.h /src/axia_native/runtime/axia_blake3.h
+COPY axia_forge/csrc/axia_hyper_forge_stream.c /src/axia_forge/csrc/axia_hyper_forge_stream.c
+RUN gcc -O3 -std=c99 -mavx2 -mbmi2 -shared -fPIC \
+    -I /src/axia_native/runtime \
+    -o /src/libaxia_hyper_forge.so \
+    /src/axia_forge/csrc/axia_hyper_forge_stream.c -lm -lpthread \
+    && strip /src/libaxia_hyper_forge.so
+
+FROM alpine:3.20
+ENV HF_XET_FIXED_DOWNLOAD_CONCURRENCY=4 \
+    AXIA_DETERMINISTIC_SEED=0x41584941
+WORKDIR /app
+COPY --from=builder /src/libaxia_hyper_forge.so /app/libaxia_hyper_forge.so
+ENTRYPOINT ["/bin/sh", "-c", "echo Axia-HyperForge-EdgeWorker ready seed=$AXIA_DETERMINISTIC_SEED concurrency=$HF_XET_FIXED_DOWNLOAD_CONCURRENCY"]

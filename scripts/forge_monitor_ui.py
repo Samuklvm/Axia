@@ -89,6 +89,8 @@ PERFIS_METAS: Dict[str, Dict[str, Any]] = {
     "ultra-165": {"hot_gib": 112.0, "cold_gib": 65.5, "total_gib": 165.31, "label": "ultra-165"},
     "ultra165": {"hot_gib": 112.0, "cold_gib": 65.5, "total_gib": 165.31, "label": "ultra-165"},
     "ultra-161": {"hot_gib": 109.0, "cold_gib": 63.8, "total_gib": 160.93, "label": "ultra-161"},
+    "hyper-forge": {"hot_gib": 77.89, "cold_gib": 417.0, "total_gib": 494.89, "label": "Hyper-Forge C:-Light Zero-Loss"},
+    "c-light-zero-loss": {"hot_gib": 77.89, "cold_gib": 417.0, "total_gib": 494.89, "label": "Hyper-Forge C:-Light Zero-Loss"},
 }
 
 
@@ -934,39 +936,67 @@ class ForgeMonitorUI:
         # ----- cartões
         speed = float(p.get("download_speed_mb_s") or 0.0)
         mvel = metricas_cartao_velocidade(speed, p.get("elapsed_s"), p.get("eta_s"))
-        self.cards["speed"]["v1"].configure(text=texto_velocidade_etapa(p))
-        self.cards["speed"]["v2"].configure(text=f"{mvel['decorrido']}\n{mvel['restante']}")
+        hf_gbps = float(p.get("hyper_forge_gbps") or 0.0)
+        hf_spd = float(p.get("hyper_forge_speedup") or 0.0)
+        if hf_gbps > 0.0:
+            self.cards["speed"]["v1"].configure(text=f"{_num_br(speed, 1)} MB/s · {_num_br(hf_gbps, 2)} GB/s")
+            self.cards["speed"]["v2"].configure(
+                text=f"Hyper-Forge {_num_br(hf_spd, 1)}× vs 150s · {p.get('bit_exact_status') or 'Bit-Exato 0,0 ULP'}\n{mvel['decorrido']}"
+            )
+        else:
+            self.cards["speed"]["v1"].configure(text=texto_velocidade_etapa(p))
+            self.cards["speed"]["v2"].configure(text=f"{mvel['decorrido']}\n{mvel['restante']}")
 
         rss = float(p.get("ram_rss_gib") or 0.0)
         peak = float(p.get("ram_peak_gib") or 0.0)
-        self.cards["ram"]["v1"].configure(text=f"{_num_br(rss, 2)} / 8,00 GiB")
-        self.cards["ram"]["v2"].configure(text=f"pico registrado {_num_br(peak, 2)} GiB\nlimite duro 6,0 GiB (teto 8,0)")
+        ram_lim = float(p.get("ram_limit_gib") or 8.0)
+        self.cards["ram"]["v1"].configure(text=f"{_num_br(rss, 2)} / {_num_br(ram_lim, 2)} GiB")
+        self.cards["ram"]["v2"].configure(
+            text=f"pico registrado {_num_br(peak, 2)} GiB\n"
+                 + ("trava Hyper-Forge <= 3,125 GiB (teto 4,0)" if ram_lim <= 4.0 else "limite duro 6,0 GiB (teto 8,0)")
+        )
 
         temp_gb = float(p.get("temp_ssd_gb") or 0.0)
         letra_temp = (self.temp_dir.drive or "D:").upper()
-        self.cards["ssd"]["title"].configure(text=f"PASTA TEMPORÁRIA ({letra_temp})")
-        self.cards["ssd"]["v1"].configure(text=f"{_num_br(temp_gb, 2)} / {_num_br(cap, 1)} GB")
-        folga = max(0.0, cap - temp_gb)
-        self.cards["ssd"]["v2"].configure(text=f"folga {_num_br(folga, 2)} GB · trava rígida {_num_br(cap, 1)} GB")
-        try:
-            self.cards["ssd"]["mini"].set((temp_gb / max(cap, 1e-9)) * 100.0)
-        except Exception:
-            pass
+        if str(prof).lower() in ("hyper-forge", "c-light-zero-loss") or cap == 0.0:
+            self.cards["ssd"]["title"].configure(text=f"STAGING ZERO-TEMP ({letra_temp})")
+            self.cards["ssd"]["v1"].configure(text="0 B temp (Zero-Temp)")
+            self.cards["ssd"]["v2"].configure(text=f"IORING v{p.get('ioring_version') or 3} · CONCURRENCY={p.get('xet_concurrency') or '4'}")
+            try:
+                self.cards["ssd"]["mini"].set(0.0)
+            except Exception:
+                pass
+        else:
+            self.cards["ssd"]["title"].configure(text=f"PASTA TEMPORÁRIA ({letra_temp})")
+            self.cards["ssd"]["v1"].configure(text=f"{_num_br(temp_gb, 2)} / {_num_br(cap, 1)} GB")
+            folga = max(0.0, cap - temp_gb)
+            self.cards["ssd"]["v2"].configure(text=f"folga {_num_br(folga, 2)} GB · trava rígida {_num_br(cap, 1)} GB")
+            try:
+                self.cards["ssd"]["mini"].set((temp_gb / max(cap, 1e-9)) * 100.0)
+            except Exception:
+                pass
 
         hot_b, cold_b = self._bytes_cartuchos(p)
         hot_txt = formatar_bytes_binario(hot_b)
         cold_txt = formatar_bytes_binario(cold_b)
         total_txt = formatar_bytes_binario(hot_b + cold_b)
-        hd = (self.hot_dir.drive.upper() if self.hot_dir is not None and self.hot_dir.drive else "Hot")
-        cd = (self.cold_dir.drive.upper() if self.cold_dir is not None and self.cold_dir.drive else "Cold")
-        self.cards["split"]["title"].configure(text=f"MODELO PRONTO ({hd} + {cd})")
-        self.cards["split"]["v1"].configure(text=f"{total_txt} salvos")
-        hd_lbl = f"Hot {hd}" if str(hd).endswith(":") else f"Hot {hd}:"
-        cd_lbl = f"Cold {cd}" if str(cd).endswith(":") else f"Cold {cd}:"
-        self.cards["split"]["v2"].configure(
-            text=(f"{hd_lbl} {hot_txt} / ~{_num_br(meta_p['hot_gib'], 1)} GiB\n"
-                  f"{cd_lbl} {cold_txt} / ~{_num_br(meta_p['cold_gib'], 1)} GiB")
-        )
+        ssd_dist = p.get("ssd_distribution") or {}
+        if ssd_dist:
+            dist_txt = " · ".join(f"{k} {v.get('free_gib', 0):.0f}G" for k, v in sorted(ssd_dist.items()))
+            self.cards["split"]["title"].configure(text="MODELO PRONTO (4 SSDs C:/D:/E:/F:)")
+            self.cards["split"]["v1"].configure(text=f"{total_txt} · Bit-Exato 0,0 ULP")
+            self.cards["split"]["v2"].configure(text=f"Hot C: {hot_txt} · Cold D/E/F: {cold_txt}\nLivres: {dist_txt}")
+        else:
+            hd = (self.hot_dir.drive.upper() if self.hot_dir is not None and self.hot_dir.drive else "Hot")
+            cd = (self.cold_dir.drive.upper() if self.cold_dir is not None and self.cold_dir.drive else "Cold")
+            self.cards["split"]["title"].configure(text=f"MODELO PRONTO ({hd} + {cd})")
+            self.cards["split"]["v1"].configure(text=f"{total_txt} salvos")
+            hd_lbl = f"Hot {hd}" if str(hd).endswith(":") else f"Hot {hd}:"
+            cd_lbl = f"Cold {cd}" if str(cd).endswith(":") else f"Cold {cd}:"
+            self.cards["split"]["v2"].configure(
+                text=(f"{hd_lbl} {hot_txt} / ~{_num_br(meta_p['hot_gib'], 1)} GiB\n"
+                      f"{cd_lbl} {cold_txt} / ~{_num_br(meta_p['cold_gib'], 1)} GiB")
+            )
 
         # banner contextual
         if status == "COMPLETED":

@@ -513,6 +513,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cpu-priority", default=None, choices=["idle", "below_normal", "normal"],
                    help="prioridade do processo no SO (idle permite jogar liso sem travamentos)")
     p.add_argument("--temp-cap-gb", type=float, default=48.0, help="trava de staging em GB (<=48)")
+    p.add_argument("--mode", default="legacy", choices=["legacy", "selective-first", "full-zero-temp", "edge-worker"],
+                   help="modo Hyper-Forge Zero-Temp: selective-first | full-zero-temp | edge-worker | legacy")
+    p.add_argument("--cold-dirs", default=None,
+                   help="diretorios SATA para striping Plane-2 (ex.: D:\\Axia\\cold,E:\\Axia\\cold,F:\\Axia\\cold)")
+    p.add_argument("--allow-heavy-c", action="store_true",
+                   help="permite gravar Plane-2 no C: NVMe (padrao C:-Light mantem >= 170 GiB livres no C:)")
+    p.add_argument("--deterministic-seed", default="0x41584941",
+                   help="semente deterministica para Merkle Root BLAKE3 identico local/edge-worker")
+    p.add_argument("--progress-file", default=None,
+                   help="caminho alternativo do JSON de telemetria (fora de D:\\Axia\\temp no modo Zero-Temp)")
     p.add_argument("--allow-synthetic", action="store_true", help="permite schema sint?tico expl?cito apenas em testes")
     p.add_argument("--plan", action="store_true", help="imprime plano/comandos sem executar")
     p.add_argument("--log-file", dest="log_file", default=None,
