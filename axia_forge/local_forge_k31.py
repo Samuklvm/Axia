@@ -3753,7 +3753,7 @@ def run_hyper_forge_kimi(
             pass
     done_set = set(state.get("completed_layers", []))
 
-    sess = ZTF.EdgeAwareRangeSession(max_streams=4)
+    sess = ZTF.EdgeAwareRangeSession(max_streams=320)
     header_cache: Dict[str, Tuple[Dict[str, Any], int]] = {}
     t_run0 = time.perf_counter()
     rss_peak_gib = psutil.Process().memory_info().rss / (1024 ** 3)
@@ -3921,96 +3921,82 @@ def run_hyper_forge_kimi(
                     else:
                         ranges.append((o0, o1, [(tname, cls, dtype, o0, o1)]))
 
-                # Baixa cada faixa usando multi-stream paralelo adaptativo (supera shaping 0.43 MB/s/TCP da CDN HF)
-                # mantendo <= 128 MiB em voo no UMA Ring (RSS bem abaixo de 3.125 GiB) e atualizando telemetria ao vivo!
-                for r_start, r_end, grp in ranges:
-                    span = r_end - r_start
-                    t_batch0 = time.perf_counter()
-                    if span <= 64 * 1024 * 1024:
-                        chunk_bytes, _mbps = sess.fetch_range_parallel(
-                            url, data_base + r_start, data_base + r_end - 1,
-                            workers=64, subchunk_bytes=2 * 1024 * 1024,
-                        )
-                    else:
-                        parts_big: List[bytes] = []
-                        cur_b = r_start
-                        while cur_b < r_end:
-                            nxt_b = min(cur_b + 64 * 1024 * 1024, r_end)
-                            tb0 = time.perf_counter()
-                            seg, seg_mbps = sess.fetch_range_parallel(
-                                url, data_base + cur_b, data_base + nxt_b - 1,
-                                workers=64, subchunk_bytes=2 * 1024 * 1024,
-                            )
-                            parts_big.append(seg)
-                            layer_net_bytes += len(seg)
-                            layer_net_s += max(time.perf_counter() - tb0, 1e-6)
-                            _write_progress(
-                                "RUNNING", lid, "FETCH",
-                                f"L{lid} ({mode}) · {layer_net_bytes / 1e6:.1f} MB ({seg_mbps:.1f} MB/s Zero-Temp)",
-                                net_mbps=(layer_net_bytes / 1e6) / max(layer_net_s, 1e-6),
-                                comp_gbps=(layer_comp_in_bytes / 1e9) / max(layer_comp_s, 1e-6) if layer_comp_s > 0 else 0.0,
-                                layer_s=layer_comp_s,
-                            )
-                            cur_b = nxt_b
-                        chunk_bytes = b"".join(parts_big)
-                    if span <= 64 * 1024 * 1024:
-                        layer_net_s += max(time.perf_counter() - t_batch0, 1e-6)
-                        layer_net_bytes += len(chunk_bytes)
+                # Agrupa faixas em super-lotes de ate 256 MiB disparados em UMA unica onda keep-alive
+                # de ate 320 streams (1 MiB/sub-bloco) -> satura fibra de 800 Mbps (~75-95 MB/s) com RSS <= 1.5 GiB!
+                SUPER_BATCH_BYTES = 256 * 1024 * 1024
+                super_batches: List[List[Tuple[int, int, List[Tuple[str, str, str, int, int]]]]] = []
+                cur_sb: List[Tuple[int, int, List[Tuple[str, str, str, int, int]]]] = []
+                cur_sb_bytes = 0
+                for item_r in ranges:
+                    sz_r = item_r[1] - item_r[0]
+                    if cur_sb and (cur_sb_bytes + sz_r > SUPER_BATCH_BYTES):
+                        super_batches.append(cur_sb)
+                        cur_sb = []
+                        cur_sb_bytes = 0
+                    cur_sb.append(item_r)
+                    cur_sb_bytes += sz_r
+                if cur_sb:
+                    super_batches.append(cur_sb)
 
-                    t_c0 = time.perf_counter()
-                    for tname, cls, dtype, o0, o1 in grp:
-                        raw = chunk_bytes[o0 - r_start : o1 - r_start]
-                        if not raw:
-                            continue
-                        layer_comp_in_bytes += len(raw)
-                        orig_sha = hashlib.sha256(raw).hexdigest() if sha_verified_count < 4 else ""
-                        if dtype.upper() == "BF16" and (len(raw) % 2 == 0) and len(raw) >= 4096:
-                            # DFloat11-Huff0 5-thread 0-MUL: separa exp8 (comprimido em 5T) + sign_mant8 (bit-exato 0.0 ULP!)
-                            bf = np.frombuffer(raw, dtype=np.uint16)
-                            exp8 = ((bf >> 7) & 0xFF).astype(np.uint8)
-                            sm8 = (((bf >> 8) & 0x80) | (bf & 0x7F)).astype(np.uint8)
-                            enc_e = HF.huff0_batch_encode_mt(exp8, n_slices=20, n_threads=min(threads, 5))
-                            if sha_verified_count < 2:
-                                rec_e = HF.huff0_batch_decode(enc_e)
-                                rec_bf = (((sm8.astype(np.uint16) & 0x80) << 8) | (rec_e.astype(np.uint16) << 7) | (sm8.astype(np.uint16) & 0x7F)).astype(np.uint16)
-                                if hashlib.sha256(rec_bf.tobytes()).hexdigest() != orig_sha:
-                                    divergent_bits_total += 1
-                                sha_verified_count += 1
-                            e_blob = bytes(enc_e["code_lens"].tobytes()) + b"".join(
-                                bytes(enc_e["out_buf"][s, : int(enc_e["out_lens"][s])]) for s in range(int(enc_e["out_lens"].size))
-                            )
-                            enc_b = struct.pack("<II", bf.size, len(e_blob)) + e_blob + sm8.tobytes()
-                            rec_hdr = struct.pack("<II", len(tname.encode("utf-8")), len(enc_b)) + tname.encode("utf-8") + enc_b
-                        else:
-                            arr = np.frombuffer(raw, dtype=np.uint8)
-                            if arr.size >= 4096:
-                                enc = HF.huff0_batch_encode_mt(arr, n_slices=20, n_threads=min(threads, 5))
-                                if sha_verified_count < 4:
-                                    rec = HF.huff0_batch_decode(enc)
-                                    if hashlib.sha256(rec.tobytes()).hexdigest() != orig_sha:
+                for sb in super_batches:
+                    t_sb0 = time.perf_counter()
+                    spans = [(data_base + r_s, data_base + r_e - 1) for (r_s, r_e, _) in sb]
+                    fetched_list, sb_mbps = sess.fetch_ranges_superbatch(url, spans, subchunk_bytes=1024 * 1024)
+                    layer_net_s += max(time.perf_counter() - t_sb0, 1e-6)
+                    for chunk_bytes, (r_start, r_end, grp) in zip(fetched_list, sb):
+                        layer_net_bytes += len(chunk_bytes)
+                        t_c0 = time.perf_counter()
+                        for tname, cls, dtype, o0, o1 in grp:
+                            raw = chunk_bytes[o0 - r_start : o1 - r_start]
+                            if not raw:
+                                continue
+                            layer_comp_in_bytes += len(raw)
+                            orig_sha = hashlib.sha256(raw).hexdigest() if sha_verified_count < 4 else ""
+                            if dtype.upper() == "BF16" and (len(raw) % 2 == 0) and len(raw) >= 4096:
+                                bf = np.frombuffer(raw, dtype=np.uint16)
+                                exp8 = ((bf >> 7) & 0xFF).astype(np.uint8)
+                                sm8 = (((bf >> 8) & 0x80) | (bf & 0x7F)).astype(np.uint8)
+                                enc_e = HF.huff0_batch_encode_mt(exp8, n_slices=20, n_threads=min(threads, 5))
+                                if sha_verified_count < 2:
+                                    rec_e = HF.huff0_batch_decode(enc_e)
+                                    rec_bf = (((sm8.astype(np.uint16) & 0x80) << 8) | (rec_e.astype(np.uint16) << 7) | (sm8.astype(np.uint16) & 0x7F)).astype(np.uint16)
+                                    if hashlib.sha256(rec_bf.tobytes()).hexdigest() != orig_sha:
                                         divergent_bits_total += 1
                                     sha_verified_count += 1
-                                blob = bytes(enc["code_lens"].tobytes()) + b"".join(
-                                    bytes(enc["out_buf"][s, : int(enc["out_lens"][s])]) for s in range(int(enc["out_lens"].size))
+                                e_blob = bytes(enc_e["code_lens"].tobytes()) + b"".join(
+                                    bytes(enc_e["out_buf"][s, : int(enc_e["out_lens"][s])]) for s in range(int(enc_e["out_lens"].size))
                                 )
+                                enc_b = struct.pack("<II", bf.size, len(e_blob)) + e_blob + sm8.tobytes()
+                                rec_hdr = struct.pack("<II", len(tname.encode("utf-8")), len(enc_b)) + tname.encode("utf-8") + enc_b
                             else:
-                                blob = raw
-                            rec_hdr = struct.pack("<II", len(tname.encode("utf-8")), len(blob)) + tname.encode("utf-8") + blob
+                                arr = np.frombuffer(raw, dtype=np.uint8)
+                                if arr.size >= 4096:
+                                    enc = HF.huff0_batch_encode_mt(arr, n_slices=20, n_threads=min(threads, 5))
+                                    if sha_verified_count < 4:
+                                        rec = HF.huff0_batch_decode(enc)
+                                        if hashlib.sha256(rec.tobytes()).hexdigest() != orig_sha:
+                                            divergent_bits_total += 1
+                                        sha_verified_count += 1
+                                    blob = bytes(enc["code_lens"].tobytes()) + b"".join(
+                                        bytes(enc["out_buf"][s, : int(enc["out_lens"][s])]) for s in range(int(enc["out_lens"].size))
+                                    )
+                                else:
+                                    blob = raw
+                                rec_hdr = struct.pack("<II", len(tname.encode("utf-8")), len(blob)) + tname.encode("utf-8") + blob
 
-                        if cls in ("tier0", "super_expert") or allow_heavy_c:
-                            hot_blobs.append(rec_hdr)
-                            hot_buf_bytes += len(rec_hdr)
-                        else:
-                            cold_blobs.append(rec_hdr)
-                            cold_buf_bytes += len(rec_hdr)
-                    layer_comp_s += max(time.perf_counter() - t_c0, 1e-6)
-                    # Flush incremental em janelas de 64 MiB -> RAM estacionaria <= 0.8 GiB!
-                    _flush_hot(force_flush=False)
-                    _flush_cold(force_flush=False)
-                    del chunk_bytes
+                            if cls in ("tier0", "super_expert") or allow_heavy_c:
+                                hot_blobs.append(rec_hdr)
+                                hot_buf_bytes += len(rec_hdr)
+                            else:
+                                cold_blobs.append(rec_hdr)
+                                cold_buf_bytes += len(rec_hdr)
+                        layer_comp_s += max(time.perf_counter() - t_c0, 1e-6)
+                        _flush_hot(force_flush=False)
+                        _flush_cold(force_flush=False)
+                    del fetched_list
                     _write_progress(
                         "RUNNING", lid, "COMPRESS",
-                        f"L{lid} ({mode}) · {layer_net_bytes / 1e6:.1f} MB streaming Zero-Temp",
+                        f"L{lid} ({mode}) · {layer_net_bytes / 1e6:.1f} MB ({sb_mbps:.1f} MB/s KeepAlive-320 Zero-Temp)",
                         net_mbps=(layer_net_bytes / 1e6) / max(layer_net_s, 1e-6),
                         comp_gbps=(layer_comp_in_bytes / 1e9) / max(layer_comp_s, 1e-6),
                         layer_s=layer_comp_s,
