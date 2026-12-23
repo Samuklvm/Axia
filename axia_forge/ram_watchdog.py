@@ -28,6 +28,18 @@ class RAMWatchdogPauseRequested(Exception):
     """Pausa cooperativa solicitada quando a RAM global do SO permanece acima do limite."""
 
 
+def trim_process_working_set() -> None:
+    """Devolve páginas de heap livres do processo ao SO (Windows EmptyWorkingSet) sem afetar dados."""
+    gc.collect()
+    if os.name == "nt":
+        try:
+            import ctypes
+            handle = ctypes.windll.kernel32.GetCurrentProcess()
+            ctypes.windll.psapi.EmptyWorkingSet(handle)
+        except Exception:
+            pass
+
+
 def system_ram_percent() -> float:
     """Retorna o percentual global de RAM usada do SO (0..100)."""
     try:
@@ -132,7 +144,7 @@ class SystemRAMWatchdog:
         self.pauses_triggered += 1
         self.status = "WAITING_RAM"
         t0 = time.perf_counter()
-        gc.collect()
+        trim_process_working_set()
         self.gc_runs += 1
         pct = float(self._mem_fn())
         self.last_ram_pct = round(pct, 2)
@@ -155,7 +167,7 @@ class SystemRAMWatchdog:
                 break
             step = min(self.poll_interval_s, max(0.01, self.max_wait_s - elapsed))
             self._sleep_fn(step)
-            gc.collect()
+            trim_process_working_set()
             self.gc_runs += 1
             pct = float(self._mem_fn())
             self.last_ram_pct = round(pct, 2)

@@ -2834,6 +2834,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                           f"{_tot_fetch / 1e6 / _dt_fetch:.2f} MB/s ({_tot_fetch * 8 / 1e6 / _dt_fetch:.0f} Mbps) · "
                           f"{_extra_ret}modos={_modos} · "
                           f"conexões_max={int(fetcher.stats.get('range_workers_max', 0) or 0)}", flush=True)
+                try:
+                    RW.trim_process_working_set()
+                except Exception:
+                    gc.collect()
                 # readers locais dos shards baixados
                 local_by_shard: Dict[str, str] = {}
                 for sid, r in zip(shard_ids, shard_res_list):
@@ -3373,7 +3377,10 @@ def _executar_forja(*, t0: float, info: Dict[str, Any], idx: Dict[str, Any], idx
                     pass
             for sid in shard_ids:
                 fetcher.unlink_shard(sid)
-            gc.collect()
+            try:
+                RW.trim_process_working_set()
+            except Exception:
+                gc.collect()
             if reporter and ram_watchdog is not None:
                 reporter.ram_watchdog_stats = ram_watchdog.stats()
             stage_log.append("UNLINK_SHARD")
