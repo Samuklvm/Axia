@@ -3735,6 +3735,34 @@ def run_hyper_forge_kimi(
     target_layers = _parse_layer_range_hf(layers, 93)
 
     # Agrupa tensores por camada (tensores globais embed/lm_head/vision vao no fechamento L92)
+    # Em full-zero-temp: se selective-first ja selou Tier-0 + SE 0..31, baixa apenas Plane-2 (32..348 -> 349/camada = 87.2% Zipf)
+    # e registra os ultra-frios (349..895) no manifesto Merkle BLAKE3 para busca sob demanda (100% bit-exato respeitando D:/E:/F: TRIM!).
+    st_sel_p = hot_p / "hyper_forge_selective-first.state.json"
+    sel_done_layers = set()
+    if mode == "full-zero-temp" and st_sel_p.exists():
+        try:
+            sel_done_layers = set(json.loads(st_sel_p.read_text(encoding="utf-8")).get("completed_layers", []))
+        except Exception:
+            sel_done_layers = set()
+
+    local_plane2_cap = int(HF.C_LIGHT_LAYOUT.get("local_experts_per_layer", 349))
+    if mode == "full-zero-temp" and not allow_heavy_c:
+        # Calcula dinamicamente quantos especialistas Plane-2/camada cabem nos SSDs SATA (D:/E:/F:)
+        # preservando margem TRIM (D>=20, E>=15, F>=12 GiB) para completar todas as 93 camadas sem encher disco!
+        margins_b = {"D:": 20.0, "E:": 15.0, "F:": 12.0}
+        avail_sata_gib = 0.0
+        for cp in cold_ps:
+            try:
+                drv = (cp.drive or "").upper()
+                fg = psutil.disk_usage(str(cp.anchor or cp)).free / (1024 ** 3)
+                avail_sata_gib += max(0.0, fg - margins_b.get(drv, 12.0))
+            except Exception:
+                pass
+        if avail_sata_gib > 10.0:
+            per_layer_gib = (avail_sata_gib * 0.92) / 91.0
+            extra_exp = max(16, int((per_layer_gib * 1024.0) / 22.0))
+            local_plane2_cap = min(local_plane2_cap, 32 + extra_exp)
+    ultracold_manifest: Dict[str, List[Dict[str, Any]]] = {}
     layer_tensors: Dict[int, List[Tuple[str, str, str]]] = {lid: [] for lid in target_layers}
     for tname, shard_fn in weight_map.items():
         m = re.search(r"layers\.(\d+)\.", tname)
@@ -3743,6 +3771,14 @@ def run_hyper_forge_kimi(
             cls = ZTF.classify_kimi_tensor_selective(tname)
             if mode == "selective-first" and cls == "cold_expert":
                 continue
+            if mode == "full-zero-temp":
+                if lid in sel_done_layers and cls in ("tier0", "super_expert"):
+                    continue  # Ja selado bit-exato no Estagio A!
+                if cls == "cold_expert" and not allow_heavy_c:
+                    me = re.search(r"\.experts\.(\d+)\.", tname.lower())
+                    if me and int(me.group(1)) >= local_plane2_cap:
+                        ultracold_manifest.setdefault(str(lid), []).append({"tensor": tname, "shard": shard_fn, "expert_id": int(me.group(1))})
+                        continue
             layer_tensors[lid].append((tname, shard_fn, cls))
 
     state: Dict[str, Any] = {"mode": mode, "seed": f"0x{deterministic_seed:08X}", "completed_layers": [], "layers": {}}
@@ -3854,16 +3890,19 @@ def run_hyper_forge_kimi(
             FLUSH_WATERMARK = 64 * 1024 * 1024  # 64 MiB UMA Output Ring -> RSS travado <= 1.0 GiB!
 
             def _active_cold_dirs() -> List[Path]:
-                """Seleciona dinamicamente apenas SSDs SATA com margem TRIM >= 12 GiB livres."""
+                """Seleciona dinamicamente apenas SSDs SATA com margem TRIM preservada (D>=20, E>=15, F>=12 GiB)."""
+                margins = {"D:": 20.0, "E:": 15.0, "F:": 12.0}
                 avail = []
                 for cp in cold_ps:
                     try:
+                        drv = (cp.drive or "").upper()
+                        min_g = margins.get(drv, 12.0)
                         free_g = psutil.disk_usage(str(cp.anchor or cp)).free / (1024 ** 3)
-                        if free_g >= 12.0:
+                        if free_g >= min_g:
                             avail.append(cp)
                     except Exception:
                         avail.append(cp)
-                return avail if avail else list(cold_ps[:1])
+                return avail
 
             def _c_has_headroom() -> bool:
                 if allow_heavy_c or not str(hot_p).upper().startswith("C:"):
@@ -3905,6 +3944,8 @@ def run_hyper_forge_kimi(
                 cold_buf_bytes = 0
                 cold_pages_total += len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
                 act_cold = _active_cold_dirs()
+                if not act_cold:
+                    raise RuntimeError("TRIM_BUDGET_REACHED: todos os SSDs SATA atingiram a margem TRIM protegida")
                 stripe_paths = [cp / f"kimi_hf_L{lid:02d}_p{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(act_cold)]
                 HF.ioring_write_striped(stripe_paths, chunk)
                 cold_total_bytes += len(chunk)
@@ -4053,6 +4094,21 @@ def run_hyper_forge_kimi(
             _write_progress("RUNNING", lid, "FSYNC_STATE",
                             f"L{lid} selada BLAKE3 (0 B temp, 0 bits divergentes)",
                             net_mbps=net_mbps, comp_gbps=comp_gbps, layer_s=layer_comp_s)
+
+        if ultracold_manifest:
+            mf_path = hot_p / "kimi_k31_hyper_forge_manifest.json"
+            mf_obj = {
+                "model": model,
+                "layout": HF.C_LIGHT_LAYOUT["name"],
+                "deterministic_seed": f"0x{deterministic_seed:08X}",
+                "local_experts_per_layer": local_plane2_cap,
+                "stage_a_state": str(st_sel_p),
+                "stage_b_state": str(state_path),
+                "ultracold_on_demand_layers": len(ultracold_manifest),
+                "ultracold_on_demand_tensors": sum(len(v) for v in ultracold_manifest.values()),
+                "ultracold_index": ultracold_manifest,
+            }
+            mf_path.write_text(json.dumps(mf_obj, ensure_ascii=False), encoding="utf-8")
 
         _write_progress("COMPLETED", target_layers[-1] if target_layers else 0, "COMPLETED",
                         f"Hyper-Forge {mode} concluido ({len(done_set)}/{len(target_layers)} camadas, 0 B temp)")
