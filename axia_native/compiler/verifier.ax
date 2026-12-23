@@ -8,6 +8,7 @@ fn ax_anotacao_valida(n: Texto) -> Booleano {
     se n == "reversivel" { retorne verdadeiro; }
     se n == "excelencia" { retorne verdadeiro; }
     se n == "mul_zero" { retorne verdadeiro; }
+    se n == "no_mul" { retorne verdadeiro; }
     se n == "orcamento" { retorne verdadeiro; }
     retorne falso;
 }
@@ -26,6 +27,11 @@ fn ax_eh_builtin_simples(n: Texto) -> Booleano {
     se n == "nao_contem" { retorne verdadeiro; }
     se n == "texto" { retorne verdadeiro; }
     se n == "inteiro" { retorne verdadeiro; }
+    se n == "real" { retorne verdadeiro; }
+    se n == "f64" { retorne verdadeiro; }
+    se n == "f32" { retorne verdadeiro; }
+    se n == "formatar_f64" { retorne verdadeiro; }
+    se n == "formatar_real" { retorne verdadeiro; }
     se n == "lista_obter" { retorne verdadeiro; }
     se n == "lista_tamanho" { retorne verdadeiro; }
     se n == "lista_adicionar" { retorne verdadeiro; }
@@ -48,11 +54,20 @@ fn ax_eh_builtin_sistema(n: Texto) -> Booleano {
     retorne falso;
 }
 
+fn ax_eh_builtin_win32(n: Texto) -> Booleano {
+    se n == "ram_total_mb" || n == "ram_usada_mb" || n == "ram_livre_mb" || n == "ram_uso_pct" { retorne verdadeiro; }
+    se n == "cpu_uso_pct" || n == "cpu_nucleos" || n == "pid_atual" || n == "timestamp_ms" { retorne verdadeiro; }
+    se n == "processo_ram_kb" || n == "processo_privada_kb" || n == "listar_processos" { retorne verdadeiro; }
+    se n == "trim_working_set" || n == "temperatura_cpu_c" || n == "temperatura_cpu_f64" { retorne verdadeiro; }
+    se n == "sensor_ok" || n == "sensor_valor" || n == "dormir_ms" || n == "escrever_pipe_json" { retorne verdadeiro; }
+    retorne falso;
+}
+
 fn ax_tipo_base_valido(b: Texto) -> Booleano {
-    se b == "Inteiro" { retorne verdadeiro; }
+    se b == "Inteiro" || b == "i64" { retorne verdadeiro; }
     se b == "Texto" { retorne verdadeiro; }
     se b == "Booleano" { retorne verdadeiro; }
-    se b == "Real" { retorne verdadeiro; }
+    se b == "Real" || b == "f64" || b == "f32" { retorne verdadeiro; }
     se b == "Unit" { retorne verdadeiro; }
     se b == "Lista" { retorne verdadeiro; }
     se b == "Registro" { retorne verdadeiro; }
@@ -64,6 +79,7 @@ fn ax_tipo_base_valido(b: Texto) -> Booleano {
     se b == "Json" { retorne verdadeiro; }
     se b == "Natural" { retorne verdadeiro; }
     se b == "ProvaPortao" { retorne verdadeiro; }
+    se b == "Resultado" { retorne verdadeiro; }
     retorne falso;
 }
 
@@ -154,6 +170,55 @@ fn ax_fim_ate_ponto_e_virgula(toks: Lista[Texto], pos: Inteiro) -> Inteiro {
 
 fn ax_eh_tipo_confiavel(t: Texto) -> Booleano {
     retorne t == "Texto" || t == "Inteiro" || t == "Booleano" || t == "Lista" || t == "Registro";
+}
+
+fn ax_coletar_funcoes(toks: Lista[Texto]) -> Lista[Texto] {
+    let n: Inteiro = lista_tamanho(toks);
+    mut out: Lista[Texto] = [];
+    para i em intervalo(0, n) {
+        se i + 2 < n {
+            let t0: Texto = texto(lista_obter(toks, i));
+            let t1: Texto = texto(lista_obter(toks, i + 1));
+            let t2: Texto = texto(lista_obter(toks, i + 2));
+            se (t0 == "fn" || t0 == "operador" || t0 == "operator") && t2 == "(" {
+                out = lista_adicionar(out, t1);
+            }
+        }
+    }
+    retorne out;
+}
+
+fn ax_eh_palavra_chave_chamada(t: Texto) -> Booleano {
+    se t == "se" || t == "if" || t == "senao" || t == "else" { retorne verdadeiro; }
+    se t == "para" || t == "for" || t == "enquanto" || t == "while" { retorne verdadeiro; }
+    se t == "retorne" || t == "return" || t == "fn" || t == "operador" || t == "operator" { retorne verdadeiro; }
+    se t == "imprimir" || t == "print" || t == "arena" || t == "extern" || t == "externo" { retorne verdadeiro; }
+    retorne falso;
+}
+
+fn ax_verificar_chamadas(toks: Lista[Texto]) -> Unit {
+    let fns: Lista[Texto] = ax_coletar_funcoes(toks);
+    let n: Inteiro = lista_tamanho(toks);
+    para i em intervalo(0, n) {
+        se i + 1 < n {
+            let t: Texto = texto(lista_obter(toks, i));
+            let nxt: Texto = texto(lista_obter(toks, i + 1));
+            se nxt == "(" && tamanho_texto(t) > 0 && subtexto(t, 0, 2) != "S:" && subtexto(t, 0, 2) != "F:" {
+                let c0: Inteiro = codigo_caractere(t, 0);
+                let eh_id: Booleano = (c0 >= 65 && c0 <= 90) || (c0 >= 97 && c0 <= 122) || c0 == 95;
+                mut prev_tok: Texto = "";
+                se i > 0 {
+                    prev_tok = texto(lista_obter(toks, i - 1));
+                }
+                se eh_id && prev_tok != "." && prev_tok != "fn" && prev_tok != "operador" && prev_tok != "operator" {
+                    se !ax_eh_palavra_chave_chamada(t) && !ax_eh_builtin_simples(t) && !ax_tem_token(fns, t) {
+                        falhar("[AXIA-E1001] simbolo indefinido: funcao '" + t + "' nao declarada");
+                    }
+                }
+            }
+        }
+    }
+    retorne;
 }
 
 fn ax_verificar_proveniencia(toks: Lista[Texto]) -> Unit {

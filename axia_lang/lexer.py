@@ -49,7 +49,11 @@ KEYWORDS: Dict[str, str] = {
     "senao": "ELSE", "else": "ELSE",
     "para": "FOR", "for": "FOR",
     "em": "IN", "in": "IN",
+    "enquanto": "WHILE", "while": "WHILE",
     "retorne": "RETURN", "return": "RETURN",
+    # memoria e FFI
+    "arena": "ARENA",
+    "extern": "EXTERN",
     # booleanos
     "verdadeiro": "TRUE", "true": "TRUE",
     "falso": "FALSE", "false": "FALSE",
@@ -190,7 +194,7 @@ def tokenize(source: str) -> List[Token]:
                 raise AxiaLexError("string literal nao fechada", start_line, start_col, src_line(start_line))
             tokens.append(Token("STRING", "".join(out), start_line, start_col, src_line(start_line)))
             continue
-        # número (com sufixo de unidade opcional)
+        # número (com notação científica 1e-3 e sufixo de unidade opcional)
         if c.isdigit():
             start = i
             start_col = col_of(i)
@@ -199,6 +203,14 @@ def tokenize(source: str) -> List[Token]:
                 if source[i] == "." and (i + 1 >= n or not source[i + 1].isdigit()):
                     break
                 i += 1
+            if i < n and source[i] in ("e", "E"):
+                j = i + 1
+                if j < n and source[j] in ("+", "-"):
+                    j += 1
+                if j < n and source[j].isdigit():
+                    i = j
+                    while i < n and source[i].isdigit():
+                        i += 1
             # sufixo de unidade (s/ms/KiB/MiB/GB/MB)
             for suf in ("KiB", "MiB", "GiB", "GB", "MB", "ms", "s"):
                 if source.startswith(suf, i):
@@ -241,7 +253,7 @@ def parse_number(lexeme: str):
             unit = suf
             lexeme = lexeme[: -len(suf)]
             break
-    val = float(lexeme) if "." in lexeme else int(lexeme)
+    val = float(lexeme) if ("." in lexeme or "e" in lexeme or "E" in lexeme) else int(lexeme)
     if unit == "KiB":
         return int(val * 1024)
     if unit == "MiB":

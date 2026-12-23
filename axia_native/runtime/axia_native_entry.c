@@ -95,20 +95,50 @@ static void append_quoted(char *cmd, size_t cap, const char *arg) {
     if (n + 1 < cap) { cmd[n++] = '"'; cmd[n++] = ' '; cmd[n] = '\0'; }
 }
 
-static int run_zig_compile(const char *zig, const char *cfile, const char *exe, const char *runtime_inc) {
-    char *argv[16];
+static int run_zig_compile(const char *zig, const char *cfile, const char *exe, const char *runtime_inc, const char *c_src) {
+    char *argv[32];
+    char lib_bufs[12][64];
+    int n_libs = 0;
     int k = 0;
     int rc;
     argv[k++] = (char *)zig;
     argv[k++] = "cc";
-    argv[k++] = "-O2";
+    argv[k++] = "-Os";
     argv[k++] = "-s";
     argv[k++] = "-std=c99";
+    argv[k++] = "-ffunction-sections";
+    argv[k++] = "-fdata-sections";
+    argv[k++] = "-Wl,--gc-sections";
     argv[k++] = "-I";
     argv[k++] = (char *)runtime_inc;
     argv[k++] = "-o";
     argv[k++] = (char *)exe;
     argv[k++] = (char *)cfile;
+#ifdef _WIN32
+    if (c_src) {
+        const char *p = strstr(c_src, "/* AXIA-LINK:");
+        if (p) {
+            const char *end = strstr(p, "*/");
+            p += 13;
+            while (end && p < end && n_libs < 12) {
+                while (p < end && (*p == ' ' || *p == '\t')) p++;
+                if (p >= end) break;
+                {
+                    const char *q = p;
+                    size_t len;
+                    while (q < end && *q != ' ' && *q != '\t') q++;
+                    len = (size_t)(q - p);
+                    if (len > 2 && len < 63 && p[0] == '-' && p[1] == 'l') {
+                        memcpy(lib_bufs[n_libs], p, len);
+                        lib_bufs[n_libs][len] = '\0';
+                        argv[k++] = lib_bufs[n_libs++];
+                    }
+                    p = q;
+                }
+            }
+        }
+    }
+#endif
     argv[k] = NULL;
     rc = AX_SPAWNV(zig, argv);
     return rc;
@@ -176,7 +206,7 @@ static int cmd_run(int argc, char **argv) {
     }
     write_file_all(cfile, c);
     zig = find_zig(argv[0]);
-    rc = run_zig_compile(zig, cfile, exefile, runtime_inc);
+    rc = run_zig_compile(zig, cfile, exefile, runtime_inc, c);
     if (rc != 0) {
         fprintf(stderr, "axia_native: falha ao compilar C99 nativo (rc=%d, zig=%s)\n", rc, zig);
         remove(cfile);

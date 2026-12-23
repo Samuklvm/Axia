@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any, List, Optional
 
 from .ast_nodes import (
-    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, AtmosferaDecl, BinOp, Block,
-    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Hole, Ident, IfStmt,
+    ActionDecl, ActionRef, ActionStmt, Annotation, ArenaStmt, AssignStmt, AtmosferaDecl, BinOp, Block,
+    Call, CallArg, CastExpr, ConstDecl, Expr, ExprStmt, ExternFnDecl, FnDecl, ForStmt, Hole, Ident, IfStmt,
     ImportDecl, LetStmt, ListLiteral, Literal, Member, ObjectEntry, Param,
     Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
     TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
-    ViewDecl, ViewElement, ViewParam,
+    ViewDecl, ViewElement, ViewParam, WhileStmt,
 )
 from .lexer import (
     KEYWORDS, PORTAL_ELEMENT_ALIASES, PORTAL_KEYWORDS, Token, parse_number, tokenize,
@@ -84,6 +84,9 @@ class Parser:
                 prog.types.append(self.parse_type_alias())
             elif self.at("CONST"):
                 prog.consts.append(self.parse_const())
+            elif self.at("EXTERN"):
+                for ext in self.parse_extern():
+                    prog.externs.append(ext)
             elif self.at("AT", "FN"):
                 prog.functions.append(self.parse_fn())
             elif self.at("IDENT") and self.cur.value == "portal":
@@ -252,6 +255,52 @@ class Parser:
         return TypeExpr(**self._span(start), base=base, params=params,
                         provenance=provenance, resources=resources)
 
+    # ----------------------------- extern "C" FFI -----------------------------
+    def _parse_extern_sig(self, abi: str, link_lib: Optional[str]) -> ExternFnDecl:
+        start = self.cur
+        self.expect("FN")
+        name = self.expect("IDENT", "nome da funcao extern").value
+        self.expect("LPAREN")
+        params: List[Param] = []
+        if not self.at("RPAREN"):
+            while True:
+                ptok = self.cur
+                pname = self.expect("IDENT", "nome do parametro").value
+                self.expect("COLON")
+                ptype = self.parse_type_expr()
+                params.append(Param(**self._span(ptok), name=pname, type_expr=ptype))
+                if not self.match("COMMA"):
+                    break
+                if self.at("RPAREN"):
+                    break
+        self.expect("RPAREN")
+        ret: Optional[TypeExpr] = None
+        if self.match("ARROW"):
+            ret = self.parse_type_expr()
+        self.expect("SEMI")
+        return ExternFnDecl(**self._span(start), name=name, abi=abi, link_lib=link_lib,
+                            params=params, return_type=ret)
+
+    def parse_extern(self) -> List[ExternFnDecl]:
+        self.expect("EXTERN")
+        abi = "C"
+        if self.at("STRING"):
+            abi = self.advance().value
+        link_lib: Optional[str] = None
+        if self.match("LPAREN"):
+            link_lib = self.expect("STRING", "nome da biblioteca nativa").value
+            self.expect("RPAREN")
+        out: List[ExternFnDecl] = []
+        if self.match("LBRACE"):
+            while not self.at("RBRACE"):
+                if self.at("EOF"):
+                    raise AxiaParseError("bloco extern sem '}'", self.cur)
+                out.append(self._parse_extern_sig(abi, link_lib))
+            self.expect("RBRACE")
+        else:
+            out.append(self._parse_extern_sig(abi, link_lib))
+        return out
+
     # ----------------------------- funções -----------------------------
     def parse_fn(self) -> FnDecl:
         start = self.cur
@@ -323,6 +372,16 @@ class Parser:
             it = self.parse_expr()
             body = self.parse_block()
             return ForStmt(**self._span(tok), var=var, iterable=it, body=body)
+        if self.at("WHILE"):
+            tok = self.advance()
+            cond = self.parse_expr()
+            body = self.parse_block()
+            return WhileStmt(**self._span(tok), cond=cond, body=body)
+        if self.at("ARENA"):
+            tok = self.advance()
+            aname = self.expect("IDENT", "nome da arena").value
+            body = self.parse_block()
+            return ArenaStmt(**self._span(tok), name=aname, body=body)
         if self.at("RETURN"):
             tok = self.advance()
             val = None
@@ -429,6 +488,11 @@ class Parser:
                 args = self.parse_call_args()
                 self.expect("RPAREN")
                 expr = Call(**self._span(lp), callee=expr, args=args)
+                continue
+            if self.at("AS"):
+                as_tok = self.advance()
+                target_t = self.parse_type_expr()
+                expr = CastExpr(**self._span(as_tok), expr=expr, target_type=target_t)
                 continue
             break
         return expr

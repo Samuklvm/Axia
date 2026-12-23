@@ -16,12 +16,12 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .ast_nodes import (
-    ActionDecl, ActionRef, ActionStmt, Annotation, AssignStmt, BinOp, Block,
-    Call, CallArg, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt, Hole, Ident, IfStmt,
+    ActionDecl, ActionRef, ActionStmt, Annotation, ArenaStmt, AssignStmt, BinOp, Block,
+    Call, CallArg, CastExpr, ConstDecl, Expr, ExprStmt, ExternFnDecl, FnDecl, ForStmt, Hole, Ident, IfStmt,
     LetStmt, ListLiteral, Literal, Member, Node, ObjectEntry, Paren,
     PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
     TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
-    ViewDecl, ViewElement,
+    ViewDecl, ViewElement, WhileStmt,
 )
 
 _UNSET = object()
@@ -29,18 +29,51 @@ _UNSET = object()
 
 class AxiaStaticError(Exception):
     error_kind = "AxiaStaticError"
+    error_code = "AXIA-E1000"
 
-    def __init__(self, message: str, node: Optional[Node] = None) -> None:
+    def __init__(self, message: str, node: Optional[Node] = None, *,
+                 source_name: str = "<input>", error_code: Optional[str] = None) -> None:
         self.message = message
         self.node = node
+        self.source_name = source_name or "<input>"
+        if error_code:
+            self.error_code = error_code
         line = getattr(node, "line", 0)
         col = getattr(node, "col", 0)
         source_line = getattr(node, "source_line", "")
         pointer = (" " * max(col - 1, 0)) + "^" if col else ""
-        loc = f" (linha {line}, coluna {col})" if line else ""
-        self.formatted = (f"{self.error_kind}: {message}{loc}\n"
+        loc = f" ({self.source_name}:{line}:{col} / linha {line}, coluna {col})" if line else ""
+        self.formatted = (f"[{self.error_code}] {self.error_kind}: {message}{loc}\n"
                           f"  {source_line.rstrip()}\n  {pointer}").rstrip()
         super().__init__(self.formatted)
+
+
+def _levenshtein(a: str, b: str) -> int:
+    if a == b:
+        return 0
+    if not a:
+        return len(b)
+    if not b:
+        return len(a)
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        curr = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            curr[j] = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+        prev = curr
+    return prev[-1]
+
+
+def suggest_similar(name: str, candidates: Set[str] | List[str], max_dist: int = 2) -> List[str]:
+    scored: List[Tuple[int, str]] = []
+    lo = name.lower()
+    for c in sorted(set(candidates)):
+        d = _levenshtein(lo, c.lower())
+        if 0 < d <= max_dist:
+            scored.append((d, c))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [c for _, c in scored[:3]]
 
 
 class AxiaProvenanceError(AxiaStaticError):
@@ -179,7 +212,7 @@ class TypeChecker:
         "memoria_verbatim", "fluxo_delta", "atrator", "portao", "ponte",
         "IntentDeltaParser", "ProvaPortao", "TaintGuard",
         "janela", "portal", "rede", "sistema", "semver", "registro",
-        "gen6", "forge", "media",
+        "gen6", "forge", "media", "win32",
     }
     SLOTS_REGISTRO = ("cortex", "reasoner", "memoria", "codec", "ferramentas")
     NO_MUL_BUILTIN_METHODS = {
@@ -192,14 +225,31 @@ class TypeChecker:
         "afirmar", "relatorio", "imprimir", "contem", "nao_contem",
     }
 
-    def __init__(self) -> None:
+    GLOBAL_BUILTINS = {
+        "afirmar", "relatorio", "imprimir", "print", "carregar_features",
+        "gerar_consultas", "referencia_l1_bruta", "carregar_corpus_mini_trusted",
+        "carregar_corpus_mini_untrusted", "criar_consulta", "contem", "nao_contem",
+        "contem_literal", "texto", "inteiro", "real", "f64", "f32", "formatar_f64",
+        "formatar_real", "sanitizar_texto", "json_campo", "json_escapar", "json_obj",
+        "json_lista", "json_inserir", "json_valor_bruto", "json_mesclar", "json_itens",
+        "json_chaves", "json_tem_campo", "subtexto", "substituir", "termina_com",
+        "minusculo", "indice_de", "dividir", "tamanho_texto", "lista_obter",
+        "lista_tamanho", "lista_adicionar", "intervalo", "codigo_caractere",
+        "caractere_codigo", "blake3_texto", "falhar", "argumentos", "comeca_com",
+        "formatar_gb",
+    }
+
+    def __init__(self, source_name: str = "<input>") -> None:
+        self.source_name = source_name or "<input>"
         self.aliases: Dict[str, TypeExpr] = {}
         self.functions: Dict[str, FnDecl] = {}
+        self.externs: Dict[str, Any] = {}
         self.scopes: List[Dict[str, TypeInfo]] = []
         self.mutable: List[Dict[str, bool]] = []
         self.linear: Dict[str, LinearInfo] = {}
         self.current_no_mul = False
         self.current_fn: Optional[FnDecl] = None
+        self.current_return_type: Optional[TypeInfo] = None
         self.portal_state_types: Dict[str, TypeInfo] = {}
         self.report = {
             "provenance_checked": 0, "linear_capabilities_checked": 0,
@@ -358,8 +408,8 @@ class TypeChecker:
             return target  # buraco de sintese ?? compativel com qualquer tipo esperado
         # comparação de bases (aliases já resolvidos)
         if target.base != source.base:
-            # Inteiro aceita literal int; Real aceita int; Numero fallback
-            if {target.base, source.base} <= {"Inteiro", "Real"}:
+            # Inteiro/i64 e Real/f64/f32 são compatíveis numericamente
+            if {target.base, source.base} <= {"Inteiro", "i64", "Real", "f64", "f32"}:
                 return target
             raise AxiaTypeError(
                 f"tipos incompativeis em {context}: esperado {target.describe()}, recebido {source.describe()}", node)
@@ -378,6 +428,10 @@ class TypeChecker:
         # valida aliases
         for ta in program.types:
             self.resolve_type(ta.type_expr)
+        for ext in getattr(program, "externs", []) or []:
+            if ext.name in self.externs:
+                raise AxiaTypeError(f"extern duplicado: {ext.name}", ext)
+            self.externs[ext.name] = ext
         for fn in program.functions:
             if fn.name in self.functions:
                 raise AxiaTypeError(f"funcao duplicada: {fn.name}", fn)
@@ -943,7 +997,8 @@ class TypeChecker:
         self.current_no_mul = self.is_no_mul_fn(fn)
         self.linear = {}
         self.push_scope()
-        pt, _rt = fn_types[fn.name]
+        pt, rt = fn_types[fn.name]
+        self.current_return_type = rt
         for p, t in zip(fn.params, pt):
             self.bind(p.name, t, mutable=False)
         self.check_block(fn.body)
@@ -955,6 +1010,7 @@ class TypeChecker:
         self.pop_scope()
         self.current_no_mul = False
         self.current_fn = None
+        self.current_return_type = None
 
     def check_block(self, block: Block) -> Optional[TypeInfo]:
         self.push_scope()
@@ -1016,9 +1072,18 @@ class TypeChecker:
             self.check_block(st.body)
             self.pop_scope()
             return None
+        if isinstance(st, WhileStmt):
+            self.infer_expr(st.cond, {})
+            self.check_block(st.body)
+            return None
+        if isinstance(st, ArenaStmt):
+            self.check_block(st.body)
+            return None
         if isinstance(st, ReturnStmt):
             if st.value is not None:
-                self.infer_expr(st.value, {})
+                rt = self.infer_expr(st.value, {})
+                if self.current_return_type is not None and self.current_return_type.base != "Unit":
+                    self.check_assignable(self.current_return_type, rt, st, f"retorno de {self.current_fn.name if self.current_fn else '<fn>'}")
             return None
         if isinstance(st, ExprStmt):
             return self.infer_expr(st.expr, {})
@@ -1118,6 +1183,10 @@ class TypeChecker:
             if ot.base == "Namespace":
                 return TypeInfo("Namespace", provenance="trusted")
             raise AxiaTypeError(f"membro '{expr.name}' invalido em {ot.describe()}", expr)
+        if isinstance(expr, CastExpr):
+            src_t = self.infer_expr(expr.expr, ctx)
+            tgt = self.resolve_type(expr.target_type)
+            return tgt.with_provenance(src_t.provenance or "trusted")
         if isinstance(expr, Call):
             return self.infer_call(expr, ctx)
         raise AxiaTypeError(f"expressao nao suportada: {type(expr).__name__}", expr)
@@ -1155,6 +1224,18 @@ class TypeChecker:
                 at = self.infer_expr(bound[p.name], ctx)
                 self.check_assignable(param_types[p.name], at, call, f"chamada {fn.name}({p.name})")
             return self.resolve_type(fn.return_type) if fn.return_type is not None else TypeInfo("Unit")
+        # chamada de extern "C" declarada no programa
+        if isinstance(call.callee, Ident) and call.callee.name in self.externs:
+            ext = self.externs[call.callee.name]
+            if len(pos) != len(ext.params):
+                raise AxiaTypeError(
+                    f"extern {ext.name}: esperado {len(ext.params)} argumento(s), recebido {len(pos)}",
+                    call, source_name=self.source_name, error_code="AXIA-E1002",
+                )
+            for p, a_expr in zip(ext.params, pos):
+                at = self.infer_expr(a_expr, ctx)
+                self.check_assignable(self.resolve_type(p.type_expr), at, call, f"chamada extern {ext.name}({p.name})")
+            return self.resolve_type(ext.return_type) if ext.return_type is not None else TypeInfo("Unit")
         # builtins globais
         if isinstance(call.callee, Ident):
             name = call.callee.name
@@ -1350,6 +1431,26 @@ class TypeChecker:
                     self.infer_expr(a.value, ctx)
                 return TypeInfo("Booleano", provenance="trusted")
             raise AxiaTypeError(f"metodo desconhecido de registro: {method}", call)
+        if ns == "win32":
+            for a in call.args:
+                self.infer_expr(a.value, ctx)
+            if method in ("ram_total_mb", "ram_usada_mb", "ram_livre_mb", "ram_uso_pct",
+                          "cpu_uso_pct", "processo_ram_kb", "processo_privada_kb",
+                          "temperatura_cpu_f64", "sensor_valor"):
+                return TypeInfo("f64", provenance="trusted")
+            if method in ("cpu_nucleos", "pid_atual", "timestamp_ms"):
+                return TypeInfo("Inteiro", provenance="trusted")
+            if method in ("trim_working_set", "sensor_ok", "escrever_pipe_json"):
+                return TypeInfo("Booleano", provenance="trusted")
+            if method == "listar_processos":
+                return TypeInfo("Lista", provenance="trusted",
+                                params=[TypeParam(kind="type", type=TypeExpr(base="Texto", provenance="trusted"))])
+            if method == "temperatura_cpu_c":
+                return TypeInfo("Texto", provenance="trusted")
+            if method == "dormir_ms":
+                return TypeInfo("Unit", provenance="trusted")
+            raise AxiaTypeError(f"metodo desconhecido de win32: {method}", call,
+                                source_name=self.source_name, error_code="AXIA-E1001")
         if ns in ("gen6", "forge", "media"):
             for a in call.args:
                 self.infer_expr(a.value, ctx)
@@ -1546,11 +1647,30 @@ class TypeChecker:
             for a in args:
                 self.infer_expr(a, ctx)
             return TypeInfo("Booleano", provenance="trusted")
+        if name in ("real", "f64", "f32"):
+            args = _pos_args(call)
+            if len(args) != 1:
+                raise AxiaTypeError(f"{name} espera 1 argumento", call)
+            self.infer_expr(args[0], ctx)
+            return TypeInfo("f32" if name == "f32" else "f64", provenance="trusted")
+        if name in ("formatar_f64", "formatar_real"):
+            args = _pos_args(call)
+            if len(args) != 2:
+                raise AxiaTypeError(f"{name} espera (valor, casas)", call)
+            for a in args:
+                self.infer_expr(a, ctx)
+            return TypeInfo("Texto", provenance="trusted")
         if name == "formatar_gb":
             for a in call.args:
                 self.infer_expr(a.value, ctx)
             return TypeInfo("Texto", provenance="trusted")
-        raise AxiaTypeError(f"funcao global desconhecida: {name}", call)
+        cands = set(self.functions.keys()) | set(self.externs.keys()) | set(self.GLOBAL_BUILTINS)
+        sugs = suggest_similar(name, cands, max_dist=2)
+        hint = f" (voce quis dizer: {', '.join(sugs)}?)" if sugs else ""
+        raise AxiaTypeError(
+            f"funcao desconhecida '{name}'{hint}", call,
+            source_name=self.source_name, error_code="AXIA-E1001",
+        )
 
     def _infer_taint_call(self, method: str, call: Call, ctx: Dict[str, Any]) -> TypeInfo:
         if method in ("bloquear", "submeter"):
@@ -1791,5 +1911,5 @@ class TypeChecker:
         return t
 
 
-def check_program(program: Program) -> Dict[str, Any]:
-    return TypeChecker().check_program(program)
+def check_program(program: Program, *, source_name: str = "<input>") -> Dict[str, Any]:
+    return TypeChecker(source_name=source_name).check_program(program)

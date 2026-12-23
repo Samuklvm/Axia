@@ -24,7 +24,7 @@ PROGRAMS_DIR = NATIVE_DIR / "programs"
 BUILD_DIR = NATIVE_DIR / "build"
 RUNTIME_HEADER = RUNTIME_DIR / "axia_native.h"
 DEFAULT_ENTRY = "principais"
-DEFAULT_CFLAGS = ("-O2", "-s", "-std=c99")
+DEFAULT_CFLAGS = ("-Os", "-s", "-std=c99", "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections")
 MAX_THREADS = 6
 EXP030_OUT = REPO_ROOT / "experimentos" / "EXP-030-self-hosting-ddc" / "resultados" / "run_01"
 EXP030_SUMMARY = EXP030_OUT / "resultado_exp030_run_01.json"
@@ -146,6 +146,17 @@ def ensure_native_entry(build_dir: Optional[Any] = None, force: bool = False) ->
     return {"exe": str(exe), "built": True, "sha256": _sha256_file(exe)}
 
 
+def _extract_link_flags(c_source: str) -> List[str]:
+    flags: List[str] = []
+    for ln in c_source.splitlines()[:16]:
+        m = re.match(r"^\s*/\*\s*AXIA-LINK:\s*(.+?)\s*\*/\s*$", ln)
+        if m:
+            for tok in m.group(1).split():
+                if tok.startswith("-l") and tok not in flags:
+                    flags.append(tok)
+    return flags
+
+
 def compile_c_to_exe(c_source: str, out_exe: Any, *, build_dir: Optional[Any] = None,
                      extra_flags: Sequence[str] = ()) -> Dict[str, Any]:
     """Compila C99 Axia Native -> executável determinístico (`zig cc -O2 -s`)."""
@@ -156,7 +167,8 @@ def compile_c_to_exe(c_source: str, out_exe: Any, *, build_dir: Optional[Any] = 
     c_path = bdir / (out.stem + ".axia.c")
     c_path.write_text(c_source, encoding="utf-8", newline="\n")
     zig = zig_executable()
-    cmd = [zig, "cc", *DEFAULT_CFLAGS, *extra_flags, "-I", str(RUNTIME_DIR), "-o", str(out), str(c_path)]
+    link_flags = _extract_link_flags(c_source) if os.name == "nt" else []
+    cmd = [zig, "cc", *DEFAULT_CFLAGS, *extra_flags, "-I", str(RUNTIME_DIR), "-o", str(out), str(c_path), *link_flags]
     _run(cmd)
     return {
         "exe": str(out), "c_path": str(c_path),

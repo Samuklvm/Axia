@@ -20,6 +20,7 @@ fn ax_normalizar_fonte(src: Texto) -> Texto {
 fn compilar_texto(fonte: Texto) -> Texto {
     let norm: Texto = ax_normalizar_fonte(fonte);
     let toks: Lista[Texto] = ax_lex(norm);
+    ax_verificar_chamadas(toks);
     ax_verificar_proveniencia(toks);
     let digest: Texto = blake3_texto(norm);
     retorne ax_parse_programa(toks, digest);

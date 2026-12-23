@@ -1,0 +1,24 @@
+// std.win32 — Bindings declarativos nativos Windows (sensores, processos, CPU e RAM).
+// Uso: `importar std.win32;` e chamadas `win32.<funcao>(...)`.
+//
+// Funcoes disponiveis no runtime nativo:
+//   win32.ram_total_mb() -> f64
+//   win32.ram_usada_mb() -> f64
+//   win32.ram_livre_mb() -> f64
+//   win32.ram_uso_pct() -> f64
+//   win32.cpu_uso_pct() -> f64
+//   win32.cpu_nucleos() -> Inteiro
+//   win32.pid_atual() -> Inteiro
+//   win32.processo_ram_kb(pid: Inteiro) -> f64
+//   win32.processo_privada_kb(pid: Inteiro) -> f64
+//   win32.listar_processos(limite: Inteiro) -> Lista[Texto]
+//   win32.trim_working_set(pid: Inteiro) -> Booleano
+//   win32.temperatura_cpu_c() -> Texto          // "ok:<C>" ou "erro:<motivo>"
+//   win32.temperatura_cpu_f64() -> f64          // Celsius ou -1.0
+//   win32.sensor_ok(res: Texto) -> Booleano
+//   win32.sensor_valor(res: Texto) -> f64
+//   win32.dormir_ms(ms: Inteiro) -> Unit
+//   win32.timestamp_ms() -> Inteiro
+//   win32.escrever_pipe_json(pipe: Texto, json: Texto) -> Booleano
+
+importar std.win32;

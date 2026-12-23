@@ -64,6 +64,14 @@ fn ax_ler_ident_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto
     retorne [texto(i), acc];
 }
 
+fn ax_ler_frac_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto] {
+    se i < n && ax_eh_digito(codigo_caractere(s, i)) {
+        let ch: Texto = caractere_codigo(codigo_caractere(s, i));
+        retorne ax_ler_frac_rec(s, i + 1, n, acc + ch);
+    }
+    retorne [texto(i), acc];
+}
+
 fn ax_ler_num_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto] {
     se i < n && ax_eh_digito(codigo_caractere(s, i)) {
         let ch: Texto = caractere_codigo(codigo_caractere(s, i));
@@ -71,7 +79,8 @@ fn ax_ler_num_rec(s: Texto, i: Inteiro, n: Inteiro, acc: Texto) -> Lista[Texto] 
     }
     se i < n && codigo_caractere(s, i) == 46 {
         se i + 1 < n && ax_eh_digito(codigo_caractere(s, i + 1)) {
-            falhar("literal Real nao suportado no nucleo nativo");
+            let rf: Lista[Texto] = ax_ler_frac_rec(s, i + 1, n, acc + ".");
+            retorne [texto(lista_obter(rf, 0)), "F:" + texto(lista_obter(rf, 1))];
         }
     }
     retorne [texto(i), acc];

@@ -95,6 +95,7 @@ class Program(Node):
     consts: List["ConstDecl"] = None  # type: ignore[assignment]
     functions: List["FnDecl"] = None  # type: ignore[assignment]
     portals: List["PortalDecl"] = None  # type: ignore[assignment]
+    externs: List["ExternFnDecl"] = None  # type: ignore[assignment]
 
     def __post_init__(self):
         if self.imports is None:
@@ -107,6 +108,22 @@ class Program(Node):
             self.functions = []
         if self.portals is None:
             self.portals = []
+        if self.externs is None:
+            self.externs = []
+
+
+@dataclass
+class ExternFnDecl(Node):
+    """Declaração FFI nativa `extern "C" ["lib"] fn nome(params) -> Ret;`."""
+    name: str = ""
+    abi: str = "C"
+    link_lib: Optional[str] = None
+    params: List["Param"] = None  # type: ignore[assignment]
+    return_type: Optional[TypeExpr] = None
+
+    def __post_init__(self):
+        if self.params is None:
+            self.params = []
 
 
 @dataclass
@@ -209,6 +226,18 @@ class ForStmt(Stmt):
 
 
 @dataclass
+class WhileStmt(Stmt):
+    cond: "Expr" = None  # type: ignore[assignment]
+    body: Block = None  # type: ignore[assignment]
+
+
+@dataclass
+class ArenaStmt(Stmt):
+    name: str = ""
+    body: Block = None  # type: ignore[assignment]
+
+
+@dataclass
 class ReturnStmt(Stmt):
     value: Optional["Expr"] = None
 
@@ -216,6 +245,13 @@ class ReturnStmt(Stmt):
 @dataclass
 class ExprStmt(Stmt):
     expr: "Expr" = None  # type: ignore[assignment]
+
+
+@dataclass
+class CastExpr(Node):
+    """Conversão explícita `expr as f64` / `expr como i64`."""
+    expr: "Expr" = None  # type: ignore[assignment]
+    target_type: TypeExpr = None  # type: ignore[assignment]
 
 
 # ----------------------------- Expressions -----------------------------
