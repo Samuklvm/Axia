@@ -6,7 +6,7 @@
 
 ## 0. Orçamento fechado do organismo global — `200,0 MiB`
 
-O organismo Axia Geração 4 (Aria Studio + enxame de agentes + memória + codecs) opera dentro de um envelope fixo de **`200,0 MiB`** de memória residente, independente do modelo conectado:
+O organismo Axia Geração 4 (Mako Studio + enxame de agentes + memória + codecs) opera dentro de um envelope fixo de **`200,0 MiB`** de memória residente, independente do modelo conectado:
 
 | Componente do organismo | Orçamento | Base / contrato |
 | --- | ---: | --- |
@@ -30,7 +30,7 @@ O organismo Axia Geração 4 (Aria Studio + enxame de agentes + memória + codec
 - **Detector CUSUM inteiro:** `S_t = max(0, S_{t-1} + obs_t - drift)`; alarme quando `S_t ≥ threshold`. Em 200 trajetórias de 200 passos com mudança no passo 100, `0` falsos alarmes e atraso médio de detecção `≈ 2,3` passos (`0-MUL`).
 - **Classificador Bloom-4-gram INT8 (`2 KiB`):** filtro de `16.384` bits com 4 sondas por 4-grama, operações apenas de shift/XOR/AND. Em `EXP-017`: latência `≈ 0,0023 ms` por consulta (`< 2 ms`, disparo web automático), detecta `6/6` copycats SEO com `0` falsos positivos em benignos.
 - **Copy-Aware LogOdds-TD (`0-MUL`):** atualização inteira de log-odds `TD = reward + target/4 - pred`, desconto de `25%` quando `copy_flag=1`; em 200 trajetórias × 200 passos mantém calibração estável sem multiplicação.
-- **Hoare-style:** cada passo do enxame registra pré-condição (orçamento/taint), efeito (delta no DBSP) e pós-condição (auditoria Sheaf-⊢/VCode-Zero); a linha do tempo colapsável da Aria expõe os passos sem vazar notas internas no texto.
+- **Hoare-style:** cada passo do enxame registra pré-condição (orçamento/taint), efeito (delta no DBSP) e pós-condição (auditoria Sheaf-⊢/VCode-Zero); a linha do tempo colapsável da Mako expõe os passos sem vazar notas internas no texto.
 
 ### 1.2 `Plexus-⊢` — malha de provas conectivas (`EXP-017`, `EXP-019`)
 
@@ -85,7 +85,7 @@ O organismo Axia Geração 4 (Aria Studio + enxame de agentes + memória + codec
 
 ---
 
-## 3. Integração na Aria Studio (`aria/core/registro.ax`)
+## 3. Integração na Mako Studio (`mako/core/registro.ax`)
 
 Os 5 slots evolutivos permanecem (`cortex`, `reasoner`, `memoria`, `codec`, `ferramentas`) e os contratos anunciam os módulos Gen-4 validados:
 
@@ -95,7 +95,7 @@ Os 5 slots evolutivos permanecem (`cortex`, `reasoner`, `memoria`, `codec`, `fer
 - `codec`: `axia_vcode_zero`, `mls_diode_cell64b20ms`, `fovea_wcag_lut_1536b`, `bt_profile_132b`.
 - `ferramentas`: `plexus_proof_v1`, `hive_crdt_immuno_v1`, `kan_efe_dialectic_v1`.
 
-O catálogo `gen4_catalogo()` e a verificação `verificar_integracao_gen4()` ficam disponíveis no `.ax`, e a tela de novidades da Aria exibe as notas da Release em 4 idiomas.
+O catálogo `gen4_catalogo()` e a verificação `verificar_integracao_gen4()` ficam disponíveis no `.ax`, e a tela de novidades da Mako exibe as notas da Release em 4 idiomas.
 
 ---
 
@@ -132,4 +132,4 @@ O catálogo `gen4_catalogo()` e a verificação `verificar_integracao_gen4()` fi
 - `experimentos/EXP-020-kan-efe-dialectic/`
 - `experimentos/EXP-021-cic-hankel-rg/`
 - `experimentos/EXP-022-mls-diode-fovea-vcode-zero/`
-- `aria/core/registro.ax`, `aria/core/agente_aria.ax`, `aria/ui/aria_studio.ax`
+- `mako/core/registro.ax`, `mako/core/agente_mako.ax`, `mako/ui/mako_studio.ax`

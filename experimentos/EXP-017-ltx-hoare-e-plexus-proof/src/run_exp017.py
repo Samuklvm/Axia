@@ -119,7 +119,7 @@ def run_bloom_and_copycats(dll) -> dict:
     import numpy as np
     corpus = [
         "axia geracao quatro kernel nativo zero mul silicio auditavel",
-        "aria studio design editorial anti slop sem template generico",
+        "mako studio design editorial anti slop sem template generico",
         "confianca verificada com prova portao e taint guard local",
         "memoria verbatim delta bitemporal com rollback exato",
         "motor de inferencia proprio sem llama server usando axpkg",
@@ -139,7 +139,7 @@ def run_bloom_and_copycats(dll) -> dict:
     # 6 copycats SEO: imitam vocabulário/domínio, mas não são as páginas oficiais
     copycats = [
         "axia geracao quatro kernel nativo copia oficial baixe agora",
-        "aria studio design editorial template generico barato download",
+        "mako studio design editorial template generico barato download",
         "confianca verificada prova portao taint guard premium crack",
         "memoria verbatim delta bitemporal rollback exato pirateado",
         "motor de inferencia proprio sem llama server usando axpkg torrent",

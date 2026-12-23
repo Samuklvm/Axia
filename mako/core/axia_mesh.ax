@@ -1,0 +1,89 @@
+// Mako — Axia-Mesh MLS-Diode (v0.6.3, EXP-033) 100% em Axia (.ax)
+// Transporte criptografado real: X25519 (efêmero + identidade) + HKDF-BLAKE3 +
+// ChaCha20-Poly1305, frames fixos de 256 B com cadência de diode e chaff
+// indistinguível (anti-PromptEcho: 0 bits de vazamento de tamanho).
+importar axia.nucleo;
+
+const AXIA_MESH_VERSAO: Texto = "axia-mesh-mls-diode-v1";
+
+fn am_versao() -> Texto {
+    retorne AXIA_MESH_VERSAO;
+}
+
+fn am_transporte_status() -> Texto {
+    retorne gen6.mesh_api("GET", "/api/mesh/transport/status", "{}");
+}
+
+fn am_node_iniciar(corpo_json: Texto) -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/node/start", corpo_json);
+}
+
+fn am_node_parar() -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/node/stop", "{}");
+}
+
+fn am_pair_code() -> Texto {
+    retorne gen6.mesh_api("GET", "/api/mesh/pair/code", "{}");
+}
+
+fn am_pair_connect(corpo_json: Texto) -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/pair/connect", corpo_json);
+}
+
+fn am_rotate_epoch() -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/epoch/rotate", "{}");
+}
+
+fn am_diode(ativo: Booleano) -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/diode", json_obj("enabled", ativo));
+}
+
+fn am_ping(texto: Texto) -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/ping", json_obj("payload", texto));
+}
+
+fn am_delegate(consulta: Texto, delta_json: Texto) -> Texto {
+    se delta_json != "" {
+        retorne gen6.mesh_api("POST", "/api/mesh/delegate", json_obj("consulta", consulta, "delta", delta_json));
+    }
+    retorne gen6.mesh_api("POST", "/api/mesh/delegate", json_obj("consulta", consulta));
+}
+
+fn am_enviar(texto: Texto) -> Texto {
+    retorne gen6.mesh_api("POST", "/api/mesh/send", json_obj("payload", texto));
+}
+
+fn am_eh_rota_transporte(rota: Texto) -> Booleano {
+    se contem(rota, "/api/mesh/transport") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/node/") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/pair/") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/epoch/") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/diode") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/ping") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/delegate") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/mesh/send") {
+        retorne verdadeiro;
+    }
+    retorne falso;
+}
+
+fn am_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    se am_eh_rota_transporte(rota) {
+        retorne gen6.mesh_api(metodo, rota, corpo);
+    }
+    retorne "";
+}

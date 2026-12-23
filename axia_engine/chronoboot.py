@@ -16,10 +16,10 @@ DEFAULT_RING = 64
 
 
 def default_storage_dir() -> Path:
-    env = os.environ.get("ARIA_DATA_DIR", "").strip()
+    env = os.environ.get("MAKO_DATA_DIR", "").strip()
     if env:
         return Path(env) / "chronoboot"
-    return Path.cwd() / ".aria" / "desktop" / "chronoboot"
+    return Path.cwd() / ".mako" / "desktop" / "chronoboot"
 
 
 def _canon(obj: Any) -> str:
@@ -195,11 +195,11 @@ def _restaurar_sessao_arquivo(workdir: Any, extras: Dict[str, Any]) -> Dict[str,
     if not sid or linhas is None:
         return {"restaurada": False, "motivo": "snapshot sem metadados de sessão"}
     try:
-        env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+        env_data = os.environ.get("MAKO_DATA_DIR", "").strip()
         if env_data:
             sdir = Path(env_data) / "desktop" / "sessoes"
         else:
-            sdir = Path(str(workdir or ".")) / ".aria" / "desktop" / "sessoes"
+            sdir = Path(str(workdir or ".")) / ".mako" / "desktop" / "sessoes"
         sf = sdir / f"{sid}.jsonl"
         if not sf.exists():
             return {"restaurada": False, "motivo": "arquivo de sessão ausente"}
@@ -255,10 +255,10 @@ def chronoboot_api(metodo: str, rota: str, corpo: str = "", estado: Any = None, 
 
 def chronoboot_registrar(resposta: str, estado_hash: str, extras: Optional[Dict[str, Any]] = None,
                          workdir: Any = None) -> str:
-    env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+    env_data = os.environ.get("MAKO_DATA_DIR", "").strip()
     storage = None
     if not env_data and workdir:
-        storage = Path(str(workdir)) / ".aria" / "desktop" / "chronoboot"
+        storage = Path(str(workdir)) / ".mako" / "desktop" / "chronoboot"
     cb = ChronoBoot(storage_dir=storage)
     est: Dict[str, Any] = {"resposta": str(resposta)[:4000], "estado_hash": str(estado_hash)}
     if isinstance(extras, dict):

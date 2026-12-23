@@ -1,7 +1,7 @@
-"""Ponte Python do Aria Studio v0.6 (Gen-6): arquivos/Verbatim-Δ, pasta local,
+"""Ponte Python do Mako Studio v0.6 (Gen-6): arquivos/Verbatim-Δ, pasta local,
 imagem/Fovea-Aegis, artifacts reais auditados por @excelencia, status MX4,
-projetos/contexto, workers assíncronos de Sub-Arias (<= 6 threads), agendador
-leve do Aria Duet e persistência local de wallpaper.
+projetos/contexto, workers assíncronos de Sub-Makos (<= 6 threads), agendador
+leve do Mako Duet e persistência local de wallpaper.
 """
 from __future__ import annotations
 
@@ -29,16 +29,16 @@ _AGENDADOR: Dict[str, Any] = {"thread": None, "stop": None, "intervalo_s": None,
 
 
 def _data_dir(workdir: Any = None) -> Path:
-    env = os.environ.get("ARIA_DATA_DIR", "").strip()
+    env = os.environ.get("MAKO_DATA_DIR", "").strip()
     if env:
         return Path(env)
     if workdir is not None:
-        return Path(workdir) / ".aria"
-    return Path.cwd() / ".aria"
+        return Path(workdir) / ".mako"
+    return Path.cwd() / ".mako"
 
 
 def _db_path(workdir: Any = None) -> Path:
-    return resolver_dados(".aria/desktop/aria_core_db.json", workdir, para_escrita=True)
+    return resolver_dados(".mako/desktop/mako_core_db.json", workdir, para_escrita=True)
 
 
 def _load_json(text: str, default: Any) -> Any:
@@ -51,7 +51,7 @@ def _load_json(text: str, default: Any) -> Any:
 def _db_load(workdir: Any = None) -> Dict[str, Any]:
     p = _db_path(workdir)
     if not p.exists():
-        return {"schema": "aria_core_db_v05", "account": {}, "machines": [], "projects": [],
+        return {"schema": "mako_core_db_v05", "account": {}, "machines": [], "projects": [],
                 "threads": [], "messages": [], "duet_approvals": [], "duet_routines": [],
                 "duet_tasks": [], "duet_feed": []}
     return _load_json(p.read_text(encoding="utf-8"), {})
@@ -84,7 +84,7 @@ def _curated_artifacts() -> List[Dict[str, Any]]:
     root = Path(__file__).resolve().parents[1]
     items: List[Dict[str, Any]] = []
     specs = [
-        ("tri_guarda", "Tri-Guarda @cirurgico", ".ax", root / "aria" / "core" / "tri_guarda_cirurgico.ax", 6000),
+        ("tri_guarda", "Tri-Guarda @cirurgico", ".ax", root / "mako" / "core" / "tri_guarda_cirurgico.ax", 6000),
         ("mxfp4_wgsl", "MXFP4 WaveLUT · WGSL 0-MUL", ".wgsl", root / "axia_engine" / "shaders" / "mxfp4_wavelut.wgsl", 6000),
         ("teoria_gen6", "Teoria Axia Gen-6", ".md", root / "docs" / "teoria" / "12_arquitetura_axia_forge_k31.md", 8000),
     ]
@@ -268,7 +268,7 @@ def folder_index(body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
         p = next((c for c in cand if c.exists() and c.is_dir()), base / p)
     if not p.exists() or not p.is_dir():
         return {"ok": False, "erro": f"pasta nao encontrada: {raw}", "honesto": True}
-    skip = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build", ".aria", ".cache_models"}
+    skip = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build", ".mako", ".cache_models"}
     files: List[Dict[str, Any]] = []
     total_bytes = 0
     limit = 300
@@ -467,7 +467,7 @@ def forge_status(workdir: Any = None) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Projetos / contexto / workers assíncronos de Sub-Arias (<= 6)
+# Projetos / contexto / workers assíncronos de Sub-Makos (<= 6)
 # ---------------------------------------------------------------------------
 def project_create(body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
     nome = str(body.get("nome") or body.get("name") or "").strip()[:100]
@@ -533,7 +533,7 @@ def _verificacao_real(objetivo: str, workdir: Any = None) -> Dict[str, Any]:
     root = Path(__file__).resolve().parents[1]
     n_py = n_ax = n_test = 0
     _skip = {".venv", "venv", "__pycache__", "build", "dist", ".git", ".pytest_cache",
-             ".cache_models", ".aria", "node_modules"}
+             ".cache_models", ".mako", "node_modules"}
     try:
         for _dp, dirnames, filenames in os.walk(root):
             dirnames[:] = [d for d in dirnames if d not in _skip]
@@ -598,13 +598,13 @@ def _run_thread_job(tid: str, workdir: Any = None) -> None:
         msgs = db.get("messages") or []
         agora = _now_str()
         msgs.append({"id": "msg_" + uuid.uuid4().hex[:8], "thread_id": tid, "papel": "orchestrator",
-                     "conteudo": (f"Sub-Aria executar '{titulo}': etapa '{etapa_txt[:90]}' · verificador local "
+                     "conteudo": (f"Sub-Mako executar '{titulo}': etapa '{etapa_txt[:90]}' · verificador local "
                                   f"Tri-Guarda/@excelencia acionado (contexto do projeto: {instrucoes[:120] or 'padrão'})."),
-                     "via_orchestrator": True, "quando": agora, "de": "orchestrator", "para": "sub_aria"})
-        msgs.append({"id": "msg_" + uuid.uuid4().hex[:8], "thread_id": tid, "papel": "sub_aria",
+                     "via_orchestrator": True, "quando": agora, "de": "orchestrator", "para": "sub_mako"})
+        msgs.append({"id": "msg_" + uuid.uuid4().hex[:8], "thread_id": tid, "papel": "sub_mako",
                      "conteudo": (f"Etapa '{etapa_txt[:80]}' verificada. {ver['resumo']}. "
                                   f"Checklist atualizado; aguardando próxima etapa."),
-                     "via_orchestrator": False, "quando": agora, "de": "sub_aria", "para": "orchestrator"})
+                     "via_orchestrator": False, "quando": agora, "de": "sub_mako", "para": "orchestrator"})
         db["messages"] = msgs
         db["threads"] = db.get("threads") or []
         _db_save(db, workdir)
@@ -674,7 +674,7 @@ def thread_run(tid: str, workdir: Any = None) -> Dict[str, Any]:
             return {"ok": False, "erro": "limite de 6 workers simultaneos atingido", "workers_ativos": _ACTIVE_JOBS}
         _ACTIVE_JOBS += 1
         active = _ACTIVE_JOBS
-    t = threading.Thread(target=_run_thread_job, args=(tid, workdir), name=f"aria-subaria-{tid}", daemon=True)
+    t = threading.Thread(target=_run_thread_job, args=(tid, workdir), name=f"mako-submako-{tid}", daemon=True)
     t.start()
     _JOB_HISTORY.append({"thread_id": tid, "quando": _now_str()})
     return {"ok": True, "agendado": True, "thread_id": tid, "workers_ativos": active,
@@ -727,7 +727,7 @@ def duet_tick(workdir: Any = None) -> Dict[str, Any]:
                          "task_id": t.get("id"), "camada": 1})
     db["duet_tasks"] = tasks
     item = {"id": "feed_" + uuid.uuid4().hex[:8], "tipo": "info",
-            "titulo": "Varredura do Aria Duet",
+            "titulo": "Varredura do Mako Duet",
             "texto": (f"{len(ativas)} rotina(s) ativa(s) e {executadas} tarefa(s) Camada 1 verificadas localmente; "
                       f"{ver['resumo']}"),
             "quando": agora, "lido": False, "resultado": ver}
@@ -830,7 +830,7 @@ def duet_agendador_iniciar(base_url: str, intervalo_s: float = 15.0) -> str:
                            "intervalo_s": _AGENDADOR.get("intervalo_s"), "daemon": True}, ensure_ascii=False)
     stop_evt = threading.Event()
     t = threading.Thread(target=_scheduler_loop, args=(stop_evt, str(base_url or "http://127.0.0.1"), intervalo),
-                         name="aria-duet-scheduler", daemon=True)
+                         name="mako-duet-scheduler", daemon=True)
     _AGENDADOR.update({"thread": t, "stop": stop_evt, "intervalo_s": intervalo, "iniciado_em": _now_str(), "ticks": 0})
     t.start()
     return json.dumps({"ok": True, "iniciado": True, "intervalo_s": intervalo, "daemon": True,
@@ -855,7 +855,7 @@ def parar_agendadores() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Wallpaper local persistente em ARIA_DATA_DIR/wallpapers/
+# Wallpaper local persistente em MAKO_DATA_DIR/wallpapers/
 # ---------------------------------------------------------------------------
 def wallpaper_sync(data_url: str, nome: str = "", workdir: Any = None) -> str:
     wdir = _data_dir(workdir) / "wallpapers"
@@ -869,7 +869,7 @@ def wallpaper_sync(data_url: str, nome: str = "", workdir: Any = None) -> str:
                     p.unlink()
                 except Exception:
                     pass
-            return json.dumps({"ok": True, "removido": True, "diretorio": "ARIA_DATA_DIR/wallpapers"}, ensure_ascii=False)
+            return json.dumps({"ok": True, "removido": True, "diretorio": "MAKO_DATA_DIR/wallpapers"}, ensure_ascii=False)
         raw = data_url
         ext = "png"
         if raw.startswith("data:"):
@@ -889,7 +889,7 @@ def wallpaper_sync(data_url: str, nome: str = "", workdir: Any = None) -> str:
         fp.write_bytes(data)
         meta = {"arquivo": fp.name, "bytes": len(data), "nome": nome or fp.name,
                 "blake3": merkle_abt.blake3_hex(data), "salvo_em": _now_str(),
-                "diretorio": "ARIA_DATA_DIR/wallpapers"}
+                "diretorio": "MAKO_DATA_DIR/wallpapers"}
         meta_path.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         return json.dumps({"ok": True, **meta}, ensure_ascii=False)
     except Exception as exc:
@@ -900,7 +900,7 @@ def wallpaper_sync(data_url: str, nome: str = "", workdir: Any = None) -> str:
 # Conversas (/api/conversations) + dispatcher
 # ---------------------------------------------------------------------------
 def conversations_list(workdir: Any = None) -> Dict[str, Any]:
-    p = resolver_dados(".aria/desktop/sessoes/index.jsonl", workdir, para_escrita=False)
+    p = resolver_dados(".mako/desktop/sessoes/index.jsonl", workdir, para_escrita=False)
     convs = []
     if p.exists():
         for ln in p.read_text(encoding="utf-8").splitlines():

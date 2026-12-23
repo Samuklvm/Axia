@@ -1,4 +1,4 @@
-"""Memória Procedimental Persistente (v0.7.0 — ARIA_DATA_DIR/knowledge/).
+"""Memória Procedimental Persistente (v0.7.0 — MAKO_DATA_DIR/knowledge/).
 
 - `dossiers/`: cadernos completos de cada missão com fontes quarentenadas
   (`untrusted @ io.web`), opiniões contrastantes de fóruns, análises técnicas e
@@ -30,21 +30,21 @@ def _slugify(text: str) -> str:
     return s[:64] or "untitled"
 
 
-def _resolve_aria_data_dir(aria_data_dir: Optional[Path] = None) -> Path:
-    if aria_data_dir is not None:
-        return Path(aria_data_dir)
-    env = os.environ.get("ARIA_DATA_DIR", "").strip()
+def _resolve_mako_data_dir(mako_data_dir: Optional[Path] = None) -> Path:
+    if mako_data_dir is not None:
+        return Path(mako_data_dir)
+    env = os.environ.get("MAKO_DATA_DIR", "").strip()
     if env:
         return Path(env)
-    return Path.cwd() / ".aria"
+    return Path.cwd() / ".mako"
 
 
 class KnowledgeStore:
     """Armazena Dossiês, Playbooks, índice Verbatim-Δ/DBSP e regras @excelencia."""
 
-    def __init__(self, aria_data_dir: Optional[Path] = None) -> None:
-        self.aria_data_dir = _resolve_aria_data_dir(aria_data_dir)
-        self.root = self.aria_data_dir / "knowledge"
+    def __init__(self, mako_data_dir: Optional[Path] = None) -> None:
+        self.mako_data_dir = _resolve_mako_data_dir(mako_data_dir)
+        self.root = self.mako_data_dir / "knowledge"
         self.dossiers_dir = self.root / "dossiers"
         self.playbooks_dir = self.root / "playbooks"
         self.artifacts_dir = self.root / "artifacts"

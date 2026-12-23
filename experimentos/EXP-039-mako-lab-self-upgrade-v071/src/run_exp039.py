@@ -66,7 +66,7 @@ def _run_g1_mako_lab(work_dir: Path) -> Dict[str, Any]:
 
     cmd = "Estude por 23 horas formas novas de compactar o modelo sem perder 0% de capacidade"
     parsed = parse_mission_command(cmd)
-    runner = TimedMissionRunner(aria_data_dir=work_dir / ".aria")
+    runner = TimedMissionRunner(mako_data_dir=work_dir / ".mako")
     out = runner.run_mission(
         cmd,
         override_duration_s=180.0,
@@ -105,7 +105,7 @@ def _run_g2_intent_amplifier(work_dir: Path) -> Dict[str, Any]:
     from axia_research.knowledge_store import KnowledgeStore
     from mako.core.intent_amplifier import IntentAmplifier
 
-    ks = KnowledgeStore(aria_data_dir=work_dir / ".aria")
+    ks = KnowledgeStore(mako_data_dir=work_dir / ".mako")
     amp = IntentAmplifier(knowledge_store=ks)
     candidates = [
         {"title": "Busca instantânea por teclado", "description": "Filtro rápido por teclado com contraste WCAG AA e persistência JSONL."},
@@ -135,7 +135,7 @@ def _run_g3_self_upgrade(work_dir: Path) -> Dict[str, Any]:
         return {"ok": False, "erro": "Nenhum binário Edge/Chrome disponível"}
 
     repo = _init_sandbox_git_repo(work_dir / "sandbox_repo")
-    orch = SelfUpgradeOrchestrator(repo, aria_data_dir=work_dir / ".aria")
+    orch = SelfUpgradeOrchestrator(repo, mako_data_dir=work_dir / ".mako")
 
     # Patch com defeito proposital `transition: all` para validar o loop interno do Portão de Olhos
     rep = orch.run_upgrade(

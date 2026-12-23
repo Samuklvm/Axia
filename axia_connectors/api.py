@@ -203,10 +203,10 @@ def connectors_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None)
         if path.startswith("/api/connectors"):
             return _connectors_route(method, path, query, body, workdir)
         if path.startswith("/api/engineer"):
-            from aria.core import repo_engineer as RE  # type: ignore
+            from mako.core import repo_engineer as RE  # type: ignore
             return _json(RE.engineer_api(method, path, body, workdir=workdir))
         if path.startswith("/api/radar"):
-            from aria.core import proactive_radar as PR  # type: ignore
+            from mako.core import proactive_radar as PR  # type: ignore
             return _json(PR.radar_api(method, path, body, workdir=workdir))
         return _json({"ok": False, "erro": "rota desconhecida"})
     except Exception as exc:

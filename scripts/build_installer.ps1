@@ -1,10 +1,10 @@
-# Gera o instalador unico Windows (.exe) do Axia + Aria Studio via IExpress.
+# Gera o instalador unico Windows (.exe) do Axia + Mako Studio via IExpress.
 # Uso:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version 0.3.0-alpha
-# Saida padrao: dist\Axia-Aria-Setup-v<Version>.exe (dist/ e ignorado pelo git)
+# Saida padrao: dist\Axia-Mako-Setup-v<Version>.exe (dist/ e ignorado pelo git)
 param(
-    [string]$Version = "0.7.3",
+    [string]$Version = "0.7.4",
     [string]$OutFile = "",
     [string]$InstallDir = "",
     [string]$HotDir = "",
@@ -47,7 +47,7 @@ if (-not $SkipPip) {
     if ($LASTEXITCODE -ne 0) { throw "pip falhou no pywebview" }
 }
 
-Write-Host "[3/7] Copiando Axia + Aria Studio para o payload..."
+Write-Host "[3/7] Copiando Axia + Mako Studio para o payload..."
 function Copy-AppDir {
     param([string]$Name, [string[]]$ExcludeDirs)
     $src = Join-Path $Root $Name
@@ -68,7 +68,6 @@ function Copy-AppDir {
 }
 Copy-AppDir -Name "axia_lang" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "mako" -ExcludeDirs @("__pycache__", "tests", "build")
-Copy-AppDir -Name "aria" -ExcludeDirs @("__pycache__", "tests", "build")
 Copy-AppDir -Name "axia_research" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_connectors" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_engine" -ExcludeDirs @("__pycache__", "tests")
@@ -104,20 +103,19 @@ foreach ($f in @("README.md", "README.en.md", "README.zh-CN.md", "README.ja.md",
 }
 Set-Content -Path (Join-Path $Payload "app\INSTALLER_VERSION.txt") -Value ("Axia + Mako Studio v" + $Version) -Encoding Ascii
 
-Write-Host "[4/7] Compilando launchers nativos (axia.exe, mako.exe e aria.exe) com zig cc..."
+Write-Host "[4/7] Compilando launchers nativos (axia.exe e mako.exe) com zig cc..."
 $Zig = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $Zig)) { $Zig = $Py }
 & $Zig -m ziglang cc -O2 -municode -o (Join-Path $Payload "bin\axia.exe") (Join-Path $Root "scripts\installer_launcher_axia.c")
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar axia.exe" }
-& $Zig -m ziglang cc -O2 -municode "-Wl,--subsystem,windows" -o (Join-Path $Payload "bin\aria.exe") (Join-Path $Root "scripts\installer_launcher_aria.c")
-if ($LASTEXITCODE -ne 0) { throw "falha ao compilar aria.exe" }
-Copy-Item -Force (Join-Path $Payload "bin\aria.exe") (Join-Path $Payload "bin\mako.exe")
+& $Zig -m ziglang cc -O2 -municode "-Wl,--subsystem,windows" -o (Join-Path $Payload "bin\mako.exe") (Join-Path $Root "scripts\installer_launcher_mako.c")
+if ($LASTEXITCODE -ne 0) { throw "falha ao compilar mako.exe" }
 Remove-Item -Force (Join-Path $Payload "bin\*.pdb") -ErrorAction SilentlyContinue
 
-Write-Host "[5/7] Validando Python embutido + axia_lang/mako/aria/conectores antes de empacotar..."
+Write-Host "[5/7] Validando Python embutido + axia_lang/mako/conectores antes de empacotar..."
 $EmbPy = Join-Path $Payload "python\python.exe"
-& $EmbPy -c "import sys, axia_lang, mako, aria, axia_research, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Mako', mako.__version__, 'cofre', SecretVault().backend)"
-if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/aria/deps" }
+& $EmbPy -c "import sys, axia_lang, mako, axia_research, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Mako', mako.__version__, 'cofre', SecretVault().backend)"
+if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/mako/deps" }
 
 Write-Host "[6/7] Empacotando payload.zip e gerando SFX IExpress..."
 Copy-Item -Force (Join-Path $Root "scripts\installer_install.ps1") (Join-Path $Stage "install.ps1")
@@ -140,7 +138,7 @@ $Iex = Join-Path $env:TEMP "opencode\axia_iexpress_build"
 if (Test-Path $Iex) { Remove-Item -Recurse -Force $Iex }
 New-Item -ItemType Directory -Force -Path $Iex | Out-Null
 Copy-Item -Force (Join-Path $Stage "install.cmd"), (Join-Path $Stage "install.ps1"), $ZipOut $Iex
-$TargetExe = Join-Path $Iex "Axia-Aria-Setup.exe"
+$TargetExe = Join-Path $Iex "Axia-Mako-Setup.exe"
 $Sed = @(
     "[Version]",
     "Class=IEXPRESS",

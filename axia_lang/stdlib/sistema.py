@@ -16,19 +16,19 @@ from typing import Any, Dict, List
 import psutil
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AXIA_VERSION = "0.7.3"
+AXIA_VERSION = "0.7.4"
 
 
 
 
 # ---------------------------------------------------------------------------
-# v0.5 — isolamento obrigatório de dados (ARIA_DATA_DIR / ARIA_DB_PATH / ARIA_CONFIG_PATH)
+# v0.5 — isolamento obrigatório de dados (MAKO_DATA_DIR / MAKO_DB_PATH / MAKO_CONFIG_PATH)
 # ---------------------------------------------------------------------------
-ARIA_SETTINGS_DEFAULT = "aria_settings.json"
-ARIA_CORE_DB_REL = ".aria/desktop/aria_core_db.json"
+MAKO_SETTINGS_DEFAULT = "mako_settings.json"
+MAKO_CORE_DB_REL = ".mako/desktop/mako_core_db.json"
 
 
-def _env_aria(nome: str) -> str:
+def _env_mako(nome: str) -> str:
     try:
         return os.environ.get(nome, "").strip()
     except Exception:
@@ -45,9 +45,9 @@ def _workdir_inside_repo(workdir: Any) -> bool:
 
 
 def resolver_dados(caminho: str, workdir: Any = None, *, para_escrita: bool = False) -> Path:
-    """Resolve caminho de DADOS do app (.aria/... e aria_settings.json).
+    """Resolve caminho de DADOS do app (.mako/... e mako_settings.json).
 
-    Em testes automatizados (workdir dentro do repo + ARIA_* definidos) os dados
+    Em testes automatizados (workdir dentro do repo + MAKO_* definidos) os dados
     são redirecionados para fora do repositório. Workdirs temporários explícitos
     fora do repo continuam isolados naturalmente no próprio workdir.
     """
@@ -56,22 +56,22 @@ def resolver_dados(caminho: str, workdir: Any = None, *, para_escrita: bool = Fa
         return p
     rel = p.as_posix()
     wd = Path(str(workdir)).resolve() if workdir is not None else (REPO_ROOT.resolve() if False else Path.cwd().resolve())
-    data_like = (rel == ARIA_SETTINGS_DEFAULT or "aria_core_db" in rel
-                 or rel == ".aria" or rel.startswith(".aria/"))
+    data_like = (rel == MAKO_SETTINGS_DEFAULT or "mako_core_db" in rel
+                 or rel == ".mako" or rel.startswith(".mako/"))
     if _workdir_inside_repo(workdir):
-        cfg = _env_aria("ARIA_CONFIG_PATH")
-        db = _env_aria("ARIA_DB_PATH")
-        data = _env_aria("ARIA_DATA_DIR")
-        if rel == ARIA_SETTINGS_DEFAULT and cfg:
+        cfg = _env_mako("MAKO_CONFIG_PATH")
+        db = _env_mako("MAKO_DB_PATH")
+        data = _env_mako("MAKO_DATA_DIR")
+        if rel == MAKO_SETTINGS_DEFAULT and cfg:
             return Path(cfg)
-        if "aria_core_db" in rel and db:
+        if "mako_core_db" in rel and db:
             return Path(db)
-        if (rel == ".aria" or rel.startswith(".aria/")) and data:
+        if (rel == ".mako" or rel.startswith(".mako/")) and data:
             base = Path(data)
-            rest = rel[len(".aria/"):] if rel.startswith(".aria/") else ""
+            rest = rel[len(".mako/"):] if rel.startswith(".mako/") else ""
             return (base / rest) if rest else base
     if para_escrita or data_like:
-        # dados do app (.aria/... e aria_settings.json) nunca caem no fallback do repo real
+        # dados do app (.mako/... e mako_settings.json) nunca caem no fallback do repo real
         base_wd = Path(str(workdir)) if workdir is not None else wd
         return base_wd / p
     return resolver_caminho(str(caminho), workdir)
@@ -289,7 +289,7 @@ def criar_diretorio(caminho: str, workdir: Any = None) -> bool:
     try:
         p = Path(str(caminho))
         if not p.is_absolute() and _workdir_inside_repo(workdir) and (
-                p.as_posix() == ".aria" or p.as_posix().startswith(".aria/")):
+                p.as_posix() == ".mako" or p.as_posix().startswith(".mako/")):
             alvo = resolver_dados(str(caminho), workdir, para_escrita=True)
             alvo.mkdir(parents=True, exist_ok=True)
             return True
@@ -306,9 +306,9 @@ def criar_diretorio(caminho: str, workdir: Any = None) -> bool:
 def baixar_arquivo(url: str, destino: str, timeout: float = 60.0, workdir: Any = None) -> bool:
     """Conector minimo de atualizacao: baixa asset oficial da Release (allowlist estrita)."""
     u = str(url or "").strip()
-    if not u.startswith(UPDATE_URL_PREFIX):
+    if not u.lower().startswith(UPDATE_URL_PREFIX.lower()):
         return False
-    if os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+    if os.environ.get("MAKO_WEB_OFFLINE", "") == "1":
         return False
     base = _base_update(workdir)
     p = Path(str(destino))
@@ -365,7 +365,7 @@ def sha256_arquivo(caminho: str, workdir: Any = None) -> str:
 
 
 def iniciar_atualizador_instalado(caminho_exe: str, workdir: Any = None) -> bool:
-    """Agenda o instalador oficial (SFX) em segundo plano; o instalador fecha o app e reabre."""
+    """Extrai e executa o instalador oficial (SFX) em segundo plano sem janela CMD; reabre o Mako Studio."""
     if modo_instalacao(workdir) != "instalado":
         return False
     try:
@@ -381,12 +381,46 @@ def iniciar_atualizador_instalado(caminho_exe: str, workdir: Any = None) -> bool
         env["AXIA_INSTALL_SILENT"] = "1"
         env["AXIA_INSTALL_NO_PATH"] = "1"
         env["AXIA_INSTALL_RELAUNCH"] = "1"
-        flags = 0
         if os.name == "nt":
-            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        cmd = f'timeout /t 2 /nobreak >nul & start "" "{exe}"'
-        subprocess.Popen(["cmd.exe", "/c", cmd], cwd=str(install_dir), env=env,
-                         creationflags=flags, close_fds=True)
+            import tempfile
+            tmp_root = Path(tempfile.gettempdir())
+            ext_dir = tmp_root / f"mako_self_update_{int(time.time())}"
+            helper = tmp_root / f"mako_self_update_{int(time.time())}.ps1"
+            exe_esc = str(exe).replace("'", "''")
+            ext_esc = str(ext_dir).replace("'", "''")
+            inst_esc = str(install_dir).replace("'", "''")
+            ps_script = "\r\n".join([
+                "$ErrorActionPreference = 'SilentlyContinue'",
+                "Start-Sleep -Milliseconds 1500",
+                f"$inst = '{inst_esc}'",
+                f"$exe = '{exe_esc}'",
+                f"$ext = '{ext_esc}'",
+                "$env:AXIA_INSTALL_DIR = $inst",
+                "$env:AXIA_INSTALL_SILENT = '1'",
+                "$env:AXIA_INSTALL_NO_PATH = '1'",
+                "$env:AXIA_INSTALL_RELAUNCH = '1'",
+                "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith(($inst.TrimEnd('\\') + '\\').ToLower()) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }",
+                "Start-Sleep -Milliseconds 600",
+                "New-Item -ItemType Directory -Force -Path $ext | Out-Null",
+                "$p = Start-Process -FilePath $exe -ArgumentList '/C','/Q',(\"/T:\" + $ext) -WindowStyle Hidden -Wait -PassThru",
+                "if (Test-Path (Join-Path $ext 'install.ps1')) {",
+                "  & powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File (Join-Path $ext 'install.ps1')",
+                "}",
+                "Remove-Item -Recurse -Force $ext",
+                "Remove-Item -Force $MyInvocation.MyCommand.Path",
+            ])
+            helper.write_text(ps_script, encoding="utf-8")
+            flags = (
+                getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                | getattr(subprocess, "DETACHED_PROCESS", 0)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            )
+            subprocess.Popen(
+                ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", str(helper)],
+                cwd=str(tmp_root), env=env, creationflags=flags, close_fds=True,
+            )
+            return True
+        subprocess.Popen([str(exe)], cwd=str(install_dir), env=env, close_fds=True)
         return True
     except Exception:
         return False
@@ -418,9 +452,9 @@ def ram_processo_mb() -> float:
 def executar_comando(comando: str, timeout_s: float = 15.0) -> Dict[str, Any]:
     """Executa um comando local no workspace do repositorio (<=60 s, saida limitada).
 
-    Ferramenta de host minima para a Aria usar comandos/ferramentas por conta
+    Ferramenta de host minima para a Mako usar comandos/ferramentas por conta
     propria. O bloqueio de comandos destrutivos e a decisao de executar ficam
-    na logica .ax (aria/core/agente_aria.ax).
+    na logica .ax (mako/core/agente_mako.ax).
     """
     cmd = str(comando or "").strip()
     t0 = time.perf_counter()

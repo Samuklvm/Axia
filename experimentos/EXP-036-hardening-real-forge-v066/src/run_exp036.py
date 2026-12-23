@@ -197,7 +197,7 @@ work = _Work(r"__WORK__")
 llm = LLMBridgeRuntime(work, temperatura=0.0, top_p=1.0, seed=42, max_tokens=4)
 rss0 = psutil.Process().memory_info().rss / (1024*1024)
 t0 = time.perf_counter()
-resp = llm.chat("Você é a Aria. Responda em português, curto.", "Responda apenas: 2+2=4", temperatura=0.0, max_tokens=4)
+resp = llm.chat("Você é a Mako. Responda em português, curto.", "Responda apenas: 2+2=4", temperatura=0.0, max_tokens=4)
 dt = time.perf_counter() - t0
 backend = getattr(llm, "_runtime", None)
 mi = psutil.Process().memory_info()
@@ -237,18 +237,18 @@ def run_g2(work: Path) -> Dict[str, Any]:
         out["erro"] = "cartucho proxy_k31_exp029d.axpkg ausente"
         return out
     g = work / "g2"; g.mkdir(parents=True, exist_ok=True)
-    cfg = g / "aria_settings.json"
+    cfg = g / "mako_settings.json"
     cfg.write_text(json.dumps({"motor_ativo": "axia_mx4_0mul",
                                "cerebro_local_ativo": "proxy_k31_exp029d.axpkg",
                                "modelo_ativo": "Axia Engine MX4 · Qwen2.5-0.5B proxy"}), encoding="utf-8")
     helper = g / "helper_g2.py"
     helper.write_text(_G2_HELPER.replace("__ROOT__", str(ROOT)).replace("__WORK__", str(g)), encoding="utf-8")
     env = dict(os.environ)
-    env.update({"PYTHONIOENCODING": "utf-8", "ARIA_CONFIG_PATH": str(cfg),
-                "ARIA_DATA_DIR": str(g / ".aria"), "ARIA_DB_PATH": str(g / "aria_core_db.json"),
-                "ARIA_TEST_ISOLATED": "1", "AXIA_STORAGE_CONFIG": str(g / "storage_paths.json"),
-                "AXIA_VAULT_PATH": str(g / "vault.dpapi"), "ARIA_WEB_OFFLINE": "1"})
-    env.pop("ARIA_LLM_DISABLED", None)
+    env.update({"PYTHONIOENCODING": "utf-8", "MAKO_CONFIG_PATH": str(cfg),
+                "MAKO_DATA_DIR": str(g / ".mako"), "MAKO_DB_PATH": str(g / "mako_core_db.json"),
+                "MAKO_TEST_ISOLATED": "1", "AXIA_STORAGE_CONFIG": str(g / "storage_paths.json"),
+                "AXIA_VAULT_PATH": str(g / "vault.dpapi"), "MAKO_WEB_OFFLINE": "1"})
+    env.pop("MAKO_LLM_DISABLED", None)
     try:
         proc = subprocess.run([sys.executable, str(helper)], cwd=str(ROOT), env=env,
                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
@@ -331,18 +331,18 @@ def _spawn_app(work: Path, extra_env: Optional[Dict[str, str]] = None):
     url_file = work / "url.txt"; stop_file = work / "stop.txt"
     env = dict(os.environ)
     env.update({
-        "PYTHONIOENCODING": "utf-8", "ARIA_HEADLESS": "1", "ARIA_HEADLESS_TIMEOUT": "240",
-        "ARIA_STUDIO_URL_FILE": str(url_file), "ARIA_STUDIO_STOP_FILE": str(stop_file),
-        "ARIA_WEB_OFFLINE": "1", "ARIA_DATA_DIR": str(work / ".aria"),
-        "ARIA_DB_PATH": str(work / "aria_core_db.json"), "ARIA_CONFIG_PATH": str(work / "aria_settings.json"),
-        "ARIA_TEST_ISOLATED": "1", "AXIA_STORAGE_CONFIG": str(work / "storage_paths.json"),
+        "PYTHONIOENCODING": "utf-8", "MAKO_HEADLESS": "1", "MAKO_HEADLESS_TIMEOUT": "240",
+        "MAKO_STUDIO_URL_FILE": str(url_file), "MAKO_STUDIO_STOP_FILE": str(stop_file),
+        "MAKO_WEB_OFFLINE": "1", "MAKO_DATA_DIR": str(work / ".mako"),
+        "MAKO_DB_PATH": str(work / "mako_core_db.json"), "MAKO_CONFIG_PATH": str(work / "mako_settings.json"),
+        "MAKO_TEST_ISOLATED": "1", "AXIA_STORAGE_CONFIG": str(work / "storage_paths.json"),
         "AXIA_VAULT_PATH": str(work / "vault.dpapi"),
     })
-    env.pop("ARIA_LLM_DISABLED", None)
+    env.pop("MAKO_LLM_DISABLED", None)
     if extra_env:
         env.update(extra_env)
     proc = subprocess.Popen([sys.executable, "-m", "axia_lang", "run",
-                             str(ROOT / "aria" / "app" / "aria_desktop.ax"), "--workdir", str(work)],
+                             str(ROOT / "mako" / "app" / "mako_desktop.ax"), "--workdir", str(work)],
                             cwd=str(ROOT), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     url = None; deadline = time.time() + 90
@@ -397,8 +397,8 @@ def run_g3(work: Path) -> Dict[str, Any]:
         prog_path = g / "mini.ax"; prog_path.write_text("fn principais() -> Unit { retorne; }\n", encoding="utf-8")
         wdir = g / "dbsp_wd"; wdir.mkdir()
         old_env = dict(os.environ)
-        os.environ.update({"ARIA_DATA_DIR": str(wdir / ".aria"), "ARIA_CONFIG_PATH": str(wdir / "aria_settings.json"),
-                           "ARIA_DB_PATH": str(wdir / "aria_core_db.json"), "ARIA_TEST_ISOLATED": "1"})
+        os.environ.update({"MAKO_DATA_DIR": str(wdir / ".mako"), "MAKO_CONFIG_PATH": str(wdir / "mako_settings.json"),
+                           "MAKO_DB_PATH": str(wdir / "mako_core_db.json"), "MAKO_TEST_ISOLATED": "1"})
         try:
             prog = parse_file(prog_path)
             rt1 = RT.Runtime(prog, workdir=wdir)
@@ -407,7 +407,7 @@ def run_g3(work: Path) -> Dict[str, Any]:
                                  trust="trusted", turn_id=10, provenance={"fonte": "exp036"})
             e1.aplicar(d1, RT.ProofRuntime())
             h1 = e1.hash_estado()
-            ops_path = wdir / ".aria" / "desktop" / "dbsp_ops.jsonl"
+            ops_path = wdir / ".mako" / "desktop" / "dbsp_ops.jsonl"
             persisted = ops_path.exists() and ops_path.stat().st_size > 0
             rt1.close()
             # restart real: nova instância do zero

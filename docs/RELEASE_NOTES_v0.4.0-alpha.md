@@ -1,20 +1,20 @@
 <!-- lang:pt -->
 # Axia v0.4.0-alpha — Lançamento Oficial da Axia Geração 4
 
-Release oficial da **Axia Geração 4**: a Aria Studio ganha fala limpa sem vazamento de auditoria/crítica, redesign anti-slop definitivo e uma **tela de novidades de atualização em 4 idiomas com detecção automática e autoatualização segura**; nascem o **Axia-Forge** (`.axpkg` v1 + Abliteration) e o **Axia Engine** nativo C/AVX2 `0-MUL`; e a Geração 4 completa é validada em `EXP-017`..`EXP-022` e integrada ao `registro.ax`.
+Release oficial da **Axia Geração 4**: a Mako Studio ganha fala limpa sem vazamento de auditoria/crítica, redesign anti-slop definitivo e uma **tela de novidades de atualização em 4 idiomas com detecção automática e autoatualização segura**; nascem o **Axia-Forge** (`.axpkg` v1 + Abliteration) e o **Axia Engine** nativo C/AVX2 `0-MUL`; e a Geração 4 completa é validada em `EXP-017`..`EXP-022` e integrada ao `registro.ax`.
 
 ## Destaques
 
-### 1. Cérebro da Aria sem vazamento + Aria Studio anti-slop
+### 1. Cérebro da Mako sem vazamento + Mako Studio anti-slop
 - **Higiene da fala final:** raciocínio interno, auditoria `Sheaf-⊢/DBSP`, crítica, `Erro omissão:`, `Afirmação nula:`, `Fontes úteis:` e `Referências arquivos:` vão exclusivamente para a Linha do Tempo Colapsável; `sanitizar_resposta_final` remove blocos vazados (e blocos legados `_Verificação…_`) sem tocar em código dentro de cercas ```.
 - **Prompts humanos:** instruções limpas para responder em português natural, direto e coerente — sem inventar "versões bitemporais"/"Google Cloud" nem citar RAM/LLM dormindo.
-- **UI de estúdio editorial:** os 4 botões de texto do topo da resposta viraram uma barra minimalista de ícones SVG `15×15` sem borda no rodapé (opacidade `0.45 → 1.0` no hover); menu `•••` da sidebar agora é um **popover flutuante real** (`position: fixed`, `z-index: 999`, vidro fosco, sombra profunda, fecha com clique fora/Esc); rodapé da sidebar (`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`) 100% visível com `padding-bottom: 14px`; cartões da Aria em vidro `rgba(10, 15, 28, 0.78)` + `blur(22px)` com brilho superior e padding `20px 24px`; Linha do Tempo com pílula legível `rgba(186, 230, 253, 0.85)`; composer dock refinado.
+- **UI de estúdio editorial:** os 4 botões de texto do topo da resposta viraram uma barra minimalista de ícones SVG `15×15` sem borda no rodapé (opacidade `0.45 → 1.0` no hover); menu `•••` da sidebar agora é um **popover flutuante real** (`position: fixed`, `z-index: 999`, vidro fosco, sombra profunda, fecha com clique fora/Esc); rodapé da sidebar (`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`) 100% visível com `padding-bottom: 14px`; cartões da Mako em vidro `rgba(10, 15, 28, 0.78)` + `blur(22px)` com brilho superior e padding `20px 24px`; Linha do Tempo com pílula legível `rgba(186, 230, 253, 0.85)`; composer dock refinado.
 
 ### 2. Tela de novidades + atualização automática em 4 idiomas
 - **Notas da Release em PT / EN / ZH-CN / JA:** este documento contém as quatro línguas em seções marcadas (os mesmos marcadores são usados pela Release do GitHub e pelo app).
 - **Tela "Novidades da atualização":** modal editorial limpo no topo (botão `Novidades` com ponto indicador quando há nova versão), abas de idioma, status (Atualizado / Nova versão disponível / Sem conexão · notas locais / Instalando), botões `Verificar novamente`, `Ver no GitHub` e `Atualizar e reiniciar`.
-- **Detecção automática:** ao abrir, a Aria consulta `GET /api/update/check` em segundo plano; se houver nova versão, a tela de novidades abre automaticamente (uma vez por sessão) com as notas no idioma selecionado. Offline, mostra as notas locais desta versão.
-- **Autoatualização segura:** `POST /api/update/apply` só baixa o instalador oficial da Release (allowlist estrita `https://github.com/Samuklvm/Axia/releases/download/...`), confere **SHA-256** contra `SHA256SUMS.txt` e, no app instalado, agenda o instalador oficial que fecha e reabre a Aria automaticamente (`AXIA_INSTALL_RELAUNCH=1`); em checkout de código-fonte, executa `git pull --ff-only` somente com árvore limpa. Qualquer divergência cancela a instalação.
+- **Detecção automática:** ao abrir, a Mako consulta `GET /api/update/check` em segundo plano; se houver nova versão, a tela de novidades abre automaticamente (uma vez por sessão) com as notas no idioma selecionado. Offline, mostra as notas locais desta versão.
+- **Autoatualização segura:** `POST /api/update/apply` só baixa o instalador oficial da Release (allowlist estrita `https://github.com/Samuklvm/Axia/releases/download/...`), confere **SHA-256** contra `SHA256SUMS.txt` e, no app instalado, agenda o instalador oficial que fecha e reabre a Mako automaticamente (`AXIA_INSTALL_RELAUNCH=1`); em checkout de código-fonte, executa `git pull --ff-only` somente com árvore limpa. Qualquer divergência cancela a instalação.
 
 ### 3. `Axia-Forge` (`.axpkg` v1 + Abliteration + conversor streaming)
 - **Formato `.axpkg` v1:** header `AXPK\x01`, manifesto JSON + tokenizer embutido, SHA-256 global e por tensor, páginas contíguas de `256 KiB` (alinhamento verificado), `AxpkgWriter` streaming e `AxpkgReader` com cache LRU respeitando `max_hot_mib`; codecs `Q8_EMBED`, `T3_DYADIC_LUT`, `GHP_BANACH_V1` (nibble-plane lossless) e `Q16_FIXED`.
@@ -37,13 +37,13 @@ Release oficial da **Axia Geração 4**: a Aria Studio ganha fala limpa sem vaza
 ## Documentação e validação
 - Teoria: [`docs/teoria/09_arquitetura_axia_geracao4.md`](docs/teoria/09_arquitetura_axia_geracao4.md); arquitetura do formato: [`docs/arquitetura/09_formato_axpkg_e_engine.md`](docs/arquitetura/09_formato_axpkg_e_engine.md).
 - Suíte completa: **237 passed, 0 failed, 6 skipped, 0 errors em 55 arquivos** (100% verde). Links dos 4 READMEs validados; integridade histórica `EXP-001..EXP-015` preservada (71 arquivos, agregado `dda5e523…b1007b`); 101 arquivos em `resultados/run_01` (agregado `b5f38f1e…920135`); zero `.gguf`/`.axpkg`/`.safetensors` rastreados.
-- Commits: `794bde1` (fala limpa + UI anti-slop + update 4 idiomas), `d4fcea7` (Forge + Engine + EXP-016), `21705af` (Geração 4 EXP-017..022) e commit de release `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Aria Studio refinada`.
+- Commits: `794bde1` (fala limpa + UI anti-slop + update 4 idiomas), `d4fcea7` (Forge + Engine + EXP-016), `21705af` (Geração 4 EXP-017..022) e commit de release `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Mako Studio refinada`.
 
 ## Atualizar
 ```powershell
 git pull --ff-only
 pip install -e ".[desktop]"
-aria app
+mako app
 ```
 **Diff completo:** https://github.com/Samuklvm/Axia/compare/v0.3.0-alpha...v0.4.0-alpha
 <!-- /lang:pt -->
@@ -51,20 +51,20 @@ aria app
 <!-- lang:en -->
 # Axia v0.4.0-alpha — Official Axia Generation 4 Launch
 
-Official **Axia Generation 4** release: Aria Studio gets clean speech with no audit/critique leakage, a definitive anti-slop redesign and a **4-language update news screen with automatic update detection and safe self-update**; **Axia-Forge** (`.axpkg` v1 + Abliteration) and the native C/AVX2 `0-MUL` **Axia Engine** are born; and the full Generation 4 is validated in `EXP-017`..`EXP-022` and integrated into `registro.ax`.
+Official **Axia Generation 4** release: Mako Studio gets clean speech with no audit/critique leakage, a definitive anti-slop redesign and a **4-language update news screen with automatic update detection and safe self-update**; **Axia-Forge** (`.axpkg` v1 + Abliteration) and the native C/AVX2 `0-MUL` **Axia Engine** are born; and the full Generation 4 is validated in `EXP-017`..`EXP-022` and integrated into `registro.ax`.
 
 ## Highlights
 
-### 1. Leak-free Aria brain + anti-slop Aria Studio
+### 1. Leak-free Mako brain + anti-slop Mako Studio
 - **Final speech hygiene:** internal reasoning, `Sheaf-⊢/DBSP` audit, critique, `Erro omissão:`, `Afirmação nula:`, `Fontes úteis:` and `Referências arquivos:` go exclusively to the Collapsible Timeline; `sanitizar_resposta_final` strips leaked blocks (and legacy `_Verificação…_` blocks) without touching code inside ``` fences.
 - **Human prompts:** clean instructions to answer in natural, direct, coherent Portuguese — never inventing "bitemporal versions"/"Google Cloud" or mentioning RAM/sleeping LLM.
-- **Editorial studio UI:** the four header text buttons became a minimalist borderless `15×15` SVG icon bar in the answer footer (opacity `0.45 → 1.0` on hover); the sidebar `•••` menu is now a **real floating popover** (`position: fixed`, `z-index: 999`, frosted glass, deep shadow, closes on outside click/Esc); sidebar footer (`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`) is fully visible with `padding-bottom: 14px`; Aria cards use `rgba(10, 15, 28, 0.78)` glass + `blur(22px)` with top highlight and `20px 24px` padding; Timeline pill contrast `rgba(186, 230, 253, 0.85)`; refined composer dock.
+- **Editorial studio UI:** the four header text buttons became a minimalist borderless `15×15` SVG icon bar in the answer footer (opacity `0.45 → 1.0` on hover); the sidebar `•••` menu is now a **real floating popover** (`position: fixed`, `z-index: 999`, frosted glass, deep shadow, closes on outside click/Esc); sidebar footer (`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`) is fully visible with `padding-bottom: 14px`; Mako cards use `rgba(10, 15, 28, 0.78)` glass + `blur(22px)` with top highlight and `20px 24px` padding; Timeline pill contrast `rgba(186, 230, 253, 0.85)`; refined composer dock.
 
 ### 2. 4-language update news screen + automatic self-update
 - **Release notes in PT / EN / ZH-CN / JA:** this document carries all four languages in marked sections (the same markers are used by the GitHub Release and by the app).
 - **"Novidades da atualização" screen:** clean editorial modal (topbar `Novidades` button with indicator dot when an update exists), language tabs, status (Up to date / New version available / Offline · local notes / Installing), `Verificar novamente`, `Ver no GitHub` and `Atualizar e reiniciar` buttons.
-- **Automatic detection:** on startup Aria calls `GET /api/update/check` in the background; when a new version exists the news screen opens automatically (once per session) with notes in the selected language. Offline, it shows the embedded notes for this version.
-- **Safe self-update:** `POST /api/update/apply` only downloads the official Release installer (strict allowlist `https://github.com/Samuklvm/Axia/releases/download/...`), verifies **SHA-256** against `SHA256SUMS.txt` and, in the installed app, schedules the official installer which closes and reopens Aria automatically (`AXIA_INSTALL_RELAUNCH=1`); in a source checkout it runs `git pull --ff-only` only on a clean tree. Any mismatch cancels installation.
+- **Automatic detection:** on startup Mako calls `GET /api/update/check` in the background; when a new version exists the news screen opens automatically (once per session) with notes in the selected language. Offline, it shows the embedded notes for this version.
+- **Safe self-update:** `POST /api/update/apply` only downloads the official Release installer (strict allowlist `https://github.com/Samuklvm/Axia/releases/download/...`), verifies **SHA-256** against `SHA256SUMS.txt` and, in the installed app, schedules the official installer which closes and reopens Mako automatically (`AXIA_INSTALL_RELAUNCH=1`); in a source checkout it runs `git pull --ff-only` only on a clean tree. Any mismatch cancels installation.
 
 ### 3. Axia-Forge (`.axpkg` v1 + Abliteration + streaming converter)
 - **`.axpkg` v1 format:** `AXPK\x01` header, JSON manifest + embedded tokenizer, global and per-tensor SHA-256, contiguous `256 KiB` pages (alignment verified), streaming `AxpkgWriter` and `AxpkgReader` with LRU cache respecting `max_hot_mib`; codecs `Q8_EMBED`, `T3_DYADIC_LUT`, `GHP_BANACH_V1` (lossless nibble-plane) and `Q16_FIXED`.
@@ -87,13 +87,13 @@ Official **Axia Generation 4** release: Aria Studio gets clean speech with no au
 ## Documentation and validation
 - Theory: [`docs/teoria/09_arquitetura_axia_geracao4.md`](docs/teoria/09_arquitetura_axia_geracao4.md); format architecture: [`docs/arquitetura/09_formato_axpkg_e_engine.md`](docs/arquitetura/09_formato_axpkg_e_engine.md).
 - Full suite: **237 passed, 0 failed, 6 skipped, 0 errors across 55 files** (100% green). 4 READMEs links validated; `EXP-001..EXP-015` historical integrity preserved (71 files, aggregate `dda5e523…b1007b`); 101 files in `resultados/run_01` (aggregate `b5f38f1e…920135`); zero tracked `.gguf`/`.axpkg`/`.safetensors`.
-- Commits: `794bde1` (clean speech + anti-slop UI + 4-language update), `d4fcea7` (Forge + Engine + EXP-016), `21705af` (Generation 4 EXP-017..022) and release commit `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Aria Studio refinada`.
+- Commits: `794bde1` (clean speech + anti-slop UI + 4-language update), `d4fcea7` (Forge + Engine + EXP-016), `21705af` (Generation 4 EXP-017..022) and release commit `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Mako Studio refinada`.
 
 ## Update
 ```powershell
 git pull --ff-only
 pip install -e ".[desktop]"
-aria app
+mako app
 ```
 **Full diff:** https://github.com/Samuklvm/Axia/compare/v0.3.0-alpha...v0.4.0-alpha
 <!-- /lang:en -->
@@ -101,11 +101,11 @@ aria app
 <!-- lang:zh-CN -->
 # Axia v0.4.0-alpha — Axia 第四代正式发布
 
-**Axia 第四代**正式发布：Aria Studio 实现无审计/批评泄漏的干净回答、彻底的反 slop 重设计，以及**支持 4 种语言的更新说明界面、自动检测更新与安全自更新**；推出 **Axia-Forge**（`.axpkg` v1 + Abliteration）与原生 C/AVX2 `0-MUL` **Axia Engine**；完整第四代在 `EXP-017`..`EXP-022` 中验证并集成至 `registro.ax`。
+**Axia 第四代**正式发布：Mako Studio 实现无审计/批评泄漏的干净回答、彻底的反 slop 重设计，以及**支持 4 种语言的更新说明界面、自动检测更新与安全自更新**；推出 **Axia-Forge**（`.axpkg` v1 + Abliteration）与原生 C/AVX2 `0-MUL` **Axia Engine**；完整第四代在 `EXP-017`..`EXP-022` 中验证并集成至 `registro.ax`。
 
 ## 亮点
 
-### 1. 无泄漏的 Aria 大脑 + 反 slop Aria Studio
+### 1. 无泄漏的 Mako 大脑 + 反 slop Mako Studio
 - **最终回答净化：** 内部推理、`Sheaf-⊢/DBSP` 审计、批评、`Erro omissão:`、`Afirmação nula:`、`Fontes úteis:` 与 `Referências arquivos:` 仅进入可折叠时间线；`sanitizar_resposta_final` 自动移除泄漏块（及遗留 `_Verificação…_` 块），不触碰 ``` 围栏中的代码。
 - **自然提示：** 以自然、直接、连贯的葡萄牙语回答，不虚构“双时态版本/Google Cloud”，不提及 RAM/休眠 LLM。
 - **编辑级工作室界面：** 回答顶部的 4 个文字按钮改为底部极简无边框 `15×15` SVG 图标栏（透明度 `0.45 → 1.0` hover）；侧栏 `•••` 菜单变为**真正的浮动弹层**（`position: fixed`、`z-index: 999`、毛玻璃、深阴影、点击外部/Esc 关闭）；侧栏页脚（`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`）完整可见并有 `padding-bottom: 14px`；回答卡片采用 `rgba(10, 15, 28, 0.78)` 玻璃 + `blur(22px)`、顶部高光与 `20px 24px` 内边距；时间线胶囊对比度 `rgba(186, 230, 253, 0.85)`；输入区 Dock 精修。
@@ -114,7 +114,7 @@ aria app
 - **发布说明含 PT / EN / ZH-CN / JA：** 本文档以标记分区包含四种语言（GitHub Release 与应用使用相同标记）。
 - **“更新说明”界面：** 干净的编辑级模态框（顶栏 `Novidades` 按钮在新版本可用时显示指示点）、语言标签、状态（已是最新 / 有新版本 / 离线·本地说明 / 安装中）、`重新检查`、`在 GitHub 查看` 与 `立即更新并重启` 按钮。
 - **自动检测：** 启动时后台调用 `GET /api/update/check`；检测到新版本时自动打开更新说明（每会话一次），按所选语言显示；离线时显示内嵌的当前版本说明。
-- **安全自更新：** `POST /api/update/apply` 仅从官方 Release 下载安装包（严格白名单 `https://github.com/Samuklvm/Axia/releases/download/...`），按 `SHA256SUMS.txt` 校验 **SHA-256**；安装版应用调度官方安装器自动关闭并重启 Aria（`AXIA_INSTALL_RELAUNCH=1`）；源码检出仅在干净工作树执行 `git pull --ff-only`。任何不一致都会取消安装。
+- **安全自更新：** `POST /api/update/apply` 仅从官方 Release 下载安装包（严格白名单 `https://github.com/Samuklvm/Axia/releases/download/...`），按 `SHA256SUMS.txt` 校验 **SHA-256**；安装版应用调度官方安装器自动关闭并重启 Mako（`AXIA_INSTALL_RELAUNCH=1`）；源码检出仅在干净工作树执行 `git pull --ff-only`。任何不一致都会取消安装。
 
 ### 3. Axia-Forge（`.axpkg` v1 + Abliteration + 流式转换器）
 - **`.axpkg` v1：** `AXPK\x01` 头部、JSON 清单 + 内嵌分词器、全局与逐张量 SHA-256、连续 `256 KiB` 页（已验证对齐）、流式 `AxpkgWriter` 与遵守 `max_hot_mib` 的 LRU `AxpkgReader`；编解码器 `Q8_EMBED`、`T3_DYADIC_LUT`、`GHP_BANACH_V1`（无损 nibble-plane）与 `Q16_FIXED`。
@@ -137,13 +137,13 @@ aria app
 ## 文档与验证
 - 理论：[`docs/teoria/09_arquitetura_axia_geracao4.md`](docs/teoria/09_arquitetura_axia_geracao4.md)；格式架构：[`docs/arquitetura/09_formato_axpkg_e_engine.md`](docs/arquitetura/09_formato_axpkg_e_engine.md)。
 - 完整测试：**55 个文件 237 passed, 0 failed, 6 skipped, 0 errors**（100% 通过）。4 份 README 链接验证通过；`EXP-001..EXP-015` 历史完整性保留（71 个文件，聚合 `dda5e523…b1007b`）；`resultados/run_01` 共 101 个文件（聚合 `b5f38f1e…920135`）；零 `.gguf`/`.axpkg`/`.safetensors` 被跟踪。
-- 提交：`794bde1`（干净回答 + 反 slop UI + 4 语言更新）、`d4fcea7`（Forge + Engine + EXP-016）、`21705af`（第四代 EXP-017..022）与发布提交 `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Aria Studio refinada`。
+- 提交：`794bde1`（干净回答 + 反 slop UI + 4 语言更新）、`d4fcea7`（Forge + Engine + EXP-016）、`21705af`（第四代 EXP-017..022）与发布提交 `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Mako Studio refinada`。
 
 ## 更新
 ```powershell
 git pull --ff-only
 pip install -e ".[desktop]"
-aria app
+mako app
 ```
 **完整差异：** https://github.com/Samuklvm/Axia/compare/v0.3.0-alpha...v0.4.0-alpha
 <!-- /lang:zh-CN -->
@@ -151,11 +151,11 @@ aria app
 <!-- lang:ja -->
 # Axia v0.4.0-alpha — Axia 第 4 世代正式リリース
 
-**Axia 第 4 世代**の正式リリース：Aria Studio は監査/批評の漏洩がないクリーンな発話、反スロップの徹底的な再設計、**4 言語の更新ニュース画面と自動更新検出・安全な自己更新**を獲得。**Axia-Forge**（`.axpkg` v1 + Abliteration）とネイティブ C/AVX2 `0-MUL` **Axia Engine** が誕生し、第 4 世代全体が `EXP-017`..`EXP-022` で検証され `registro.ax` に統合されました。
+**Axia 第 4 世代**の正式リリース：Mako Studio は監査/批評の漏洩がないクリーンな発話、反スロップの徹底的な再設計、**4 言語の更新ニュース画面と自動更新検出・安全な自己更新**を獲得。**Axia-Forge**（`.axpkg` v1 + Abliteration）とネイティブ C/AVX2 `0-MUL` **Axia Engine** が誕生し、第 4 世代全体が `EXP-017`..`EXP-022` で検証され `registro.ax` に統合されました。
 
 ## ハイライト
 
-### 1. 漏洩のない Aria の頭脳 + 反スロップ Aria Studio
+### 1. 漏洩のない Mako の頭脳 + 反スロップ Mako Studio
 - **最終発話の衛生処理：** 内部推論、`Sheaf-⊢/DBSP` 監査、批評、`Erro omissão:`、`Afirmação nula:`、`Fontes úteis:`、`Referências arquivos:` は折りたたみタイムラインのみに出力。`sanitizar_resposta_final` が漏洩ブロック（旧 `_Verificação…_` を含む）を削除し、``` フェンス内のコードは保持します。
 - **人間的なプロンプト：** 自然・直接・一貫したポルトガル語で回答し、「双時間バージョン」「Google Cloud」を捏造せず、RAM/休眠 LLM に言及しません。
 - **エディトリアル UI：** 回答上部の 4 つのテキストボタンを、フッターの境界線なし `15×15` SVG アイコンバーに変更（不透明度 `0.45 → 1.0` hover）。サイドバーの `•••` は**本物のフローティングポップオーバー**（`position: fixed`、`z-index: 999`、すりガラス、深い影、外側クリック/Esc で閉じる）。サイドバーフッター（`Viva · Estático · Claro` + `Axia v0.4.0-alpha · .ax`）は `padding-bottom: 14px` で完全表示。回答カードは `rgba(10, 15, 28, 0.78)` ガラス + `blur(22px)`・上部ハイライト・`20px 24px` パディング。タイムラインのコントラスト `rgba(186, 230, 253, 0.85)`。コンポーザー Dock も洗練。
@@ -164,7 +164,7 @@ aria app
 - **PT / EN / ZH-CN / JA のリリースノート：** 本書はマーカー区切りで 4 言語を収録（GitHub Release とアプリが同じマーカーを使用）。
 - **「更新ニュース」画面：** クリーンなエディトリアルモーダル（新バージョン時にインジケータドット付きのトップバー `Novidades` ボタン）、言語タブ、ステータス（最新 / 新バージョンあり / オフライン・ローカルノート / インストール中）、`再確認`・`GitHub で見る`・`今すぐ更新して再起動` ボタン。
 - **自動検出：** 起動時にバックグラウンドで `GET /api/update/check` を呼び出し、新バージョンがあればセッションに 1 回ニュース画面を自動表示。オフライン時は内蔵の現行バージョンノートを表示。
-- **安全な自己更新：** `POST /api/update/apply` は公式 Release のインストーラのみダウンロード（厳格な許可リスト `https://github.com/Samuklvm/Axia/releases/download/...`）、`SHA256SUMS.txt` と **SHA-256** を照合。インストール版では公式インストーラをスケジュールし、自動的に Aria を閉じて再起動（`AXIA_INSTALL_RELAUNCH=1`）。ソースチェックアウトではクリーンな作業ツリーのみ `git pull --ff-only` を実行。不一致はインストールを中止します。
+- **安全な自己更新：** `POST /api/update/apply` は公式 Release のインストーラのみダウンロード（厳格な許可リスト `https://github.com/Samuklvm/Axia/releases/download/...`）、`SHA256SUMS.txt` と **SHA-256** を照合。インストール版では公式インストーラをスケジュールし、自動的に Mako を閉じて再起動（`AXIA_INSTALL_RELAUNCH=1`）。ソースチェックアウトではクリーンな作業ツリーのみ `git pull --ff-only` を実行。不一致はインストールを中止します。
 
 ### 3. Axia-Forge（`.axpkg` v1 + Abliteration + ストリーミング変換）
 - **`.axpkg` v1：** `AXPK\x01` ヘッダ、JSON マニフェスト + 内蔵トークナイザ、グローバル/テンソル単位 SHA-256、連続 `256 KiB` ページ（アラインメント検証済み）、ストリーミング `AxpkgWriter` と `max_hot_mib` を守る LRU `AxpkgReader`；コーデック `Q8_EMBED`、`T3_DYADIC_LUT`、`GHP_BANACH_V1`（ロスレス nibble-plane）、`Q16_FIXED`。
@@ -187,13 +187,13 @@ aria app
 ## ドキュメントと検証
 - 理論：[`docs/teoria/09_arquitetura_axia_geracao4.md`](docs/teoria/09_arquitetura_axia_geracao4.md)、形式アーキテクチャ：[`docs/arquitetura/09_formato_axpkg_e_engine.md`](docs/arquitetura/09_formato_axpkg_e_engine.md)。
 - 全テスト：**55 ファイルで 237 passed, 0 failed, 6 skipped, 0 errors**（100% グリーン）。4 README のリンク検証済み、`EXP-001..EXP-015` の履歴整合性保持（71 ファイル、集約 `dda5e523…b1007b`）、`resultados/run_01` は 101 ファイル（集約 `b5f38f1e…920135`）、`.gguf`/`.axpkg`/`.safetensors` の追跡ゼロ。
-- コミット：`794bde1`（クリーン発話 + 反スロップ UI + 4 言語更新）、`d4fcea7`（Forge + Engine + EXP-016）、`21705af`（第 4 世代 EXP-017..022）、リリースコミット `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Aria Studio refinada`。
+- コミット：`794bde1`（クリーン発話 + 反スロップ UI + 4 言語更新）、`d4fcea7`（Forge + Engine + EXP-016）、`21705af`（第 4 世代 EXP-017..022）、リリースコミット `release: v0.4.0-alpha - Axia Geracao 4, Axia-Forge/Engine 0-MUL e Mako Studio refinada`。
 
 ## 更新
 ```powershell
 git pull --ff-only
 pip install -e ".[desktop]"
-aria app
+mako app
 ```
 **完全な差分：** https://github.com/Samuklvm/Axia/compare/v0.3.0-alpha...v0.4.0-alpha
 <!-- /lang:ja -->

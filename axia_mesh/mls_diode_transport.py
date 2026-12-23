@@ -13,7 +13,7 @@ HKDF-BLAKE3 (derivação de chaves/segredos/epoch ratchet) e ChaCha20-Poly1305
     usando pacotes chaff indistinguíveis quando não há dados (0 bits de
     vazamento de tamanho a observador passivo).
 
-Também expõe `mesh_api` para os endpoints /api/mesh/* da Aria Studio.
+Também expõe `mesh_api` para os endpoints /api/mesh/* da Mako Studio.
 """
 from __future__ import annotations
 
@@ -1040,7 +1040,7 @@ def mesh_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> st
         if path in ("/api/mesh/transport/status", "/api/mesh/transport"):
             node = get_node(workdir)
             if node is None:
-                node = MeshNode(name="aria-studio", workdir=workdir)
+                node = MeshNode(name="mako-studio", workdir=workdir)
                 _set_node(workdir, node)
             st = node.status()
             st.update({"ok": True, "transporte": "MLS-Diode-v1",
@@ -1053,7 +1053,7 @@ def mesh_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> st
                 old.stop()
             lan = bool(body.get("lan") or body.get("bind_all") or body.get("exposto_lan"))
             host_val = str(body.get("host") or ("0.0.0.0" if lan else "127.0.0.1"))
-            node = MeshNode(name=str(body.get("nome") or body.get("name") or "aria-studio"),
+            node = MeshNode(name=str(body.get("nome") or body.get("name") or "mako-studio"),
                             host=host_val,
                             port=int(body.get("port") or 0),
                             cadence_ms=float(body.get("cadence_ms") or 10.0),

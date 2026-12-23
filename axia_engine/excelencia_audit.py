@@ -179,10 +179,10 @@ def validate_playbook_rule(rule: Dict[str, Any]) -> PlaybookRule:
 
 
 def load_playbook_rules(rules_path: Optional[Path] = None) -> List[PlaybookRule]:
-    """Carrega regras verificáveis de `ARIA_DATA_DIR/knowledge/excelencia_rules.json`."""
+    """Carrega regras verificáveis de `MAKO_DATA_DIR/knowledge/excelencia_rules.json`."""
     import os
     if rules_path is None:
-        env = os.environ.get("ARIA_DATA_DIR", "").strip()
+        env = os.environ.get("MAKO_DATA_DIR", "").strip()
         if not env:
             return []
         rules_path = Path(env) / "knowledge" / "excelencia_rules.json"

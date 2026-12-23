@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mako Studio — Axia Gen-6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Exact Claude Font Stack Only (NO Inter, NO Newsreader) -->
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..500;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       MAKO STUDIO / MAKO STUDIO (AXIA GEN-6) — CLAUDE DEC/2026 ARCHITECTURE + OBSIDIAN/CYAN
+       GPU 60-120 FPS Contract:
+         - ZERO transition: all
+         - ZERO backdrop-filter inside scrollable feeds
+         - Strict height: 100% flex shell (footer never clipped)
+       ========================================================================= */
+    :root {
+      --font-anthropic-serif: "Anthropic Serif", "Source Serif 4", Georgia, serif;
+      --font-anthropic-sans: "Anthropic Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-ui: var(--font-anthropic-sans);
+      --font-response: var(--font-anthropic-serif);
+
+      --bg-app: #141413;
+      --bg-sidebar: #0F0F0E;
+      --bg-surface: #1C1C1A;
+      --bg-surface-hover: #242421;
+      --bg-elevated: #222220;
+      --bg-user-bubble: #232320;
+      --bg-code: #0D0D0C;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --text-primary: #F0EEE6;
+      --text-secondary: #A09F9A;
+      --text-muted: #6F6F69;
+
+      --accent: #6CB8C6;
+      --accent-soft: rgba(108, 184, 198, 0.13);
+      --accent-border: rgba(108, 184, 198, 0.30);
+
+      --amber: #D4A14A;
+      --amber-soft: rgba(212, 161, 74, 0.14);
+      --amber-border: rgba(212, 161, 74, 0.30);
+      --green: #639922;
+      --green-soft: rgba(99, 153, 34, 0.16);
+      --red: #D9736C;
+      --red-soft: rgba(217, 115, 108, 0.14);
+      --purple: #7F77DD;
+
+      --sidebar-w: 286px;
+      --sidebar-rail: 56px;
+      --topbar-h: 44px;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-micro: cubic-bezier(0.2, 0, 0, 1);
+
+      --wp-veil: 0.78;
+      --wp-blur: 0px;
+      --wp-sat: 100%;
+      --wp-fit: cover;
+
+      --z-wallpaper: 0;
+      --z-veil: 1;
+      --z-base: 10;
+      --z-chrome: 20;
+      --z-drawer: 30;
+      --z-popover: 50;
+      --z-flyout: 55;
+      --z-duet: 60;
+      --z-modal: 80;
+      --z-toast: 100;
+    }
+
+    body.ui-system { --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body.ui-atkinson { --font-ui: "Atkinson Hyperlegible Next", sans-serif; }
+    body.ui-dyslexic { --font-ui: "OpenDyslexic", "Atkinson Hyperlegible Next", sans-serif; }
+    body.resp-match { --font-response: var(--font-ui); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; font-weight: 400; color: inherit; background: none; border: none; cursor: pointer; }
+    input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* Optional Local Wallpaper Layer (OFF by default) */
+    .wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-wallpaper);
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+    .wallpaper-layer.is-active { display: block; }
+    .wallpaper-img {
+      width: 100%;
+      height: 100%;
+      object-fit: var(--wp-fit);
+      filter: blur(var(--wp-blur)) saturate(var(--wp-sat));
+      transform: scale(1.02);
+    }
+    .wallpaper-veil {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-veil);
+      pointer-events: none;
+      display: none;
+      background-color: rgba(20, 20, 19, var(--wp-veil));
+    }
+    .wallpaper-veil.is-active { display: block; }
+
+    /* =========================================================================
+       ROOT SHELL
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      z-index: var(--z-base);
+      display: flex;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .app-shell.is-incognito { box-shadow: inset 0 0 0 2px #000000; }
+
+    /* =========================================================================
+       LEFT SIDEBAR (286px EXPANDED / 56px RAIL — FOOTER NEVER CLIPPED)
+       ========================================================================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex: 0 0 var(--sidebar-w);
+      height: 100%;
+      min-height: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: var(--z-chrome);
+      transition: width 220ms var(--ease-drawer), flex-basis 220ms var(--ease-drawer);
+    }
+    .sidebar.is-collapsed {
+      width: var(--sidebar-rail);
+      flex: 0 0 var(--sidebar-rail);
+    }
+    .sidebar.is-collapsed .sb-hide { display: none !important; }
+    .sidebar.is-collapsed .sb-top { justify-content: center; padding: 0 8px; }
+    .sidebar.is-collapsed .nav-btn { justify-content: center; padding: 8px; }
+    .sidebar.is-collapsed .sb-footer { justify-content: center; padding: 10px 6px; }
+    .sidebar.is-collapsed .profile-btn { justify-content: center; padding: 6px; }
+
+    .sb-top {
+      flex: 0 0 var(--topbar-h);
+      height: var(--topbar-h);
+      padding: 0 10px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-anthropic-serif);
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .sb-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 10px 14px;
+    }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+    .nav-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .nav-btn:hover { background-color: rgba(255,255,255,0.045); color: var(--text-primary); }
+    .nav-btn.is-active { background-color: rgba(255,255,255,0.08); color: var(--text-primary); font-weight: 500; }
+    .nav-btn.is-create {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .nav-btn.is-create:hover { background-color: var(--bg-surface-hover); border-color: var(--border-strong); }
+
+    .beta-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 400;
+      padding: 0 6px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .sec-toggle {
+      width: 100%;
+      padding: 8px 10px 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 120ms var(--ease-micro);
+    }
+    .sec-toggle:hover { color: var(--text-secondary); }
+    .sec-toggle .chev { transition: transform 180ms var(--ease-out); }
+    .sec-toggle.is-collapsed .chev { transform: rotate(-90deg); }
+
+    .sec-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+    .sec-list.is-hidden { display: none; }
+
+    .sb-item {
+      width: 100%;
+      padding: 6px 8px 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .sb-item:hover { background-color: rgba(255,255,255,0.045); color: var(--text-primary); }
+    .sb-item.is-active { background-color: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .sb-item-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-item-more {
+      opacity: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: opacity 120ms var(--ease-micro), background-color 120ms var(--ease-micro);
+    }
+    .sb-item:hover .sb-item-more, .sb-item-more:focus { opacity: 1; }
+    .sb-item-more:hover { background-color: rgba(255,255,255,0.09); color: var(--text-primary); }
+
+    .sb-footer {
+      flex: 0 0 auto;
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-btn {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 120ms var(--ease-micro);
+    }
+    .profile-btn:hover { background-color: rgba(255,255,255,0.05); }
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .profile-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .profile-name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* =========================================================================
+       SHARED BUTTONS
+       ========================================================================= */
+    .icon-btn {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .icon-btn:hover { background-color: rgba(255,255,255,0.06); color: var(--text-primary); }
+    .icon-btn.is-active { background-color: var(--accent-soft); color: var(--accent); }
+    .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--amber);
+    }
+
+    .btn-accent {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: #0E1416;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 120ms var(--ease-micro);
+    }
+    .btn-accent:hover { opacity: 0.9; }
+
+    .btn-outline {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms var(--ease-micro), border-color 120ms var(--ease-micro);
+    }
+    .btn-outline:hover { background-color: var(--bg-surface-hover); border-color: var(--accent-border); }
+
+    .link-muted { font-size: 13px; color: var(--text-muted); transition: color 120ms var(--ease-micro); }
+    .link-muted:hover { color: var(--accent); }
+
+    /* =========================================================================
+       WORKSPACE + TOPBAR (44px)
+       ========================================================================= */
+    .main-col {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      flex: 0 0 var(--topbar-h);
+      height: var(--topbar-h);
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: var(--z-chrome);
+    }
+    .topbar.no-border { border-bottom-color: transparent; }
+    .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tb-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .mesh-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms var(--ease-micro), border-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .mesh-pill:hover { background-color: var(--bg-surface-hover); border-color: var(--border-strong); color: var(--text-primary); }
+    .dot-green { width: 7px; height: 7px; border-radius: 50%; background-color: var(--green); flex-shrink: 0; }
+    .core-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Stage Row */
+    .stage-row {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-pane.is-active {
+      display: flex;
+      animation: viewFade 160ms var(--ease-out);
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translate3d(0, 4px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* =========================================================================
+       HOME (/new) & 660px UNIFIED COMPOSER
+       ========================================================================= */
+    .home-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 36px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .home-center {
+      width: 100%;
+      max-width: 660px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-greet {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .hero-greet h1 {
+      font-family: var(--font-anthropic-serif);
+      font-weight: 300;
+      font-size: clamp(34px, 4vw, 40px);
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .composer-wrap { width: 100%; }
+    .composer-card {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px 10px;
+      transition: border-color 140ms var(--ease-micro);
+    }
+    .composer-card:focus-within { border-color: var(--accent-border); }
+
+    .chips-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .chips-bar:empty { display: none; margin-bottom: 0; }
+    .chip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+    }
+    .chip-item button { color: inherit; font-size: 13px; line-height: 1; }
+
+    .composer-ta {
+      width: 100%;
+      min-height: 44px;
+      max-height: 180px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      padding: 2px 2px 8px;
+    }
+    .composer-ta::placeholder { color: var(--text-muted); }
+
+    .composer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .c-left, .c-right { display: flex; align-items: center; gap: 4px; }
+
+    .send-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #0E1416;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 120ms var(--ease-micro), transform 110ms var(--ease-micro);
+    }
+    .send-circle:hover { opacity: 0.9; }
+    .send-circle:active { transform: scale(0.94); }
+
+    .composer-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 0;
+      gap: 8px;
+    }
+    .sub-pill {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .sub-pill:hover { background-color: rgba(255,255,255,0.05); color: var(--text-primary); }
+
+    /* Recent Artifacts on Home (207px x 145px 3-col cards) */
+    .recent-arts-wrap { width: 100%; margin-top: 32px; }
+    .recent-arts-wrap.is-hidden { display: none; }
+    .recent-arts-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .art-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .art-card {
+      height: 145px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 130ms var(--ease-micro), background-color 130ms var(--ease-micro), transform 150ms var(--ease-out);
+    }
+    .art-card:hover { border-color: var(--accent-border); background-color: var(--bg-surface-hover); transform: translate3d(0, -2px, 0); }
+    .art-thumb {
+      flex: 1;
+      border-radius: 8px;
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .art-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; }
+    .art-title { font-size: 12.5px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .art-date { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+    /* =========================================================================
+       ACTIVE CHAT (/chat/:id) — EDITORIAL PROSE + SHIMMER THINKING ACCORDION
+       ========================================================================= */
+    .feed-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 24px 16px; }
+    .feed-col { width: 100%; max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .msg-row { contain: layout style paint; }
+
+    .user-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .user-bubble {
+      max-width: 82%;
+      background-color: var(--bg-user-bubble);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 11px 15px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .user-acts { opacity: 0; display: flex; gap: 2px; transition: opacity 120ms var(--ease-micro); }
+    .user-wrap:hover .user-acts { opacity: 1; }
+
+    .mako-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .think-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: border-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .think-btn:hover { border-color: var(--accent-border); color: var(--text-primary); }
+    .think-shimmer {
+      background: linear-gradient(90deg, var(--text-secondary) 25%, var(--accent) 50%, var(--text-secondary) 75%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerSweep 1.4s linear infinite;
+    }
+    @keyframes shimmerSweep { to { background-position: -200% 0; } }
+
+    .think-acc {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 200ms var(--ease-out);
+    }
+    .think-acc.is-open { grid-template-rows: 1fr; }
+    .think-acc-inner { overflow: hidden; }
+    .think-box {
+      padding: 10px 14px;
+      border-left: 2px solid var(--accent-border);
+      background-color: rgba(255,255,255,0.02);
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .mako-prose {
+      font-family: var(--font-response);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+    .mako-prose p { margin-bottom: 12px; }
+    .mako-prose p:last-child { margin-bottom: 0; }
+    .mako-prose code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background-color: var(--bg-surface);
+      color: var(--accent);
+    }
+
+    .code-block {
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-top {
+      padding: 7px 12px;
+      background-color: #161614;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .code-pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #DDDCD6;
+    }
+
+    .inline-art {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: border-color 120ms var(--ease-micro), background-color 120ms var(--ease-micro);
+    }
+    .inline-art:hover { border-color: var(--accent-border); background-color: var(--bg-surface-hover); }
+
+    .msg-foot { display: flex; align-items: center; gap: 2px; }
+    .dock-wrap { flex: 0 0 auto; padding: 8px 24px 14px; display: flex; justify-content: center; }
+    .dock-inner { width: 100%; max-width: 740px; }
+
+    /* =========================================================================
+       RIGHT DRAWER (THREADS | CONTEXTO | ARTIFACT SPLIT-VIEW — 260ms SLIDE)
+       ========================================================================= */
+    .right-drawer {
+      width: 0;
+      flex: 0 0 0;
+      height: 100%;
+      min-height: 0;
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: var(--z-drawer);
+      transition: width 260ms var(--ease-drawer), flex-basis 260ms var(--ease-drawer), border-color 200ms var(--ease-micro);
+    }
+    .right-drawer.is-open {
+      width: clamp(360px, 42%, 520px);
+      flex: 0 0 clamp(360px, 42%, 520px);
+      border-left-color: var(--border-subtle);
+    }
+    .right-drawer.is-expanded {
+      width: min(640px, 58vw);
+      flex: 0 0 min(640px, 58vw);
+    }
+
+    .rd-head {
+      flex: 0 0 40px;
+      height: 40px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rd-tabs { display: flex; align-items: center; gap: 4px; }
+    .rd-tab {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .rd-tab:hover { background-color: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .rd-tab.is-active { background-color: var(--bg-surface); color: var(--text-primary); font-weight: 500; }
+    .count-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rd-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .search-box:focus-within { border-color: var(--accent-border); }
+    .search-box input { flex: 1; border: none; outline: none; background: transparent; font-size: 13px; }
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .thread-item {
+      padding: 8px 9px;
+      border-radius: 9px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease-micro);
+    }
+    .thread-item:hover { background-color: rgba(255,255,255,0.045); }
+    .t-ic-col { display: flex; flex-direction: column; align-items: center; padding-top: 2px; flex-shrink: 0; }
+    .t-vline { width: 1px; height: 22px; background-color: var(--border-strong); margin-top: 4px; }
+    .t-main { flex: 1; min-width: 0; }
+    .t-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .t-name { font-size: 13.5px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-time { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+    .t-sub { margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .badge-needs {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 1.8px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .orch-card {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .orch-card-head { font-size: 11.5px; font-weight: 500; color: var(--accent); margin-bottom: 4px; }
+    .chk-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+    .chk-row { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .chk-done { color: var(--text-muted); text-decoration: line-through; }
+
+    /* =========================================================================
+       FULL-PAGE VIEWS (PROJECTS, LIBRARY, EXPLORE, SCIENCE, PLUGINS, RECENTS, SETTINGS)
+       ========================================================================= */
+    .page-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 28px 32px 48px; }
+    .page-inner { width: 100%; max-width: 962px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-family: var(--font-anthropic-serif); font-size: 28px; font-weight: 400; letter-spacing: -0.015em; }
+    .page-sub { font-size: 13.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .tab-bar { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .tab-pill:hover { background-color: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .tab-pill.is-active { background-color: var(--accent-soft); color: var(--accent); font-weight: 500; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 130ms var(--ease-micro), background-color 130ms var(--ease-micro);
+    }
+    .card.is-click { cursor: pointer; }
+    .card.is-click:hover { border-color: var(--accent-border); background-color: var(--bg-surface-hover); }
+
+    /* FULL-PAGE SETTINGS (/settings/* — 218px sub-nav + 760px content) */
+    .settings-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 28px 0;
+      gap: 28px;
+      overflow: hidden;
+    }
+    .settings-nav {
+      width: 218px;
+      flex: 0 0 218px;
+      overflow-y: auto;
+      padding-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .snav-btn {
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: background-color 120ms var(--ease-micro), color 120ms var(--ease-micro);
+    }
+    .snav-btn:hover { background-color: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .snav-btn.is-active { background-color: var(--accent-soft); color: var(--accent); font-weight: 500; }
+
+    .settings-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 760px;
+      overflow-y: auto;
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .set-lbl { font-size: 13.5px; font-weight: 500; color: var(--text-primary); }
+    .set-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: #2E2E2A;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-micro);
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background-color: #F0EEE6;
+      transition: transform 150ms var(--ease-out);
+    }
+    .switch input:checked + .slider { background-color: var(--accent); }
+    .switch input:checked + .slider::before { transform: translate3d(16px, 0, 0); background-color: #0E1416; }
+
+    .seg { display: inline-flex; padding: 2px; border-radius: 8px; background-color: #141413; border: 1px solid var(--border-subtle); }
+    .seg button { padding: 4px 10px; border-radius: 6px; font-size: 12.5px; color: var(--text-secondary); }
+    .seg button.is-active { background-color: var(--bg-elevated); color: var(--text-primary); font-weight: 500; }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background-color: #141413;
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input-ctrl:focus { border-color: var(--accent-border); }
+
+    .drop-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      background-color: #141413;
+      transition: border-color 130ms var(--ease-micro), background-color 130ms var(--ease-micro);
+    }
+    .drop-zone:hover { border-color: var(--accent); background-color: var(--accent-soft); }
+
+    /* =========================================================================
+       MAKO DUET FULL OVERLAY (HERO + 3-COLUMN WORKSPACE WITH 419px TASK PANEL)
+       ========================================================================= */
+    .duet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-duet);
+      background-color: #0D0D0C;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .duet-overlay.is-open { display: flex; animation: viewFade 180ms var(--ease-out); }
+
+    .duet-hero {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow-y: auto;
+    }
+    .duet-wave { position: absolute; inset: 0; pointer-events: none; opacity: 0.42; }
+    .duet-hero-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .duet-ws { flex: 1 1 auto; min-height: 0; display: none; width: 100%; height: 100%; }
+    .duet-ws.is-active { display: flex; }
+    .duet-sb {
+      width: 286px;
+      flex: 0 0 286px;
+      background-color: #0F0F0E;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .duet-center { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background-color: #141413; }
+    .duet-tasks-drawer {
+      width: 0;
+      flex: 0 0 0;
+      background-color: #0F0F0E;
+      border-left: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 260ms var(--ease-drawer), flex-basis 260ms var(--ease-drawer), border-color 200ms var(--ease-micro);
+    }
+    .duet-tasks-drawer.is-open {
+      width: 419px;
+      flex: 0 0 419px;
+      border-left-color: var(--border-subtle);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      animation: pulseLive 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .hitl-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       FLOATING PORTALS (POPOVER z=50 & LATERAL FLYOUT z=55)
+       ========================================================================= */
+    .portal-pop, .portal-fly {
+      position: fixed;
+      background-color: #1C1C1A;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .portal-pop { z-index: var(--z-popover); min-width: 230px; }
+    .portal-fly { z-index: var(--z-flyout); width: 218px; }
+    .portal-pop.is-open, .portal-fly.is-open {
+      display: flex;
+      animation: popReveal 140ms var(--ease-out);
+    }
+    @keyframes popReveal {
+      from { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.98); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .pop-item {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      transition: background-color 110ms var(--ease-micro);
+    }
+    .pop-item:hover, .pop-item.is-active { background-color: rgba(255,255,255,0.07); }
+    .pop-ic {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background-color: #252522;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pop-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pop-t { font-size: 13px; font-weight: 500; }
+    .pop-s { font-size: 11.5px; color: var(--text-muted); }
+    .pop-div { height: 1px; background-color: var(--border-subtle); margin: 4px 6px; }
+
+    /* =========================================================================
+       MODALS (CTRL+K 686px, EDIT SIDEBAR 400px, PROJECT SETTINGS, DUET SETTINGS)
+       ========================================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-modal);
+      background-color: rgba(0, 0, 0, 0.70);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.is-open { display: flex; }
+    .modal-box {
+      background-color: #161614;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: 86vh;
+      animation: popReveal 150ms var(--ease-out);
+    }
+    .modal-box.is-row { flex-direction: row; width: min(860px, 95vw); height: min(580px, 86vh); }
+    .modal-head {
+      flex: 0 0 50px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: var(--z-toast);
+      padding: 9px 14px;
+      border-radius: 10px;
+      background-color: #1C1C1A;
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+    .toast.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+
+    @media (max-width: 960px) {
+      .right-drawer.is-open { position: fixed; right: 0; top: var(--topbar-h); bottom: 0; width: min(420px, 92vw); }
+      .duet-tasks-drawer.is-open { position: fixed; right: 0; top: 0; bottom: 0; width: min(419px, 92vw); }
+      .art-grid-3, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .duet-hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .art-grid-3, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .settings-layout { flex-direction: column; }
+      .settings-nav { width: 100%; flex: 0 0 auto; flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Optional Local Wallpaper Layer (Off by default) -->
+  <div class="wallpaper-layer" id="wpLayer"><img class="wallpaper-img" id="wpImg" alt="" /></div>
+  <div class="wallpaper-veil" id="wpVeil"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- =======================================================================
+         LEFT SIDEBAR (286px EXPANDED / 56px COLLAPSED RAIL)
+         ======================================================================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-top">
+        <button class="brand-btn" id="btnBrandHome" title="Mako Studio">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8L12 2.5Z" stroke="var(--accent)" stroke-width="1.6" fill="var(--accent-soft)"/>
+            <circle cx="12" cy="12" r="2" fill="var(--accent)"/>
+          </svg>
+          <span class="sb-hide">Mako</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <button class="icon-btn" id="btnCollapseSidebar" title="Recolher/expandir barra lateral (Ctrl+Shift+S)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sb-scroll">
+        <nav class="nav-group" id="sbNav">
+          <button class="nav-btn is-create" data-route="new" title="Criar nova conversa">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="sb-hide">Criar</span>
+          </button>
+          <button class="nav-btn" id="btnNavSearch" data-vis="search" title="Procurar (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="sb-hide">Procurar</span>
+          </button>
+          <button class="nav-btn" data-route="projects" data-vis="projects" title="Projetos">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span class="sb-hide">Projetos</span>
+          </button>
+          <button class="nav-btn" data-route="library" data-vis="library" title="Sua biblioteca">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="sb-hide">Sua biblioteca</span>
+          </button>
+          <button class="nav-btn" data-route="explore" data-vis="explore" title="Explorar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span class="sb-hide">Explorar</span>
+            <span class="beta-tag sb-hide">Beta</span>
+          </button>
+          <button class="nav-btn" data-route="science" data-vis="science" title="Ciência">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg>
+            <span class="sb-hide">Ciência</span>
+            <span class="beta-tag sb-hide">Beta</span>
+          </button>
+          <button class="nav-btn" data-route="plugins" data-vis="plugins" title="Plugins">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v5"/><path d="M12 17v5"/><path d="M4.93 4.93l3.54 3.54"/><path d="M15.54 15.54l3.54 3.54"/><circle cx="12" cy="12" r="4"/></svg>
+            <span class="sb-hide">Plugins</span>
+          </button>
+          <button class="nav-btn" id="btnNavMore" title="Mais">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+            <span class="sb-hide">Mais</span>
+          </button>
+        </nav>
+
+        <div class="sb-hide">
+          <button class="sec-toggle" data-collapse="secFixados">
+            <span>Fixados</span>
+            <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sec-list" id="secFixados">
+            <div class="sb-item" id="btnOpenProjAxia">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+              <span class="sb-item-text">Projeto Axia · Gen-6</span>
+            </div>
+          </div>
+
+          <button class="sec-toggle" data-collapse="secProjSessions">
+            <span>Projeto Axia</span>
+            <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sec-list" id="secProjSessions">
+            <div class="sb-item" data-jump-thread="t1"><span class="sb-item-text">Executar roteiro Gen-6</span></div>
+            <div class="sb-item" data-jump-thread="t2"><span class="sb-item-text">Sessão de drivers & UMA</span></div>
+            <div class="sb-item" data-jump-thread="t3"><span class="sb-item-text">Otimização 0-MUL AVX2</span></div>
+            <div class="sb-item" data-jump-thread="t4"><span class="sb-item-text">Geração de releases</span></div>
+          </div>
+
+          <button class="sec-toggle" data-collapse="secRecentes">
+            <span>Recentes</span>
+            <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sec-list" id="secRecentes"></div>
+          <button class="link-muted" data-route="recents" style="padding:4px 10px 8px;display:block;">Ver todos</button>
+        </div>
+      </div>
+
+      <!-- Fixed Profile Footer (Never Clipped) -->
+      <div class="sb-footer">
+        <button class="profile-btn" id="btnProfileMenu" title="Perfil e configurações">
+          <span class="avatar-circle" id="sbAvatar">S</span>
+          <span class="profile-meta sb-hide">
+            <span class="profile-name" id="sbName">Samuel</span>
+            <span class="profile-sub">Axia v0.7.4 · Local</span>
+          </span>
+          <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         MAIN WORKSPACE COLUMN
+         ======================================================================= -->
+    <div class="main-col">
+      <!-- TOPBAR (44px) -->
+      <header class="topbar no-border" id="topbar">
+        <div class="tb-left">
+          <span class="tb-title" id="tbTitle">Nova conversa</span>
+          <button class="mesh-pill" id="btnMeshMenu" title="Axia-Mesh · Escolher máquina alvo">
+            <span class="dot-green"></span>
+            <span id="meshNameLbl">PC Principal</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <div class="tb-right">
+          <span class="core-badge" id="coreBadge">Core · 142 MiB</span>
+          <button class="icon-btn" id="btnIncognito" title="Chat incógnito (temporário)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+          </button>
+          <button class="icon-btn" id="btnShare" title="Compartilhar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+          <button class="icon-btn" id="btnToggleRightDrawer" title="Alternar Painel Direito (Threads | Contexto)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+            <span class="notif-dot" id="needsDot"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- STAGE ROW (CENTER VIEWS + RIGHT SLIDING DRAWER) -->
+      <div class="stage-row">
+        <!-- VIEW: HOME (/new) -->
+        <section class="view-pane is-active" id="view-new">
+          <div class="home-scroll">
+            <div class="home-center">
+              <div class="hero-greet">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-soft)"/>
+                  <circle cx="12" cy="12" r="2" fill="var(--accent)"/>
+                </svg>
+                <h1 id="heroGreeting">Boa noite, Samuel</h1>
+              </div>
+
+              <div class="composer-wrap" id="homeComposerSlot"></div>
+
+              <div class="recent-arts-wrap" id="recentArtsWrap">
+                <div class="recent-arts-head">
+                  <span style="font-size:13.5px;color:var(--text-secondary);">Artefatos recentes</span>
+                  <button class="link-muted" data-route="library">Ver todos</button>
+                </div>
+                <div class="art-grid-3" id="homeArtifactsGrid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ACTIVE CHAT (/chat/:id) -->
+        <section class="view-pane" id="view-chat">
+          <div class="feed-scroll" id="chatScroll">
+            <div class="feed-col" id="chatCol"></div>
+          </div>
+          <div class="dock-wrap"><div class="dock-inner" id="chatComposerSlot"></div></div>
+        </section>
+
+        <!-- VIEW: PROJECT ORCHESTRATOR (/code/project/axia) -->
+        <section class="view-pane" id="view-orchestrator">
+          <div style="flex:0 0 40px;padding:0 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:14px;font-weight:500;">Projeto Axia · Gen-6</span>
+              <span class="count-pill">Coordenador Multi-Thread</span>
+            </div>
+            <button class="icon-btn" id="btnProjSettings" title="Configurações do projeto">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+          <div class="feed-scroll" id="orchScroll"><div class="feed-col" id="orchCol"></div></div>
+          <div class="dock-wrap">
+            <div class="dock-inner" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="card" style="padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);cursor:pointer;">
+                  <input type="checkbox" checked style="accent-color:var(--accent);" />
+                  <span>Continuar automaticamente as threads deste projeto quando os limites forem redefinidos</span>
+                </label>
+              </div>
+              <div id="orchComposerSlot"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PROJECTS (/projects) -->
+        <section class="view-pane" id="view-projects">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Projetos</h1>
+                  <p class="page-sub">Workspaces com instruções, memória Verbatim-Δ e Orquestrador Multi-Thread.</p>
+                </div>
+                <button class="btn-accent" id="btnNewProject">+ Novo projeto</button>
+              </div>
+              <div class="tab-bar" id="projTabs">
+                <button class="tab-pill is-active" data-pt="yours">Seus projetos</button>
+                <button class="tab-pill" data-pt="archived">Arquivados</button>
+              </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="projFilter" placeholder="Filtrar projetos por nome ou descrição..." />
+              </div>
+              <div class="grid-2" id="projectsGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: YOUR LIBRARY (/artifacts — Artefatos & Conversas) -->
+        <section class="view-pane" id="view-library">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Sua biblioteca</h1>
+                  <p class="page-sub">Artefatos interativos, documentos colaborativos e histórico de conversas.</p>
+                </div>
+                <div class="seg" id="libSeg">
+                  <button class="is-active" data-lt="artifacts">Artefatos</button>
+                  <button data-lt="chats">Conversas</button>
+                </div>
+              </div>
+              <div id="libContent"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: EXPLORE (/explore) -->
+        <section class="view-pane" id="view-explore">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Explorar <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
+                  <p class="page-sub">Artefatos interativos, micro-apps e painéis curados da comunidade.</p>
+                </div>
+                <div class="seg" id="exploreSeg">
+                  <button class="is-active" data-es="trending">Em alta</button>
+                  <button data-es="views">Mais vistos</button>
+                  <button data-es="recent">Recentes</button>
+                </div>
+              </div>
+              <div class="card" style="padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="tab-bar" id="exploreTabs" style="border-bottom:none;padding-bottom:0;margin:0;">
+                  <button class="tab-pill is-active" data-et="all">Todos</button>
+                  <button class="tab-pill" data-et="org">Sua org</button>
+                </div>
+                <input class="input-ctrl" id="exploreFilter" placeholder="Filtrar painéis e micro-apps..." style="max-width:280px;" />
+              </div>
+              <div class="grid-3" id="exploreGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SCIENCE (/science) -->
+        <section class="view-pane" id="view-science">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Ciência <span class="beta-tag" style="vertical-align:middle;">Beta</span></h1>
+                  <p class="page-sub">Workbench científico integrado com auditor Reviewer, provas formais e clusters SSH.</p>
+                </div>
+                <button class="btn-accent" id="btnSciActivate">Ativar Mako Ciência</button>
+              </div>
+              <div class="tab-bar" id="sciTabs">
+                <button class="tab-pill is-active" data-st="all">Todos</button>
+                <button class="tab-pill" data-st="workbench">Workbench</button>
+                <button class="tab-pill" data-st="reviewer">Revisor</button>
+                <button class="tab-pill" data-st="data">Dados</button>
+              </div>
+              <div class="grid-2" id="sciGrid">
+                <div class="card" data-sci="workbench">
+                  <div class="set-row"><span class="set-lbl">Pesquisa e análise</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div>
+                  <p class="set-desc">Limpeza de dados, Python/Axia, revisão de literatura, figuras interativas e Jupyter.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Workbench</span>
+                </div>
+                <div class="card" data-sci="workbench">
+                  <div class="set-row"><span class="set-lbl">Ciências da vida</span><label class="switch"><input type="checkbox" /><span class="slider"></span></label></div>
+                  <p class="set-desc">PubMed, bioRxiv, UniProt, PDB, Ensembl e visualizadores moleculares 3D.</p>
+                  <span class="count-pill" style="align-self:flex-start;">Fontes verificadas</span>
+                </div>
+                <div class="card" data-sci="reviewer">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Agente Reviewer (Auto-auditoria)</div><div class="set-desc">Confronta citações e cálculos com o log real de execução.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">LTX-Hoare</span>
+                </div>
+                <div class="card" data-sci="data">
+                  <div class="set-row">
+                    <div><div class="set-lbl">Dados e proveniência</div><div class="set-desc">TaintGuard e NaoConfiavel&lt;T&gt; em datasets, clusters SSH e notebooks.</div></div>
+                    <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+                  </div>
+                  <span class="count-pill" style="align-self:flex-start;">Verbatim-Δ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PLUGINS (/plugins) -->
+        <section class="view-pane" id="view-plugins">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Plugins</h1>
+                  <p class="page-sub">Diretório unificado de Skills, Conectores MCP e extensões verificadas.</p>
+                </div>
+                <button class="btn-accent" id="btnPlugAdd">+ Adicionar</button>
+              </div>
+              <div class="tab-bar" id="plugTabs">
+                <button class="tab-pill is-active" data-pf="all">Mostrar todos</button>
+                <button class="tab-pill" data-pf="skill">Skills</button>
+                <button class="tab-pill" data-pf="connector">Conectores</button>
+              </div>
+              <div class="card" style="padding:10px 12px;">
+                <input class="input-ctrl" id="plugFilter" placeholder="Filtrar plugins e conectores verificados..." />
+              </div>
+              <div class="grid-2" id="pluginsGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: RECENTS (/recents) -->
+        <section class="view-pane" id="view-recents">
+          <div class="page-scroll">
+            <div class="page-inner">
+              <div class="page-head">
+                <div>
+                  <h1 class="page-title">Recentes</h1>
+                  <p class="page-sub">Histórico completo pesquisável no Verbatim-Δ.</p>
+                </div>
+                <button class="btn-outline" id="btnDelRecents" style="color:var(--red);">Excluir selecionados</button>
+              </div>
+              <div id="recentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: FULL-PAGE SETTINGS (/settings/* — EXACT CLAUDE 218px + 760px LAYOUT) -->
+        <section class="view-pane" id="view-settings">
+          <div class="settings-layout">
+            <nav class="settings-nav" id="settingsSubNav"></nav>
+            <div class="settings-content" id="settingsMainCol"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             RIGHT SLIDING DRAWER (THREADS | CONTEXTO | ARTIFACT SPLIT-VIEW)
+             =================================================================== -->
+        <aside class="right-drawer" id="rightDrawer">
+          <div class="rd-head" id="rdHead"></div>
+          <div class="rd-body" id="rdBody"></div>
+          <div id="rdFoot"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SHARED UNIFIED COMPOSER (660px)
+       ========================================================================= -->
+  <div style="display:none;">
+    <div id="sharedComposer">
+      <div class="composer-card">
+        <div class="chips-bar" id="composerChips"></div>
+        <textarea class="composer-ta" id="composerTa" rows="2" placeholder="Como posso ajudar você hoje?"></textarea>
+        <div class="composer-row">
+          <div class="c-left">
+            <button class="icon-btn" id="btnPlus" title="Anexos e ferramentas (+)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="c-right">
+            <button class="icon-btn" id="btnMic" title="Ditado por voz">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </button>
+            <button class="icon-btn" id="btnVoice" title="Modo voz (Mimi-T3)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
+            </button>
+            <button class="send-circle" id="btnSend" title="Enviar (Enter)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-sub">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="sub-pill" id="btnProjPick">
+            <span id="lblProj">Projeto</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button class="sub-pill" id="btnPermPick">
+            <span id="lblPerm">Automático</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <!-- CLEAN MODEL SELECTOR: ONLY MODEL NAME ON BUTTON -->
+        <button class="sub-pill" id="btnModelPick" title="Escolher modelo e nível de raciocínio">
+          <span id="lblModel">Axia 20T</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAKO DUET FULL SURFACE (HERO + 3-COLUMN WORKSPACE + 419px TASKS DRAWER)
+       ========================================================================= -->
+  <div class="duet-overlay" id="duetOverlay">
+    <div class="duet-hero" id="duetHero">
+      <svg class="duet-wave" viewBox="0 0 1440 700" preserveAspectRatio="none">
+        <path d="M0,330 C240,210 460,440 700,320 C940,200 1180,430 1440,310" fill="none" stroke="#6CB8C6" stroke-width="1.6"/>
+        <path d="M0,365 C270,470 500,250 740,365 C980,470 1220,250 1440,365" fill="none" stroke="#6CB8C6" stroke-width="1" stroke-opacity="0.5"/>
+      </svg>
+      <div class="duet-hero-grid">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <button class="link-muted" id="btnDuetCloseHero" style="align-self:flex-start;">← Voltar ao Mako Studio</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="avatar-circle" style="width:34px;height:34px;border-radius:10px;">✦</span>
+            <span style="font-family:var(--font-anthropic-serif);font-size:36px;font-weight:300;">Mako Duet</span>
+          </div>
+          <p style="font-size:15.5px;color:var(--text-secondary);line-height:1.65;">
+            Agente proativo assíncrono que trabalha em segundo plano no seu PC ou na malha Axia-Mesh, monitora projetos, prepara briefings e pede sua aprovação apenas quando importa.
+          </p>
+          <div style="font-size:13px;color:var(--text-muted);">Conectado como <span style="color:var(--text-primary);">samuel.antonio.csd@gmail.com</span></div>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="btn-accent" id="btnEnterDuetWs">Abrir Mako Duet</button>
+            <button class="btn-outline" id="btnDuetOpenSetFromHero">Regras e segurança</button>
+          </div>
+        </div>
+        <div class="card" style="background:#161614;border-color:var(--border-strong);padding:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--accent);">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pulse-dot"></span>Em segundo plano</span>
+            <span style="font-family:var(--font-mono);">Axia-Mesh</span>
+          </div>
+          <div style="font-size:14px;font-weight:500;">Briefing matinal · 3 atualizações</div>
+          <div style="font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:8px;">
+            <div>1. <span style="color:var(--amber);">PR #58 aguarda revisão</span> — 1.461 testes verdes.</div>
+            <div>2. <span style="color:var(--accent);">Auditoria SARIF 2.1.0</span> — 0 vulnerabilidades críticas.</div>
+            <div>3. <span style="color:var(--green);">Resumo semanal pronto</span> — aguardando sinal verde.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="duet-ws" id="duetWs">
+      <aside class="duet-sb">
+        <div class="sb-top">
+          <div class="brand-btn" style="font-size:18px;"><span style="color:var(--accent);">✦</span><span>Mako Duet</span></div>
+          <button class="icon-btn" id="btnDuetBackStudio" title="Voltar ao Mako Studio">←</button>
+        </div>
+        <div class="sb-scroll">
+          <nav class="nav-group" id="duetNav">
+            <button class="nav-btn is-active" data-dt="tudo"><span>Tudo</span><span class="count-pill" style="margin-left:auto;">2</span></button>
+            <button class="nav-btn" data-dt="tarefas"><span>Tarefas</span></button>
+            <button class="nav-btn" data-dt="criar"><span>Criar</span></button>
+            <button class="nav-btn" data-dt="canais"><span>Canais</span></button>
+            <button class="nav-btn" data-dt="sessoes"><span>Sessões</span></button>
+          </nav>
+          <div class="sec-toggle"><span>Canais</span></div>
+          <div class="sec-list">
+            <div class="sb-item" data-dt="canais"><span class="sb-item-text"># Todos os canais</span></div>
+            <div class="sb-item" data-dt="canais"><span class="sb-item-text"># Prep. reuniões</span></div>
+            <div class="sb-item" data-dt="canais"><span class="sb-item-text"># Projeto Axia</span></div>
+          </div>
+        </div>
+        <div class="sb-footer">
+          <button class="profile-btn" id="btnDuetAccount">
+            <span class="avatar-circle">S</span>
+            <span class="profile-meta">
+              <span class="profile-name">Samuel</span>
+              <span class="profile-sub">Configurações Duet</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+      <main class="duet-center" id="duetCenter"></main>
+      <aside class="duet-tasks-drawer is-open" id="duetTasksDrawer"></aside>
+    </div>
+  </div>
+
+  <!-- FLOATING PORTALS & MODALS -->
+  <div class="portal-pop" id="portalPop"></div>
+  <div class="portal-fly" id="portalFly"></div>
+  <div class="modal-bg" id="modalBg"><div class="modal-box" id="modalBox"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'mako_studio_claude2026_v1';
+    const DEFAULT_CFG = {
+      nickname: 'Samuel',
+      uiFont: 'sans',
+      respFont: 'serif',
+      accent: '#6CB8C6',
+      wpDataUrl: '',
+      wpVeil: 78,
+      wpBlur: 0,
+      wpSat: 100,
+      wpFit: 'cover',
+      machineId: 'pc-ryzen',
+      model: 'Axia 20T',
+      effort: 'Alto',
+      permMode: 'Automático',
+      ramCap: 200,
+      threadsCap: 6,
+      umaGpu: true,
+      cirurgico: true,
+      excelencia: true,
+      memoryOn: true,
+      offline: false,
+      showRecentArts: true,
+      sbVis: { search: true, projects: true, library: true, explore: true, science: true, plugins: true }
+    };
+
+    let cfg = (() => {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (!s) return structuredClone(DEFAULT_CFG);
+        const p = JSON.parse(s);
+        return { ...DEFAULT_CFG, ...p, sbVis: { ...DEFAULT_CFG.sbVis, ...(p.sbVis || {}) } };
+      } catch (e) { return structuredClone(DEFAULT_CFG); }
+    })();
+    const saveCfg = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {} };
+
+    const MACHINES = [
+      { id: 'pc-ryzen', name: 'PC Principal', full: 'PC Principal · Ryzen 5 5600GT', spec: 'Vega 7 UMA · 142/200 MiB · Local', on: true },
+      { id: 'nb-estudos', name: 'Notebook Estudos', full: 'Notebook Estudos · Linux', spec: 'AVX2 0-MUL · 110/200 MiB · E2EE', on: true },
+      { id: 'cel-arm64', name: 'Celular ARM64', full: 'Celular ARM64 · Remoto', spec: 'NEON 0-MUL · 34/64 MiB · E2EE', on: true },
+      { id: 'srv-casa', name: 'Servidor Casa', full: 'Servidor Casa · NVMe', spec: 'Espelho Frio 256 KiB', on: false }
+    ];
+
+    const MODELS = [
+      { name: 'Axia 20T', desc: 'Gen-6 · 4,50 GiB · Tri-Guarda @cirurgico' },
+      { name: 'Kimi K3.1-Pro (MXFP4)', desc: '2,8T Bit-Exato 0-MUL · Perfil C' },
+      { name: 'Axia Engine Local', desc: 'C/AVX2 0-MUL · 206 tok/s' },
+      { name: 'Mako Compacta 2B', desc: 'Embrião System-1 · < 0,3 s' }
+    ];
+    const EFFORTS = ['Automático', 'Baixo', 'Padrão', 'Médio', 'Alto', 'Muito Alto', 'Máximo'];
+
+    const ARTIFACTS = [
+      { id: 'a1', title: 'Landing Page · Preview', type: 'HTML', date: '19 dez', code: `<!DOCTYPE html><html><body style="background:#141413;color:#F0EEE6;font-family:sans-serif;padding:24px;"><h2 style="color:#6CB8C6;">Mako Studio · Axia Gen-6</h2><p>20T em 4,50 GiB disco · 142 MiB RAM UMA · 0 MUL</p></body></html>` },
+      { id: 'a2', title: 'Arquitetura MXFP4 0-MUL', type: '.ax', date: '18 dez', code: `@mul_zero @uma_gpu(dispositivo = "vega7_wave64")\noperador mx4_bloco32(w: &BlocoMX4, a: &[i32; 32]) -> i32 {\n  retorne intrinseco_mx4_bitplane_0mul(w, a);\n}` },
+      { id: 'a3', title: 'Dashboard Axia-Mesh', type: 'HTML', date: '15 dez', code: `<!DOCTYPE html><html><body style="background:#141413;color:#F0EEE6;font-family:monospace;padding:24px;"><div style="color:#6CB8C6;">● Axia-Mesh E2EE Ativo</div><p>PC Principal: 142/200 MiB · 0 MUL</p></body></html>` }
+    ];
+
+    let recentChats = [
+      { id: 'c1', title: 'Conversão Kimi K3.1-Pro MXFP4', date: 'Hoje' },
+      { id: 'c2', title: 'Auditoria de código e SARIF', date: 'Ontem' },
+      { id: 'c3', title: 'Pipeline FluxoAV YouTube + BPM', date: '17 dez' }
+    ];
+
+    let threads = [
+      {
+        id: 't1', title: 'Executar roteiro Gen-6', status: 'needs', time: '3 dias',
+        git: '#58 · 25 com merge · #26',
+        directive: 'Sub-Mako #1: concluir fatias 18.2b–18.2e sob LTX-Hoare, validar CodeQL/SARIF e preparar PR #58.',
+        memCount: 1,
+        checklist: [
+          { t: '18.2b auto-cura Verbatim-Δ (#57)', s: 'done' },
+          { t: '18.2c cofre assíncrono Segredo<T> (#58)', s: 'doing' },
+          { t: '18.2d auditor @excelencia WCAG', s: 'todo' }
+        ],
+        decisions: 'Isolei o banco de testes em tmp_path e mantive teto <= 6 threads.',
+        msgs: [{ role: 'sub', text: 'Todos os 1.461 testes passaram no CI. Aguardando seu sinal verde para o merge final da #58.' }]
+      },
+      {
+        id: 't2', title: 'Sessão de drivers & UMA', status: 'working', progress: '4/6', time: 'agora',
+        git: '#61 · branch uma-wavelut',
+        directive: 'Sub-Mako #2: emitir shader WGSL 0-MUL na Vega 7 e rodar roofline contra 6C AVX2.',
+        memCount: 2,
+        checklist: [
+          { t: 'LUT 4-trit em LDS sem conflito', s: 'done' },
+          { t: 'Validar 0 instruções v_mul GCN5', s: 'doing' }
+        ],
+        decisions: 'Fallback automático para lds_lut[idx] ativado.',
+        msgs: [{ role: 'sub', text: 'Prefill N=2048 atingiu 8,59x sobre CPU 6C AVX2.' }]
+      },
+      { id: 't3', title: 'Otimização 0-MUL AVX2', status: 'idle', time: '4 dez', git: '', directive: 'Auditar disassembly AVX2.', memCount: 0, checklist: [], decisions: '0 MUL confirmado.', msgs: [{ role: 'sub', text: 'Kernel AVX2 certificado sem instruções MUL.' }] },
+      { id: 't4', title: 'Geração de releases', status: 'idle', time: '3 dez', git: '', directive: 'Preparar notas multilíngues.', memCount: 0, checklist: [], decisions: '4 READMEs alinhados.', msgs: [{ role: 'sub', text: 'Notas de release v0.6.0-alpha prontas.' }] }
+    ];
+
+    const resolvedThreads = [
+      { id: 'r1', title: 'Checar aviso do Google Cloud', time: '3 dias' },
+      { id: 'r2', title: 'Lançar release v0.5.0-alpha', time: '4 dias' },
+      { id: 'r3', title: 'Corrigir ícone e janela rcWork', time: '8 dez' },
+      { id: 'r4', title: 'Auditoria 0-MUL Axia Engine', time: '9 dez' }
+    ];
+
+    let chatMsgs = [
+      { role: 'user', text: 'Mako, valida o orçamento da Geração 6 e me mostra o kernel MXFP4 sem multiplicação.' },
+      {
+        role: 'mako', time: '1,8 s',
+        thought: 'Tri-Guarda @cirurgico: C-DAG 4/4 restrições · IEEB 0,0% desvio · Portão Atômico ⊢ ECE 0,0072.',
+        text: 'A arquitetura <strong>Axia Gen-6</strong> fecha em <code>4,50 GiB</code> no disco e <code>142 MiB</code> ativos dentro dos <code>200 MiB</code> de RAM UMA. Os pesos nativos <code>MXFP4 (E2M1 + E8M0)</code> têm equivalência bit-exata em <code>MUL = 0</code>:',
+        code: { lang: 'ax', body: `@mul_zero @uma_gpu(dispositivo = "vega7_wave64")\noperador mx4_bloco32(w: &BlocoMX4, a: &[i32; 32]) -> i32 {\n  retorne intrinseco_mx4_bitplane_0mul(w, a);\n}` },
+        artId: 'a2'
+      }
+    ];
+
+    let duetApprovals = [
+      { id: 'ap1', title: 'Fazer merge do PR #58 (Cofre Assíncrono)', target: 'github.com/samuel/axia · main', status: 'pending' },
+      { id: 'ap2', title: 'Enviar e-mail de resumo semanal', target: 'equipe@projetoaxia.dev', status: 'pending' }
+    ];
+    let duetTasks = [
+      { id: 'dt1', title: 'Preparar briefing matinal do Projeto Axia', kind: 'all', badge: 'Pronto para revisão' },
+      { id: 'dt2', title: 'Rodar validação EXP-029a (MXFP4 0-MUL)', kind: 'all', badge: 'Trabalhando' },
+      { id: 'dt3', title: 'Revisar dependências no GitHub', kind: 'suggested', badge: 'Precisa de você' },
+      { id: 'dt4', title: 'Varredura diária SARIF + PRs (08:00)', kind: 'scheduled', badge: 'Agendada' }
+    ];
+
+    let curRoute = 'new';
+    let curSettingsSec = 'general';
+    let drawerMode = 'threads'; // 'threads' | 'context' | 'artifact'
+    let activeThreadId = null;
+    let activeArt = ARTIFACTS[0];
+    let artTab = 'preview';
+    let artVer = 2;
+    let duetTab = 'tudo';
+    let duetTaskTab = 'all';
+    let incognito = false;
+    let chips = [];
+    let projInstructions = 'Operar sob LTX-Hoare, aritmética MUL = 0, teto 200 MiB UMA e auditor @excelencia anti-slop.';
+    let streamTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+    let toastT = null;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('is-visible');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => t.classList.remove('is-visible'), 2200);
+    }
+    function copyText(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function hexRgba(hex, a) {
+      const c = hex.replace('#', '');
+      return `rgba(${parseInt(c.slice(0,2),16)},${parseInt(c.slice(2,4),16)},${parseInt(c.slice(4,6),16)},${a})`;
+    }
+
+    function applyCfg() {
+      const r = document.documentElement;
+      r.style.setProperty('--accent', cfg.accent);
+      r.style.setProperty('--accent-soft', hexRgba(cfg.accent, 0.13));
+      r.style.setProperty('--accent-border', hexRgba(cfg.accent, 0.30));
+      r.style.setProperty('--wp-veil', (cfg.wpVeil / 100).toFixed(2));
+      r.style.setProperty('--wp-blur', cfg.wpBlur + 'px');
+      r.style.setProperty('--wp-sat', cfg.wpSat + '%');
+      r.style.setProperty('--wp-fit', cfg.wpFit);
+
+      document.body.classList.toggle('ui-system', cfg.uiFont === 'system');
+      document.body.classList.toggle('ui-atkinson', cfg.uiFont === 'atkinson');
+      document.body.classList.toggle('ui-dyslexic', cfg.uiFont === 'dyslexic');
+      document.body.classList.toggle('resp-match', cfg.respFont === 'match');
+
+      if (cfg.wpDataUrl) {
+        $('wpImg').src = cfg.wpDataUrl;
+        $('wpLayer').classList.add('is-active');
+        $('wpVeil').classList.add('is-active');
+      } else {
+        $('wpImg').removeAttribute('src');
+        $('wpLayer').classList.remove('is-active');
+        $('wpVeil').classList.remove('is-active');
+      }
+
+      const m = MACHINES.find(x => x.id === cfg.machineId) || MACHINES[0];
+      $('meshNameLbl').textContent = m.name;
+      $('lblModel').textContent = cfg.model;
+      $('lblPerm').textContent = cfg.permMode;
+      $('sbName').textContent = cfg.nickname;
+      $('sbAvatar').textContent = (cfg.nickname[0] || 'S').toUpperCase();
+      $('heroGreeting').textContent = `Boa noite, ${cfg.nickname}`;
+      $('coreBadge').textContent = `Core · 142/${cfg.ramCap} MiB`;
+
+      document.querySelectorAll('[data-vis]').forEach(el => {
+        el.style.display = cfg.sbVis[el.dataset.vis] === false ? 'none' : 'flex';
+      });
+      $('recentArtsWrap').classList.toggle('is-hidden', !cfg.showRecentArts);
+    }
+
+    /* =========================================================================
+       ROUTER
+       ========================================================================= */
+    const sharedComposer = $('sharedComposer');
+    function navigate(route, opts = {}) {
+      curRoute = route;
+      document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('is-active', p.id === 'view-' + route));
+      document.querySelectorAll('#sbNav .nav-btn[data-route]').forEach(b => b.classList.toggle('is-active', b.dataset.route === route));
+
+      const titles = {
+        new: 'Nova conversa', chat: opts.title || 'Conversa ativa', orchestrator: 'Projeto Axia · Gen-6',
+        projects: 'Projetos', library: 'Sua biblioteca', explore: 'Explorar', science: 'Ciência',
+        plugins: 'Plugins', recents: 'Recentes', settings: 'Configurações'
+      };
+      $('tbTitle').textContent = titles[route] || 'Mako Studio';
+      $('topbar').classList.toggle('no-border', route === 'new');
+      $('btnIncognito').style.display = route === 'new' ? 'inline-flex' : 'none';
+
+      if (route === 'new') {
+        $('homeComposerSlot').appendChild(sharedComposer);
+        $('rightDrawer').classList.remove('is-open');
+      } else if (route === 'chat') {
+        $('chatComposerSlot').appendChild(sharedComposer);
+        renderChat();
+      } else if (route === 'orchestrator') {
+        $('orchComposerSlot').appendChild(sharedComposer);
+        renderOrchFeed();
+        openDrawer('threads');
+      } else {
+        $('rightDrawer').classList.remove('is-open');
+      }
+
+      if (route === 'projects') renderProjects('yours');
+      if (route === 'library') renderLibrary('artifacts');
+      if (route === 'explore') renderExplore();
+      if (route === 'plugins') renderPlugins('all');
+      if (route === 'recents') renderRecentsFull();
+      if (route === 'settings') renderSettingsPage(opts.sec || curSettingsSec);
+      closePortals();
+    }
+
+    /* =========================================================================
+       SIDEBAR RECENTS & HOME ARTIFACTS
+       ========================================================================= */
+    function renderSidebarRecents() {
+      const box = $('secRecentes');
+      box.innerHTML = '';
+      recentChats.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'sb-item';
+        d.innerHTML = `<span class="sb-item-text">${c.title}</span><button class="sb-item-more" title="Opções">•••</button>`;
+        d.onclick = (e) => { if (!e.target.closest('.sb-item-more')) navigate('chat', { title: c.title }); };
+        d.querySelector('.sb-item-more').onclick = (e) => {
+          e.stopPropagation();
+          openPortal(e.currentTarget, [
+            { t: 'Fixar', fn: () => showToast(`Fixado: ${c.title}`) },
+            { t: 'Renomear', fn: () => showToast('Renomeação inline pronta') },
+            { t: 'Mover para Projeto Axia', fn: () => navigate('orchestrator') },
+            { t: 'Exportar .md', fn: () => { copyText(`# ${c.title}`); showToast('Exportado como .md'); } },
+            { div: true },
+            { t: 'Excluir', danger: true, fn: () => { recentChats = recentChats.filter(x => x.id !== c.id); renderSidebarRecents(); showToast('Conversa removida'); } }
+          ], { rightOf: true });
+        };
+        box.appendChild(d);
+      });
+    }
+
+    function thumbPreview(a) {
+      return `<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9.5px;color:var(--accent);"><span>${a.type}</span><span>120 FPS</span></div>
+        <div style="display:flex;gap:5px;align-items:flex-end;height:44px;">
+          <div style="flex:1;height:45%;background:#262623;border-radius:3px;"></div>
+          <div style="flex:1;height:75%;background:var(--accent-soft);border-radius:3px;"></div>
+          <div style="flex:1;height:100%;background:var(--accent);opacity:0.75;border-radius:3px;"></div>
+        </div>`;
+    }
+
+    function renderHomeArtifacts() {
+      const g = $('homeArtifactsGrid');
+      g.innerHTML = '';
+      ARTIFACTS.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'art-card';
+        b.innerHTML = `<div class="art-thumb">${thumbPreview(a)}</div><div class="art-foot"><span class="art-title">${a.title}</span><span class="art-date">${a.date}</span></div>`;
+        b.onclick = () => { activeArt = a; openDrawer('artifact'); };
+        g.appendChild(b);
+      });
+    }
+
+    /* =========================================================================
+       CHAT FEED + SHIMMER THINKING + TOKEN STREAMING
+       ========================================================================= */
+    function renderChat() {
+      const col = $('chatCol');
+      col.innerHTML = '';
+      chatMsgs.forEach(m => col.appendChild(buildMsg(m)));
+      $('chatScroll').scrollTop = $('chatScroll').scrollHeight;
+    }
+
+    function buildMsg(m) {
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+      if (m.role === 'user') {
+        row.innerHTML = `
+          <div class="user-wrap">
+            <div class="user-bubble"></div>
+            <div class="user-acts">
+              <button class="icon-btn" data-ucopy title="Copiar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="icon-btn" data-uedit title="Editar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            </div>
+          </div>`;
+        row.querySelector('.user-bubble').textContent = m.text;
+        row.querySelector('[data-ucopy]').onclick = () => { copyText(m.text); showToast('Copiado'); };
+        row.querySelector('[data-uedit]').onclick = () => { $('composerTa').value = m.text; $('composerTa').focus(); };
+        return row;
+      }
+
+      const art = m.artId ? ARTIFACTS.find(a => a.id === m.artId) : null;
+      row.innerHTML = `
+        <div class="mako-wrap">
+          <button class="think-btn"><span style="color:var(--accent);">✦</span><span class="think-lbl ${m.streaming ? 'think-shimmer' : ''}">${m.streaming ? 'Pensando... 0,4 s' : `Pensou por ${m.time} · Etapas`}</span><span>▾</span></button>
+          <div class="think-acc"><div class="think-acc-inner"><div class="think-box">${m.thought}</div></div></div>
+          <div class="mako-prose"><p>${m.text}</p></div>
+          ${m.code ? `
+            <div class="code-block">
+              <div class="code-top">
+                <span>${m.code.lang}</span>
+                <div style="display:flex;gap:8px;">
+                  <button class="link-muted" data-open-art style="font-size:12px;">Abrir como Artifact</button>
+                  <button class="link-muted" data-copy-c style="font-size:12px;">Copiar</button>
+                </div>
+              </div>
+              <pre class="code-pre"><code>${m.code.body.replace(/</g,'&lt;')}</code></pre>
+            </div>` : ''}
+          ${art ? `
+            <button class="inline-art" data-in-art="${art.id}">
+              <span class="pop-ic" style="color:var(--accent);">✦</span>
+              <span><strong style="display:block;font-weight:500;font-size:13.5px;">${art.title}</strong><span style="font-size:12px;color:var(--text-muted);">Abrir prévia e código (${art.type})</span></span>
+            </button>` : ''}
+          <div class="msg-foot">
+            <button class="icon-btn" data-acopy title="Copiar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button class="icon-btn" data-toast="Feedback registrado" title="Útil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+            <button class="icon-btn" data-toast="Regenerando..." title="Regenerar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+            <button class="icon-btn" data-toast="Salvo na memória Verbatim-Δ" title="Salvar na memória"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+        </div>`;
+
+      row.querySelector('.think-btn').onclick = () => row.querySelector('.think-acc').classList.toggle('is-open');
+      row.querySelector('[data-acopy]').onclick = () => { copyText(row.querySelector('.mako-prose').innerText); showToast('Resposta copiada'); };
+      if (m.code) {
+        row.querySelector('[data-copy-c]').onclick = () => { copyText(m.code.body); showToast('Código copiado'); };
+        row.querySelector('[data-open-art]').onclick = () => { activeArt = art || ARTIFACTS[0]; openDrawer('artifact'); };
+      }
+      if (art) row.querySelector('[data-in-art]').onclick = () => { activeArt = art; openDrawer('artifact'); };
+      return row;
+    }
+
+    function sendMsg() {
+      if (streamTimer) { clearTimeout(streamTimer); streamTimer = null; updateSendIcon(false); return; }
+      const ta = $('composerTa');
+      const txt = ta.value.trim();
+      if (!txt) return;
+      ta.value = '';
+      ta.style.height = 'auto';
+      chips = [];
+      renderChips();
+
+      const isOrch = curRoute === 'orchestrator';
+      if (!isOrch && curRoute !== 'chat') navigate('chat', { title: txt.slice(0, 34) });
+
+      const machine = (MACHINES.find(m => m.id === cfg.machineId) || MACHINES[0]).full;
+      const reply = `Executado em ${machine} com ${cfg.model} (Esforço: ${cfg.effort} · Modo ${cfg.permMode}). Tri-Guarda @cirurgico verificou 100% das restrições dentro de ${cfg.ramCap} MiB UMA com 0 instruções MUL.`;
+
+      const col = isOrch ? $('orchCol') : $('chatCol');
+      const scroller = isOrch ? $('orchScroll') : $('chatScroll');
+      if (!isOrch) chatMsgs.push({ role: 'user', text: txt });
+      col.appendChild(buildMsg({ role: 'user', text: txt }));
+
+      const mObj = { role: 'mako', time: '1,2 s', streaming: true, thought: `Roteado via Axia-Mesh → ${machine} · C-DAG 100% · IEEB < 20 µs · Portão ⊢ ECE 0,007.`, text: '' };
+      if (!isOrch) chatMsgs.push(mObj);
+      const el = buildMsg(mObj);
+      col.appendChild(el);
+      const p = el.querySelector('.mako-prose p');
+      const tLbl = el.querySelector('.think-lbl');
+
+      updateSendIcon(true);
+      const words = reply.split(' ');
+      let i = 0;
+      const step = () => {
+        if (i < words.length) {
+          p.textContent += (i === 0 ? '' : ' ') + words[i++];
+          scroller.scrollTop = scroller.scrollHeight;
+          streamTimer = setTimeout(step, 24);
+        } else {
+          streamTimer = null;
+          mObj.text = p.textContent;
+          mObj.streaming = false;
+          tLbl.classList.remove('think-shimmer');
+          tLbl.textContent = `Pensou por ${mObj.time} · Etapas`;
+          updateSendIcon(false);
+        }
+      };
+      streamTimer = setTimeout(step, 350);
+    }
+
+    function updateSendIcon(stopping) {
+      $('btnSend').innerHTML = stopping
+        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;
+    }
+
+    function renderOrchFeed() {
+      const col = $('orchCol');
+      col.innerHTML = '';
+      col.appendChild(buildMsg({ role: 'user', text: 'Coordena as threads da Gen-6: roteiro 55 fatias, Vega 7 UMA Wave64 e release v0.6.0-alpha.' }));
+      col.appendChild(buildMsg({
+        role: 'mako', time: '1,4 s',
+        thought: 'Project Coordinator despachou 4 threads isoladas e monitorou status.',
+        text: 'Despachei as frentes no painel <strong>Threads</strong> à direita. A thread <code>Executar roteiro Gen-6</code> entrou em <strong>Precisa de você</strong> aguardando sua aprovação no PR <code>#58</code>.'
+      }));
+    }
+
+    /* =========================================================================
+       RIGHT DRAWER (THREADS | CONTEXTO | ARTIFACT SPLIT-VIEW)
+       ========================================================================= */
+    function openDrawer(mode) {
+      drawerMode = mode;
+      $('rightDrawer').classList.add('is-open');
+      renderDrawer();
+    }
+
+    function renderDrawer() {
+      const head = $('rdHead');
+      const body = $('rdBody');
+      const foot = $('rdFoot');
+      foot.innerHTML = '';
+
+      if (drawerMode === 'artifact') {
+        head.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${activeArt.title}</span>
+            <button class="count-pill" id="btnArtVer">v${artVer}</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <div class="seg">
+              <button class="${artTab==='preview'?'is-active':''}" id="btnArtPrev">Prévia</button>
+              <button class="${artTab==='code'?'is-active':''}" id="btnArtCode">Código</button>
+            </div>
+            <button class="icon-btn" id="btnArtCopy" title="Copiar">⧉</button>
+            <button class="icon-btn" id="btnArtClose" title="Fechar">×</button>
+          </div>`;
+        if (artTab === 'code') {
+          body.innerHTML = `<pre class="code-pre" style="background:var(--bg-code);border:1px solid var(--border-subtle);border-radius:10px;"><code>${activeArt.code.replace(/</g,'&lt;')}</code></pre>`;
+        } else if (activeArt.type === 'HTML') {
+          body.innerHTML = `<iframe sandbox="allow-scripts" style="width:100%;height:100%;min-height:360px;border:1px solid var(--border-subtle);border-radius:10px;background:#141413;" srcdoc="${activeArt.code.replace(/"/g,'&quot;')}"></iframe>`;
+        } else {
+          body.innerHTML = `<div class="card"><div style="font-family:var(--font-mono);font-size:11.5px;color:var(--accent);">● SANDBOX .AX · 0 MUL</div><pre class="code-pre" style="padding:8px 0;"><code>${activeArt.code.replace(/</g,'&lt;')}</code></pre></div>`;
+        }
+        $('btnArtPrev').onclick = () => { artTab = 'preview'; renderDrawer(); };
+        $('btnArtCode').onclick = () => { artTab = 'code'; renderDrawer(); };
+        $('btnArtVer').onclick = () => { artVer = artVer === 2 ? 1 : 2; renderDrawer(); };
+        $('btnArtCopy').onclick = () => { copyText(activeArt.code); showToast('Código copiado'); };
+        $('btnArtClose').onclick = () => $('rightDrawer').classList.remove('is-open');
+        return;
+      }
+
+      head.innerHTML = `
+        <div class="rd-tabs">
+          <button class="rd-tab ${drawerMode==='threads'?'is-active':''}" id="tabTh">Threads <span class="count-pill">${threads.length}</span></button>
+          <button class="rd-tab ${drawerMode==='context'?'is-active':''}" id="tabCtx">Contexto</button>
+          <button class="icon-btn" id="btnAddTh" title="Nova Sub-Mako">+</button>
+        </div>
+        <div style="display:flex;gap:2px;">
+          <button class="icon-btn" id="btnExpRd" title="Expandir">⤢</button>
+          <button class="icon-btn" id="btnClsRd" title="Fechar">×</button>
+        </div>`;
+
+      $('tabTh').onclick = () => { activeThreadId = null; drawerMode = 'threads'; renderDrawer(); };
+      $('tabCtx').onclick = () => { drawerMode = 'context'; renderDrawer(); };
+      $('btnExpRd').onclick = () => $('rightDrawer').classList.toggle('is-expanded');
+      $('btnClsRd').onclick = () => $('rightDrawer').classList.remove('is-open');
+      $('btnAddTh').onclick = () => {
+        const n = threads.length + 1;
+        const nt = {
+          id: 't' + Date.now(), title: `Sub-Mako #${n} · Tarefa paralela`, status: 'working', progress: '1/4', time: 'agora',
+          git: `#${60+n} · branch sub-mako-${n}`, directive: 'Executar tarefa paralela em sandbox LTX-Hoare.',
+          memCount: 0, checklist: [{ t: 'Inicializar sandbox', s: 'done' }, { t: 'Rodar @cirurgico', s: 'doing' }],
+          decisions: 'Em andamento.', msgs: [{ role: 'sub', text: 'Iniciando execução paralela...' }]
+        };
+        threads.unshift(nt);
+        activeThreadId = nt.id;
+        drawerMode = 'threads';
+        renderDrawer();
+      };
+
+      if (drawerMode === 'context') {
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:500;">Todos os arquivos</span>
+            <button class="btn-outline" id="btnVoltarTempo" style="padding:3px 9px;font-size:12px;">voltar_tempo</button>
+          </div>
+          <div class="card is-click" id="btnEditProjInstr" style="padding:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:500;"><span>Instruções</span><span style="color:var(--accent);">Editar</span></div>
+            <div style="font-size:12.5px;color:var(--text-secondary);">${projInstructions}</div>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">Fixados & Workspace</div>
+          <div class="sb-item"><span class="sb-item-text">📁 mako/</span><span style="font-size:11.5px;color:var(--text-muted);">Pasta</span></div>
+          <div class="sb-item"><span class="sb-item-text">📁 axia_engine/</span><span style="font-size:11.5px;color:var(--text-muted);">Pasta</span></div>
+          <div class="sb-item"><span class="sb-item-text">📄 padrao_excelencia.ax</span><span style="font-size:11.5px;color:var(--text-muted);">18 KB</span></div>
+          <div class="sb-item"><span class="sb-item-text">⎇ github.com/samuel/axia</span><span style="font-size:11.5px;color:var(--text-muted);">Repo</span></div>`;
+        foot.innerHTML = `
+          <div style="padding:10px 14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);"><span>Armazenamento do projeto</span><span style="font-family:var(--font-mono);color:var(--text-secondary);">10,6 GB restantes</span></div>
+            <div style="height:4px;border-radius:99px;background:#242421;overflow:hidden;"><div style="width:16%;height:100%;background:var(--accent);"></div></div>
+          </div>`;
+        $('btnVoltarTempo').onclick = () => showToast('voltar_tempo: 24 snapshots CoW prontos (seek 4,1 ms)');
+        $('btnEditProjInstr').onclick = () => openModal('Instruções do projeto (até 16.000 caracteres)', `
+          <textarea class="input-ctrl" id="edInstr" rows="5">${projInstructions}</textarea>
+          <div style="display:flex;justify-content:flex-end;"><button class="btn-accent" id="saveInstr">Salvar</button></div>`, 520, () => {
+          $('saveInstr').onclick = () => { projInstructions = $('edInstr').value; closeModal(); renderDrawer(); showToast('Instruções salvas'); };
+        });
+        return;
+      }
+
+      if (activeThreadId) {
+        const t = threads.find(x => x.id === activeThreadId);
+        if (!t) { activeThreadId = null; renderDrawer(); return; }
+        body.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle);">
+            <button class="link-muted" id="btnBackTh" style="color:var(--text-primary);font-weight:500;">‹ ${t.title}</button>
+            <span class="beta-tag">${t.status === 'needs' ? 'Precisa de você' : 'Ativa'}</span>
+          </div>
+          <div class="orch-card"><div class="orch-card-head">✦ Orquestrador Mako → Sub-Mako</div><div>${t.directive}</div></div>
+          ${t.memCount ? `<button class="link-muted" style="text-align:left;font-size:12px;" data-toast="MEMORY.md atualizado">Atualizou a memória do projeto ${t.memCount} vez(es) ›</button>` : ''}
+          ${t.checklist.length ? `
+            <div class="chk-card">
+              ${t.checklist.map((c, idx) => `<div class="chk-row" data-ci="${idx}"><span style="color:${c.s==='done'?'var(--green)':c.s==='doing'?'var(--accent)':'var(--text-muted)'};">${c.s==='done'?'✓':c.s==='doing'?'•••':'○'}</span><span class="${c.s==='done'?'chk-done':''}">${c.t}</span></div>`).join('')}
+            </div>` : ''}
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${t.msgs.map(m => m.role === 'orch'
+              ? `<div class="orch-card"><div class="orch-card-head">✦ Orquestrador Mako → Sub-Mako</div><div>${m.text}</div></div>`
+              : `<div style="font-size:13.5px;line-height:1.55;padding:8px 10px;border-radius:9px;background:${m.role==='user'?'var(--bg-user-bubble)':'transparent'};">${m.text}</div>`
+            ).join('')}
+          </div>
+          <div style="display:flex;justify-content:center;"><button class="mesh-pill" data-toast="27 PRs vinculados ao Projeto Axia">⎇ 27 PRs</button></div>
+          <details class="card" style="padding:10px 12px;font-size:12.5px;">
+            <summary style="cursor:pointer;color:var(--text-secondary);">Decisões que tomei sozinho</summary>
+            <p style="margin-top:6px;color:var(--text-muted);">${t.decisions}</p>
+          </details>`;
+        foot.innerHTML = `
+          <div style="padding:10px 12px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chkThOrch" checked style="accent-color:var(--accent);" /><span>Enviar via Orquestrador</span></label>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);"><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border-strong)" stroke-width="2"/><circle cx="10" cy="10" r="7" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="44" stroke-dashoffset="31" transform="rotate(-90 10 10)"/></svg>29%</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input class="input-ctrl" id="thReplyIn" placeholder="Responder na thread..." style="padding:7px 10px;font-size:13px;" />
+              <button class="send-circle" id="thReplySend" style="width:30px;height:30px;">↑</button>
+            </div>
+          </div>`;
+        $('btnBackTh').onclick = () => { activeThreadId = null; renderDrawer(); };
+        body.querySelectorAll('[data-ci]').forEach(el => {
+          el.onclick = () => { const c = t.checklist[+el.dataset.ci]; c.s = c.s === 'done' ? 'todo' : 'done'; renderDrawer(); };
+        });
+        const sendTh = () => {
+          const v = $('thReplyIn').value.trim();
+          if (!v) return;
+          const via = $('chkThOrch').checked;
+          t.msgs.push({ role: via ? 'orch' : 'user', text: v });
+          t.msgs.push({ role: 'sub', text: `Recebido (${via ? 'via Orquestrador' : 'direto'}). Atualizando branch e testes.` });
+          if (t.status === 'needs') t.status = 'idle';
+          renderDrawer();
+        };
+        $('thReplySend').onclick = sendTh;
+        $('thReplyIn').onkeydown = (e) => { if (e.key === 'Enter') sendTh(); };
+        return;
+      }
+
+      // Threads List View
+      body.innerHTML = `
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="thSearch" placeholder="Pesquisar threads" />
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-secondary);margin-bottom:6px;"><span>Artefatos ▾</span><button class="link-muted" data-route="library">Ver tudo</button></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="art-card" id="rdArt0" style="height:102px;padding:6px;"><div class="art-thumb">${thumbPreview(ARTIFACTS[0])}</div><span class="art-title" style="font-size:11.5px;">Landing Page</span></button>
+            <button class="art-card" id="rdArt1" style="height:102px;padding:6px;"><div class="art-thumb">${thumbPreview(ARTIFACTS[1])}</div><span class="art-title" style="font-size:11.5px;">MXFP4 .ax</span></button>
+          </div>
+        </div>
+        <div><div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:4px;">Fixados · ${threads.length} ▾</div><div id="thListA"></div></div>
+        <div><div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:4px;">Resolvido · ${resolvedThreads.length} ▾</div><div id="thListR"></div></div>`;
+
+      $('rdArt0').onclick = () => { activeArt = ARTIFACTS[0]; openDrawer('artifact'); };
+      $('rdArt1').onclick = () => { activeArt = ARTIFACTS[1]; openDrawer('artifact'); };
+      body.querySelector('[data-route="library"]').onclick = () => navigate('library');
+
+      const drawTh = (q = '') => {
+        const ql = q.toLowerCase();
+        const la = $('thListA');
+        const lr = $('thListR');
+        la.innerHTML = '';
+        lr.innerHTML = '';
+        threads.filter(t => t.title.toLowerCase().includes(ql)).forEach(t => {
+          const ic = t.status === 'needs'
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.8" fill="var(--amber)"/></svg>`
+            : t.status === 'working' ? `<div class="spinner"></div>`
+            : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+          const el = document.createElement('div');
+          el.className = 'thread-item';
+          el.innerHTML = `
+            <div class="t-ic-col">${ic}${t.git ? '<div class="t-vline"></div>' : ''}</div>
+            <div class="t-main">
+              <div class="t-top"><span class="t-name">${t.title}</span><span class="t-time">${t.time}</span></div>
+              <div class="t-sub">
+                ${t.status === 'needs' ? '<span class="badge-needs">Precisa de você</span>' : ''}
+                ${t.progress ? `<span style="color:var(--accent);">${t.progress}</span>` : ''}
+                ${t.git ? `<span><span style="color:var(--purple);">⎇</span> ${t.git}</span>` : ''}
+              </div>
+            </div>`;
+          el.onclick = () => { activeThreadId = t.id; renderDrawer(); };
+          la.appendChild(el);
+        });
+        resolvedThreads.filter(r => r.title.toLowerCase().includes(ql)).forEach(r => {
+          const el = document.createElement('div');
+          el.className = 'thread-item';
+          el.innerHTML = `
+            <div class="t-ic-col"><svg width="15" height="15" viewBox="0 0 24 24" fill="var(--text-muted)"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2 4.8-5" fill="none" stroke="#0F0F0E" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <div class="t-main"><div class="t-top"><span class="t-name" style="color:var(--text-secondary);">${r.title}</span><span class="t-time">${r.time}</span></div></div>`;
+          el.onclick = () => showToast(`Resolvida: ${r.title}`);
+          lr.appendChild(el);
+        });
+      };
+      drawTh();
+      $('thSearch').oninput = (e) => drawTh(e.target.value);
+    }
+
+    /* =========================================================================
+       FULL-PAGE SETTINGS (/settings/* — 13 REAL SECTIONS)
+       ========================================================================= */
+    const SETTINGS_SECS = [
+      ['general', 'Geral & Aparência'],
+      ['personalization', 'Personalização (Sua Mako)'],
+      ['capabilities', 'Capacidades'],
+      ['notifications', 'Notificações'],
+      ['privacy', 'Privacidade & Dados'],
+      ['wellbeing', 'Bem-estar'],
+      ['account', 'Conta & Máquinas'],
+      ['network', 'Rede / Axia-Mesh'],
+      ['integrations', 'Integrações'],
+      ['engine', 'Motor, Hardware & Uso'],
+      ['plugins', 'Plugins & Conectores'],
+      ['code', 'Mako Code & Orquestrador'],
+      ['sidebar', 'Barra Lateral']
+    ];
+
+    function renderSettingsPage(sec) {
+      curSettingsSec = sec;
+      const nav = $('settingsSubNav');
+      nav.innerHTML = `<div style="font-family:var(--font-anthropic-serif);font-size:22px;padding:0 10px 12px;">Configurações</div>` +
+        SETTINGS_SECS.map(([id, l]) => `<button class="snav-btn ${sec===id?'is-active':''}" data-ss="${id}">${l}</button>`).join('');
+      nav.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => renderSettingsPage(b.dataset.ss));
+
+      const col = $('settingsMainCol');
+      const title = SETTINGS_SECS.find(x => x[0] === sec)[1];
+      const sw = (id, on) => `<label class="switch"><input type="checkbox" id="${id}" ${on?'checked':''}/><span class="slider"></span></label>`;
+
+      if (sec === 'general') {
+        const swatches = ['#6CB8C6','#7FA8C9','#639922','#D4A14A','#7F77DD'];
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><span class="set-lbl">Como a Mako deve chamar você?</span><input class="input-ctrl" id="sNick" value="${cfg.nickname}" style="max-width:240px;" /></div>
+            <div class="set-row">
+              <div><div class="set-lbl">Fonte da interface</div><div class="set-desc">Padrão Claude: Anthropic Sans / Source Sans 3</div></div>
+              <div class="seg">
+                <button class="${cfg.uiFont==='sans'?'is-active':''}" data-uf="sans">Padrão</button>
+                <button class="${cfg.uiFont==='system'?'is-active':''}" data-uf="system">Sistema</button>
+                <button class="${cfg.uiFont==='atkinson'?'is-active':''}" data-uf="atkinson">Atkinson</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <div><div class="set-lbl">Fonte das respostas</div><div class="set-desc">Anthropic Serif / Source Serif 4 editorial</div></div>
+              <div class="seg">
+                <button class="${cfg.respFont==='serif'?'is-active':''}" data-rf="serif">Anthropic Serif</button>
+                <button class="${cfg.respFont==='match'?'is-active':''}" data-rf="match">Combinar UI</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <div><div class="set-lbl">Cor de acento</div><div class="set-desc">Padrão oficial Mako: Ciano Suave (#6CB8C6)</div></div>
+              <div style="display:flex;gap:8px;">${swatches.map(c=>`<button data-ac="${c}" style="width:24px;height:24px;border-radius:50%;background:${c};border:2px solid ${cfg.accent===c?'#fff':'transparent'};"></button>`).join('')}</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="set-row">
+              <div><div class="set-lbl">Wallpaper da máquina</div><div class="set-desc">Fundo padrão: Preto Obsidiana sólido (#141413). Envie qualquer imagem do PC.</div></div>
+              ${cfg.wpDataUrl ? '<button class="btn-outline" id="btnRmWp">Remover</button>' : ''}
+            </div>
+            <label class="drop-zone" id="wpDrop">
+              <input type="file" id="wpFile" accept="image/*" style="display:none;" />
+              <div style="font-size:13.5px;font-weight:500;">Escolher imagem do PC ou arrastar aqui</div>
+              <div class="set-desc">${cfg.wpDataUrl ? 'Wallpaper ativo ✓' : 'PNG, JPG ou WebP · salvo em localStorage'}</div>
+            </label>
+            <div class="set-row"><span class="set-lbl">Véu escuro (${cfg.wpVeil}%)</span><input type="range" id="rVeil" min="0" max="95" value="${cfg.wpVeil}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><span class="set-lbl">Desfoque (${cfg.wpBlur}px)</span><input type="range" id="rBlur" min="0" max="24" value="${cfg.wpBlur}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><span class="set-lbl">Saturação (${cfg.wpSat}%)</span><input type="range" id="rSat" min="0" max="180" value="${cfg.wpSat}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><span class="set-lbl">Ajuste</span><div class="seg"><button class="${cfg.wpFit==='cover'?'is-active':''}" data-ft="cover">Preencher</button><button class="${cfg.wpFit==='contain'?'is-active':''}" data-ft="contain">Conter</button></div></div>
+          </div>`;
+
+        $('sNick').oninput = (e) => { cfg.nickname = e.target.value || 'Samuel'; saveCfg(); applyCfg(); };
+        col.querySelectorAll('[data-uf]').forEach(b => b.onclick = () => { cfg.uiFont = b.dataset.uf; saveCfg(); applyCfg(); renderSettingsPage('general'); });
+        col.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { cfg.respFont = b.dataset.rf; saveCfg(); applyCfg(); renderSettingsPage('general'); });
+        col.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { cfg.accent = b.dataset.ac; saveCfg(); applyCfg(); renderSettingsPage('general'); });
+        col.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { cfg.wpFit = b.dataset.ft; saveCfg(); applyCfg(); renderSettingsPage('general'); });
+        const loadWp = (f) => { if (!f) return; const rd = new FileReader(); rd.onload = (ev) => { cfg.wpDataUrl = ev.target.result; saveCfg(); applyCfg(); renderSettingsPage('general'); showToast('Wallpaper aplicado'); }; rd.readAsDataURL(f); };
+        $('wpFile').onchange = (e) => loadWp(e.target.files[0]);
+        $('wpDrop').ondragover = (e) => e.preventDefault();
+        $('wpDrop').ondrop = (e) => { e.preventDefault(); loadWp(e.dataTransfer.files[0]); };
+        if ($('btnRmWp')) $('btnRmWp').onclick = () => { cfg.wpDataUrl = ''; saveCfg(); applyCfg(); renderSettingsPage('general'); };
+        $('rVeil').oninput = (e) => { cfg.wpVeil = +e.target.value; applyCfg(); saveCfg(); };
+        $('rBlur').oninput = (e) => { cfg.wpBlur = +e.target.value; applyCfg(); saveCfg(); };
+        $('rSat').oninput = (e) => { cfg.wpSat = +e.target.value; applyCfg(); saveCfg(); };
+      } else if (sec === 'account') {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Conta Google conectada</div><div class="set-desc">samuel.antonio.csd@gmail.com · Sincronização E2EE</div></div><button class="btn-outline" data-toast="Sessões verificadas">Gerenciar</button></div>
+          </div>
+          <div class="card">
+            <div class="set-row"><span class="set-lbl">Máquinas pareadas (Axia-Mesh)</span><button class="btn-outline" data-toast="QR Code MLS-Diode-QUIC gerado">+ Parear nova máquina</button></div>
+            ${MACHINES.map(m => `<div class="set-row" style="padding-top:8px;border-top:1px solid var(--border-subtle);"><div><div class="set-lbl">${m.full}</div><div class="set-desc">${m.spec}</div></div><button class="btn-outline" data-pm="${m.id}" style="${cfg.machineId===m.id?'border-color:var(--accent);color:var(--accent);':''}">${cfg.machineId===m.id?'Ativa ✓':'Comandar'}</button></div>`).join('')}
+          </div>`;
+        col.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { cfg.machineId = b.dataset.pm; saveCfg(); applyCfg(); renderSettingsPage('account'); });
+      } else if (sec === 'network') {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Axia-Mesh MLS-Diode (EXP-033)</div><div class="set-desc">X25519 + HKDF-BLAKE3 + ChaCha20-Poly1305 · frames fixos de 256 B (0 bits de vazamento de tamanho)</div></div><button class="btn-outline" data-toast="Nó MLS-Diode ativo">Iniciar nó</button></div>
+            <div class="set-row"><span class="set-lbl">Código de pareamento (6 dígitos)</span><span class="set-desc" style="font-family:var(--font-mono);">—— · fingerprint BLAKE3</span></div>
+            <div class="set-row"><span class="set-lbl">Época / forward secrecy</span><button class="btn-outline" data-toast="Época rotacionada (X25519 + HKDF-BLAKE3)">Rotacionar época</button></div>
+            <div class="set-row"><div><div class="set-lbl">Diode (cadência fixa + chaff indistinguível)</div><div class="set-desc">Todo datagrama tem 256 B no fio — replay e adulteração AEAD rejeitados 100%</div></div>${sw('sDiode', true)}</div>
+            <div class="set-row" style="gap:8px;flex-wrap:wrap;"><button class="btn-outline" data-toast="Ping MLS: eco exato">Ping MLS</button><button class="btn-outline" data-toast="Resposta NaoConfiavel[MeshMsg] em quarentena">Delegar (untrusted)</button></div>
+          </div>`;
+        $('sDiode').onchange = (e) => { saveCfg(); };
+      } else if (sec === 'integrations') {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Cofre Windows DPAPI + Segredo&lt;T&gt;</div><div class="set-desc">Tokens nunca em texto puro no repositório, logs ou prompt · bloqueados na fronteira WIT</div></div><button class="btn-outline" style="border-color:var(--red);color:var(--red);" data-toast="Credenciais revogadas">Revogar tudo</button></div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">GitHub — conta real</div><div class="set-desc">gh CLI · OAuth Device Flow (8 dígitos) · Fine-Grained PAT no cofre DPAPI</div></div><button class="btn-outline" data-toast="GitHub conectado (NaoConfiavel[GitHub])">Conectar</button></div>
+            <div class="set-row"><div><div class="set-lbl">SonarCloud → OraculoSARIF 2.1.0</div><div class="set-desc">User Token no cofre · Quality Gate, issues, hotspots e medidas</div></div><button class="btn-outline" data-toast="Achados ancorados no MerkleABT">Ingerir</button></div>
+          </div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">RepoEngineer — Manual / Automático</div><div class="set-desc">Manual prepara diff/testes e pede confirmação; Automático executa até push/PR · ChronoBoot voltar_tempo · Desfazer</div></div><div class="seg"><button class="is-active">Manual</button><button>Automático</button></div></div>
+            <div class="set-row"><span class="set-lbl">Radar Proativo (Mako Duet → Sugeridas)</span><button class="btn-outline" data-toast="Sugestões exigem Aprovar / Ajustar / Recusar">Varrer sugestões (Radar)</button></div>
+          </div>`;
+      } else if (sec === 'engine') {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><span class="set-lbl">Teto de RAM UMA (${cfg.ramCap} MiB)</span><input type="range" id="sRam" min="120" max="200" value="${cfg.ramCap}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><span class="set-lbl">Threads CPU AVX2 (${cfg.threadsCap} / 6)</span><input type="range" id="sThr" min="1" max="6" value="${cfg.threadsCap}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><div><div class="set-lbl">iGPU Vega 7 UMA WaveLUT (0-MUL)</div><div class="set-desc">Prefill 8,59× sem cópia PCIe · zero paywall semanal</div></div>${sw('sUma', cfg.umaGpu)}</div>
+            <div class="set-row"><div><div class="set-lbl">Tri-Guarda @cirurgico</div><div class="set-desc">C-DAG ≥ 99% · IEEB &lt; 20 µs · ECE ≤ 0,015</div></div>${sw('sCir', cfg.cirurgico)}</div>
+          </div>`;
+        $('sRam').oninput = (e) => { cfg.ramCap = +e.target.value; saveCfg(); applyCfg(); renderSettingsPage('engine'); };
+        $('sThr').oninput = (e) => { cfg.threadsCap = +e.target.value; saveCfg(); renderSettingsPage('engine'); };
+        $('sUma').onchange = (e) => { cfg.umaGpu = e.target.checked; saveCfg(); };
+        $('sCir').onchange = (e) => { cfg.cirurgico = e.target.checked; saveCfg(); };
+      } else if (sec === 'sidebar') {
+        const items = [['search','Procurar'],['projects','Projetos'],['library','Sua biblioteca'],['explore','Explorar (Beta)'],['science','Ciência (Beta)'],['plugins','Plugins']];
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            ${items.map(([k,l])=>`<div class="set-row"><span class="set-lbl">${l}</span>${sw('sv_'+k, cfg.sbVis[k])}</div>`).join('')}
+            <div class="set-row"><span class="set-lbl">Exibir "Artefatos recentes" na Home</span>${sw('sv_arts', cfg.showRecentArts)}</div>
+          </div>`;
+        items.forEach(([k]) => $('sv_'+k).onchange = (e) => { cfg.sbVis[k] = e.target.checked; saveCfg(); applyCfg(); });
+        $('sv_arts').onchange = (e) => { cfg.showRecentArts = e.target.checked; saveCfg(); applyCfg(); };
+      } else {
+        col.innerHTML = `
+          <h2 style="font-family:var(--font-anthropic-serif);font-size:24px;font-weight:400;">${title}</h2>
+          <div class="card">
+            <div class="set-row"><div><div class="set-lbl">Memória Verbatim-Δ & TaintGuard</div><div class="set-desc">Proteção ativa contra prompt injection e vazamento de Segredo&lt;T&gt;.</div></div>${sw('sGen', cfg.memoryOn)}</div>
+            <div class="set-row"><div><div class="set-lbl">Modo 100% offline</div><div class="set-desc">Executa exclusivamente no cartucho local .axpkg.</div></div>${sw('sOff', cfg.offline)}</div>
+            <div class="set-row"><div><div class="set-lbl">Exportar dados</div><div class="set-desc">Conversas, projetos e memória em JSON.</div></div><button class="btn-outline" data-toast="Exportação iniciada">Exportar</button></div>
+          </div>`;
+        $('sGen').onchange = (e) => { cfg.memoryOn = e.target.checked; saveCfg(); };
+        $('sOff').onchange = (e) => { cfg.offline = e.target.checked; saveCfg(); };
+      }
+    }
+
+    /* =========================================================================
+       SECONDARY SCREENS
+       ========================================================================= */
+    function renderProjects(tab) {
+      document.querySelectorAll('#projTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pt === tab));
+      const list = [
+        { name: 'Projeto Axia · Gen-6', desc: 'Compilador self-hosted, motor 20T e Mako Studio.', n: 4, arch: false },
+        { name: 'Forja Kimi K3.1-Pro', desc: 'Streaming MXFP4 0-MUL + NullSpace Abliteration.', n: 2, arch: false },
+        { name: 'Nexo Device Care', desc: 'Automação de drivers Windows.', n: 3, arch: true }
+      ].filter(p => tab === 'archived' ? p.arch : !p.arch);
+      $('projectsGrid').innerHTML = list.map(p => `<div class="card is-click" data-op="${p.name}"><div class="set-row"><span class="set-lbl">${p.name}</span><span class="count-pill">${p.n} threads</span></div><p class="set-desc">${p.desc}</p></div>`).join('');
+      $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = () => navigate('orchestrator'));
+    }
+
+    function renderLibrary(tab) {
+      document.querySelectorAll('#libSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.lt === tab));
+      const box = $('libContent');
+      if (tab === 'chats') {
+        box.innerHTML = recentChats.map(c => `<div class="card is-click" style="padding:12px 14px;flex-direction:row;justify-content:space-between;margin-bottom:8px;" data-oc="${c.title}"><span>${c.title}</span><span class="set-desc">${c.date}</span></div>`).join('');
+        box.querySelectorAll('[data-oc]').forEach(el => el.onclick = () => navigate('chat', { title: el.dataset.oc }));
+        return;
+      }
+      box.innerHTML = `
+        <div style="margin-bottom:16px;"><div class="set-desc" style="margin-bottom:8px;">Criar algo novo</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${['Docs','Slides','Design','Sheets','Whiteboards','Data','Motion'].map(t=>`<button class="btn-outline" data-toast="Novo ${t} criado">+ ${t}</button>`).join('')}</div></div>
+        <div class="art-grid-3" id="libArts"></div>`;
+      ARTIFACTS.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'art-card';
+        b.innerHTML = `<div class="art-thumb">${thumbPreview(a)}</div><div class="art-foot"><span class="art-title">${a.title}</span><span class="art-date">${a.date}</span></div>`;
+        b.onclick = () => { activeArt = a; openDrawer('artifact'); };
+        $('libArts').appendChild(b);
+      });
+    }
+
+    function renderExplore() {
+      const items = [
+        { t: 'Auditor WCAG AA 0-MUL', c: 'Design System', d: 'Verifica contraste sem multiplicação.' },
+        { t: 'Simulador Roofline Vega 7', c: 'Hardware', d: 'Calcula banda DDR4 vs Wave64.' },
+        { t: 'Painel LTX-Hoare Threads', c: 'Agentes', d: 'Template visual para Sub-Makos.' }
+      ];
+      $('exploreGrid').innerHTML = items.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${i.c}</span><span class="set-lbl">${i.t}</span><p class="set-desc">${i.d}</p><button class="btn-outline" style="align-self:flex-start;margin-top:auto;" data-toast="Cópia privada criada">Criar o seu</button></div>`).join('');
+    }
+
+    function renderPlugins(f) {
+      document.querySelectorAll('#plugTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pf === f));
+      const plugs = [
+        { n: 'GitHub & SonarCloud SARIF', k: 'connector', d: 'PRs, Issues e ingestão SARIF 2.1.0.', on: true },
+        { n: 'FluxoAV (Vídeo & YouTube)', k: 'skill', d: 'Quadros foveados + áudio sincronizado.', on: true },
+        { n: 'Mimi-T3 (Música & Voz)', k: 'skill', d: 'DSP CIC-3 MUL=0 (acordes e BPM).', on: true },
+        { n: 'Google Workspace MCP', k: 'connector', d: 'Gmail, Drive e Agenda sob TaintGuard.', on: false }
+      ].filter(p => f === 'all' || p.k === f);
+      $('pluginsGrid').innerHTML = plugs.map(p => `<div class="card"><div class="set-row"><span class="set-lbl">${p.n}</span><label class="switch"><input type="checkbox" ${p.on?'checked':''}/><span class="slider"></span></label></div><p class="set-desc">${p.d}</p><span class="count-pill" style="align-self:flex-start;">Verificado</span></div>`).join('');
+    }
+
+    function renderRecentsFull() {
+      $('recentsList').innerHTML = recentChats.map(c => `<div class="card" style="padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" class="rchk" value="${c.id}" style="accent-color:var(--accent);"/><span>${c.title}</span></label><span class="set-desc">${c.date}</span></div>`).join('');
+    }
+
+    /* =========================================================================
+       MAKO DUET (HERO + 3-COLUMN WORKSPACE + 419px TASKS DRAWER)
+       ========================================================================= */
+    function openDuet(ws = false) {
+      $('duetOverlay').classList.add('is-open');
+      $('duetHero').style.display = ws ? 'none' : 'flex';
+      $('duetWs').classList.toggle('is-active', ws);
+      if (ws) { renderDuetCenter(); renderDuetTasksDrawer(); }
+    }
+
+    function renderDuetCenter() {
+      document.querySelectorAll('#duetNav .nav-btn').forEach(b => b.classList.toggle('is-active', b.dataset.dt === duetTab));
+      const c = $('duetCenter');
+      c.innerHTML = `
+        <div class="topbar" style="background:#141413;">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="pulse-dot"></span><span style="font-size:13px;color:var(--accent);">Varrendo PRs do Projeto Axia e e-mails...</span></div>
+          <button class="btn-outline" id="btnToggleDuetTasks" style="padding:4px 10px;font-size:12.5px;">Painel de tarefas</button>
+        </div>
+        <div class="page-scroll">
+          <div style="max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div style="font-size:12px;color:var(--accent);font-weight:500;">Briefing matinal · 08:00</div>
+              <p style="font-size:14px;color:var(--text-secondary);">Todos os 1.461 testes passaram na main. Duas ações aguardam sua aprovação explícita.</p>
+            </div>
+            ${duetApprovals.map(a => `
+              <div class="hitl-card">
+                <div class="set-row"><span class="set-lbl">${a.title}</span><span class="badge-needs">${a.status==='pending'?'Aprovação HITL':a.status==='approved'?'Aprovado ✓':'Recusado'}</span></div>
+                <div class="set-desc" style="font-family:var(--font-mono);">${a.target}</div>
+                ${a.status==='pending' ? `<div style="display:flex;gap:8px;"><button class="btn-accent" data-ap="approved" data-id="${a.id}">Permitir uma vez</button><button class="btn-outline" data-toast="Editor aberto">Editar</button><button class="btn-outline" data-ap="rejected" data-id="${a.id}" style="color:var(--red);">Recusar</button></div>` : ''}
+              </div>`).join('')}
+            <div class="card">
+              <div class="set-row"><span class="set-lbl">VM / Navegador em 2º plano</span><button class="btn-outline" data-toast="Controle da VM assumido">Assumir controle</button></div>
+              <div style="background:var(--bg-code);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">[sandbox-vm] Verificando PR #58 e relatório SARIF... (0 vazamentos Segredo&lt;T&gt;)</div>
+            </div>
+          </div>
+        </div>
+        <div class="dock-wrap">
+          <div class="dock-inner" style="display:flex;gap:8px;">
+            <input class="input-ctrl" id="duetIn" placeholder="Enviar mensagem ou delegar tarefa ao Mako Duet..." />
+            <button class="btn-outline" data-toast="Transcrição de voz ativa">Falar</button>
+            <button class="btn-accent" id="duetSend">Enviar</button>
+          </div>
+        </div>`;
+
+      $('btnToggleDuetTasks').onclick = () => $('duetTasksDrawer').classList.toggle('is-open');
+      c.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => {
+        const ap = duetApprovals.find(x => x.id === b.dataset.id);
+        ap.status = b.dataset.ap;
+        renderDuetCenter();
+        showToast(ap.status === 'approved' ? 'Ação aprovada e executada' : 'Ação recusada');
+      });
+      $('duetSend').onclick = () => {
+        const v = $('duetIn').value.trim();
+        if (!v) return;
+        duetTasks.unshift({ id: 'dt'+Date.now(), title: v, kind: 'all', badge: 'Trabalhando' });
+        $('duetIn').value = '';
+        renderDuetTasksDrawer();
+        showToast('Delegado ao Mako Duet');
+      };
+    }
+
+    function renderDuetTasksDrawer() {
+      const d = $('duetTasksDrawer');
+      const list = duetTasks.filter(t => duetTaskTab === 'all' || t.kind === duetTaskTab);
+      d.innerHTML = `
+        <div class="rd-head">
+          <div class="rd-tabs">
+            <button class="rd-tab ${duetTaskTab==='all'?'is-active':''}" data-dtt="all">Tudo</button>
+            <button class="rd-tab ${duetTaskTab==='suggested'?'is-active':''}" data-dtt="suggested">Sugeridas</button>
+            <button class="rd-tab ${duetTaskTab==='scheduled'?'is-active':''}" data-dtt="scheduled">Agendados</button>
+          </div>
+          <button class="icon-btn" id="btnAddDuetTask" title="Nova tarefa">+</button>
+        </div>
+        <div class="rd-body">
+          ${list.map(t => `<div class="card" style="padding:12px;"><div class="set-row"><span style="font-size:13px;font-weight:500;">${t.title}</span></div><span class="count-pill" style="align-self:flex-start;">${t.badge}</span></div>`).join('')}
+          <div class="card" style="margin-top:auto;">
+            <div style="font-size:12.5px;font-weight:500;color:var(--text-secondary);">Matriz de Segurança (3 Camadas)</div>
+            <div style="font-size:12px;color:var(--green);">✓ Camada 1: Leitura, rascunhos e Verbatim-Δ</div>
+            <div style="font-size:12px;color:var(--amber);">! Camada 2: Merge, e-mails e exclusões (HITL)</div>
+            <div style="font-size:12px;color:var(--red);">× Camada 3: Transferências, SMS e senhas (TaintGuard)</div>
+          </div>
+        </div>`;
+      d.querySelectorAll('[data-dtt]').forEach(b => b.onclick = () => { duetTaskTab = b.dataset.dtt; renderDuetTasksDrawer(); });
+      $('btnAddDuetTask').onclick = () => { duetTasks.unshift({ id: 'dt'+Date.now(), title: 'Nova rotina agendada', kind: 'scheduled', badge: 'Agendada' }); renderDuetTasksDrawer(); };
+    }
+
+    /* =========================================================================
+       PORTALS (POPOVER & LATERAL MODEL EFFORT FLYOUT)
+       ========================================================================= */
+    function closePortals() {
+      $('portalPop').classList.remove('is-open');
+      $('portalFly').classList.remove('is-open');
+    }
+
+    function placeFixed(el, anchor, opts = {}) {
+      const r = anchor.getBoundingClientRect();
+      el.classList.add('is-open');
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      let left = opts.x !== undefined ? opts.x : (opts.rightOf ? r.right + 8 : (opts.alignRight ? r.right - w : r.left));
+      let top = opts.above ? r.top - h - 8 : (opts.rightOf ? r.top : r.bottom + 8);
+      left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
+      top = Math.max(10, Math.min(top, window.innerHeight - h - 10));
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+    }
+
+    function openPortal(anchor, items, opts = {}) {
+      const pop = $('portalPop');
+      pop.innerHTML = '';
+      items.forEach(it => {
+        if (it.div) { const d = document.createElement('div'); d.className = 'pop-div'; pop.appendChild(d); return; }
+        const b = document.createElement('button');
+        b.className = 'pop-item' + (it.active ? ' is-active' : '');
+        b.innerHTML = `
+          ${it.ic ? `<span class="pop-ic" style="color:${it.c || 'var(--accent)'};">${it.ic}</span>` : ''}
+          <span class="pop-col"><span class="pop-t" style="${it.danger?'color:var(--red);':it.accent?'color:var(--accent);':''}">${it.t}</span>${it.s ? `<span class="pop-s">${it.s}</span>` : ''}</span>
+          ${it.r ? `<span style="font-size:12px;color:var(--text-muted);">${it.r}</span>` : ''}`;
+        if (it.onHover) b.onmouseenter = () => it.onHover(b);
+        b.onclick = (e) => { e.stopPropagation(); if (!it.keepOpen) closePortals(); if (it.fn) it.fn(b); };
+        pop.appendChild(b);
+      });
+      placeFixed(pop, anchor, opts);
+    }
+
+    function openModelPortal(anchor) {
+      openPortal(anchor, MODELS.map(m => ({
+        t: m.name, s: m.desc, active: cfg.model === m.name, r: '›', keepOpen: true,
+        onHover: () => openEffortFlyout(m.name),
+        fn: () => { cfg.model = m.name; saveCfg(); applyCfg(); openEffortFlyout(m.name); }
+      })), { alignRight: true, above: true });
+      openEffortFlyout(cfg.model);
+    }
+
+    function openEffortFlyout(modelName) {
+      const fly = $('portalFly');
+      fly.innerHTML = `<div style="padding:5px 10px 6px;font-size:11.5px;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);margin-bottom:3px;">Esforço · ${modelName}</div>`;
+      EFFORTS.forEach(ef => {
+        const sel = cfg.model === modelName && cfg.effort === ef;
+        const b = document.createElement('button');
+        b.className = 'pop-item' + (sel ? ' is-active' : '');
+        b.innerHTML = `<span class="pop-t" style="flex:1;${sel?'color:var(--accent);':''}">${ef}</span>${sel?'<span style="color:var(--accent);">✓</span>':''}`;
+        b.onclick = (e) => { e.stopPropagation(); cfg.model = modelName; cfg.effort = ef; saveCfg(); applyCfg(); closePortals(); showToast(`${modelName} · ${ef}`); };
+        fly.appendChild(b);
+      });
+      fly.classList.add('is-open');
+      const pr = $('portalPop').getBoundingClientRect();
+      let left = pr.right + 6;
+      if (left + fly.offsetWidth > window.innerWidth - 10) left = pr.left - fly.offsetWidth - 6;
+      fly.style.left = Math.max(10, left) + 'px';
+      fly.style.top = Math.max(10, Math.min(pr.top, window.innerHeight - fly.offsetHeight - 10)) + 'px';
+    }
+
+    function renderChips() {
+      const b = $('composerChips');
+      b.innerHTML = chips.map((c, i) => `<span class="chip-item"><span>${c}</span><button data-rc="${i}">×</button></span>`).join('');
+      b.querySelectorAll('[data-rc]').forEach(x => x.onclick = () => { chips.splice(+x.dataset.rc, 1); renderChips(); });
+    }
+
+    /* =========================================================================
+       MODALS (686px CTRL+K, 400px EDIT SIDEBAR, PROJECT SETTINGS, DUET SETTINGS)
+       ========================================================================= */
+    function closeModal() { $('modalBg').classList.remove('is-open'); }
+    function openModal(title, html, width = 520, afterCb) {
+      const box = $('modalBox');
+      box.className = 'modal-box';
+      box.style.width = `min(${width}px, 94vw)`;
+      box.innerHTML = `<div class="modal-head"><span style="font-size:15px;font-weight:500;">${title}</span><button class="icon-btn" id="mCls">×</button></div><div class="modal-body">${html}</div>`;
+      $('mCls').onclick = closeModal;
+      $('modalBg').classList.add('is-open');
+      if (afterCb) afterCb();
+    }
+
+    function openSearchModal() {
+      const box = $('modalBox');
+      box.className = 'modal-box';
+      box.style.width = 'min(686px, 94vw)';
+      box.innerHTML = `
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;">
+          <span>⌕</span>
+          <input id="cmdIn" style="flex:1;border:none;outline:none;background:transparent;font-size:14.5px;" placeholder="Procurar conversas, projetos, artefatos ou comandos..." />
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">ESC</span>
+        </div>
+        <div id="cmdList" style="padding:8px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;"></div>`;
+      const acts = [
+        { t: 'Nova conversa', fn: () => navigate('new') },
+        { t: 'Projeto Axia · Orquestrador Multi-Thread', fn: () => navigate('orchestrator') },
+        { t: 'Abrir Mako Duet ↗', fn: () => openDuet(false) },
+        { t: 'Configurações · Geral & Wallpaper', fn: () => navigate('settings', { sec: 'general' }) },
+        { t: 'Configurações · Conta & Máquinas (Axia-Mesh)', fn: () => navigate('settings', { sec: 'account' }) }
+      ];
+      const draw = (q = '') => {
+        const l = $('cmdList');
+        l.innerHTML = '';
+        acts.filter(a => a.t.toLowerCase().includes(q.toLowerCase())).forEach(a => {
+          const b = document.createElement('button');
+          b.className = 'pop-item';
+          b.innerHTML = `<span class="pop-t">${a.t}</span>`;
+          b.onclick = () => { closeModal(); a.fn(); };
+          l.appendChild(b);
+        });
+      };
+      draw();
+      $('modalBg').classList.add('is-open');
+      $('cmdIn').focus();
+      $('cmdIn').oninput = (e) => draw(e.target.value);
+    }
+
+    function openEditSidebarModal() {
+      const keys = [['search','Procurar'],['projects','Projetos'],['library','Sua biblioteca'],['explore','Explorar'],['science','Ciência'],['plugins','Plugins']];
+      openModal('Editar barra lateral', `
+        ${keys.map(([k,l])=>`<div class="set-row"><span class="set-lbl">${l}</span><label class="switch"><input type="checkbox" data-es="${k}" ${cfg.sbVis[k]?'checked':''}/><span class="slider"></span></label></div>`).join('')}
+        <div class="set-row"><span class="set-lbl">Artefatos recentes na Home</span><label class="switch"><input type="checkbox" id="esArts" ${cfg.showRecentArts?'checked':''}/><span class="slider"></span></label></div>`, 400, () => {
+        $('modalBox').querySelectorAll('[data-es]').forEach(c => c.onchange = () => { cfg.sbVis[c.dataset.es] = c.checked; saveCfg(); applyCfg(); });
+        $('esArts').onchange = (e) => { cfg.showRecentArts = e.target.checked; saveCfg(); applyCfg(); };
+      });
+    }
+
+    function openTabbedModal(title, tabs) {
+      let cur = tabs[0][0];
+      const box = $('modalBox');
+      box.className = 'modal-box is-row';
+      box.style.width = '';
+      const draw = () => {
+        box.innerHTML = `
+          <div style="width:210px;flex:0 0 210px;background:#10100F;border-right:1px solid var(--border-subtle);padding:14px 10px;display:flex;flex-direction:column;gap:2px;">
+            <div style="font-size:14px;font-weight:500;padding:4px 10px 10px;">${title}</div>
+            ${tabs.map(([id,l])=>`<button class="snav-btn ${cur===id?'is-active':''}" data-tm="${id}">${l}</button>`).join('')}
+          </div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+            <div class="modal-head"><span style="font-weight:500;">${tabs.find(t=>t[0]===cur)[1]}</span><button class="icon-btn" id="tmCls">×</button></div>
+            <div class="modal-body">${tabs.find(t=>t[0]===cur)[2]}</div>
+          </div>`;
+        box.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { cur = b.dataset.tm; draw(); });
+        $('tmCls').onclick = closeModal;
+      };
+      draw();
+      $('modalBg').classList.add('is-open');
+    }
+
+    /* =========================================================================
+       EVENT WIRING
+       ========================================================================= */
+    $('btnBrandHome').onclick = () => navigate('new');
+    $('btnCollapseSidebar').onclick = () => $('sidebar').classList.toggle('is-collapsed');
+    $('btnNavSearch').onclick = openSearchModal;
+    $('btnOpenProjAxia').onclick = () => navigate('orchestrator');
+    document.querySelectorAll('[data-route]').forEach(el => el.onclick = () => navigate(el.dataset.route));
+    document.querySelectorAll('[data-collapse]').forEach(b => b.onclick = () => { b.classList.toggle('is-collapsed'); $(b.dataset.collapse).classList.toggle('is-hidden'); });
+    document.querySelectorAll('[data-jump-thread]').forEach(el => el.onclick = () => { navigate('orchestrator'); activeThreadId = el.dataset.jumpThread; openDrawer('threads'); });
+
+    $('btnNavMore').onclick = (e) => {
+      e.stopPropagation();
+      openPortal(e.currentTarget, [
+        { t: 'Mako Duet ↗', s: 'Agente proativo assíncrono', accent: true, fn: () => openDuet(false) },
+        { t: 'Tarefas agendadas', s: 'Rotinas recorrentes', fn: () => openDuet(true) },
+        { div: true },
+        { t: 'Editar barra lateral...', fn: openEditSidebarModal }
+      ], { x: $('sidebar').classList.contains('is-collapsed') ? 62 : 290, rightOf: true });
+    };
+
+    $('btnProfileMenu').onclick = (e) => {
+      e.stopPropagation();
+      openPortal(e.currentTarget, [
+        { t: 'Conta local · sem OAuth Google', s: 'Axia v0.7.4 · Local' },
+        { div: true },
+        { t: 'Configurações', r: 'Ctrl+,', fn: () => navigate('settings', { sec: 'general' }) },
+        { t: 'Idioma · Português (BR)', r: '▸', fn: () => showToast('Idioma ativo: Português (BR)') },
+        { t: 'Atalhos de teclado', r: 'Ctrl+/', fn: () => openModal('Atalhos de teclado', `<div class="set-row"><span>Procurar</span><span class="core-badge">Ctrl+K</span></div><div class="set-row"><span>Configurações</span><span class="core-badge">Ctrl+,</span></div><div class="set-row"><span>Recolher sidebar</span><span class="core-badge">Ctrl+Shift+S</span></div>`, 420) },
+        { t: 'Ajuda', fn: () => showToast('Central de ajuda local aberta') },
+        { t: 'Novidades', fn: () => showToast('Axia Gen-6 · 20T em 4,50 GiB + Mako Duet') },
+        { div: true },
+        { t: 'Sair', danger: true, fn: () => showToast('Sessão local mantida') }
+      ], { above: true });
+    };
+
+    $('btnMeshMenu').onclick = (e) => {
+      e.stopPropagation();
+      openPortal(e.currentTarget, [
+        { t: 'samuel.antonio.csd@gmail.com', s: 'Malha E2EE Axia-Mesh' },
+        { div: true },
+        ...MACHINES.map(m => ({ t: m.full, s: m.spec, active: cfg.machineId === m.id, r: cfg.machineId === m.id ? '✓' : (m.on ? '●' : '○'), fn: () => { cfg.machineId = m.id; saveCfg(); applyCfg(); showToast(`Comandando: ${m.name}`); } }))
+      ]);
+    };
+
+    $('btnIncognito').onclick = () => {
+      incognito = !incognito;
+      $('appShell').classList.toggle('is-incognito', incognito);
+      $('btnIncognito').classList.toggle('is-active', incognito);
+      $('tbTitle').textContent = incognito ? 'Chat incógnito' : 'Nova conversa';
+      showToast(incognito ? 'Modo incógnito ativo' : 'Modo incógnito desativado');
+    };
+    $('btnShare').onclick = () => { copyText('https://mako.local/share/gen6'); showToast('Link de compartilhamento copiado'); };
+    $('btnToggleRightDrawer').onclick = () => {
+      if ($('rightDrawer').classList.contains('is-open')) $('rightDrawer').classList.remove('is-open');
+      else openDrawer('threads');
+    };
+
+    $('btnPlus').onclick = (e) => {
+      e.stopPropagation();
+      const add = (label) => { chips.push(label); renderChips(); showToast(`Adicionado: ${label}`); };
+      openPortal(e.currentTarget, [
+        { t: 'Arquivo / PDF', s: 'Analisar código, PDFs ou docs', ic: '📄', fn: () => add('Documento.pdf') },
+        { t: 'Imagem / Tela', s: 'Visão Fovea-ΔFrame & captura', ic: '🖼', fn: () => add('Captura.png') },
+        { t: 'Vídeo / YouTube (FluxoAV)', s: 'Assistir vídeo real com quadros e áudio', ic: '▶', c: '#D9736C', fn: () => add('FluxoAV_Video') },
+        { t: 'Música / Áudio (Mimi-T3)', s: 'Ouvir timbre, acordes e BPM', ic: '♫', c: '#639922', fn: () => add('Audio_MimiT3.wav') },
+        { t: 'Repositório GitHub', s: 'Conectar repo, PRs e SonarCloud SARIF', ic: '⎇', c: '#F0EEE6', fn: () => add('github:axia') },
+        { t: 'Pasta Local', s: 'Indexar projeto no Verbatim-Δ', ic: '📁', c: '#D4A14A', fn: () => add('pasta/axia/') },
+        { t: 'Nova Sub-Mako', s: 'Delegar tarefa paralela em thread', ic: '✦', c: '#7F77DD', fn: () => navigate('orchestrator') },
+        { div: true },
+        { t: 'Pesquisa Profunda', s: 'Pesquisa iterativa multi-salto', fn: () => add('Pesquisa Profunda') },
+        { t: 'Ciência', s: 'Workbench científico + Reviewer', fn: () => add('Modo Ciência') }
+      ], { above: true });
+    };
+
+    $('btnProjPick').onclick = (e) => {
+      e.stopPropagation();
+      openPortal(e.currentTarget, [
+        { t: 'Sem projeto', fn: () => $('lblProj').textContent = 'Projeto' },
+        { t: 'Projeto Axia · Gen-6', fn: () => { $('lblProj').textContent = 'Projeto Axia'; navigate('orchestrator'); } }
+      ], { above: true });
+    };
+
+    $('btnPermPick').onclick = (e) => {
+      e.stopPropagation();
+      openPortal(e.currentTarget, [
+        { t: 'Automático', s: 'Valida ações seguras automaticamente', active: cfg.permMode==='Automático', fn: () => { cfg.permMode = 'Automático'; saveCfg(); applyCfg(); } },
+        { t: 'Manual', s: 'Pede aprovação antes de cada ferramenta', active: cfg.permMode==='Manual', fn: () => { cfg.permMode = 'Manual'; saveCfg(); applyCfg(); } }
+      ], { above: true });
+    };
+
+    $('btnModelPick').onclick = (e) => { e.stopPropagation(); openModelPortal(e.currentTarget); };
+    $('btnSend').onclick = sendMsg;
+    $('btnMic').onclick = () => showToast('Ditado ativo · fale para transcrever');
+    $('btnVoice').onclick = () => showToast('Modo voz Mimi-T3 (< 250 ms)');
+    $('composerTa').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } };
+    $('composerTa').oninput = (e) => {
+      const ta = e.target;
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+      if (ta.value === '/') {
+        openPortal(ta, ['/deep-research','/docs','/design','/schedule','/cirurgico'].map(c => ({ t: c, accent: true, fn: () => { ta.value = c + ' '; ta.focus(); } })), { above: true });
+      }
+    };
+
+    $('btnProjSettings').onclick = () => openTabbedModal('Configurações do projeto', [
+      ['g','Geral','<div class="card"><div class="set-row"><span class="set-lbl">Modelo padrão das Threads</span><span class="count-pill">Axia 20T · Alto</span></div></div>'],
+      ['n','Notificações','<div class="card"><div class="set-row"><span class="set-lbl">Alertar quando "Precisa de você"</span><span class="count-pill">Ativo</span></div></div>'],
+      ['m','Memória','<div class="card"><div class="set-lbl">MEMORY.md compartilhado entre threads</div></div>'],
+      ['e','Ambiente','<div class="card"><div class="set-lbl">github.com/samuel/axia · Sandbox LTX-Hoare</div></div>'],
+      ['u','Uso','<div class="card"><div class="set-lbl">Execução local ilimitada (142/200 MiB UMA)</div></div>'],
+      ['a','Avançada','<div class="card"><button class="btn-outline" data-toast="Threads pausadas">Pausar todas as threads</button></div>']
+    ]);
+
+    $('btnDuetCloseHero').onclick = () => $('duetOverlay').classList.remove('is-open');
+    $('btnDuetBackStudio').onclick = () => $('duetOverlay').classList.remove('is-open');
+    $('btnEnterDuetWs').onclick = () => openDuet(true);
+    const openDuetSettings = () => openTabbedModal('Configurações do Duet', [
+      ['g','Geral','<div class="card"><div class="set-lbl">Modelo do Duet: Axia 20T (Proativo)</div></div>'],
+      ['p','Plugins','<div class="card"><div class="set-lbl">GitHub, SonarCloud SARIF, Agenda</div></div>'],
+      ['r','Regras','<div class="card"><div class="set-lbl">Camada 1: Autônomo · Camada 2: HITL · Camada 3: Bloqueado</div></div>'],
+      ['n','Notificações','<div class="card"><div class="set-lbl">Horário de silêncio: 23:00 – 08:00</div></div>'],
+      ['u','Uso','<div class="card"><div class="set-lbl">Varreduras locais sem consumo de API</div></div>'],
+      ['c','Conta','<div class="card"><div class="set-lbl">samuel.antonio.csd@gmail.com</div></div>']
+    ]);
+    $('btnDuetOpenSetFromHero').onclick = openDuetSettings;
+    $('btnDuetAccount').onclick = openDuetSettings;
+    document.querySelectorAll('#duetNav [data-dt]').forEach(b => b.onclick = () => { duetTab = b.dataset.dt; renderDuetCenter(); });
+
+    document.querySelectorAll('#projTabs [data-pt]').forEach(b => b.onclick = () => renderProjects(b.dataset.pt));
+    document.querySelectorAll('#libSeg [data-lt]').forEach(b => b.onclick = () => renderLibrary(b.dataset.lt));
+    document.querySelectorAll('#plugTabs [data-pf]').forEach(b => b.onclick = () => renderPlugins(b.dataset.pf));
+    $('btnNewProject').onclick = () => openModal('Novo projeto', `<input class="input-ctrl" placeholder="Nome do projeto" /><div class="set-row"><span class="set-lbl">Coordenador de projeto</span><label class="switch"><input type="checkbox" checked /><span class="slider"></span></label></div><button class="btn-accent" style="align-self:flex-end;" id="okNp">Criar</button>`, 420, () => { $('okNp').onclick = () => { closeModal(); showToast('Projeto criado'); }; });
+    $('btnDelRecents').onclick = () => {
+      const ids = [...document.querySelectorAll('.rchk:checked')].map(c => c.value);
+      if (!ids.length) return showToast('Selecione ao menos uma conversa');
+      recentChats = recentChats.filter(c => !ids.includes(c.id));
+      renderRecentsFull(); renderSidebarRecents(); showToast(`${ids.length} removida(s)`);
+    };
+
+    $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-toast]');
+      if (t) showToast(t.dataset.toast);
+      if (!e.target.closest('.portal-pop') && !e.target.closest('.portal-fly') && !e.target.closest('button')) closePortals();
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchModal(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); navigate('settings', { sec: 'general' }); }
+      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); $('sidebar').classList.toggle('is-collapsed'); }
+      else if (e.key === 'Escape') { closePortals(); closeModal(); }
+    });
+
+    // Init
+    applyCfg();
+    renderSidebarRecents();
+    renderHomeArtifacts();
+    navigate('new');
+  </script>
+</body>
+</html>

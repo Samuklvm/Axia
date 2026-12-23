@@ -1,6 +1,6 @@
 # EXP-029e — Axia-Forge-K3.1 Cloud Kit: Kimi-K3.1-Pro (93L/96S, 1,561 TB, W_gate 896 experts)
 
-**Status:** kit validado em dry-run local (`run_01`, custo zero, sem baixar pesos) e fluxo `full` validado offline em shards sintéticos L19–L20 (`aria/tests/test_engine_k31_cloud.py`).
+**Status:** kit validado em dry-run local (`run_01`, custo zero, sem baixar pesos) e fluxo `full` validado offline em shards sintéticos L19–L20 (`mako/tests/test_engine_k31_cloud.py`).
 
 ## O que foi entregue
 
@@ -26,7 +26,7 @@
 
 ## Validação do fluxo full (offline, shards sintéticos L19–L20)
 
-Coberta por `aria/tests/test_engine_k31_cloud.py::test_cloud_forge_exp029e_trava_gate_e_full_offline_l19_l20`:
+Coberta por `mako/tests/test_engine_k31_cloud.py::test_cloud_forge_exp029e_trava_gate_e_full_offline_l19_l20`:
 `W_gate` verificado por header `safetensors` real (`shape[0] == 896`), trava bloqueando full sem dry-run aprovado (`rc=2`), aquisição em subprocesso (`pid` real, `somente_L19_L20=true`, exatamente 2 shards), forja L19 e L20 em subprocessos com páginas 256 KiB válidas e marcadores `.blake3.done`.
 
 ## Honestidade

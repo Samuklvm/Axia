@@ -28,9 +28,9 @@ def _now() -> str:
 def _write_state(workdir: Any, state: Dict[str, Any]) -> None:
     try:
         from axia_lang.stdlib.sistema import resolver_dados
-        p = resolver_dados(".aria/desktop/forge_job.json", workdir, para_escrita=True)
+        p = resolver_dados(".mako/desktop/forge_job.json", workdir, para_escrita=True)
     except Exception:
-        p = Path(str(workdir or ".")) / ".aria" / "desktop" / "forge_job.json"
+        p = Path(str(workdir or ".")) / ".mako" / "desktop" / "forge_job.json"
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_name(p.name + ".tmp")
@@ -186,7 +186,7 @@ def start_forge_job(body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]
                 _JOB["updated_utc"] = _now()
                 _write_state(workdir, dict(_JOB))
 
-    th = threading.Thread(target=_run, name=f"aria-{job_id}", daemon=True)
+    th = threading.Thread(target=_run, name=f"mako-{job_id}", daemon=True)
     with _LOCK:
         _JOB["thread"] = th
     th.start()

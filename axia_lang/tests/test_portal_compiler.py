@@ -1,7 +1,7 @@
 """Testes do dialeto declarativo Portal (Axia Camada +5: DBSP -> Web Incremental).
 
 Cobre:
-  - aria/ui/aria_studio.ax passa no `axia check` e compila em HTML/CSS/JS
+  - mako/ui/mako_studio.ax passa no `axia check` e compila em HTML/CSS/JS
     limpos com runtime Portal-DBSP (portal_delta.js < 150 linhas, zero deps);
   - CLI `axia build-portal <arquivo.ax> --out <dir>`;
   - seguranca anti-XSS por proveniencia: [untrusted] em html_cru(...) ou em
@@ -38,7 +38,7 @@ from axia_lang.typechecker import (
     check_program,
 )
 
-ARIA_STUDIO_AX = REPO_ROOT / "aria" / "ui" / "aria_studio.ax"
+MAKO_STUDIO_AX = REPO_ROOT / "mako" / "ui" / "mako_studio.ax"
 
 
 def _run_cli(args, timeout=120):
@@ -61,29 +61,29 @@ def _mini_portal(body: str, themes: str = "") -> str:
 
 
 # ---------------------------------------------------------------------------
-# Aria Studio .ax (interface real da Aria) — check + build-portal
+# Mako Studio .ax (interface real da Mako) — check + build-portal
 # ---------------------------------------------------------------------------
-def test_aria_studio_ax_passes_axia_check():
-    program = parse_file(ARIA_STUDIO_AX)
+def test_mako_studio_ax_passes_axia_check():
+    program = parse_file(MAKO_STUDIO_AX)
     report = check_program(program)
     assert report["ok"] is True
     pr = report["portal"]
-    assert pr["nome"] == "AriaStudio"
+    assert pr["nome"] == "MakoStudio"
     assert pr["temas"] == 2
     assert pr["estados"] >= 25
     assert pr["acoes"] >= 15
     assert pr["visoes"] >= 1
     assert pr["tokens_design"] >= 40
     assert pr["tema_padrao"] == "Obsidiana"
-    r = _run_cli(["check", str(ARIA_STUDIO_AX)])
+    r = _run_cli(["check", str(MAKO_STUDIO_AX)])
     assert r.returncode == 0, r.stderr
     assert "status: OK" in r.stdout
-    assert "portal: app=AriaStudio" in r.stdout
+    assert "portal: app=MakoStudio" in r.stdout
     assert "temas=2" in r.stdout
 
 
-def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_path):
-    res = build_portal(ARIA_STUDIO_AX, tmp_path)
+def test_mako_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_path):
+    res = build_portal(MAKO_STUDIO_AX, tmp_path)
     assert res["ok"] is True
     for fname in ("index.html", "portal.css", "portal.js", "portal_delta.js", "manifest.json"):
         fp = tmp_path / fname
@@ -124,7 +124,7 @@ def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_pat
     assert "/api/media/fluxoav" in js and "/api/media/audio" in js and "/api/sarif/ingest" in js
     assert "/api/github/inspect" in js and "/api/chronoboot/" in js and "/api/excelencia/audit" in js
     assert "enviar_mensagem" in js  # metadados das ações declaradas no .ax
-    assert "window.__ARIA_ACTIONS_META__" in js
+    assert "window.__MAKO_ACTIONS_META__" in js
 
     # micro-runtime Portal-DBSP permanece gerado (portal_delta.js < 150 linhas)
     assert len(delta.splitlines()) < 150
@@ -135,19 +135,19 @@ def test_aria_studio_ax_compiles_clean_html_css_js_with_reference_layout(tmp_pat
     assert "if (same(this.state[key], next))" in delta
 
     # manifesto
-    assert manifest["app"] == "AriaStudio"
+    assert manifest["app"] == "MakoStudio"
     assert manifest["themes"] == ["Obsidiana", "CianoSuave"]
     assert manifest["default_theme"] == "Obsidiana"
     assert len(manifest["source_sha256"]) == 64
     assert manifest["portal_stats"]["visoes"] >= 1
-    assert manifest["root_view"] == "AriaStudio"
+    assert manifest["root_view"] == "MakoStudio"
     assert "enviar_mensagem" in manifest["actions"]
     assert len(manifest["files"]) == 4  # index.html, portal.css, portal.js, portal_delta.js
 
 
 def test_cli_build_portal_gera_artefatos(tmp_path):
     out = tmp_path / "portal_out"
-    r = _run_cli(["build-portal", str(ARIA_STUDIO_AX), "--out", str(out)])
+    r = _run_cli(["build-portal", str(MAKO_STUDIO_AX), "--out", str(out)])
     assert r.returncode == 0, r.stderr
     assert "Axia Portal" in r.stdout and "status: OK" in r.stdout
     for fname in ("index.html", "portal.css", "portal.js", "portal_delta.js", "manifest.json"):

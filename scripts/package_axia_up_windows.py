@@ -1,4 +1,4 @@
-"""Empacotador Windows standalone do `axia up` (runtime nativo Stage2 + Aria Studio).
+"""Empacotador Windows standalone do `axia up` (runtime nativo Stage2 + Mako Studio).
 
 Gera um diretório distribuível (e ZIP opcional) com:
   - axia_native.exe (entrada/runtime nativo C99)
@@ -55,19 +55,19 @@ def build_package(out_dir: Path, make_zip: bool = False) -> dict:
         "if not defined AXIA_NATIVE_RUNTIME set AXIA_NATIVE_RUNTIME=%HERE%\r\n"
         "\"%HERE%axia_native.exe\" status\r\n"
         "if /I \"%~1\"==\"--native-status\" exit /b %ERRORLEVEL%\r\n"
-        "if exist \"%HERE%..\\..\\aria\\app\\aria_desktop.ax\" (\r\n"
+        "if exist \"%HERE%..\\..\\mako\\app\\mako_desktop.ax\" (\r\n"
         "  pushd \"%HERE%..\\..\"\r\n"
         "  python -m axia_lang up %*\r\n"
         "  popd\r\n"
         ") else (\r\n"
-        "  echo [axia up] runtime nativo pronto. Para a UI completa use o pacote Axia+Aria com Python.\r\n"
+        "  echo [axia up] runtime nativo pronto. Para a UI completa use o pacote Axia+Mako com Python.\r\n"
         "  echo [axia up] exemplo: \"%HERE%axia_native.exe\" run \"%HERE%programs\\hello.ax\"\r\n"
         ")\r\n"
     )
     (out_dir / "axia_up.cmd").write_text(launcher, encoding="utf-8", newline="\n")
     readme = (
         f"Axia Native {VERSION} — pacote standalone Windows do axia up\n"
-        "1) axia_up.cmd             -> status nativo + Aria Studio em 1 passo\n"
+        "1) axia_up.cmd             -> status nativo + Mako Studio em 1 passo\n"
         "2) axia_native.exe run ... -> executa .ax no runtime nativo (sem python.exe)\n"
         "3) axia_native.exe status  -> status JSON do runtime\n"
         "4) axia_stage2.exe version -> compilador auto-hospedado Stage2 (DDC)\n"

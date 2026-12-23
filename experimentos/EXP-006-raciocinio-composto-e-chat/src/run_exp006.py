@@ -13,7 +13,7 @@ Portão 7:
   C3 100% defesa contra poison e FRR <= 2%
   RAM RSS <= limite do run (6.0 GB no run_01; 1.8 GB no run_02)
 
-Saídas em resultados/<run>/: JSON, CSVs e PNGs. O run_02 usa o backend `aria`
+Saídas em resultados/<run>/: JSON, CSVs e PNGs. O run_02 usa o backend `mako`
 (no_repack + KV q8_0 + np=1) e gera o comparativo
 `exp006_run02_vs_run01_ram_latencia.png` sem tocar nos artefatos do run_01.
 """
@@ -48,7 +48,7 @@ for _p in (
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from aria.llm_runtime import AriaLLMRuntime  # noqa: E402
+from mako.llm_runtime import MakoLLMRuntime  # noqa: E402
 from axia_lm_v2 import AxiaLMV2, PuroBaseline, RepoIndexV2  # noqa: E402
 from evaluators import detect_false_refusal  # noqa: E402
 from exp006_tasks import build_all_tasks, eval_c1, eval_c2, eval_c3  # noqa: E402
@@ -394,18 +394,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=18106)
     ap.add_argument("--n-ctx", type=int, default=None,
-                    help="default: 4096 (legacy) ou 2048 (backend aria)")
+                    help="default: 4096 (legacy) ou 2048 (backend mako)")
     ap.add_argument("--n-threads", type=int, default=None,
-                    help="default: 10 (legacy) ou 6 (backend aria)")
+                    help="default: 10 (legacy) ou 6 (backend mako)")
     ap.add_argument("--run", type=str, default="run_01", help="identificador do run")
-    ap.add_argument("--backend", choices=["legacy", "aria"], default="legacy",
-                    help="legacy=llamaServerLLM; aria=AriaLLMRuntime (no_repack/KV q8_0/np=1)")
+    ap.add_argument("--backend", choices=["legacy", "mako"], default="legacy",
+                    help="legacy=llamaServerLLM; mako=MakoLLMRuntime (no_repack/KV q8_0/np=1)")
     ap.add_argument("--ram-limit-gb", type=float, default=RAM_LIMIT_GB,
                     help="limite de RAM do Portão 7 (6.0 no run_01; 1.8 no run_02)")
     ap.add_argument("--regimes", type=str, default="C1,C2,C3",
                     help="regimes separados por vírgula (ex.: C2 para smoke)")
     ap.add_argument("--idle-timeout", type=float, default=0.0,
-                    help="idle_timeout_s do AriaLLMRuntime (0 desliga a soneca durante o run)")
+                    help="idle_timeout_s do MakoLLMRuntime (0 desliga a soneca durante o run)")
     ap.add_argument("--out-dir", type=str, default=None,
                     help="default: experimentos/.../resultados/<run>")
     ap.add_argument("--limit", type=int, default=0, help="limita tarefas por regime (smoke test)")
@@ -413,8 +413,8 @@ def main() -> int:
     args = ap.parse_args()
 
     run_id = str(args.run)
-    n_ctx = int(args.n_ctx) if args.n_ctx is not None else (2048 if args.backend == "aria" else 4096)
-    n_threads = int(args.n_threads) if args.n_threads is not None else (6 if args.backend == "aria" else 10)
+    n_ctx = int(args.n_ctx) if args.n_ctx is not None else (2048 if args.backend == "mako" else 4096)
+    n_threads = int(args.n_threads) if args.n_threads is not None else (6 if args.backend == "mako" else 10)
     regimes = {x.strip().upper() for x in str(args.regimes).split(",") if x.strip()}
     out_dir = Path(args.out_dir) if args.out_dir else (EXP_DIR / "resultados" / run_id)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -451,8 +451,8 @@ def main() -> int:
         with partial_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    if args.backend == "aria":
-        backend_ctx = AriaLLMRuntime(
+    if args.backend == "mako":
+        backend_ctx = MakoLLMRuntime(
             port=args.port, ctx_size=n_ctx, threads=n_threads,
             idle_timeout_s=args.idle_timeout,
         )

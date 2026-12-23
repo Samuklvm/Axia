@@ -1,0 +1,43 @@
+// Mako — Seletor Livre de Instalação & Armazenamento Multi-SSD (v0.6.5, EXP-035)
+// 100% Axia (.ax): dispatcher para /api/storage/* (App/Hot/Cold/Temp, split NVMe+SATA).
+importar axia.nucleo;
+
+const STORAGE_VERSAO: Texto = "storage-multissd-v1";
+
+fn st_versao() -> Texto {
+    retorne STORAGE_VERSAO;
+}
+
+fn st_status() -> Texto {
+    retorne gen6.storage_api("GET", "/api/storage/status", "{}");
+}
+
+fn st_detectar() -> Texto {
+    retorne gen6.storage_api("POST", "/api/storage/detect", "{}");
+}
+
+fn st_sugerir(modo: Texto) -> Texto {
+    retorne gen6.storage_api("POST", "/api/storage/suggest", json_obj("storage_mode", modo, "profile", "72gib"));
+}
+
+fn st_salvar(corpo_json: Texto) -> Texto {
+    retorne gen6.storage_api("POST", "/api/storage/config", corpo_json);
+}
+
+fn st_mover(origem: Texto, destino: Texto) -> Texto {
+    retorne gen6.storage_api("POST", "/api/storage/move", json_obj("src", origem, "dst", destino, "verify", verdadeiro));
+}
+
+fn st_eh_rota(rota: Texto) -> Booleano {
+    se contem(rota, "/api/storage") {
+        retorne verdadeiro;
+    }
+    retorne falso;
+}
+
+fn storage_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    se st_eh_rota(rota) {
+        retorne gen6.storage_api(metodo, rota, corpo);
+    }
+    retorne "";
+}

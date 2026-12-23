@@ -2,11 +2,11 @@
 
 Monitora periodicamente (3 s) CPU/RAM, ociosidade do usuário no Windows e
 presença de aplicativos 3D / tela cheia (DirectX/Vulkan/jogos), alternando
-automaticamente a Aria entre 3 marchas:
+automaticamente a Mako entre 3 marchas:
 
 - Turbo     : PC ocioso > 10 min   | até 4 threads (NORMAL)       | <= 70% RAM total Windows
 - Moderado  : Uso comum do PC      | 2-3 threads (BELOW_NORMAL)   | <= 55% RAM total Windows
-- Modo Jogo : App 3D / tela cheia  | 1-2 threads (IDLE)           | < 350 MiB RSS Aria,
+- Modo Jogo : App 3D / tela cheia  | 1-2 threads (IDLE)           | < 350 MiB RSS Mako,
               pausa cooperativa de testes pesados/forja no checkpoint e retomada
               automática 30 s após o jogo fechar.
 """
@@ -45,7 +45,7 @@ class GearPolicy:
     max_threads: int
     priority: str
     max_ram_pct: float
-    max_aria_rss_mib: Optional[float]
+    max_mako_rss_mib: Optional[float]
     heavy_tasks_allowed: bool
     cooperative_pause: bool
     gpu_allowed: bool = False
@@ -60,7 +60,7 @@ POLICIES: Dict[str, GearPolicy] = {
         max_threads=4,
         priority="NORMAL",
         max_ram_pct=70.0,
-        max_aria_rss_mib=None,
+        max_mako_rss_mib=None,
         heavy_tasks_allowed=True,
         cooperative_pause=False,
         gpu_allowed=False,
@@ -70,7 +70,7 @@ POLICIES: Dict[str, GearPolicy] = {
         max_threads=3,
         priority="BELOW_NORMAL",
         max_ram_pct=55.0,
-        max_aria_rss_mib=None,
+        max_mako_rss_mib=None,
         heavy_tasks_allowed=False,
         cooperative_pause=False,
         gpu_allowed=False,
@@ -80,7 +80,7 @@ POLICIES: Dict[str, GearPolicy] = {
         max_threads=2,
         priority="IDLE",
         max_ram_pct=55.0,
-        max_aria_rss_mib=350.0,
+        max_mako_rss_mib=350.0,
         heavy_tasks_allowed=False,
         cooperative_pause=True,
         gpu_allowed=False,
@@ -289,7 +289,7 @@ class GameSenseGovernor:
             # Proteção extra de teto de RAM global na marcha atual
             ram_throttled = ram_pct > policy.max_ram_pct
             rss_over_game_cap = (
-                policy.max_aria_rss_mib is not None and rss_mib >= policy.max_aria_rss_mib
+                policy.max_mako_rss_mib is not None and rss_mib >= policy.max_mako_rss_mib
             )
             if ram_throttled or rss_over_game_cap:
                 gc.collect()
@@ -317,7 +317,7 @@ class GameSenseGovernor:
                     "game_active": bool(game_active),
                     "game_reason": game_reason,
                     "ram_pct": round(ram_pct, 2),
-                    "aria_rss_mib": round(rss_mib, 2),
+                    "mako_rss_mib": round(rss_mib, 2),
                     "cpu_pct": round(cpu_pct, 2),
                     "ram_throttled": ram_throttled,
                     "rss_over_game_cap": rss_over_game_cap,
@@ -332,7 +332,7 @@ class GameSenseGovernor:
                     "paused": paused,
                     "reason": game_reason or ("cooldown" if self._cooldown_remaining_s > 0 else "telemetry"),
                     "ram_pct": round(ram_pct, 2),
-                    "aria_rss_mib": round(rss_mib, 2),
+                    "mako_rss_mib": round(rss_mib, 2),
                 })
                 callbacks_to_fire = list(self._callbacks)
 

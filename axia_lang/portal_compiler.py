@@ -9,7 +9,7 @@ proveniencia e ProvaPortao em acoes) em:
   - manifest.json    (metadados e estatisticas do portal)
 
 Uso CLI:
-    python -m axia_lang build-portal aria/ui/aria_studio.ax --out <dir>
+    python -m axia_lang build-portal mako/ui/mako_studio.ax --out <dir>
 """
 
 from __future__ import annotations
@@ -363,14 +363,14 @@ _ICON_PATHS: Dict[str, str] = {
     "star": '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/>',
     "sidebar": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5.5 8h1.5M5.5 11h1.5"/>',
     "maximize": '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
-    "aria": (
+    "mako": (
         '<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" aria-hidden="true">'
         '<path d="M16 5.6l9.2 5.3v10.2L16 26.4l-9.2-5.3V10.9z" stroke="currentColor" stroke-width="1.7" opacity="0.85"/>'
         '<path d="M16 10.2l5.2 9.6h-2.5l-1-2.1h-3.4l-1 2.1h-2.5L16 10.2z" fill="currentColor"/>'
         '<circle cx="16" cy="18.4" r="1.2" fill="#0b1220"/>'
         '</svg>'
     ),
-    # ---- ícones v0.5 (menu +, orquestrador de threads, Aria Duet e configurações) ----
+    # ---- ícones v0.5 (menu +, orquestrador de threads, Mako Duet e configurações) ----
     "file": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/>',
     "image": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
     "video": '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
@@ -401,9 +401,9 @@ _ICON_PATHS: Dict[str, str] = {
 
 def render_icon(name: str, extra_class: str = "", attrs: str = "") -> str:
     key = (name or "sparkles").strip().lower()
-    if key == "aria":
-        return (f'<span class="ax-icone ax-icone-aria {extra_class}"{attrs}>'
-                f'{_ICON_PATHS["aria"]}</span>')
+    if key == "mako":
+        return (f'<span class="ax-icone ax-icone-mako {extra_class}"{attrs}>'
+                f'{_ICON_PATHS["mako"]}</span>')
     body = _ICON_PATHS.get(key, _ICON_PATHS["sparkles"])
     return (f'<span class="ax-icone ax-icone-{html_escape(key)} {extra_class}"{attrs}>'
             f'<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" '
@@ -488,8 +488,8 @@ class ViewRenderer:
             lit = _literal_str(props["placeholder"])
             if lit is not None:
                 attrs.append(f'placeholder="{_attr_escape(lit)}"')
-        if "aria_rotulo" in props:
-            lit = _literal_str(props["aria_rotulo"])
+        if "mako_rotulo" in props:
+            lit = _literal_str(props["mako_rotulo"])
             if lit is not None:
                 attrs.append(f'aria-label="{_attr_escape(lit)}"')
         if "dica" in props:
@@ -971,7 +971,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       c: /\b(int|void|char|float|double|long|short|unsigned|signed|const|static|if|else|for|while|return|struct|typedef|sizeof|uint8_t|uint16_t|uint32_t|uint64_t|int32_t|int64_t|__m256i|__m128i)\b/g,
       js: /\b(const|let|var|function|return|if|else|for|while|new|class|async|await|try|catch|finally|throw|typeof|instanceof|true|false|null|undefined|import|export|from)\b/g,
       json: /\b(true|false|null)\b/g,
-      sh: /\b(if|then|else|fi|for|do|done|while|echo|export|cd|python|pip|git|aria|axia|powershell|pwsh)\b/g,
+      sh: /\b(if|then|else|fi|for|do|done|while|echo|export|cd|python|pip|git|mako|axia|powershell|pwsh)\b/g,
     };
     const pat = kw[l] || kw.ax;
     let h = esc(raw);
@@ -1327,8 +1327,8 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     }
     const ca = ev.target.closest ? ev.target.closest(".copy-answer") : null;
     if (ca) {
-      const bodyEl = ca.closest(".aria-body") || ca.closest(".msg-row") || document;
-      const mdEl = bodyEl.querySelector(".aria-resposta");
+      const bodyEl = ca.closest(".mako-body") || ca.closest(".msg-row") || document;
+      const mdEl = bodyEl.querySelector(".mako-resposta");
       const text = mdEl ? (mdEl.innerText || mdEl.textContent || "") : "";
       const old = ca.textContent;
       const iconMode = !!ca.querySelector(".ax-icone");
@@ -1369,10 +1369,10 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
   });
 
 
-  /* ---------------------- Aria Studio plataforma: streaming stop, ações, artifacts, palette, anexos ---------------------- */
-  window.__ariaAbort = null;
+  /* ---------------------- Mako Studio plataforma: streaming stop, ações, artifacts, palette, anexos ---------------------- */
+  window.__makoAbort = null;
   window.__stopStreaming = function () {
-    try { if (window.__ariaAbort) window.__ariaAbort.abort(); } catch (e) {}
+    try { if (window.__makoAbort) window.__makoAbort.abort(); } catch (e) {}
   };
   function downloadText(filename, text, mime) {
     try {
@@ -1403,7 +1403,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     if (window.__studioMechanicsReady) return;
     window.__studioMechanicsReady = true;
     const ACCEPT_ANEXOS = ".ax,.py,.c,.md,.txt,.json,.csv,.pdf,image/*";
-    window.__ariaAcceptAnexos = ACCEPT_ANEXOS;
+    window.__makoAcceptAnexos = ACCEPT_ANEXOS;
 
     // fontes compactas: dedup + limite 4 também em mensagens antigas
     setTimeout(() => cleanSourceChips(document), 60);
@@ -1455,10 +1455,10 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
     window.__openArtifact = openArtifact;
 
     // input file escondido para anexos (+ e drag/drop)
-    let fileInput = document.getElementById("aria-file-input");
+    let fileInput = document.getElementById("mako-file-input");
     if (!fileInput) {
       fileInput = document.createElement("input");
-      fileInput.type = "file"; fileInput.id = "aria-file-input"; fileInput.multiple = true;
+      fileInput.type = "file"; fileInput.id = "mako-file-input"; fileInput.multiple = true;
       fileInput.accept = ACCEPT_ANEXOS; fileInput.style.display = "none";
       document.body.appendChild(fileInput);
     }
@@ -1516,7 +1516,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       if ((ev.ctrlKey || ev.metaKey) && key === "n") { ev.preventDefault(); runAction("nova_conversa", {}); return; }
       if ((ev.ctrlKey || ev.metaKey) && key === "b") { ev.preventDefault(); runAction("alternar_sidebar", {}); return; }
       if (key === "escape") {
-        if (window.__ariaAbort) { try { window.__stopStreaming(); } catch (e) {} ev.preventDefault(); return; }
+        if (window.__makoAbort) { try { window.__stopStreaming(); } catch (e) {} ev.preventDefault(); return; }
         if (store.get("paleta_aberta")) { closePalette(); return; }
         if (store.get("sessao_menu_aberta")) { store.apply({ sessao_menu_aberta: false }); ev.preventDefault(); return; }
         if (store.get("update_modal_aberto")) { store.apply({ update_modal_aberto: false }); ev.preventDefault(); return; }
@@ -1585,7 +1585,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       }
       const saveMem = t.closest(".save-memory-btn");
       if (saveMem) {
-        const bodyEl = saveMem.closest(".aria-body"); const md = bodyEl ? bodyEl.querySelector(".aria-resposta") : null;
+        const bodyEl = saveMem.closest(".mako-body"); const md = bodyEl ? bodyEl.querySelector(".mako-resposta") : null;
         store.apply({ memoria_texto: md ? (md.innerText || md.textContent || "") : "" });
         runAction("salvar_memoria", {});
         if (saveMem.querySelector(".ax-icone")) { saveMem.classList.add("is-ok"); setTimeout(() => saveMem.classList.remove("is-ok"), 1200); }
@@ -1595,7 +1595,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       const artOpen = t.closest("[data-artifact-open], .open-artifact-msg-btn");
       if (artOpen) {
         if (artOpen.classList.contains("open-artifact-msg-btn")) {
-          const bodyEl = artOpen.closest(".aria-body"); const md = bodyEl ? bodyEl.querySelector(".aria-resposta") : null;
+          const bodyEl = artOpen.closest(".mako-body"); const md = bodyEl ? bodyEl.querySelector(".mako-resposta") : null;
           let txt = md ? (md.textContent || "") : "";
           const m = txt.match(/```([A-Za-z0-9_+.-]*)\n([\s\S]*?)```/);
           if (m) openArtifact((m[1] || "texto").toUpperCase() + " · Artifact", (m[1] || "texto").toLowerCase(), m[2].trim());
@@ -1679,7 +1679,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
         const fmt = expBtn.classList.contains("session-export-json") ? "json" : "md";
         if (inPop) store.apply({ sessao_menu_aberta: false });
         const r = await api("POST", "/api/session/export", { sessao_id: sid, formato: fmt });
-        if (r.ok && r.data && r.data.ok) downloadText(r.data.arquivo || ("aria_" + sid + "." + fmt), r.data.conteudo || "", r.data.mime);
+        if (r.ok && r.data && r.data.ok) downloadText(r.data.arquivo || ("mako_" + sid + "." + fmt), r.data.conteudo || "", r.data.mime);
         ev.preventDefault(); return;
       }
       const popItem = t.closest(".session-pop-item");
@@ -1700,8 +1700,8 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
       const maybeOpenUpdate = () => {
         if (store.get("update_nova") === true && store.get("update_status") === "disponivel" && !store.get("update_modal_aberto")) {
           try {
-            if (sessionStorage.getItem("aria_update_auto_visto") === "1") return;
-            sessionStorage.setItem("aria_update_auto_visto", "1");
+            if (sessionStorage.getItem("mako_update_auto_visto") === "1") return;
+            sessionStorage.setItem("mako_update_auto_visto", "1");
           } catch (e) {}
           store.apply({ update_modal_aberto: true });
         }
@@ -1823,7 +1823,7 @@ PORTAL_JS_TEMPLATE = r'''/* portal.js — controlador gerado por __COMPILER__ (P
 '''
 
 
-PORTAL_V05_JS = r'''/* ==================== Aria Studio v0.5 — mecânicas do Studio ====================
+PORTAL_V05_JS = r'''/* ==================== Mako Studio v0.5 — mecânicas do Studio ====================
    Design System Preto Obsidiana + Ciano Suave (#6CB8C6): wallpaper opcional com
    FileReader/drag-drop, acento/fonte em tempo real, flyout de raciocínio, menu +,
    filtro de threads, sliders persistentes e saudação dinâmica. */
@@ -1842,7 +1842,7 @@ function setupStudioV05(store) {
     "wallpaper_origem", "wallpaper_nome", "wallpaper_veu", "wallpaper_blur", "wallpaper_saturacao",
     "wallpaper_ajuste", "cor_acento", "fonte_interface", "tamanho_texto", "tema_fundo", "conta_nome",
     "maquina_alvo_id", "maquina_alvo_nome", "modelo_ativo", "nivel_raciocinio", "ram_budget_mib",
-    "threads", "igpu_uma", "anti_slop", "modo_cirurgico", "max_sub_arias", "auto_continuacao",
+    "threads", "igpu_uma", "anti_slop", "modo_cirurgico", "max_sub_makos", "auto_continuacao",
     "duet_scan_interval_min", "human_in_the_loop", "github_conectado", "github_repo",
     "sonarcloud_ativo", "sonarcloud_projeto", "fluxoav_ativo", "mimi_t3_ativo", "taintguard_ativo",
     "bloqueio_segredo", "modo_offline", "sidebar_visivel", "sidebar_procurar", "sidebar_projetos",
@@ -1869,7 +1869,7 @@ function setupStudioV05(store) {
     if (Array.isArray(data.machines)) patch.maquinas = data.machines;
     if (Object.keys(patch).length) store.apply(patch);
   }
-  window.__ariaApplySettings = applySettingsPayload;
+  window.__makoApplySettings = applySettingsPayload;
 
   function applyGreeting() {
     const el = document.getElementById("home-greeting-text");
@@ -1981,7 +1981,7 @@ function setupStudioV05(store) {
     reader.readAsDataURL(file);
     return true;
   }
-  window.__ariaUploadWallpaper = uploadWallpaper;
+  window.__makoUploadWallpaper = uploadWallpaper;
   wpInput.addEventListener("change", function () {
     const f = wpInput.files && wpInput.files[0];
     if (f) uploadWallpaper(f);
@@ -2014,7 +2014,7 @@ function setupStudioV05(store) {
       store.apply({ settings_msg: "Modelo: " + name + " · nível " + lv });
     }
   }
-  window.__ariaApplyModelLevel = applyModelLevel;
+  window.__makoApplyModelLevel = applyModelLevel;
 
   function markModelActive() {
     const m = String(store.get("modelo_ativo") || "Axia 20T");
@@ -2035,7 +2035,7 @@ function setupStudioV05(store) {
     const spec = String(el.getAttribute("data-js") || "");
     if (spec === "abrir-anexo") {
       ev.preventDefault();
-      const fi = document.getElementById("aria-file-input");
+      const fi = document.getElementById("mako-file-input");
       if (fi) fi.click();
       return;
     }
@@ -2044,7 +2044,7 @@ function setupStudioV05(store) {
       if (wpInput) wpInput.click();
       return;
     }
-    if (spec === "nova-sub-aria") {
+    if (spec === "nova-sub-mako") {
       ev.preventDefault();
       store.apply({ inspetor_aberto: true, inspetor_aba: "threads", thread_ativa_id: "", mais_anexo_aberto: false });
       setTimeout(function () { const inp = document.querySelector(".thread-new-input"); if (inp) inp.focus(); }, 60);
@@ -2705,7 +2705,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                     + json.dumps(lista) + ": _arr.concat([{ id: \"u_opt\", papel: \"usuario\", conteudo: _msgOpt, quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]) });"
                 )
                 lines.append("    const _ctrl = new AbortController();")
-                lines.append("    window.__ariaAbort = _ctrl;")
+                lines.append("    window.__makoAbort = _ctrl;")
                 lines.append("    let _acc = \"\";")
                 lines.append("    let _final = null;")
                 lines.append("    try {")
@@ -2748,7 +2748,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 lines.append("      if (_aborted) {")
                 lines.append("        let _msgs = Array.isArray(store.get(" + json.dumps(lista) + ")) ? store.get(" + json.dumps(lista) + ").slice() : [];")
                 lines.append("        const _parcial = _acc && _acc.trim();")
-                lines.append("        if (_parcial) _msgs = _msgs.concat([{ id: \"a_parcial\", papel: \"aria\", conteudo: _acc, sistema: \"Interrompido\", resumo_passos: \"Interrompido pelo usuário\", passos: [], fontes: store.get(\"fontes_stream\") || [], quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]);")
+                lines.append("        if (_parcial) _msgs = _msgs.concat([{ id: \"a_parcial\", papel: \"mako\", conteudo: _acc, sistema: \"Interrompido\", resumo_passos: \"Interrompido pelo usuário\", passos: [], fontes: store.get(\"fontes_stream\") || [], quando: new Date().toLocaleTimeString(\"pt-BR\", { hour12: false }) }]);")
                 lines.append("        store.apply({ " + json.dumps(lista) + ": _msgs, resposta_stream: \"\", pensando: false, parando: false, progresso_etapa: \"Interrompido\", progresso_detalhe: \"geração cancelada pelo usuário — texto parcial mantido\" });")
                 lines.append("      } else {")
                 for js_line in cg.stmts(act.ao_erro):
@@ -2756,7 +2756,7 @@ def _generate_actions_js(portal: PortalDecl, state_names: Set[str]) -> Tuple[str
                 lines.append("        store.apply({ resposta_stream: \"\", pensando: false, parando: false, progresso_etapa: \"Erro\", progresso_detalhe: String(_e && _e.message || _e) });")
                 lines.append("      }")
                 lines.append("    } finally {")
-                lines.append("      if (window.__ariaAbort === _ctrl) window.__ariaAbort = null;")
+                lines.append("      if (window.__makoAbort === _ctrl) window.__makoAbort = null;")
                 lines.append("    }")
             elif otimista:
                 lines.append(f"    const _bodyOpt = {body_js};")
@@ -2815,10 +2815,10 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
     portal = portals[0]
     state_names = {st.name for st in portal.states}
     initial_state = _state_initial(portal)
-    # visao raiz: prefere App/Aplicacao/AriaStudio
+    # visao raiz: prefere App/Aplicacao/MakoStudio
     view = None
     for vd in portal.views:
-        if vd.name in ("App", "Aplicacao", "AriaStudio", "Application"):
+        if vd.name in ("App", "Aplicacao", "MakoStudio", "Application"):
             view = vd
             break
     if view is None:
@@ -2864,14 +2864,14 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
             '<div class="atmos-vinheta"></div></div>\n'
         )
     if raw_document is not None:
-        # v0.5: layout de referência aprovado (aria_studio_reference.html) compilado ipsis litteris;
+        # v0.5: layout de referência aprovado (mako_studio_reference.html) compilado ipsis litteris;
         # o portal só injeta o documento no #portal-root e serve CSS/JS declarados no .ax.
         font_links = (
             '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
             '<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..500;1,8..60,400&display=swap" rel="stylesheet">\n'
         )
-        page_title = "Mako Studio — Axia Gen-6" if title == "AriaStudio" else title
+        page_title = "Mako Studio — Axia Gen-6" if title == "MakoStudio" else title
         html = (
             "<!doctype html>\n"
             f'<html lang="pt-BR" data-tema="{_attr_escape(default_theme)}">\n'
@@ -2915,7 +2915,7 @@ def compile_portal_program(program: Program, source: str = "", source_name: str 
         portal_js = (
             raw_script
             + "\n/* Ações declaradas no .ax (metadados Portal v0.5; o layout de referência fala com o backend real via /api/*) */\n"
-            + "window.__ARIA_ACTIONS_META__ = " + _js_json(actions_meta) + ";\n"
+            + "window.__MAKO_ACTIONS_META__ = " + _js_json(actions_meta) + ";\n"
         )
     else:
         portal_js = (

@@ -31,12 +31,12 @@ _CHROME_PROC: Optional[subprocess.Popen[Any]] = None
 
 
 def _resolve_data_dir(workdir: Optional[str] = None) -> Path:
-    env = os.environ.get("ARIA_DATA_DIR", "").strip()
+    env = os.environ.get("MAKO_DATA_DIR", "").strip()
     if env:
         return Path(env)
     if workdir:
-        return Path(workdir) / ".aria"
-    return Path.cwd() / ".aria"
+        return Path(workdir) / ".mako"
+    return Path.cwd() / ".mako"
 
 
 def _ensure_hud_server(preferred_port: int = 18765) -> HudWebSocketServer:

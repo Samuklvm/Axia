@@ -20,8 +20,8 @@ from axia_lang.portal_compiler import compile_portal_program, compile_portal_sou
 from axia_lang.stdlib.portal_server import ServidorPortalRuntime
 from axia_lang.typechecker import AxiaProvenanceError, AxiaTypeError, check_program
 
-ARIA_STUDIO = REPO_ROOT / "aria" / "ui" / "aria_studio.ax"
-ARIA_ASSET = REPO_ROOT / "aria" / "assets" / "biome-flowers.jpg"
+MAKO_STUDIO = REPO_ROOT / "mako" / "ui" / "mako_studio.ax"
+MAKO_ASSET = REPO_ROOT / "mako" / "assets" / "biome-flowers.jpg"
 
 MIN_PORTAL = """
 portal AtmosDemo {
@@ -98,21 +98,21 @@ def test_atmosfera_parse_validate_compile_mul0_hibernacao():
         check_program(parse_source(bad_bool))
 
 
-def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais():
-    """v0.6: Aria Studio compila aria_studio_reference.html ipsis litteris + script conectado aos motores reais."""
-    assert ARIA_ASSET.exists() and ARIA_ASSET.stat().st_size > 10000
-    assert ARIA_ASSET.read_bytes()[:2] == b"\xff\xd8"
-    ref_path = REPO_ROOT / "aria" / "ui" / "aria_studio_reference.html"
+def test_mako_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais():
+    """v0.6: Mako Studio compila mako_studio_reference.html ipsis litteris + script conectado aos motores reais."""
+    assert MAKO_ASSET.exists() and MAKO_ASSET.stat().st_size > 10000
+    assert MAKO_ASSET.read_bytes()[:2] == b"\xff\xd8"
+    ref_path = REPO_ROOT / "mako" / "ui" / "mako_studio_reference.html"
     assert ref_path.exists()
     ref = ref_path.read_text(encoding="utf-8")
-    assert "ARIA STUDIO (AXIA GEN-6)" in ref and "Anthropic Sans" in ref and "419px" in ref
-    src = ARIA_STUDIO.read_text(encoding="utf-8")
-    assert '"""' in src and "aria_studio_reference.html" in src
-    prog = parse_file(ARIA_STUDIO)
+    assert "MAKO STUDIO (AXIA GEN-6)" in ref and "Anthropic Sans" in ref and "419px" in ref
+    src = MAKO_STUDIO.read_text(encoding="utf-8")
+    assert '"""' in src and "mako_studio_reference.html" in src
+    prog = parse_file(MAKO_STUDIO)
     rep = check_program(prog)
     assert rep["ok"] is True
     assert rep["portal"]["temas"] == 2 and rep["portal"]["atmosferas"] == 0
-    compiled = compile_portal_program(prog, source=src, source_name=str(ARIA_STUDIO))
+    compiled = compile_portal_program(prog, source=src, source_name=str(MAKO_STUDIO))
     man, files = compiled["manifest"], compiled["files"]
     html, css, js = files["index.html"], files["portal.css"], files["portal.js"]
 
@@ -120,12 +120,12 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert man["default_theme"] == "Obsidiana" and man["themes"] == ["Obsidiana", "CianoSuave"]
     assert man["states"]["inspetor_aberto"] is False
     assert man["states"]["profundidade"] == "padrao"
-    assert man["states"]["modelo_ativo"] == "Aria Compacta · Llama.cpp CPU (Dolphin 1.5B)"
+    assert man["states"]["modelo_ativo"] == "Mako Compacta · Llama.cpp CPU (Dolphin 1.5B)"
     assert man["states"]["set_cor_acento"] == "#6CB8C6"
     assert "enviar_mensagem" in man["actions"] and "carregar_modulos" in man["actions"]
 
     # 1) base visual oficial (Claude Dec/2026): HTML da referência + fontes + assets absolutos
-    assert 'id="portal-root" data-app="AriaStudio"' in html
+    assert 'id="portal-root" data-app="MakoStudio"' in html
     assert 'data-tema="Obsidiana"' in html
     assert "<title>Mako Studio — Axia Gen-6</title>" in html
     assert "fonts.googleapis.com" in html and "Source+Serif+4" in html
@@ -174,7 +174,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.7.3 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.4 · Local" in html
     assert "Artefatos recentes" in html and "Ver todos" in html and 'id="homeArtifactsGrid"' in html
 
     # 4) menu + completo, artefatos, chat streaming seguro e markdown no script
@@ -182,7 +182,7 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
                 "Vídeo / YouTube (FluxoAV)", "Assistir vídeo real com quadros e áudio",
                 "Análise de Áudio DSP 0-MUL (FluxoAV)", "Ouvir timbre, acordes e BPM", "Repositório GitHub",
                 "Conectar repo, PRs e SonarCloud SARIF", "Pasta Local", "Indexar projeto no Verbatim-Δ",
-                "Nova Sub-Aria", "Delegar tarefa paralela em thread"):
+                "Nova Sub-Mako", "Delegar tarefa paralela em thread"):
         assert tok in js, tok
     for needle in ("function renderMarkdownHtml", "function escapeHtml", "function sendMsg",
                    "/api/chat/stream", "'event:'", "'delta'", "'stage'", "'artifact'", "'done'",
@@ -203,8 +203,8 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
     assert "Profundidade:" not in html and "depth-toggle" not in html and "depth-menu" not in html
 
     # 6) Orquestrador de Threads real (drawer + diretiva + worker assíncrono + contexto)
-    for needle in ("✦ Orquestrador Aria → Sub-Aria", "function renderDrawer", "function openThreadDetail",
-                   "function openNewSubAriaModal", "function pollThread", "/api/projects/proj_axia/threads",
+    for needle in ("✦ Orquestrador Mako → Sub-Mako", "function renderDrawer", "function openThreadDetail",
+                   "function openNewSubMakoModal", "function pollThread", "/api/projects/proj_axia/threads",
                    "/api/threads/", "/messages", "/run", "via_orchestrator", "/api/projects/proj_axia/context",
                    "aprovar_etapa", "voltar_tempo"):
         assert needle in js, needle
@@ -212,25 +212,25 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
                 ".sb-item", ".rd-body", ".right-drawer"):
         assert cls in css, cls
 
-    # 7) Aria Duet real (Hero + workspace + 419px tasks drawer + HITL + rotinas + TaintGuard/Camada 3)
+    # 7) Mako Duet real (Hero + workspace + 419px tasks drawer + HITL + rotinas + TaintGuard/Camada 3)
     for needle in ("function openDuet", "function renderDuetCenter", "function renderDuetTasksDrawer",
                    "/api/duet/feed", "/api/duet/delegate", "/api/duet/approvals/", "/approve", "/reject",
                    "/api/duet/routines", "/toggle", "/api/duet/security", "/api/duet/tick",
                    "TaintGuard", "Camada 3", "Segredo&lt;T&gt;"):
         assert needle in js, needle
-    for tok in ("duet-wave", "Abrir Aria Duet", "Regras e segurança", "Aria Duet"):
+    for tok in ("duet-wave", "Abrir Mako Duet", "Regras e segurança", "Mako Duet"):
         assert tok in html, tok
     for cls in (".duet-hero", ".duet-wave", ".hitl-card", ".duet-tasks-drawer", ".pulse-dot"):
         assert cls in css, cls
 
-    # 8) Configurações em página inteira (/settings/*), 11 seções reais, wallpaper em ARIA_DATA_DIR/wallpapers/
-    for tok in ("Geral & Aparência", "Personalização (Sua Aria)", "Capacidades", "Notificações",
+    # 8) Configurações em página inteira (/settings/*), 11 seções reais, wallpaper em MAKO_DATA_DIR/wallpapers/
+    for tok in ("Geral & Aparência", "Personalização (Sua Mako)", "Capacidades", "Notificações",
                 "Privacidade & Dados", "Bem-estar", "Conta & Máquinas", "Motor, Hardware & Uso",
-                "Plugins & Conectores", "Aria Code & Orquestrador", "Barra Lateral"):
+                "Plugins & Conectores", "Mako Code & Orquestrador", "Barra Lateral"):
         assert tok in js, tok
     for needle in ("function renderSettingsPage", "function uploadWallpaperFile", "function removeWallpaper",
                    "FileReader", "readAsDataURL", "/api/settings/wallpaper", "data_url", "dragover", "drop",
-                   "ARIA_DATA_DIR/wallpapers", "function openVoltarTempoModal", "function rewindTo",
+                   "MAKO_DATA_DIR/wallpapers", "function openVoltarTempoModal", "function rewindTo",
                    "/api/chronoboot/", "/api/files/ingest", "/api/folder/index", "/api/media/image",
                    "/api/media/fluxoav", "/api/media/audio", "/api/github/inspect", "/api/sarif/ingest",
                    "/api/artifacts", "/api/excelencia/audit", "/api/forge/status", "MX4-BitExact",
@@ -271,16 +271,16 @@ def test_aria_studio_ax_check_compila_referencia_v06_conectada_aos_motores_reais
 
 
 def test_portal_server_serve_assets_biome_e_spa_settings_v06():
-    assert ARIA_ASSET.exists()
-    srv = ServidorPortalRuntime(None, ARIA_STUDIO, 0, "", {}).iniciar()
+    assert MAKO_ASSET.exists()
+    srv = ServidorPortalRuntime(None, MAKO_STUDIO, 0, "", {}).iniciar()
     base = srv.url()
     try:
         r = requests.get(base + "/assets/biome-flowers.jpg", timeout=10)
         assert r.status_code == 200
         assert r.headers.get("Content-Type", "").startswith("image/jpeg")
-        assert r.content[:2] == b"\xff\xd8" and len(r.content) == ARIA_ASSET.stat().st_size
+        assert r.content[:2] == b"\xff\xd8" and len(r.content) == MAKO_ASSET.stat().st_size
         assert requests.get(base + "/assets/inexistente.jpg", timeout=10).status_code == 404
-        assert requests.get(base + "/assets/..%2Faria_studio.ax", timeout=10).status_code == 404
+        assert requests.get(base + "/assets/..%2Fmako_studio.ax", timeout=10).status_code == 404
         html = requests.get(base + "/", timeout=10).text
         assert 'id="portal-root"' in html and 'data-tema="Obsidiana"' in html
         assert 'id="sidebar"' in html and 'id="view-settings"' in html and "<title>Mako Studio — Axia Gen-6</title>" in html

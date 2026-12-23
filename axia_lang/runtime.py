@@ -272,14 +272,14 @@ class EstadoDBSPRuntime:
         self._carregar_ops()
 
     def _resolver_ops_path(self) -> Path:
-        env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+        env_data = os.environ.get("MAKO_DATA_DIR", "").strip()
         if env_data:
             return Path(env_data) / "desktop" / "dbsp_ops.jsonl"
         try:
             from .stdlib.sistema import resolver_dados
-            return resolver_dados(".aria/desktop/dbsp_ops.jsonl", getattr(self.work, "workdir", None), para_escrita=True)
+            return resolver_dados(".mako/desktop/dbsp_ops.jsonl", getattr(self.work, "workdir", None), para_escrita=True)
         except Exception:
-            return Path(getattr(self.work, "workdir", ".")) / ".aria" / "desktop" / "dbsp_ops.jsonl"
+            return Path(getattr(self.work, "workdir", ".")) / ".mako" / "desktop" / "dbsp_ops.jsonl"
 
     @staticmethod
     def _selo_ops(prev_selo: str, payload: Dict[str, Any]) -> str:
@@ -646,7 +646,7 @@ def _sanitizar_conteudo_historico(texto: Any) -> str:
             linhas.append(linha_final)
     out = "\n".join(linhas).strip("\n")
     for _ in range(3):
-        if out[:5].lower() == "aria:":
+        if out[:5].lower() == "mako:":
             out = out[5:].lstrip()
     out = re.sub(r"\n{3,}", "\n\n", out).strip()
     return out
@@ -660,7 +660,7 @@ def _mensagens_de_lista_historico(itens: Any) -> List[Dict[str, str]]:
         role_raw = str(item.get("role") or item.get("papel") or "").strip().lower()
         if role_raw in ("user", "usuario", "usuário", "operador"):
             role = "user"
-        elif role_raw in ("assistant", "aria"):
+        elif role_raw in ("assistant", "mako"):
             role = "assistant"
         elif role_raw == "system":
             role = "system"
@@ -733,7 +733,7 @@ def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str
     """Converte histórico (array estruturado de roles ou texto legado) em mensagens limpas.
 
     - array/JSON de objetos {role, content} com roles system/user/assistant;
-    - texto legado "Operador:/Aria:" é sanitizado (Referências de código, Auditoria Sheaf,
+    - texto legado "Operador:/Mako:" é sanitizado (Referências de código, Auditoria Sheaf,
       Conclusão Sheaf, Crítica:, [1]..[6]) e limitado aos últimos 6 turnos (12 mensagens).
     """
     if historico is None:
@@ -766,7 +766,7 @@ def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str
         if low.startswith("operador:") or low.startswith("operador :") or low.startswith("usuário:") \
                 or low.startswith("usuario:") or low.startswith("user:"):
             role = "user"
-        elif low.startswith("aria:") or low.startswith("assistant:"):
+        elif low.startswith("mako:") or low.startswith("assistant:"):
             role = "assistant"
         if role:
             conteudo = s.split(":", 1)[1].strip() if ":" in s else ""
@@ -778,7 +778,7 @@ def _historico_para_mensagens(historico: Any, limite: int = 12) -> List[Dict[str
 
 
 class LLMBridgeRuntime:
-    """Driver llama-server local (AriaLLMRuntime) com Modo Soneca e perfis de modelo.
+    """Driver llama-server local (MakoLLMRuntime) com Modo Soneca e perfis de modelo.
 
     O processo NÃO nasce na criação do objeto: só acorda em `acordar`/`chat`.
     """
@@ -795,14 +795,14 @@ class LLMBridgeRuntime:
 
     # ------------------------- v0.6.6: seleção real de motor -------------------------
     def _settings_path(self) -> Path:
-        env_cfg = os.environ.get("ARIA_CONFIG_PATH", "").strip()
+        env_cfg = os.environ.get("MAKO_CONFIG_PATH", "").strip()
         if env_cfg:
             return Path(env_cfg)
         try:
             from .stdlib.sistema import resolver_dados
-            return resolver_dados("aria_settings.json", self.work.workdir, para_escrita=False)
+            return resolver_dados("mako_settings.json", self.work.workdir, para_escrita=False)
         except Exception:
-            return Path(self.work.workdir) / "aria_settings.json"
+            return Path(self.work.workdir) / "mako_settings.json"
 
     def _settings(self) -> Dict[str, Any]:
         p = self._settings_path()
@@ -947,7 +947,7 @@ class LLMBridgeRuntime:
             return False
 
     def disponivel(self) -> bool:
-        if os.environ.get("ARIA_LLM_DISABLED", "") == "1":
+        if os.environ.get("MAKO_LLM_DISABLED", "") == "1":
             return False
         try:
             modo, alvo, _err = self._motor_config()
@@ -1016,21 +1016,21 @@ class LLMBridgeRuntime:
                 "kernels=MX4Native_0MUL,host_numpy=nao_0MUL)"
             )
             return self._runtime
-        from .stdlib.llm_driver import AriaLLMRuntime
+        from .stdlib.llm_driver import MakoLLMRuntime
         mp = self._model_path()
         try:
             _s = self._settings()
             n_threads = max(1, min(6, int(_s.get("threads") or 6)))
         except Exception:
             n_threads = 6
-        self._runtime = AriaLLMRuntime(
+        self._runtime = MakoLLMRuntime(
             model_path=str(mp), auto_start=False, idle_timeout_s=180.0,
             threads=n_threads, ctx_size=2048,
         )
         self._motor_ativo = "llama_gguf"
         self._motor_sig = sig
         self.work.audit["llm_runtime"] = (
-            f"AriaLLMRuntime(np=1,kv=q8_0,threads={n_threads},perfil={self._perfil},modelo={mp.name})"
+            f"MakoLLMRuntime(np=1,kv=q8_0,threads={n_threads},perfil={self._perfil},modelo={mp.name})"
         )
         return self._runtime
 
@@ -1879,7 +1879,7 @@ class Runtime:
         from .stdlib.rede import notas_release
         return notas_release(bruto_json, str(idioma or "pt"))
 
-    def _rede_asset_release(self, bruto_json: Any, prefixo: Any = "Axia-Aria-Setup-") -> str:
+    def _rede_asset_release(self, bruto_json: Any, prefixo: Any = "Axia-Mako-Setup-") -> str:
         from .stdlib.rede import asset_release
         return asset_release(bruto_json, str(prefixo or ""))
 
@@ -2039,11 +2039,11 @@ class Runtime:
         extras: Dict[str, Any] = {}
         try:
             from .stdlib.sistema import resolver_dados
-            ativa = resolver_dados(".aria/desktop/sessoes/ativa.txt", self.workdir, para_escrita=False)
+            ativa = resolver_dados(".mako/desktop/sessoes/ativa.txt", self.workdir, para_escrita=False)
             if ativa.exists():
                 sid = ativa.read_text(encoding="utf-8").strip()
                 if sid:
-                    sf = resolver_dados(f".aria/desktop/sessoes/{sid}.jsonl", self.workdir, para_escrita=False)
+                    sf = resolver_dados(f".mako/desktop/sessoes/{sid}.jsonl", self.workdir, para_escrita=False)
                     extras["sessao_id"] = sid
                     extras["sessao_linhas"] = len(sf.read_text(encoding="utf-8").splitlines()) if sf.exists() else 0
         except Exception:
@@ -2051,7 +2051,7 @@ class Runtime:
         return chronoboot_registrar(str(resposta), str(estado_hash), extras=extras, workdir=str(self.workdir))
 
     def _gen6_anexos_incorporar(self, anexos_raw: Any) -> str:
-        """Persiste anexos do composer em .aria/desktop/anexos/ e devolve resumo para o prompt."""
+        """Persiste anexos do composer em .mako/desktop/anexos/ e devolve resumo para o prompt."""
         import hashlib as _hs
         from datetime import datetime as _dt, timezone as _tz
         raw = anexos_raw
@@ -2066,14 +2066,14 @@ class Runtime:
             itens = [itens] if itens else []
         base_dir = None
         try:
-            env_data = os.environ.get("ARIA_DATA_DIR", "").strip()
+            env_data = os.environ.get("MAKO_DATA_DIR", "").strip()
             if env_data:
                 base_dir = Path(env_data) / "desktop" / "anexos"
             else:
                 from .stdlib.sistema import resolver_dados
-                base_dir = resolver_dados(".aria/desktop/anexos", self.workdir, para_escrita=True)
+                base_dir = resolver_dados(".mako/desktop/anexos", self.workdir, para_escrita=True)
         except Exception:
-            base_dir = Path(self.workdir) / ".aria" / "desktop" / "anexos"
+            base_dir = Path(self.workdir) / ".mako" / "desktop" / "anexos"
         base_dir.mkdir(parents=True, exist_ok=True)
         arquivos: List[Dict[str, Any]] = []
         resumos: List[str] = []

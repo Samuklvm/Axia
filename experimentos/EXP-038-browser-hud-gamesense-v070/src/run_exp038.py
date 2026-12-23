@@ -3,7 +3,7 @@
 Portões científicos obrigatórios (Seção 5):
   G1 — Sessão real em navegador visível isolado (Edge/Chrome CDP):
        - MAX_TABS <= 2 simultâneas;
-       - 0 vazamento de perfil/cookies pessoais (`browser_profile_aria`);
+       - 0 vazamento de perfil/cookies pessoais (`browser_profile_mako`);
        - `--disable-gpu` ativo (0 uso de GPU);
        - 0 chamadas de `bring_to_front`;
        - `TaintGuard` (`untrusted @ io.web`) bloqueando 100% de injeções;
@@ -104,13 +104,13 @@ def _start_fixture_server() -> tuple[socketserver.TCPServer, str]:
 
 
 def _run_g1_browser_visible(work_dir: Path, base_url: str) -> Dict[str, Any]:
-    from axia_research.browser_agent import AriaBrowserAgent, find_chromium_binary
+    from axia_research.browser_agent import MakoBrowserAgent, find_chromium_binary
 
     bin_path = find_chromium_binary()
     if bin_path is None:
         return {"ok": False, "erro": "Nenhum binário Edge/Chrome encontrado"}
 
-    with AriaBrowserAgent(aria_data_dir=work_dir / ".aria", headless=False) as agent:
+    with MakoBrowserAgent(mako_data_dir=work_dir / ".mako", headless=False) as agent:
         r_forum = agent.open_and_read(f"{base_url}/forum", slot="index", goal="Coletar opiniões técnicas")
         r_adv = agent.open_and_read(f"{base_url}/adversarial", slot="reader", goal="Validar TaintGuard web")
         ui_ref = agent.inspect_ui_clean_room(f"{base_url}/design_ref", goal="Inspeção Clean-Room de UI")
@@ -213,7 +213,7 @@ def _run_g2_hud_and_gamesense() -> Dict[str, Any]:
         sim["clock"] = 171.0
         s_resumed = gov.evaluate_once(); _push_hud(s_resumed)
 
-        rss_modo_jogo = float(s_game["telemetry"]["aria_rss_mib"])
+        rss_modo_jogo = float(s_game["telemetry"]["mako_rss_mib"])
         hud_css = (REPO_ROOT / "axia_research" / "hud_extension" / "hud.css").read_text(encoding="utf-8")
         hud_aud = auditar_codigo(hud_css)
 
@@ -249,7 +249,7 @@ def _run_g3_knowledge_and_excelencia(work_dir: Path, g1: Dict[str, Any]) -> Dict
     from axia_engine.excelencia_audit import auditar_codigo
     from axia_research.knowledge_store import KnowledgeStore
 
-    ks = KnowledgeStore(aria_data_dir=work_dir / ".aria")
+    ks = KnowledgeStore(mako_data_dir=work_dir / ".mako")
     dos = ks.save_dossier(
         title="EXP-038 · Dossiê UI Editorial & Segurança Web",
         topic="ui_editorial_security",

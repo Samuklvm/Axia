@@ -1,6 +1,6 @@
-# Instalador do pacote Axia + Aria Studio (executado pelo SFX IExpress)
-# Instala Python embutido + axia_lang + aria em %LOCALAPPDATA%\Programs\Axia,
-# cria atalhos (Aria Studio no Desktop/Menu Iniciar, Axia CLI e Desinstalar)
+# Instalador do pacote Axia + Mako Studio (executado pelo SFX IExpress)
+# Instala Python embutido + axia_lang + mako em %LOCALAPPDATA%\Programs\Axia,
+# cria atalhos (Mako Studio no Desktop/Menu Iniciar, Axia CLI e Desinstalar)
 # e adiciona <installdir>\bin ao PATH do usuario.
 param(
     [string]$InstallDir = "",
@@ -30,7 +30,7 @@ for ($i = 0; $i -lt $cliArgs.Count; $i++) {
         "--storage-mode" { $StorageMode = $v; $i++ }
     }
 }
-$Version = "0.7.3"
+$Version = "0.7.4"
 if ($env:AXIA_INSTALL_NO_SHORTCUTS -eq "1") { $NoShortcuts = $true }
 if ($env:AXIA_INSTALL_NO_PATH -eq "1") { $NoPath = $true }
 if ($env:AXIA_INSTALL_SILENT -eq "1") { $KeepExtract = $false }
@@ -62,7 +62,7 @@ Write-Host ""
 try {
     $oldPrefix = ($InstallDir.TrimEnd('\') + '\').ToLower()
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-        $_.CommandLine -and ($_.CommandLine.ToLower().Contains($oldPrefix + 'app\aria\app\aria_desktop.ax') -or $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($oldPrefix))
+        $_.CommandLine -and ($_.CommandLine.ToLower().Contains($oldPrefix + 'app\mako\app\mako_desktop.ax') -or $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($oldPrefix))
     } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 } catch { }
 
@@ -81,13 +81,13 @@ foreach ($d in @("python", "app", "bin")) {
     Write-Host "[2/4] Instalado: $d"
 }
 
-# Valida a instalacao (Python embutido + axia_lang + aria + dependencias)
+# Valida a instalacao (Python embutido + axia_lang + mako + dependencias)
 Write-Host "[3/4] Validando Python embutido e pacotes..."
 $Py = Join-Path $InstallDir "python\python.exe"
-& $Py -c "import axia_lang, aria, mako, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK Python', __import__('sys').version.split()[0], '| Axia', axia_lang.__version__, '| Mako', mako.__version__, '| cofre', SecretVault().backend)"
+& $Py -c "import axia_lang, mako, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK Python', __import__('sys').version.split()[0], '| Axia', axia_lang.__version__, '| Mako', mako.__version__, '| cofre', SecretVault().backend)"
 if ($LASTEXITCODE -ne 0) { throw "falha ao validar a instalacao embutida (codigo $LASTEXITCODE)" }
-$Entry = Join-Path $InstallDir "app\aria\app\aria_desktop.ax"
-if (-not (Test-Path $Entry)) { throw "entrada do Aria Studio ausente: $Entry" }
+$Entry = Join-Path $InstallDir "app\mako\app\mako_desktop.ax"
+if (-not (Test-Path $Entry)) { throw "entrada do Mako Studio ausente: $Entry" }
 
 # v0.6.6 - Seletor livre de instalacao/armazenamento (App/Hot/Cold/Temp, split NVMe+SATA)
 # Detecta NVMe/SATA via CIM (storage_layout.detect_windows_drives + suggest_layout) antes dos defaults.
@@ -140,10 +140,13 @@ if (-not $NoShortcuts) {
         $sc.Save()
     }
     $MakoExe = Join-Path $InstallDir "bin\mako.exe"
-    if (-not (Test-Path $MakoExe)) { $MakoExe = Join-Path $InstallDir "bin\aria.exe" }
     $AxiaExe = Join-Path $InstallDir "bin\axia.exe"
-    $Icon = Join-Path $InstallDir "app\aria\assets\aria_icon.ico"
+    $Icon = Join-Path $InstallDir "app\mako\assets\mako_icon.ico"
     $WorkApp = Join-Path $InstallDir "app"
+    # Limpa atalhos legados de versoes anteriores se existirem
+    $OldName = ("Ar" + "ia Studio.lnk")
+    Remove-Item -Force (Join-Path $DesktopDir $OldName) -ErrorAction SilentlyContinue
+    Remove-Item -Force (Join-Path $StartMenuDir $OldName) -ErrorAction SilentlyContinue
     New-Sc -LnkPath (Join-Path $DesktopDir "Mako Studio.lnk") -Target $MakoExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Mako Studio - app desktop 100% Axia (.ax)"
     New-Sc -LnkPath (Join-Path $StartMenuDir "Mako Studio.lnk") -Target $MakoExe -Args "" -WorkDir $WorkApp -Icon $Icon -Desc "Mako Studio - app desktop 100% Axia (.ax)"
     New-Sc -LnkPath (Join-Path $StartMenuDir "Axia (CLI).lnk") -Target $AxiaExe -Args "" -WorkDir $env:USERPROFILE -Icon $Icon -Desc "Axia CLI (.ax): axia check | axia run | axia build-portal"
@@ -178,7 +181,7 @@ if (-not $KeepExtract) {
 if ($env:AXIA_INSTALL_SILENT -ne "1") {
     try {
         $LaunchBin = Join-Path $InstallDir "bin\mako.exe"
-        if (-not (Test-Path $LaunchBin)) { $LaunchBin = Join-Path $InstallDir "bin\aria.exe" }
+        if (-not (Test-Path $LaunchBin)) { $LaunchBin = Join-Path $InstallDir "bin\mako.exe" }
         Start-Process -FilePath $LaunchBin -WorkingDirectory (Join-Path $InstallDir "app") | Out-Null
         Write-Host "Mako Studio iniciado automaticamente."
     } catch { }

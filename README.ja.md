@@ -11,10 +11,10 @@
 
 # Axia `.ax` · Mako Studio
 
-**0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio（旧 Aria Studio）。**
+**0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio。**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.3.md"><img src="https://img.shields.io/badge/Release-v0.7.3-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.3"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.4.md"><img src="https://img.shields.io/badge/Release-v0.7.4-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.4"></a>
   <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
@@ -36,7 +36,7 @@
 
 | 柱 | v0.7.0 実装 | `EXP-038` 実測結果 |
 | :--- | :--- | :--- |
-| **隔離・可視ブラウザ** | [`AriaBrowserAgent`](axia_research/browser_agent.py): 専用プロファイル、`--disable-gpu`、`bring_to_front` ゼロ、`MAX_TABS = 2`、`TaintGuard`、Clean-Room UI 監査 | 最大 `2` タブ · 個人 Cookie `0` · インジェクション `5/5` 防御 |
+| **隔離・可視ブラウザ** | [`MakoBrowserAgent`](axia_research/browser_agent.py): 専用プロファイル、`--disable-gpu`、`bring_to_front` ゼロ、`MAX_TABS = 2`、`TaintGuard`、Clean-Room UI 監査 | 最大 `2` タブ · 個人 Cookie `0` · インジェクション `5/5` 防御 |
 | **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) (`127.0.0.1`) | WS 遅延 **`< 1 ms`** (`< 250 ms`) · `@excelencia` 合格 |
 | **`GameSense` ガバナー** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` / `Moderado` / `Modo Jogo (< 350 MiB)` 協調停止 & 30 秒自動再開 | ゲーム時 RSS **`~42 MiB`** · 協調一時停止と自動再開を検証 |
 | **手続き記憶 &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py): Dossiês + Playbooks (`Verbatim-Δ` + `DBSP` BLAKE3) による動的ルール進化 | DBSP チェーン検証済 · 学習ルールがスロップを検出 |
@@ -48,8 +48,8 @@
 ```mermaid
 flowchart LR
     subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
-        UI["aria_studio.ax<br/>Portal DBSP · SSE"]
-        CORE["agente_aria.ax + registro.ax"]
+        UI["mako_studio.ax<br/>Portal DBSP · SSE"]
+        CORE["agente_mako.ax + registro.ax"]
         UI <--> CORE
     end
 

@@ -130,10 +130,10 @@ def cmd_build_portal(args: argparse.Namespace) -> int:
 
 
 def cmd_ui(args: argparse.Namespace) -> int:
-    """`axia ui`: servidor REAL do Portal (aria_desktop.ax); legado só com --legacy."""
+    """`axia ui`: servidor REAL do Portal (mako_desktop.ax); legado só com --legacy."""
     if getattr(args, "legacy", False):
         try:
-            from aria.web_ui import main as web_ui_main
+            from mako.web_ui import main as web_ui_main
         except Exception as exc:
             print(f"ui legado indisponivel: {exc}", file=sys.stderr)
             return 1
@@ -147,32 +147,32 @@ def cmd_ui(args: argparse.Namespace) -> int:
     import os
     import subprocess
     repo_root = Path(__file__).resolve().parents[1]
-    entry = repo_root / "aria" / "app" / "aria_desktop.ax"
+    entry = repo_root / "mako" / "app" / "mako_desktop.ax"
     if not entry.exists():
         print(f"app .ax nao encontrado: {entry}", file=sys.stderr)
         return 2
     env = dict(os.environ)
     if getattr(args, "no_llm", False):
-        env["ARIA_LLM_DISABLED"] = "1"
+        env["MAKO_LLM_DISABLED"] = "1"
     if getattr(args, "no_browser", False):
-        env["ARIA_HEADLESS"] = "1"
+        env["MAKO_HEADLESS"] = "1"
     cmd = [sys.executable, "-m", "axia_lang", "run", str(entry), "--workdir", str(repo_root)]
     return int(subprocess.call(cmd, cwd=str(repo_root), env=env))
 
 
 def cmd_app(args: argparse.Namespace) -> int:
-    """`axia app`: abre o App Desktop Aria Studio (aria/app/aria_desktop.ax)."""
+    """`axia app`: abre o App Desktop Mako Studio (mako/app/mako_desktop.ax)."""
     import os
     import subprocess
     repo_root = Path(__file__).resolve().parents[1]
-    entry = repo_root / "aria" / "app" / "aria_desktop.ax"
+    entry = repo_root / "mako" / "app" / "mako_desktop.ax"
     if not entry.exists():
         print(f"app .ax nao encontrado: {entry}", file=sys.stderr)
         return 2
     if getattr(args, "headless", False):
-        os.environ["ARIA_HEADLESS"] = "1"
+        os.environ["MAKO_HEADLESS"] = "1"
     if getattr(args, "no_llm", False):
-        os.environ["ARIA_LLM_DISABLED"] = "1"
+        os.environ["MAKO_LLM_DISABLED"] = "1"
     cmd = [sys.executable, "-m", "axia_lang", "run", str(entry), "--workdir", str(repo_root)]
     return int(subprocess.call(cmd, cwd=str(repo_root)))
 
@@ -194,7 +194,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
 
 
 def cmd_up(args: argparse.Namespace) -> int:
-    """`axia up`: prepara runtime nativo Stage2 + inicia Aria Studio em 1 passo."""
+    """`axia up`: prepara runtime nativo Stage2 + inicia Mako Studio em 1 passo."""
     import json
     import os
     import subprocess
@@ -227,7 +227,7 @@ def cmd_up(args: argparse.Namespace) -> int:
             return 1
         print("[axia up] aviso honesto: runtime nativo indisponivel (" + native_err + "); usando fallback Python")
 
-    entry_ax = repo_root / "aria" / "app" / "aria_desktop.ax"
+    entry_ax = repo_root / "mako" / "app" / "mako_desktop.ax"
     if not entry_ax.exists():
         print(f"axia up: app .ax nao encontrado: {entry_ax}", file=sys.stderr)
         return 2
@@ -241,12 +241,12 @@ def cmd_up(args: argparse.Namespace) -> int:
     except Exception:
         pass
     if getattr(args, "headless", False):
-        env["ARIA_HEADLESS"] = "1"
+        env["MAKO_HEADLESS"] = "1"
     if getattr(args, "no_llm", False):
-        env["ARIA_LLM_DISABLED"] = "1"
+        env["MAKO_LLM_DISABLED"] = "1"
     if getattr(args, "no_browser", False):
-        env["ARIA_NO_BROWSER"] = "1"
-    print("[axia up] iniciando Aria Studio (1 passo, sem configuracao manual) em " + str(workdir))
+        env["MAKO_NO_BROWSER"] = "1"
+    print("[axia up] iniciando Mako Studio (1 passo, sem configuracao manual) em " + str(workdir))
     cmd = [sys.executable, "-m", "axia_lang", "run", str(entry_ax), "--workdir", str(workdir)]
     return int(subprocess.call(cmd, cwd=str(repo_root), env=env))
 
@@ -446,11 +446,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p.add_argument("--out", default=str(Path.cwd() / "axia_lang_out" / "portal"))
     p.set_defaults(func=cmd_build_portal)
-    p = sub.add_parser("app", help="abre o App Desktop Aria Studio (aria/app/aria_desktop.ax, 100% .ax)")
+    p = sub.add_parser("app", help="abre o App Desktop Mako Studio (mako/app/mako_desktop.ax, 100% .ax)")
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
     p.add_argument("--no-llm", action="store_true", help="inicia explicitamente sem LLM local")
     p.set_defaults(func=cmd_app)
-    p = sub.add_parser("up", help="axia up: inicia runtime nativo Stage2 + Aria Studio em 1 passo")
+    p = sub.add_parser("up", help="axia up: inicia runtime nativo Stage2 + Mako Studio em 1 passo")
     p.add_argument("--workdir", default=None, help="diretorio de trabalho/dados isolado")
     p.add_argument("--headless", action="store_true", help="modo headless (testes/CI)")
     p.add_argument("--no-llm", action="store_true", help="inicia sem LLM local")
@@ -535,13 +535,13 @@ def build_parser() -> argparse.ArgumentParser:
     pch.add_argument("--hot-mib", type=float, default=4.0)
     pch.add_argument("--no-stream", action="store_true")
     pch.set_defaults(func=cmd_engine)
-    p = sub.add_parser("ui", help="abre a Aria Studio (Portal-DBSP) no navegador")
+    p = sub.add_parser("ui", help="abre a Mako Studio (Portal-DBSP) no navegador")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--no-llm", action="store_true")
     p.add_argument("--web", dest="web", action="store_true", default=True)
     p.add_argument("--no-web", dest="web", action="store_false")
-    p.add_argument("--legacy", action="store_true", help="usa o servidor legado aria/web_ui.py (15 rotas)")
+    p.add_argument("--legacy", action="store_true", help="usa o servidor legado mako/web_ui.py (15 rotas)")
     p.set_defaults(func=cmd_ui)
     return ap
 

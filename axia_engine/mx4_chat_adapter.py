@@ -1,6 +1,6 @@
 """Adaptador real de chat para o `MX4Engine` 0-MUL (cartuchos `.axpkg` AXK3).
 
-Expõe a mesma interface de `AriaLLMRuntime` (chat/streaming/cancelamento, wake/sleep,
+Expõe a mesma interface de `MakoLLMRuntime` (chat/streaming/cancelamento, wake/sleep,
 ram_stats, model_info, stats) para que `LLMBridgeRuntime` possa alternar entre:
   - `llama_gguf`     → llama.cpp CPU (Dolphin 1.5B, ~1,2 GB RAM);
   - `axia_mx4_0mul`  → MX4Engine paginado 256 KiB (kernel C/AVX2 0-MUL, RSS <= 200 MiB).

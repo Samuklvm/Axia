@@ -1,0 +1,115 @@
+// Mako — Conectores Reais (GitHub + SonarCloud via DPAPI/Segredo<T>), RepoEngineer
+// (Manual/Automático) e ProactiveRadar (Mako Duet → Sugeridas) — v0.6.4 (EXP-034).
+// 100% Axia (.ax): dispatcher para /api/connectors/*, /api/engineer/* e /api/radar/*.
+importar axia.nucleo;
+
+const CONNECTORS_VERSAO: Texto = "connectors-engineer-radar-v1";
+
+fn ct_versao() -> Texto {
+    retorne CONNECTORS_VERSAO;
+}
+
+fn ct_status() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/connectors/status", "{}");
+}
+
+fn ct_github_status() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/connectors/github/status", "{}");
+}
+
+fn ct_sonar_status() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/connectors/sonarcloud/status", "{}");
+}
+
+fn ct_repositorios() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/connectors/github/repos", "{}");
+}
+
+fn ct_projetos_sonar() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/connectors/sonarcloud/projects", "{}");
+}
+
+fn ct_ingerir_sonar(projeto: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/connectors/sonarcloud/ingest", json_obj("project_key", projeto));
+}
+
+fn ct_revogar_tudo() -> Texto {
+    retorne gen6.connectors_api("POST", "/api/connectors/revoke_all", "{}");
+}
+
+fn ct_engineer_status() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/engineer/status", "{}");
+}
+
+fn ct_engineer_modo(modo: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/engineer/mode", json_obj("modo", modo));
+}
+
+fn ct_engineer_executar(corpo_json: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/engineer/run", corpo_json);
+}
+
+fn ct_radar_status() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/radar/status", "{}");
+}
+
+fn ct_radar_varrer(corpo_json: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/radar/scan", corpo_json);
+}
+
+fn ct_radar_listar() -> Texto {
+    retorne gen6.connectors_api("GET", "/api/radar/suggestions", "{}");
+}
+
+fn ct_radar_aprovar(sug_id: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/radar/" + sug_id + "/aprovar", "{}");
+}
+
+fn ct_radar_ajustar(sug_id: Texto, corpo_json: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/radar/" + sug_id + "/ajustar", corpo_json);
+}
+
+fn ct_radar_recusar(sug_id: Texto, motivo: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/radar/" + sug_id + "/recusar", json_obj("motivo", motivo));
+}
+
+fn ct_engineer_aprovar(task_id: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/engineer/" + task_id + "/aprovar", "{}");
+}
+
+fn ct_engineer_desfazer(task_id: Texto) -> Texto {
+    retorne gen6.connectors_api("POST", "/api/engineer/" + task_id + "/desfazer", "{}");
+}
+
+fn ct_eh_pedido_engenharia(msg: Texto) -> Booleano {
+    let m: Texto = minusculo(msg);
+    se contem(m, "repoengineer") || contem(m, "engenheiro de reposit") || contem(m, "engenheiro,") {
+        se contem(m, "corrig") || contem(m, "criar") || contem(m, "novo reposit") || contem(m, "reposit") || contem(m, "pull request") || contem(m, "sonar") || contem(m, "bug") || contem(m, "atualiz") || contem(m, "integr") || contem(m, "radar") || contem(m, "sugest") {
+            retorne verdadeiro;
+        }
+    }
+    se contem(m, "corrigir bug") || contem(m, "corrigir os bug") || contem(m, "corrigir bugs") || contem(m, "criar reposit") || contem(m, "novo reposit") || contem(m, "pull request") || contem(m, "sonarcloud") || contem(m, "radar de sugest") || contem(m, "sugestões proativas") || contem(m, "sugestoes proativas") || contem(m, "atualizar o reposit") || contem(m, "revisar o reposit") || contem(m, "integrar alertas") {
+        retorne verdadeiro;
+    }
+    retorne falso;
+}
+
+fn ct_eh_rota(rota: Texto) -> Booleano {
+    se contem(rota, "/api/connectors") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/engineer") {
+        retorne verdadeiro;
+    }
+    se contem(rota, "/api/radar") {
+        retorne verdadeiro;
+    }
+    retorne falso;
+}
+
+fn connectors_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    se ct_eh_rota(rota) {
+        retorne gen6.connectors_api(metodo, rota, corpo);
+    }
+    retorne "";
+}

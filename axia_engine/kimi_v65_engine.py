@@ -1137,7 +1137,7 @@ class KimiV65HybridEngine:
 
 
 # ---------------------------------------------------------------------------
-# Adaptador de Chat para a Aria Studio (drop-in em LLMBridgeRuntime)
+# Adaptador de Chat para a Mako Studio (drop-in em LLMBridgeRuntime)
 # ---------------------------------------------------------------------------
 class KimiV65ChatRuntime:
     """Runtime de chat `kimi_k31_axpkg65` compatível com `LLMBridgeRuntime`."""

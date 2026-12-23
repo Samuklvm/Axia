@@ -153,9 +153,9 @@
   "G3_studio_selector_e_integridade": {
     "ok": true,
     "ax_checks": {
-      "aria/core/mesh_maquinas.ax": true,
-      "aria/core/agente_aria.ax": true,
-      "aria/app/aria_desktop.ax": true
+      "mako/core/mesh_maquinas.ax": true,
+      "mako/core/agente_mako.ax": true,
+      "mako/app/mako_desktop.ax": true
     },
     "kimi_selector_wired": true,
     "exp001_036_resultados_intactos": true,

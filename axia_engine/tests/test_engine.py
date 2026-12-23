@@ -89,5 +89,5 @@ def test_cli_forge_inspect_e_engine_benchego(tmp_path):
     b = json.loads(r2.stdout)
     assert b["native_audit"]["mul_instructions_total"] == 0 and b["median_tokens_per_s"] > 0
     # registro.ax anuncia o motor nativo
-    reg = (REPO_ROOT / "aria" / "core" / "registro.ax").read_text(encoding="utf-8")
+    reg = (REPO_ROOT / "mako" / "core" / "registro.ax").read_text(encoding="utf-8")
     assert "engine=axia_engine_native" in reg and "axpkg=v1" in reg and "EXP-016" in reg

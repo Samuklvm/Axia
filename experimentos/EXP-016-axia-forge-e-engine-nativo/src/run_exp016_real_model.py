@@ -1,7 +1,7 @@
 """EXP-016 run_02 — prova real: modelo aberto HF -> Axia-Forge (--codec t3) -> Axia Engine 0-MUL.
 
 Baixa/usa um modelo aberto compacto em `.cache_models/` (SmolLM2-135M-Instruct ou
-tiny-random-LlamaForCausalLM), forja `.cache_models/aria_native_v1.axpkg` via CLI
+tiny-random-LlamaForCausalLM), forja `.cache_models/mako_native_v1.axpkg` via CLI
 `axia forge convert ... --codec t3`, executa `axia engine bench` e registra métricas
 reais (tok/s, RAM RSS, compressão, 0 MUL no MatVec) em
 `resultados/run_02_real_model/` (JSON + CSV + PNG + conclusão).
@@ -22,7 +22,7 @@ REPO_ROOT = EXP.parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 OUT = EXP / "resultados" / "run_02_real_model"
-AXPKG = REPO_ROOT / ".cache_models" / "aria_native_v1.axpkg"
+AXPKG = REPO_ROOT / ".cache_models" / "mako_native_v1.axpkg"
 
 MODELOS_CANDIDATOS = [
     ("HuggingFaceTB/SmolLM2-135M-Instruct", REPO_ROOT / ".cache_models" / "SmolLM2-135M-Instruct"),
@@ -175,7 +175,7 @@ def run_real_model(write_outputs: bool = True) -> Dict[str, Any]:
             "codec_requested", "codec_dense", "config", "skipped",
         )},
         "axpkg": {
-            "path": ".cache_models/aria_native_v1.axpkg", "bytes": axpkg_bytes,
+            "path": ".cache_models/mako_native_v1.axpkg", "bytes": axpkg_bytes,
             "sha256": forge.get("sha256"), "page_size": insp.get("page_size"),
             "tensors": insp.get("tensors"), "codecs": insp.get("codecs"),
             "data_offset": insp.get("data_offset"), "global_sha256": insp.get("global_sha256"),
@@ -186,8 +186,8 @@ def run_real_model(write_outputs: bool = True) -> Dict[str, Any]:
         "timings_s": {"forge": forge_s, "bench": bench_s},
         "commands": {
             "forge": "python -m axia_lang forge convert " + str(model_dir.relative_to(REPO_ROOT)).replace("\\", "/") +
-                     " --out .cache_models/aria_native_v1.axpkg --codec t3",
-            "bench": "python -m axia_lang engine bench .cache_models/aria_native_v1.axpkg " + " ".join(comando_bench_args),
+                     " --out .cache_models/mako_native_v1.axpkg --codec t3",
+            "bench": "python -m axia_lang engine bench .cache_models/mako_native_v1.axpkg " + " ".join(comando_bench_args),
         },
         "zero_mul_matvec": metrics["zero_mul_matvec"],
         "zero_mul": metrics["zero_mul_matvec"] and metrics["zero_mul_assembly"] and metrics["mul_instructions_total"] == 0,

@@ -6,8 +6,8 @@
   via Win32 (`LoadImageW`, `WM_SETICON`, `SetClassLongPtrW`).
 - Bridge JS `window.pywebview.api.{minimizar,alternar_maximizar,fechar}`, exposta
   pelo template Portal como `window.janela.*`.
-- Em `ARIA_HEADLESS=1` não abre GUI: opcionalmente publica a URL em
-  `ARIA_STUDIO_URL_FILE` e aguarda `ARIA_STUDIO_STOP_FILE` (testes ponta a ponta).
+- Em `MAKO_HEADLESS=1` não abre GUI: opcionalmente publica a URL em
+  `MAKO_STUDIO_URL_FILE` e aguarda `MAKO_STUDIO_STOP_FILE` (testes ponta a ponta).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any, List
 
-APP_USER_MODEL_ID = "Axia.AriaStudio.App"
+APP_USER_MODEL_ID = "Axia.MakoStudio.App"
 
 # Win32 constants (usados apenas no Windows; import seguro em qualquer SO)
 _WM_SETICON = 0x0080
@@ -43,7 +43,7 @@ _HICONS_KEEPALIVE: List[int] = []
 
 
 def _headless_wait(url: str) -> str:
-    url_file = os.environ.get("ARIA_STUDIO_URL_FILE", "")
+    url_file = os.environ.get("MAKO_STUDIO_URL_FILE", "")
     if url_file:
         try:
             p = Path(url_file)
@@ -53,10 +53,10 @@ def _headless_wait(url: str) -> str:
             tmp.replace(p)
         except Exception:
             pass
-    stop_file = os.environ.get("ARIA_STUDIO_STOP_FILE", "")
+    stop_file = os.environ.get("MAKO_STUDIO_STOP_FILE", "")
     if stop_file:
         try:
-            timeout = float(os.environ.get("ARIA_HEADLESS_TIMEOUT", "60"))
+            timeout = float(os.environ.get("MAKO_HEADLESS_TIMEOUT", "60"))
         except Exception:
             timeout = 60.0
         t0 = time.time()
@@ -69,7 +69,7 @@ def _headless_wait(url: str) -> str:
 
 
 def _set_app_user_model_id() -> None:
-    """Windows 11: identidade própria para agrupar taskbar/Alt+Tab com o ícone da Aria."""
+    """Windows 11: identidade própria para agrupar taskbar/Alt+Tab com o ícone da Mako."""
     if sys.platform != "win32":
         return
     try:
@@ -138,7 +138,7 @@ def _find_hwnd(window: Any, title: str = "") -> int:
 
 
 def _apply_window_icon(hwnd: int, icon_path: str) -> bool:
-    """Aplica `aria_icon.ico` via LoadImageW + WM_SETICON + SetClassLongPtrW."""
+    """Aplica `mako_icon.ico` via LoadImageW + WM_SETICON + SetClassLongPtrW."""
     if sys.platform != "win32" or not hwnd:
         return False
     p = Path(str(icon_path or ""))
@@ -395,7 +395,7 @@ def abrir(
     icone: str = "",
     **kwargs: Any,
 ) -> str:
-    if os.environ.get("ARIA_HEADLESS", "") == "1":
+    if os.environ.get("MAKO_HEADLESS", "") == "1":
         return _headless_wait(str(url))
     _set_app_user_model_id()
     try:
@@ -451,10 +451,10 @@ def abrir(
             webbrowser.open(str(url))
         except Exception:
             pass
-        print(f"[Aria Studio] janela nativa indisponível; aberto no navegador: {url}")
-        print("[Aria Studio] pressione Ctrl+C para encerrar.")
+        print(f"[Mako Studio] janela nativa indisponível; aberto no navegador: {url}")
+        print("[Mako Studio] pressione Ctrl+C para encerrar.")
         try:
-            if os.environ.get("ARIA_NO_WAIT", "") == "1":
+            if os.environ.get("MAKO_NO_WAIT", "") == "1":
                 return "fallback_navegador"
             while True:
                 time.sleep(0.5)

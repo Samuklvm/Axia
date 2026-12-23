@@ -324,7 +324,7 @@ Primitivas minimas do host expostas ao typechecker/runtime (sem novas palavras-c
 
 | Namespace / funcao | Assinatura estatica | Notas |
 | --- | --- | --- |
-| `janela.abrir` | `(titulo, url, largura=1280, altura=820, min_largura=960, min_altura=640, icone="...") -> Texto` | WebView2 via `pywebview`; fallback navegador/headless (`ARIA_HEADLESS=1`, `ARIA_STUDIO_URL_FILE`/`STOP_FILE`); `finally` do runtime para servidor e LLM. |
+| `janela.abrir` | `(titulo, url, largura=1280, altura=820, min_largura=960, min_altura=640, icone="...") -> Texto` | WebView2 via `pywebview`; fallback navegador/headless (`MAKO_HEADLESS=1`, `MAKO_STUDIO_URL_FILE`/`STOP_FILE`); `finally` do runtime para servidor e LLM. |
 | `portal.servir` | `(arquivo_ax, porta=0, manipulador="fn_ax", ...contexto) -> ServidorPortal` | Valida (`check_program`), compila Portal em memoria, sobe `ThreadingHTTPServer` em `127.0.0.1` e roteia `/api/*` para uma funcao `.ax` do mesmo Runtime (bind por nome de parametro). Metodos: `url()`, `porta()`, `parar()`, `rodando()`. |
 | `portal.caixa` | `() -> Caixa` | Store chave-valor do host para estado persistente entre requests `.ax` (`guardar`, `obter`, `anexar`, `listar`, `listar_json`, `limpar`, `total`). |
 | `rede.buscar_web` | `(consulta, limite=5, timeout=8s) -> Lista[Registro][untrusted] @ io.web` | DuckDuckGo HTML/Lite -> `ddgs` -> Wikipedia; offline devolve `[]`. |
@@ -335,14 +335,14 @@ Primitivas minimas do host expostas ao typechecker/runtime (sem novas palavras-c
 | `registro.registrar` / `trocar` | `(slot, provedor, contrato="...", versao="") -> Inteiro` | 5 slots: `cortex`, `reasoner`, `memoria`, `codec`, `ferramentas`; slot/contrato literais validados e argumentos `[untrusted]` rejeitados. |
 | `registro.carregar_plugins` | `(diretorio) -> Lista[Registro]` | Executa `parse_file` + `check_program` (mesmas regras do `axia check`) em cada `*.ax`; so carrega e chama `registrar_plugin()` se valido. |
 | `registro.listar` / `ativo` / `slot_valido` | `Lista[Registro]` / `Texto` / `Booleano` | Consulta dos provedores ativos. |
-| Globais auxiliares | `json_campo` (propaga proveniencia), `json_escapar`, `json_obj`, `json_lista`, `json_inserir`, `sanitizar_texto` (remove tags/controle), `inteiro`, `subtexto`, `texto`, `contem` | `&&`/`||` adicionados como operadores booleanos; `importar aria.core.x;` resolve e mescla modulos locais `.ax` (funcoes `principais` importadas sao ignoradas). |
+| Globais auxiliares | `json_campo` (propaga proveniencia), `json_escapar`, `json_obj`, `json_lista`, `json_inserir`, `sanitizar_texto` (remove tags/controle), `inteiro`, `subtexto`, `texto`, `contem` | `&&`/`||` adicionados como operadores booleanos; `importar mako.core.x;` resolve e mescla modulos locais `.ax` (funcoes `principais` importadas sao ignoradas). |
 
-## 9. Aplicativo Desktop Aria Studio 100% em Axia
+## 9. Aplicativo Desktop Mako Studio 100% em Axia
 
-- `aria/app/aria_desktop.ax`: inicializa parser/estado/portao/memoria/cortex v6/ponte LLM, semeia fatos trusted, carrega registro + plugins, chama `portal.servir("aria/ui/aria_studio.ax", ..., manipulador="manipular_api", ...)`, abre `janela.abrir(...)` e encerra servidor/LLM ao fechar.
-- `aria/core/agente_aria.ax`: orquestrador `.ax` com `responder_mensagem`, `testar_untrusted`, `fazer_rollback`, `dormir_llm`, `acordar_llm`, `modulos_json`, `update_json`, `status_json`, `estado_dbsp_json`, `source_ax_json` e roteador `manipular_api`.
-- `aria/core/registro.ax`: 5 slots evolutivos + carga de `aria/plugins/*.ax` verificada.
-- `aria/core/atualizador.ax`: le GitHub Releases via `rede.obter_json` `[untrusted]`, sanitiza `tag_name`/`body`, compara com `semver.eh_mais_nova` e sugere comando manual; nunca baixa nem executa.
-- `aria/plugins/plugin_diagnostico_ram.ax`: plugin oficial de exemplo (registra `diagnostico_ram` no slot `ferramentas`).
-- `aria/ui/aria_studio.ax`: interface completa em Axia Portal (2 temas tipados, 35 estados, 24 acoes, 266 nos, 66 tokens de design) com abas Memoria/Escudo/Sistema/Modulos & Updates + visualizador do proprio `.ax`.
-- **CLIs:** `aria app`, `aria modules`, `aria update --check`, `aria chat`, `aria ui`; `axia check|run|ast|build-portal|chat|app|ui`.
+- `mako/app/mako_desktop.ax`: inicializa parser/estado/portao/memoria/cortex v6/ponte LLM, semeia fatos trusted, carrega registro + plugins, chama `portal.servir("mako/ui/mako_studio.ax", ..., manipulador="manipular_api", ...)`, abre `janela.abrir(...)` e encerra servidor/LLM ao fechar.
+- `mako/core/agente_mako.ax`: orquestrador `.ax` com `responder_mensagem`, `testar_untrusted`, `fazer_rollback`, `dormir_llm`, `acordar_llm`, `modulos_json`, `update_json`, `status_json`, `estado_dbsp_json`, `source_ax_json` e roteador `manipular_api`.
+- `mako/core/registro.ax`: 5 slots evolutivos + carga de `mako/plugins/*.ax` verificada.
+- `mako/core/atualizador.ax`: le GitHub Releases via `rede.obter_json` `[untrusted]`, sanitiza `tag_name`/`body`, compara com `semver.eh_mais_nova` e sugere comando manual; nunca baixa nem executa.
+- `mako/plugins/plugin_diagnostico_ram.ax`: plugin oficial de exemplo (registra `diagnostico_ram` no slot `ferramentas`).
+- `mako/ui/mako_studio.ax`: interface completa em Axia Portal (2 temas tipados, 35 estados, 24 acoes, 266 nos, 66 tokens de design) com abas Memoria/Escudo/Sistema/Modulos & Updates + visualizador do proprio `.ax`.
+- **CLIs:** `mako app`, `mako modules`, `mako update --check`, `mako chat`, `mako ui`; `axia check|run|ast|build-portal|chat|app|ui`.

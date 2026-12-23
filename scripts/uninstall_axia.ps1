@@ -1,4 +1,4 @@
-# Desinstalador do Axia + Aria Studio (instalacao por usuario em %LOCALAPPDATA%\Programs\Axia)
+# Desinstalador do Axia + Mako Studio (instalacao por usuario em %LOCALAPPDATA%\Programs\Axia)
 param(
     [string]$InstallDir = "",
     [switch]$NoSchedule
@@ -13,12 +13,12 @@ $InstallDir = $InstallDir.TrimEnd('\')
 # Fecha processos do app rodando a partir desta instalacao
 $prefix = ($InstallDir + '\').ToLower()
 Get-CimInstance Win32_Process | Where-Object {
-    $_.CommandLine -and ($_.CommandLine.ToLower().Contains($prefix + 'app\aria\app\aria_desktop.ax') -or ($_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($prefix)))
+    $_.CommandLine -and ($_.CommandLine.ToLower().Contains($prefix + 'app\mako\app\mako_desktop.ax') -or ($_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($prefix)))
 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 # Atalhos
 $desktop = [Environment]::GetFolderPath("Desktop")
-Remove-Item -Force (Join-Path $desktop "Aria Studio.lnk") -ErrorAction SilentlyContinue
+Remove-Item -Force (Join-Path $desktop "Mako Studio.lnk") -ErrorAction SilentlyContinue
 $startMenu = Join-Path ([Environment]::GetFolderPath("Programs")) "Axia"
 if (Test-Path $startMenu) { Remove-Item -Recurse -Force $startMenu -ErrorAction SilentlyContinue }
 
@@ -30,7 +30,7 @@ if ($userPath) {
     [Environment]::SetEnvironmentVariable("Path", ($kept -join ";"), "User")
 }
 
-Write-Host "Axia + Aria Studio removidos de $InstallDir"
+Write-Host "Axia + Mako Studio removidos de $InstallDir"
 if (-not $NoSchedule) {
     Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "timeout /t 2 /nobreak >nul & rmdir /s /q `"$InstallDir`"" -WindowStyle Hidden
 }

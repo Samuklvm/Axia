@@ -27,8 +27,8 @@
 ## Prova real `run_02_real_model` (v0.4.1-alpha) — modelo aberto HF → Forge T3 → Engine 0-MUL
 
 - **Modelo:** `hf-internal-testing/tiny-random-LlamaForCausalLM` (`['LlamaForCausalLM']`), `model.safetensors` com `4,131,280` bytes em `.cache_models/tiny-random-LlamaForCausalLM/` (não versionado).
-- **Comandos reais:** `python -m axia_lang forge convert .cache_models/tiny-random-LlamaForCausalLM --out .cache_models/aria_native_v1.axpkg --codec t3` e `python -m axia_lang engine bench .cache_models/aria_native_v1.axpkg --tokens 16 --repeats 3 --hot-mib 4`.
-- **`.axpkg`:** `.cache_models/aria_native_v1.axpkg` com `966,672` bytes (`21` tensores; codecs `{"T3_DYADIC_LUT": 15, "Q8_EMBED": 6}`; páginas de `16384` B; `sha256=3dd12a98d1a8863a…`).
+- **Comandos reais:** `python -m axia_lang forge convert .cache_models/tiny-random-LlamaForCausalLM --out .cache_models/mako_native_v1.axpkg --codec t3` e `python -m axia_lang engine bench .cache_models/mako_native_v1.axpkg --tokens 16 --repeats 3 --hot-mib 4`.
+- **`.axpkg`:** `.cache_models/mako_native_v1.axpkg` com `966,672` bytes (`21` tensores; codecs `{"T3_DYADIC_LUT": 15, "Q8_EMBED": 6}`; páginas de `16384` B; `sha256=3dd12a98d1a8863a…`).
 - **Métricas medidas:** compressão **4.27×**; throughput nativo **137.48 tok/s** (`7.27` ms/token); RAM RSS **37.9 MB** (baseline `34.4` MB, pico **37.9 MB**); `zero_mul_matvec=true`, `mul_in_matvec_functions=0`, `mul_instructions_total=0`, `asm_lines=8959`.
 - **Artefatos:** `resultados/run_02_real_model/resultado_exp016_run_02_real_model.json`, `resumo_exp016_run_02_real_model.csv`, `exp016_run_02_real_model_metricas.png` e `conclusao_run_02.md`. O histórico `run_01` permanece intacto.
 - **Limites honestos:** o modelo compacto disponível no mirror HF a ~0,15 MB/s foi o `tiny-random-LlamaForCausalLM` (pesos aleatórios determinísticos, arquitetura Llama real); a prova cobre conversão real de safetensors, compressão, memória e desempenho 0-MUL, não qualidade linguística. O tokenizer embutido é o `byte_fallback` do Axia Engine.

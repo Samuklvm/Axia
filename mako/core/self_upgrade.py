@@ -41,7 +41,7 @@ import blake3
 
 from axia_engine.chronoboot import ChronoBoot
 from axia_engine.excelencia_audit import auditar_codigo
-from axia_research.browser_agent import AriaBrowserAgent, find_chromium_binary
+from axia_research.browser_agent import MakoBrowserAgent, find_chromium_binary
 from axia_research.knowledge_store import KnowledgeStore
 from .intent_amplifier import IntentAmplifier
 
@@ -156,15 +156,15 @@ class SelfUpgradeOrchestrator:
         self,
         repo_root: Path,
         *,
-        aria_data_dir: Optional[Path] = None,
+        mako_data_dir: Optional[Path] = None,
         knowledge_store: Optional[KnowledgeStore] = None,
     ) -> None:
         self.repo_root = Path(repo_root).resolve()
-        env = os.environ.get("ARIA_DATA_DIR", "").strip()
-        self.aria_data_dir = Path(aria_data_dir) if aria_data_dir else (Path(env) if env else self.repo_root / ".aria")
-        self.knowledge = knowledge_store or KnowledgeStore(aria_data_dir=self.aria_data_dir)
+        env = os.environ.get("MAKO_DATA_DIR", "").strip()
+        self.mako_data_dir = Path(mako_data_dir) if mako_data_dir else (Path(env) if env else self.repo_root / ".mako")
+        self.knowledge = knowledge_store or KnowledgeStore(mako_data_dir=self.mako_data_dir)
         self.amplifier = IntentAmplifier(knowledge_store=self.knowledge)
-        self.chronoboot = ChronoBoot(storage_dir=self.aria_data_dir / "chronoboot")
+        self.chronoboot = ChronoBoot(storage_dir=self.mako_data_dir / "chronoboot")
 
     def _check_exp_sealed(self, worktree: Path) -> bool:
         st = _git(worktree, "status", "--porcelain", "experimentos")
@@ -247,7 +247,7 @@ class SelfUpgradeOrchestrator:
         srv = _StaticPreviewServer(html_content)
         url = srv.start()
         try:
-            with AriaBrowserAgent(aria_data_dir=self.aria_data_dir / "eyes_profile", headless=True) as br:
+            with MakoBrowserAgent(mako_data_dir=self.mako_data_dir / "eyes_profile", headless=True) as br:
                 shot_path = screenshots_dir / f"{label}.png"
                 live = br.audit_live_page(url, screenshot_path=shot_path)
         finally:
@@ -321,7 +321,7 @@ class SelfUpgradeOrchestrator:
             shutil.rmtree(wt_base, ignore_errors=True)
             raise RuntimeError(f"Falha ao criar git worktree: {add_res.stderr}")
 
-        screenshots_dir = self.aria_data_dir / "self_upgrade_shots" / stamp
+        screenshots_dir = self.mako_data_dir / "self_upgrade_shots" / stamp
         screenshots_dir.mkdir(parents=True, exist_ok=True)
         try:
             # 3) Aplica patches reais no worktree isolado

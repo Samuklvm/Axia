@@ -11,10 +11,10 @@
 
 # Axia `.ax` · Mako Studio
 
-**Linguagem de computação cognitiva 0-MUL com proveniência formal e UI declarativa — e o Mako Studio (ex-Aria Studio), ecossistema desktop autônomo local-first escrito 100% em Axia.**
+**Linguagem de computação cognitiva 0-MUL com proveniência formal e UI declarativa — e o Mako Studio, ecossistema desktop autônomo local-first escrito 100% em Axia.**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.3.md"><img src="https://img.shields.io/badge/Release-v0.7.3-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.3"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.4.md"><img src="https://img.shields.io/badge/Release-v0.7.4-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.4"></a>
   <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
@@ -80,7 +80,7 @@
 
 | Pilar | Implementação v0.7.0 | Evidência Auditada (`EXP-038`) |
 | :--- | :--- | :--- |
-| **Browser Visível Isolado** | [`AriaBrowserAgent`](axia_research/browser_agent.py) sobre CDP: perfil dedicado `browser_profile_aria`, `--disable-gpu`, `SW_SHOWNOACTIVATE`, zero `bring_to_front`, `MAX_TABS = 2`, quarentena `TaintGuard` e inspeção *Clean-Room* de UI | `max_observed_tabs = 2` · `0` cookies pessoais · `5/5` injeções bloqueadas · `source_code_copied = False` |
+| **Browser Visível Isolado** | [`MakoBrowserAgent`](axia_research/browser_agent.py) sobre CDP: perfil dedicado `browser_profile_mako`, `--disable-gpu`, `SW_SHOWNOACTIVATE`, zero `bring_to_front`, `MAX_TABS = 2`, quarentena `TaintGuard` e inspeção *Clean-Room* de UI | `max_observed_tabs = 2` · `0` cookies pessoais · `5/5` injeções bloqueadas · `source_code_copied = False` |
 | **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) (Manifest V3) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) em `127.0.0.1` com paleta editorial `#141413` / `#F5F2EB` / `#D97757` | Latência WS máx **`< 1 ms`** (`< 250 ms`) · `hud.css` 100% aprovado no `@excelencia` |
 | **Governador `GameSense`** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` (`>10 min` ocioso, `4T`, `<=70%` RAM) · `Moderado` (`2-3T`, `<=55%` RAM) · `Modo Jogo` (`1-2T`, `IDLE`, `<350 MiB`, pausa cooperativa + cooldown `30 s`) | RSS Modo Jogo **`~42 MiB`** (`< 350 MiB`) · pausa cooperativa + retomada pós-cooldown validados |
 | **Dossiês, Playbooks &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py) + [`excelencia_audit.py`](axia_engine/excelencia_audit.py): `dossiers/` e `playbooks/` indexados em `Verbatim-Δ` + `DBSP` BLAKE3 com novas regras verificáveis | Cadeia DBSP BLAKE3 íntegra · regra aprendida bloqueia slop e aprova UI limpa |
@@ -92,8 +92,8 @@
 ```mermaid
 flowchart LR
     subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
-        UI["aria_studio.ax<br/>Portal DBSP · 2 Temas · SSE"]
-        CORE["agente_aria.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
+        UI["mako_studio.ax<br/>Portal DBSP · 2 Temas · SSE"]
+        CORE["agente_mako.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
         UI <--> CORE
     end
 
@@ -135,7 +135,7 @@ flowchart LR
 # 1. Instalar em modo editável (Python 3.10+; Windows x64 para AVX2 + WebView2)
 pip install -e ".[desktop]"
 
-# 2. Abrir o App Desktop Mako Studio (100% .ax; alias legado `aria app` preservado)
+# 2. Abrir o App Desktop Mako Studio (100% .ax; alias legado `mako app` preservado)
 mako app
 
 # 3. Planejar ou executar a Forja Anti-Crash Split NVMe+SATA (72 GiB, --ablate off)
@@ -143,7 +143,7 @@ python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
 
 # 4. Verificar contratos estáticos .ax e rodar toda a suíte isolada
-axia check aria/app/aria_desktop.ax
+axia check mako/app/mako_desktop.ax
 python scripts/run_all_tests.py
 ```
 
@@ -173,7 +173,7 @@ python scripts/run_all_tests.py
 | [`axia_engine/`](axia_engine/) | **Motores &amp; Governança:** `gamesense_governor.py` (3 marchas), `kimi_v65_engine.py`, `MX4Engine`, kernels 0-MUL AVX2/WGSL, `StorageLayout`, `ChronoBoot`, `@excelencia v2`. |
 | [`axia_forge/`](axia_forge/) | **LocalForge Anti-Crash:** `StreamingSafetensorsReader` (`seek/readinto`), `SystemRAMWatchdog`, `SC-SLBF-Delta` FP16, `SurgicalTier0` 0-MUL, `Full-NullAblate-CoT`. |
 | [`axia_lang/`](axia_lang/) | Compilador `.ax`, verificador estático (`typechecker`, proveniência, capacidades lineares), compilador `Portal DBSP`, runtime e CLI (`axia`). |
-| [`aria/`](aria/) | **Mako Studio (100% `.ax`):** [`aria_desktop.ax`](aria/app/aria_desktop.ax), [`aria_studio.ax`](aria/ui/aria_studio.ax), [`agente_aria.ax`](aria/core/agente_aria.ax), Threads, Duet, Mesh, `RepoEngineer`, plugins e testes. |
+| [`mako/`](mako/) | **Mako Studio (100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, `RepoEngineer`, plugins e testes. |
 | [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) · [`axia_native/`](axia_native/) | Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud, `MLS-Diode`, Self-Hosting DDC (`EXP-030`) e `PolyΔ` Q24.8 (`EXP-031`). |
 | [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-038`), teoria formal, Release Notes, [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 

@@ -152,7 +152,7 @@ def _sarif_suite() -> dict:
             ]},
             {"tool": {"driver": {"name": "GitHub CodeQL"}}, "results": [
                 {"ruleId": "ax/cirurgico-boundary", "level": "warning", "message": {"text": "CodeQL fluxo em modulo .ax real"},
-                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": "aria/core/tri_guarda_cirurgico.ax"},
+                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": "mako/core/tri_guarda_cirurgico.ax"},
                                                       "region": {"startLine": 5}}}]},
             ]},
             {"tool": {"driver": {"name": "Semgrep"}}, "results": [

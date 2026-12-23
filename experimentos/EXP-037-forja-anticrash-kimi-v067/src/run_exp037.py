@@ -15,8 +15,8 @@ Portões científicos obrigatórios da Fase 1 (v0.6.7):
     em mini-cartucho proxy `.axpkg-v6.5` Split via `LLMBridgeRuntime` (`kimi_k31_axpkg65`),
     em subprocesso limpo mantendo **`RSS <= 200 MiB`**, 0 `NaN`/`Inf` e template oficial Kimi.
 - G3 (`G3_studio_selector_e_integridade`):
-  * Registro do motor `kimi_k31_axpkg65` verificado por `axia check` em `aria/core/mesh_maquinas.ax`,
-    `aria/core/agente_aria.ax` e `aria/app/aria_desktop.ax`;
+  * Registro do motor `kimi_k31_axpkg65` verificado por `axia check` em `mako/core/mesh_maquinas.ax`,
+    `mako/core/agente_mako.ax` e `mako/app/mako_desktop.ax`;
   * Zero modificação em `experimentos/EXP-001..036/resultados/`.
 
 Uso:
@@ -267,7 +267,7 @@ from axia_lang.stdlib import portal_server as PS
 from axia_engine.kimi_v65_engine import KimiTokenizerAdapter
 
 cfg_p = Path(__CFG__)
-os.environ["ARIA_CONFIG_PATH"] = str(cfg_p)
+os.environ["MAKO_CONFIG_PATH"] = str(cfg_p)
 
 class _W:
     def __init__(self, wd):
@@ -280,7 +280,7 @@ minfo = json.loads(bridge.motor_info_json())
 chunks = []
 PS.set_stream_context(emit=lambda p: (chunks.append(p), True)[1], cancel=threading.Event())
 try:
-    txt = bridge.chat("Você é a Aria.", "Teste híbrido Kimi KDA+DSA+MoE", max_tokens=6, temperatura=0.0)
+    txt = bridge.chat("Você é a Mako.", "Teste híbrido Kimi KDA+DSA+MoE", max_tokens=6, temperatura=0.0)
 finally:
     PS.clear_stream_context()
 rt = bridge._runtime
@@ -322,7 +322,7 @@ def run_g2(work: Path) -> Dict[str, Any]:
     built = build_kimi_proxy_cartridge(
         g / "proxy", hidden_size=64, vocab_size=260, n_layers=4, n_experts=32, top_k_experts=4,
     )
-    cfg_p = g / "aria_settings.json"
+    cfg_p = g / "mako_settings.json"
     cfg_p.write_text(json.dumps({
         "motor_ativo": "kimi_k31_axpkg65",
         "cerebro_local_ativo": built["manifest_path"],
@@ -364,20 +364,20 @@ def run_g2(work: Path) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# G3 — Seletor Aria Studio + `axia check` + Integridade EXP-001..036
+# G3 — Seletor Mako Studio + `axia check` + Integridade EXP-001..036
 # ---------------------------------------------------------------------------
 def run_g3() -> Dict[str, Any]:
     from axia_lang.parser import parse_file
     from axia_lang.typechecker import check_program
 
     checks: Dict[str, bool] = {}
-    for rel in ("aria/core/mesh_maquinas.ax", "aria/core/agente_aria.ax", "aria/app/aria_desktop.ax"):
+    for rel in ("mako/core/mesh_maquinas.ax", "mako/core/agente_mako.ax", "mako/app/mako_desktop.ax"):
         prog = parse_file(ROOT / rel)
         rep = check_program(prog)
         checks[rel] = bool(rep.get("functions_checked", 0) >= 1)
 
-    mesh_src = (ROOT / "aria" / "core" / "mesh_maquinas.ax").read_text(encoding="utf-8")
-    ag_src = (ROOT / "aria" / "core" / "agente_aria.ax").read_text(encoding="utf-8")
+    mesh_src = (ROOT / "mako" / "core" / "mesh_maquinas.ax").read_text(encoding="utf-8")
+    ag_src = (ROOT / "mako" / "core" / "agente_mako.ax").read_text(encoding="utf-8")
     rt_src = (ROOT / "axia_lang" / "runtime.py").read_text(encoding="utf-8")
     selector_wired = ("kimi_k31_axpkg65" in mesh_src and "kimi_k31_axpkg65" in ag_src and "kimi_k31_axpkg65" in rt_src)
 
@@ -520,7 +520,7 @@ def run_exp037(out_dir: Optional[Path] = None, write_outputs: bool = True) -> Di
             f"`896` especialistas MoE no 3-Tier SC-SLBF (`H=8, K=14, M=578, tail=296`), BLAKE3 `100%`.\n"
             f"- **G2 (Ponte Híbrida Kimi):** motor `kimi_k31_axpkg65` em subprocesso limpo com `RSS pico={g2.get('rss_pico_mb')} MiB <= 200 MiB`, "
             f"`KDA` double-buffer `<= 6 MiB`, `Gated DSA` `0-MUL/0-DIV`, `Block AttnRes`, `MoE` sob demanda (`0` NaN/Inf) e template oficial Kimi.\n"
-            f"- **G3 (Aria Studio & Integridade):** seletor `kimi_k31_axpkg65` validado via `axia check` e `EXP-001..036/resultados/` 100% intactos.\n"
+            f"- **G3 (Mako Studio & Integridade):** seletor `kimi_k31_axpkg65` validado via `axia check` e `EXP-001..036/resultados/` 100% intactos.\n"
         )
         (target / "conclusao.md").write_text(concl, encoding="utf-8")
         (EXP_DIR / "conclusao.md").write_text(concl, encoding="utf-8")

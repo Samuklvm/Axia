@@ -78,12 +78,12 @@ def last_meaningful_line(output: str) -> str:
 def run_one(test_file: Path, live: bool, verbose: bool, timeout_s: int) -> Tuple[int, str, Dict[str, int]]:
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
-    # v0.5.0: isolamento obrigatório do banco/config reais da Aria em todo subprocesso de teste
-    iso_root = Path(tempfile.mkdtemp(prefix="aria_test_iso_"))
-    env["ARIA_DATA_DIR"] = str(iso_root / ".aria")
-    env["ARIA_DB_PATH"] = str(iso_root / "aria_core_db.json")
-    env["ARIA_CONFIG_PATH"] = str(iso_root / "aria_settings.json")
-    env["ARIA_TEST_ISOLATED"] = "1"
+    # v0.5.0: isolamento obrigatório do banco/config reais da Mako em todo subprocesso de teste
+    iso_root = Path(tempfile.mkdtemp(prefix="mako_test_iso_"))
+    env["MAKO_DATA_DIR"] = str(iso_root / ".mako")
+    env["MAKO_DB_PATH"] = str(iso_root / "mako_core_db.json")
+    env["MAKO_CONFIG_PATH"] = str(iso_root / "mako_settings.json")
+    env["MAKO_TEST_ISOLATED"] = "1"
     env["AXIA_STORAGE_CONFIG"] = str(iso_root / "storage_paths.json")
     env["AXIA_VAULT_PATH"] = str(iso_root / "vault.dpapi")
     env.setdefault("AXIA_FORGE_RAM_WATCHDOG_DISABLE", "1")

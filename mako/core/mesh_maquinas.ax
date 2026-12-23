@@ -1,0 +1,915 @@
+// Mako Studio v0.5 — Axia-Mesh (Conta Google / Conta local + Máquinas) e Configurações Persistentes.
+// 100% Axia (.ax): perfil conectado, registro/pareamento de máquinas MLS-Diode-QUIC e
+// mako_settings.json para as 7 abas do Modal de Configurações (wallpaper, acento, engine, etc.).
+importar axia.nucleo;
+
+// ===========================================================================
+// Utilidades genéricas v0.5 (compartilhadas pelos módulos de threads/duet)
+// ===========================================================================
+fn v05_contar(itens: Lista[Texto]) -> Inteiro {
+    mut n: Inteiro = 0;
+    para it em itens {
+        n = n + 1;
+    }
+    retorne n;
+}
+
+fn v05_json_strings(itens: Lista[Texto]) -> Texto {
+    // serializa Lista[Texto] como array JSON válido (com aspas e escapes)
+    mut partes: Lista[Texto] = [];
+    para s em itens {
+        partes = partes + ["\"" + json_escapar(s) + "\""];
+    }
+    retorne "[" + v05_juntar(partes, ", ") + "]";
+}
+
+fn v05_juntar(itens: Lista[Texto], sep: Texto) -> Texto {
+    mut out: Texto = "";
+    mut i: Inteiro = 0;
+    para it em itens {
+        se i > 0 {
+            out = out + sep;
+        }
+        out = out + it;
+        i = i + 1;
+    }
+    retorne out;
+}
+
+fn v05_tem_prefixo(t: Texto, prefixo: Texto) -> Booleano {
+    retorne tamanho_texto(t) >= tamanho_texto(prefixo) && subtexto(t, 0, tamanho_texto(prefixo)) == prefixo;
+}
+
+fn v05_contem_algum(t: Texto, termos: Lista[Texto]) -> Booleano {
+    para termo em termos {
+        se contem(t, termo) {
+            retorne verdadeiro;
+        }
+    }
+    retorne falso;
+}
+
+fn v05_limpar_rota(rota: Texto) -> Texto {
+    let idx: Inteiro = indice_de(rota, "?");
+    se idx >= 0 {
+        retorne subtexto(rota, 0, idx);
+    }
+    retorne rota;
+}
+
+fn v05_partes_rota(rota: Texto) -> Lista[Texto] {
+    let limpa = v05_limpar_rota(rota);
+    retorne dividir(limpa, "/");
+}
+
+fn v05_parte(partes: Lista[Texto], idx: Inteiro) -> Texto {
+    mut i: Inteiro = 0;
+    para p em partes {
+        se i == idx {
+            retorne p;
+        }
+        i = i + 1;
+    }
+    retorne "";
+}
+
+fn v05_comeca(rota: Texto, prefixo: Texto) -> Booleano {
+    retorne v05_tem_prefixo(v05_limpar_rota(rota), prefixo);
+}
+
+fn v05_id(prefixo: Texto) -> Texto {
+    retorne prefixo + texto(inteiro(sistema.tempo_ms() * 1000.0));
+}
+
+fn v05_agora() -> Texto {
+    retorne sistema.data_hoje() + " " + sistema.hora();
+}
+
+fn v05_json_ok() -> Texto {
+    retorne json_obj("ok", verdadeiro);
+}
+
+fn v05_json_erro(msg: Texto) -> Texto {
+    retorne json_obj("ok", falso, "erro", msg);
+}
+
+fn v05_por_id(itens: Lista[Texto], id: Texto) -> Texto {
+    para it em itens {
+        se json_campo(it, "id") == id {
+            retorne it;
+        }
+    }
+    retorne "";
+}
+
+fn v05_substituir_por_id(itens: Lista[Texto], id: Texto, novo: Texto) -> Lista[Texto] {
+    mut out: Lista[Texto] = [];
+    para it em itens {
+        se json_campo(it, "id") == id {
+            out = out + [novo];
+        } senao {
+            out = out + [it];
+        }
+    }
+    retorne out;
+}
+
+fn v05_remover_por_id(itens: Lista[Texto], id: Texto) -> Lista[Texto] {
+    mut out: Lista[Texto] = [];
+    para it em itens {
+        se json_campo(it, "id") != id {
+            out = out + [it];
+        }
+    }
+    retorne out;
+}
+
+fn v05_inserir_lista(db: Texto, chave: Texto, itens: Lista[Texto]) -> Texto {
+    retorne json_inserir(db, chave, json_lista(itens));
+}
+
+// ===========================================================================
+// DB único do núcleo v0.5 (.mako/desktop/mako_core_db.json — redirecionado por MAKO_DB_PATH)
+// ===========================================================================
+fn mesh_db_rel() -> Texto {
+    retorne ".mako/desktop/mako_core_db.json";
+}
+
+fn mesh_agora() -> Texto {
+    retorne v05_agora();
+}
+
+fn mesh_conta_padrao() -> Texto {
+    retorne json_obj(
+        "conectada", verdadeiro, "tipo", "local", "nome", "Samuel",
+        "email", "samuel@local.axia", "plano", "Local · Axia v0.5.0",
+        "google_conectada", falso, "avatar", "S",
+        "oauth_bridge", "local", "ultimo_login", "Hoje 08:30"
+    );
+}
+
+fn mesh_maquinas_padrao() -> Texto {
+    let m_local = json_obj(
+        "id", "pc_local", "nome", "PC Principal",
+        "rotulo", "PC Principal · Ryzen 5 5600GT", "host", "localhost",
+        "tipo", "local", "status", "online", "cpu", "Ryzen 5 5600GT (6c/12t)",
+        "gpu", "Radeon Vega 7 (iGPU UMA)", "ram_gb", 13.89,
+        "threads_max", 6, "transporte", "local", "ativa", verdadeiro,
+        "pareamento_token", ""
+    );
+    let m_build = json_obj(
+        "id", "maq_build", "nome", "Servidor de build",
+        "rotulo", "Servidor de build · Axia-Mesh", "host", "axia-mesh://build.local:7443",
+        "tipo", "remoto", "status", "online", "cpu", "Ryzen 9 7950X",
+        "gpu", "RTX 4070", "ram_gb", 64.0,
+        "threads_max", 6, "transporte", "MLS-Diode-QUIC", "ativa", falso,
+        "pareamento_token", "pareado"
+    );
+    retorne json_lista([m_local, m_build]);
+}
+
+fn mesh_projetos_padrao() -> Texto {
+    let arqs = [
+        json_obj("nome", "mako_studio.ax", "pasta", "mako/ui", "tipo", "ax", "fixado", verdadeiro),
+        json_obj("nome", "agente_mako.ax", "pasta", "mako/core", "tipo", "ax", "fixado", verdadeiro),
+        json_obj("nome", "orquestrador_threads.ax", "pasta", "mako/core", "tipo", "ax", "fixado", verdadeiro),
+        json_obj("nome", "mako_duet.ax", "pasta", "mako/core", "tipo", "ax", "fixado", falso),
+        json_obj("nome", "mesh_maquinas.ax", "pasta", "mako/core", "tipo", "ax", "fixado", falso),
+        json_obj("nome", "mako_desktop.ax", "pasta", "mako/app", "tipo", "ax", "fixado", falso),
+        json_obj("nome", "portal_compiler.py", "pasta", "axia_lang", "tipo", "py", "fixado", falso),
+        json_obj("nome", "10_arquitetura_axia_geracao5.md", "pasta", "docs/teoria", "tipo", "md", "fixado", falso)
+    ];
+    let pastas = ["mako/ui", "mako/core", "mako/app", "axia_lang", "axia_forge", "axia_engine", "docs", "experimentos"];
+    mut proj = json_obj(
+        "id", "proj_axia", "nome", "Projeto Axia",
+        "descricao", "Axia (.ax) + Mako Studio v0.5 — linguagem, runtime, UI e pesquisa 0-MUL.",
+        "instrucoes", "Responder em pt-BR; manter 100% .ax na aplicação; nunca commitar pesos; preservar EXP-001..022; Design System Preto Obsidiana + Ciano Suave #6CB8C6; 0 MUL no MatVec.",
+        "armazenamento_mb", 248.6, "criado_em", "2026-12-19 09:00"
+    );
+    proj = json_inserir(proj, "pastas", v05_json_strings(pastas));
+    proj = json_inserir(proj, "arquivos", json_lista(arqs));
+    retorne json_lista([proj]);
+}
+
+fn mesh_threads_padrao() -> Texto {
+    // ------ th_001: Precisa de você (PR #26 aberto, aguardando decisão) ------
+    let ck1 = [
+        json_obj("id", "ck1", "texto", "Mapear tensores HF Llama/Qwen para ax.*", "status", "concluido"),
+        json_obj("id", "ck2", "texto", "Validar T3_DYADIC_LUT e shifts diádicos", "status", "em_progresso"),
+        json_obj("id", "ck3", "texto", "Bench RSS + 0 MUL no MatVec", "status", "pendente")
+    ];
+    let pr1 = [json_obj("numero", 26, "titulo", "feat(engine): conversor canônico HF + bench RSS", "estado", "aberto")];
+    mut t1 = json_obj(
+        "id", "th_001", "projeto_id", "proj_axia",
+        "titulo", "Revisar conversão HF → Axia Engine",
+        "status", "needs_you", "branch", "feat/axia-engine-hf",
+        "pr_aberto", 1, "merges", 0,
+        "resumo", "Sub-Mako Engine aguarda sua decisão sobre o merge do PR #26.",
+        "criada_em", "Hoje 09:02", "atualizada_em", "Hoje 09:15"
+    );
+    t1 = json_inserir(t1, "checklist", json_lista(ck1));
+    t1 = json_inserir(t1, "prs", json_lista(pr1));
+    t1 = json_inserir(t1, "issue_refs", json_lista(["58", "25", "26"]));
+
+    // ------ th_002: Ativa (PR #25 mergeado) ------
+    let ck2 = [
+        json_obj("id", "ck1", "texto", "Detectar pedido de construção por domínio", "status", "concluido"),
+        json_obj("id", "ck2", "texto", "Auditoria anti-slop + 1 refinamento silencioso", "status", "concluido"),
+        json_obj("id", "ck3", "texto", "Registrar contrato no registro.ax", "status", "em_progresso")
+    ];
+    let pr2 = [json_obj("numero", 25, "titulo", "feat(mako): Padrão de Excelência anti-slop", "estado", "mergeado")];
+    mut t2 = json_obj(
+        "id", "th_002", "projeto_id", "proj_axia",
+        "titulo", "Implementar padrao_excelencia.ax no pipeline",
+        "status", "active", "branch", "feat/padrao-excelencia",
+        "pr_aberto", 1, "merges", 1,
+        "resumo", "Sub-Mako Qualidade validando briefing silencioso e etapa Refino de Excelência · OK.",
+        "criada_em", "Hoje 08:10", "atualizada_em", "Hoje 09:20"
+    );
+    t2 = json_inserir(t2, "checklist", json_lista(ck2));
+    t2 = json_inserir(t2, "prs", json_lista(pr2));
+    t2 = json_inserir(t2, "issue_refs", json_lista(["25"]));
+
+    // ------ th_003: Fixada (prova real Engine) ------
+    let ck3 = [
+        json_obj("id", "ck1", "texto", "Baixar modelo compacto em .cache_models/", "status", "concluido"),
+        json_obj("id", "ck2", "texto", "Forjar .axpkg com --codec t3", "status", "concluido"),
+        json_obj("id", "ck3", "texto", "Medir tok/s, RSS, compressão e 0 MUL", "status", "em_progresso")
+    ];
+    let pr3 = [json_obj("numero", 58, "titulo", "EXP-016: prova real com modelo aberto", "estado", "aberto")];
+    mut t3 = json_obj(
+        "id", "th_003", "projeto_id", "proj_axia",
+        "titulo", "Prova real SmolLM2 no Axia Engine",
+        "status", "pinned", "branch", "exp016/real-model",
+        "pr_aberto", 0, "merges", 0,
+        "resumo", "Bench nativo monitorado em segundo plano; sem pesos no git.",
+        "criada_em", "Hoje 07:45", "atualizada_em", "Hoje 09:05"
+    );
+    t3 = json_inserir(t3, "checklist", json_lista(ck3));
+    t3 = json_inserir(t3, "prs", json_lista(pr3));
+    t3 = json_inserir(t3, "issue_refs", json_lista(["58"]));
+
+    // ------ th_004: Resolvida (PR #24 mergeado) ------
+    let ck4 = [
+        json_obj("id", "ck1", "texto", "Auditar testes e isolar banco real", "status", "concluido"),
+        json_obj("id", "ck2", "texto", "Fixture autouse MAKO_* em tmp_path", "status", "concluido"),
+        json_obj("id", "ck3", "texto", "Saneamento seguro de mocks antigos", "status", "concluido")
+    ];
+    let pr4 = [json_obj("numero", 24, "titulo", "fix(tests): isola banco real da Mako", "estado", "mergeado")];
+    mut t4 = json_obj(
+        "id", "th_004", "projeto_id", "proj_axia",
+        "titulo", "Isolar banco de testes do pytest",
+        "status", "resolved", "branch", "fix/db-isolation",
+        "pr_aberto", 0, "merges", 2,
+        "resumo", "Concluída: pytest não grava mais no banco real da Mako.",
+        "criada_em", "Hoje 07:20", "atualizada_em", "Hoje 08:40"
+    );
+    t4 = json_inserir(t4, "checklist", json_lista(ck4));
+    t4 = json_inserir(t4, "prs", json_lista(pr4));
+    t4 = json_inserir(t4, "issue_refs", json_lista(["26"]));
+
+    retorne json_lista([t1, t2, t3, t4]);
+}
+
+fn mesh_mensagens_padrao() -> Texto {
+    let m1 = json_obj("id", "msg_001", "thread_id", "th_001", "papel", "user",
+                      "conteudo", "Pode revisar a conversão HF → Axia Engine e me trazer o diff?",
+                      "via_orchestrator", falso, "quando", "Hoje 09:02", "de", "user", "para", "orchestrator");
+    let m2 = json_obj("id", "msg_002", "thread_id", "th_001", "papel", "orchestrator",
+                      "conteudo", "Delegar à Sub-Mako Engine: revisar mapeamento de q/k/v/o e gate/up/down, validar T3_DYADIC_LUT e reportar o PR #26 com checklist.",
+                      "via_orchestrator", verdadeiro, "quando", "Hoje 09:03", "de", "orchestrator", "para", "sub_mako");
+    let m3 = json_obj("id", "msg_003", "thread_id", "th_001", "papel", "sub_mako",
+                      "conteudo", "Mapeamento concluído; validando shifts diádicos de T3 com atenção GQA. PR #26 aberto — aguardo aprovação para git push/merge.",
+                      "via_orchestrator", falso, "quando", "Hoje 09:14", "de", "sub_mako", "para", "orchestrator");
+    let m4 = json_obj("id", "msg_004", "thread_id", "th_001", "papel", "orchestrator",
+                      "conteudo", "Aguardando decisão humana (Camada 2): aprovar git push e merge do PR #26 na branch feat/axia-engine-hf.",
+                      "via_orchestrator", verdadeiro, "quando", "Hoje 09:15", "de", "orchestrator", "para", "sub_mako");
+    let m5 = json_obj("id", "msg_005", "thread_id", "th_002", "papel", "user",
+                      "conteudo", "Implemente o padrão de excelência no pipeline de conversa.",
+                      "via_orchestrator", falso, "quando", "Hoje 08:10", "de", "user", "para", "orchestrator");
+    let m6 = json_obj("id", "msg_006", "thread_id", "th_002", "papel", "orchestrator",
+                      "conteudo", "Sub-Mako Qualidade: integrar briefing silencioso por domínio, auditoria anti-slop e 1 refinamento nos níveis Médio..Máximo.",
+                      "via_orchestrator", verdadeiro, "quando", "Hoje 08:11", "de", "orchestrator", "para", "sub_mako");
+    let m7 = json_obj("id", "msg_007", "thread_id", "th_002", "papel", "sub_mako",
+                      "conteudo", "Checklist 2/3: auditoria e refinamento únicos ativos; finalizando registro anti_slop=padrao_excelencia_v1.",
+                      "via_orchestrator", falso, "quando", "Hoje 09:20", "de", "sub_mako", "para", "orchestrator");
+    let m8 = json_obj("id", "msg_008", "thread_id", "th_003", "papel", "orchestrator",
+                      "conteudo", "Sub-Mako Engine: forjar .axpkg com --codec t3 e rodar axia engine bench registrando tok/s, RSS, compressão e 0 MUL.",
+                      "via_orchestrator", verdadeiro, "quando", "Hoje 07:50", "de", "orchestrator", "para", "sub_mako");
+    let m9 = json_obj("id", "msg_009", "thread_id", "th_003", "papel", "sub_mako",
+                      "conteudo", "Conversão concluída em .cache_models/mako_native_v1.axpkg; bench nativo em execução.",
+                      "via_orchestrator", falso, "quando", "Hoje 09:05", "de", "sub_mako", "para", "orchestrator");
+    let m10 = json_obj("id", "msg_010", "thread_id", "th_004", "papel", "orchestrator",
+                       "conteudo", "Sub-Mako Testes: adicionar fixture autouse redirecionando MAKO_DATA_DIR/MAKO_DB_PATH/MAKO_CONFIG_PATH para tmp_path.",
+                       "via_orchestrator", verdadeiro, "quando", "Hoje 07:22", "de", "orchestrator", "para", "sub_mako");
+    let m11 = json_obj("id", "msg_011", "thread_id", "th_004", "papel", "sub_mako",
+                       "conteudo", "Concluído: nenhum teste grava mais no banco real; saneamento de mocks antigos em startup.",
+                       "via_orchestrator", falso, "quando", "Hoje 08:40", "de", "sub_mako", "para", "orchestrator");
+    retorne json_lista([m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11]);
+}
+
+fn mesh_aprovacoes_padrao() -> Texto {
+    let a1 = json_obj(
+        "id", "appr_01", "titulo", "git push + merge do PR #26",
+        "descricao", "Sub-Mako Engine concluiu o checklist e pede aprovação explícita (Camada 2) para enviar a branch feat/axia-engine-hf e abrir merge.",
+        "comando", "git push origin feat/axia-engine-hf && gh pr merge 26 --squash",
+        "camada", 2, "status", "pendente", "criado_em", "Hoje 09:15",
+        "decidido_em", "", "motivo", "", "thread_id", "th_001", "task_id", "task_01"
+    );
+    let a2 = json_obj(
+        "id", "appr_02", "titulo", "Excluir shard temporário de teste",
+        "descricao", "Limpeza de arquivo temporário fora do sandbox.", "comando", "rm .cache_models/tmp_shard.safetensors",
+        "camada", 2, "status", "aprovado", "criado_em", "Hoje 08:20",
+        "decidido_em", "Hoje 08:22", "motivo", "aprovado pelo usuário", "thread_id", "th_004", "task_id", "task_02"
+    );
+    retorne json_lista([a1, a2]);
+}
+
+fn mesh_rotinas_padrao() -> Texto {
+    let r1 = json_obj("id", "rot_01", "nome", "Briefing matinal", "descricao", "Resume threads, PRs, aprovações e testes ao abrir o dia.",
+                      "intervalo_min", 1440, "habilitada", verdadeiro, "ultima_execucao", "Hoje 08:30", "proxima_execucao", "Amanhã 08:30");
+    let r2 = json_obj("id", "rot_02", "nome", "Varredura GitHub/PRs", "descricao", "Checa PRs abertos, checks e merges pendentes.",
+                      "intervalo_min", 30, "habilitada", verdadeiro, "ultima_execucao", "Hoje 09:00", "proxima_execucao", "Hoje 09:30");
+    let r3 = json_obj("id", "rot_03", "nome", "Auditoria de dependências", "descricao", "Cruza alertas SonarCloud/SARIF e dependências do projeto.",
+                      "intervalo_min", 360, "habilitada", falso, "ultima_execucao", "Ontem 18:00", "proxima_execucao", "pausada");
+    let r4 = json_obj("id", "rot_04", "nome", "Consolidação Verbatim-Δ", "descricao", "Organiza memória local e remove duplicatas.",
+                      "intervalo_min", 720, "habilitada", falso, "ultima_execucao", "Ontem 22:00", "proxima_execucao", "pausada");
+    retorne json_lista([r1, r2, r3, r4]);
+}
+
+fn mesh_tarefas_padrao() -> Texto {
+    let t1 = json_obj("id", "task_01", "titulo", "Sub-Mako Engine · revisar PR #26",
+                      "descricao", "Validar conversão HF → .axpkg e shifts diádicos.",
+                      "status", "em_segundo_plano", "progresso", 64,
+                      "atividade", "bench nativo 137 tok/s · 0 MUL · RSS 38 MB",
+                      "thread_id", "th_001", "criada_em", "Hoje 09:03", "atualizada_em", "Hoje 09:15");
+    let t2 = json_obj("id", "task_02", "titulo", "Varredura SonarCloud",
+                      "descricao", "Auditar relatório SARIF do projeto.", "status", "concluida", "progresso", 100,
+                      "atividade", "0 blockers · 2 code smells leves", "thread_id", "th_004",
+                      "criada_em", "Hoje 08:00", "atualizada_em", "Hoje 08:22");
+    retorne json_lista([t1, t2]);
+}
+
+fn mesh_feed_padrao() -> Texto {
+    let f1 = json_obj("id", "feed_01", "tipo", "briefing", "titulo", "Briefing matinal · Projeto Axia",
+                      "texto", "3 threads ativas, 2 aguardando decisão e 1 aprovação Human-in-the-Loop pendente. Suíte local verde.",
+                      "quando", "Hoje 08:30", "lido", falso);
+    let f2 = json_obj("id", "feed_02", "tipo", "task", "titulo", "Sub-Mako Engine revisando PR #26",
+                      "texto", "Conversão HF → axpkg T3 · atividade: bench 137 tok/s · 0 MUL no MatVec · RSS 38 MB.",
+                      "quando", "Hoje 09:12", "lido", falso, "task_id", "task_01");
+    let f3 = json_obj("id", "feed_03", "tipo", "approval", "titulo", "Aprovação necessária · git push / merge",
+                      "texto", "A Sub-Mako pede permissão para executar git push e merge do PR #26 na branch feat/axia-engine-hf.",
+                      "quando", "Hoje 09:15", "lido", falso, "approval_id", "appr_01");
+    let f4 = json_obj("id", "feed_04", "tipo", "info", "titulo", "Rotina · Briefing matinal executada",
+                      "texto", "Briefing diário gerado e entregue no Feed Proativo.",
+                      "quando", "Hoje 08:30", "lido", verdadeiro);
+    retorne json_lista([f1, f2, f3, f4]);
+}
+
+fn mesh_db_seed() -> Texto {
+    mut db = json_obj("schema", "mako_core_db_v05", "criado_em", "2026-12-19 09:00");
+    db = json_inserir(db, "account", mesh_conta_padrao());
+    db = json_inserir(db, "machines", mesh_maquinas_padrao());
+    db = json_inserir(db, "projects", mesh_projetos_padrao());
+    db = json_inserir(db, "threads", mesh_threads_padrao());
+    db = json_inserir(db, "messages", mesh_mensagens_padrao());
+    db = json_inserir(db, "duet_approvals", mesh_aprovacoes_padrao());
+    db = json_inserir(db, "duet_routines", mesh_rotinas_padrao());
+    db = json_inserir(db, "duet_tasks", mesh_tarefas_padrao());
+    db = json_inserir(db, "duet_feed", mesh_feed_padrao());
+    retorne db;
+}
+
+fn mesh_db_carregar() -> Texto {
+    let seed = mesh_db_seed();
+    let salvo = sistema.ler_dados(mesh_db_rel());
+    se salvo == "" {
+        sistema.salvar_dados(mesh_db_rel(), seed);
+        retorne seed;
+    }
+    let out = json_mesclar(seed, salvo);
+    retorne out;
+}
+
+fn mesh_db_salvar(db: Texto) -> Booleano {
+    retorne sistema.salvar_dados(mesh_db_rel(), db);
+}
+
+fn mesh_db_campos_lista(db: Texto, chave: Texto) -> Lista[Texto] {
+    retorne json_itens(json_campo(db, chave));
+}
+
+// ===========================================================================
+// Configurações persistentes (mako_settings.json) — 7 abas
+// ===========================================================================
+fn settings_default() -> Texto {
+    retorne json_obj(
+        "settings_versao", 1,
+        "wallpaper_origem", "none",
+        "wallpaper_data_url", "",
+        "wallpaper_nome", "",
+        "wallpaper_veu", 55,
+        "wallpaper_blur", 8,
+        "wallpaper_saturacao", 100,
+        "wallpaper_ajuste", "cover",
+        "cor_acento", "#6CB8C6",
+        "fonte_interface", "Inter",
+        "tamanho_texto", 15,
+        "tema_fundo", "obsidiana",
+        "conta_nome", "Samuel",
+        "maquina_alvo_id", "pc_local",
+        "maquina_alvo_nome", "PC Principal · Ryzen 5 5600GT",
+        "modelo_ativo", "Mako Compacta · Llama.cpp CPU (Dolphin 1.5B)",
+        "motor_ativo", "llama_gguf",
+        "cerebro_local_ativo", "",
+        "nivel_raciocinio", "automatico",
+        "ram_budget_mib", 200,
+        "threads", 6,
+        "igpu_uma", verdadeiro,
+        "anti_slop", verdadeiro,
+        "modo_cirurgico", verdadeiro,
+        "max_sub_makos", 4,
+        "auto_continuacao", verdadeiro,
+        "duet_scan_interval_min", 15,
+        "human_in_the_loop", verdadeiro,
+        "github_conectado", verdadeiro,
+        "github_repo", "Samuklvm/Axia",
+        "sonarcloud_ativo", verdadeiro,
+        "sonarcloud_projeto", "Samuklvm_Axia",
+        "fluxoav_ativo", verdadeiro,
+        "mimi_t3_ativo", verdadeiro,
+        "taintguard_ativo", verdadeiro,
+        "bloqueio_segredo", verdadeiro,
+        "modo_offline", falso,
+        "sidebar_visivel", verdadeiro,
+        "sidebar_procurar", verdadeiro,
+        "sidebar_projetos", verdadeiro,
+        "sidebar_biblioteca", verdadeiro,
+        "sidebar_explorar", verdadeiro,
+        "sidebar_ciencia", verdadeiro,
+        "sidebar_plugins", verdadeiro,
+        "sidebar_artefatos_recentes", verdadeiro,
+        "sidebar_secoes_recolhidas", falso
+    );
+}
+
+fn settings_salvar(cfg: Texto) -> Booleano {
+    retorne sistema.salvar_dados("mako_settings.json", cfg);
+}
+
+fn settings_carregar() -> Texto {
+    let padrao = settings_default();
+    let salvo = sistema.ler_dados("mako_settings.json");
+    se salvo == "" {
+        sistema.salvar_dados("mako_settings.json", padrao);
+        retorne padrao;
+    }
+    retorne json_mesclar(padrao, salvo);
+}
+
+fn mesh_achar_maquina(maquinas: Lista[Texto], mid: Texto) -> Texto {
+    retorne v05_por_id(maquinas, mid);
+}
+
+fn mesh_definir_maquina_ativa(db: Texto, mid: Texto) -> Texto {
+    let maquinas = mesh_db_campos_lista(db, "machines");
+    mut novas: Lista[Texto] = [];
+    para m em maquinas {
+        let nome_id: Texto = json_campo(m, "id");
+        mut m2: Texto = json_inserir(m, "ativa", "false");
+        se nome_id == mid {
+            m2 = json_inserir(m, "ativa", "true");
+        }
+        novas = novas + [m2];
+    }
+    retorne v05_inserir_lista(db, "machines", novas);
+}
+
+fn settings_aplicar_clamp(atual: Texto, corpo: Texto, chave: Texto, minimo: Inteiro, maximo: Inteiro) -> Texto {
+    mut v: Inteiro = inteiro(json_campo(corpo, chave));
+    se v < minimo {
+        v = minimo;
+    }
+    se v > maximo {
+        v = maximo;
+    }
+    retorne json_inserir(atual, chave, texto(v));
+}
+
+fn settings_atualizar(corpo: Texto) -> Texto {
+    mut out: Texto = settings_carregar();
+    let chaves = json_chaves(corpo);
+    para k em chaves {
+        let raw = json_valor_bruto(corpo, k);
+        se k == "threads" {
+            out = settings_aplicar_clamp(out, corpo, "threads", 1, 6);
+        } senao se k == "ram_budget_mib" {
+            out = settings_aplicar_clamp(out, corpo, "ram_budget_mib", 32, 200);
+        } senao se k == "wallpaper_veu" {
+            out = settings_aplicar_clamp(out, corpo, "wallpaper_veu", 0, 95);
+        } senao se k == "wallpaper_blur" {
+            out = settings_aplicar_clamp(out, corpo, "wallpaper_blur", 0, 30);
+        } senao se k == "wallpaper_saturacao" {
+            out = settings_aplicar_clamp(out, corpo, "wallpaper_saturacao", 0, 200);
+        } senao se k == "tamanho_texto" {
+            out = settings_aplicar_clamp(out, corpo, "tamanho_texto", 12, 22);
+        } senao se k == "max_sub_makos" {
+            out = settings_aplicar_clamp(out, corpo, "max_sub_makos", 1, 8);
+        } senao se k == "duet_scan_interval_min" {
+            out = settings_aplicar_clamp(out, corpo, "duet_scan_interval_min", 1, 1440);
+        } senao se k == "wallpaper_ajuste" {
+            mut v: Texto = json_campo(corpo, k);
+            se v != "contain" {
+                v = "cover";
+            }
+            out = json_inserir(out, k, "\"" + json_escapar(v) + "\"");
+        } senao se k == "cor_acento" {
+            let v: Texto = json_campo(corpo, k);
+            se tamanho_texto(v) == 7 && subtexto(v, 0, 1) == "#" {
+                out = json_inserir(out, k, "\"" + json_escapar(v) + "\"");
+            }
+        } senao se k == "wallpaper_data_url" {
+            let v: Texto = json_campo(corpo, k);
+            mut ok: Booleano = falso;
+            se v == "" {
+                ok = verdadeiro;
+            } senao se tamanho_texto(v) <= 9000000 && (contem_literal(v, "data:image/png") || contem_literal(v, "data:image/jpeg") || contem_literal(v, "data:image/jpg") || contem_literal(v, "data:image/webp")) {
+                ok = verdadeiro;
+            }
+            se ok {
+                out = json_inserir(out, k, raw);
+            }
+        } senao se k == "maquina_alvo_id" {
+            let mid: Texto = json_campo(corpo, k);
+            let db = mesh_db_carregar();
+            let maquinas = mesh_db_campos_lista(db, "machines");
+            let m = mesh_achar_maquina(maquinas, mid);
+            se m != "" {
+                out = json_inserir(out, "maquina_alvo_id", "\"" + json_escapar(mid) + "\"");
+                mut rot: Texto = json_campo(m, "rotulo");
+                se rot == "" {
+                    rot = json_campo(m, "nome");
+                }
+                out = json_inserir(out, "maquina_alvo_nome", "\"" + json_escapar(rot) + "\"");
+                let db2 = mesh_definir_maquina_ativa(db, mid);
+                mesh_db_salvar(db2);
+            }
+        } senao se k == "settings_versao" {
+            // somente leitura
+        } senao {
+            se raw != "" {
+                out = json_inserir(out, k, raw);
+            }
+        }
+    }
+    settings_salvar(out);
+    retorne out;
+}
+
+fn mesh_niveis_json() -> Texto {
+    let itens = [
+        json_obj("id", "automatico", "rotulo", "Automático"),
+        json_obj("id", "baixo", "rotulo", "Baixo"),
+        json_obj("id", "padrao", "rotulo", "Padrão"),
+        json_obj("id", "medio", "rotulo", "Médio"),
+        json_obj("id", "alto", "rotulo", "Alto"),
+        json_obj("id", "muito_alto", "rotulo", "Muito Alto"),
+        json_obj("id", "maximo", "rotulo", "Máximo")
+    ];
+    retorne json_lista(itens);
+}
+
+fn mesh_modelos_json() -> Texto {
+    let axpkgs = sistema.listar_arquivos(".cache_models", ".axpkg");
+    let manifests = sistema.listar_arquivos(".cache_models", ".axpkg.manifest.json");
+    mut itens: Lista[Texto] = [];
+    let m_llama = json_obj("id", "llama_gguf", "nome", "Mako Compacta · Llama.cpp CPU (Dolphin 1.5B)", "descricao", "Llama.cpp CPU · Dolphin 1.5B (~1,2 GB RAM) · NÃO é 0-MUL", "disponivel", verdadeiro, "padrao", verdadeiro, "motor", "llama_gguf", "axpkg", "");
+    itens = itens + [m_llama];
+    para nome_ax em axpkgs {
+        se nome_ax == "proxy_k31_exp029d.axpkg" {
+            let item = json_obj("id", "axia_mx4_0mul", "nome", "Axia Engine MX4 · " + nome_ax, "descricao", "Kernel MX4Native 0-MUL · cartucho AXK3 paginado 256 KiB · RSS ≤ 200 MiB · atenção NumPy host não é 0-MUL", "disponivel", verdadeiro, "padrao", falso, "motor", "axia_mx4_0mul", "axpkg", nome_ax, "formato", "axk3_axpkg_v1", "motor_label", "Axia Engine MX4 256 KiB paginado (0-MUL no kernel)");
+            itens = itens + [item];
+        }
+    }
+    para nome_m em manifests {
+        se contem(minusculo(nome_m), "obliterated") {
+            let item_obl = json_obj("id", "mako_obl_1_0", "nome", "Mako obl 1.0", "descricao", "Kimi-K3.1-Pro-OBLITERATED · .axpkg-v6.5 Split NVMe/SATA · Saída & raciocínio sem limite de tokens · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Mako obl 1.0 · .axpkg-v6.5 Split (ilimitado)");
+            itens = itens + [item_obl];
+        } senao {
+            let item_k = json_obj("id", "kimi_k31_axpkg65", "nome", "Kimi-K3.1-Pro Hybrid · " + nome_m, "descricao", "Motor híbrido KDA (<=6 MiB) + Gated DSA 0-MUL + MoE Split NVMe/SATA · Sem limite de tokens · RSS ≤ 200 MiB", "disponivel", verdadeiro, "padrao", falso, "motor", "kimi_k31_axpkg65", "axpkg", nome_m, "formato", "axpkg-v6.5", "motor_label", "Kimi-K3.1-Pro .axpkg-v6.5 Split");
+            itens = itens + [item_k];
+        }
+    }
+    retorne json_lista(itens);
+}
+
+fn mesh_settings_resposta() -> Texto {
+    let cfg = settings_carregar();
+    let db = mesh_db_carregar();
+    mut out = json_obj("ok", verdadeiro);
+    // achata os campos de settings no topo (binding direto no Portal-DBSP) + objeto settings
+    let chaves = json_chaves(cfg);
+    para k em chaves {
+        let raw = json_valor_bruto(cfg, k);
+        se raw != "" {
+            out = json_inserir(out, k, raw);
+        }
+    }
+    out = json_inserir(out, "settings", cfg);
+    out = json_inserir(out, "account", json_campo(db, "account"));
+    out = json_inserir(out, "machines", json_campo(db, "machines"));
+    out = json_inserir(out, "modelos", mesh_modelos_json());
+    out = json_inserir(out, "niveis", mesh_niveis_json());
+    retorne out;
+}
+
+fn mesh_cerebros_axpkg() -> Texto {
+    let arquivos = sistema.listar_arquivos(".cache_models", ".axpkg");
+    mut itens: Lista[Texto] = [];
+    para nome em arquivos {
+        itens = itens + [json_obj("nome", nome, "caminho", ".cache_models/" + nome, "status", "disponivel")];
+    }
+    retorne json_lista(itens);
+}
+
+// ===========================================================================
+// Conta Google (bridge OAuth) / Conta local
+// ===========================================================================
+fn mesh_conta_json() -> Texto {
+    let db = mesh_db_carregar();
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "account", json_campo(db, "account"));
+    retorne out;
+}
+
+fn mesh_conta_atualizar(corpo: Texto) -> Texto {
+    mut db = mesh_db_carregar();
+    mut acc: Texto = json_campo(db, "account");
+    let acao: Texto = minusculo(json_campo(corpo, "acao"));
+    se acao == "conectar_google" || acao == "google" || acao == "oauth_google" {
+        // v0.6.6: sem OAuth Google real; não finge conexão nem usa e-mail hardcoded
+        acc = json_inserir(acc, "conectada", "true");
+        acc = json_inserir(acc, "google_conectada", "false");
+        acc = json_inserir(acc, "tipo", "\"local\"");
+        acc = json_inserir(acc, "email", "\"local@axia.invalid\"");
+        acc = json_inserir(acc, "oauth_bridge", "\"nenhum\"");
+        db = json_inserir(db, "account", acc);
+        mesh_db_salvar(db);
+        mut out_erro = json_obj("ok", falso, "honesto", verdadeiro,
+                                "erro", "Conta Google não suportada: nenhum OAuth real disponível (use conta local)");
+        out_erro = json_inserir(out_erro, "account", acc);
+        retorne out_erro;
+    } senao se acao == "desconectar" || acao == "desconectar_google" || acao == "local" {
+        acc = json_inserir(acc, "conectada", "true");
+        acc = json_inserir(acc, "google_conectada", "false");
+        acc = json_inserir(acc, "tipo", "\"local\"");
+        acc = json_inserir(acc, "email", "\"local@axia.invalid\"");
+        acc = json_inserir(acc, "oauth_bridge", "\"nenhum\"");
+    }
+    db = json_inserir(db, "account", acc);
+    mesh_db_salvar(db);
+    mut out = json_obj("ok", verdadeiro, "honesto", verdadeiro);
+    out = json_inserir(out, "account", acc);
+    retorne out;
+}
+
+// ===========================================================================
+// Máquinas Axia-Mesh (MLS-Diode-QUIC / endpoint seguro)
+// ===========================================================================
+fn mesh_maquinas_json() -> Texto {
+    let db = mesh_db_carregar();
+    let cfg = settings_carregar();
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "account", json_campo(db, "account"));
+    out = json_inserir(out, "machines", json_campo(db, "machines"));
+    out = json_inserir(out, "maquina_alvo_id", "\"" + json_escapar(json_campo(cfg, "maquina_alvo_id")) + "\"");
+    out = json_inserir(out, "maquina_alvo_nome", "\"" + json_escapar(json_campo(cfg, "maquina_alvo_nome")) + "\"");
+    retorne out;
+}
+
+fn mesh_adicionar_maquina(corpo: Texto) -> Texto {
+    let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
+    se nome == "" {
+        retorne v05_json_erro("nome da máquina é obrigatório");
+    }
+    mut host: Texto = sanitizar_texto(json_campo(corpo, "host"));
+    se host == "" {
+        host = "axia-mesh://" + minusculo(substituir(nome, " ", "-")) + ":7443";
+    }
+    let token: Texto = json_campo(corpo, "token");
+    mut db = mesh_db_carregar();
+    mut maquinas = mesh_db_campos_lista(db, "machines");
+    let mid: Texto = v05_id("maq_");
+    mut status: Texto = "pareando";
+    mut pareamento: Texto = "";
+    se token != "" {
+        status = "online";
+        pareamento = "pareado";
+    }
+    let nova = json_obj(
+        "id", mid, "nome", nome, "rotulo", nome + " · Axia-Mesh", "host", host,
+        "tipo", "remoto", "status", status, "cpu", "remota", "gpu", "remota",
+        "ram_gb", 16.0, "threads_max", 6, "transporte", "MLS-Diode-QUIC",
+        "ativa", falso, "pareamento_token", pareamento
+    );
+    maquinas = maquinas + [nova];
+    db = v05_inserir_lista(db, "machines", maquinas);
+    mesh_db_salvar(db);
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "machine", nova);
+    out = json_inserir(out, "machines", json_campo(db, "machines"));
+    retorne out;
+}
+
+fn mesh_parear_maquina(mid: Texto) -> Texto {
+    let db = mesh_db_carregar();
+    let maquinas = mesh_db_campos_lista(db, "machines");
+    let m = mesh_achar_maquina(maquinas, mid);
+    se m == "" {
+        retorne v05_json_erro("máquina não encontrada");
+    }
+    // v0.6.6: registro é metadado local; pareamento real só via transporte MLS-Diode (/api/mesh/pair/connect)
+    let m2: Texto = json_inserir(m, "status", "\"aguardando_handshake_lan\"");
+    let m3: Texto = json_inserir(m2, "pareamento_token", "\"\"");
+    let db2 = v05_inserir_lista(db, "machines", v05_substituir_por_id(maquinas, mid, m3));
+    mesh_db_salvar(db2);
+    mut out = json_obj("ok", verdadeiro, "honesto", verdadeiro,
+                       "mensagem", "Registro local atualizado; pareamento real exige /api/mesh/node/start + /api/mesh/pair/connect (MLS-Diode UDP)");
+    out = json_inserir(out, "machine", m3);
+    out = json_inserir(out, "machines", json_campo(db2, "machines"));
+    retorne out;
+}
+
+fn mesh_remover_maquina(mid: Texto) -> Texto {
+    se mid == "pc_local" {
+        retorne v05_json_erro("o nó local PC Principal não pode ser removido");
+    }
+    let db = mesh_db_carregar();
+    let maquinas = mesh_db_campos_lista(db, "machines");
+    let db2 = v05_inserir_lista(db, "machines", v05_remover_por_id(maquinas, mid));
+    mesh_db_salvar(db2);
+    mut out = json_obj("ok", verdadeiro);
+    out = json_inserir(out, "machines", json_campo(db2, "machines"));
+    retorne out;
+}
+
+fn mesh_salvar_wallpaper(corpo: Texto) -> Texto {
+    let cfg = settings_carregar();
+    let remover: Texto = minusculo(json_campo(corpo, "remover"));
+    let acao: Texto = minusculo(json_campo(corpo, "acao"));
+    se remover == "true" || acao == "remover" {
+        let novo1 = json_inserir(cfg, "wallpaper_origem", "\"none\"");
+        let novo2 = json_inserir(novo1, "wallpaper_data_url", "\"\"");
+        let novo3 = json_inserir(novo2, "wallpaper_nome", "\"\"");
+        settings_salvar(novo3);
+        let wp_rm: Texto = gen6.wallpaper_sync("", "");
+        mut out_r = json_obj("ok", verdadeiro, "removido", verdadeiro, "wallpaper_origem", "none", "wallpaper_nome", "");
+        out_r = json_inserir(out_r, "settings", novo3);
+        out_r = json_inserir(out_r, "wallpaper_arquivo", wp_rm);
+        retorne out_r;
+    }
+    mut data_url: Texto = json_campo(corpo, "data_url");
+    let nome: Texto = sanitizar_texto(json_campo(corpo, "nome"));
+    se data_url == "" {
+        let caminho: Texto = json_campo(corpo, "caminho");
+        se caminho != "" {
+            data_url = sistema.arquivo_data_url(caminho);
+        }
+    }
+    mut valido: Booleano = falso;
+    se tamanho_texto(data_url) <= 9000000 && (contem_literal(data_url, "data:image/png") || contem_literal(data_url, "data:image/jpeg") || contem_literal(data_url, "data:image/jpg") || contem_literal(data_url, "data:image/webp")) {
+        valido = verdadeiro;
+    }
+    se !valido {
+        retorne v05_json_erro("wallpaper inválido: envie .png/.jpg/.webp (data URL ou caminho local) até 8 MiB");
+    }
+    mut novo: Texto = json_inserir(cfg, "wallpaper_origem", "\"usuario\"");
+    novo = json_inserir(novo, "wallpaper_data_url", "\"" + json_escapar(data_url) + "\"");
+    let nome_final: Texto = nome;
+    se nome_final == "" {
+        novo = json_inserir(novo, "wallpaper_nome", "\"wallpaper.png\"");
+    } senao {
+        novo = json_inserir(novo, "wallpaper_nome", "\"" + json_escapar(nome_final) + "\"");
+    }
+    se json_tem_campo(corpo, "wallpaper_ajuste") {
+        mut aj: Texto = json_campo(corpo, "wallpaper_ajuste");
+        se aj != "contain" {
+            aj = "cover";
+        }
+        novo = json_inserir(novo, "wallpaper_ajuste", "\"" + json_escapar(aj) + "\"");
+    }
+    se json_tem_campo(corpo, "wallpaper_veu") {
+        novo = settings_aplicar_clamp(novo, corpo, "wallpaper_veu", 0, 95);
+    }
+    se json_tem_campo(corpo, "wallpaper_blur") {
+        novo = settings_aplicar_clamp(novo, corpo, "wallpaper_blur", 0, 30);
+    }
+    se json_tem_campo(corpo, "wallpaper_saturacao") {
+        novo = settings_aplicar_clamp(novo, corpo, "wallpaper_saturacao", 0, 200);
+    }
+    settings_salvar(novo);
+    let nm: Texto = json_campo(novo, "wallpaper_nome");
+    let wp_ok: Texto = gen6.wallpaper_sync(data_url, nm);
+    mut out_w = json_obj("ok", verdadeiro, "wallpaper_origem", "usuario", "wallpaper_nome", nm);
+    out_w = json_inserir(out_w, "settings", novo);
+    out_w = json_inserir(out_w, "wallpaper_arquivo", wp_ok);
+    retorne out_w;
+}
+
+// ===========================================================================
+// Privacidade (exportar / limpar memória Verbatim-Δ)
+// ===========================================================================
+fn mesh_privacidade_exportar() -> Texto {
+    let idx = sistema.ler_dados(".mako/desktop/sessoes/index.jsonl");
+    let cfg = settings_carregar();
+    let db = mesh_db_carregar();
+    mut out = json_obj("ok", verdadeiro, "exportado", verdadeiro, "arquivo", "mako_memoria_verbatim_export.json");
+    out = json_inserir(out, "sessoes_index", "\"" + json_escapar(idx) + "\"");
+    out = json_inserir(out, "configuracoes", cfg);
+    out = json_inserir(out, "threads", json_campo(db, "threads"));
+    retorne out;
+}
+
+fn mesh_privacidade_limpar() -> Texto {
+    sistema.salvar_dados(".mako/desktop/turnos.bin", "");
+    let db = mesh_db_carregar();
+    let feed = json_campo(db, "duet_feed");
+    mut item = json_obj("id", v05_id("feed_"), "tipo", "info", "titulo", "Memória Verbatim-Δ limpa",
+                        "texto", "Índice local de turnos foi zerado com segurança; conversas e projetos preservados.",
+                        "quando", v05_agora(), "lido", falso);
+    let novo_feed = v05_ler_feed_ou_vazio(db) + [item];
+    let db2 = v05_inserir_lista(db, "duet_feed", novo_feed);
+    mesh_db_salvar(db2);
+    retorne json_obj("ok", verdadeiro, "limpo", verdadeiro, "mensagem", "Memória Verbatim-Δ limpa");
+}
+
+fn v05_ler_feed_ou_vazio(db: Texto) -> Lista[Texto] {
+    retorne json_itens(json_campo(db, "duet_feed"));
+}
+
+// ===========================================================================
+// Dispatcher REST do Axia-Mesh & Settings
+// ===========================================================================
+fn mesh_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    let partes = v05_partes_rota(rota);
+    let p2 = v05_parte(partes, 2);
+    let p3 = v05_parte(partes, 3);
+    let p4 = v05_parte(partes, 4);
+    // /api/settings
+    se p2 == "settings" && p3 == "" {
+        se metodo == "GET" {
+            retorne mesh_settings_resposta();
+        }
+        se metodo == "PATCH" || metodo == "POST" || metodo == "PUT" {
+            let novo = settings_atualizar(corpo);
+            let base = mesh_settings_resposta();
+            mut out = json_obj("ok", verdadeiro);
+            let chaves = json_chaves(novo);
+            para k em chaves {
+                let raw = json_valor_bruto(novo, k);
+                se raw != "" {
+                    out = json_inserir(out, k, raw);
+                }
+            }
+            out = json_inserir(out, "settings", novo);
+            out = json_inserir(out, "account", json_campo(mesh_db_carregar(), "account"));
+            out = json_inserir(out, "machines", json_campo(mesh_db_carregar(), "machines"));
+            out = json_inserir(out, "modelos", mesh_modelos_json());
+            out = json_inserir(out, "niveis", mesh_niveis_json());
+            retorne out;
+        }
+    }
+    se p2 == "settings" && p3 == "wallpaper" && (metodo == "POST" || metodo == "PUT" || metodo == "PATCH") {
+        retorne mesh_salvar_wallpaper(corpo);
+    }
+    // /api/mesh
+    se p2 == "mesh" && p3 == "" && metodo == "GET" {
+        retorne mesh_maquinas_json();
+    }
+    se p2 == "mesh" && p3 == "account" && (metodo == "POST" || metodo == "PATCH") {
+        retorne mesh_conta_atualizar(corpo);
+    }
+    se p2 == "mesh" && p3 == "machines" && p4 == "" && metodo == "GET" {
+        retorne mesh_maquinas_json();
+    }
+    se p2 == "mesh" && p3 == "machines" && p4 == "" && metodo == "POST" {
+        retorne mesh_adicionar_maquina(corpo);
+    }
+    se p2 == "mesh" && p3 == "machines" && metodo == "POST" && v05_parte(partes, 5) == "pair" {
+        retorne mesh_parear_maquina(p4);
+    }
+    se p2 == "mesh" && p3 == "machines" && metodo == "DELETE" {
+        retorne mesh_remover_maquina(p4);
+    }
+    se p2 == "mesh" && p3 == "machines" && metodo == "POST" && v05_parte(partes, 5) == "select" {
+        retorne settings_atualizar(json_obj("maquina_alvo_id", p4));
+    }
+    // privacidade
+    se p2 == "privacy" && p3 == "export" && metodo == "POST" {
+        retorne mesh_privacidade_exportar();
+    }
+    se p2 == "privacy" && p3 == "clear" && metodo == "POST" {
+        retorne mesh_privacidade_limpar();
+    }
+    retorne "";
+}

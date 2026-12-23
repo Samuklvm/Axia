@@ -1,9 +1,9 @@
 (() => {
-  if (window.__ARIA_RESEARCH_HUD_MOUNTED__) return;
-  window.__ARIA_RESEARCH_HUD_MOUNTED__ = true;
+  if (window.__MAKO_RESEARCH_HUD_MOUNTED__) return;
+  window.__MAKO_RESEARCH_HUD_MOUNTED__ = true;
 
   const host = document.createElement("div");
-  host.id = "aria-research-hud-host";
+  host.id = "mako-research-hud-host";
   const shadow = host.attachShadow({ mode: "open" });
 
   const link = document.createElement("link");
@@ -12,23 +12,23 @@
   shadow.appendChild(link);
 
   const card = document.createElement("section");
-  card.className = "aria-hud-card";
+  card.className = "mako-hud-card";
   card.setAttribute("aria-label", "Mako Research HUD");
 
   const header = document.createElement("div");
-  header.className = "aria-hud-header";
+  header.className = "mako-hud-header";
   const brand = document.createElement("div");
-  brand.className = "aria-hud-brand";
+  brand.className = "mako-hud-brand";
   const dot = document.createElement("span");
-  dot.className = "aria-hud-dot";
+  dot.className = "mako-hud-dot";
   const titleEl = document.createElement("span");
-  titleEl.className = "aria-hud-title";
+  titleEl.className = "mako-hud-title";
   titleEl.textContent = "Mako Research HUD";
   brand.appendChild(dot);
   brand.appendChild(titleEl);
 
   const toggleBtn = document.createElement("button");
-  toggleBtn.className = "aria-hud-toggle";
+  toggleBtn.className = "mako-hud-toggle";
   toggleBtn.type = "button";
   toggleBtn.textContent = "Recolher";
   toggleBtn.addEventListener("click", () => {
@@ -41,23 +41,23 @@
   card.appendChild(header);
 
   const body = document.createElement("div");
-  body.className = "aria-hud-body";
+  body.className = "mako-hud-body";
 
   const topRow = document.createElement("div");
-  topRow.className = "aria-hud-row";
+  topRow.className = "mako-hud-row";
   const timerEl = document.createElement("span");
-  timerEl.className = "aria-hud-mono";
+  timerEl.className = "mako-hud-mono";
   timerEl.textContent = "00:00 / 00:00";
   const phaseEl = document.createElement("span");
-  phaseEl.className = "aria-hud-badge";
+  phaseEl.className = "mako-hud-badge";
   phaseEl.textContent = "idle";
   topRow.appendChild(timerEl);
   topRow.appendChild(phaseEl);
 
   const goalBox = document.createElement("div");
-  goalBox.className = "aria-hud-goal";
+  goalBox.className = "mako-hud-goal";
   const urlEl = document.createElement("div");
-  urlEl.className = "aria-hud-url";
+  urlEl.className = "mako-hud-url";
   urlEl.textContent = location.href;
   const goalText = document.createElement("div");
   goalText.textContent = "Aguardando objetivo de leitura...";
@@ -65,14 +65,14 @@
   goalBox.appendChild(goalText);
 
   const feedEl = document.createElement("div");
-  feedEl.className = "aria-hud-feed";
+  feedEl.className = "mako-hud-feed";
 
   const footer = document.createElement("div");
-  footer.className = "aria-hud-footer";
+  footer.className = "mako-hud-footer";
   const sandboxEl = document.createElement("span");
   sandboxEl.textContent = "Sandbox: idle";
   const gearEl = document.createElement("span");
-  gearEl.className = "aria-hud-gear";
+  gearEl.className = "mako-hud-gear";
   gearEl.textContent = "Moderado";
   footer.appendChild(sandboxEl);
   footer.appendChild(gearEl);
@@ -85,7 +85,7 @@
   shadow.appendChild(card);
 
   const mount = () => {
-    if (document.documentElement && !document.getElementById("aria-research-hud-host")) {
+    if (document.documentElement && !document.getElementById("mako-research-hud-host")) {
       document.documentElement.appendChild(host);
     }
   };
@@ -116,9 +116,9 @@
     const notes = Array.isArray(st.notes) ? st.notes.slice(-6) : [];
     for (const n of notes) {
       const item = document.createElement("div");
-      item.className = "aria-hud-note";
+      item.className = "mako-hud-note";
       const ts = document.createElement("span");
-      ts.className = "aria-hud-note-ts";
+      ts.className = "mako-hud-note-ts";
       ts.textContent = (n && n.ts) ? `[${n.ts}]` : "";
       const txt = document.createElement("span");
       txt.textContent = (n && n.text) ? String(n.text) : String(n || "");

@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "axia-lang"
-version = "0.7.3"
-description = "Axia (.ax): linguagem com 0-MUL, geometria hiperbólica, proveniência trusted/untrusted, ProvaPortao linear e UI declarativa Portal; Mako Studio (ex-Aria Studio) é o app desktop 100% escrito em Axia."
+version = "0.7.4"
+description = "Axia (.ax): linguagem com 0-MUL, geometria hiperbólica, proveniência trusted/untrusted, ProvaPortao linear e UI declarativa Portal; Mako Studio é o app desktop 100% escrito em Axia."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Axia / Aria" }]
+authors = [{ name = "Axia / Mako" }]
 dependencies = [
   "numpy>=1.26.0",
   "psutil>=7.0.0",
@@ -47,13 +47,12 @@ all = [
 [project.scripts]
 axia = "axia_lang.cli:main"
 mako = "mako.__main__:main"
-aria = "aria.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["axia_lang*", "mako*", "aria*", "axia_connectors*", "axia_engine*", "axia_forge*", "axia_mesh*", "axia_native*", "axia_research*"]
+include = ["axia_lang*", "mako*", "axia_connectors*", "axia_engine*", "axia_forge*", "axia_mesh*", "axia_native*", "axia_research*"]
 
 [tool.setuptools.package-data]
-aria = [
+mako = [
   "ui/*.ax",
   "app/*.ax",
   "core/*.ax",
@@ -63,4 +62,4 @@ aria = [
 axia_lang = ["examples/*.ax"]
 
 [tool.pytest.ini_options]
-testpaths = ["axia_lang/tests", "aria/tests"]
+testpaths = ["axia_lang/tests", "mako/tests"]

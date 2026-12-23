@@ -33,7 +33,7 @@ $$\Gamma = 358{,}10 \times 76{,}09 = 27.247{,}83 \approx \mathbf{27.248\times}, 
 
 ### 1.2 Contabilidade exata do envelope fixo de `200 MiB`
 
-O orçamento de memória da Aria Studio Gen-3 é fixo em `200 MiB` (`209.715.200 B`), independente do tamanho da classe:
+O orçamento de memória da Mako Studio Gen-3 é fixo em `200 MiB` (`209.715.200 B`), independente do tamanho da classe:
 
 | Componente | Tamanho | Função |
 | --- | ---: | --- |
@@ -116,7 +116,7 @@ e redução de **`600×`** (`2400 → 4`) no complexo homotopicamente equivalent
 
 ## 3. Lei formal dos 6 Níveis Nativos de Profundidade de Pensamento
 
-A Aria Studio opera com seis níveis nativos. Seja $q$ a consulta, $c(q)\in\mathbb{N}$ a complexidade lexical, $h(q)\in[0,100]$ o escore Sheaf-$\vdash$ (inverso da helicidade residual H1), $r(q)\in[0,1]$ o risco de injeção/contradição e $f(q)\in\{0,1\}$ a cobertura por fatos trusted. O controlador `Padrão` escolhe o nível $\ell^\star\in\{L_0,\dots,L_5\}$ por
+A Mako Studio opera com seis níveis nativos. Seja $q$ a consulta, $c(q)\in\mathbb{N}$ a complexidade lexical, $h(q)\in[0,100]$ o escore Sheaf-$\vdash$ (inverso da helicidade residual H1), $r(q)\in[0,1]$ o risco de injeção/contradição e $f(q)\in\{0,1\}$ a cobertura por fatos trusted. O controlador `Padrão` escolhe o nível $\ell^\star\in\{L_0,\dots,L_5\}$ por
 
 $$\ell^\star(q) = \arg\min_{\ell\in\{0,\dots,5\}} \Bigl\{ \tau(\ell) \;\Bigm|\; \operatorname{Cap}(\ell) \succeq \operatorname{Req}(q) \Bigr\},$$
 
@@ -164,9 +164,9 @@ e a lei de segurança: se $r(q) > \rho_{\mathrm{crit}}$ ou $h(q) < h_{\min}$, en
 
 ---
 
-## 5. Integração na Aria Studio
+## 5. Integração na Mako Studio
 
-- `aria/core/registro.ax` pluga `codec=ghp_banach_v1`, `reasoner=llama_server_lazy` e os novos módulos Gen-3 no registro modular de 5 slots: `qcm_morph_v1`, `dems_trs_v1`, `bt_morse_vcm_v1` e o auditor de holonomia `b8_holonomy_guard`.
+- `mako/core/registro.ax` pluga `codec=ghp_banach_v1`, `reasoner=llama_server_lazy` e os novos módulos Gen-3 no registro modular de 5 slots: `qcm_morph_v1`, `dems_trs_v1`, `bt_morse_vcm_v1` e o auditor de holonomia `b8_holonomy_guard`.
 - O controlador automático `Padrão` combina `resolver_nivel_auto` (complexidade + Sheaf-$\vdash$) com os sinais Gen-3 (posto/morfogênese, recuperação densa e holonomia $B_8$) para escolher entre os 6 níveis nativos.
 - A UI `.ax` exibe as etapas reais na linha do tempo e mantém a telemetria silenciosa fora de perguntas técnicas explícitas.
 

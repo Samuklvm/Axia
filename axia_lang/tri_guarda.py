@@ -1,6 +1,6 @@
 """Tri-Guarda @cirurgico (EXP-026 / v0.6.0-alpha).
 
-Três guardas determinísticos que antecedem a resposta final da Aria:
+Três guardas determinísticos que antecedem a resposta final da Mako:
   - C-DAG (Zero Dropped Constraints): extrai restrições explícitas do pedido
     (formato, limites, obrigatoriedades, proibições) como grafo verificável e
     audita a aderência da resposta, com no máximo 1 reparo silencioso;

@@ -33,7 +33,7 @@ def obter_json(url: str, timeout: float = 5.0) -> str:
             return str(_TRANSPORT(str(url), t) or "")
         except Exception:
             return ""
-    if os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+    if os.environ.get("MAKO_WEB_OFFLINE", "") == "1":
         return ""
     try:
         import requests
@@ -50,7 +50,7 @@ def obter_json(url: str, timeout: float = 5.0) -> str:
 
 def buscar_web(consulta: str, limite: int = 5, timeout: float = 8.0) -> List[Dict[str, str]]:
     q = str(consulta or "").strip()
-    if not q or os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+    if not q or os.environ.get("MAKO_WEB_OFFLINE", "") == "1":
         return []
     try:
         from .web_search import WebSearchClient
@@ -72,7 +72,7 @@ def ler_pagina(url: str, timeout: float = 8.0) -> Dict[str, Any]:
     if not re.match(r"^https?://", u, re.I):
         out["error"] = "url_invalida"
         return out
-    if os.environ.get("ARIA_WEB_OFFLINE", "") == "1":
+    if os.environ.get("MAKO_WEB_OFFLINE", "") == "1":
         out["error"] = "offline"
         return out
     try:
@@ -200,7 +200,7 @@ def notas_release(bruto_json: Any, idioma: str = "pt") -> str:
     return sanitizar_notas(sec)
 
 
-def asset_release(bruto_json: Any, prefixo: str = "Axia-Aria-Setup-") -> str:
+def asset_release(bruto_json: Any, prefixo: str = "Axia-Mako-Setup-") -> str:
     """Devolve JSON {nome,url} do primeiro asset da Release que comeca com o prefixo (URL allowlist)."""
     data = _release_json_dict(bruto_json)
     assets = data.get("assets")

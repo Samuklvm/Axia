@@ -114,7 +114,7 @@ Compilado com `python -m ziglang cc -O3 -march=native -shared -o build/axia_engi
 
 ### 3.3 Integração
 
-- `aria/core/registro.ax`: contrato do `reasoner` ampliado com `engine=axia_engine_native;axpkg=v1;EXP-016` (provider `llama_server_lazy` preservado para compatibilidade).
+- `mako/core/registro.ax`: contrato do `reasoner` ampliado com `engine=axia_engine_native;axpkg=v1;EXP-016` (provider `llama_server_lazy` preservado para compatibilidade).
 - CLI: `axia forge inspect <arquivo.axpkg>`, `axia forge convert <shards...> --out <saida.axpkg> [--abliterate-direction dir.npy] [--lam 1.0]`, `axia engine bench <modelo.axpkg>` e `axia engine chat <modelo.axpkg> --prompt ...`.
 
 ### 3.4 Limites de validade
@@ -140,6 +140,6 @@ O conversor `convert_hf_to_axia_engine_axpkg` (`axia_forge/converter.py`) lê sh
 | `lm_head.weight` (ou empatado com embedding) | `ax.lm_head` | `T3_DYADIC_LUT` ou `Q8_EMBED` (tied) |
 
 - `--codec t3` (alias `t3` → `T3_DYADIC_LUT`), `--arch auto|axia-engine|raw`, `--hf-config config.json` e `--page-size` (default HF `16384` B para reduzir padding de alinhamento; o default histórico do `AxpkgWriter` continua `262144` B).
-- Uso: `axia forge convert .cache_models/<modelo> --out .cache_models/aria_native_v1.axpkg --codec t3` e `axia engine bench .cache_models/aria_native_v1.axpkg --tokens 8 --repeats 2`.
+- Uso: `axia forge convert .cache_models/<modelo> --out .cache_models/mako_native_v1.axpkg --codec t3` e `axia engine bench .cache_models/mako_native_v1.axpkg --tokens 8 --repeats 2`.
 - Prova real `EXP-016 run_02_real_model` (`hf-internal-testing/tiny-random-LlamaForCausalLM`): compressão **4.27×** (`4,131,280` B → `966,672` B), **137.48 tok/s**, RSS **37.9 MB** (pico **37.9 MB**), `zero_mul_matvec=true`, `mul_in_matvec_functions=0`. O benchmark nativo agora reporta `rss_mb`, `peak_rss_mb`, `axpkg_bytes` e `zero_mul_matvec`; o KV de referência numpy só é alocado em `reference_forward()`.
 - A decodificação em produção usa o `AxiaEngine` nativo; o `run_01` continua sendo a prova de equivalência bit-a-bit com a referência `int64` no Transformer sintético.

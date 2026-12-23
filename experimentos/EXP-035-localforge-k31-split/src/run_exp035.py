@@ -628,9 +628,9 @@ def _gate8(tmp: Path, host_drives: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     build_ps = (ROOT / "scripts" / "build_installer.ps1").read_text(encoding="utf-8")
     inst_ps = (ROOT / "scripts" / "installer_install.ps1").read_text(encoding="utf-8")
-    ui_ax = (ROOT / "aria" / "ui" / "aria_studio.ax").read_text(encoding="utf-8")
-    ag_ax = (ROOT / "aria" / "core" / "agente_aria.ax").read_text(encoding="utf-8")
-    st_ax = (ROOT / "aria" / "core" / "storage.ax").read_text(encoding="utf-8")
+    ui_ax = (ROOT / "mako" / "ui" / "mako_studio.ax").read_text(encoding="utf-8")
+    ag_ax = (ROOT / "mako" / "core" / "agente_mako.ax").read_text(encoding="utf-8")
+    st_ax = (ROOT / "mako" / "core" / "storage.ax").read_text(encoding="utf-8")
     installer_ok = bool(
         all(t in build_ps for t in ("$HotDir", "$ColdDir", "$TempDir", "$StorageMode", "-StorageMode"))
         and all(t in inst_ps for t in ("HotDir", "ColdDir", "TempDir", "StorageMode", "storage_paths.json"))

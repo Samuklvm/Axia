@@ -126,16 +126,16 @@ def test_sistema_semver_e_janela_headless_runtime(tmp_path, monkeypatch):
             let ok_janela: Texto = janela.abrir("Teste", "http://127.0.0.1:1", largura=800, altura=600);
             afirmar(nova, "0.2.0 > 0.1.0");
             afirmar(!velha, "1.1.9 < 1.2.0");
-            afirmar(ok_janela == "headless", "janela deve respeitar ARIA_HEADLESS");
+            afirmar(ok_janela == "headless", "janela deve respeitar MAKO_HEADLESS");
             relatorio("{out.as_posix()}", ram_core=texto(ram.core_mb), versao=v, commit=c,
                       nova=nova, velha=velha, janela=ok_janela, tempo_positivo=t > 0);
         }}
     """)
-    monkeypatch.setenv("ARIA_HEADLESS", "1")
+    monkeypatch.setenv("MAKO_HEADLESS", "1")
     val, rt = run_program(parse_source(src), workdir=tmp_path)
     rt.close()
     rep = json.loads(out.read_text(encoding="utf-8"))
-    assert rep["versao"] == "0.7.3"
+    assert rep["versao"] == "0.7.4"
     assert rep["nova"] is True and rep["velha"] is False
     assert rep["janela"] == "headless"
     assert rep["tempo_positivo"] is True

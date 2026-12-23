@@ -1,10 +1,10 @@
-"""Navegador de Pesquisa Isolado e Visível (v0.7.0 — Aria Browser Study).
+"""Navegador de Pesquisa Isolado e Visível (v0.7.0 — Mako Browser Study).
 
 Garantias rígidas de hardware e segurança:
-- Perfil 100% isolado em `ARIA_DATA_DIR/browser_profile_aria` (zero acesso a
+- Perfil 100% isolado em `MAKO_DATA_DIR/browser_profile_mako` (zero acesso a
   cookies, senhas ou perfis pessoais do Chrome/Edge).
 - Flags obrigatórias: `--disable-gpu` (100% da Radeon RX Vega 7 livre para jogos),
-  `--load-extension` (somente no perfil da Aria) e janela aberta sem roubar foco
+  `--load-extension` (somente no perfil da Mako) e janela aberta sem roubar foco
   (`SW_SHOWNOACTIVATE` no Windows).
 - Zero chamadas de `bring_to_front` / `Page.bringToFront`; toda interação ocorre
   estritamente via protocolo DOM/CDP (sem sequestrar mouse ou teclado).
@@ -47,13 +47,13 @@ _INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
 ]
 
 
-def _default_aria_data_dir(workdir: Optional[Path] = None) -> Path:
-    env = os.environ.get("ARIA_DATA_DIR", "").strip()
+def _default_mako_data_dir(workdir: Optional[Path] = None) -> Path:
+    env = os.environ.get("MAKO_DATA_DIR", "").strip()
     if env:
         return Path(env)
     if workdir is not None:
-        return Path(workdir) / ".aria"
-    return Path.cwd() / ".aria"
+        return Path(workdir) / ".mako"
+    return Path.cwd() / ".mako"
 
 
 def find_chromium_binary(*, prefer_chrome: bool = False) -> Optional[Path]:
@@ -100,7 +100,7 @@ def build_mako_chrome_launch_command(
     """Gera o comando pronto para abrir o Google Chrome conectado à Mako com seus logins."""
     chrome = find_chromium_binary(prefer_chrome=True)
     ext = Path(extension_dir) if extension_dir else (Path(__file__).resolve().parent / "hud_extension")
-    prof = Path(profile_dir) if profile_dir else (_default_aria_data_dir() / "chrome_profile_mako")
+    prof = Path(profile_dir) if profile_dir else (_default_mako_data_dir() / "chrome_profile_mako")
     args = [
         f"--remote-debugging-port={int(debug_port)}",
         f"--user-data-dir={prof}",
@@ -197,7 +197,7 @@ class _CDPPageClient:
 
     def send(self, method: str, params: Optional[Dict[str, Any]] = None, timeout: float = 10.0) -> Dict[str, Any]:
         if method.lower().endswith("bringtofront"):
-            raise PermissionError("Page.bringToFront é proibido no AriaBrowserAgent")
+            raise PermissionError("Page.bringToFront é proibido no MakoBrowserAgent")
         self.connect()
         self._seq += 1
         req_id = self._seq
@@ -250,13 +250,13 @@ class _CDPPageClient:
         self._connected = False
 
 
-class AriaBrowserAgent:
-    """Agente de navegador visível e isolado da Aria (perfil dedicado + HUD + MAX_TABS=2)."""
+class MakoBrowserAgent:
+    """Agente de navegador visível e isolado da Mako (perfil dedicado + HUD + MAX_TABS=2)."""
 
     def __init__(
         self,
         *,
-        aria_data_dir: Optional[Path] = None,
+        mako_data_dir: Optional[Path] = None,
         hud_server: Optional[HudWebSocketServer] = None,
         headless: bool = False,
         browser_bin: Optional[Path] = None,
@@ -270,9 +270,9 @@ class AriaBrowserAgent:
             raise ValueError(f"profile_mode inválido: {profile_mode!r}")
         self.profile_mode = profile_mode
         self.attach_cdp_port = int(attach_cdp_port)
-        self.aria_data_dir = Path(aria_data_dir) if aria_data_dir else _default_aria_data_dir()
-        prof_name = "chrome_profile_mako" if profile_mode == "chrome_persistent" else "browser_profile_aria"
-        self.profile_dir = (self.aria_data_dir / prof_name).resolve()
+        self.mako_data_dir = Path(mako_data_dir) if mako_data_dir else _default_mako_data_dir()
+        prof_name = "chrome_profile_mako" if profile_mode == "chrome_persistent" else "browser_profile_mako"
+        self.profile_dir = (self.mako_data_dir / prof_name).resolve()
         self.runtime_ext_dir = (self.profile_dir / "hud_ext").resolve()
         self.max_tabs = int(max_tabs)
         self.headless = bool(headless)
@@ -348,7 +348,7 @@ class AriaBrowserAgent:
             return self.telemetry
 
         if self.browser_bin is None or not self.browser_bin.exists():
-            raise FileNotFoundError("Nenhum binário Chromium/Edge encontrado para AriaBrowserAgent")
+            raise FileNotFoundError("Nenhum binário Chromium/Edge encontrado para MakoBrowserAgent")
         if self.profile_mode == "isolated":
             self._verify_profile_isolation()
         self.profile_dir.mkdir(parents=True, exist_ok=True)
@@ -557,7 +557,7 @@ class AriaBrowserAgent:
                 text: (a.innerText || '').trim().slice(0, 120),
                 href: a.href
             }));
-            const hudPresent = Boolean(document.getElementById('aria-research-hud-host'));
+            const hudPresent = Boolean(document.getElementById('mako-research-hud-host'));
             return { title, text: bodyText.slice(0, 40000), links, hudPresent, url: location.href };
         })()"""
         ev = cli.send("Runtime.evaluate", {"expression": js_extract, "returnByValue": True})
@@ -775,7 +775,7 @@ class AriaBrowserAgent:
         if self._owns_hud:
             self.hud_server.stop()
 
-    def __enter__(self) -> "AriaBrowserAgent":
+    def __enter__(self) -> "MakoBrowserAgent":
         self.start()
         return self
 

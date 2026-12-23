@@ -1,4 +1,4 @@
-"""Runtime LLM da Aria: llama-server com perfil de RAM reduzida + Modo Soneca.
+"""Runtime LLM da Mako: llama-server com perfil de RAM reduzida + Modo Soneca.
 
 Perfil padrão (seguro para 16 GB / Ryzen 5 5600GT):
   --parallel 1            um único slot de KV cache (sem multiplicação)
@@ -246,7 +246,7 @@ def _aparar_corte_incompleto(texto: str) -> str:
     return t
 
 
-class AriaLLMRuntime:
+class MakoLLMRuntime:
     """Cliente llama-server com Modo Soneca (Lazy System 2)."""
 
     def __init__(
@@ -308,7 +308,7 @@ class AriaLLMRuntime:
         self._peak_server_rss = 0.0
         self._sleeping = True
         self._closed = False
-        self._log_path = CACHE_DIR / "aria_llama_server.log"
+        self._log_path = CACHE_DIR / "mako_llama_server.log"
         self._sha_streamed = False
 
         # SHA-256 em streaming (não carrega o GGUF na RAM).
@@ -470,7 +470,7 @@ class AriaLLMRuntime:
             return
         self._idle_stop.clear()
         self._idle_thread = threading.Thread(
-            target=self._idle_loop, name="aria-llm-idle", daemon=True
+            target=self._idle_loop, name="mako-llm-idle", daemon=True
         )
         self._idle_thread.start()
 
@@ -836,7 +836,7 @@ class AriaLLMRuntime:
         self._idle_thread = None
         self.sleep()
 
-    def __enter__(self) -> "AriaLLMRuntime":
+    def __enter__(self) -> "MakoLLMRuntime":
         self.wake()
         return self
 
@@ -845,7 +845,7 @@ class AriaLLMRuntime:
 
 
 __all__ = [
-    "AriaLLMRuntime", "DEFAULT_MODEL", "DEFAULT_SERVER", "MAX_THREADS",
+    "MakoLLMRuntime", "DEFAULT_MODEL", "DEFAULT_SERVER", "MAX_THREADS",
     "DEFAULT_REPEAT_PENALTY", "DEFAULT_REPEAT_LAST_N", "DEFAULT_FREQUENCY_PENALTY",
     "DEFAULT_PRESENCE_PENALTY", "DEFAULT_TEMPERATURE", "DEFAULT_TOP_P", "DEFAULT_MAX_TOKENS",
     "MODEL_PROFILES", "SMART_MODEL_DOWNLOAD_CMD", "find_intelligent_model",

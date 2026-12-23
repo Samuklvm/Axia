@@ -1,5 +1,5 @@
 <!-- lang:pt -->
-# Axia / Aria Studio `v0.6.6` — Operação Endurecimento Total
+# Axia / Mako Studio `v0.6.6` — Operação Endurecimento Total
 
 **Data:** 2026-12-21 · **Base:** `v0.6.5` (`d9553f0`, LocalForge / EXP-035 preservados) · **Experimento:** `EXP-036`
 
@@ -27,10 +27,10 @@ prepara a forja local do `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` em Split `72 Gi
   real sequencial vs. paralela.
 - **Concorrência/streaming/estado:** lock do Portal liberado durante inferência
   (`portal_io_window`), servidor limitado a 16 workers, SSE token-a-token real com
-  cancelamento, DBSP persistente em `.aria/desktop/dbsp_ops.jsonl` (reidratado no boot),
+  cancelamento, DBSP persistente em `.mako/desktop/dbsp_ops.jsonl` (reidratado no boot),
   anexos incorporados/persistidos, ChronoBoot valida `snapshot_digest` e restaura DBSP.
 - **Fim dos stubs:** `/api/forge/trigger` inicia job real assíncrono (`/api/forge/job`),
-  Sub-Arias executam verificador real, Duet tick/rotinas executam ações locais, Detecção
+  Sub-Makos executam verificador real, Duet tick/rotinas executam ações locais, Detecção
   CIM NVMe/SATA corrigida (`Get-Partition -DiskNumber`), `Axia-Mesh` com rate-limit/lockout
   e identidade X25519 persistida no DPAPI, GitHub Device Flow sem placeholder, HF token no
   cofre, RepoEngineer com geração de plano/patch via LLM local (opt-in), `axia ui` aponta
@@ -40,7 +40,7 @@ prepara a forja local do `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` em Split `72 Gi
 - **G1:** forja real do `model.safetensors` local do Qwen2.5-0.5B via pipeline streaming,
   roundtrip BLAKE3, detecção de corrupção no `--resume`, RAM controlada e schema inválido
   rejeitado sem fallback sintético.
-- **G2:** chat real via backend da Aria com motor `axia_mx4_0mul` em subprocesso limpo,
+- **G2:** chat real via backend da Mako com motor `axia_mx4_0mul` em subprocesso limpo,
   RSS ≤ 200 MiB, pool fixo ≤ 2 threads, `GatedDSA` 0-MUL, `KDA` binário.
 - **G3:** `/api/status` responsivo durante inferência, DBSP sobrevive a restart, Mesh
   bloqueia força bruta após 5 tentativas com fingerprint persistente e CIM real detecta
@@ -62,7 +62,7 @@ Compatibilidade preservada: `forge-local-k31`, kernels `MXFP6/T-CSD`, token `Hug
 <!-- /lang:pt -->
 
 <!-- lang:en -->
-# Axia / Aria Studio `v0.6.6` — Total Hardening Operation
+# Axia / Mako Studio `v0.6.6` — Total Hardening Operation
 
 **Date:** 2026-12-21 · **Base:** `v0.6.5` (`d9553f0`, LocalForge / EXP-035 preserved) · **Experiment:** `EXP-036`
 
@@ -90,9 +90,9 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
   measurement.
 - **Concurrency/streaming/state:** Portal lock released during inference (`portal_io_window`),
   16-worker server cap, real token-by-token SSE with cancellation, persistent DBSP in
-  `.aria/desktop/dbsp_ops.jsonl` (rehydrated on boot), attachments incorporated/persisted,
+  `.mako/desktop/dbsp_ops.jsonl` (rehydrated on boot), attachments incorporated/persisted,
   ChronoBoot validates `snapshot_digest` and restores DBSP.
-- **No more stubs:** `/api/forge/trigger` starts a real async job (`/api/forge/job`), Sub-Arias
+- **No more stubs:** `/api/forge/trigger` starts a real async job (`/api/forge/job`), Sub-Makos
   run a real verifier, Duet tick/routines execute local actions, CIM NVMe/SATA detection fixed
   (`Get-Partition -DiskNumber`), `Axia-Mesh` rate-limit/lockout and X25519 identity persisted
   in DPAPI, GitHub Device Flow without placeholder, HF token in vault, RepoEngineer local-LLM
@@ -102,7 +102,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 ## Evidence (`EXP-036`)
 - **G1:** real local Qwen2.5-0.5B `.safetensors` forge through the streaming pipeline, BLAKE3
   roundtrip, injected-corruption detection on `--resume`, bounded RAM, invalid schema rejected.
-- **G2:** real Aria backend chat with `axia_mx4_0mul` in a clean subprocess, RSS ≤ 200 MiB,
+- **G2:** real Mako backend chat with `axia_mx4_0mul` in a clean subprocess, RSS ≤ 200 MiB,
   fixed pool ≤ 2 threads, 0-MUL `GatedDSA`, binary `KDA`.
 - **G3:** `/api/status` responsive during inference, DBSP survives restart, Mesh locks out
   brute force after 5 attempts with persistent fingerprint, real CIM detects `C:` NVMe +
@@ -121,7 +121,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 <!-- /lang:en -->
 
 <!-- lang:zh-CN -->
-# Axia / Aria Studio `v0.6.6` — 全面加固行动
+# Axia / Mako Studio `v0.6.6` — 全面加固行动
 
 **日期：** 2026-12-21 · **基线：** `v0.6.5` (`d9553f0`，LocalForge / EXP-035 保留) · **实验：** `EXP-036`
 
@@ -144,7 +144,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
   绝对 `DuoRate`、真实串行/并行测量。
 - **并发/流式/状态：** 推理期间释放 Portal 锁、16 worker 上限、真实逐 token SSE 与取消、
   DBSP 持久化（启动重放）、附件纳入/持久化、ChronoBoot 校验 `snapshot_digest` 并恢复 DBSP。
-- **消除桩：** `/api/forge/trigger` 启动真实异步任务（`/api/forge/job`）、子 Aria 运行真实校验、
+- **消除桩：** `/api/forge/trigger` 启动真实异步任务（`/api/forge/job`）、子 Mako 运行真实校验、
   Duet 定时/例程执行本地动作、CIM NVMe/SATA 检测修复、`Axia-Mesh` 限速/锁定与 DPAPI 持久身份、
   GitHub Device Flow 去除占位符、HF token 入保险库、RepoEngineer 本地 LLM 计划/补丁（可选）、
   `axia ui` 指向真实 Portal、搜索/面板契约修复、移除 Google/Mimi/Sandbox 门面。
@@ -152,7 +152,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 ## 证据（`EXP-036`）
 - **G1：** 本地 Qwen2.5-0.5B 真实 `.safetensors` 流式锻造、BLAKE3 往返、`--resume` 注入损坏检测、
   RAM 有界、无效 schema 被拒绝。
-- **G2：** 干净子进程通过 Aria 后端使用 `axia_mx4_0mul` 聊天，RSS ≤ 200 MiB、固定池 ≤ 2 线程、
+- **G2：** 干净子进程通过 Mako 后端使用 `axia_mx4_0mul` 聊天，RSS ≤ 200 MiB、固定池 ≤ 2 线程、
   0-MUL `GatedDSA`、二进制 `KDA`。
 - **G3：** 推理期间 `/api/status` 快速响应、DBSP 重启存活、Mesh 5 次失败后锁定且指纹持久、
   真实 CIM 检测 `C:` NVMe + `D:/E:/F:` SATA。
@@ -168,7 +168,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 <!-- /lang:zh-CN -->
 
 <!-- lang:ja -->
-# Axia / Aria Studio `v0.6.6` — 全面硬化作戦
+# Axia / Mako Studio `v0.6.6` — 全面硬化作戦
 
 **日付：** 2026-12-21 · **ベース：** `v0.6.5` (`d9553f0`、LocalForge / EXP-035 継承) · **実験：** `EXP-036`
 
@@ -192,7 +192,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 - **並行性/ストリーミング/状態：** 推論中の Portal ロック解放、16 worker 上限、実トークン SSE と
   キャンセル、DBSP 永続化と起動時再適用、添付の取り込み/保存、ChronoBoot の `snapshot_digest` 検証と
   DBSP 復元。
-- **スタブ排除：** `/api/forge/trigger` は実非同期ジョブ起動（`/api/forge/job`）、Sub-Aria は実検証、
+- **スタブ排除：** `/api/forge/trigger` は実非同期ジョブ起動（`/api/forge/job`）、Sub-Mako は実検証、
   Duet はローカル実行、CIM NVMe/SATA 検出修正、`Axia-Mesh` レート制限/ロックアウトと DPAPI 永続
   アイデンティティ、GitHub Device Flow プレースホルダ除去、HF トークンを保管庫へ、RepoEngineer の
   ローカル LLM 計画/パッチ生成（任意）、`axia ui` は実 Portal へ、検索/パレット契約修正、
@@ -201,7 +201,7 @@ fallbacks, and prepares the local `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` 72 GiB
 ## 証拠（`EXP-036`）
 - **G1：** ローカル Qwen2.5-0.5B 実 `.safetensors` のストリーミングフォージ、BLAKE3 往復、
   `--resume` での注入破損検出、RAM 有界、無効スキーマ拒否。
-- **G2：** クリーンなサブプロセスで Aria バックエンド経由 `axia_mx4_0mul` チャット、RSS ≤ 200 MiB、
+- **G2：** クリーンなサブプロセスで Mako バックエンド経由 `axia_mx4_0mul` チャット、RSS ≤ 200 MiB、
   固定プール ≤ 2 スレッド、0-MUL `GatedDSA`、バイナリ `KDA`。
 - **G3：** 推論中も `/api/status` 応答、DBSP が再起動後も存続、Mesh は 5 回失敗でロックアウトし
   フィンガープリント永続、CIM が `C:` NVMe + `D:/E:/F:` SATA を実検出。

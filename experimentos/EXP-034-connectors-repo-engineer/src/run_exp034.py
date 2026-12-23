@@ -59,8 +59,8 @@ def _imports():
     )
     from axia_connectors.sonarcloud_connector import SonarCloudConnector
     from axia_lang import wit_bridge
-    from aria.core.proactive_radar import ProactiveRadar
-    from aria.core.repo_engineer import RepoEngineer
+    from mako.core.proactive_radar import ProactiveRadar
+    from mako.core.repo_engineer import RepoEngineer
     return locals()
 
 

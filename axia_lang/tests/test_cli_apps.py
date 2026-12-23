@@ -1,4 +1,4 @@
-"""Testes dos CLIs `axia` e `aria` (disparando programas .ax) + pyproject."""
+"""Testes dos CLIs `axia` e `mako` (disparando programas .ax) + pyproject."""
 
 from __future__ import annotations
 
@@ -29,19 +29,19 @@ def test_pyproject_expoe_scripts_e_estrutura_organizada():
     data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     scripts = data["project"]["scripts"]
     assert scripts["axia"] == "axia_lang.cli:main"
-    assert scripts["aria"] == "aria.__main__:main"
+    assert scripts["mako"] == "mako.__main__:main"
     assert "desktop" in data["project"]["optional-dependencies"]
     assert any("pywebview" in d for d in data["project"]["optional-dependencies"]["desktop"])
     for rel in (
-        "axia_lang", "aria/app", "aria/ui", "aria/core", "aria/plugins",
-        "aria/assets", "aria/tests", "experimentos", "docs", "scripts",
+        "axia_lang", "mako/app", "mako/ui", "mako/core", "mako/plugins",
+        "mako/assets", "mako/tests", "experimentos", "docs", "scripts",
     ):
         assert (REPO_ROOT / rel).is_dir(), rel
     for rel in (
-        "aria/app/aria_desktop.ax", "aria/ui/aria_studio.ax",
-        "aria/core/agente_aria.ax", "aria/core/registro.ax",
-        "aria/core/atualizador.ax", "aria/plugins/plugin_diagnostico_ram.ax",
-        "aria/assets/aria_icon.ico", "scripts/install_desktop_app.ps1",
+        "mako/app/mako_desktop.ax", "mako/ui/mako_studio.ax",
+        "mako/core/agente_mako.ax", "mako/core/registro.ax",
+        "mako/core/atualizador.ax", "mako/plugins/plugin_diagnostico_ram.ax",
+        "mako/assets/mako_icon.ico", "scripts/install_desktop_app.ps1",
     ):
         assert (REPO_ROOT / rel).exists(), rel
     assert (REPO_ROOT / "requirements.txt").exists()
@@ -56,31 +56,31 @@ def test_axia_cli_help_e_comandos():
     assert r2.returncode == 0 and "--headless" in r2.stdout
 
 
-def test_aria_cli_help_e_modules_update_check_e_chat_help():
-    r = _run("aria", ["--help"])
+def test_mako_cli_help_e_modules_update_check_e_chat_help():
+    r = _run("mako", ["--help"])
     assert r.returncode == 0, r.stderr
     for cmd in ("app", "modules", "update", "chat", "ui"):
         assert cmd in r.stdout, cmd
 
-    # aria modules -> roda aria/core/registro.ax (carrega plugin .ax verificado)
-    rm = _run("aria", ["modules"])
+    # mako modules -> roda mako/core/registro.ax (carrega plugin .ax verificado)
+    rm = _run("mako", ["modules"])
     assert rm.returncode == 0, rm.stderr
     assert "plugin_diagnostico_ram.ax -> ok" in rm.stdout
     assert "[cortex] axia_q16_v6" in rm.stdout
     assert "diagnostico_ram" in rm.stdout
 
-    # aria update --check -> roda aria/core/atualizador.ax (offline deterministico)
-    ru = _run("aria", ["update", "--check"], env={"ARIA_WEB_OFFLINE": "1"})
+    # mako update --check -> roda mako/core/atualizador.ax (offline deterministico)
+    ru = _run("mako", ["update", "--check"], env={"MAKO_WEB_OFFLINE": "1"})
     assert ru.returncode == 0, ru.stderr
-    assert "atual=0.7.3" in ru.stdout
+    assert "atual=0.7.4" in ru.stdout
     assert "SEM_CONEXAO" in ru.stdout
 
-    # aria chat --help
-    rc = _run("aria", ["chat", "--help"])
+    # mako chat --help
+    rc = _run("mako", ["chat", "--help"])
     assert rc.returncode == 0 and "--no-llm" in rc.stdout
 
-    # aria app --help
-    ra = _run("aria", ["app", "--help"])
+    # mako app --help
+    ra = _run("mako", ["app", "--help"])
     assert ra.returncode == 0 and "--headless" in ra.stdout
 
 
@@ -99,5 +99,5 @@ def test_install_desktop_app_ps1_cria_atalhos_em_dirs_temporarios(tmp_path):
         encoding="utf-8", errors="replace", timeout=60,
     )
     assert r.returncode == 0, r.stdout + "\n" + r.stderr
-    assert (desk / "Aria Studio.lnk").exists()
-    assert (start / "Aria Studio.lnk").exists()
+    assert (desk / "Mako Studio.lnk").exists()
+    assert (start / "Mako Studio.lnk").exists()

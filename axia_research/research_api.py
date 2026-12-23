@@ -14,10 +14,10 @@ from .mission_runner import TimedMissionRunner, cross_verify_sources, parse_miss
 _RUNNERS: Dict[str, TimedMissionRunner] = {}
 
 
-def _get_runner(aria_dir: Optional[Path]) -> TimedMissionRunner:
-    key = str(aria_dir.resolve()) if aria_dir else "default"
+def _get_runner(mako_dir: Optional[Path]) -> TimedMissionRunner:
+    key = str(mako_dir.resolve()) if mako_dir else "default"
     if key not in _RUNNERS:
-        _RUNNERS[key] = TimedMissionRunner(aria_data_dir=aria_dir, governor=get_default_governor())
+        _RUNNERS[key] = TimedMissionRunner(mako_data_dir=mako_dir, governor=get_default_governor())
     return _RUNNERS[key]
 
 
@@ -35,8 +35,8 @@ def research_api(metodo: str, rota: str, corpo: str = "", *, workdir: Optional[s
     m = (metodo or "GET").upper()
     body = _parse_body(corpo)
     gov = get_default_governor()
-    aria_dir = Path(workdir) / ".aria" if workdir else None
-    ks = KnowledgeStore(aria_dir)
+    mako_dir = Path(workdir) / ".mako" if workdir else None
+    ks = KnowledgeStore(mako_dir)
 
     if r == "/api/gamesense/status":
         return json.dumps(gov.status(), ensure_ascii=False)
@@ -129,7 +129,7 @@ def research_api(metodo: str, rota: str, corpo: str = "", *, workdir: Optional[s
                 return json.dumps({"ok": False, "erro": str(exc)}, ensure_ascii=False)
 
     # v0.7.1 — Mako Lab Cronometrado
-    runner = _get_runner(aria_dir)
+    runner = _get_runner(mako_dir)
     if r == "/api/lab/parse" and m == "POST":
         return json.dumps({"ok": True, **parse_mission_command(str(body.get("command") or ""))}, ensure_ascii=False)
     if r == "/api/lab/status":

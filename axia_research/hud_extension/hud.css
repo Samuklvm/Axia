@@ -11,7 +11,7 @@
   color: #F5F2EB;
 }
 
-.aria-hud-card {
+.mako-hud-card {
   width: 340px;
   max-width: calc(100vw - 36px);
   background-color: #141413;
@@ -23,11 +23,11 @@
   transition: transform 160ms ease, opacity 160ms ease;
 }
 
-.aria-hud-card.collapsed {
+.mako-hud-card.collapsed {
   width: auto;
 }
 
-.aria-hud-header {
+.mako-hud-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -37,14 +37,14 @@
   border-bottom: 1px solid #2E2C29;
 }
 
-.aria-hud-brand {
+.mako-hud-brand {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.aria-hud-dot {
+.mako-hud-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -52,7 +52,7 @@
   flex: 0 0 auto;
 }
 
-.aria-hud-title {
+.mako-hud-title {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -62,7 +62,7 @@
   text-overflow: ellipsis;
 }
 
-.aria-hud-toggle {
+.mako-hud-toggle {
   background-color: #262522;
   color: #F5F2EB;
   border: 1px solid #3E3C38;
@@ -73,23 +73,23 @@
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.aria-hud-toggle:hover {
+.mako-hud-toggle:hover {
   background-color: #32302C;
   border-color: #D97757;
 }
 
-.aria-hud-body {
+.mako-hud-body {
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.aria-hud-card.collapsed .aria-hud-body {
+.mako-hud-card.collapsed .mako-hud-body {
   display: none;
 }
 
-.aria-hud-row {
+.mako-hud-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -97,13 +97,13 @@
   font-size: 12px;
 }
 
-.aria-hud-mono {
+.mako-hud-mono {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-size: 11px;
   color: #F5F2EB;
 }
 
-.aria-hud-badge {
+.mako-hud-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -116,7 +116,7 @@
   border: 1px solid #D97757;
 }
 
-.aria-hud-gear {
+.mako-hud-gear {
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
@@ -126,7 +126,7 @@
   border: 1px solid #457C87;
 }
 
-.aria-hud-goal {
+.mako-hud-goal {
   background-color: #1A1917;
   border: 1px solid #2D2B28;
   border-radius: 10px;
@@ -136,7 +136,7 @@
   color: #F5F2EB;
 }
 
-.aria-hud-url {
+.mako-hud-url {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-size: 10px;
   color: #C7C1B5;
@@ -146,7 +146,7 @@
   margin-bottom: 4px;
 }
 
-.aria-hud-feed {
+.mako-hud-feed {
   max-height: 140px;
   overflow-y: auto;
   display: flex;
@@ -155,7 +155,7 @@
   padding-right: 4px;
 }
 
-.aria-hud-note {
+.mako-hud-note {
   background-color: #1C1B19;
   border-left: 2px solid #D97757;
   border-radius: 0 8px 8px 0;
@@ -165,14 +165,14 @@
   color: #F5F2EB;
 }
 
-.aria-hud-note-ts {
+.mako-hud-note-ts {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-size: 10px;
   color: #B8B2A6;
   margin-right: 6px;
 }
 
-.aria-hud-footer {
+.mako-hud-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;

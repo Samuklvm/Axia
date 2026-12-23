@@ -47,10 +47,10 @@ forge.pause
 axia_lang_out/
 .axia_chat/
 
-# Aria: sessao local, config persistente, build da UI e logs de runtime
-.aria/
-aria_settings.json
-aria/ui/build/
+# Mako: sessao local, config persistente, build da UI e logs de runtime
+.mako/
+mako_settings.json
+mako/ui/build/
 
 # Python packaging
 *.egg-info/

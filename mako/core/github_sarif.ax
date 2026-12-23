@@ -1,0 +1,19 @@
+// Mako — GitHub real + OraculoSARIF 2.1.0 (v0.6.0-alpha).
+// Suporta SonarCloud, GitHub CodeQL, Semgrep, Bandit e Trivy; deduplica por
+// primaryLocationLineHash, ancora em BLAKE3 do arquivo/ABT e gera obrigações
+// formais LTX-Hoare. Token GitHub fica isolado sob Segredo<T>, nunca vai ao LLM.
+importar axia.nucleo;
+
+const GITHUB_SARIF_VERSAO: Texto = "oraculo-sarif-2.1.0";
+
+fn github_inspecionar_json(repo: Texto) -> Texto {
+    retorne gen6.github_api("POST", "/api/github/inspect", json_obj("repo", repo));
+}
+
+fn sarif_ingerir_json(sarif_texto: Texto) -> Texto {
+    retorne gen6.github_api("POST", "/api/sarif/ingest", json_obj("sarif", sarif_texto));
+}
+
+fn github_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    retorne gen6.github_api(metodo, rota, corpo);
+}

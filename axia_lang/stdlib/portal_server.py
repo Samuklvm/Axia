@@ -138,7 +138,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 candidates.append(Path(ax_path).resolve().parent.parent / "assets")
             except Exception:
                 pass
-        candidates.append(Path(__file__).resolve().parents[2] / "aria" / "assets")
+        candidates.append(Path(__file__).resolve().parents[2] / "mako" / "assets")
         fp = None
         for base in candidates:
             cand = base / name
@@ -239,7 +239,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
             finally:
                 clear_stream_context()
 
-        th = threading.Thread(target=run_handler, name="aria-sse-chat", daemon=True)
+        th = threading.Thread(target=run_handler, name="mako-sse-chat", daemon=True)
         th.start()
         emit("stage", {"etapa": "Entendendo contexto...", "detalhe": "preparando resposta", "seq": 0})
         last_sig = None

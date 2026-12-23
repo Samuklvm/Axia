@@ -11,10 +11,10 @@
 
 # Axia `.ax` · Mako Studio
 
-**A 0-MUL cognitive programming language with formal provenance and declarative UI — and Mako Studio (formerly Aria Studio), its local-first autonomous desktop ecosystem written 100% in Axia.**
+**A 0-MUL cognitive programming language with formal provenance and declarative UI — and Mako Studio, its local-first autonomous desktop ecosystem written 100% in Axia.**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.3.md"><img src="https://img.shields.io/badge/Release-v0.7.3-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.3"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.4.md"><img src="https://img.shields.io/badge/Release-v0.7.4-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.4"></a>
   <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
   <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
   <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
@@ -37,7 +37,7 @@
 
 | Pillar | v0.7.0 Implementation | Audited Evidence (`EXP-038`) |
 | :--- | :--- | :--- |
-| **Isolated Visible Browser** | [`AriaBrowserAgent`](axia_research/browser_agent.py) via CDP: dedicated `browser_profile_aria`, `--disable-gpu`, `SW_SHOWNOACTIVATE`, zero `bring_to_front`, `MAX_TABS = 2`, `TaintGuard`, Clean-Room UI inspection | `max_observed_tabs = 2` · `0` personal cookies · `5/5` injections blocked · `source_code_copied = False` |
+| **Isolated Visible Browser** | [`MakoBrowserAgent`](axia_research/browser_agent.py) via CDP: dedicated `browser_profile_mako`, `--disable-gpu`, `SW_SHOWNOACTIVATE`, zero `bring_to_front`, `MAX_TABS = 2`, `TaintGuard`, Clean-Room UI inspection | `max_observed_tabs = 2` · `0` personal cookies · `5/5` injections blocked · `source_code_copied = False` |
 | **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) (Manifest V3) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) on `127.0.0.1` (`#141413` / `#F5F2EB` / `#D97757`) | Max WS latency **`< 1 ms`** (`< 250 ms`) · `hud.css` `@excelencia` PASS |
 | **`GameSense` Governor** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` (`>10m` idle, `4T`, `<=70%` RAM) · `Moderado` (`2-3T`, `<=55%` RAM) · `Modo Jogo` (`1-2T`, `IDLE`, `<350 MiB`, cooperative pause + `30 s` cooldown) | Game-mode RSS **`~42 MiB`** (`< 350 MiB`) · cooperative pause &amp; auto-resume verified |
 | **Procedural Memory &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py) + [`excelencia_audit.py`](axia_engine/excelencia_audit.py): `dossiers/` &amp; `playbooks/` in `Verbatim-Δ` + BLAKE3 `DBSP` | Verified BLAKE3 DBSP chain · learned rule blocks slop &amp; passes clean UI |
@@ -49,8 +49,8 @@
 ```mermaid
 flowchart LR
     subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
-        UI["aria_studio.ax<br/>Portal DBSP · 2 Themes · SSE"]
-        CORE["agente_aria.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
+        UI["mako_studio.ax<br/>Portal DBSP · 2 Themes · SSE"]
+        CORE["agente_mako.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
         UI <--> CORE
     end
 
@@ -83,14 +83,14 @@ flowchart LR
 
 ```powershell
 pip install -e ".[desktop]"
-mako app   # legacy `aria app` alias preserved
+mako app   # legacy `mako app` alias preserved
 
 # Anti-Crash Split Forge (NVMe+SATA 72 GiB, --ablate off)
 python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
 
 # Static verification & full isolated test suite
-axia check aria/app/aria_desktop.ax
+axia check mako/app/mako_desktop.ax
 python scripts/run_all_tests.py
 ```
 

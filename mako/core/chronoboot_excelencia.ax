@@ -1,0 +1,37 @@
+// Mako — ChronoBoot (`voltar_tempo`) + @excelencia (v0.6.0-alpha).
+// voltar_tempo: log de eventos encadeado em BLAKE3 + snapshots CoW em anel.
+// @excelencia: WCAG 2.1 AA (LUT sRGB 512 B + pesos shift-add, 0 MUL/DIV),
+// placeholders, transition: all e backdrop-filter em áreas roláveis.
+importar axia.nucleo;
+
+const CHRONOBOOT_EXCELENCIA_VERSAO: Texto = "chronoboot-excelencia-v1";
+
+fn voltar_tempo_listar_json() -> Texto {
+    retorne gen6.chronoboot_api("GET", "/api/chronoboot/snapshots", "{}");
+}
+
+fn voltar_tempo_rewind_json(turno: Inteiro) -> Texto {
+    retorne gen6.chronoboot_api("POST", "/api/chronoboot/rewind", json_obj("turno", turno));
+}
+
+fn voltar_tempo_snapshot(resposta: Texto, estado_hash: Texto) -> Texto {
+    retorne gen6.chronoboot_registrar(resposta, estado_hash);
+}
+
+fn excelencia_auditar_json(texto_artifact: Texto) -> Texto {
+    retorne gen6.excelencia_api("POST", "/api/excelencia/audit", json_obj("texto", texto_artifact));
+}
+
+fn chronoboot_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    let a: Texto = gen6.chronoboot_api(metodo, rota, corpo);
+    se a != "" {
+        retorne a;
+    }
+    retorne gen6.excelencia_api(metodo, rota, corpo);
+}
+
+@persistente
+@reversivel
+fn chronoboot_registrar_turno(resposta: Texto, estado_hash: Texto) -> Texto {
+    retorne voltar_tempo_snapshot(resposta, estado_hash);
+}

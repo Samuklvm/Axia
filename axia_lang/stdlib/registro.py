@@ -1,4 +1,4 @@
-"""Slots plugáveis tipados da Axia/Aria (host mínimo)."""
+"""Slots plugáveis tipados da Axia/Mako (host mínimo)."""
 
 from __future__ import annotations
 

@@ -1,0 +1,24 @@
+// Mako — FluxoAV (v0.6.0-alpha): percepção real de áudio, vídeo e YouTube.
+// DSP musical MUL=0 (CIC-3 caminho duplo + croma 12 notas + acordes + BPM),
+// Fovea-ΔFrame (cortes + keyframes mm:ss) sob NaoConfiavel<FluxoAV>.
+// Dependências externas (ffmpeg, yt-dlp) são diagnosticadas honestamente.
+importar axia.nucleo;
+
+const FLUXOAV_VERSAO: Texto = "fluxoav-v1";
+
+fn fluxo_audio_json(caminho: Texto) -> Texto {
+    retorne media.fluxoav_api("GET", "/api/media/audio", json_obj("caminho", caminho));
+}
+
+fn fluxo_fonte_json(fonte: Texto) -> Texto {
+    retorne media.fluxoav_api("GET", "/api/media/fluxoav", json_obj("fonte", fonte));
+}
+
+fn fluxo_manipular_api(metodo: Texto, rota: Texto, corpo: Texto) -> Texto {
+    retorne media.fluxoav_api(metodo, rota, corpo);
+}
+
+@uma_gpu
+fn fluxo_uma_telemetria() -> Texto {
+    retorne media.fluxoav_api("GET", "/api/media/uma", "{}");
+}

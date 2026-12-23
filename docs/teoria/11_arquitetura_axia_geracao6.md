@@ -1,6 +1,6 @@
 # Arquitetura Axia Geração 6 — `HermTT-Orbit-⊢`: 20T em `200 MiB` de RAM / `4,50 GiB` de Disco, Tri-Guarda `@cirurgico`, `MerkleABT-QType-ΔLens`, `UMA-WaveLUT-AV` e `ChronoBoot-SARIF-Ex`
 
-> **Status:** especificação arquitetural e contrato de engenharia da Geração 6, integrada à **Aria Studio v0.5.0-alpha** como horizontes de projeto (`modelo_ativo = "Axia 20T"`, `modelo = "Axia 20T Pesquisa"`, `modo_cirurgico = true`, `ram_budget_mib ≤ 200`, `threads ≤ 6`, `igpu_uma = true`). A Geração 6 **não** substitui os mecanismos já validados das Gerações 1–5: ela os encapsula sob uma representação orbital de parâmetros, uma tripla guarda cirúrgica, um tipo quantitativo com lente de Δ sobre ABT de Merkle, um barramento unificado de memória para mídia e um boot cronológico auditável em SARIF.
+> **Status:** especificação arquitetural e contrato de engenharia da Geração 6, integrada à **Mako Studio v0.5.0-alpha** como horizontes de projeto (`modelo_ativo = "Axia 20T"`, `modelo = "Axia 20T Pesquisa"`, `modo_cirurgico = true`, `ram_budget_mib ≤ 200`, `threads ≤ 6`, `igpu_uma = true`). A Geração 6 **não** substitui os mecanismos já validados das Gerações 1–5: ela os encapsula sob uma representação orbital de parâmetros, uma tripla guarda cirúrgica, um tipo quantitativo com lente de Δ sobre ABT de Merkle, um barramento unificado de memória para mídia e um boot cronológico auditável em SARIF.
 
 ---
 
@@ -8,14 +8,14 @@
 
 | Restrição | Valor / regra | Onde é aplicada |
 | --- | --- | --- |
-| Memória residente do organismo | **`≤ 200 MiB`** (`ram_budget_mib ∈ [32,200]`) | `aria_settings.json`, painel Motor & Hardware, `mesh_settings_resposta` |
+| Memória residente do organismo | **`≤ 200 MiB`** (`ram_budget_mib ∈ [32,200]`) | `mako_settings.json`, painel Motor & Hardware, `mesh_settings_resposta` |
 | Pegada em disco do modelo orbital | **`4,50 GiB`** (`= 4.831.838.208 B`) | tabelas de órbitas em `.cache_models/` (fora do git) |
 | Parâmetros efetivos do modelo | **`20T`** (`20 × 10¹²` entradas tensoras efetivas) | `HermTT-Orbit-⊢` |
 | CPU | `Ryzen 5 5600GT (6c/12t)` — **`threads ≤ 6`** | clamp `1..6` em `PATCH /api/settings` |
 | GPU | `Radeon Vega 7 (iGPU UMA)` — memória unificada, sem cópia explícita | `UMA-WaveLUT-AV`, toggle `igpu_uma` |
 | Núcleo aritmético | **`0 MUL`** em laços quentes (LUT, shifts, máscaras, somas) | `Axia-VCode-Zero`, `Tri-Guarda @cirurgico` |
 | Pesos no git | **proibido** commitar `.gguf`, `.safetensors`, `.axpkg`, `.bin` de modelo | `.gitignore`, `check_integrity.py` |
-| Dados de teste | nunca tocar `.aria/` real | `conftest.py`, `aria/tests/conftest.py`, `scripts/run_all_tests.py` |
+| Dados de teste | nunca tocar `.mako/` real | `conftest.py`, `mako/tests/conftest.py`, `scripts/run_all_tests.py` |
 | Processos | zero `llama-server.exe` órfão | `llm.dormir()` no encerramento do app |
 
 ---
@@ -114,8 +114,8 @@ Definida na Seção 5; registra a cronologia determinística da cirurgia (boot/c
 
 ### 2.5 Realização v0.5
 
-- `aria_settings.json`: `modo_cirurgico: true` (toggle `@cirurgico` na aba Motor & Hardware; `PATCH /api/settings {modo_cirurgico: bool}`), `anti_slop: true`, `ram_budget_mib`, `threads`, `igpu_uma`.
-- `aria/core/registro.ax`: contrato de `reasoner` cita `Tri-Guarda @cirurgico` e `gen5=orquestrador_threads_v1,aria_duet_v1,mesh_maquinas_v1`.
+- `mako_settings.json`: `modo_cirurgico: true` (toggle `@cirurgico` na aba Motor & Hardware; `PATCH /api/settings {modo_cirurgico: bool}`), `anti_slop: true`, `ram_budget_mib`, `threads`, `igpu_uma`.
+- `mako/core/registro.ax`: contrato de `reasoner` cita `Tri-Guarda @cirurgico` e `gen5=orquestrador_threads_v1,mako_duet_v1,mesh_maquinas_v1`.
 - UI: seletor de modelo `Axia 20T` (`Orquestrador 20T · 200 MiB RAM / 4,50 GiB disco · Gen-6`) e `Axia 20T Pesquisa` (`Raciocínio profundo com Tri-Guarda @cirurgico`), com flyout dos 7 níveis de raciocínio (`Automático` .. `Máximo`).
 
 ### 2.6 Critérios de falsificação
@@ -198,9 +198,9 @@ Na APU `Ryzen 5 5600GT + Radeon Vega 7`, CPU e iGPU compartilham o mesmo espaço
 
 ### 4.4 Integração v0.5
 
-- Aba **Integrações & Mídia**: toggles `FluxoAV` (`fluxoav_ativo`) e `Mimi-T3` (`mimi_t3_ativo`), persistidos em `aria_settings.json`.
+- Aba **Integrações & Mídia**: toggles `FluxoAV` (`fluxoav_ativo`) e `Mimi-T3` (`mimi_t3_ativo`), persistidos em `mako_settings.json`.
 - Menu `+` do composer: `Vídeo / YouTube (FluxoAV)` (“Assistir vídeo real com quadros e áudio”) e `Música / Áudio (Mimi-T3)` (“Ouvir timbre, acordes e BPM”), preparando o payload de mídia para o pipeline `UMA-WaveLUT-AV`.
-- `aria_settings.json`: `igpu_uma: true` (aba Motor & Hardware); `modelo_ativo` com `Axia 20T` / `Axia 20T Pesquisa`.
+- `mako_settings.json`: `igpu_uma: true` (aba Motor & Hardware); `modelo_ativo` com `Axia 20T` / `Axia 20T Pesquisa`.
 
 ### 4.5 Critérios de falsificação
 
@@ -218,11 +218,11 @@ Na APU `Ryzen 5 5600GT + Radeon Vega 7`, CPU e iGPU compartilham o mesmo espaço
 
 | Estágio | Nome | Ação | Prazo alvo |
 | --- | --- | --- | --- |
-| `T0` | `guard` | validação de ambiente, `.aria/` e orçamento (`threads ≤ 6`, `ram_budget_mib ≤ 200`) | `≤ 20 ms` |
-| `T1` | `settings` | leitura/validação de `aria_settings.json` (clamps e defaults) | `≤ 20 ms` |
+| `T0` | `guard` | validação de ambiente, `.mako/` e orçamento (`threads ≤ 6`, `ram_budget_mib ≤ 200`) | `≤ 20 ms` |
+| `T1` | `settings` | leitura/validação de `mako_settings.json` (clamps e defaults) | `≤ 20 ms` |
 | `T2` | `registry` | `inicializar_registro()`, plugins `.ax` verificados por `axia check` | `≤ 150 ms` |
 | `T3` | `state` | abertura do DBSP/Verbatim-Δ, `inicializar_sessoes`, saneamento de mocks, seed Gen-5 | `≤ 150 ms` |
-| `T4` | `portal` | compilação/cache por SHA-256 de `aria/ui/aria_studio.ax` e subida do servidor | `≤ 250 ms` |
+| `T4` | `portal` | compilação/cache por SHA-256 de `mako/ui/mako_studio.ax` e subida do servidor | `≤ 250 ms` |
 | `T5` | `ready` | abertura da janela frameless (ou headless) e registro do ledger | `≤ 100 ms` |
 
 Cada estágio emite um registro `(estagio, inicio, duracao, ok, detalhe)`; o ledger é anexado ao relatório de boot e pode ser inspecionado em `+ → Sistema & RAM` (métricas do Portal-DBSP e RAM em tempo real).
@@ -270,7 +270,7 @@ O SARIF é determinístico (ordem estável de regras/resultados, sem timestamps 
 
 ### 6.1 Limites honestos da entrega v0.5.0-alpha
 
-A v0.5.0-alpha entrega **toda a camada operacional da Geração 5** (Orquestrador de Threads, Aria Duet, Axia-Mesh, 7 abas de configurações, Design System Preto Obsidiana + Ciano Suave) e **os contratos, flags, modelos de UI e documentação normativa da Geração 6**. Os artefatos de pesos orbitais de 20T (`4,50 GiB`) não fazem parte do repositório (e nunca podem ser commitados); `HermTT-Orbit-⊢`, `MerkleABT-QType-ΔLens`, `UMA-WaveLUT-AV` e `ChronoBoot-SARIF-Ex` ficam especificados como metas verificáveis com critérios de falsificação explícitos. Nenhuma alegação de benchmark de 20T real é feita nesta versão.
+A v0.5.0-alpha entrega **toda a camada operacional da Geração 5** (Orquestrador de Threads, Mako Duet, Axia-Mesh, 7 abas de configurações, Design System Preto Obsidiana + Ciano Suave) e **os contratos, flags, modelos de UI e documentação normativa da Geração 6**. Os artefatos de pesos orbitais de 20T (`4,50 GiB`) não fazem parte do repositório (e nunca podem ser commitados); `HermTT-Orbit-⊢`, `MerkleABT-QType-ΔLens`, `UMA-WaveLUT-AV` e `ChronoBoot-SARIF-Ex` ficam especificados como metas verificáveis com critérios de falsificação explícitos. Nenhuma alegação de benchmark de 20T real é feita nesta versão.
 
 ---
 
@@ -280,7 +280,7 @@ A v0.5.0-alpha entrega **toda a camada operacional da Geração 5** (Orquestrado
 - `docs/teoria/09_arquitetura_axia_geracao4.md`
 - `docs/teoria/10_arquitetura_axia_geracao5.md`
 - `docs/arquitetura/09_formato_axpkg_e_engine.md`
-- `aria/core/registro.ax`, `aria/core/agente_aria.ax`, `aria/core/mesh_maquinas.ax`
-- `aria/ui/aria_studio.ax` (seletor de modelo, flyout de raciocínio, aba Motor & Hardware)
+- `mako/core/registro.ax`, `mako/core/agente_mako.ax`, `mako/core/mesh_maquinas.ax`
+- `mako/ui/mako_studio.ax` (seletor de modelo, flyout de raciocínio, aba Motor & Hardware)
 - `axia_lang/typechecker.py` (`@no_mul`, `@cpu.q16(mul=0)`, `ProvaPortao`), `axia_engine/`, `axia_forge/`
 - `experimentos/EXP-016-axia-forge-e-engine-nativo/`, `experimentos/EXP-022-mls-diode-fovea-vcode-zero/`

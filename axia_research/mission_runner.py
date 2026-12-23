@@ -1,4 +1,4 @@
-"""Orquestrador de Missões Cronometradas (v0.7.1 — Mako Lab / Aria Lab).
+"""Orquestrador de Missões Cronometradas (v0.7.1 — Mako Lab).
 
 - Aceita comandos naturais com duração exata (ex.: "Estude por 23 horas formas
   novas de compactar o modelo..." ou "Estude por 4 horas design de interfaces");
@@ -7,7 +7,7 @@
     35%–75%  : hypothesizing  (hipóteses inéditas + micro-experimentos reais em sandbox)
     75%–90%  : stress_testing (aprofundamento e estresse-teste das ideias vencedoras)
     90%–100% : consolidating  (dossiê + atualização de Playbooks + fechamento limpo)
-- Diário vivo em JSONL no disco (`ARIA_DATA_DIR/missions/<id>/journal.jsonl`)
+- Diário vivo em JSONL no disco (`MAKO_DATA_DIR/missions/<id>/journal.jsonl`)
   suportando 23h+ sem inflar memória/DOM;
 - Prorrogação interativa perto dos 90% (`+1h`, `+3h`, `+6h`, `Encerrar no prazo`)
   com proteção anti-zumbi (auto-fechamento limpo se não houver resposta).
@@ -257,18 +257,18 @@ class TimedMissionRunner:
     def __init__(
         self,
         *,
-        aria_data_dir: Optional[Path] = None,
+        mako_data_dir: Optional[Path] = None,
         hud_server: Optional[HudWebSocketServer] = None,
         governor: Optional[GameSenseGovernor] = None,
         knowledge_store: Optional[KnowledgeStore] = None,
     ) -> None:
-        env = os.environ.get("ARIA_DATA_DIR", "").strip()
-        self.aria_data_dir = Path(aria_data_dir) if aria_data_dir else (Path(env) if env else Path.cwd() / ".aria")
-        self.missions_dir = self.aria_data_dir / "missions"
+        env = os.environ.get("MAKO_DATA_DIR", "").strip()
+        self.mako_data_dir = Path(mako_data_dir) if mako_data_dir else (Path(env) if env else Path.cwd() / ".mako")
+        self.missions_dir = self.mako_data_dir / "missions"
         self.missions_dir.mkdir(parents=True, exist_ok=True)
         self.hud_server = hud_server
         self.governor = governor
-        self.knowledge = knowledge_store or KnowledgeStore(aria_data_dir=self.aria_data_dir)
+        self.knowledge = knowledge_store or KnowledgeStore(mako_data_dir=self.mako_data_dir)
         self._lock = threading.Lock()
         self._extension_event = threading.Event()
         self._pending_choice: Optional[str] = None
