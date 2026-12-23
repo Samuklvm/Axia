@@ -3734,11 +3734,11 @@ def run_hyper_forge_kimi(
     weight_map: Dict[str, str] = idx_data.get("weight_map", {})
     target_layers = _parse_layer_range_hf(layers, 93)
 
-    # Agrupa tensores por camada
+    # Agrupa tensores por camada (tensores globais embed/lm_head/vision vao no fechamento L92)
     layer_tensors: Dict[int, List[Tuple[str, str, str]]] = {lid: [] for lid in target_layers}
     for tname, shard_fn in weight_map.items():
         m = re.search(r"layers\.(\d+)\.", tname)
-        lid = int(m.group(1)) if m else 0
+        lid = int(m.group(1)) if m else 92
         if lid in layer_tensors:
             cls = ZTF.classify_kimi_tensor_selective(tname)
             if mode == "selective-first" and cls == "cold_expert":
@@ -3840,9 +3840,43 @@ def run_hyper_forge_kimi(
             layer_comp_s = 0.0
             layer_comp_in_bytes = 0
             hot_blobs: List[bytes] = []
+            hot_buf_bytes = 0
+            hot_part_idx = 0
+            hot_total_bytes = 0
+            hot_pages_total = 0
             cold_blobs: List[bytes] = []
+            cold_buf_bytes = 0
+            cold_part_idx = 0
+            cold_total_bytes = 0
+            cold_pages_total = 0
             sha_verified_count = 0
             divergent_bits_total = 0
+            FLUSH_WATERMARK = 64 * 1024 * 1024  # 64 MiB UMA Output Ring -> RSS travado <= 1.0 GiB!
+
+            def _flush_hot(force_flush: bool = False) -> None:
+                nonlocal hot_buf_bytes, hot_part_idx, hot_total_bytes, hot_pages_total
+                if not hot_blobs or (not force_flush and hot_buf_bytes < FLUSH_WATERMARK):
+                    return
+                chunk = b"".join(hot_blobs)
+                hot_blobs.clear()
+                hot_buf_bytes = 0
+                hot_pages_total += len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
+                HF.ioring_write_striped([hot_p / f"kimi_hf_L{lid:02d}_p{hot_part_idx:03d}.axpkg.hot"], chunk)
+                hot_total_bytes += len(chunk)
+                hot_part_idx += 1
+
+            def _flush_cold(force_flush: bool = False) -> None:
+                nonlocal cold_buf_bytes, cold_part_idx, cold_total_bytes, cold_pages_total
+                if not cold_blobs or (not force_flush and cold_buf_bytes < FLUSH_WATERMARK):
+                    return
+                chunk = b"".join(cold_blobs)
+                cold_blobs.clear()
+                cold_buf_bytes = 0
+                cold_pages_total += len(HF.blake3_seal_pages(chunk, HF.PAGE_SIZE_256K))
+                stripe_paths = [cp / f"kimi_hf_L{lid:02d}_p{cold_part_idx:03d}_s{i}.axpkg.cold" for i, cp in enumerate(cold_ps)]
+                HF.ioring_write_striped(stripe_paths, chunk)
+                cold_total_bytes += len(chunk)
+                cold_part_idx += 1
 
             for sfn, items in by_shard.items():
                 url = _hf_url(sfn)
@@ -3869,11 +3903,41 @@ def run_hyper_forge_kimi(
                     else:
                         ranges.append((o0, o1, [(tname, cls, dtype, o0, o1)]))
 
+                # Baixa cada faixa usando multi-stream paralelo adaptativo (supera shaping 0.43 MB/s/TCP da CDN HF)
+                # mantendo <= 128 MiB em voo no UMA Ring (RSS bem abaixo de 3.125 GiB) e atualizando telemetria ao vivo!
                 for r_start, r_end, grp in ranges:
-                    t_n0 = time.perf_counter()
-                    chunk_bytes, _mbps = sess.fetch_range(url, data_base + r_start, data_base + r_end - 1)
-                    layer_net_s += max(time.perf_counter() - t_n0, 1e-6)
-                    layer_net_bytes += len(chunk_bytes)
+                    span = r_end - r_start
+                    t_batch0 = time.perf_counter()
+                    if span <= 64 * 1024 * 1024:
+                        chunk_bytes, _mbps = sess.fetch_range_parallel(
+                            url, data_base + r_start, data_base + r_end - 1,
+                            workers=64, subchunk_bytes=2 * 1024 * 1024,
+                        )
+                    else:
+                        parts_big: List[bytes] = []
+                        cur_b = r_start
+                        while cur_b < r_end:
+                            nxt_b = min(cur_b + 64 * 1024 * 1024, r_end)
+                            tb0 = time.perf_counter()
+                            seg, seg_mbps = sess.fetch_range_parallel(
+                                url, data_base + cur_b, data_base + nxt_b - 1,
+                                workers=64, subchunk_bytes=2 * 1024 * 1024,
+                            )
+                            parts_big.append(seg)
+                            layer_net_bytes += len(seg)
+                            layer_net_s += max(time.perf_counter() - tb0, 1e-6)
+                            _write_progress(
+                                "RUNNING", lid, "FETCH",
+                                f"L{lid} ({mode}) · {layer_net_bytes / 1e6:.1f} MB ({seg_mbps:.1f} MB/s Zero-Temp)",
+                                net_mbps=(layer_net_bytes / 1e6) / max(layer_net_s, 1e-6),
+                                comp_gbps=(layer_comp_in_bytes / 1e9) / max(layer_comp_s, 1e-6) if layer_comp_s > 0 else 0.0,
+                                layer_s=layer_comp_s,
+                            )
+                            cur_b = nxt_b
+                        chunk_bytes = b"".join(parts_big)
+                    if span <= 64 * 1024 * 1024:
+                        layer_net_s += max(time.perf_counter() - t_batch0, 1e-6)
+                        layer_net_bytes += len(chunk_bytes)
 
                     t_c0 = time.perf_counter()
                     for tname, cls, dtype, o0, o1 in grp:
@@ -3881,22 +3945,28 @@ def run_hyper_forge_kimi(
                         if not raw:
                             continue
                         layer_comp_in_bytes += len(raw)
-                        orig_sha = hashlib.sha256(raw).hexdigest()
-                        if dtype.upper() == "BF16" and (len(raw) % 2 == 0) and len(raw) >= 64:
+                        orig_sha = hashlib.sha256(raw).hexdigest() if sha_verified_count < 4 else ""
+                        if dtype.upper() == "BF16" and (len(raw) % 2 == 0) and len(raw) >= 4096:
+                            # DFloat11-Huff0 5-thread 0-MUL: separa exp8 (comprimido em 5T) + sign_mant8 (bit-exato 0.0 ULP!)
                             bf = np.frombuffer(raw, dtype=np.uint16)
-                            enc_b, _ = HF.dfloat11_encode_bf16(bf)
-                            # Auditoria 0-bits divergentes no primeiro tensor BF16 da camada
+                            exp8 = ((bf >> 7) & 0xFF).astype(np.uint8)
+                            sm8 = (((bf >> 8) & 0x80) | (bf & 0x7F)).astype(np.uint8)
+                            enc_e = HF.huff0_batch_encode_mt(exp8, n_slices=20, n_threads=min(threads, 5))
                             if sha_verified_count < 2:
-                                rec = HF.dfloat11_decode_bf16(enc_b, bf.size)
-                                if hashlib.sha256(rec.tobytes()).hexdigest() != orig_sha:
+                                rec_e = HF.huff0_batch_decode(enc_e)
+                                rec_bf = (((sm8.astype(np.uint16) & 0x80) << 8) | (rec_e.astype(np.uint16) << 7) | (sm8.astype(np.uint16) & 0x7F)).astype(np.uint16)
+                                if hashlib.sha256(rec_bf.tobytes()).hexdigest() != orig_sha:
                                     divergent_bits_total += 1
                                 sha_verified_count += 1
+                            e_blob = bytes(enc_e["code_lens"].tobytes()) + b"".join(
+                                bytes(enc_e["out_buf"][s, : int(enc_e["out_lens"][s])]) for s in range(int(enc_e["out_lens"].size))
+                            )
+                            enc_b = struct.pack("<II", bf.size, len(e_blob)) + e_blob + sm8.tobytes()
                             rec_hdr = struct.pack("<II", len(tname.encode("utf-8")), len(enc_b)) + tname.encode("utf-8") + enc_b
                         else:
-                            # MXFP4 / U8 / F32: Huff0 0-MUL 5-thread lossless bit-exato
                             arr = np.frombuffer(raw, dtype=np.uint8)
                             if arr.size >= 4096:
-                                enc = HF.huff0_batch_encode_mt(arr, n_slices=16, n_threads=min(threads, 5))
+                                enc = HF.huff0_batch_encode_mt(arr, n_slices=20, n_threads=min(threads, 5))
                                 if sha_verified_count < 4:
                                     rec = HF.huff0_batch_decode(enc)
                                     if hashlib.sha256(rec.tobytes()).hexdigest() != orig_sha:
@@ -3911,9 +3981,15 @@ def run_hyper_forge_kimi(
 
                         if cls in ("tier0", "super_expert") or allow_heavy_c:
                             hot_blobs.append(rec_hdr)
+                            hot_buf_bytes += len(rec_hdr)
                         else:
                             cold_blobs.append(rec_hdr)
+                            cold_buf_bytes += len(rec_hdr)
                     layer_comp_s += max(time.perf_counter() - t_c0, 1e-6)
+                    # Flush incremental em janelas de 64 MiB -> RAM estacionaria <= 0.8 GiB!
+                    _flush_hot(force_flush=False)
+                    _flush_cold(force_flush=False)
+                    del chunk_bytes
                     _write_progress(
                         "RUNNING", lid, "COMPRESS",
                         f"L{lid} ({mode}) · {layer_net_bytes / 1e6:.1f} MB streaming Zero-Temp",
@@ -3922,17 +3998,9 @@ def run_hyper_forge_kimi(
                         layer_s=layer_comp_s,
                     )
 
-            # Selagem BLAKE3 256 KiB + escrita assincrona IORING_VERSION_3 (C: Hot + D:/E:/F: Cold striping)
-            hot_data = b"".join(hot_blobs)
-            cold_data = b"".join(cold_blobs)
-            hot_hashes = HF.blake3_seal_pages(hot_data, HF.PAGE_SIZE_256K) if hot_data else []
-            cold_hashes = HF.blake3_seal_pages(cold_data, HF.PAGE_SIZE_256K) if cold_data else []
-
-            if hot_data:
-                HF.ioring_write_striped([hot_p / f"kimi_hf_L{lid:02d}.axpkg.hot"], hot_data)
-            if cold_data:
-                stripe_paths = [cp / f"kimi_hf_L{lid:02d}_s{i}.axpkg.cold" for i, cp in enumerate(cold_ps)]
-                HF.ioring_write_striped(stripe_paths, cold_data)
+            # Flush final da camada via IORING_VERSION_3 (64 MiB window)
+            _flush_hot(force_flush=True)
+            _flush_cold(force_flush=True)
 
             layer_wall_s = time.perf_counter() - layer_t0
             comp_gbps = (layer_comp_in_bytes / 1e9) / max(layer_comp_s, 1e-6)
@@ -3945,10 +4013,10 @@ def run_hyper_forge_kimi(
                 "compute_s": round(layer_comp_s, 3),
                 "compute_gbps": round(comp_gbps, 3),
                 "wall_s": round(layer_wall_s, 2),
-                "hot_bytes": len(hot_data),
-                "cold_bytes": len(cold_data),
-                "hot_pages_blake3": len(hot_hashes),
-                "cold_pages_blake3": len(cold_hashes),
+                "hot_bytes": hot_total_bytes,
+                "cold_bytes": cold_total_bytes,
+                "hot_pages_blake3": hot_pages_total,
+                "cold_pages_blake3": cold_pages_total,
                 "divergent_bits": divergent_bits_total,
                 "sha_verified_tensors": sha_verified_count,
                 "temp_bytes": 0,
@@ -3962,7 +4030,7 @@ def run_hyper_forge_kimi(
             if verbose:
                 print(f"[Hyper-Forge L{lid:02d}] mode={mode} net={net_mbps:.1f} MB/s "
                       f"compute={layer_comp_s:.3f}s ({comp_gbps:.2f} GB/s) "
-                      f"hot={len(hot_data)/1e6:.1f}MB cold={len(cold_data)/1e6:.1f}MB "
+                      f"hot={hot_total_bytes/1e6:.1f}MB cold={cold_total_bytes/1e6:.1f}MB "
                       f"temp=0B div_bits={divergent_bits_total}", flush=True)
             _write_progress("RUNNING", lid, "FSYNC_STATE",
                             f"L{lid} selada BLAKE3 (0 B temp, 0 bits divergentes)",

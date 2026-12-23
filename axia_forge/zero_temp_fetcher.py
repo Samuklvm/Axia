@@ -106,29 +106,51 @@ class UmaRingBuffer:
 
 
 class EdgeAwareRangeSession:
-    """Pool HTTP/2+TLS persistente com rotacao automatica de IP de borda se fluxo < 15 MB/s."""
+    """Pool HTTP/2+TLS thread-safe com resolucao direta de CDN, multi-stream adaptativo e rotacao de IP (< 15 MB/s)."""
 
     def __init__(self, max_streams: int = 4, token: Optional[str] = None) -> None:
         enforce_xet_concurrency_4()
-        self.max_streams = max(1, min(int(max_streams), 8))
+        self.max_streams = max(1, min(int(max_streams), 96))
         self.token = token if token is not None else get_hf_token_secure()
         self._lock = threading.Lock()
+        self._tls = threading.local()
         self._edge_rotations = 0
         self._edge_ips: List[str] = []
-        self._session = self._make_session()
+        self._direct_urls: Dict[str, str] = {}
 
-    def _make_session(self) -> requests.Session:
-        s = requests.Session()
-        adapter = HTTPAdapter(pool_connections=self.max_streams, pool_maxsize=self.max_streams, max_retries=2)
-        s.mount("https://", adapter)
-        s.mount("http://", adapter)
-        if self.token:
-            s.headers["Authorization"] = f"Bearer {self.token}"
-        s.headers["User-Agent"] = "Axia-HyperForge/0.7.5 (Zero-Temp; CONCURRENCY=4)"
+    def _get_session(self) -> requests.Session:
+        s = getattr(self._tls, "session", None)
+        if s is None:
+            s = requests.Session()
+            adapter = HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=2)
+            s.mount("https://", adapter)
+            s.mount("http://", adapter)
+            s.headers["User-Agent"] = "Axia-HyperForge/0.7.5 (Zero-Temp; CONCURRENCY=4)"
+            self._tls.session = s
         return s
 
+    def resolve_direct_url(self, url: str, timeout: float = 20.0) -> str:
+        """Resolve redirecionamento 302 do HuggingFace para o edge CDN direto uma unica vez por shard."""
+        with self._lock:
+            cached = self._direct_urls.get(url)
+        if cached:
+            return cached
+        host = urllib.parse.urlparse(url).hostname or ""
+        if host in ("127.0.0.1", "localhost"):
+            return url
+        hdrs = {"Authorization": f"Bearer {self.token}"} if self.token else {}
+        s = self._get_session()
+        try:
+            r = s.head(url, headers=hdrs, allow_redirects=True, timeout=timeout)
+            final_url = r.url or url
+        except Exception:
+            final_url = url
+        with self._lock:
+            self._direct_urls[url] = final_url
+        return final_url
+
     def rotate_edge_if_slow(self, host: str, measured_mbps: float) -> bool:
-        """Rotaciona conexao/IP de borda se taxa cair abaixo de 15 MB/s."""
+        """Rotaciona conexao/IP de borda da thread atual se taxa cair abaixo de 15 MB/s."""
         if measured_mbps >= STALL_ROTATE_MBPS:
             return False
         with self._lock:
@@ -140,12 +162,14 @@ class EdgeAwareRangeSession:
                     self._edge_ips = ips
             except Exception:
                 pass
+        old = getattr(self._tls, "session", None)
+        if old is not None:
             try:
-                self._session.close()
+                old.close()
             except Exception:
                 pass
-            self._session = self._make_session()
-            return True
+            self._tls.session = None
+        return True
 
     @property
     def edge_rotations(self) -> int:
@@ -153,23 +177,62 @@ class EdgeAwareRangeSession:
 
     def fetch_range(self, url: str, start: int, end_inclusive: int, timeout: float = 30.0) -> Tuple[bytes, float]:
         t0 = time.perf_counter()
+        target_url = self.resolve_direct_url(url, timeout=min(timeout, 20.0))
         headers = {"Range": f"bytes={start}-{end_inclusive}"}
-        with self._session.get(url, headers=headers, stream=True, timeout=timeout) as r:
+        if self.token and "huggingface.co" in target_url:
+            headers["Authorization"] = f"Bearer {self.token}"
+        s = self._get_session()
+        with s.get(target_url, headers=headers, stream=True, timeout=timeout) as r:
             if r.status_code not in (200, 206):
-                raise RuntimeError(f"HTTP Range falhou ({r.status_code}) em {url}")
-            chunks = []
-            for ch in r.iter_content(chunk_size=1024 * 1024):
-                if ch:
-                    chunks.append(ch)
-            data = b"".join(chunks)
-            if r.status_code == 200 and start > 0:
-                data = data[start : end_inclusive + 1]
+                # Re-resolve caso link assinado tenha expirado
+                with self._lock:
+                    self._direct_urls.pop(url, None)
+                target_url = self.resolve_direct_url(url, timeout=min(timeout, 20.0))
+                if self.token and "huggingface.co" in target_url:
+                    headers["Authorization"] = f"Bearer {self.token}"
+                with s.get(target_url, headers=headers, stream=True, timeout=timeout) as r2:
+                    if r2.status_code not in (200, 206):
+                        raise RuntimeError(f"HTTP Range falhou ({r2.status_code}) em {url}")
+                    data = b"".join(ch for ch in r2.iter_content(chunk_size=1024 * 1024) if ch)
+                    if r2.status_code == 200 and start > 0:
+                        data = data[start : end_inclusive + 1]
+            else:
+                data = b"".join(ch for ch in r.iter_content(chunk_size=1024 * 1024) if ch)
+                if r.status_code == 200 and start > 0:
+                    data = data[start : end_inclusive + 1]
         dt = max(time.perf_counter() - t0, 1e-6)
         mbps = (len(data) / 1e6) / dt
-        host = urllib.parse.urlparse(url).hostname or ""
+        host = urllib.parse.urlparse(target_url).hostname or ""
         if len(data) >= 4 * 1024 * 1024 and host and host not in ("127.0.0.1", "localhost"):
             self.rotate_edge_if_slow(host, mbps)
         return data, mbps
+
+    def fetch_range_parallel(
+        self,
+        url: str,
+        start: int,
+        end_inclusive: int,
+        workers: int = 32,
+        subchunk_bytes: int = 2 * 1024 * 1024,
+        timeout: float = 30.0,
+    ) -> Tuple[bytes, float]:
+        """Baixa faixa grande em paralelo (supera shaping por conexao ~0,43 MB/s da CDN HF)."""
+        total = end_inclusive - start + 1
+        if total <= subchunk_bytes or workers <= 1:
+            return self.fetch_range(url, start, end_inclusive, timeout=timeout)
+        self.resolve_direct_url(url, timeout=min(timeout, 20.0))
+        slices: List[Tuple[int, int]] = []
+        cur = start
+        while cur <= end_inclusive:
+            nxt = min(cur + subchunk_bytes - 1, end_inclusive)
+            slices.append((cur, nxt))
+            cur = nxt + 1
+        t0 = time.perf_counter()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(slices))) as pool:
+            parts = list(pool.map(lambda ab: self.fetch_range(url, ab[0], ab[1], timeout=timeout)[0], slices))
+        data = b"".join(parts)
+        dt = max(time.perf_counter() - t0, 1e-6)
+        return data, (len(data) / 1e6) / dt
 
     def fetch_safetensors_header(self, url: str, timeout: float = 30.0) -> Tuple[Dict[str, Any], int]:
         """Descoberta O(header): le apenas 8 B (len) + JSON do cabecalho safetensors sem baixar payload."""
@@ -185,10 +248,13 @@ class EdgeAwareRangeSession:
         return meta, data_base
 
     def close(self) -> None:
-        try:
-            self._session.close()
-        except Exception:
-            pass
+        s = getattr(self._tls, "session", None)
+        if s is not None:
+            try:
+                s.close()
+            except Exception:
+                pass
+            self._tls.session = None
 
 
 def classify_kimi_tensor_selective(name: str, super_expert_ids: Sequence[int] = tuple(range(32))) -> str:

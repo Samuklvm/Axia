@@ -1490,7 +1490,8 @@ HF_EXPORT int hf_ioring_probe_version(void) {
 }
 
 /* Escrita assincrona striping em ate 4 arquivos (SSDs C:/D:/E:/F:) usando IORING_VERSION_3
- * + FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING com buffer alinhado a 4096 B. */
+ * + FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING com janela fixa registrada de 64 MiB
+ * (nunca faz VirtualAlloc de gigabytes e nunca estoura uint32_t em arquivos > 4 GiB!). */
 HF_EXPORT int hf_ioring_write_striped(
     const char **paths,
     uint32_t n_files,
@@ -1501,13 +1502,12 @@ HF_EXPORT int hf_ioring_write_striped(
 ) {
     if (!paths || n_files == 0 || n_files > 4 || !data || total_bytes == 0) return -1;
     if (chunk_bytes == 0 || (chunk_bytes & 4095u) != 0u) chunk_bytes = 262144u;
+    const size_t WIN_BYTES = 64u * 1024u * 1024u; /* Janela fixa 64 MiB alinhada a pagina */
     size_t aligned_total = (total_bytes + 4095u) & ~(size_t)4095u;
+    size_t buf_sz = (aligned_total < WIN_BYTES) ? aligned_total : WIN_BYTES;
 
-    /* Buffer alinhado a pagina (VirtualAlloc) exigido por FILE_FLAG_NO_BUFFERING */
-    uint8_t *abuf = (uint8_t *)VirtualAlloc(NULL, aligned_total, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    uint8_t *abuf = (uint8_t *)VirtualAlloc(NULL, buf_sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!abuf) return -2;
-    memcpy(abuf, data, total_bytes);
-    if (aligned_total > total_bytes) memset(abuf + total_bytes, 0, aligned_total - total_bytes);
 
     HANDLE handles[4] = {INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE};
     uint64_t f_offs[4] = {0, 0, 0, 0};
@@ -1541,7 +1541,7 @@ HF_EXPORT int hf_ioring_write_striped(
     if (ver_used >= 2 && ring) {
         HF_IORING_BUFFER_INFO binfo;
         binfo.Address = abuf;
-        binfo.Length  = (uint32_t)aligned_total;
+        binfo.Length  = (uint32_t)buf_sz;
         HRESULT hr = fReg(ring, 1u, &binfo, 0xA001u);
         if (SUCCEEDED(hr)) {
             uint32_t sub = 0;
@@ -1550,69 +1550,85 @@ HF_EXPORT int hf_ioring_write_striped(
             fPop(ring, &cqe);
         }
         if (SUCCEEDED(hr)) {
-            uint32_t pending = 0;
             uint32_t stripe = 0;
-            for (size_t off = 0; off < aligned_total; off += chunk_bytes) {
-                uint32_t len = (uint32_t)((aligned_total - off >= chunk_bytes) ? chunk_bytes : (aligned_total - off));
-                uint32_t fi = stripe % n_files;
-                HF_IORING_HANDLE_REF href;
-                href.Kind = 0u;
-                href.Handle.Handle = handles[fi];
-                HF_IORING_BUFFER_REF bref;
-                bref.Kind = 1u; /* REGISTERED */
-                bref.Buffer.IndexAndOffset.BufferIndex = 0u;
-                bref.Buffer.IndexAndOffset.Offset = (uint32_t)off;
-                hr = fWr(ring, href, bref, len, f_offs[fi], 0u, (uintptr_t)(off + 1u), 0u);
-                if (FAILED(hr)) { rc = -4; break; }
-                f_offs[fi] += len;
-                stripe++;
-                pending++;
-                if (pending >= 64u) {
+            for (size_t base_off = 0; base_off < aligned_total && rc == 0; base_off += buf_sz) {
+                size_t win_len = aligned_total - base_off;
+                if (win_len > buf_sz) win_len = buf_sz;
+                size_t copy_len = (base_off < total_bytes) ? (total_bytes - base_off) : 0u;
+                if (copy_len > win_len) copy_len = win_len;
+                if (copy_len > 0u) memcpy(abuf, data + base_off, copy_len);
+                if (win_len > copy_len) memset(abuf + copy_len, 0, win_len - copy_len);
+
+                uint32_t pending = 0;
+                for (size_t off = 0; off < win_len; off += chunk_bytes) {
+                    uint32_t len = (uint32_t)((win_len - off >= chunk_bytes) ? chunk_bytes : (win_len - off));
+                    uint32_t fi = stripe % n_files;
+                    HF_IORING_HANDLE_REF href;
+                    href.Kind = 0u;
+                    href.Handle.Handle = handles[fi];
+                    HF_IORING_BUFFER_REF bref;
+                    bref.Kind = 1u; /* REGISTERED */
+                    bref.Buffer.IndexAndOffset.BufferIndex = 0u;
+                    bref.Buffer.IndexAndOffset.Offset = (uint32_t)off;
+                    hr = fWr(ring, href, bref, len, f_offs[fi], 0u, (uintptr_t)(off + 1u), 0u);
+                    if (FAILED(hr)) { rc = -4; break; }
+                    f_offs[fi] += len;
+                    stripe++;
+                    pending++;
+                    if (pending >= 64u) {
+                        uint32_t submitted = 0;
+                        hr = fSub(ring, pending, INFINITE, &submitted);
+                        if (FAILED(hr)) { rc = -5; break; }
+                        for (uint32_t c = 0; c < pending; c++) {
+                            HF_IORING_CQE cqe;
+                            if (SUCCEEDED(fPop(ring, &cqe)) && FAILED(cqe.ResultCode)) rc = -6;
+                        }
+                        pending = 0;
+                    }
+                }
+                if (rc == 0 && pending > 0u) {
                     uint32_t submitted = 0;
                     hr = fSub(ring, pending, INFINITE, &submitted);
-                    if (FAILED(hr)) { rc = -5; break; }
+                    if (FAILED(hr)) rc = -5;
                     for (uint32_t c = 0; c < pending; c++) {
                         HF_IORING_CQE cqe;
                         if (SUCCEEDED(fPop(ring, &cqe)) && FAILED(cqe.ResultCode)) rc = -6;
                     }
-                    pending = 0;
-                }
-            }
-            if (rc == 0 && pending > 0u) {
-                uint32_t submitted = 0;
-                hr = fSub(ring, pending, INFINITE, &submitted);
-                if (FAILED(hr)) rc = -5;
-                for (uint32_t c = 0; c < pending; c++) {
-                    HF_IORING_CQE cqe;
-                    if (SUCCEEDED(fPop(ring, &cqe)) && FAILED(cqe.ResultCode)) rc = -6;
                 }
             }
         } else {
-            ver_used = 0; /* fallback para OVERLAPPED abaixo */
+            ver_used = 0;
         }
         fClose(ring);
     }
 
     if (ver_used == 0) {
-        /* Fallback Windows OVERLAPPED + NO_BUFFERING se IORING v3 nao disponivel */
         uint32_t stripe = 0;
-        for (size_t off = 0; off < aligned_total; off += chunk_bytes) {
-            uint32_t len = (uint32_t)((aligned_total - off >= chunk_bytes) ? chunk_bytes : (aligned_total - off));
-            uint32_t fi = stripe % n_files;
-            OVERLAPPED ov;
-            memset(&ov, 0, sizeof(ov));
-            ov.Offset = (DWORD)(f_offs[fi] & 0xFFFFFFFFu);
-            ov.OffsetHigh = (DWORD)(f_offs[fi] >> 32);
-            ov.hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
-            DWORD wr = 0;
-            BOOL ok = WriteFile(handles[fi], abuf + off, len, &wr, &ov);
-            if (!ok && GetLastError() == ERROR_IO_PENDING) {
-                ok = GetOverlappedResult(handles[fi], &ov, &wr, TRUE);
+        for (size_t base_off = 0; base_off < aligned_total && rc == 0; base_off += buf_sz) {
+            size_t win_len = aligned_total - base_off;
+            if (win_len > buf_sz) win_len = buf_sz;
+            size_t copy_len = (base_off < total_bytes) ? (total_bytes - base_off) : 0u;
+            if (copy_len > win_len) copy_len = win_len;
+            if (copy_len > 0u) memcpy(abuf, data + base_off, copy_len);
+            if (win_len > copy_len) memset(abuf + copy_len, 0, win_len - copy_len);
+            for (size_t off = 0; off < win_len; off += chunk_bytes) {
+                uint32_t len = (uint32_t)((win_len - off >= chunk_bytes) ? chunk_bytes : (win_len - off));
+                uint32_t fi = stripe % n_files;
+                OVERLAPPED ov;
+                memset(&ov, 0, sizeof(ov));
+                ov.Offset = (DWORD)(f_offs[fi] & 0xFFFFFFFFu);
+                ov.OffsetHigh = (DWORD)(f_offs[fi] >> 32);
+                ov.hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
+                DWORD wr = 0;
+                BOOL ok = WriteFile(handles[fi], abuf + off, len, &wr, &ov);
+                if (!ok && GetLastError() == ERROR_IO_PENDING) {
+                    ok = GetOverlappedResult(handles[fi], &ov, &wr, TRUE);
+                }
+                CloseHandle(ov.hEvent);
+                if (!ok || wr != len) { rc = -7; break; }
+                f_offs[fi] += len;
+                stripe++;
             }
-            CloseHandle(ov.hEvent);
-            if (!ok || wr != len) { rc = -7; break; }
-            f_offs[fi] += len;
-            stripe++;
         }
     }
 
