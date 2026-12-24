@@ -1899,15 +1899,10 @@ portal MakoStudio {
           </div>
 
           <button class="sec-toggle" data-collapse="secProjSessions">
-            <span>Projeto Axia</span>
+            <span id="sbProjHeaderLbl">Projeto Axia</span>
             <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <div class="sec-list" id="secProjSessions">
-            <div class="sb-item" data-jump-thread="t1"><span class="sb-item-text">Executar roteiro Gen-6</span></div>
-            <div class="sb-item" data-jump-thread="t2"><span class="sb-item-text">Sessão de drivers & UMA</span></div>
-            <div class="sb-item" data-jump-thread="t3"><span class="sb-item-text">Otimização 0-MUL AVX2</span></div>
-            <div class="sb-item" data-jump-thread="t4"><span class="sb-item-text">Geração de releases</span></div>
-          </div>
+          <div class="sec-list" id="secProjSessions"></div>
 
           <button class="sec-toggle" data-collapse="secRecentes">
             <span>Recentes</span>
@@ -1929,12 +1924,13 @@ portal MakoStudio {
           <span class="avatar-circle" id="sbAvatar">S</span>
           <span class="profile-meta sb-hide">
             <span class="profile-name" id="sbName">Samuel</span>
-            <span class="profile-sub">Axia v0.7.4 · Local</span>
+            <span class="profile-sub">Axia v0.7.5 · Local</span>
           </span>
           <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
     </aside>
+    <div class="sb-backdrop" id="sbBackdrop"></div>
 
     <!-- =======================================================================
          MAIN WORKSPACE COLUMN
@@ -1943,6 +1939,9 @@ portal MakoStudio {
       <!-- TOPBAR (44px) -->
       <header class="topbar no-border" id="topbar">
         <div class="tb-left">
+          <button class="icon-btn mobile-menu-btn" id="btnMobileMenu" title="Abrir barra lateral" aria-label="Menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
           <span class="tb-title" id="tbTitle">Nova conversa</span>
           <button class="icon-btn" id="btnChatTopMenu" title="Opções da conversa" style="display:none;width:28px;height:28px;font-size:12px;">•••</button>
           <button class="mesh-pill" id="btnMeshMenu" title="Axia-Mesh · Escolher máquina alvo">
@@ -2249,10 +2248,10 @@ portal MakoStudio {
             </button>
           </div>
           <div class="c-right">
-            <button class="icon-btn" id="btnMic" title="Ditado por voz">
+            <button class="icon-btn" id="btnMic" title="Ditado por voz (requer microfone/WebSpeech)" style="display:none;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
             </button>
-            <button class="icon-btn" id="btnVoice" title="Análise de áudio DSP 0-MUL">
+            <button class="icon-btn" id="btnVoice" title="Análise de áudio DSP 0-MUL (FluxoAV)" style="display:none;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
             </button>
             <button class="send-circle" id="btnSend" title="Enviar (Enter)">
@@ -2423,15 +2422,135 @@ portal MakoStudio {
     let ARTIFACTS = [];
     let recentChats = [];
     let activeSessionId = '';
+    let activeProjectId = 'proj_axia';
+    let _userNavigated = false;
+    let cachedUpdateInfo = null;
+    let backendLabOmni = null;
     let recentsQuery = '';
+    const PINNED_PROJ_KEY = 'mako_pinned_projects_v2';
     const UNPINNED_PROJ_KEY = 'mako_unpinned_projects_v1';
+    function getPinnedProjectsMap() {
+      try {
+        const raw = localStorage.getItem(PINNED_PROJ_KEY);
+        if (raw) { const obj = JSON.parse(raw); if (obj && typeof obj === 'object') return obj; }
+      } catch (e) {}
+      const unp = new Set(getUnpinnedProjects());
+      return { proj_axia: !unp.has('proj_axia') };
+    }
+    function isProjectPinnedLocal(p) {
+      const pid = typeof p === 'string' ? p : (p && p.id);
+      if (!pid) return false;
+      const map = getPinnedProjectsMap();
+      if (Object.prototype.hasOwnProperty.call(map, pid)) return !!map[pid];
+      if (typeof p === 'object' && p && typeof p.fixado === 'boolean') return p.fixado;
+      return pid === 'proj_axia';
+    }
     function getUnpinnedProjects() {
       try { const a = JSON.parse(localStorage.getItem(UNPINNED_PROJ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function setProjectPinnedLocal(pid, pinned) {
+      const map = getPinnedProjectsMap();
+      map[pid] = !!pinned;
+      try { localStorage.setItem(PINNED_PROJ_KEY, JSON.stringify(map)); } catch (e) {}
       const cur = new Set(getUnpinnedProjects());
       if (pinned) cur.delete(pid); else cur.add(pid);
       try { localStorage.setItem(UNPINNED_PROJ_KEY, JSON.stringify([...cur])); } catch (e) {}
+      API.patch('/api/projects/' + encodeURIComponent(pid) + '/context', { fixado: !!pinned }, { silent: true }).catch(() => {});
+    }
+    function getActiveProjectObj() {
+      return (backendProjects || []).find(p => p.id === activeProjectId) || (backendProjects || [])[0] || { id: activeProjectId || 'proj_axia', nome: 'Projeto Axia · Gen-6' };
+    }
+    async function selectAndOpenProject(pid) {
+      if (pid) activeProjectId = pid;
+      const proj = getActiveProjectObj();
+      if ($('sbProjHeaderLbl')) $('sbProjHeaderLbl').textContent = (proj.nome || 'Projeto').slice(0, 26);
+      if ($('lblProj')) $('lblProj').textContent = (proj.nome || 'Projeto').slice(0, 22);
+      orchMsgs = [];
+      await Promise.all([reloadThreads(), reloadContext()]);
+      navigate('orchestrator');
+    }
+    async function runOneClickUpdate(statusEl) {
+      if (statusEl) statusEl.textContent = 'Baixando instalador oficial, verificando SHA-256 e preparando reinício automático...';
+      showToast('Baixando e verificando atualização (SHA-256)...');
+      const r = await API.post('/api/update/apply', {});
+      const d = r.data || {};
+      const msg = d.mensagem || (r.ok ? 'Atualização agendada! O Mako Studio vai reiniciar automaticamente.' : 'Não foi possível aplicar a atualização.');
+      if (statusEl) statusEl.textContent = msg;
+      showToast(msg);
+      return d;
+    }
+    async function openUpdateModal(preloaded) {
+      let d = preloaded;
+      if (!d) {
+        const r = await API.get('/api/update/check');
+        d = (r.data && r.data.info) ? r.data.info : (r.data || {});
+      }
+      cachedUpdateInfo = d;
+      const atual = d.atual || '0.7.5';
+      const ultima = d.ultima || atual;
+      const nova = (d.nova === true || d.nova === 'true');
+      const langs = [
+        ['pt', 'PT-BR', d.notas_pt || ''],
+        ['en', 'EN', d.notas_en || ''],
+        ['zh', '中文', d.notas_zh || ''],
+        ['ja', '日本語', d.notas_ja || '']
+      ];
+      let curLang = 'pt';
+      const renderNote = () => {
+        const found = langs.find(x => x[0] === curLang) || langs[0];
+        const el = $('updNotesPre');
+        if (el) el.textContent = (found[2] || 'Sem notas disponíveis offline.').slice(0, 4000);
+        document.querySelectorAll('[data-ul]').forEach(b => b.classList.toggle('is-active', b.dataset.ul === curLang));
+      };
+      openModal(nova ? `Atualização disponível · ${ultima}` : `Mako Studio · v${atual}`, `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="padding:12px 14px;">
+            <div class="set-row">
+              <div>
+                <div class="set-lbl">${nova ? `v${escapeHtml(atual)} → ${escapeHtml(ultima)}` : `v${escapeHtml(atual)} (atualizado)`}</div>
+                <div class="set-desc" id="updStatusTxt">${escapeHtml(d.mensagem || 'Verificação criptográfica SHA-256 + atualização direta pela interface.')}</div>
+              </div>
+              <span class="count-pill" style="${nova ? 'border-color:var(--accent);color:var(--accent);' : ''}">${nova ? 'Nova' : escapeHtml(d.status || 'OK')}</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              ${nova ? '<button class="btn-primary-white" id="btnUpdNow">Atualizar agora (1 clique)</button>' : ''}
+              <button class="btn-outline" id="btnUpdRecheck">Verificar novamente</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="set-desc">Notas da release</span>
+            <div class="seg">${langs.map(([id, lbl]) => `<button data-ul="${id}" class="${id==='pt'?'is-active':''}">${lbl}</button>`).join('')}</div>
+          </div>
+          <pre id="updNotesPre" class="code-preview-box" style="white-space:pre-wrap;max-height:260px;overflow:auto;font-family:var(--font-ui);font-size:12.5px;"></pre>
+        </div>`, 580, () => {
+        renderNote();
+        $('modalBox').querySelectorAll('[data-ul]').forEach(b => b.onclick = () => { curLang = b.dataset.ul; renderNote(); });
+        if ($('btnUpdNow')) $('btnUpdNow').onclick = async () => {
+          $('btnUpdNow').disabled = true;
+          await runOneClickUpdate($('updStatusTxt'));
+          $('btnUpdNow').disabled = false;
+        };
+        if ($('btnUpdRecheck')) $('btnUpdRecheck').onclick = async () => {
+          if ($('updStatusTxt')) $('updStatusTxt').textContent = 'Verificando GitHub Releases...';
+          const r2 = await API.get('/api/update/check');
+          const d2 = (r2.data && r2.data.info) ? r2.data.info : (r2.data || {});
+          openUpdateModal(d2);
+        };
+      });
+    }
+    async function checkUpdatesInBackground() {
+      try {
+        const r = await API.get('/api/update/check');
+        const d = (r.data && r.data.info) ? r.data.info : (r.data || {});
+        cachedUpdateInfo = d;
+        const nova = (d.nova === true || d.nova === 'true');
+        const pill = $('btnUpdatePill');
+        if (pill && nova) {
+          if ($('lblUpdatePill')) $('lblUpdatePill').textContent = `Nova versão ${d.ultima || ''}`;
+          pill.style.display = 'flex';
+          pill.onclick = () => openUpdateModal(d);
+        }
+      } catch (e) {}
     }
     let threads = [];
     let resolvedThreads = [];
@@ -2788,9 +2907,16 @@ portal MakoStudio {
         recentChats = conv.data.conversations.map(c => ({ id: c.id, title: c.titulo || 'Conversa', date: c.quando || c.dia || '', fixada: !!c.fixada }));
       }
       if (arts.ok && arts.data && Array.isArray(arts.data.artifacts)) ARTIFACTS = arts.data.artifacts;
-      if (projs.ok && projs.data && Array.isArray(projs.data.projects)) backendProjects = projs.data.projects;
+      if (projs.ok && projs.data && Array.isArray(projs.data.projects)) {
+        backendProjects = projs.data.projects;
+        if (backendProjects.length && !backendProjects.some(p => p.id === activeProjectId)) {
+          activeProjectId = backendProjects[0].id;
+        }
+      }
       if (ths.ok && ths.data && Array.isArray(ths.data.threads)) applyThreadsPayload(ths.data);
+      else if (activeProjectId && activeProjectId !== 'proj_axia') await reloadThreads();
       if (ctx.ok && ctx.data && ctx.data.ok) contextData = ctx.data;
+      else if (activeProjectId && activeProjectId !== 'proj_axia') await reloadContext();
       if (duet.ok && duet.data && duet.data.ok) applyDuetFeed(duet.data);
       if (sec.ok && sec.data && sec.data.ok) duetSecurity = sec.data;
       if (mods.ok && mods.data) backendModules = mods.data.modulos || [];
@@ -2849,11 +2975,13 @@ portal MakoStudio {
       if (data.account) backendAccount = data.account;
     }
     async function reloadThreads() {
-      const r = await API.get('/api/projects/proj_axia/threads');
-      if (r.ok && r.data) applyThreadsPayload(r.data);
+      const pid = activeProjectId || 'proj_axia';
+      const r = await API.get('/api/projects/' + encodeURIComponent(pid) + '/threads');
+      if (r.ok && r.data && r.data.ok) applyThreadsPayload(r.data);
     }
     async function reloadContext() {
-      const r = await API.get('/api/projects/proj_axia/context');
+      const pid = activeProjectId || 'proj_axia';
+      const r = await API.get('/api/projects/' + encodeURIComponent(pid) + '/context');
       if (r.ok && r.data && r.data.ok) contextData = r.data;
     }
     async function reloadDuet() {
@@ -2942,6 +3070,11 @@ portal MakoStudio {
        ========================================================================= */
     const $ = (id) => document.getElementById(id);
     let toastT = null;
+    function clearToast() {
+      const t = $('toast');
+      if (t) t.classList.remove('is-visible');
+      clearTimeout(toastT);
+    }
     function showToast(msg) {
       const t = $('toast');
       if (!t) return;
@@ -3032,22 +3165,37 @@ portal MakoStudio {
        ========================================================================= */
     const sharedComposer = $('sharedComposer');
     function navigate(route, opts = {}) {
+      if (!opts.fromBoot) _userNavigated = true;
+      if (route === 'new' && !opts.fromBoot && !opts.keepSession && (activeSessionId || chatMsgs.length)) {
+        // M02: navigate('new') inicia sessao limpa real
+        activeSessionId = '';
+        chatMsgs = [];
+        API.post('/api/new_session', {}, { silent: true }).catch(() => {});
+      }
+      if ($('sidebar')) $('sidebar').classList.remove('is-mobile-open');
+      if ($('sbBackdrop')) $('sbBackdrop').classList.remove('is-visible');
       curRoute = route;
       if (opts.sec) curSettingsSec = opts.sec;
       document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('is-active', p.id === 'view-' + route));
       document.querySelectorAll('#sbNav .nav-btn[data-route]').forEach(b => b.classList.toggle('is-active', b.dataset.route === route));
 
+      const actProj = getActiveProjectObj();
       const titles = {
-        new: 'Nova conversa', chat: opts.title || 'Conversa ativa', orchestrator: 'Projeto Axia · Gen-6',
+        new: incognito ? 'Modo anônimo' : 'Nova conversa',
+        chat: incognito ? 'Modo anônimo' : (opts.title || 'Conversa ativa'),
+        orchestrator: (actProj && actProj.nome) || 'Projeto Axia · Gen-6',
         projects: 'Projetos', library: 'Sua biblioteca', scheduled: 'Agendados', explore: 'Explorar', science: 'Ciência',
         plugins: 'Plugins', recents: 'Recentes', settings: 'Configurações'
       };
       const tbEl = $('tbTitle');
       tbEl.textContent = titles[route] || 'Mako Studio';
-      const isChatActive = route === 'chat' && !!activeSessionId;
+      const isChatActive = route === 'chat' && !!activeSessionId && !incognito;
       tbEl.classList.toggle('is-chat', isChatActive);
       tbEl.title = isChatActive ? 'Clique para mudar o nome da conversa' : '';
       if ($('btnChatTopMenu')) $('btnChatTopMenu').style.display = isChatActive ? 'inline-flex' : 'none';
+      if ($('lblProj') && route === 'orchestrator' && actProj && actProj.nome) {
+        $('lblProj').textContent = actProj.nome.slice(0, 22);
+      }
       const wantCode = (route === 'orchestrator' || route === 'projects');
       document.querySelectorAll('#sbModeSeg [data-sbmode]').forEach(b => {
         b.classList.toggle('is-active', (b.dataset.sbmode === 'code') === wantCode);
@@ -3137,12 +3285,36 @@ portal MakoStudio {
         });
       }
     }
+    function openMoveToProjectModal(c) {
+      clearToast();
+      const projs = (backendProjects || []).filter(p => !p.arquivado);
+      const optsHtml = `<option value="">Sem projeto</option>` + projs.map(p => `<option value="${escapeHtml(p.id)}" ${c.projeto_id === p.id ? 'selected' : ''}>${escapeHtml(p.nome || p.name || p.id)}</option>`).join('');
+      openModal('Mover conversa para projeto', `<div style="display:flex;flex-direction:column;gap:12px;">
+        <p class="set-desc">Escolha o projeto para associar <b>${escapeHtml(c.title)}</b>:</p>
+        <select class="input-ctrl" id="mvProjSel">${optsHtml}</select>
+        <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="mvProjCancel">Cancelar</button><button class="btn-accent" id="mvProjOk">Mover</button></div>
+      </div>`, 420, () => {
+        $('mvProjCancel').onclick = closeModal;
+        $('mvProjOk').onclick = async () => {
+          const pid = ($('mvProjSel') && $('mvProjSel').value) || '';
+          const r = await API.post('/api/session/move_project', { sessao_id: c.id, projeto_id: pid });
+          closeModal();
+          if (r.ok && r.data && r.data.ok) {
+            c.projeto_id = pid;
+            const pObj = projs.find(x => x.id === pid);
+            showToast(pid ? ('Conversa movida para ' + ((pObj && pObj.nome) || pid)) : 'Conversa desvinculada de projeto');
+            await loadConversations();
+            if (curRoute === 'library') renderLibrary(libTab);
+          } else showToast('Mover: ' + ((r.data && r.data.erro) || 'falha'));
+        };
+      });
+    }
     function openChatActionMenu(c, anchor, opts = {}) {
       openPortal(anchor, [
         { t: c.fixada ? 'Desafixar' : 'Fixar', kbd: 'P', fn: () => sessionAction(c, 'pin') },
         { t: 'Mudar o nome', kbd: 'R', fn: () => sessionAction(c, 'rename') },
         { div: true },
-        { t: 'Mover para projeto', r: '›', fn: () => navigate('orchestrator') },
+        { t: 'Mover para projeto', r: '›', fn: () => openMoveToProjectModal(c) },
         { t: 'Exportar .md', fn: () => sessionAction(c, 'export') },
         { div: true },
         { t: 'Apagar', kbd: '⌫', danger: true, fn: () => sessionAction(c, 'delete') }
@@ -3152,25 +3324,25 @@ portal MakoStudio {
       const box = $('secFixados');
       if (!box) return;
       box.innerHTML = '';
-      const unpinned = new Set(getUnpinnedProjects());
       let count = 0;
-      if (!unpinned.has('proj_axia')) {
+      const pinnedProjs = (backendProjects || []).filter(p => !p.arquivado && isProjectPinnedLocal(p));
+      pinnedProjs.forEach(p => {
         const dp = document.createElement('div');
-        dp.className = 'sb-item' + (curRoute === 'orchestrator' ? ' is-active' : '');
-        dp.id = 'btnOpenProjAxia';
-        dp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg><span class="sb-item-text">Projeto Axia · Gen-6</span><button class="sb-item-more" title="Opções">•••</button>`;
-        dp.onclick = (e) => { if (!e.target.closest('.sb-item-more')) navigate('orchestrator'); };
+        dp.className = 'sb-item' + (curRoute === 'orchestrator' && activeProjectId === p.id ? ' is-active' : '');
+        if (p.id === 'proj_axia') dp.id = 'btnOpenProjAxia';
+        dp.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg><span class="sb-item-text">${escapeHtml(p.nome || p.name || p.id)}</span><button class="sb-item-more" title="Opções">•••</button>`;
+        dp.onclick = (e) => { if (!e.target.closest('.sb-item-more')) selectAndOpenProject(p.id); };
         const openProjPinMenu = (anchor) => openPortal(anchor, [
-          { t: 'Abrir Projeto Axia', fn: () => navigate('orchestrator') },
+          { t: 'Abrir projeto', fn: () => selectAndOpenProject(p.id) },
           { t: 'Gerenciar projetos', fn: () => navigate('projects') },
           { div: true },
-          { t: 'Desafixar da barra lateral', fn: () => { setProjectPinnedLocal('proj_axia', false); renderSidebarFixed(); showToast('Projeto desafixado'); } }
+          { t: 'Desafixar da barra lateral', fn: () => { setProjectPinnedLocal(p.id, false); renderSidebarFixed(); if (curRoute === 'projects') renderProjects(projTab); showToast('Projeto desafixado'); } }
         ], { rightOf: true });
         dp.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); openProjPinMenu(dp); };
         dp.querySelector('.sb-item-more').onclick = (e) => { e.stopPropagation(); openProjPinMenu(e.currentTarget); };
         box.appendChild(dp);
         count++;
-      }
+      });
       recentChats.filter(c => c.fixada).forEach(c => {
         const d = document.createElement('div');
         d.className = 'sb-item' + (activeSessionId === c.id && curRoute === 'chat' ? ' is-active' : '');
@@ -3187,7 +3359,7 @@ portal MakoStudio {
         empty.innerHTML = '<span>Nenhum item fixado</span><button class="link-muted" id="btnRestorePinProj" style="font-size:11.5px;">Fixar Axia</button>';
         box.appendChild(empty);
         const rb = empty.querySelector('#btnRestorePinProj');
-        if (rb) rb.onclick = () => { setProjectPinnedLocal('proj_axia', true); renderSidebarFixed(); };
+        if (rb) rb.onclick = () => { setProjectPinnedLocal('proj_axia', true); renderSidebarFixed(); if (curRoute === 'projects') renderProjects(projTab); };
       }
     }
     function renderSidebarRecents() {
@@ -3335,8 +3507,8 @@ portal MakoStudio {
       row.querySelector('.think-btn').onclick = () => row.querySelector('.think-acc').classList.toggle('is-open');
       row.querySelector('[data-acopy]').onclick = () => { copyText(prose.innerText); showToast('Resposta copiada'); };
       row.querySelector('[data-feedback]').onclick = async () => {
-        const r = await API.post('/api/save_memory', { texto: 'Feedback positivo do usuário sobre: ' + prose.innerText.slice(0, 220), chave: 'feedback.' + Date.now() });
-        showToast(r.ok ? 'Feedback registrado na memória trusted' : ('Feedback: ' + ((r.data && r.data.erro) || 'falha')));
+        const r = await API.post('/api/save_memory', { texto: 'Feedback positivo do usuário sobre: ' + prose.innerText.slice(0, 220), chave: 'nota.feedback_' + Date.now() });
+        showToast(r.ok && r.data && r.data.ok ? 'Feedback registrado na memória trusted' : ('Feedback: ' + ((r.data && r.data.erro) || 'falha')));
       };
       row.querySelector('[data-regen]').onclick = async () => {
         const lastUser = [...chatMsgs].reverse().find(x => x.role === 'user');
@@ -3374,9 +3546,11 @@ portal MakoStudio {
       const col = $('orchCol');
       if (!col) return;
       col.innerHTML = '';
-      const briefText = '**Projeto Axia · Gen-6** — ' + (threads.length + resolvedThreads.length) + ' thread(s) no projeto, ' + threads.filter(t => t.status === 'needs').length + ' precisando de você. Use o painel à direita para inspecionar threads/contexto ou envie uma mensagem ao orquestrador.';
+      const projObj = getActiveProjectObj();
+      const projName = (projObj && projObj.nome) || 'Projeto Axia · Gen-6';
+      const briefText = '**' + projName + '** — ' + (threads.length + resolvedThreads.length) + ' thread(s) no projeto, ' + threads.filter(t => t.status === 'needs').length + ' precisando de você. Use o painel à direita para inspecionar threads/contexto ou envie uma mensagem ao orquestrador.';
       if (!orchMsgs.length) {
-        orchMsgs = [{ role: 'mako', time: 'projeto real', _briefing: true, thought: 'Orquestrador de Threads conectado ao Projeto Axia.', text: briefText }];
+        orchMsgs = [{ role: 'mako', time: 'projeto real', _briefing: true, thought: 'Orquestrador de Threads conectado a ' + projName + '.', text: briefText }];
       } else {
         const b = orchMsgs.find(m => m._briefing);
         if (b) b.text = briefText;
@@ -3397,12 +3571,14 @@ portal MakoStudio {
       const txt = ta.value.trim();
       if (!txt) return;
       const attachChips = chips.slice();
+      const modeFlags = attachChips.filter(c => /pesquisa profunda/i.test(String(c))).map(() => 'pesquisa_profunda');
+      const fileAnexos = attachChips.filter(c => !/pesquisa profunda/i.test(String(c)));
       ta.value = '';
       ta.style.height = 'auto';
       chips = [];
       renderChips();
       const isOrch = curRoute === 'orchestrator';
-      if (!isOrch && curRoute !== 'chat') navigate('chat', { title: txt.slice(0, 34) });
+      if (!isOrch && curRoute !== 'chat') navigate('chat', { title: incognito ? 'Modo anônimo' : txt.slice(0, 34), keepSession: true });
       const col = isOrch ? $('orchCol') : $('chatCol');
       const scroller = isOrch ? $('orchScroll') : $('chatScroll');
       if (isOrch) { if (!orchMsgs.length) orchMsgs = []; orchMsgs.push({ role: 'user', text: txt }); }
@@ -3447,7 +3623,14 @@ portal MakoStudio {
         scroller.scrollTop = scroller.scrollHeight;
       };
 
-      const payload = { mensagem: txt, web: !cfg.offline, profundidade: EFFORT_TO_DEPTH[cfg.effort] || 'padrao', anexos: attachChips };
+      const payload = {
+        mensagem: txt,
+        web: !cfg.offline || modeFlags.includes('pesquisa_profunda'),
+        profundidade: modeFlags.includes('pesquisa_profunda') ? 'maximo' : (EFFORT_TO_DEPTH[cfg.effort] || 'padrao'),
+        anexos: fileAnexos,
+        flags: modeFlags,
+        incognito: !!incognito
+      };
       try {
         const resp = await fetch('/api/chat/stream', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
@@ -3483,9 +3666,11 @@ portal MakoStudio {
               prose.innerHTML = renderMarkdownHtml(extractFirstCode(acc) ? extractFirstCode(acc).rest : acc);
               scroller.scrollTop = scroller.scrollHeight;
             } else if (ev === 'artifact') {
-              const r = await API.post('/api/artifacts/save', { titulo: data.titulo || 'Artifact', tipo: data.linguagem || 'texto', codigo: data.codigo || '' });
-              if (r.ok && r.data && r.data.artifact) { ARTIFACTS.unshift(r.data.artifact); savedArtifacts.push(r.data.artifact); renderHomeArtifacts(); }
-              else showToast('@excelencia bloqueou artifact: ' + ((r.data && r.data.erro) || ''));
+              if (!incognito) {
+                const r = await API.post('/api/artifacts/save', { titulo: data.titulo || 'Artifact', tipo: data.linguagem || 'texto', codigo: data.codigo || '', incognito: false });
+                if (r.ok && r.data && r.data.artifact) { ARTIFACTS.unshift(r.data.artifact); savedArtifacts.push(r.data.artifact); renderHomeArtifacts(); }
+                else showToast('@excelencia bloqueou artifact: ' + ((r.data && r.data.erro) || ''));
+              }
             } else if (ev === 'sources') {
               mObj.fontes = data.fontes || [];
             } else if (ev === 'error') {
@@ -3496,6 +3681,15 @@ portal MakoStudio {
                 finalResp = data.resposta || null;
                 if (finalResp && finalResp.resposta) acc = finalResp.resposta;
                 if (finalResp) mObj.passos = finalResp.passos || [];
+                // M02: ativar sessao imediatamente no 1o turno
+                if (!incognito && finalResp && finalResp.sessao_id && finalResp.sessao_id !== 's1') {
+                  activeSessionId = finalResp.sessao_id;
+                  if (curRoute === 'chat') {
+                    const tbEl = $('tbTitle');
+                    if (tbEl) { tbEl.classList.add('is-chat'); tbEl.title = 'Clique para mudar o nome da conversa'; }
+                    if ($('btnChatTopMenu')) $('btnChatTopMenu').style.display = 'inline-flex';
+                  }
+                }
               } else if (data && data.erro) {
                 acc = 'Erro no backend: ' + data.erro;
               }
@@ -3705,7 +3899,8 @@ portal MakoStudio {
           <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="cancelInstr">Cancelar</button><button class="btn-accent" id="saveInstr">Salvar</button></div>`, 520, () => {
           $('cancelInstr').onclick = closeModal;
           $('saveInstr').onclick = async () => {
-            const r = await API.patch('/api/projects/proj_axia/context', { instrucoes: $('edInstr').value });
+            const pid = activeProjectId || 'proj_axia';
+            const r = await API.patch('/api/projects/' + encodeURIComponent(pid) + '/context', { instrucoes: $('edInstr').value });
             if (r.ok && r.data && r.data.ok) {
               if (contextData) contextData.instrucoes = r.data.instrucoes;
               closeModal(); renderDrawer(); showToast('Instruções salvas no projeto');
@@ -3890,7 +4085,8 @@ portal MakoStudio {
           const titulo = $('newThTitle').value.trim();
           const resumo = $('newThResumo').value.trim();
           if (!titulo) { showToast('Título obrigatório'); return; }
-          const r = await API.post('/api/projects/proj_axia/threads', { titulo: titulo, resumo: resumo || 'Executar tarefa real no projeto.' });
+          const pid = activeProjectId || 'proj_axia';
+          const r = await API.post('/api/projects/' + encodeURIComponent(pid) + '/threads', { titulo: titulo, resumo: resumo || 'Executar tarefa real no projeto.' });
           if (!r.ok || !r.data || !r.data.ok) { showToast('Criar thread: ' + ((r.data && r.data.erro) || 'falha')); return; }
           const tid = r.data.thread.id;
           closeModal();
@@ -3938,24 +4134,24 @@ portal MakoStudio {
       try { dataUrl = await fileToDataURL(file); } catch (e) { showToast('Falha ao ler imagem'); return; }
       if (!/^data:image\/(png|jpeg|jpg|webp)/i.test(dataUrl)) { showToast('Use PNG, JPG ou WebP'); return; }
       const r = await API.post('/api/settings/wallpaper', { data_url: dataUrl, nome: file.name });
-      if (r.ok && r.data && r.data.ok) {
-        if (r.data.settings) backendSettings = Object.assign({}, backendSettings, r.data.settings);
-        cfg.wpDataUrl = dataUrl;
-        applyCfg();
-        if (curRoute === 'settings') renderSettingsPage(curSettingsSec);
-        showToast('Wallpaper salvo em MAKO_DATA_DIR/wallpapers/');
-      } else showToast('Wallpaper: ' + ((r.data && r.data.erro) || 'rejeitado'));
-    }
-    async function removeWallpaper() {
-      const r = await API.post('/api/settings/wallpaper', { remover: true });
-      if (r.ok && r.data && r.data.ok) {
-        if (r.data.settings) backendSettings = Object.assign({}, backendSettings, r.data.settings);
-        cfg.wpDataUrl = '';
-        applyCfg();
-        if (curRoute === 'settings') renderSettingsPage(curSettingsSec);
-        showToast('Wallpaper removido (fundo #141413 sólido)');
-      } else showToast('Remover wallpaper: ' + ((r.data && r.data.erro) || 'falha'));
-    }
+        if (r.ok && r.data && r.data.ok) {
+          if (r.data.settings) backendSettings = Object.assign({}, backendSettings, r.data.settings);
+          cfg.wpDataUrl = dataUrl;
+          applyCfg();
+          showToast('Wallpaper salvo em MAKO_DATA_DIR/wallpapers/');
+          if (curRoute === 'settings') { try { renderSettingsPage(curSettingsSec); } catch (er) {} }
+        } else showToast('Wallpaper: ' + ((r.data && r.data.erro) || 'rejeitado'));
+      }
+      async function removeWallpaper() {
+        const r = await API.post('/api/settings/wallpaper', { remover: true });
+        if (r.ok && r.data && r.data.ok) {
+          if (r.data.settings) backendSettings = Object.assign({}, backendSettings, r.data.settings);
+          cfg.wpDataUrl = '';
+          applyCfg();
+          showToast('Wallpaper removido (fundo #141413 sólido)');
+          if (curRoute === 'settings') { try { renderSettingsPage(curSettingsSec); } catch (er) {} }
+        } else showToast('Remover wallpaper: ' + ((r.data && r.data.erro) || 'falha'));
+      }
     async function rewindTo(turno) {
       const r = await API.post('/api/chronoboot/rewind', { turno: turno });
       if (r.ok && r.data && r.data.ok) {
@@ -4052,8 +4248,8 @@ portal MakoStudio {
           </div>
           <div class="card" id="setUpdatesCard">
             <div class="set-row">
-              <div><div class="set-lbl">Atualizações automáticas do Mako Studio</div><div class="set-desc" id="setUpdDesc">Versão instalada: v0.7.4 · Verificação criptográfica SHA-256 e reinício automático em 1 clique (sem baixar manualmente do GitHub).</div></div>
-              <span class="count-pill" id="setUpdBadge">v0.7.4</span>
+              <div><div class="set-lbl">Atualizações automáticas do Mako Studio</div><div class="set-desc" id="setUpdDesc">Versão instalada: v0.7.5 · Verificação criptográfica SHA-256 e reinício automático em 1 clique (sem baixar manualmente do GitHub).</div></div>
+              <span class="count-pill" id="setUpdBadge">v0.7.5</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-outline" id="btnSetCheckUpd">Verificar atualizações</button>
@@ -4063,20 +4259,28 @@ portal MakoStudio {
         $('sNick').onchange = async (e) => { const v = e.target.value.trim() || 'Samuel'; cfg.nickname = v; applyCfg(); await patchSettings({ conta_nome: v }); showToast('Nome salvo'); };
         col.querySelectorAll('[data-uf]').forEach(b => b.onclick = async () => {
           const key = b.dataset.uf;
-          cfg.uiFont = key; applyCfg(); renderSettingsPage('general');
+          cfg.uiFont = key; applyCfg();
           await patchSettings({ fonte_interface: key === 'atkinson' ? 'Atkinson Hyperlegible Next' : key === 'system' ? 'Sistema' : 'Source Sans 3' });
+          renderSettingsPage('general');
+          showToast('Fonte da interface atualizada');
         });
         col.querySelectorAll('[data-rf]').forEach(b => b.onclick = async () => {
-          cfg.respFont = b.dataset.rf; applyCfg(); renderSettingsPage('general');
+          cfg.respFont = b.dataset.rf; applyCfg();
           await patchSettings({ resp_font: b.dataset.rf });
+          renderSettingsPage('general');
+          showToast('Fonte das respostas atualizada');
         });
         col.querySelectorAll('[data-ac]').forEach(b => b.onclick = async () => {
-          cfg.accent = b.dataset.ac; applyCfg(); renderSettingsPage('general');
+          cfg.accent = b.dataset.ac; applyCfg();
           await patchSettings({ cor_acento: b.dataset.ac });
+          renderSettingsPage('general');
+          showToast('Cor de acento atualizada');
         });
         col.querySelectorAll('[data-ft]').forEach(b => b.onclick = async () => {
-          cfg.wpFit = b.dataset.ft; applyCfg(); renderSettingsPage('general');
+          cfg.wpFit = b.dataset.ft; applyCfg();
           await patchSettings({ wallpaper_ajuste: b.dataset.ft });
+          renderSettingsPage('general');
+          showToast('Ajuste de wallpaper salvo');
         });
         $('wpFile').onchange = (e) => uploadWallpaperFile(e.target.files && e.target.files[0]);
         const dz = $('wpDrop');
@@ -4163,9 +4367,15 @@ portal MakoStudio {
             showToast('Exportado: ' + (r.data.arquivo || 'JSON'));
           } else showToast('Exportar: ' + ((r.data && r.data.erro) || 'falha'));
         };
-        $('btnClearMem').onclick = async () => {
-          const r = await API.post('/api/privacy/clear', {});
-          showToast(r.ok ? (r.data.mensagem || 'Memória Verbatim-Δ limpa') : ('Limpar: ' + ((r.data && r.data.erro) || 'falha')));
+        $('btnClearMem').onclick = () => {
+          openModal('Limpar memória Verbatim-Δ', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja limpar os registros locais de <code>turnos.bin</code>? Esta ação não pode ser desfeita.</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="cmCancel">Cancelar</button><button class="btn-outline" id="cmOk" style="border-color:var(--red);color:var(--red);">Limpar memória</button></div></div>`, 420, () => {
+            $('cmCancel').onclick = closeModal;
+            $('cmOk').onclick = async () => {
+              closeModal();
+              const r = await API.post('/api/privacy/clear', {});
+              showToast(r.ok ? ((r.data && r.data.mensagem) || 'Memória Verbatim-Δ limpa') : ('Limpar: ' + ((r.data && r.data.erro) || 'falha')));
+            };
+          });
         };
         $('btnChronoPanel').onclick = openVoltarTempoModal;
         col.querySelectorAll('[data-rewind]').forEach(b => b.onclick = () => rewindTo(+b.dataset.rewind));
@@ -4632,7 +4842,7 @@ portal MakoStudio {
             <div class="set-row"><span class="set-lbl">Executor confinado</span><span class="set-desc">wasmtime quando disponível; senão isolamento por capacidades reportado honestamente · <code>NaoConfiavel&lt;T&gt;</code> · <code>@orcamento</code></span></div>
           </div>
           <div class="card" id="forgeK31Card">
-            <div class="set-row"><span class="set-lbl">Teto de RAM UMA (${cfg.ramCap} MiB)</span><input type="range" id="sRam" min="32" max="200" value="${cfg.ramCap}" style="accent-color:var(--accent);" /></div>
+            <div class="set-row"><span class="set-lbl" id="lblRam">Teto de RAM UMA (${cfg.ramCap} MiB)</span><input type="range" id="sRam" min="32" max="1536" value="${cfg.ramCap}" style="accent-color:var(--accent);" /></div>
             <div class="set-row"><span class="set-lbl" id="lblThr">Threads CPU AVX2 (${cfg.threadsCap} / 6)</span><input type="range" id="sThr" min="1" max="6" value="${cfg.threadsCap}" style="accent-color:var(--accent);" /></div>
             <div class="set-row"><div><div class="set-lbl">iGPU Vega 7 UMA WaveLUT (0-MUL)</div><div class="set-desc">Fallback AVX2 0-MUL medido; WGSL/SPIR-V emitidos e auditados.</div></div>${swHtml('sUma', cfg.umaGpu)}</div>
             <div class="set-row"><div><div class="set-lbl">Tri-Guarda @cirurgico</div><div class="set-desc">C-DAG · IEEB &lt; 20 µs · ECE ≤ 0,015 · barreira de papéis</div></div>${swHtml('sCir', cfg.cirurgico)}</div>
@@ -4726,7 +4936,19 @@ portal MakoStudio {
         bindSwitch('sCir', 'modo_cirurgico', (v) => { cfg.cirurgico = v; });
         bindSwitch('sExc', 'anti_slop', (v) => { cfg.excelencia = v; });
         if ($('btnNativeCheck')) $('btnNativeCheck').onclick = async () => { const r = await API.get('/api/native/status'); if (r.ok && r.data && r.data.ok) { backendNative = r.data; showToast('Runtime: ' + (r.data.modo || 'Python Fallback')); renderSettingsPage('engine'); } else showToast('Runtime nativo indisponível: Python Fallback'); };
-        if ($('btnForgeTrigger')) $('btnForgeTrigger').onclick = async () => { showToast('EXP-029d: validando MX4-BitExact 0-MUL…'); const r = await API.post('/api/forge/trigger', {}); if (r.ok && r.data && r.data.ok) { backendForge = r.data; showToast('EXP-029d concluído: G1..G5 ' + (r.data.portoes_ok ? 'OK ✓' : 'revisar')); renderSettingsPage('engine'); } else showToast('EXP-029d: ' + ((r.data && r.data.erro) || 'falha')); };
+        if ($('btnForgeTrigger')) $('btnForgeTrigger').onclick = async () => {
+          showToast('EXP-029d: validando MX4-BitExact 0-MUL…');
+          const r = await API.post('/api/forge/trigger', {});
+          const mx4 = (r.data && r.data.mx4) || {};
+          const okMx = !!(r.ok && r.data && r.data.ok && !mx4.erro && mx4.ok !== false);
+          if (okMx) {
+            backendForge = r.data;
+            showToast('EXP-029d concluído: G1..G5 ' + (r.data.portoes_ok ? 'OK ✓' : 'revisar'));
+            renderSettingsPage('engine');
+          } else {
+            showToast('EXP-029d falhou: ' + (mx4.erro || (r.data && r.data.erro) || 'kernel nativo indisponível'));
+          }
+        };
         return;
       }
 
@@ -4776,9 +4998,10 @@ portal MakoStudio {
         bindSwitch('cdDirectives', 'ui_show_orch_directives');
         bindSwitch('cdHitl', 'human_in_the_loop', (v) => { cfg.permMode = v ? 'Manual' : 'Automático'; applyCfg(); });
         $('cdScan').onchange = async (e) => { const v = Math.max(1, Math.min(1440, parseInt(e.target.value || '15', 10) || 15)); e.target.value = v; await patchSettings({ duet_scan_interval_min: v }); showToast('Intervalo salvo'); };
-        $('cdOpenProj').onclick = () => navigate('orchestrator');
+        $('cdOpenProj').onclick = () => selectAndOpenProject(activeProjectId || 'proj_axia');
         $('cdSaveInstr').onclick = async () => {
-          const r = await API.patch('/api/projects/proj_axia/context', { instrucoes: $('cdInstr').value });
+          const pid = activeProjectId || 'proj_axia';
+          const r = await API.patch('/api/projects/' + encodeURIComponent(pid) + '/context', { instrucoes: $('cdInstr').value });
           if (r.ok && r.data && r.data.ok) { if (contextData) contextData.instrucoes = r.data.instrucoes; showToast('Instruções do projeto salvas'); }
           else showToast('Salvar instruções: ' + ((r.data && r.data.erro) || 'falha'));
         };
@@ -4811,12 +5034,11 @@ portal MakoStudio {
       projTab = tab || 'yours';
       document.querySelectorAll('#projTabs .tab-pill').forEach(b => b.classList.toggle('is-active', b.dataset.pt === projTab));
       if ($('btnProjSort')) $('btnProjSort').textContent = (projSort === 'alpha' ? 'Alfabética ▾' : 'Última atualização ▾');
-      const unpinned = new Set(getUnpinnedProjects());
-      const list = backendProjects.length ? backendProjects.map(p => ({
+      const list = (backendProjects || []).map(p => ({
         id: p.id, name: p.nome || p.name || 'Projeto', desc: p.descricao || '',
-        n: Number(p.threads_total || (p.id === 'proj_axia' ? (threads.length + resolvedThreads.length) : 0)),
-        arch: !!p.arquivado, pinned: !unpinned.has(p.id)
-      })) : [{ id: 'proj_axia', name: 'Projeto Axia · Gen-6', desc: 'Compilador self-hosted, motor 20T e Mako Studio.', n: threads.length + resolvedThreads.length, arch: false, pinned: !unpinned.has('proj_axia') }];
+        n: Number(p.threads_total || (p.id === activeProjectId ? (threads.length + resolvedThreads.length) : 0)),
+        arch: !!p.arquivado, pinned: isProjectPinnedLocal(p)
+      }));
       const q = (projQuery || '').trim().toLowerCase();
       let filtered = list.filter(p => (projTab === 'archived' ? p.arch : !p.arch))
         .filter(p => !q || (p.name + ' ' + p.desc).toLowerCase().includes(q));
@@ -4865,14 +5087,14 @@ portal MakoStudio {
       };
       $('projectsGrid').querySelectorAll('[data-op]').forEach(c => c.onclick = (ev) => {
         if (ev.target.closest('button')) return;
-        navigate('orchestrator');
+        selectAndOpenProject(c.dataset.op);
       });
       $('projectsGrid').querySelectorAll('[data-pmore]').forEach(b => b.onclick = (ev) => {
         ev.stopPropagation();
         const p = filtered.find(x => x.id === b.dataset.pmore);
         if (!p) return;
         openPortal(b, [
-          { t: 'Abrir projeto', fn: () => navigate('orchestrator') },
+          { t: 'Abrir projeto', fn: () => selectAndOpenProject(p.id) },
           { t: p.pinned ? 'Desafixar' : 'Fixar na barra lateral', kbd: 'P', fn: () => { setProjectPinnedLocal(p.id, !p.pinned); renderSidebarFixed(); renderProjects(projTab); showToast(p.pinned ? 'Projeto desafixado' : 'Projeto fixado'); } },
           { t: p.arch ? 'Restaurar' : 'Arquivar', kbd: 'A', fn: () => doArchiveProj(p.id, !p.arch) },
           { div: true },
@@ -4894,18 +5116,53 @@ portal MakoStudio {
       document.querySelectorAll('#libSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.lt === libTab));
       const box = $('libContent');
       const q = (libQuery || '').trim().toLowerCase();
-      if (libTab === 'recents' || libTab === 'chats') {
-        const chats = recentChats.filter(c => !q || String(c.title || '').toLowerCase().includes(q));
-        box.innerHTML = chats.length ? chats.map(c => `
-          <div class="card is-click" style="padding:11px 14px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:8px;" data-oc="${escapeHtml(c.id)}">
+      if (libTab === 'recents') {
+        // M06: Recentes = linha do tempo unificada de artefatos + conversas
+        const unified = [
+          ...ARTIFACTS.map(a => ({ kind: 'artifact', id: a.id, title: a.title || 'Artefato', badge: a.type || 'ART', date: a.date || '', ref: a })),
+          ...recentChats.map(c => ({ kind: 'chat', id: c.id, title: c.title || 'Conversa', badge: c.fixada ? '★ Chat' : 'Chat', date: c.date || '', ref: c }))
+        ].filter(x => !q || String(x.title + ' ' + x.badge).toLowerCase().includes(q));
+        box.innerHTML = unified.length ? unified.map(x => `
+          <div class="card is-click" style="padding:11px 14px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:8px;" data-ukind="${x.kind}" data-uid="${escapeHtml(x.id)}">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-              ${c.fixada ? '<span style="color:var(--accent);">★</span>' : ''}
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.title)}</span>
+              <span class="count-pill" style="font-size:10.5px;">${escapeHtml(x.badge)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(x.title)}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-              <span class="set-desc">${escapeHtml(c.date || '')}</span>
-              <button class="icon-btn" data-lib-cmore="${escapeHtml(c.id)}" style="width:26px;height:26px;font-size:11px;" title="Opções">•••</button>
-            </div>
+            <span class="set-desc" style="flex-shrink:0;">${escapeHtml(x.date)}</span>
+          </div>`).join('') : '<div class="card"><div class="set-desc">Nenhuma atividade recente encontrada.</div></div>';
+        box.querySelectorAll('[data-uid]').forEach(el => el.onclick = () => {
+          if (el.dataset.ukind === 'artifact') {
+            const art = ARTIFACTS.find(a => a.id === el.dataset.uid);
+            if (art) openArtifact(art);
+          } else openSession(el.dataset.uid);
+        });
+        return;
+      }
+      if (libTab === 'chats') {
+        // M06: Conversas agrupadas por projeto/data
+        const chats = recentChats.filter(c => !q || String(c.title || '').toLowerCase().includes(q));
+        const groups = {};
+        chats.forEach(c => {
+          const pObj = (backendProjects || []).find(p => p.id === c.projeto_id);
+          const gKey = pObj ? ('Projeto · ' + pObj.nome) : (c.fixada ? 'Fixadas' : 'Sem projeto');
+          if (!groups[gKey]) groups[gKey] = [];
+          groups[gKey].push(c);
+        });
+        const gKeys = Object.keys(groups);
+        box.innerHTML = gKeys.length ? gKeys.map(gk => `
+          <div style="margin-bottom:14px;">
+            <div class="set-desc" style="font-weight:500;margin-bottom:6px;color:var(--text-primary);">${escapeHtml(gk)} (${groups[gk].length})</div>
+            ${groups[gk].map(c => `
+              <div class="card is-click" style="padding:11px 14px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:8px;" data-oc="${escapeHtml(c.id)}">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                  ${c.fixada ? '<span style="color:var(--accent);">★</span>' : ''}
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.title)}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <span class="set-desc">${escapeHtml(c.date || '')}</span>
+                  <button class="icon-btn" data-lib-cmore="${escapeHtml(c.id)}" style="width:26px;height:26px;font-size:11px;" title="Opções">•••</button>
+                </div>
+              </div>`).join('')}
           </div>`).join('') : '<div class="card"><div class="set-desc">Nenhuma conversa encontrada.</div></div>';
         box.querySelectorAll('[data-oc]').forEach(el => el.onclick = (ev) => { if (!ev.target.closest('button')) openSession(el.dataset.oc); });
         box.querySelectorAll('[data-lib-cmore]').forEach(b => b.onclick = (ev) => {
@@ -5026,20 +5283,20 @@ portal MakoStudio {
     }
 
     function renderExplore() {
+      // M05: catalogo curado local sem contagens inventadas; Abrir = pre-visualizar, Usar = preencher chat limpo
       const items = [
-        { t: 'Auditor WCAG AA 0-MUL', c: 'Design System', d: 'Verifica contraste sem multiplicação (LUT sRGB 512 B + @excelencia).', prompt: 'Audite o contraste WCAG 2.1 AA e placeholders do artefato atual usando @excelencia.', org: true, views: 1840, ts: 3 },
-        { t: 'Simulador Roofline Vega 7', c: 'Hardware', d: 'Calcula banda DDR4 vs Wave64 com telemetria honesta.', prompt: 'Compare a banda da Vega 7 UMA com o fallback AVX2 0-MUL usando dados de telemetria reais.', org: true, views: 1320, ts: 1 },
-        { t: 'Painel LTX-Hoare Threads', c: 'Agentes', d: 'Template visual para Sub-Makos com obrigações formais.', prompt: 'Crie um painel de threads com obrigações LTX-Hoare para o Projeto Axia.', org: true, views: 980, ts: 2 },
-        { t: 'PolyΔ Q24.8 Layout Lab', c: 'Compilador', d: 'Compara layout declarativo 0-MUL/0-DIV com atualização incremental DBSP.', prompt: 'Gere um painel comparando layout Q24.8 0-MUL/0-DIV antes e depois de Δx=0.', org: false, views: 760, ts: 4 },
-        { t: 'WIT Supply-Chain Guard', c: 'Segurança', d: 'Simula 8 vetores supply-chain sob TaintGuard + @github SHA-40.', prompt: 'Valide a bateria de 8 ataques supply-chain do PolyΔ-WIT-Immune.', org: false, views: 610, ts: 5 },
-        { t: 'Forge-K3.1 Gate Board', c: 'Forge', d: 'Acompanha G1..G5, MX4-BitExact 0-MUL e topologia 93L/96S.', prompt: 'Mostre o placar G1..G5 do EXP-029 e o comando pronto EXP-029e.', org: false, views: 540, ts: 6 }
+        { id: 'wcag', t: 'Auditor WCAG AA 0-MUL', c: 'Design System', badge: 'Curado · @excelencia', d: 'Verifica contraste sem multiplicação (LUT sRGB 512 B + @excelencia).', prompt: 'Audite o contraste WCAG 2.1 AA e placeholders do artefato atual usando @excelencia.', org: true, ts: 3 },
+        { id: 'vega', t: 'Simulador Roofline Vega 7', c: 'Hardware', badge: 'Curado · 0-MUL', d: 'Calcula banda DDR4 vs Wave64 com telemetria honesta.', prompt: 'Compare a banda da Vega 7 UMA com o fallback AVX2 0-MUL usando dados de telemetria reais.', org: true, ts: 1 },
+        { id: 'ltx', t: 'Painel LTX-Hoare Threads', c: 'Agentes', badge: 'Curado · Sub-Makos', d: 'Template visual para Sub-Makos com obrigações formais.', prompt: 'Crie um painel de threads com obrigações LTX-Hoare para o Projeto Axia.', org: true, ts: 2 },
+        { id: 'poly', t: 'PolyΔ Q24.8 Layout Lab', c: 'Compilador', badge: 'Curado · Q24.8', d: 'Compara layout declarativo 0-MUL/0-DIV com atualização incremental DBSP.', prompt: 'Gere um painel comparando layout Q24.8 0-MUL/0-DIV antes e depois de Δx=0.', org: false, ts: 4 },
+        { id: 'wit', t: 'WIT Supply-Chain Guard', c: 'Segurança', badge: 'Curado · TaintGuard', d: 'Simula 8 vetores supply-chain sob TaintGuard + @github SHA-40.', prompt: 'Valide a bateria de 8 ataques supply-chain do PolyΔ-WIT-Immune.', org: false, ts: 5 },
+        { id: 'forge', t: 'Forge-K3.1 Gate Board', c: 'Forge', badge: 'Curado · Axia-ZL0', d: 'Acompanha G1..G5, MX4-BitExact 0-MUL e topologia 93L/96S.', prompt: 'Mostre o placar G1..G5 do EXP-029 e o status do codec Zero-Descarte Axia-ZL0.', org: false, ts: 6 }
       ];
       let list = items.filter(i => exploreOrg === 'all' ? true : i.org);
       const q = (exploreQuery || '').trim().toLowerCase();
       if (q) list = list.filter(i => (i.t + ' ' + i.c + ' ' + i.d).toLowerCase().includes(q));
-      if (exploreSort === 'views') list = list.slice().sort((a, b) => b.views - a.views);
+      if (exploreSort === 'views') list = list.slice().sort((a, b) => a.t.localeCompare(b.t));
       else if (exploreSort === 'recent') list = list.slice().sort((a, b) => a.ts - b.ts);
-      else list = list.slice().sort((a, b) => (b.views / 100 + b.ts) - (a.views / 100 + a.ts));
       document.querySelectorAll('#exploreSeg [data-es]').forEach(b => b.classList.toggle('is-active', b.dataset.es === exploreSort));
       document.querySelectorAll('#exploreTabs [data-et]').forEach(b => b.classList.toggle('is-active', b.dataset.et === exploreOrg));
       const heroHtml = (!q && list.length) ? `<div class="explore-hero" style="grid-column:1/-1;">
@@ -5048,23 +5305,64 @@ portal MakoStudio {
           <div style="font-family:var(--font-anthropic-serif);font-size:22px;color:var(--text-primary);">${escapeHtml(list[0].t)}</div>
           <p class="set-desc" style="font-size:13.5px;">${escapeHtml(list[0].d)}</p>
           <div style="display:flex;gap:8px;margin-top:4px;">
-            <button class="btn-primary-white" data-expl="${escapeHtml(list[0].prompt)}">Abrir</button>
+            <button class="btn-primary-white" data-expl-prev="${escapeHtml(list[0].id)}">Abrir prévia</button>
             <button class="btn-outline" data-expl="${escapeHtml(list[0].prompt)}">Usar no chat</button>
           </div>
         </div>
-        <span class="count-pill">${list[0].views} usos</span>
+        <span class="count-pill">${escapeHtml(list[0].badge)}</span>
       </div>` : '';
-      $('exploreGrid').innerHTML = heroHtml + (list.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${escapeHtml(i.c)}</span><span class="set-lbl">${escapeHtml(i.t)}</span><p class="set-desc">${escapeHtml(i.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">${i.views} usos</span><button class="btn-outline" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum painel encontrado neste filtro.</div></div>');
+      $('exploreGrid').innerHTML = heroHtml + (list.map(i => `<div class="card"><span class="beta-tag" style="align-self:flex-start;margin:0;">${escapeHtml(i.c)}</span><span class="set-lbl">${escapeHtml(i.t)}</span><p class="set-desc">${escapeHtml(i.d)}</p><div class="set-row" style="margin-top:auto;"><span class="count-pill">${escapeHtml(i.badge)}</span><div style="display:flex;gap:6px;"><button class="btn-outline" data-expl-prev="${escapeHtml(i.id)}">Abrir</button><button class="btn-outline" data-expl="${escapeHtml(i.prompt)}">Usar no chat</button></div></div></div>`).join('') || '<div class="card"><div class="set-desc">Nenhum painel encontrado neste filtro.</div></div>');
+      $('exploreGrid').querySelectorAll('[data-expl-prev]').forEach(b => b.onclick = () => {
+        const it = items.find(x => x.id === b.dataset.explPrev);
+        if (!it) return;
+        openModal(it.t, `<div style="display:flex;flex-direction:column;gap:10px;">
+          <span class="count-pill" style="align-self:flex-start;">${escapeHtml(it.c)} · ${escapeHtml(it.badge)}</span>
+          <p class="set-desc">${escapeHtml(it.d)}</p>
+          <div class="set-lbl">Prompt curado</div>
+          <pre class="code-preview-box" style="white-space:pre-wrap;">${escapeHtml(it.prompt)}</pre>
+          <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="epClose">Fechar</button><button class="btn-primary-white" id="epUse">Usar no chat</button></div>
+        </div>`, 520, () => {
+          $('epClose').onclick = closeModal;
+          $('epUse').onclick = () => { closeModal(); navigate('new'); $('composerTa').value = it.prompt; $('composerTa').focus(); showToast('Prompt preenchido no compositor'); };
+        });
+      });
       $('exploreGrid').querySelectorAll('[data-expl]').forEach(b => b.onclick = () => {
         navigate('new'); $('composerTa').value = b.dataset.expl; $('composerTa').focus(); showToast('Prompt preenchido no compositor');
       });
     }
 
-    function renderScience() {
+    async function renderScience() {
       document.querySelectorAll('#sciTabs [data-st]').forEach(b => b.classList.toggle('is-active', b.dataset.st === sciTab));
       document.querySelectorAll('#sciGrid [data-sci]').forEach(card => {
         card.style.display = (sciTab === 'all' || card.dataset.sci === sciTab) ? '' : 'none';
       });
+      const actBtn = $('btnSciActivate');
+      const isSciOn = !!(backendSettings && backendSettings.ui_science_ativa);
+      if (actBtn) {
+        actBtn.textContent = isSciOn ? 'Mako Ciência ativa ✓' : 'Ativar Mako Ciência';
+        actBtn.classList.toggle('is-active', isSciOn);
+      }
+      // M03: conectar ao Mako Lab real (10 cartuchos .axed75, agenda 168h, portao EEVEE)
+      try {
+        const r = await API.get('/api/lab/omni', { silent: true });
+        if (r.ok && r.data && r.data.ok) {
+          backendLabOmni = r.data;
+          let box = $('sciLabLiveCard');
+          if (!box && $('sciGrid')) {
+            box = document.createElement('div');
+            box.id = 'sciLabLiveCard';
+            box.className = 'card';
+            box.style.gridColumn = '1 / -1';
+            $('sciGrid').prepend(box);
+          }
+          if (box) {
+            const carts = r.data.cartuchos || [];
+            const eevee = r.data.eevee || {};
+            box.innerHTML = `<div class="set-row"><div><div class="set-lbl">Mako Lab · Omni-Evolution G3.5 (${carts.length} domínios .axed75)</div><div class="set-desc">Agenda semanal 168 h · RAM teto ≤ ${escapeHtml(String(r.data.ram_cap_gib || 3.1))} GiB · Portão EEVEE: ${escapeHtml(String(eevee.status || 'ativo'))}</div></div><span class="count-pill" style="border-color:var(--green);">0-MUL · 0 Descarte</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${carts.map(c => `<span class="count-pill" title="${escapeHtml(c.pipeline || '')}">${escapeHtml(c.id || c.nome)} · ${escapeHtml(String(c.kib || 149.7))} KiB</span>`).join('')}</div>`;
+          }
+        }
+      } catch (e) {}
     }
 
     function renderPlugins(f) {
@@ -5550,23 +5848,26 @@ portal MakoStudio {
         $('esArts').onchange = async (e) => { backendSettings.sidebar_artefatos_recentes = e.target.checked; cfg.showRecentArts = e.target.checked; applyCfg(); await patchSettings({ sidebar_artefatos_recentes: e.target.checked }); };
       });
     }
-    function openTabbedModal(title, tabs) {
+    function openTabbedModal(title, tabs, onTabRender) {
       let cur = tabs[0][0];
       const box = $('modalBox');
       box.className = 'modal-box is-row'; box.style.width = '';
       const draw = () => {
+        const curTab = tabs.find(t => t[0] === cur) || tabs[0];
+        const bodyHtml = typeof curTab[2] === 'function' ? curTab[2]() : curTab[2];
         box.innerHTML = `
           <div style="width:210px;flex:0 0 210px;background:#10100F;border-right:1px solid var(--border-subtle);padding:14px 10px;display:flex;flex-direction:column;gap:2px;">
             <div style="font-size:14px;font-weight:500;padding:4px 10px 10px;">${escapeHtml(title)}</div>
             ${tabs.map(([id, l]) => `<button class="snav-btn ${cur===id?'is-active':''}" data-tm="${id}">${escapeHtml(l)}</button>`).join('')}
           </div>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
-            <div class="modal-head"><span style="font-weight:500;">${escapeHtml(tabs.find(t => t[0]===cur)[1])}</span><button class="icon-btn" id="tmCls">×</button></div>
-            <div class="modal-body">${tabs.find(t => t[0]===cur)[2]}</div>
+            <div class="modal-head"><span style="font-weight:500;">${escapeHtml(curTab[1])}</span><button class="icon-btn" id="tmCls">×</button></div>
+            <div class="modal-body">${bodyHtml}</div>
           </div>`;
         box.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { cur = b.dataset.tm; draw(); });
         $('tmCls').onclick = closeModal;
-        if (typeof tabs._after === 'function') tabs._after(cur);
+        if (typeof onTabRender === 'function') onTabRender(cur, box);
+        if (typeof tabs._after === 'function') tabs._after(cur, box);
       };
       draw();
       $('modalBg').classList.add('is-open');
@@ -5758,96 +6059,25 @@ portal MakoStudio {
         <div class="set-row"><span>Atalhos de teclado</span><span class="core-badge">Ctrl+/</span></div>
       </div>`, 440);
 
-      let cachedUpdateInfo = null;
-      async function runOneClickUpdate(statusEl) {
-        if (statusEl) statusEl.textContent = 'Baixando instalador oficial, verificando SHA-256 e preparando reinício automático...';
-        showToast('Baixando e verificando atualização (SHA-256)...');
-        const r = await API.post('/api/update/apply', {});
-        const d = r.data || {};
-        const msg = d.mensagem || (r.ok ? 'Atualização agendada! O Mako Studio vai reiniciar automaticamente.' : 'Não foi possível aplicar a atualização.');
-        if (statusEl) statusEl.textContent = msg;
-        showToast(msg);
-        return d;
-      }
-      async function openUpdateModal(preloaded) {
-        let d = preloaded;
-        if (!d) {
-          const r = await API.get('/api/update/check');
-          d = (r.data && r.data.info) ? r.data.info : (r.data || {});
-        }
-        cachedUpdateInfo = d;
-        const atual = d.atual || '0.7.4';
-        const ultima = d.ultima || atual;
-        const nova = (d.nova === true || d.nova === 'true');
-        const langs = [
-          ['pt', 'PT-BR', d.notas_pt || ''],
-          ['en', 'EN', d.notas_en || ''],
-          ['zh', '中文', d.notas_zh || ''],
-          ['ja', '日本語', d.notas_ja || '']
-        ];
-        let curLang = 'pt';
-        const renderNote = () => {
-          const found = langs.find(x => x[0] === curLang) || langs[0];
-          const el = $('updNotesPre');
-          if (el) el.textContent = (found[2] || 'Sem notas disponíveis offline.').slice(0, 4000);
-          document.querySelectorAll('[data-ul]').forEach(b => b.classList.toggle('is-active', b.dataset.ul === curLang));
+      // C03 + A02: funcoes de update promovidas para escopo de modulo
+      if ($('btnMobileMenu')) {
+        $('btnMobileMenu').onclick = () => {
+          $('sidebar').classList.toggle('is-mobile-open');
+          if ($('sbBackdrop')) $('sbBackdrop').classList.toggle('is-visible', $('sidebar').classList.contains('is-mobile-open'));
         };
-        openModal(nova ? `Atualização disponível · ${ultima}` : `Mako Studio · v${atual}`, `
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <div class="card" style="padding:12px 14px;">
-              <div class="set-row">
-                <div>
-                  <div class="set-lbl">${nova ? `v${escapeHtml(atual)} → ${escapeHtml(ultima)}` : `v${escapeHtml(atual)} (atualizado)`}</div>
-                  <div class="set-desc" id="updStatusTxt">${escapeHtml(d.mensagem || 'Verificação criptográfica SHA-256 + atualização direta pela interface.')}</div>
-                </div>
-                <span class="count-pill" style="${nova ? 'border-color:var(--accent);color:var(--accent);' : ''}">${nova ? 'Nova' : escapeHtml(d.status || 'OK')}</span>
-              </div>
-              <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
-                ${nova ? '<button class="btn-primary-white" id="btnUpdNow">Atualizar agora (1 clique)</button>' : ''}
-                <button class="btn-outline" id="btnUpdRecheck">Verificar novamente</button>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="set-desc">Notas da release</span>
-              <div class="seg">${langs.map(([id, lbl]) => `<button data-ul="${id}" class="${id==='pt'?'is-active':''}">${lbl}</button>`).join('')}</div>
-            </div>
-            <pre id="updNotesPre" class="code-preview-box" style="white-space:pre-wrap;max-height:260px;overflow:auto;font-family:var(--font-ui);font-size:12.5px;"></pre>
-          </div>`, 580, () => {
-          renderNote();
-          $('modalBox').querySelectorAll('[data-ul]').forEach(b => b.onclick = () => { curLang = b.dataset.ul; renderNote(); });
-          if ($('btnUpdNow')) $('btnUpdNow').onclick = async () => {
-            $('btnUpdNow').disabled = true;
-            await runOneClickUpdate($('updStatusTxt'));
-            $('btnUpdNow').disabled = false;
-          };
-          if ($('btnUpdRecheck')) $('btnUpdRecheck').onclick = async () => {
-            if ($('updStatusTxt')) $('updStatusTxt').textContent = 'Verificando GitHub Releases...';
-            const r2 = await API.get('/api/update/check');
-            const d2 = (r2.data && r2.data.info) ? r2.data.info : (r2.data || {});
-            openUpdateModal(d2);
-          };
-        });
       }
-      async function checkUpdatesInBackground() {
-        try {
-          const r = await API.get('/api/update/check');
-          const d = (r.data && r.data.info) ? r.data.info : (r.data || {});
-          cachedUpdateInfo = d;
-          const nova = (d.nova === true || d.nova === 'true');
-          const pill = $('btnUpdatePill');
-          if (pill && nova) {
-            if ($('lblUpdatePill')) $('lblUpdatePill').textContent = `Nova versão ${d.ultima || ''}`;
-            pill.style.display = 'flex';
-            pill.onclick = () => openUpdateModal(d);
-          }
-        } catch (e) {}
+      if ($('sbBackdrop')) {
+        $('sbBackdrop').onclick = () => {
+          $('sidebar').classList.remove('is-mobile-open');
+          $('sbBackdrop').classList.remove('is-visible');
+        };
       }
 
       $('btnProfileMenu').onclick = (e) => {
         e.stopPropagation();
         const email = backendAccount.email || 'samuel@local.axia';
         openPortal(e.currentTarget, [
-          { t: email, s: 'Mako Studio v0.7.4 · ' + (backendAccount.tipo === 'google' ? 'Conta Google' : 'Conta local') + ' · 200 MiB' },
+          { t: email, s: 'Mako Studio v0.7.5 · ' + (backendAccount.tipo === 'google' ? 'Conta Google' : 'Conta local') + ' · ' + cfg.ramCap + ' MiB' },
           { div: true },
           { t: 'Configurações', r: 'Ctrl+,', fn: () => navigate('settings', { sec: 'general' }) },
           { t: 'Uso & Motor local', fn: () => navigate('settings', { sec: 'engine' }) },
@@ -5879,8 +6109,13 @@ portal MakoStudio {
         ]);
       };
 
-      const toggleIncognito = () => {
+      const toggleIncognito = async () => {
         incognito = !incognito;
+        if (incognito) {
+          activeSessionId = '';
+          chatMsgs = [];
+          await API.post('/api/new_session', {}, { silent: true }).catch(() => {});
+        }
         $('appShell').classList.toggle('is-incognito', incognito);
         $('btnIncognito').classList.toggle('is-active', incognito);
         if ($('incognitoNotice')) $('incognitoNotice').classList.toggle('is-visible', incognito);
@@ -5889,10 +6124,29 @@ portal MakoStudio {
           if (incognito) $('heroGreeting').textContent = 'Você está no modo anônimo';
           else applyCfg();
         }
-        showToast(incognito ? 'Modo anônimo ativo (fora do histórico)' : 'Modo anônimo desativado');
+        showToast(incognito ? 'Modo anônimo ativo (zero gravação em disco)' : 'Modo anônimo desativado');
       };
       $('btnIncognito').onclick = toggleIncognito;
-      $('btnShare').onclick = () => { copyText(location.href); showToast('Link local copiado: ' + location.href); };
+      $('btnShare').onclick = () => {
+        // M07: exportar transcricao (.md / .html autocontido) em vez de copiar URL loopback inutil
+        const msgs = (curRoute === 'orchestrator' ? orchMsgs : chatMsgs) || [];
+        const md = msgs.length
+          ? msgs.map(m => `### ${m.role === 'user' ? 'Você' : 'Mako'}\n\n${m.text || ''}\n`).join('\n---\n\n')
+          : '# Mako Studio\n\nNenhuma mensagem na conversa atual.';
+        const htmlDoc = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Transcrição Mako Studio</title><style>body{background:#141413;color:#F0EEE6;font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;line-height:1.6}pre{background:#1e1e1c;padding:12px;border-radius:8px;overflow:auto}</style></head><body><h1>Transcrição · Mako Studio</h1><pre>${escapeHtml(md)}</pre></body></html>`;
+        openModal('Exportar transcrição', `<div style="display:flex;flex-direction:column;gap:12px;">
+          <p class="set-desc">Exporte a conversa atual em Markdown ou HTML autocontido (${msgs.length} mensagem(ns)).</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary-white" id="shCopyMd">Copiar Markdown (.md)</button>
+            <button class="btn-outline" id="shDlMd">Baixar .md</button>
+            <button class="btn-outline" id="shDlHtml">Baixar .html autocontido</button>
+          </div>
+        </div>`, 460, () => {
+          $('shCopyMd').onclick = () => { copyText(md); closeModal(); showToast('Transcrição Markdown copiada'); };
+          $('shDlMd').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' })); a.download = 'mako_transcricao.md'; a.click(); closeModal(); showToast('Arquivo .md exportado'); };
+          $('shDlHtml').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' })); a.download = 'mako_transcricao.html'; a.click(); closeModal(); showToast('Arquivo .html exportado'); };
+        });
+      };
       $('btnToggleRightDrawer').onclick = () => {
         if ($('rightDrawer').classList.contains('is-open')) $('rightDrawer').classList.remove('is-open');
         else openDrawer('threads');
@@ -5947,7 +6201,7 @@ portal MakoStudio {
             ev.stopPropagation(); closePortals();
             if (!b.dataset.ppid) { $('lblProj').textContent = 'Projeto'; return; }
             $('lblProj').textContent = (b.dataset.ppname || 'Projeto').slice(0, 22);
-            navigate('orchestrator');
+            selectAndOpenProject(b.dataset.ppid);
           });
         };
         fill('');
@@ -5964,8 +6218,8 @@ portal MakoStudio {
         openPortal(e.currentTarget, [
           { t: 'Modo de permissão', s: 'Controle como o Mako usa ferramentas locais' },
           { div: true },
-          { t: 'Manual', s: 'O Mako pergunta antes de usar novas ferramentas ou abrir sites.', active: cfg.permMode === 'Manual', r: cfg.permMode === 'Manual' ? '✓' : '', fn: async () => { cfg.permMode = 'Manual'; applyCfg(); await patchSettings({ human_in_the_loop: true }); } },
-          { t: 'Automático', s: 'Opera de forma autônoma e faz pausas se algo parecer inseguro.', active: cfg.permMode === 'Automático', r: cfg.permMode === 'Automático' ? '✓' : '', fn: async () => { cfg.permMode = 'Automático'; applyCfg(); await patchSettings({ human_in_the_loop: false }); } }
+          { t: 'Manual', s: 'O Mako pergunta antes de usar novas ferramentas ou abrir sites.', active: cfg.permMode === 'Manual', r: cfg.permMode === 'Manual' ? '✓' : '', fn: async () => { cfg.permMode = 'Manual'; applyCfg(); await patchSettings({ human_in_the_loop: true }); showToast('Permissão: Manual (HITL ativo)'); } },
+          { t: 'Automático', s: 'Opera de forma autônoma e faz pausas se algo parecer inseguro.', active: cfg.permMode === 'Automático', r: cfg.permMode === 'Automático' ? '✓' : '', fn: async () => { cfg.permMode = 'Automático'; applyCfg(); await patchSettings({ human_in_the_loop: false }); showToast('Permissão: Automático'); } }
         ], { above: true, alignRight: true });
       };
 
@@ -5984,18 +6238,32 @@ portal MakoStudio {
         }
       };
 
-      $('btnProjSettings').onclick = () => openTabbedModal('Configurações do projeto', [
-        ['g', 'Geral', `<div class="card"><div class="set-row"><span class="set-lbl">Modelo padrão das Threads</span><span class="count-pill">${escapeHtml(cfg.model)} · ${escapeHtml(cfg.effort)}</span></div><div class="set-row"><span class="set-lbl">Máquina alvo (Axia-Mesh)</span><span class="count-pill">${escapeHtml(cfg.machineId)}</span></div></div>`],
-        ['n', 'Notificações', `<div class="card"><div class="set-row"><span class="set-lbl">Alertar quando "Precisa de você"</span><span class="count-pill">${backendSettings.ui_mobile_notif !== false ? 'Ativo' : 'Desligado'}</span></div></div>`],
-        ['m', 'Memória', `<div class="card"><div class="set-lbl">Instruções compartilhadas entre threads (backend)</div><textarea class="input-ctrl" id="psInstr" rows="4" style="margin-top:8px;">${escapeHtml((contextData && contextData.instrucoes) || '')}</textarea><button class="btn-accent" id="psSaveInstr" style="align-self:flex-end;">Salvar</button></div>`],
-        ['e', 'Ambiente', `<div class="card"><div class="set-lbl">Pastas indexadas no Verbatim-Δ</div><p class="set-desc">${escapeHtml(((contextData && contextData.pastas) || []).join(' · ') || '—')}</p></div>`],
-        ['u', 'Uso', `<div class="card"><div class="set-lbl">Execução local · RAM ${escapeHtml(String(cfg.ramCap))} MiB · ${escapeHtml(String(cfg.threadsCap))} threads</div><p class="set-desc">${threads.length + resolvedThreads.length} thread(s) no Projeto Axia.</p></div>`],
-        ['a', 'Avançada', `<div class="card"><button class="btn-outline" id="psPauseThreads">Pausar auto-continuação das threads</button></div>`]
-      ]);
-      setTimeout(() => {
-        if ($('psSaveInstr')) $('psSaveInstr').onclick = async () => { const r = await API.patch('/api/projects/proj_axia/context', { instrucoes: $('psInstr').value }); if (r.ok) { if (contextData) contextData.instrucoes = r.data.instrucoes; showToast('Instruções salvas'); } else showToast('Falha ao salvar'); };
-        if ($('psPauseThreads')) $('psPauseThreads').onclick = async () => { await patchSettings({ auto_continuacao: false }); showToast('Auto-continuação pausada no backend'); };
-      }, 30);
+      $('btnProjSettings').onclick = () => {
+        const pObj = getActiveProjectObj();
+        const pid = (pObj && pObj.id) || activeProjectId || 'proj_axia';
+        openTabbedModal('Configurações · ' + ((pObj && pObj.nome) || 'Projeto'), [
+          ['g', 'Geral', () => `<div class="card"><div class="set-row"><span class="set-lbl">Modelo padrão das Threads</span><span class="count-pill">${escapeHtml(cfg.model)} · ${escapeHtml(cfg.effort)}</span></div><div class="set-row"><span class="set-lbl">Máquina alvo (Axia-Mesh)</span><span class="count-pill">${escapeHtml(cfg.machineId)}</span></div></div>`],
+          ['n', 'Notificações', () => `<div class="card"><div class="set-row"><span class="set-lbl">Alertar quando "Precisa de você"</span><span class="count-pill">${backendSettings.ui_mobile_notif !== false ? 'Ativo' : 'Desligado'}</span></div></div>`],
+          ['m', 'Memória', () => `<div class="card"><div class="set-lbl">Instruções compartilhadas entre threads (backend)</div><textarea class="input-ctrl" id="psInstr" rows="4" style="margin-top:8px;">${escapeHtml((contextData && contextData.instrucoes) || '')}</textarea><button class="btn-accent" id="psSaveInstr" style="align-self:flex-end;">Salvar</button></div>`],
+          ['e', 'Ambiente', () => `<div class="card"><div class="set-lbl">Pastas indexadas no Verbatim-Δ</div><p class="set-desc">${escapeHtml(((contextData && contextData.pastas) || []).join(' · ') || '—')}</p></div>`],
+          ['u', 'Uso', () => `<div class="card"><div class="set-lbl">Execução local · RAM ${escapeHtml(String(cfg.ramCap))} MiB · ${escapeHtml(String(cfg.threadsCap))} threads</div><p class="set-desc">${threads.length + resolvedThreads.length} thread(s) em ${escapeHtml((pObj && pObj.nome) || pid)}.</p></div>`],
+          ['a', 'Avançada', () => `<div class="card"><button class="btn-outline" id="psPauseThreads">Pausar auto-continuação das threads</button></div>`]
+        ], (tabId) => {
+          if (tabId === 'm' && $('psSaveInstr')) {
+            $('psSaveInstr').onclick = async () => {
+              const r = await API.patch('/api/projects/' + encodeURIComponent(pid) + '/context', { instrucoes: $('psInstr').value });
+              if (r.ok && r.data && r.data.ok) { if (contextData) contextData.instrucoes = r.data.instrucoes; showToast('Instruções salvas'); }
+              else showToast('Falha ao salvar: ' + ((r.data && r.data.erro) || 'erro'));
+            };
+          }
+          if (tabId === 'a' && $('psPauseThreads')) {
+            $('psPauseThreads').onclick = async () => {
+              await patchSettings({ auto_continuacao: false });
+              showToast('Auto-continuação pausada no backend');
+            };
+          }
+        });
+      };
 
       $('btnDuetCloseHero').onclick = () => $('duetOverlay').classList.remove('is-open');
       $('btnDuetBackStudio').onclick = () => $('duetOverlay').classList.remove('is-open');
@@ -6026,7 +6294,12 @@ portal MakoStudio {
       document.querySelectorAll('#sciTabs [data-st]').forEach(b => b.onclick = () => { sciTab = b.dataset.st; renderScience(); });
       if ($('plugFilter')) $('plugFilter').oninput = (e) => { plugQuery = e.target.value || ''; renderPlugins(plugTab); };
       if ($('recentsFilter')) $('recentsFilter').oninput = (e) => { recentsQuery = e.target.value || ''; renderRecentsFull(); };
-      if ($('btnSciActivate')) $('btnSciActivate').onclick = async () => { await patchSettings({ ui_science_ativa: true }); showToast('Mako Ciência ativada e persistida'); };
+      if ($('btnSciActivate')) $('btnSciActivate').onclick = async () => {
+        const nextVal = !(backendSettings && backendSettings.ui_science_ativa);
+        await patchSettings({ ui_science_ativa: nextVal });
+        showToast(nextVal ? 'Mako Ciência ativada e persistida' : 'Mako Ciência pausada');
+        renderScience();
+      };
       $('btnNewProject').onclick = () => openModal('Novo projeto', `
         <div style="display:flex;flex-direction:column;gap:10px;"><input class="input-ctrl" id="npName" placeholder="Nome do projeto" /><textarea class="input-ctrl" id="npDesc" rows="2" placeholder="Descrição"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="npCancel">Cancelar</button><button class="btn-accent" id="npOk">Criar</button></div></div>`, 440, () => {
         $('npCancel').onclick = closeModal;
@@ -6040,20 +6313,39 @@ portal MakoStudio {
           } else showToast('Projeto: ' + ((r.data && r.data.erro) || 'falha'));
         };
       });
-      $('btnDelRecents').onclick = async () => {
+      $('btnDelRecents').onclick = () => {
         const ids = [...document.querySelectorAll('.rchk:checked')].map(c => c.value);
         if (!ids.length) { showToast('Selecione ao menos uma conversa'); return; }
-        let ok = 0;
-        for (const id of ids) { const r = await API.post('/api/session/delete', { sessao_id: id }); if (r.ok) ok++; }
-        await loadConversations(); renderRecentsFull();
-        showToast(`${ok} conversa(s) removida(s) do backend`);
+        openModal('Excluir conversas selecionadas', `<div style="display:flex;flex-direction:column;gap:12px;"><p class="set-desc">Tem certeza que deseja excluir <b>${ids.length}</b> conversa(s) selecionada(s)? Esta ação não pode ser desfeita.</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn-outline" id="delBulkCancel">Cancelar</button><button class="btn-outline" id="delBulkOk" style="border-color:var(--red);color:var(--red);">Excluir ${ids.length} conversa(s)</button></div></div>`, 420, () => {
+          $('delBulkCancel').onclick = closeModal;
+          $('delBulkOk').onclick = async () => {
+            closeModal();
+            let ok = 0;
+            for (const id of ids) { const r = await API.post('/api/session/delete', { sessao_id: id }); if (r.ok) ok++; }
+            await loadConversations(); renderRecentsFull();
+            showToast(`${ok} conversa(s) removida(s) do backend`);
+          };
+        });
       };
 
       // telas secundárias: filtros, abas e ações reais (sem data-toast falso)
       const sciSwitches = document.querySelectorAll('#view-science .switch input');
       sciSwitches.forEach((sw, i) => { sw.onchange = async () => { await patchSettings({ ['ui_science_opt_' + i]: sw.checked }); showToast('Preferência de Ciência salva'); }; });
       if ($('btnPlugAdd')) {
-        $('btnPlugAdd').onclick = () => openModal('Adicionar plugin .ax verificado', `<div class="card"><p class="set-desc">Plugins oficiais ficam em <code>mako/plugins/*.ax</code> e são verificados por <code>axia check</code> antes de carregar no registro modular.</p><div class="set-row"><span class="set-lbl">Módulos ativos no registro.ax</span><span class="count-pill">${(backendModules || []).length}</span></div><button class="btn-accent" id="plugReload" style="align-self:flex-end;">Recarregar módulos verificados</button></div>`, 480, () => { $('plugReload').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados do backend'); closeModal(); } else showToast('Falha ao recarregar módulos'); }; });
+        $('btnPlugAdd').onclick = () => openModal('Módulos .ax & Conectores', `<div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card"><div class="set-lbl">Validar e carregar arquivo .ax</div><p class="set-desc">Escolha um módulo <code>.ax</code> local para ingestão e validação sintática.</p><input type="file" id="plugAxFile" accept=".ax" class="input-ctrl" /><div id="plugAxOut" class="set-desc"></div></div>
+          <div class="card"><div class="set-row"><span class="set-lbl">Módulos ativos no registro.ax</span><span class="count-pill">${(backendModules || []).length}</span></div><button class="btn-accent" id="plugReload" style="align-self:flex-end;">Recarregar módulos verificados</button></div>
+        </div>`, 500, () => {
+          if ($('plugAxFile')) $('plugAxFile').onchange = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const b64 = await fileToDataURL(f);
+            const r = await API.post('/api/files/ingest', { nome: f.name, tipo: 'text/plain', conteudo_base64: b64 });
+            $('plugAxOut').textContent = (r.ok && r.data && r.data.ok) ? (`Arquivo ${f.name} verificado (${r.data.caracteres || 0} chars · BLAKE3 ${String(r.data.blake3 || '').slice(0, 10)}…)`) : ('Falha: ' + ((r.data && r.data.erro) || 'erro'));
+            showToast((r.ok && r.data && r.data.ok) ? ('Plugin ' + f.name + ' verificado') : 'Falha ao verificar plugin');
+          };
+          $('plugReload').onclick = async () => { const r = await API.get('/api/modules'); if (r.ok && r.data) { backendModules = r.data.modulos || []; showToast('Módulos recarregados do backend'); renderPlugins(plugTab); closeModal(); } else showToast('Falha ao recarregar módulos'); };
+        });
       }
 
       $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
@@ -6097,12 +6389,20 @@ portal MakoStudio {
       renderHomeArtifacts();
       renderChips();
       const path0 = location.pathname || '/';
-      if (path0.startsWith('/settings')) {
-        const sec0 = path0.split('/')[2] || 'general';
-        navigate('settings', { sec: SETTINGS_SECS.some(x => x[0] === sec0) ? sec0 : 'general' });
+      if (!_userNavigated) {
+        if (path0.startsWith('/settings')) {
+          const sec0 = path0.split('/')[2] || 'general';
+          navigate('settings', { sec: SETTINGS_SECS.some(x => x[0] === sec0) ? sec0 : 'general', fromBoot: true });
+        } else {
+          applyCfg();
+          navigate('new', { fromBoot: true });
+        }
       } else {
         applyCfg();
-        navigate('new');
+      }
+      // B07: exibir btnMic somente se SpeechRecognition existir neste host
+      if ($('btnMic') && (window.SpeechRecognition || window.webkitSpeechRecognition)) {
+        $('btnMic').style.display = 'inline-flex';
       }
       // Checagem silenciosa de atualizações em background (sem travar inicialização)
       setTimeout(() => { checkUpdatesInBackground(); }, 1800);
@@ -7400,16 +7700,35 @@ portal MakoStudio {
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
 
+    .mobile-menu-btn { display: none; }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 44; }
+    .sb-backdrop.is-visible { display: block; }
     @media (max-width: 960px) {
-      .right-drawer.is-open { position: fixed; right: 0; top: var(--topbar-h); bottom: 0; width: min(420px, 92vw); }
-      .duet-tasks-drawer.is-open { position: fixed; right: 0; top: 0; bottom: 0; width: min(419px, 92vw); }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 45; width: min(288px, 84vw); transform: translate3d(-105%, 0, 0); transition: transform 180ms var(--ease-out); }
+      .sidebar.is-mobile-open { transform: translate3d(0, 0, 0); }
+      .main-col { width: 100%; min-width: 0; flex: 1 1 100%; }
+      .right-drawer.is-open { position: fixed; right: 0; top: var(--topbar-h); bottom: 0; width: min(420px, 92vw); z-index: 46; }
+      .duet-tasks-drawer.is-open { position: fixed; right: 0; top: 0; bottom: 0; width: min(419px, 92vw); z-index: 46; }
       .art-grid-3, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .duet-hero-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 820px) {
+      .stage-row { flex-direction: column; min-width: 0; }
+      .settings-layout, .settings-shell { flex-direction: column !important; gap: 12px !important; padding: 12px !important; }
+      .settings-nav, #settingsSubNav { width: 100% !important; max-width: 100% !important; flex: 0 0 auto !important; flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto !important; padding: 4px 2px 8px !important; position: static !important; }
+      #settingsSubNav .snav-btn { white-space: nowrap; flex: 0 0 auto; }
+      .settings-main, #settingsMainCol { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+      .topbar { padding: 0 10px; gap: 6px; overflow: hidden; }
+      .tb-left, .tb-right { min-width: 0; gap: 4px; }
+      .core-badge { display: none; }
+      #sharedComposer, .composer-card, .home-center { width: 100% !important; max-width: min(660px, 96vw) !important; }
+      .home-scroll, .chat-scroll, .page-scroll { padding-left: 10px !important; padding-right: 10px !important; }
+      .card, .set-row { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+    }
     @media (max-width: 680px) {
       .art-grid-3, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .settings-layout { flex-direction: column; }
-      .settings-nav { width: 100%; flex: 0 0 auto; flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
+      .mesh-pill span:not(.dot-green) { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
   
     """;
@@ -7468,7 +7787,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     visao MakoStudio() {
         coluna(classe="app-shell") {
-            texto(conteudo="Mako Studio v0.7.4 - Axia Gen-6", classe="sr-only");
+            texto(conteudo="Mako Studio v0.7.5 - Axia Gen-6", classe="sr-only");
         }
     }
 }

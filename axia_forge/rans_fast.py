@@ -19,14 +19,18 @@ def build_rans_fast(force: bool = False) -> str:
     global _LIB
     if _LIB is not None and not force:
         return str(BUILD / LIB_NAME)
-    BUILD.mkdir(parents=True, exist_ok=True)
+    from axia_native import dll_loader as DL
+
     lib = BUILD / LIB_NAME
-    if force or not lib.exists() or lib.stat().st_mtime < CSRC.stat().st_mtime:
-        py = sys.executable
-        r = subprocess.run([py, "-m", "ziglang", "cc", "-O3", "-march=native", "-shared",
-                            "-o", str(lib), str(CSRC)], capture_output=True, text=True)
-        if r.returncode != 0:
-            raise RuntimeError("falha ao compilar rANS C: " + (r.stderr or "")[-500:])
+    stamp = BUILD / "rans_exact.sha256"
+    ok_reuse, _ = DL.can_reuse_packaged_dll(
+        lib, [CSRC], stamp_path=stamp, key="rans_exact", force=force,
+    )
+    if not ok_reuse:
+        cc = DL.require_zig_cc("rans_exact")
+        BUILD.mkdir(parents=True, exist_ok=True)
+        DL.run_cc([*cc, "-O3", "-march=native", "-shared", "-o", str(lib), str(CSRC)])
+        stamp.write_text(DL.normalized_source_hash([CSRC]), encoding="utf-8", newline="\n")
     libc = ctypes.CDLL(str(lib))
     libc.axia_rans_encode_core.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int,
                                            ctypes.c_char_p, ctypes.c_size_t]

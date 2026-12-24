@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version 0.3.0-alpha
 # Saida padrao: dist\Axia-Mako-Setup-v<Version>.exe (dist/ e ignorado pelo git)
 param(
-    [string]$Version = "0.7.4",
+    [string]$Version = "0.7.5",
     [string]$OutFile = "",
     [string]$InstallDir = "",
     [string]$HotDir = "",
@@ -47,7 +47,9 @@ if (-not $SkipPip) {
     if ($LASTEXITCODE -ne 0) { throw "pip falhou no pywebview" }
 }
 
-Write-Host "[3/7] Copiando Axia + Mako Studio para o payload..."
+Write-Host "[3/7] Pre-compilando DLLs nativas + manifesto SHA-256 e copiando Axia + Mako Studio..."
+& $Py (Join-Path $Root "scripts\build_all_native_dlls.py")
+if ($LASTEXITCODE -ne 0) { throw "falha ao pre-compilar DLLs nativas da Axia" }
 function Copy-AppDir {
     param([string]$Name, [string[]]$ExcludeDirs)
     $src = Join-Path $Root $Name

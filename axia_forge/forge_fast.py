@@ -38,19 +38,21 @@ def build_forge_fast(force: bool = False) -> Optional[ctypes.CDLL]:
     if _UNAVAILABLE and not force:
         return None
     try:
-        BUILD.mkdir(parents=True, exist_ok=True)
+        from axia_native import dll_loader as DL
+
         lib = BUILD / LIB_NAME
-        if force or not lib.exists() or lib.stat().st_mtime < CSRC.stat().st_mtime:
-            py = sys.executable
-            cflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
-            r = subprocess.run(
-                [py, "-m", "ziglang", "cc", "-O3", "-mavx2", "-mfma", "-mf16c", "-shared",
-                 "-o", str(lib), str(CSRC)],
-                capture_output=True, text=True, creationflags=cflags,
-            )
-            if r.returncode != 0:
+        stamp = BUILD / "forge_fast.sha256"
+        ok_reuse, _ = DL.can_reuse_packaged_dll(
+            lib, [CSRC], stamp_path=stamp, key="forge_fast", force=force,
+        )
+        if not ok_reuse:
+            cc = DL.has_zig_compiler()
+            if cc is None:
                 _UNAVAILABLE = True
                 return None
+            BUILD.mkdir(parents=True, exist_ok=True)
+            DL.run_cc([*cc, "-O3", "-mavx2", "-mfma", "-mf16c", "-shared", "-o", str(lib), str(CSRC)])
+            stamp.write_text(DL.normalized_source_hash([CSRC]), encoding="utf-8", newline="\n")
         libc = ctypes.CDLL(str(lib))
         libc.axia_forward_attnres_chunk.argtypes = [
             ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t,

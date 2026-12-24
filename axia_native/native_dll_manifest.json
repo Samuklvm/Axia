@@ -1,0 +1,136 @@
+{
+  "entries": {
+    "axia_cic3_dsp_avx2": {
+      "asm_rel": "axia_engine/build/fluxoav/axia_cic3_dsp_avx2.s",
+      "dll_bytes": 224256,
+      "dll_rel": "axia_engine/build/fluxoav/axia_cic3_dsp_avx2.dll",
+      "dll_sha256": "3155a1e75d6203e54d8011c0d726064b1b04dc6b67447bfd74231a54845d9faa",
+      "key": "axia_cic3_dsp_avx2",
+      "src_sha256": "3ff3601644f75cca05187537f2b0f07cfb4d2fe1f122549c3837b8eca321d197",
+      "stamp_rel": "axia_engine/build/fluxoav/axia_cic3_dsp_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_engine_avx2": {
+      "asm_rel": "axia_engine/build/axia_engine_avx2.s",
+      "dll_bytes": 229376,
+      "dll_rel": "axia_engine/build/axia_engine_avx2.dll",
+      "dll_sha256": "99ba109ede3e6c3bdaa4a727c0c8abc39869c6281c9fa0532cb449a6c92defe1",
+      "key": "axia_engine_avx2",
+      "src_sha256": "f27e0837f7fd690a354f8d36cbf4f52620e4bb356e8e7212de6afe2a5770843c",
+      "stamp_rel": "axia_engine/build/axia_engine_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_gen6_avx2": {
+      "asm_rel": "axia_engine/build/gen6/axia_gen6_avx2.s",
+      "dll_bytes": 224768,
+      "dll_rel": "axia_engine/build/gen6/axia_gen6_avx2.dll",
+      "dll_sha256": "456912f798a621158c5da1acd82a9686828db3e3e6268171ee03786033376d38",
+      "key": "axia_gen6_avx2",
+      "src_sha256": "1276916eecc4901745003ff57571965929856a21a9e9cc6cac4ec283a54ca568",
+      "stamp_rel": "axia_engine/build/gen6/axia_gen6_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_hyper_forge": {
+      "asm_rel": null,
+      "dll_bytes": 252928,
+      "dll_rel": "axia_forge/build/hyper_forge/axia_hyper_forge.dll",
+      "dll_sha256": "f49866a88690a88edef0dd6bd969d4a72319d901b6af38e5cb7401db1f9bbb68",
+      "key": "axia_hyper_forge",
+      "src_sha256": "4331825a4688d4b3da4744ab07d884dd45a7656230e82e655003a5c96d4f986a",
+      "stamp_rel": "axia_forge/build/hyper_forge/axia_hyper_forge.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_mx4_avx2": {
+      "asm_rel": "axia_engine/build/mx4/axia_mx4_avx2.s",
+      "dll_bytes": 231424,
+      "dll_rel": "axia_engine/build/mx4/axia_mx4_avx2.dll",
+      "dll_sha256": "9da76a8e76f56d0a1e0a9c9f2e43c9eadc2de304eb20231fdec916fa3a4c6a9e",
+      "key": "axia_mx4_avx2",
+      "src_sha256": "1452f1deb8957970c5552c297b12b3bff2e810c3a16019a0213ab5aeb5070e79",
+      "stamp_rel": "axia_engine/build/mx4/axia_mx4_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_mx6_tcsd_avx2": {
+      "asm_rel": "axia_engine/build/mx6/axia_mx6_tcsd_avx2.s",
+      "dll_bytes": 227840,
+      "dll_rel": "axia_engine/build/mx6/axia_mx6_tcsd_avx2.dll",
+      "dll_sha256": "47bb78866b5bdf032c8fc9718f4a655e3287d7ea1d18f7f2d6ed3d94beb64ed4",
+      "key": "axia_mx6_tcsd_avx2",
+      "src_sha256": "6d534b55438ba99ca078776f9e69a920750811f3140e645966e003333e9d5350",
+      "stamp_rel": "axia_engine/build/mx6/axia_mx6_tcsd_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_pqlut16_ref": {
+      "asm_rel": "axia_engine/build/pqlut16/axia_pqlut16_ref.s",
+      "dll_bytes": 222720,
+      "dll_rel": "axia_engine/build/pqlut16/axia_pqlut16_ref.dll",
+      "dll_sha256": "18e325517d633c3871f1c27d993e8f0a84c54f786c5a6848b2a51dee84101838",
+      "key": "axia_pqlut16_ref",
+      "src_sha256": "fafb863664e03332a0fb764ed6fb41a455a3a9db1499678d7ffba7c196cbeae8",
+      "stamp_rel": "axia_engine/build/pqlut16/axia_pqlut16_ref.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_qtpda_avx2": {
+      "asm_rel": "axia_engine/build/qtpda/axia_qtpda_avx2.s",
+      "dll_bytes": 223232,
+      "dll_rel": "axia_engine/build/qtpda/axia_qtpda_avx2.dll",
+      "dll_sha256": "9953a8cac4aaf8b257ddcc06560a52072fab036ff6b787416fd6b6fb49ab9170",
+      "key": "axia_qtpda_avx2",
+      "src_sha256": "190a0579afddac72aee515fff02923a8d858768da9cb59da9b91fc2b2a1a302b",
+      "stamp_rel": "axia_engine/build/qtpda/axia_qtpda_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "axia_uma_wavelut_avx2": {
+      "asm_rel": "axia_engine/build/uma/axia_uma_wavelut_avx2.s",
+      "dll_bytes": 223232,
+      "dll_rel": "axia_engine/build/uma/axia_uma_wavelut_avx2.dll",
+      "dll_sha256": "9176b2d216654b868ccf4960f89ee1fa9d720cf56b6a810910d4b3e0f858f844",
+      "key": "axia_uma_wavelut_avx2",
+      "src_sha256": "e267279f65fae16eaf0afd5fb46e649b06d63bda464ac25024b49c57bc3832a4",
+      "stamp_rel": "axia_engine/build/uma/axia_uma_wavelut_avx2.sha256",
+      "zero_mul_verified": true
+    },
+    "forge_fast": {
+      "asm_rel": null,
+      "dll_bytes": 232960,
+      "dll_rel": "axia_forge/build/forge_fast/forge_fast.dll",
+      "dll_sha256": "1ac6c420e3e2c967d73903e043f31c3f9391f86001f026a207e104637650f451",
+      "key": "forge_fast",
+      "src_sha256": "d010a1d08e2ad7f147b4e24ad21576b77fec4e4c611b1ae87e3ef5218061cd8a",
+      "stamp_rel": "axia_forge/build/forge_fast/forge_fast.sha256",
+      "zero_mul_verified": false
+    },
+    "mako_overdrive_step": {
+      "asm_rel": "axia_engine/build/mako_overdrive/mako_overdrive_step.s",
+      "dll_bytes": 217600,
+      "dll_rel": "axia_engine/build/mako_overdrive/mako_overdrive_step.dll",
+      "dll_sha256": "e88e7dbae58ba86c2bb6a54fbe6795546f81dedde70f43ca3c7dd412b42756c0",
+      "key": "mako_overdrive_step",
+      "src_sha256": "fb7b7b2d5cdc5804e8086e70646f39335973de85ccacd897926b889f052c180e",
+      "stamp_rel": "axia_engine/build/mako_overdrive/mako_overdrive_step.sha256",
+      "zero_mul_verified": true
+    },
+    "polydelta_q24_8": {
+      "asm_rel": "axia_lang/build/polydelta/polydelta_q24_8.s",
+      "dll_bytes": 224768,
+      "dll_rel": "axia_lang/build/polydelta/polydelta_q24_8.dll",
+      "dll_sha256": "48045f83d63f8d998938706e1ebf860df897451e84c8bca8e93325756b58d2a9",
+      "key": "polydelta_q24_8",
+      "src_sha256": "d0eb760229d8d8cc03dac377cac1757784f711da1e774c360b906acac9e5cfb0",
+      "stamp_rel": "axia_lang/build/polydelta/kernel.sha256",
+      "zero_mul_verified": true
+    },
+    "rans_exact": {
+      "asm_rel": null,
+      "dll_bytes": 224768,
+      "dll_rel": "axia_forge/build/rans/rans_exact.dll",
+      "dll_sha256": "a145914e4411686084e49a8a49c2bd953ba066af208139d18e8c309b334881f1",
+      "key": "rans_exact",
+      "src_sha256": "493a14976a83d520ed56db2dd32160393897a8b0ce3c726fa775e8552987f174",
+      "stamp_rel": "axia_forge/build/rans/rans_exact.sha256",
+      "zero_mul_verified": false
+    }
+  },
+  "schema": "axia.native_dll_manifest.v1",
+  "version": 1
+}

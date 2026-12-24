@@ -352,11 +352,38 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 text = "{}"
             try:
                 obj = json.loads(text)
-                self._send_json(200, obj)
+                status = 200
+                if isinstance(obj, dict):
+                    explicit_st = obj.pop("_http_status", None)
+                    if isinstance(explicit_st, int) and 200 <= explicit_st <= 599:
+                        status = explicit_st
+                    elif obj.get("ok") is False:
+                        err_low = str(obj.get("erro", "") or "").lower()
+                        if err_low.startswith("rota desconhecida"):
+                            status = 404
+                        elif "metodo nao permitido" in err_low or "método não permitido" in err_low:
+                            status = 405
+                self._send_json(status, obj)
             except Exception:
                 self._send(200, text.encode("utf-8"), "text/plain; charset=utf-8")
         except Exception as exc:
-            self._send_json(500, {"ok": False, "erro": f"{type(exc).__name__}: {exc}"})
+            # B03: sanitizar excecao (nunca expor stack/caminhos internos nem traceback cru)
+            raw_msg = str(exc or "").strip()
+            low_msg = raw_msg.lower()
+            is_dep = any(k in low_msg for k in ("ziglang", "zig nao encontrado", "compilador nativo", "ffmpeg", "yt-dlp"))
+            clean_msg = (
+                "Recurso nativo temporariamente indisponivel neste ambiente (verifique as DLLs empacotadas)."
+                if is_dep else f"Erro interno ao processar {parsed.path}"
+            )
+            try:
+                sys.stderr.write(f"[portal_server] {method} {parsed.path} -> {type(exc).__name__}: {raw_msg[:300]}\n")
+            except Exception:
+                pass
+            self._send_json(503 if is_dep else 500, {
+                "ok": False,
+                "erro": clean_msg,
+                "codigo": "NATIVE_UNAVAILABLE" if is_dep else "INTERNAL_ERROR",
+            })
 
     def do_GET(self) -> None:  # noqa: N802
         portal: ServidorPortalRuntime = self.server.portal
@@ -415,7 +442,12 @@ class _PortalHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"ok": False, "erro": f"rota desconhecida: {path}"})
 
     def do_PUT(self) -> None:  # noqa: N802
-        self.do_POST()
+        portal: ServidorPortalRuntime = self.server.portal
+        path = urlparse(self.path).path
+        if path.startswith("/api/"):
+            self._handle_api(portal, "PUT")
+        else:
+            self._send_json(405, {"ok": False, "erro": f"metodo nao permitido: PUT {path}"})
 
     def do_PATCH(self) -> None:  # noqa: N802
         portal: ServidorPortalRuntime = self.server.portal

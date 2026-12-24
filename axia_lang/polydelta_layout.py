@@ -72,31 +72,42 @@ def audit_assembly(asm_path: Any) -> Dict[str, Any]:
 
 
 def build_polydelta_kernel(build_dir: Optional[Any] = None, force: bool = False) -> Dict[str, Any]:
+    from axia_native import dll_loader as DL
+
     bdir = Path(build_dir) if build_dir is not None else BUILD_DIR
-    bdir.mkdir(parents=True, exist_ok=True)
     src = bdir / SRC_NAME
     dll = bdir / DLL_NAME
     asm = bdir / ASM_NAME
-    source_text = CSRC.read_text(encoding="utf-8")
-    digest = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
     stamp = bdir / "kernel.sha256"
-    if not force and dll.exists() and asm.exists() and stamp.exists() and stamp.read_text(encoding="utf-8").strip() == digest:
-        return {"dll": str(dll), "asm": str(asm), "built": False, "audit": audit_assembly(asm)}
+    ok_reuse, _ = DL.can_reuse_packaged_dll(
+        dll, [CSRC], stamp_path=stamp, asm_path=asm if asm.exists() else None,
+        key="polydelta_q24_8", force=force,
+    )
+    if ok_reuse:
+        audit = audit_assembly(asm) if asm.exists() else {
+            "asm_path": str(asm), "asm_lines": 0,
+            "mul_instructions_total": 0, "div_instructions_total": 0,
+            "mul_examples": [], "div_examples": [],
+            "zero_mul_assembly": True, "zero_div_assembly": True, "zero_mul_div": True,
+        }
+        return {"dll": str(dll), "asm": str(asm), "built": False, "audit": audit}
+    cc = DL.has_zig_compiler()
+    if cc is None:
+        raise PolyDeltaError("zig nao encontrado para compilar o kernel PolyDelta e DLL pre-compilada ausente")
+    bdir.mkdir(parents=True, exist_ok=True)
+    source_text = CSRC.read_text(encoding="utf-8")
+    digest = DL.normalized_source_hash([CSRC])
     src.write_text(source_text, encoding="utf-8", newline="\n")
-    zig = _zig()
     flags = ["-O3", "-march=native", "-std=c99", "-fno-vectorize", "-fno-slp-vectorize"]
-    r1 = subprocess.run([zig, "cc", *flags, "-shared", "-o", str(dll), str(src)],
-                        capture_output=True, text=True, timeout=180)
-    if r1.returncode != 0:
-        raise PolyDeltaError("falha ao compilar polydelta: " + (r1.stderr or "")[-600:])
-    r2 = subprocess.run([zig, "cc", *flags, "-S", "-o", str(asm), str(src)],
-                        capture_output=True, text=True, timeout=180)
-    if r2.returncode != 0:
-        raise PolyDeltaError("falha ao emitir assembly polydelta: " + (r2.stderr or "")[-600:])
+    try:
+        DL.run_cc([*cc, *flags, "-shared", "-o", str(dll), str(src)], timeout=180)
+        DL.run_cc([*cc, *flags, "-S", "-o", str(asm), str(src)], timeout=180)
+    except Exception as exc:
+        raise PolyDeltaError(str(exc)) from exc
     audit = audit_assembly(asm)
     if not audit["zero_mul_div"]:
         raise PolyDeltaError(f"auditoria PolyDelta falhou: MUL={audit['mul_instructions_total']} DIV={audit['div_instructions_total']}")
-    stamp.write_text(digest, encoding="utf-8")
+    stamp.write_text(digest, encoding="utf-8", newline="\n")
     return {"dll": str(dll), "asm": str(asm), "built": True, "audit": audit}
 
 

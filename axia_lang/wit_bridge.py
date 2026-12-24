@@ -462,9 +462,17 @@ def poliglota_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) 
         from .studio_bridge import forge_status
         from axia_forge.job_manager import start_forge_job
         res = forge_status(workdir)
+        mx4_obj = res.get("mx4") if isinstance(res.get("mx4"), dict) else {}
+        mx4_ok = bool(mx4_obj and not mx4_obj.get("erro") and mx4_obj.get("zero_mul_assembly", True))
+        if isinstance(mx4_obj, dict):
+            mx4_obj["ok"] = mx4_ok
+            res["mx4"] = mx4_obj
         job = start_forge_job(body, workdir)
-        res["gatilho_local"] = {"executado": bool(job.get("started")), "id": "EXP-029d",
-                                "descricao": "Recompila/audita MX4-BitExact 0-MUL (real) e valida planejador 93L/96S; "
+        res["ok"] = bool(mx4_ok)
+        if not mx4_ok:
+            res["erro"] = str(mx4_obj.get("erro") or "kernel MX4-BitExact indisponivel")[:240]
+        res["gatilho_local"] = {"executado": bool(job.get("started") and mx4_ok), "id": "EXP-029d",
+                                "descricao": "Audita MX4-BitExact 0-MUL (real) e valida planejador 93L/96S; "
                                              "forja real só inicia com source_index/model"}
         res["exp029e"] = {"id": "EXP-029e", "pronto": True,
                           "comando": "python -m axia_lang forge k31 --profile A",

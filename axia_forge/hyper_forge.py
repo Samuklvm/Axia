@@ -75,18 +75,22 @@ _DLL_CACHE: Optional[ctypes.CDLL] = None
 
 
 def build_hyper_forge_dll(force: bool = False) -> Path:
-    """Compila `axia_hyper_forge_stream.c` em DLL/SO C99+AVX2 com `zig cc -O3`."""
-    BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    """Compila `axia_hyper_forge_stream.c` em DLL/SO C99+AVX2 com `zig cc -O3` (Zero-Zig se empacotada)."""
+    from axia_native import dll_loader as DL
+
     stamp = BUILD_DIR / "axia_hyper_forge.sha256"
-    src_hash = hashlib.sha256(
-        CSRC_PATH.read_bytes() + (REPO_ROOT / "axia_native" / "runtime" / "axia_blake3.h").read_bytes()
-    ).hexdigest()
-    if not force and DLL_PATH.exists() and stamp.exists() and stamp.read_text(encoding="utf-8").strip() == src_hash:
+    src_files = [CSRC_PATH, REPO_ROOT / "axia_native" / "runtime" / "axia_blake3.h"]
+    ok_reuse, _reason = DL.can_reuse_packaged_dll(
+        DLL_PATH, src_files, stamp_path=stamp, key="axia_hyper_forge", force=force,
+    )
+    if ok_reuse:
         return DLL_PATH
 
-    zig = SH.zig_executable()
+    cc = DL.require_zig_cc("axia_hyper_forge")
+    BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    src_hash = DL.normalized_source_hash(src_files)
     cmd = [
-        zig, "cc", "-O3", "-std=c99", "-mavx2", "-mbmi2", "-shared",
+        *cc, "-O3", "-std=c99", "-mavx2", "-mbmi2", "-shared",
         "-I", str(REPO_ROOT / "axia_native" / "runtime"),
         "-o", str(DLL_PATH), str(CSRC_PATH),
     ]
@@ -94,10 +98,8 @@ def build_hyper_forge_dll(force: bool = False) -> Path:
         cmd.append("-lkernel32")
     else:
         cmd.extend(["-lm", "-lpthread", "-fPIC"])
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-    if proc.returncode != 0:
-        raise RuntimeError(f"Falha ao compilar axia_hyper_forge.dll:\n{proc.stderr}\n{proc.stdout}")
-    stamp.write_text(src_hash, encoding="utf-8")
+    DL.run_cc(cmd, timeout=120)
+    stamp.write_text(src_hash, encoding="utf-8", newline="\n")
     return DLL_PATH
 
 

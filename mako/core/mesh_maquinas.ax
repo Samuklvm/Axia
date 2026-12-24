@@ -387,7 +387,17 @@ fn mesh_db_carregar() -> Texto {
         sistema.salvar_dados(mesh_db_rel(), seed);
         retorne seed;
     }
-    let out = json_mesclar(seed, salvo);
+    mut out = json_mesclar(seed, salvo);
+    // C02: se o banco salvo tiver projects vazios ([]), semear automaticamente proj_axia + threads
+    let projs = mesh_db_campos_lista(out, "projects");
+    se contar_lista(projs) == 0 {
+        out = json_inserir(out, "projects", mesh_projetos_padrao());
+        let ths = mesh_db_campos_lista(out, "threads");
+        se contar_lista(ths) == 0 {
+            out = json_inserir(out, "threads", mesh_threads_padrao());
+        }
+        sistema.salvar_dados(mesh_db_rel(), out);
+    }
     retorne out;
 }
 
@@ -413,7 +423,7 @@ fn settings_default() -> Texto {
         "wallpaper_saturacao", 100,
         "wallpaper_ajuste", "cover",
         "cor_acento", "#6CB8C6",
-        "fonte_interface", "Inter",
+        "fonte_interface", "Source Sans 3",
         "tamanho_texto", 15,
         "tema_fundo", "obsidiana",
         "conta_nome", "Samuel",

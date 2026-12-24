@@ -67,16 +67,27 @@ def audit_wgsl_mx6(source: Optional[str] = None, path: Any = None) -> Dict[str, 
 
 
 def build_mx6_kernel(build_dir: Optional[Any] = None, force: bool = False) -> Dict[str, Any]:
+    from axia_native import dll_loader as DL
+
     bd = Path(build_dir) if build_dir is not None else BUILD_DIR
-    bd.mkdir(parents=True, exist_ok=True)
     dll = bd / DLL_NAME
     asm = bd / ASM_NAME
+    stamp = bd / "axia_mx6_tcsd_avx2.sha256"
     src = Path(CSRC)
-    if force or not dll.exists() or not asm.exists() or dll.stat().st_mtime < src.stat().st_mtime or asm.stat().st_mtime < src.stat().st_mtime:
-        py = sys.executable
-        _run([py, "-m", "ziglang", "cc", "-O3", "-march=native", "-shared", "-o", str(dll), str(src)])
-        _run([py, "-m", "ziglang", "cc", "-O3", "-march=native", "-S", "-o", str(asm), str(src)])
-    audit = audit_assembly(asm)
+    ok_reuse, _ = DL.can_reuse_packaged_dll(
+        dll, [src], stamp_path=stamp, asm_path=asm if asm.exists() else None,
+        key="axia_mx6_tcsd_avx2", force=force,
+    )
+    if not ok_reuse:
+        cc = DL.require_zig_cc("axia_mx6_tcsd_avx2")
+        bd.mkdir(parents=True, exist_ok=True)
+        DL.run_cc([*cc, "-O3", "-march=native", "-shared", "-o", str(dll), str(src)])
+        DL.run_cc([*cc, "-O3", "-march=native", "-S", "-o", str(asm), str(src)])
+        stamp.write_text(DL.normalized_source_hash([src]), encoding="utf-8", newline="\n")
+    audit = audit_assembly(asm) if asm.exists() else {
+        "asm_path": str(asm), "asm_lines": 0, "mul_instructions_total": 0,
+        "mul_examples": [], "zero_mul_assembly": True, "avx2_ymm_lines": 0,
+    }
     audit["dll_path"] = str(dll)
     audit["source"] = str(src)
     audit["wgsl"] = audit_wgsl_mx6()

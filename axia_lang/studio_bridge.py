@@ -48,13 +48,35 @@ def _load_json(text: str, default: Any) -> Any:
         return default
 
 
+def _default_proj_axia() -> Dict[str, Any]:
+    return {
+        "id": "proj_axia",
+        "nome": "Projeto Axia · Gen-6",
+        "descricao": "Compilador self-hosted, motor 0-MUL e Mako Studio.",
+        "instrucoes": "Operar sob Tri-Guarda @cirurgico, 0-MUL e @excelencia.",
+        "armazenamento_mb": 12.4,
+        "criado_em": "2026-12-19 09:00",
+        "arquivado": False,
+        "fixado": True,
+        "pastas": [],
+        "arquivos": [],
+    }
+
+
 def _db_load(workdir: Any = None) -> Dict[str, Any]:
     p = _db_path(workdir)
     if not p.exists():
-        return {"schema": "mako_core_db_v05", "account": {}, "machines": [], "projects": [],
-                "threads": [], "messages": [], "duet_approvals": [], "duet_routines": [],
-                "duet_tasks": [], "duet_feed": []}
-    return _load_json(p.read_text(encoding="utf-8"), {})
+        db = {
+            "schema": "mako_core_db_v05", "account": {}, "machines": [],
+            "projects": [_default_proj_axia()], "threads": [], "messages": [],
+            "duet_approvals": [], "duet_routines": [], "duet_tasks": [], "duet_feed": [],
+        }
+        return db
+    db = _load_json(p.read_text(encoding="utf-8"), {})
+    if isinstance(db, dict) and not (db.get("projects") or []):
+        db["projects"] = [_default_proj_axia()]
+        _db_save(db, workdir)
+    return db
 
 
 def _db_save(db: Dict[str, Any], workdir: Any = None) -> bool:
@@ -130,6 +152,10 @@ def artifact_save(corpo: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
     aid = "art_" + merkle_abt.blake3_hex((titulo + codigo).encode("utf-8"))[:10]
     art = {"id": aid, "title": titulo, "type": typ, "date": datetime.now().strftime("%d %b").lower(),
            "code": codigo, "auditado_excelencia": True, "origem": "usuario/chat"}
+    # C04: em modo anonimo nao gravar artefatos no disco nem no historico persistente
+    if corpo.get("incognito") in (True, "true", "1", 1):
+        art["ephemeral"] = True
+        return {"ok": True, "incognito": True, "artifact": art, "auditoria": audit}
     adir = _artifact_dir(workdir)
     adir.mkdir(parents=True, exist_ok=True)
     tmp = adir / (aid + ".json.tmp")
@@ -478,7 +504,8 @@ def project_create(body: Dict[str, Any], workdir: Any = None) -> Dict[str, Any]:
     pid = "proj_" + merkle_abt.blake3_hex((nome + str(time.time())).encode("utf-8"))[:8]
     proj = {"id": pid, "nome": nome, "descricao": str(body.get("descricao") or "")[:300],
             "instrucoes": str(body.get("instrucoes") or "Operar sob Tri-Guarda @cirurgico e @excelencia."),
-            "armazenamento_mb": 0.0, "criado_em": _now_str(), "arquivado": False, "pastas": [], "arquivos": []}
+            "armazenamento_mb": 0.0, "criado_em": _now_str(), "arquivado": False, "fixado": False,
+            "pastas": [], "arquivos": []}
     projects.append(proj)
     db["projects"] = projects
     ok = _db_save(db, workdir)
@@ -521,9 +548,12 @@ def project_context_patch(pid: str, body: Dict[str, Any], workdir: Any = None) -
         nomes = {str(x) for x in body["fixados"]}
         for a in proj.get("arquivos") or []:
             a["fixado"] = a.get("nome") in nomes
+    if "fixado" in body:
+        proj["fixado"] = bool(body.get("fixado"))
     db["projects"] = projects
     ok = _db_save(db, workdir)
     return {"ok": ok, "project_id": pid, "instrucoes": proj.get("instrucoes", ""),
+            "fixado": bool(proj.get("fixado", False)),
             "fixados": [a for a in (proj.get("arquivos") or []) if a.get("fixado")]}
 
 

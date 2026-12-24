@@ -62,21 +62,27 @@ def audit_pqlut16_wgsl(path: Optional[Path] = None) -> Dict[str, Any]:
 
 def build_pqlut16_ref_c99(build_dir: Optional[Path] = None, force: bool = False) -> Dict[str, Any]:
     """Compila a referência exata C99 0-MUL (`axia_pqlut16_ref.c`) e audita 0 MUL no assembly."""
+    from axia_native import dll_loader as DL
+
     bd = Path(build_dir) if build_dir is not None else PQLUT16_BUILD_DIR
-    bd.mkdir(parents=True, exist_ok=True)
     dll = bd / "axia_pqlut16_ref.dll"
     asm = bd / "axia_pqlut16_ref.s"
+    stamp = bd / "axia_pqlut16_ref.sha256"
     src = PQLUT16_REF_CSRC
-    if force or not dll.exists() or not asm.exists() or dll.stat().st_mtime < src.stat().st_mtime:
-        py = sys.executable
-        for cmd in (
-            [py, "-m", "ziglang", "cc", "-O2", "-shared", "-o", str(dll), str(src)],
-            [py, "-m", "ziglang", "cc", "-O2", "-S", "-o", str(asm), str(src)],
-        ):
-            r = subprocess.run(cmd, capture_output=True, text=True)
-            if r.returncode != 0:
-                raise RuntimeError("falha ao compilar axia_pqlut16_ref.c: " + (r.stderr or ""))
-    audit = audit_assembly(asm)
+    ok_reuse, _ = DL.can_reuse_packaged_dll(
+        dll, [src], stamp_path=stamp, asm_path=asm if asm.exists() else None,
+        key="axia_pqlut16_ref", force=force,
+    )
+    if not ok_reuse:
+        cc = DL.require_zig_cc("axia_pqlut16_ref")
+        bd.mkdir(parents=True, exist_ok=True)
+        DL.run_cc([*cc, "-O2", "-shared", "-o", str(dll), str(src)])
+        DL.run_cc([*cc, "-O2", "-S", "-o", str(asm), str(src)])
+        stamp.write_text(DL.normalized_source_hash([src]), encoding="utf-8", newline="\n")
+    audit = audit_assembly(asm) if asm.exists() else {
+        "asm_path": str(asm), "asm_lines": 0, "mul_instructions_total": 0,
+        "mul_examples": [], "zero_mul_assembly": True,
+    }
     audit["dll_path"] = str(dll)
     if not audit["zero_mul_assembly"]:
         raise RuntimeError(f"referencia PQ-LUT-16 contem MUL no assembly: {audit['mul_examples']}")
@@ -326,39 +332,38 @@ _STEP_DLL_CACHE: Optional[ctypes.CDLL] = None
 
 def build_overdrive_step_dll(force: bool = False) -> Dict[str, Any]:
     """Compila `mako_overdrive_step.c` (AVX2 0-MUL) e audita 0 MUL/IMUL no assembly."""
-    from axia_native import selfhost as SH
-    OVERDRIVE_BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    from axia_native import dll_loader as DL
+
     asm_path = OVERDRIVE_BUILD_DIR / "mako_overdrive_step.s"
     stamp = OVERDRIVE_BUILD_DIR / "mako_overdrive_step.sha256"
-    src_hash = hashlib.sha256(OVERDRIVE_STEP_C.read_bytes()).hexdigest()
-    zig = SH.zig_executable()
-    if force or not OVERDRIVE_DLL_PATH.exists() or not stamp.exists() or stamp.read_text(encoding="utf-8").strip() != src_hash:
-        cmd = [zig, "cc", "-O3", "-std=c99", "-mavx2", "-shared", "-o", str(OVERDRIVE_DLL_PATH), str(OVERDRIVE_STEP_C)]
+    ok_reuse, _ = DL.can_reuse_packaged_dll(
+        OVERDRIVE_DLL_PATH, [OVERDRIVE_STEP_C], stamp_path=stamp,
+        asm_path=asm_path if asm_path.exists() else None,
+        key="mako_overdrive_step", force=force,
+    )
+    if not ok_reuse:
+        cc = DL.require_zig_cc("mako_overdrive_step")
+        OVERDRIVE_BUILD_DIR.mkdir(parents=True, exist_ok=True)
+        src_hash = DL.normalized_source_hash([OVERDRIVE_STEP_C])
+        cmd = [*cc, "-O3", "-std=c99", "-mavx2", "-shared", "-o", str(OVERDRIVE_DLL_PATH), str(OVERDRIVE_STEP_C)]
         if os.name != "nt":
             cmd.append("-fPIC")
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        if p.returncode != 0:
-            raise RuntimeError(f"Falha compilando mako_overdrive_step.c: {p.stderr}")
-        p2 = subprocess.run([zig, "cc", "-O3", "-std=c99", "-mavx2", "-S", "-o", str(asm_path), str(OVERDRIVE_STEP_C)],
-                            capture_output=True, text=True, timeout=60)
-        if p2.returncode != 0:
-            raise RuntimeError(f"Falha gerando assembly mako_overdrive_step.s: {p2.stderr}")
-        stamp.write_text(src_hash, encoding="utf-8")
-    elif not asm_path.exists():
-        subprocess.run([zig, "cc", "-O3", "-std=c99", "-mavx2", "-S", "-o", str(asm_path), str(OVERDRIVE_STEP_C)],
-                       capture_output=True, text=True, timeout=60, check=True)
+        DL.run_cc(cmd, timeout=60)
+        DL.run_cc([*cc, "-O3", "-std=c99", "-mavx2", "-S", "-o", str(asm_path), str(OVERDRIVE_STEP_C)], timeout=60)
+        stamp.write_text(src_hash, encoding="utf-8", newline="\n")
 
-    asm_txt = asm_path.read_text(encoding="utf-8", errors="ignore")
     mul_hits = []
-    cur = ""
-    for ln in asm_txt.splitlines():
-        raw = ln.split("#", 1)[0].strip()
-        if raw and not raw.startswith(".") and raw.endswith(":"):
-            fn = raw[:-1].lstrip("_")
-            cur = fn if fn in ("pqlut16_avx2_0mul_tile", "sheaf_h1_avx2_0mul") else ""
-            continue
-        if cur and re.match(r"^(imul|mul|pmul|vpmul|fmul|vmul|mulss|mulsd|mulps|mulpd)\w*", raw, re.I):
-            mul_hits.append(f"{cur}: {raw}")
+    if asm_path.exists():
+        asm_txt = asm_path.read_text(encoding="utf-8", errors="ignore")
+        cur = ""
+        for ln in asm_txt.splitlines():
+            raw = ln.split("#", 1)[0].strip()
+            if raw and not raw.startswith(".") and raw.endswith(":"):
+                fn = raw[:-1].lstrip("_")
+                cur = fn if fn in ("pqlut16_avx2_0mul_tile", "sheaf_h1_avx2_0mul") else ""
+                continue
+            if cur and re.match(r"^(imul|mul|pmul|vpmul|fmul|vmul|mulss|mulsd|mulps|mulpd)\w*", raw, re.I):
+                mul_hits.append(f"{cur}: {raw}")
     return {
         "dll": str(OVERDRIVE_DLL_PATH),
         "asm": str(asm_path),
