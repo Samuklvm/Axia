@@ -234,7 +234,7 @@ class TypeChecker:
         "json_lista", "json_inserir", "json_valor_bruto", "json_mesclar", "json_itens",
         "json_chaves", "json_tem_campo", "subtexto", "substituir", "termina_com",
         "minusculo", "indice_de", "dividir", "tamanho_texto", "lista_obter",
-        "lista_tamanho", "lista_adicionar", "intervalo", "codigo_caractere",
+        "lista_tamanho", "contar_lista", "lista_adicionar", "intervalo", "codigo_caractere",
         "caractere_codigo", "blake3_texto", "falhar", "argumentos", "comeca_com",
         "formatar_gb",
     }
@@ -1672,10 +1672,10 @@ class TypeChecker:
             for a in args:
                 self.infer_expr(a, ctx)
             return TypeInfo("?", provenance="trusted")
-        if name == "lista_tamanho":
+        if name in ("lista_tamanho", "contar_lista"):
             args = _pos_args(call)
             if len(args) != 1:
-                raise AxiaTypeError("lista_tamanho espera (lista)", call)
+                raise AxiaTypeError(f"{name} espera (lista)", call)
             self.infer_expr(args[0], ctx)
             return TypeInfo("Inteiro", provenance="trusted")
         if name == "lista_adicionar":

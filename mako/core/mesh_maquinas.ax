@@ -514,7 +514,7 @@ fn settings_atualizar(corpo: Texto) -> Texto {
         se k == "threads" {
             out = settings_aplicar_clamp(out, corpo, "threads", 1, 6);
         } senao se k == "ram_budget_mib" {
-            out = settings_aplicar_clamp(out, corpo, "ram_budget_mib", 32, 200);
+            out = settings_aplicar_clamp(out, corpo, "ram_budget_mib", 32, 1536);
         } senao se k == "wallpaper_veu" {
             out = settings_aplicar_clamp(out, corpo, "wallpaper_veu", 0, 95);
         } senao se k == "wallpaper_blur" {

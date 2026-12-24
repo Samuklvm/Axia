@@ -72,7 +72,7 @@ def test_mako_cli_help_e_modules_update_check_e_chat_help():
     # mako update --check -> roda mako/core/atualizador.ax (offline deterministico)
     ru = _run("mako", ["update", "--check"], env={"MAKO_WEB_OFFLINE": "1"})
     assert ru.returncode == 0, ru.stderr
-    assert "atual=0.7.4" in ru.stdout
+    assert "atual=0.7.5" in ru.stdout
     assert "SEM_CONEXAO" in ru.stdout
 
     # mako chat --help

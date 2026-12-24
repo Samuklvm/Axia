@@ -304,7 +304,7 @@ def test_mako_chrome_companion_rpc_pausa_e_pacote_mako():
     from axia_research.browser_agent import build_mako_chrome_launch_command
     from axia_research.hud_ws_server import HudWebSocketServer, MinimalWSClient
 
-    assert mako.__version__ == "0.7.4" and mako.__brand__ == "Mako Studio"
+    assert mako.__version__ == "0.7.5" and mako.__brand__ == "Mako Studio"
     info = build_mako_chrome_launch_command()
     assert info["debug_port"] == 9222 and "hud_extension" in info["extension_dir"]
 

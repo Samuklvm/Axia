@@ -59,7 +59,7 @@ fn principais() -> Unit @ cpu {
     // Janela nativa WebView2 (pywebview); fallback automático navegador/headless.
     // Ao fechar, Runtime garante parada do servidor + Modo Soneca do llama-server.
     let modo: Texto = janela.abrir(
-        "Mako Studio — Axia v0.7.4",
+        "Mako Studio — Axia v0.7.5",
         url,
         largura=1280,
         altura=820,

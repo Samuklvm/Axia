@@ -45,9 +45,9 @@ def test_v065_versao_sincronizada_notas_readmes_auditoria():
     import mako
     import axia_lang
     from axia_lang.stdlib import sistema
-    assert axia_lang.__version__ == "0.7.4" and mako.__version__ == "0.7.4"
-    assert sistema.AXIA_VERSION == "0.7.4" and sistema.versao() == "0.7.4"
-    assert 'version = "0.7.4"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert axia_lang.__version__ == "0.7.5" and mako.__version__ == "0.7.5"
+    assert sistema.AXIA_VERSION == "0.7.5" and sistema.versao() == "0.7.5"
+    assert 'version = "0.7.5"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     notes = (REPO_ROOT / "docs" / "RELEASE_NOTES_v0.6.6.md").read_text(encoding="utf-8")
     for lang in ("pt", "en", "zh-CN", "ja"):
         assert f"<!-- lang:{lang} -->" in notes and f"<!-- /lang:{lang} -->" in notes
@@ -62,9 +62,9 @@ def test_v065_versao_sincronizada_notas_readmes_auditoria():
         for tok in ("v0.6.6", "RELEASE_NOTES_v0.6.6.md", "forge-local-k31", "--layers 19-23", "--storage-mode split"):
             assert tok in txt, (f, tok)
     ui = (REPO_ROOT / "mako" / "ui" / "mako_studio.ax").read_text(encoding="utf-8")
-    assert "Axia v0.7.4 · Local" in ui and "storageCard" in ui and "/api/storage/status" in ui
+    assert "Axia v0.7.5 · Local" in ui and "storageCard" in ui and "/api/storage/status" in ui
     ref = (REPO_ROOT / "mako" / "ui" / "mako_studio_reference.html").read_text(encoding="utf-8")
-    assert "Axia v0.7.4" in ref
+    assert "Axia v0.7.5" in ref
     diario = (REPO_ROOT / "docs" / "diario_pesquisa.md").read_text(encoding="utf-8")
     assert "Sessão #34" in diario and "EXP-036" in diario and "v0.6.6" in diario
     rel = (REPO_ROOT / "docs" / "relatorio_auditoria_completa_axia.md").read_text(encoding="utf-8")
@@ -146,7 +146,7 @@ def test_v065_storage_livre_api_cli_e_migracao(tmp_path):
     for tok in ("$HotDir", "$ColdDir", "$TempDir", "$StorageMode"):
         assert tok in bps and tok.strip("$") in ips
     assert "storage_paths.json" in ips
-    assert "0.7.4" in bps and "0.7.4" in ips
+    assert "0.7.5" in bps and "0.7.5" in ips
 
 
 # ---------------------------------------------------------------------------

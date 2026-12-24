@@ -506,9 +506,9 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     assert maqs["maq_build"]["transporte"] == "MLS-Diode-QUIC"
     modelos = [m["nome"] for m in s0["modelos"]]
     assert modelos[0] == "Mako Compacta · Llama.cpp CPU (Dolphin 1.5B)" and s0["modelos"][0]["motor"] == "llama_gguf"
-    # v0.6.2: quando .cache_models/proxy_k31_exp029d.axpkg existe, o seletor expõe o cartucho MX4
+    # v0.6.2+: quando proxy_k31_exp029d.axpkg e/ou Mako obl 1.0 existem no host, o seletor os expõe
     extras = modelos[1:]
-    assert len(extras) <= 1 and all("proxy_k31_exp029d.axpkg" in n for n in extras)
+    assert len(extras) <= 2 and all(("proxy_k31_exp029d.axpkg" in n or "Mako obl" in n) for n in extras)
     assert "NÃO é 0-MUL" in s0["modelos"][0]["descricao"] and "1,2 GB" in s0["modelos"][0]["descricao"]
     assert [n["rotulo"] for n in s0["niveis"]] == ["Automático", "Baixo", "Padrão", "Médio", "Alto", "Muito Alto", "Máximo"]
 
@@ -556,13 +556,13 @@ def test_settings_7_abas_wallpaper_e_mesh_persistencia(app_v05):
     assert disc["cor_acento"] == "#8FA8E8" and disc["modo_cirurgico"] is False and int(disc["threads"]) == 4
     assert (work / "mako_settings.json").resolve() != (REPO_ROOT / "mako_settings.json").resolve()
 
-    # clamps de segurança: threads <= 6, RAM <= 200, veu <= 95, blur <= 30, saturação <= 200, texto 12..22, sub-makos 1..8
+    # clamps de segurança: threads <= 6, RAM <= 1536 (Mako Overdrive G3.5), veu <= 95, blur <= 30, saturação <= 200, texto 12..22, sub-makos 1..8
     rc = _patch(base, "/api/settings", {
-        "threads": 99, "ram_budget_mib": 999, "wallpaper_veu": 200, "wallpaper_blur": -5,
+        "threads": 99, "ram_budget_mib": 9999, "wallpaper_veu": 200, "wallpaper_blur": -5,
         "wallpaper_saturacao": 999, "tamanho_texto": 99, "max_sub_makos": 0,
         "duet_scan_interval_min": 99999, "wallpaper_ajuste": "stretch", "cor_acento": "vermelho",
     }).json()["settings"]
-    assert int(rc["threads"]) == 6 and int(rc["ram_budget_mib"]) == 200
+    assert int(rc["threads"]) == 6 and int(rc["ram_budget_mib"]) == 1536
     assert int(rc["wallpaper_veu"]) == 95 and int(rc["wallpaper_blur"]) == 0 and int(rc["wallpaper_saturacao"]) == 200
     assert int(rc["tamanho_texto"]) == 22 and int(rc["max_sub_makos"]) == 1
     assert int(rc["duet_scan_interval_min"]) == 1440
@@ -701,7 +701,7 @@ def test_compilado_v06_referencia_ipsis_litteris_conectada_aos_motores(tmp_path)
     assert ".sidebar {" in css and "width: var(--sidebar-w);" in css and "flex-direction: column;" in css
     assert ".sb-scroll {" in css and "flex: 1 1 auto;" in css and "min-height: 0;" in css and "overflow-y: auto;" in css
     assert ".sb-footer {" in css and "flex: 0 0 auto;" in css
-    assert 'id="sbName"' in html and "Axia v0.7.4 · Local" in html
+    assert 'id="sbName"' in html and "Axia v0.7.5 · Local" in html
     assert ".duet-sb {" in css and "width: 286px;" in css
     assert ".duet-tasks-drawer.is-open {" in css and "width: 419px;" in css
     pop = css.index(".portal-pop, .portal-fly {"); pblk = css[pop:css.index("}", pop)]
