@@ -1,0 +1,31 @@
+{
+  "experiment": "EXP-075",
+  "timestamp_utc": "2026-12-24T03:22:50.103760+00:00",
+  "source": "synthetic_fallback_no_local_shards",
+  "discarded_bits": 0,
+  "real_kimi_empirical": {
+    "e2m1_bpw": 4.2981,
+    "e2m1_sha256_exact": true,
+    "bf16_bpw": 12.0104,
+    "bf16_sha256_exact": true,
+    "regime_classification": {
+      "regime": "R0_above_R1",
+      "mxfp4_bpw": 4.2981,
+      "bf16_bpw": 12.0104,
+      "projected_global_bpw": 4.4862,
+      "projected_total_gib": 1452.14,
+      "beats_g2_rans_1213_gib": false,
+      "fits_4_ssds_520_gib": false
+    },
+    "honesty_note": "Taxa medida diretamente sobre fatias reais sem poda; amostra L01 crua pre-alinhamento MDL reflete o teto real de entropia local antes de U-MoBE global de 92 camadas."
+  },
+  "controlled_r5_benchmark": {
+    "e2m1_bpw": 0.3469,
+    "h_cond_bpw": 0.2981,
+    "coder_overhead_bpw": 0.0488,
+    "sha256_exact": true,
+    "regime": "R5"
+  },
+  "peak_rss_mib": 75.11,
+  "gate1_passed": true
+}

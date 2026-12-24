@@ -90,6 +90,16 @@
       "stamp_rel": "axia_engine/build/uma/axia_uma_wavelut_avx2.sha256",
       "zero_mul_verified": true
     },
+    "axia_zl0_codec": {
+      "asm_rel": "axia_forge/build/zl0/axia_zl0_codec.s",
+      "dll_bytes": 231424,
+      "dll_rel": "axia_forge/build/zl0/axia_zl0_codec.dll",
+      "dll_sha256": "675b1583c82139d6e61e407928af8d6017651210c7952ee473e72feddef27475",
+      "key": "axia_zl0_codec",
+      "src_sha256": "3069e736751559ae3665806c6c9e76513d89528b0e62181d02bba51e9ad32f81",
+      "stamp_rel": "axia_forge/build/zl0/axia_zl0_codec.sha256",
+      "zero_mul_verified": true
+    },
     "forge_fast": {
       "asm_rel": null,
       "dll_bytes": 232960,

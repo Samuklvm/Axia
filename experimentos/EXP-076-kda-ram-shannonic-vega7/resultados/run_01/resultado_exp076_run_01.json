@@ -1,0 +1,93 @@
+{
+  "experiment": "EXP-076",
+  "timestamp_utc": "2026-12-24T03:22:50.103760+00:00",
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5600GT (6C/12T AVX2, 16 MiB L3)",
+    "igpu": "Radeon RX Vega 7 (7 CUs = 448 SPs, 448 KiB LDS @ 1702 GB/s)",
+    "ram_uma_gib": 13.89,
+    "ddr4_bw_gbs": 40.0,
+    "ddr4_bw_gibs": 37.25,
+    "nvme_bw_gbs": 3.3,
+    "sata3_count": 3,
+    "sata3_agg_bw_gbs": 1.5,
+    "ssd4_total_bw_gbs": 4.8,
+    "ssd4_total_bw_gibs": 4.4703,
+    "cpu_decode_cap_gibs": 9.0,
+    "hybrid_vega7_decode_cap_gibs": 32.0
+  },
+  "memory_budget": {
+    "ok": true,
+    "subsystems_mib": {
+      "p0_core_base_seed_nncp": 480.0,
+      "tier0_double_buffer_routers": 368.0,
+      "kda_69_layers_bf16_resident": 207.0,
+      "p1_seeds_fwht_10_axed75": 196.0,
+      "mcts_kv_tree_k32": 92.46,
+      "scratchpads_dbsp_runtime": 76.0,
+      "luts_0mul_tans_motifs2d": 64.0,
+      "gated_dsa_top2048": 27.54
+    },
+    "total_mib": 1511.0,
+    "total_gib": 1.4756,
+    "hard_cap_mib": 1536.0,
+    "headroom_mib": 25.0,
+    "kda": {
+      "n_layers": 69,
+      "per_layer_mib": 3.0,
+      "total_kda_mib": 207.0,
+      "ssd_swap_bytes": 0,
+      "kda_100pct_ram": true
+    }
+  },
+  "shannonic_wgsl": {
+    "path": "C:\\Users\\samue\\Documents\\Axia\\axia\\axia_engine\\shaders\\shannonic_tans_rwh4_vega7.wgsl",
+    "bytes": 3916,
+    "mul_ops": 0,
+    "div_ops": 0,
+    "zero_mul_wgsl": true,
+    "zero_div_wgsl": true,
+    "workgroup_size_64": true,
+    "has_lds_wave_state": true,
+    "has_rwh4_inv": true,
+    "entry": "shannonic_tans_rwh4_decode"
+  },
+  "isomoe_replay": {
+    "ok": true,
+    "n_tiles": 32,
+    "n_lanes": 2048,
+    "cpu_igpu_divergences": 0,
+    "router_flips": 0,
+    "sha256_cpu": "9eced47046f9a1978cbbf7f2daa0d432d2d02509a2c2785e5d062808aed0a73b",
+    "sha256_igpu": "9eced47046f9a1978cbbf7f2daa0d432d2d02509a2c2785e5d062808aed0a73b",
+    "p0p1_mcts_k32_tok_s": 1168.6,
+    "ssd4_bw_gibs": 4.4703,
+    "roofline": {
+      "R2": {
+        "fed_decompressed_gibs": 7.82,
+        "cpu_only_gibs": 7.82,
+        "vega7_hybrid_gibs": 7.82,
+        "vega7_speedup_vs_cpu": 1.0
+      },
+      "R3": {
+        "fed_decompressed_gibs": 13.77,
+        "cpu_only_gibs": 9.0,
+        "vega7_hybrid_gibs": 13.77,
+        "vega7_speedup_vs_cpu": 1.53
+      },
+      "R4": {
+        "fed_decompressed_gibs": 24.9,
+        "cpu_only_gibs": 9.0,
+        "vega7_hybrid_gibs": 24.9,
+        "vega7_speedup_vs_cpu": 2.77
+      },
+      "R5": {
+        "fed_decompressed_gibs": 45.91,
+        "cpu_only_gibs": 9.0,
+        "vega7_hybrid_gibs": 32.0,
+        "vega7_speedup_vs_cpu": 3.56
+      }
+    }
+  },
+  "peak_rss_mib": 75.14,
+  "gate1_passed": true
+}

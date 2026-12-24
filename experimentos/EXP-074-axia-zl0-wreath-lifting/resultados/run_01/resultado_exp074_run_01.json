@@ -1,0 +1,14 @@
+{
+  "experiment": "EXP-074",
+  "timestamp_utc": "2026-12-24T03:22:50.103760+00:00",
+  "source": "synthetic_fallback_no_local_shards",
+  "zero_mul_assembly": true,
+  "mul_div_instructions_total": 0,
+  "phi4_16_of_16_exact": true,
+  "ulpack_phi16_65536_of_65536_exact": true,
+  "wreath_96x32_sha256_exact": true,
+  "discarded_weights": 0,
+  "router_flips": 0,
+  "peak_rss_mib": 73.54,
+  "gate1_passed": true
+}

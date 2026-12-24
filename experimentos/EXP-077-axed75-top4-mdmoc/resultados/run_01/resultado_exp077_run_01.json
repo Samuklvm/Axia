@@ -1,0 +1,102 @@
+{
+  "experiment": "EXP-077",
+  "timestamp_utc": "2026-12-24T03:22:50.103760+00:00",
+  "n_cartridges": 10,
+  "mean_size_kib": 47.64,
+  "total_10_domains_mib": 0.465,
+  "all_sha256_exact": true,
+  "max_null_leakage_norm": 0.0,
+  "router_flips": 0,
+  "mdm_oc_unmerge": {
+    "ok": true,
+    "max_diff": 0,
+    "sha256_before": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+    "sha256_after_unmerge": "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e"
+  },
+  "top4_compose_us": 10.97,
+  "top4_overhead_pct_est": 0.32,
+  "cartridges": [
+    {
+      "domain_id": 1,
+      "domain": "01_code_prod",
+      "size_bytes": 48768,
+      "size_kib": 47.62,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 2,
+      "domain": "02_math_olympiad",
+      "size_bytes": 48783,
+      "size_kib": 47.64,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 3,
+      "domain": "03_abstract_reasoning",
+      "size_bytes": 48809,
+      "size_kib": 47.67,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 4,
+      "domain": "04_fluid_general_iq",
+      "size_bytes": 48785,
+      "size_kib": 47.64,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 5,
+      "domain": "05_science_terminal",
+      "size_bytes": 48768,
+      "size_kib": 47.62,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 6,
+      "domain": "06_epistemic_calib",
+      "size_bytes": 48784,
+      "size_kib": 47.64,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 7,
+      "domain": "07_systems_security",
+      "size_bytes": 48777,
+      "size_kib": 47.63,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 8,
+      "domain": "08_craft_writing_ux",
+      "size_bytes": 48792,
+      "size_kib": 47.65,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 9,
+      "domain": "09_vision_moonvit",
+      "size_bytes": 48779,
+      "size_kib": 47.64,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    },
+    {
+      "domain_id": 10,
+      "domain": "10_long_context_1m",
+      "size_bytes": 48791,
+      "size_kib": 47.65,
+      "sha256_exact": true,
+      "null_leakage_norm": 0.0
+    }
+  ],
+  "peak_rss_mib": 84.28,
+  "gate1_passed": true
+}
