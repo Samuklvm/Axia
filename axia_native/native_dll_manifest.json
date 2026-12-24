@@ -32,11 +32,11 @@
     },
     "axia_hyper_forge": {
       "asm_rel": null,
-      "dll_bytes": 252928,
+      "dll_bytes": 253440,
       "dll_rel": "axia_forge/build/hyper_forge/axia_hyper_forge.dll",
-      "dll_sha256": "f49866a88690a88edef0dd6bd969d4a72319d901b6af38e5cb7401db1f9bbb68",
+      "dll_sha256": "82cfde8545fc37aa19ebd6ad1b0f2fb737cfeede8638eed2d42653a6799141c0",
       "key": "axia_hyper_forge",
-      "src_sha256": "4331825a4688d4b3da4744ab07d884dd45a7656230e82e655003a5c96d4f986a",
+      "src_sha256": "6d22c483f00b18d46fa37ce452733cbe218f25374f3a6f10e8db1acd12c262ea",
       "stamp_rel": "axia_forge/build/hyper_forge/axia_hyper_forge.sha256",
       "zero_mul_verified": true
     },
@@ -94,7 +94,7 @@
       "asm_rel": "axia_forge/build/zl0/axia_zl0_codec.s",
       "dll_bytes": 231424,
       "dll_rel": "axia_forge/build/zl0/axia_zl0_codec.dll",
-      "dll_sha256": "675b1583c82139d6e61e407928af8d6017651210c7952ee473e72feddef27475",
+      "dll_sha256": "64a9b5913f04325e68a59bfd09fe744ee940d9daa5eebdc557d03319666b9c7d",
       "key": "axia_zl0_codec",
       "src_sha256": "3069e736751559ae3665806c6c9e76513d89528b0e62181d02bba51e9ad32f81",
       "stamp_rel": "axia_forge/build/zl0/axia_zl0_codec.sha256",
@@ -108,6 +108,16 @@
       "key": "forge_fast",
       "src_sha256": "d010a1d08e2ad7f147b4e24ad21576b77fec4e4c611b1ae87e3ef5218061cd8a",
       "stamp_rel": "axia_forge/build/forge_fast/forge_fast.sha256",
+      "zero_mul_verified": false
+    },
+    "kimi_fused_infer": {
+      "asm_rel": null,
+      "dll_bytes": 221184,
+      "dll_rel": "axia_engine/build/kimi_fused/kimi_fused_infer.dll",
+      "dll_sha256": "cce2abd49d7f682be7a3e30f1b1ad6698175b6b9be4fa87bf32d1d48b24738fe",
+      "key": "kimi_fused_infer",
+      "src_sha256": "b6a64d1137e4185a9467fc312f33b03f8012d6d352f0b5e2b781ea2f67fc7a14",
+      "stamp_rel": "axia_engine/build/kimi_fused/kimi_fused_infer.sha256",
       "zero_mul_verified": false
     },
     "mako_overdrive_step": {

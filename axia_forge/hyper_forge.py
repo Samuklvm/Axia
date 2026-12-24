@@ -469,12 +469,13 @@ def huff0_batch_decode(enc: Dict[str, Any]) -> np.ndarray:
 
 
 def huff0_decode_concat(blob: bytes, total_len: int, n_slices: int = 20) -> np.ndarray:
-    """Decodifica stream Huff0 concatenado [code_lens 256B][fatias 0..n_slices-1] com 0-MUL."""
+    """Decodifica stream Huff0 concatenado [code_lens 256B][fatias 0..n_slices-1] com 0-MUL (zero-copy)."""
     if len(blob) < 256:
         raise ValueError("blob Huff0 truncado (<256 B)")
     lib = load_hyper_forge_dll()
-    clens = np.frombuffer(blob[:256], dtype=np.uint8).copy()
-    stream = np.frombuffer(blob[256:], dtype=np.uint8).copy()
+    # Zero-copy views sobre o buffer de bytes (evita copiar centenas de MB no caminho quente)
+    clens = np.frombuffer(blob, dtype=np.uint8, count=256, offset=0)
+    stream = np.frombuffer(blob, dtype=np.uint8, offset=256)
     out = np.empty(int(total_len), dtype=np.uint8)
     rc = int(lib.hf_huff0_decode_concat_0mul(
         _u8p(stream), stream.size, int(n_slices), _u8p(clens), _u8p(out), int(total_len)

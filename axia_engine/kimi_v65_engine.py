@@ -28,6 +28,7 @@ import tempfile
 import threading
 import time
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -901,7 +902,9 @@ class HyperForgeWeightStore:
         self.cache_budget_mib = max(4, min(int(cache_budget_mib), MAX_CACHE_MIB))
         self._layer_index_cache: Dict[int, Dict[str, Any]] = {}
         self._special_entries: Dict[str, Dict[str, Any]] = {}
+        self._prefetched_split: Dict[Tuple[int, str], Any] = {}
         self._lock = threading.RLock()
+        self._io_pool = ThreadPoolExecutor(max_workers=10, thread_name_prefix="kimi-hf")
         self.stats: Dict[str, Any] = {
             "page_hits": 0, "page_misses": 0, "evictions": 0,
             "hot_pages_read": 0, "cold_pages_read": 0,
@@ -913,9 +916,14 @@ class HyperForgeWeightStore:
         self._scan_special_l92()
 
     def close(self) -> None:
+        try:
+            self._io_pool.shutdown(wait=False)
+        except Exception:
+            pass
         with self._lock:
             self._layer_index_cache.clear()
             self._special_entries.clear()
+            self._prefetched_split.clear()
 
     def _scan_hot_file(self, path: Path) -> List[Tuple[str, int, int]]:
         recs: List[Tuple[str, int, int]] = []
@@ -1069,6 +1077,8 @@ class HyperForgeWeightStore:
             return (n_elems,)
         if n_elems % h == 0 and n_elems > h:
             other = n_elems // h
+            if "routed_expert_down_proj" in name:
+                return (other, h)
             if any(k in name for k in ("down_proj", "o_proj", "routed_expert_up_proj")):
                 return (h, other)
             return (other, h)
@@ -1131,6 +1141,135 @@ class HyperForgeWeightStore:
         self.stats["hot_pages_read" if not ent["striped"] else "cold_pages_read"] += 1
         return self._decode_bf16_record(raw, ent["name"])
 
+    def _find_entry(self, layer_idx: int, suffix: str) -> Optional[Dict[str, Any]]:
+        if any(k in suffix for k in ("embed_tokens", "lm_head", "model.norm", "output_attn_res")):
+            for full_name, ent in self._special_entries.items():
+                if full_name == suffix or full_name.endswith(suffix):
+                    return ent
+        idx = self.load_layer_index(layer_idx)
+        ent = idx["by_name"].get(suffix)
+        if ent is None:
+            for k, v in idx["by_name"].items():
+                if k.endswith(suffix):
+                    ent = v
+                    break
+        return ent
+
+    def _decode_split_entry(self, ent: Dict[str, Any]) -> Tuple[Optional[np.ndarray], Optional[np.ndarray], Tuple[int, ...], bytes]:
+        from axia_forge import hyper_forge as HF
+        raw = _read_striped_range(ent["paths"], ent["offset"], ent["length"])
+        self.stats["tier0_reconstructed"] += 1
+        self.stats["hot_pages_read" if not ent["striped"] else "cold_pages_read"] += 1
+        if len(raw) >= 8:
+            n_elems, e_len = struct.unpack("<II", raw[:8])
+            if n_elems > 0 and 8 + e_len + n_elems == len(raw):
+                shape = self._infer_shape(ent["name"], int(n_elems))
+                e_blob = memoryview(raw)[8 : 8 + e_len]
+                sm8 = np.frombuffer(raw, dtype=np.uint8, count=int(n_elems), offset=8 + e_len)
+                exp8 = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
+                return exp8, sm8, shape, raw
+        return None, None, (), raw
+
+    def prefetch_layer_tier0(self, layer_idx: int, keep_layer: Optional[int] = None) -> None:
+        """Pre-decodifica em paralelo (threads sem GIL) os tensores Tier-0 pesados da camada."""
+        self.load_layer_index(layer_idx)
+        targets = (
+            "self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight",
+            "self_attn.o_proj.weight", "self_attn.q_a_proj.weight", "self_attn.kv_a_proj_with_mqa.weight",
+            "self_attn.q_b_proj.weight", "self_attn.kv_b_proj.weight",
+            "mlp.gate_proj.weight", "mlp.up_proj.weight", "mlp.down_proj.weight",
+            "block_sparse_moe.gate.weight",
+            "block_sparse_moe.routed_expert_down_proj.weight",
+            "block_sparse_moe.routed_expert_up_proj.weight",
+            "shared_experts.gate_proj.weight", "shared_experts.up_proj.weight", "shared_experts.down_proj.weight",
+        )
+        allowed = {int(layer_idx)}
+        if keep_layer is not None:
+            allowed.add(int(keep_layer))
+        with self._lock:
+            old_keys = [k for k in self._prefetched_split.keys() if k[0] not in allowed]
+            for k in old_keys:
+                self._prefetched_split.pop(k, None)
+            for suf in targets:
+                key = (int(layer_idx), suf)
+                if key in self._prefetched_split:
+                    continue
+                ent = self._find_entry(layer_idx, suf)
+                if ent is not None:
+                    self._prefetched_split[key] = self._io_pool.submit(self._decode_split_entry, ent)
+
+    def clear_layer_prefetch(self, layer_idx: int) -> None:
+        with self._lock:
+            for k in [k for k in self._prefetched_split.keys() if k[0] == int(layer_idx)]:
+                self._prefetched_split.pop(k, None)
+
+    def linear_tensor(self, layer_idx: int, suffix: str, x: np.ndarray, n_threads: int = 6) -> Optional[np.ndarray]:
+        """Projecao linear fundida (X @ W^T) direto de Huff0-BF16 sem materializar W float32."""
+        from axia_engine import kimi_fused_infer as KFI
+        fut = None
+        with self._lock:
+            fut = self._prefetched_split.pop((int(layer_idx), suffix), None)
+        if fut is not None:
+            exp8, sm8, shape, raw = fut.result()
+            ent = self._find_entry(layer_idx, suffix)
+        else:
+            ent = self._find_entry(layer_idx, suffix)
+            if ent is None:
+                return None
+            exp8, sm8, shape, raw = self._decode_split_entry(ent)
+        x_f = np.asarray(x, dtype=np.float32)
+        in_dim = int(x_f.shape[-1])
+        if exp8 is not None and sm8 is not None and len(shape) == 2 and int(shape[1]) == in_dim:
+            out = KFI.bf16_split_matmul(exp8, sm8, x_f, int(shape[0]), int(shape[1]), n_threads=n_threads)
+            del exp8, sm8, raw
+            return out
+        w = self._decode_bf16_record(raw, ent["name"] if ent else suffix)
+        del raw
+        if w.ndim == 2 and w.shape[1] == in_dim:
+            return (x_f @ w.T).astype(np.float32) if x_f.ndim == 2 else (w @ x_f).astype(np.float32)
+        return None
+
+    def linear_tensors_parallel(self, layer_idx: int, suffixes: Sequence[str], x: np.ndarray) -> Dict[str, Optional[np.ndarray]]:
+        """Executa multiplas projecoes BF16 em paralelo (I/O + Huff0 C + AVX2 sem GIL)."""
+        sufs = list(suffixes)
+        if len(sufs) <= 1:
+            return {s: self.linear_tensor(layer_idx, s, x, n_threads=6) for s in sufs}
+        self.load_layer_index(layer_idx)
+        nt_each = max(1, 6 // len(sufs))
+        futs = {s: self._io_pool.submit(self.linear_tensor, layer_idx, s, x, nt_each) for s in sufs}
+        return {s: f.result() for s, f in futs.items()}
+
+    def expert_swiglu_fused(self, layer_idx: int, expert_id: int, x_exp: np.ndarray, n_threads: int = 1) -> np.ndarray:
+        """Executa 1 especialista MoE (w1, w3, w2) direto de Huff0+MXFP4 em C99 AVX2 sem alocar float32."""
+        from axia_forge import hyper_forge as HF
+        from axia_engine import kimi_fused_infer as KFI
+        idx = self.load_layer_index(layer_idx)
+        cfg = self.config
+        r_dim = cfg.routed_expert_hidden_size if cfg else 3584
+        m_dim = cfg.moe_intermediate_size if cfg else 3072
+
+        def _proj(proj: str, vec: np.ndarray) -> np.ndarray:
+            slot = (idx["moe_by_proj"].get(proj) or {}).get(int(expert_id))
+            if not slot or "weight_packed" not in slot or "weight_scale" not in slot:
+                raise KeyError(f"especialista L{layer_idx} {proj} e={expert_id} ausente localmente")
+            rows, cols = (r_dim, m_dim) if proj == "w2" else (m_dim, r_dim)
+            packed_len = rows * (cols // 2)
+            scale_len = rows * (cols // 32)
+            ep = slot["weight_packed"]
+            es = slot["weight_scale"]
+            raw_p = _read_striped_range(ep["paths"], ep["offset"], ep["length"])
+            raw_s = _read_striped_range(es["paths"], es["offset"], es["length"])
+            packed = HF.huff0_decode_concat(raw_p, packed_len, n_slices=20) if packed_len >= 4096 else np.frombuffer(raw_p, dtype=np.uint8)
+            scale = HF.huff0_decode_concat(raw_s, scale_len, n_slices=20) if scale_len >= 4096 else np.frombuffer(raw_s, dtype=np.uint8)
+            out = KFI.mxfp4_matvec(packed, scale, vec, rows, cols, n_threads=n_threads)
+            del packed, scale, raw_p, raw_s
+            self.stats["experts_reconstructed"] += 1
+            self.stats["experts_by_tier"]["hyperforge_huff0_bit_exact"] += 1
+            return out
+
+        h1 = _silu(_proj("w1", x_exp)) * _proj("w3", x_exp)
+        return _proj("w2", h1)
+
     def embed_token_rows(self, tids: Sequence[int]) -> Optional[np.ndarray]:
         """Extrai T linhas [T, hidden_size] de embed_tokens em UMA unica passagem (40x+ mais rapido no prefill)."""
         from axia_forge import hyper_forge as HF
@@ -1171,6 +1310,7 @@ class HyperForgeWeightStore:
     def lm_head_matvec(self, hn: np.ndarray, cancel_event: Optional[threading.Event] = None) -> Optional[np.ndarray]:
         """Calcula lm_head @ hn em blocos de 8192 linhas para manter pico de RAM controlado."""
         from axia_forge import hyper_forge as HF
+        from axia_engine import kimi_fused_infer as KFI
         from axia_lang.stdlib import sistema as _sis
         ent = None
         for k, v in self._special_entries.items():
@@ -1191,7 +1331,7 @@ class HyperForgeWeightStore:
         exp_all = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
         del e_blob
         logits = np.empty(vocab, dtype=np.float32)
-        chunk_rows = 8192
+        chunk_rows = 16384
         sm_base = ent["offset"] + 8 + e_len
         t_lm0 = time.perf_counter()
         for ci, r0 in enumerate(range(0, vocab, chunk_rows)):
@@ -1199,7 +1339,7 @@ class HyperForgeWeightStore:
                 logits[r0:] = 0.0
                 break
             r1 = min(vocab, r0 + chunk_rows)
-            if ci % 4 == 0 or r1 >= vocab:
+            if ci % 2 == 0 or r1 >= vocab:
                 pct = int(round(100.0 * r1 / max(1, vocab)))
                 _sis.progresso(
                     f"Mako obl 1.0 · Projetando logits ({pct}%)",
@@ -1208,14 +1348,8 @@ class HyperForgeWeightStore:
             cnt = (r1 - r0) * h
             sm_c = np.frombuffer(_read_striped_range(ent["paths"], sm_base + r0 * h, cnt), dtype=np.uint8)
             ex_c = exp_all[r0 * h : r1 * h]
-            bf16 = (
-                ((sm_c.astype(np.uint16) & 0x80) << 8)
-                | (ex_c.astype(np.uint16) << 7)
-                | (sm_c.astype(np.uint16) & 0x7F)
-            ).astype(np.uint16)
-            w_f32 = (bf16.astype(np.uint32) << 16).view(np.float32).reshape(r1 - r0, h)
-            logits[r0:r1] = w_f32 @ hn
-            del w_f32, bf16, sm_c
+            logits[r0:r1] = KFI.bf16_split_matmul(ex_c, sm_c, hn, r1 - r0, h, n_threads=6)
+            del sm_c
         del exp_all
         self.stats["tier0_reconstructed"] += 1
         return logits
@@ -1439,11 +1573,26 @@ class KimiV65HybridEngine:
         return out
 
     # ---------------------------------------------------------------- camadas KDA / DSA / MoE
+    def _proj(self, layer: int, suffix: str, x: np.ndarray) -> np.ndarray:
+        if hasattr(self.store, "linear_tensor"):
+            y = self.store.linear_tensor(layer, suffix, x)
+            if y is not None:
+                return y
+        return self._linear(x, self.store.get_tensor(layer, suffix))
+
     def _kda_attention(self, layer: int, x: np.ndarray, pos: int, anchor_token: bytes) -> np.ndarray:
         """Camada KDA com estado recorrente paginado no `KDAPagedState` (double-buffer <= 6 MiB)."""
-        q = self._linear(x, self.store.get_tensor(layer, "self_attn.q_proj.weight"))
-        k = self._linear(x, self.store.get_tensor(layer, "self_attn.k_proj.weight"))
-        v = self._linear(x, self.store.get_tensor(layer, "self_attn.v_proj.weight"))
+        if hasattr(self.store, "linear_tensors_parallel"):
+            p3 = self.store.linear_tensors_parallel(
+                layer, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), x
+            )
+            q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else x.astype(np.float32)
+            k = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else x.astype(np.float32)
+            v = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else x.astype(np.float32)
+        else:
+            q = self._linear(x, self.store.get_tensor(layer, "self_attn.q_proj.weight"))
+            k = self._linear(x, self.store.get_tensor(layer, "self_attn.k_proj.weight"))
+            v = self._linear(x, self.store.get_tensor(layer, "self_attn.v_proj.weight"))
         slot = self.config.kda_slot_index(layer)
         d = x.size
         if slot in self._kda_anchors:
@@ -1464,28 +1613,40 @@ class KimiV65HybridEngine:
         self.stats["kda_steps"] += 1
 
         att = (q[:d] * new_state) if q.size >= d else new_state
-        o_w = self.store.get_tensor(layer, "self_attn.o_proj.weight")
-        if o_w is not None and o_w.ndim == 2 and o_w.shape[1] == att.size:
-            return (o_w @ att).astype(np.float32)
-        return att.astype(np.float32)
+        return self._proj(layer, "self_attn.o_proj.weight", att).astype(np.float32)
 
     def _gated_dsa_attention(self, layer: int, x: np.ndarray) -> np.ndarray:
         """Camada Gated DSA / MLA com seleção esparsa `GatedDSATop2048` (gate 0-MUL / 0-DIV)."""
-        wq = self.store.get_tensor(layer, "self_attn.q_proj.weight")
-        if wq is not None:
-            q = self._linear(x, wq)
-            k = self._linear(x, self.store.get_tensor(layer, "self_attn.k_proj.weight"))
-            v = self._linear(x, self.store.get_tensor(layer, "self_attn.v_proj.weight"))
+        has_q = (self.store._find_entry(layer, "self_attn.q_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "self_attn.q_proj.weight") is not None)
+        if has_q:
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p3 = self.store.linear_tensors_parallel(
+                    layer, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), x
+                )
+                q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else x.astype(np.float32)
+                k = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else x.astype(np.float32)
+                v = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else x.astype(np.float32)
+            else:
+                q = self._proj(layer, "self_attn.q_proj.weight", x)
+                k = self._proj(layer, "self_attn.k_proj.weight", x)
+                v = self._proj(layer, "self_attn.v_proj.weight", x)
         else:
             # MLA (Kimi K3.1 real): q_a_proj -> q_a_layernorm -> q_b_proj ; kv_a_proj_with_mqa -> kv_a_layernorm -> kv_b_proj
-            qa = self._linear(x, self.store.get_tensor(layer, "self_attn.q_a_proj.weight"))
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p2 = self.store.linear_tensors_parallel(
+                    layer, ("self_attn.q_a_proj.weight", "self_attn.kv_a_proj_with_mqa.weight"), x
+                )
+                qa = p2["self_attn.q_a_proj.weight"] if p2["self_attn.q_a_proj.weight"] is not None else x.astype(np.float32)
+                kva = p2["self_attn.kv_a_proj_with_mqa.weight"] if p2["self_attn.kv_a_proj_with_mqa.weight"] is not None else x.astype(np.float32)
+            else:
+                qa = self._proj(layer, "self_attn.q_a_proj.weight", x)
+                kva = self._proj(layer, "self_attn.kv_a_proj_with_mqa.weight", x)
             qa_n = _rms_norm(qa, self.store.get_tensor(layer, "self_attn.q_a_layernorm.weight"), self.config.rms_norm_eps)
-            q = self._linear(qa_n, self.store.get_tensor(layer, "self_attn.q_b_proj.weight"))
-            kva = self._linear(x, self.store.get_tensor(layer, "self_attn.kv_a_proj_with_mqa.weight"))
+            q = self._proj(layer, "self_attn.q_b_proj.weight", qa_n)
             kv_ln_w = self.store.get_tensor(layer, "self_attn.kv_a_layernorm.weight")
             kv_rank = kv_ln_w.size if kv_ln_w is not None else min(512, kva.size)
             kv_lat = _rms_norm(kva[:kv_rank], kv_ln_w, self.config.rms_norm_eps)
-            kvb = self._linear(kv_lat, self.store.get_tensor(layer, "self_attn.kv_b_proj.weight"))
+            kvb = self._proj(layer, "self_attn.kv_b_proj.weight", kv_lat)
             half = kvb.size // 2
             k = kvb[:half] if half > 0 else kvb
             v = kvb[half:] if half > 0 else kvb
@@ -1505,9 +1666,9 @@ class KimiV65HybridEngine:
 
         scale = 1.0 / math.sqrt(max(1.0, float(d)))
         scores = [float(np.dot(q_v, kk.astype(np.float32))) * scale for kk in kv["k"]]
-        g_proj = self.store.get_tensor(layer, "self_attn.g_proj.weight")
-        if g_proj is not None:
-            g_val = float(np.mean(_sigmoid(self._linear(x, g_proj))))
+        g_has = (self.store._find_entry(layer, "self_attn.g_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "self_attn.g_proj.weight") is not None)
+        if g_has:
+            g_val = float(np.mean(_sigmoid(self._proj(layer, "self_attn.g_proj.weight", x))))
         else:
             g_val = 0.75
         gates = [g_val] * len(scores)
@@ -1521,24 +1682,26 @@ class KimiV65HybridEngine:
         ctx = np.zeros(d, dtype=np.float32)
         for j, ti in enumerate(idxs):
             ctx += np.float32(probs[j]) * kv["v"][int(ti)].astype(np.float32)
-        o_w = self.store.get_tensor(layer, "self_attn.o_proj.weight")
-        if o_w is not None and o_w.ndim == 2 and o_w.shape[1] == ctx.size:
-            return (o_w @ ctx).astype(np.float32)
-        return ctx
+        return self._proj(layer, "self_attn.o_proj.weight", ctx).astype(np.float32)
 
     def _mlp_or_moe(self, layer: int, x: np.ndarray) -> np.ndarray:
         """MLP denso (L0) ou MoE roteado `W_gate` Top-K reconstruindo apenas especialistas ativos."""
         idx = self.store.load_layer_index(layer)
         moe_projs = idx["moe_by_proj"]
         if not moe_projs:
-            # Camada densa (ex.: L0)
-            gate = self._linear(x, self.store.get_tensor(layer, "mlp.gate_proj.weight"))
-            up = self._linear(x, self.store.get_tensor(layer, "mlp.up_proj.weight"))
+            # Camada densa (ex.: L0) — gate e up em paralelo + fused AVX2!
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p2 = self.store.linear_tensors_parallel(layer, ("mlp.gate_proj.weight", "mlp.up_proj.weight"), x)
+                gate = p2["mlp.gate_proj.weight"] if p2["mlp.gate_proj.weight"] is not None else x.astype(np.float32)
+                up = p2["mlp.up_proj.weight"] if p2["mlp.up_proj.weight"] is not None else x.astype(np.float32)
+            else:
+                gate = self._proj(layer, "mlp.gate_proj.weight", x)
+                up = self._proj(layer, "mlp.up_proj.weight", x)
             if gate.size == up.size:
                 h_mid = _silu(gate) * up
             else:
                 h_mid = _silu(gate)
-            return self._linear(h_mid, self.store.get_tensor(layer, "mlp.down_proj.weight"))
+            return self._proj(layer, "mlp.down_proj.weight", h_mid)
 
         # Camada MoE: roteador W_gate -> Top-K especialistas ativos
         p_names = sorted(moe_projs.keys())
@@ -1546,11 +1709,18 @@ class KimiV65HybridEngine:
         n_avail = len(avail_eids)
         top_k = max(1, min(self.config.num_experts_per_token, n_avail))
 
-        w_gate = self.store.get_tensor(layer, "block_sparse_moe.gate.weight")
-        if w_gate is None:
-            w_gate = self.store.get_tensor(layer, "mlp.gate.weight")
-        if w_gate is not None and w_gate.ndim == 2 and w_gate.shape[1] == x.size:
-            r_logits = (w_gate @ x).astype(np.float32)
+        r_logits = None
+        if hasattr(self.store, "linear_tensor"):
+            r_logits = self.store.linear_tensor(layer, "block_sparse_moe.gate.weight", x)
+            if r_logits is None:
+                r_logits = self.store.linear_tensor(layer, "mlp.gate.weight", x)
+        else:
+            w_gate = self.store.get_tensor(layer, "block_sparse_moe.gate.weight")
+            if w_gate is None:
+                w_gate = self.store.get_tensor(layer, "mlp.gate.weight")
+            if w_gate is not None and w_gate.ndim == 2 and w_gate.shape[1] == x.size:
+                r_logits = (w_gate @ x).astype(np.float32)
+        if r_logits is not None and r_logits.size > 0:
             r_bias = self.store.get_tensor(layer, "block_sparse_moe.gate.e_score_correction_bias")
             if r_bias is not None and r_bias.size == r_logits.size:
                 r_logits = r_logits + r_bias.astype(np.float32)
@@ -1571,44 +1741,77 @@ class KimiV65HybridEngine:
             self.store.prefetch_layer_experts(layer, pn, active_eids)
 
         # Latent MoE (Kimi K3.1): projeta x [7168] -> x_lat [3584] antes dos experts, depois projeta de volta [3584] -> [7168]
-        r_down = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_down_proj.weight")
-        r_norm = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_norm.weight")
-        r_up = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_up_proj.weight")
         x_exp = x
-        if r_down is not None and r_down.ndim == 2:
-            x_exp = self._linear(x, r_down)
-            if r_norm is not None and r_norm.size == x_exp.size:
-                x_exp = _rms_norm(x_exp, r_norm, self.config.rms_norm_eps)
+        if hasattr(self.store, "linear_tensor"):
+            y_down = self.store.linear_tensor(layer, "block_sparse_moe.routed_expert_down_proj.weight", x)
+            if y_down is not None:
+                x_exp = y_down
+                r_norm = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_norm.weight")
+                if r_norm is not None and r_norm.size == x_exp.size:
+                    x_exp = _rms_norm(x_exp, r_norm, self.config.rms_norm_eps)
+        else:
+            r_down = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_down_proj.weight")
+            r_norm = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_norm.weight")
+            if r_down is not None and r_down.ndim == 2:
+                x_exp = self._linear(x, r_down)
+                if r_norm is not None and r_norm.size == x_exp.size:
+                    x_exp = _rms_norm(x_exp, r_norm, self.config.rms_norm_eps)
 
         acc_exp = np.zeros_like(x_exp, dtype=np.float32)
         has_w123 = all(k in moe_projs for k in ("w1", "w2", "w3"))
-        for slot_i, eid in enumerate(active_eids):
-            coef = np.float32(weights[slot_i])
-            if has_w123:
-                W1 = self.store.reconstruct_expert(layer, "w1", eid)
-                W3 = self.store.reconstruct_expert(layer, "w3", eid)
-                W2 = self.store.reconstruct_expert(layer, "w2", eid)
-                h1 = _silu(self._linear(x_exp, W1)) * self._linear(x_exp, W3)
-                y_e = self._linear(h1, W2)
-                del W1, W2, W3
-            else:
-                W0 = self.store.reconstruct_expert(layer, p_names[0], eid)
-                y_e = _silu(self._linear(x_exp, W0))
-                if y_e.size != x_exp.size:
-                    y_e = np.resize(y_e, x_exp.shape).astype(np.float32)
-                del W0
-            acc_exp += coef * y_e[:x_exp.size]
-        acc = self._linear(acc_exp, r_up)[:x.size] if (r_up is not None and r_up.ndim == 2) else acc_exp[:x.size]
+        if has_w123 and hasattr(self.store, "expert_swiglu_fused") and hasattr(self.store, "_io_pool"):
+            # Executa todos os 16 especialistas ativos EM PARALELO (6 nucleos + 3 SSDs SATA, ZERO float32!)
+            futs = [
+                (slot_i, self.store._io_pool.submit(self.store.expert_swiglu_fused, layer, eid, x_exp, 1))
+                for slot_i, eid in enumerate(active_eids)
+            ]
+            for slot_i, fut in futs:
+                y_e = fut.result()
+                acc_exp += np.float32(weights[slot_i]) * y_e[:x_exp.size]
+        else:
+            for slot_i, eid in enumerate(active_eids):
+                coef = np.float32(weights[slot_i])
+                if has_w123:
+                    W1 = self.store.reconstruct_expert(layer, "w1", eid)
+                    W3 = self.store.reconstruct_expert(layer, "w3", eid)
+                    W2 = self.store.reconstruct_expert(layer, "w2", eid)
+                    h1 = _silu(self._linear(x_exp, W1)) * self._linear(x_exp, W3)
+                    y_e = self._linear(h1, W2)
+                    del W1, W2, W3
+                else:
+                    W0 = self.store.reconstruct_expert(layer, p_names[0], eid)
+                    y_e = _silu(self._linear(x_exp, W0))
+                    if y_e.size != x_exp.size:
+                        y_e = np.resize(y_e, x_exp.shape).astype(np.float32)
+                    del W0
+                acc_exp += coef * y_e[:x_exp.size]
+        if hasattr(self.store, "linear_tensor"):
+            y_up = self.store.linear_tensor(layer, "block_sparse_moe.routed_expert_up_proj.weight", acc_exp)
+            acc = y_up[:x.size] if y_up is not None else acc_exp[:x.size]
+        else:
+            r_up = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_up_proj.weight")
+            acc = self._linear(acc_exp, r_up)[:x.size] if (r_up is not None and r_up.ndim == 2) else acc_exp[:x.size]
         self.stats["moe_layers_executed"] += 1
         self.stats["experts_routed_total"] += len(active_eids)
 
-        # Shared experts (se presentes no Tier-0 da camada)
-        sh_gate = self.store.get_tensor(layer, "shared_experts.gate_proj.weight")
-        sh_up = self.store.get_tensor(layer, "shared_experts.up_proj.weight")
-        sh_down = self.store.get_tensor(layer, "shared_experts.down_proj.weight")
-        if sh_gate is not None and sh_up is not None and sh_down is not None:
-            h_sh = _silu(self._linear(x, sh_gate)) * self._linear(x, sh_up)
-            acc += self._linear(h_sh, sh_down)[:x.size]
+        # Shared experts (fused paralelo gate+up -> down)
+        if hasattr(self.store, "linear_tensors_parallel") and self.store._find_entry(layer, "shared_experts.gate_proj.weight") is not None:
+            p_sh = self.store.linear_tensors_parallel(
+                layer, ("shared_experts.gate_proj.weight", "shared_experts.up_proj.weight"), x
+            )
+            sg, su = p_sh["shared_experts.gate_proj.weight"], p_sh["shared_experts.up_proj.weight"]
+            if sg is not None and su is not None:
+                h_sh = _silu(sg) * su
+                sd = self.store.linear_tensor(layer, "shared_experts.down_proj.weight", h_sh)
+                if sd is not None:
+                    acc += sd[:x.size]
+        else:
+            sh_gate = self.store.get_tensor(layer, "shared_experts.gate_proj.weight")
+            sh_up = self.store.get_tensor(layer, "shared_experts.up_proj.weight")
+            sh_down = self.store.get_tensor(layer, "shared_experts.down_proj.weight")
+            if sh_gate is not None and sh_up is not None and sh_down is not None:
+                h_sh = _silu(self._linear(x, sh_gate)) * self._linear(x, sh_up)
+                acc += self._linear(h_sh, sh_down)[:x.size]
         return acc
 
     # ---------------------------------------------------------------- forward & generate
@@ -1640,6 +1843,8 @@ class KimiV65HybridEngine:
                     )
                 except Exception:
                     pass
+            if hasattr(self.store, "prefetch_layer_tier0"):
+                self.store.prefetch_layer_tier0(L)
             ln1 = self.store.get_tensor(L, "input_layernorm.weight")
             h_norm = _rms_norm(h, ln1, self.config.rms_norm_eps)
             if self.config.is_dsa_layer(L):
@@ -1650,7 +1855,13 @@ class KimiV65HybridEngine:
 
             ln2 = self.store.get_tensor(L, "post_attention_layernorm.weight")
             h_norm2 = _rms_norm(h, ln2, self.config.rms_norm_eps)
+            # Overlap NVMe (Tier-0 de L+1) com SATA (16 experts de L): mantem NVMe + 3 SATAs ativos juntos!
+            if step_idx + 1 < n_tot and hasattr(self.store, "prefetch_layer_tier0"):
+                next_L = self._active_layers[step_idx + 1]
+                self.store.prefetch_layer_tier0(next_L, keep_layer=L)
             mlp_out = self._mlp_or_moe(L, h_norm2)
+            if hasattr(self.store, "clear_layer_prefetch"):
+                self.store.clear_layer_prefetch(L)
             h = h + mlp_out[:h.size]
 
             # Block AttnRes: agrega profundidade residual a cada bloco de camadas
@@ -1720,46 +1931,50 @@ class KimiV65HybridEngine:
                 )
             except Exception:
                 pass
+            if hasattr(self.store, "prefetch_layer_tier0"):
+                self.store.prefetch_layer_tier0(L)
             ln1 = self.store.get_tensor(L, "input_layernorm.weight")
-            # Normaliza todos os T tokens e projeta em 1 unica leitura de pesos por camada (0% de perda de contexto!)
+            # Normaliza todos os T tokens e projeta em 1 unica passagem fundida em paralelo (ZERO float32 W!)
             H_norm = np.stack([_rms_norm(H[t], ln1, self.config.rms_norm_eps) for t in range(T)], axis=0)
             if self.config.is_dsa_layer(L):
-                wq = self.store.get_tensor(L, "self_attn.q_proj.weight")
-                if wq is not None:
-                    Q = (H_norm @ wq.T) if (wq.ndim == 2 and wq.shape[1] == d) else H_norm
-                    wk = self.store.get_tensor(L, "self_attn.k_proj.weight")
-                    K = (H_norm @ wk.T) if (wk is not None and wk.ndim == 2 and wk.shape[1] == d) else H_norm
-                    wv = self.store.get_tensor(L, "self_attn.v_proj.weight")
-                    V = (H_norm @ wv.T) if (wv is not None and wv.ndim == 2 and wv.shape[1] == d) else H_norm
-                    del wq, wk, wv
+                has_q = self.store._find_entry(L, "self_attn.q_proj.weight") is not None
+                if has_q:
+                    p3 = self.store.linear_tensors_parallel(
+                        L, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), H_norm
+                    )
+                    Q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else H_norm
+                    K = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else H_norm
+                    V = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else H_norm
                 else:
-                    wqa = self.store.get_tensor(L, "self_attn.q_a_proj.weight")
-                    QA = (H_norm @ wqa.T) if (wqa is not None and wqa.ndim == 2 and wqa.shape[1] == d) else H_norm
-                    del wqa
+                    p2 = self.store.linear_tensors_parallel(
+                        L, ("self_attn.q_a_proj.weight", "self_attn.kv_a_proj_with_mqa.weight"), H_norm
+                    )
+                    QA = p2["self_attn.q_a_proj.weight"] if p2["self_attn.q_a_proj.weight"] is not None else H_norm
+                    KVA = p2["self_attn.kv_a_proj_with_mqa.weight"] if p2["self_attn.kv_a_proj_with_mqa.weight"] is not None else H_norm
                     wqn = self.store.get_tensor(L, "self_attn.q_a_layernorm.weight")
                     QA = np.stack([_rms_norm(QA[t], wqn, self.config.rms_norm_eps) for t in range(T)], axis=0)
-                    wqb = self.store.get_tensor(L, "self_attn.q_b_proj.weight")
-                    Q = (QA @ wqb.T) if (wqb is not None and wqb.ndim == 2 and wqb.shape[1] == QA.shape[1]) else H_norm
-                    del QA, wqb
-                    wkva = self.store.get_tensor(L, "self_attn.kv_a_proj_with_mqa.weight")
-                    KVA = (H_norm @ wkva.T) if (wkva is not None and wkva.ndim == 2 and wkva.shape[1] == d) else H_norm
-                    del wkva
+                    Q = self.store.linear_tensor(L, "self_attn.q_b_proj.weight", QA)
+                    if Q is None:
+                        Q = H_norm
+                    del QA
                     wkvn = self.store.get_tensor(L, "self_attn.kv_a_layernorm.weight")
                     kr = wkvn.size if wkvn is not None else min(512, KVA.shape[1])
                     KVL = np.stack([_rms_norm(KVA[t, :kr], wkvn, self.config.rms_norm_eps) for t in range(T)], axis=0)
                     del KVA
-                    wkvb = self.store.get_tensor(L, "self_attn.kv_b_proj.weight")
-                    KVB = (KVL @ wkvb.T) if (wkvb is not None and wkvb.ndim == 2 and wkvb.shape[1] == KVL.shape[1]) else H_norm
-                    del KVL, wkvb
-                    half = KVB.shape[1] // 2
-                    K = KVB[:, :half] if half > 0 else KVB
-                    V = KVB[:, half:] if half > 0 else KVB
+                    KVB = self.store.linear_tensor(L, "self_attn.kv_b_proj.weight", KVL)
+                    del KVL
+                    if KVB is None:
+                        K, V = H_norm, H_norm
+                    else:
+                        half = KVB.shape[1] // 2
+                        K = KVB[:, :half] if half > 0 else KVB
+                        V = KVB[:, half:] if half > 0 else KVB
                 kv = self._dsa_kv.setdefault(int(L), {"k": [], "v": []})
                 for t in range(T):
                     kv["k"].append((K[t, :d] if K.shape[1] >= d else H_norm[t]).astype(np.float16))
                     kv["v"].append((V[t, :d] if V.shape[1] >= d else H_norm[t]).astype(np.float16))
                 scale = 1.0 / math.sqrt(max(1.0, float(d)))
-                ow = self.store.get_tensor(L, "self_attn.o_proj.weight")
+                ctx_mat = np.empty((T, d), dtype=np.float32)
                 for t in range(T):
                     qv = Q[t, :d] if Q.shape[1] >= d else H_norm[t]
                     scores = [float(np.dot(qv, kv["k"][j].astype(np.float32))) * scale for j in range(t + 1)]
@@ -1767,38 +1982,42 @@ class KimiV65HybridEngine:
                     ctx = np.zeros(d, dtype=np.float32)
                     for j in range(t + 1):
                         ctx += np.float32(probs[j]) * kv["v"][j].astype(np.float32)
-                    att = (ow @ ctx).astype(np.float32) if (ow is not None and ow.ndim == 2 and ow.shape[1] == ctx.size) else ctx
-                    H[t] = H[t] + att[:d]
-                del Q, K, V, ow
+                    ctx_mat[t] = ctx
+                att_mat = self.store.linear_tensor(L, "self_attn.o_proj.weight", ctx_mat)
+                H = H + (att_mat[:, :d] if att_mat is not None else ctx_mat)
+                del Q, K, V, ctx_mat, att_mat
                 self.stats["dsa_steps"] += T
             else:
-                wq = self.store.get_tensor(L, "self_attn.q_proj.weight")
-                wk = self.store.get_tensor(L, "self_attn.k_proj.weight")
-                wv = self.store.get_tensor(L, "self_attn.v_proj.weight")
-                Q = (H_norm @ wq.T) if (wq is not None and wq.ndim == 2 and wq.shape[1] == d) else H_norm
-                K = (H_norm @ wk.T) if (wk is not None and wk.ndim == 2 and wk.shape[1] == d) else H_norm
-                V = (H_norm @ wv.T) if (wv is not None and wv.ndim == 2 and wv.shape[1] == d) else H_norm
-                del wq, wk, wv
-                ow = self.store.get_tensor(L, "self_attn.o_proj.weight")
+                p3 = self.store.linear_tensors_parallel(
+                    L, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), H_norm
+                )
+                Q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else H_norm
+                K = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else H_norm
+                V = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else H_norm
                 slot = self.config.kda_slot_index(L)
                 state = np.zeros(d, dtype=np.float32)
                 decay = np.float32(0.85)
+                att_mat = np.empty((T, d), dtype=np.float32)
                 for t in range(T):
                     kv_t = (K[t, :d] * V[t, :d]) if (K.shape[1] >= d and V.shape[1] >= d) else H_norm[t]
                     state = (decay * state + (np.float32(1.0) - decay) * kv_t).astype(np.float32)
-                    att = (Q[t, :d] * state) if Q.shape[1] >= d else state
-                    att_o = (ow @ att).astype(np.float32) if (ow is not None and ow.ndim == 2 and ow.shape[1] == att.size) else att
-                    H[t] = H[t] + att_o[:d]
+                    att_mat[t] = (Q[t, :d] * state) if Q.shape[1] >= d else state
+                att_o = self.store.linear_tensor(L, "self_attn.o_proj.weight", att_mat)
+                H = H + (att_o[:, :d] if att_o is not None else att_mat)
                 new_anchor = blake3.blake3(struct.pack("<IIII", tids[T - 1], T - 1, L, T - 1)).digest()
                 self.kda_state.escrever(slot, state.tobytes(), new_anchor)
                 self._kda_anchors[slot] = new_anchor
-                del Q, K, V, ow
+                del Q, K, V, att_mat, att_o
                 self.stats["kda_steps"] += T
             del H_norm
 
             ln2 = self.store.get_tensor(L, "post_attention_layernorm.weight")
             hn2 = _rms_norm(H[T - 1], ln2, self.config.rms_norm_eps)
+            if step_idx + 1 < n_tot and hasattr(self.store, "prefetch_layer_tier0"):
+                self.store.prefetch_layer_tier0(self._active_layers[step_idx + 1], keep_layer=L)
             mlp = self._mlp_or_moe(L, hn2)
+            if hasattr(self.store, "clear_layer_prefetch"):
+                self.store.clear_layer_prefetch(L)
             H[T - 1] = H[T - 1] + mlp[:d]
             block_acc[T - 1] += H[T - 1]
             if (step_idx + 1) % block_sz == 0:

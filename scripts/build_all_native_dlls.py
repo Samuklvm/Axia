@@ -242,6 +242,23 @@ def build_all(force: bool = False) -> Dict[str, Any]:
         except Exception as exc:
             print(f"[WARN] axia_zl0_codec: {exc}")
 
+    # Kernels fundidos AVX2 multi-thread de inferencia Kimi (Mako obl 1.0)
+    kfi_c = REPO_ROOT / "axia_engine" / "csrc" / "kimi_fused_infer.c"
+    if kfi_c.exists():
+        from axia_engine import kimi_fused_infer as KFI
+        if force and KFI.DLL_PATH.exists():
+            KFI.DLL_PATH.unlink()
+        KFI._LIB = None
+        KFI.load_kimi_fused_dll()
+        entries["kimi_fused_infer"] = _entry(
+            "kimi_fused_infer",
+            KFI.DLL_PATH,
+            [kfi_c],
+            KFI.DLL_PATH.with_suffix(".sha256"),
+            zero_mul=False,
+        )
+        print(f"[OK] {'kimi_fused_infer':24s} -> {entries['kimi_fused_infer']['dll_rel']}")
+
     manifest_path = DL.save_manifest(entries)
     print(f"[MANIFEST] {manifest_path} ({len(entries)} DLLs estampadas)")
     return {"ok": True, "count": len(entries), "manifest": str(manifest_path), "entries": entries}

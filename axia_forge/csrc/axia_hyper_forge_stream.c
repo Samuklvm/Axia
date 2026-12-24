@@ -818,6 +818,7 @@ typedef struct HfHuff0Table {
     uint8_t  bits[256];
     uint8_t  dec_sym[HUFF0_LUT_SIZE];
     uint8_t  dec_bits[HUFF0_LUT_SIZE];
+    uint16_t dec_packed[HUFF0_LUT_SIZE]; /* (bits << 8) | sym: 1 load L1/simbolo */
 } HfHuff0Table;
 
 static void hf_huff0_build_encode_only(HfHuff0Table *t, const uint8_t lens[256]) {
@@ -857,9 +858,11 @@ static void hf_huff0_build_from_lengths(HfHuff0Table *t, const uint8_t lens[256]
         if (l > 0) {
             uint32_t rev = t->code[s];
             uint32_t step = 1u << l;
+            uint16_t pk = (uint16_t)(((uint32_t)l << 8) | (uint32_t)s);
             for (uint32_t idx = rev; idx < HUFF0_LUT_SIZE; idx += step) {
                 t->dec_sym[idx] = (uint8_t)s;
                 t->dec_bits[idx] = l;
+                t->dec_packed[idx] = pk;
             }
         }
     }
@@ -1132,25 +1135,64 @@ HF_EXPORT int hf_huff0_batch_decode(
 static int hf_huff0_decode_slice_consumed_0mul(
     const uint8_t *in, size_t in_len, const HfHuff0Table *t, uint8_t *out, size_t n, size_t *bytes_consumed
 ) {
-    uint64_t bb = 0ULL;
-    uint32_t bp = 0u;
-    size_t pos = 0u;
-    uint64_t bits_used = 0ULL;
-    for (size_t i = 0; i < n; i++) {
-        while (bp < HUFF0_MAX_BITS && pos < in_len) {
-            bb |= ((uint64_t)in[pos++]) << bp;
-            bp += 8u;
-        }
-        uint32_t idx = (uint32_t)(bb & (HUFF0_LUT_SIZE - 1u));
-        uint8_t sym = t->dec_sym[idx];
-        uint8_t nb  = t->dec_bits[idx];
-        if (nb == 0u) return -1;
-        out[i] = sym;
-        bb >>= nb;
-        bp = (bp >= nb) ? (bp - nb) : 0u;
-        bits_used += (uint64_t)nb;
+    /* Fast path 0-MUL: refill 64-bit em 1 load + tabela empacotada 16-bit (1 load L1/simbolo) + unroll 4x. */
+    const uint16_t *dec_pk = t->dec_packed;
+    const uint32_t mask = (uint32_t)(HUFF0_LUT_SIZE - 1u);
+    uint64_t bit_pos = 0ULL;
+    size_t i = 0u;
+    const uint64_t safe_bit_limit = (in_len >= 8u) ? ((uint64_t)(in_len - 8u) << 3) : 0ULL;
+
+    while (i + 4u <= n && bit_pos <= safe_bit_limit) {
+        size_t byte_off = (size_t)(bit_pos >> 3);
+        uint32_t shift = (uint32_t)(bit_pos & 7u);
+        uint64_t w;
+        memcpy(&w, in + byte_off, 8u);
+        uint64_t bb = w >> shift;
+
+        uint16_t e0 = dec_pk[(uint32_t)bb & mask];
+        uint32_t nb0 = (uint32_t)(e0 >> 8);
+        if (nb0 == 0u) return -1;
+        out[i] = (uint8_t)(e0 & 0xFFu);
+        bb >>= nb0;
+
+        uint16_t e1 = dec_pk[(uint32_t)bb & mask];
+        uint32_t nb1 = (uint32_t)(e1 >> 8);
+        if (nb1 == 0u) return -1;
+        out[i + 1u] = (uint8_t)(e1 & 0xFFu);
+        bb >>= nb1;
+
+        uint16_t e2 = dec_pk[(uint32_t)bb & mask];
+        uint32_t nb2 = (uint32_t)(e2 >> 8);
+        if (nb2 == 0u) return -1;
+        out[i + 2u] = (uint8_t)(e2 & 0xFFu);
+        bb >>= nb2;
+
+        uint16_t e3 = dec_pk[(uint32_t)bb & mask];
+        uint32_t nb3 = (uint32_t)(e3 >> 8);
+        if (nb3 == 0u) return -1;
+        out[i + 3u] = (uint8_t)(e3 & 0xFFu);
+
+        bit_pos += (uint64_t)(nb0 + nb1 + nb2 + nb3);
+        i += 4u;
     }
-    if (bytes_consumed) *bytes_consumed = (size_t)((bits_used + 7ULL) >> 3);
+
+    while (i < n) {
+        size_t byte_off = (size_t)(bit_pos >> 3);
+        uint32_t shift = (uint32_t)(bit_pos & 7u);
+        uint64_t w = 0ULL;
+        if (byte_off < in_len) {
+            size_t avail = in_len - byte_off;
+            if (avail > 8u) avail = 8u;
+            memcpy(&w, in + byte_off, avail);
+        }
+        uint64_t bb = w >> shift;
+        uint16_t e0 = dec_pk[(uint32_t)bb & mask];
+        uint32_t nb = (uint32_t)(e0 >> 8);
+        if (nb == 0u) return -1;
+        out[i++] = (uint8_t)(e0 & 0xFFu);
+        bit_pos += (uint64_t)nb;
+    }
+    if (bytes_consumed) *bytes_consumed = (size_t)((bit_pos + 7ULL) >> 3);
     return 0;
 }
 
