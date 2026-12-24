@@ -3423,7 +3423,7 @@ portal MakoStudio {
       col.innerHTML = '';
       if (!chatMsgs.length) {
         const empty = document.createElement('div');
-        empty.className = 'card';
+        empty.className = 'card chat-empty-card';
         empty.style.cssText = 'margin:18px auto;max-width:640px;';
         empty.innerHTML = '<div class="set-lbl">Nenhuma mensagem nesta conversa</div><p class="set-desc">Envie uma pergunta no compositor para conversar com o backend real (Tri-Guarda @cirurgico + streaming SSE).</p>';
         col.appendChild(empty);
@@ -3475,8 +3475,8 @@ portal MakoStudio {
       const art = m.artId ? ARTIFACTS.find(a => a.id === m.artId) : null;
       row.innerHTML = `
         <div class="mako-wrap">
-          <button class="think-btn"><span style="color:var(--accent);">✦</span><span class="think-lbl ${m.streaming ? 'think-shimmer' : ''}">${m.streaming ? 'Pensando... 0,4 s' : (`Pensou por ${escapeHtml(m.time || '0,0 s')} · Etapas`)}</span><span>▾</span></button>
-          <div class="think-acc"><div class="think-acc-inner"><div class="think-box">${m.thought || 'Sem etapas internas registradas.'}</div></div></div>
+          <button class="think-btn"><span style="color:var(--accent);">✦</span><span class="think-lbl ${m.streaming ? 'think-shimmer' : ''}">${m.streaming ? 'Pensando (0s)...' : (`Pensou por ${escapeHtml(m.time || '0,0 s')} · Etapas`)}</span><span>▾</span></button>
+          <div class="think-acc ${m.streaming ? 'is-open' : ''}"><div class="think-acc-inner"><div class="think-box">${m.thought || 'Sem etapas internas registradas.'}</div></div></div>
           <div class="mako-prose"></div>
           ${code ? `
             <div class="code-block">
@@ -3583,6 +3583,7 @@ portal MakoStudio {
       const scroller = isOrch ? $('orchScroll') : $('chatScroll');
       if (isOrch) { if (!orchMsgs.length) orchMsgs = []; orchMsgs.push({ role: 'user', text: txt }); }
       else chatMsgs.push({ role: 'user', text: txt });
+      col.querySelectorAll('.chat-empty-card').forEach(n => n.remove());
       col.appendChild(buildMsg({ role: 'user', text: txt }));
 
       const mObj = { role: 'mako', time: '...', streaming: true, thought: 'Tri-Guarda @cirurgico · preparando resposta...', text: '' };
@@ -3592,21 +3593,75 @@ portal MakoStudio {
       const prose = el.querySelector('.mako-prose');
       const tLbl = el.querySelector('.think-lbl');
       const thinkBox = el.querySelector('.think-box');
+      const thinkAcc = el.querySelector('.think-acc');
       updateSendIcon(true);
       let acc = '';
       let finalResp = null;
       let savedArtifacts = [];
+      const streamT0 = Date.now();
+      let lastStageTitle = 'Iniciando...';
+      const liveStages = [];
+      let liveThoughtStream = '';
+
+      const stageIcon = (et) => {
+        const s = String(et || '').toLowerCase();
+        if (s.includes('lendo') || s.includes('arquivo') || s.includes('leitura')) return '📄';
+        if (s.includes('edit') || s.includes('escrev') || s.includes('patch') || s.includes('salvand')) return '✏️';
+        if (s.includes('web') || s.includes('pesquis') || s.includes('busc')) return '🌐';
+        if (s.includes('comand') || s.includes('exec') || s.includes('shell')) return '⚙️';
+        if (s.includes('sheaf') || s.includes('guard') || s.includes('dbsp') || s.includes('verific')) return '🛡️';
+        if (s.includes('camada') || s.includes('embed') || s.includes('logit') || s.includes('mako obl') || s.includes('gerando')) return '🧠';
+        return '✦';
+      };
+      const splitLiveThink = (raw) => {
+        let s = String(raw || '');
+        let thoughtParts = [];
+        // Suporta <think>...</think> e ◁think▷...◁/think▷ (Kimi K3.1) — inclusive bloco ainda aberto em streaming
+        const closedRe = /(?:<think>|◁think▷)([\s\S]*?)(?:<\/think>|◁\/think▷)/g;
+        s = s.replace(closedRe, (_, inner) => { if (inner && inner.trim()) thoughtParts.push(inner.trim()); return ''; });
+        const openIdx = Math.max(s.lastIndexOf('<think>'), s.lastIndexOf('◁think▷'));
+        if (openIdx >= 0) {
+          const tagLen = s.slice(openIdx).startsWith('<think>') ? 7 : 7;
+          const tail = s.slice(openIdx + tagLen);
+          if (tail.trim()) thoughtParts.push(tail);
+          s = s.slice(0, openIdx);
+        }
+        return { thought: thoughtParts.join('\n\n'), answer: s.trimStart() };
+      };
+      const renderLiveThinkBox = () => {
+        const rows = liveStages.slice(-24).map((st, idx) => {
+          const isLast = idx === Math.min(liveStages.length, 24) - 1;
+          return `<div class="think-step${isLast ? ' is-live' : ''}"><span class="think-step-ic">${st.ic}</span><span class="think-step-txt"><strong>${escapeHtml(st.etapa)}</strong>${st.detalhe ? ` <span class="think-step-det">· ${escapeHtml(st.detalhe)}</span>` : ''}</span><span class="think-step-ts">+${st.sec}s</span></div>`;
+        }).join('');
+        const thHtml = liveThoughtStream
+          ? `<div class="think-live-prose"><div class="think-live-hdr">Raciocínio ao vivo</div><pre class="think-live-pre">${escapeHtml(liveThoughtStream)}</pre></div>`
+          : '';
+        thinkBox.innerHTML = `<div class="think-timeline">${rows || '<div class="think-step is-live"><span class="think-step-ic">✦</span><span class="think-step-txt">Preparando resposta...</span></div>'}</div>${thHtml}`;
+      };
+      const tickTimer = setInterval(() => {
+        const sec = Math.max(0, Math.floor((Date.now() - streamT0) / 1000));
+        const tStr = sec >= 60 ? `${Math.floor(sec / 60)}m${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
+        tLbl.textContent = `Pensando (${tStr}) · ${lastStageTitle}`;
+      }, 1000);
+
       const ctl = new AbortController();
       abortCtl = ctl;
       const finish = () => {
+        clearInterval(tickTimer);
         abortCtl = null;
         updateSendIcon(false);
         mObj.streaming = false;
         tLbl.classList.remove('think-shimmer');
+        const elapsedS = ((Date.now() - streamT0) / 1000).toFixed(1).replace('.', ',') + ' s';
         if (finalResp) {
-          mObj.text = finalResp.resposta || acc || '';
-          mObj.time = fmtMs(finalResp.latencia_ms || 0);
-          mObj.thought = buildThoughtFromResult(finalResp);
+          const parsedFinal = splitLiveThink(finalResp.resposta || acc || '');
+          mObj.text = parsedFinal.answer || finalResp.resposta || acc || '';
+          mObj.time = fmtMs(finalResp.latencia_ms || (Date.now() - streamT0));
+          const stepsHtml = buildThoughtFromResult(finalResp);
+          const liveExtra = parsedFinal.thought
+            ? `<div class="think-live-prose" style="margin-top:8px;"><div class="think-live-hdr">Raciocínio do modelo</div><pre class="think-live-pre">${escapeHtml(parsedFinal.thought)}</pre></div>`
+            : '';
+          mObj.thought = stepsHtml + liveExtra;
           const fcode = extractFirstCode(mObj.text);
           const existingCode = el.querySelector('.code-block');
           if (fcode && !existingCode) {
@@ -3614,10 +3669,15 @@ portal MakoStudio {
           } else {
             prose.innerHTML = renderMarkdownHtml(fcode ? fcode.rest : mObj.text);
           }
-          tLbl.textContent = `Pensou por ${mObj.time} · Etapas`;
+          tLbl.textContent = `Pensou por ${mObj.time} · ${(finalResp.passos || liveStages).length} etapas`;
+          if (thinkAcc) thinkAcc.classList.remove('is-open');
         } else {
-          mObj.text = acc || prose.innerText || 'Interrompido.';
-          tLbl.textContent = `Pensou por ${mObj.time} · Etapas`;
+          const parsedAbort = splitLiveThink(acc || '');
+          mObj.text = parsedAbort.answer || prose.innerText || 'Interrompido.';
+          mObj.time = elapsedS;
+          tLbl.textContent = `Interrompido após ${elapsedS} · ${liveStages.length} etapas`;
+          renderLiveThinkBox();
+          mObj.thought = thinkBox.innerHTML;
         }
         thinkBox.innerHTML = mObj.thought;
         scroller.scrollTop = scroller.scrollHeight;
@@ -3659,11 +3719,32 @@ portal MakoStudio {
             let data = {};
             try { data = JSON.parse(dataLines.join('\n')); } catch (e) { data = {}; }
             if (ev === 'stage') {
-              tLbl.textContent = 'Pensando... ' + (data.etapa || 'processando');
-              if (data.etapa || data.detalhe) thinkBox.innerHTML = escapeHtml((data.etapa || '') + (data.detalhe ? ' · ' + data.detalhe : ''));
+              const et = String(data.etapa || 'processando');
+              const det = String(data.detalhe || '');
+              const sec = ((Date.now() - streamT0) / 1000).toFixed(1);
+              lastStageTitle = et;
+              const prev = liveStages[liveStages.length - 1];
+              // Atualiza mesma etapa de camada/logit no lugar para nao poluir com 93 linhas identicas, mas preserva marcos distintos
+              const isLayerTick = /Camada \d+\/\d+|camada \d+\/\d+|Projetando logits/i.test(et);
+              if (prev && isLayerTick && /Camada \d+\/\d+|camada \d+\/\d+|Projetando logits/i.test(prev.etapa)) {
+                prev.etapa = et; prev.detalhe = det; prev.sec = sec;
+              } else if (!prev || prev.etapa !== et || prev.detalhe !== det) {
+                liveStages.push({ ic: stageIcon(et + ' ' + det), etapa: et, detalhe: det, sec });
+              }
+              const sNow = Math.max(0, Math.floor((Date.now() - streamT0) / 1000));
+              const tStr = sNow >= 60 ? `${Math.floor(sNow / 60)}m${String(sNow % 60).padStart(2, '0')}s` : `${sNow}s`;
+              tLbl.textContent = `Pensando (${tStr}) · ${et}`;
+              renderLiveThinkBox();
+              scroller.scrollTop = scroller.scrollHeight;
             } else if (ev === 'delta') {
               acc += String(data.delta || '');
-              prose.innerHTML = renderMarkdownHtml(extractFirstCode(acc) ? extractFirstCode(acc).rest : acc);
+              const sp = splitLiveThink(acc);
+              if (sp.thought !== liveThoughtStream) {
+                liveThoughtStream = sp.thought;
+                renderLiveThinkBox();
+              }
+              const vis = sp.answer;
+              prose.innerHTML = vis ? renderMarkdownHtml(extractFirstCode(vis) ? extractFirstCode(vis).rest : vis) : '';
               scroller.scrollTop = scroller.scrollHeight;
             } else if (ev === 'artifact') {
               if (!incognito) {
@@ -7164,6 +7245,16 @@ portal MakoStudio {
       color: var(--text-secondary);
       line-height: 1.6;
     }
+    .think-timeline { display: flex; flex-direction: column; gap: 5px; }
+    .think-step { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--text-muted); }
+    .think-step.is-live { color: var(--text-primary); }
+    .think-step-ic { flex: 0 0 18px; text-align: center; }
+    .think-step-txt { flex: 1 1 auto; min-width: 0; word-break: break-word; }
+    .think-step-det { color: var(--text-secondary); font-weight: 400; }
+    .think-step-ts { flex: 0 0 auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .think-live-prose { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .think-live-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 4px; }
+    .think-live-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-ui); font-size: 12.5px; color: var(--text-secondary); max-height: 220px; overflow-y: auto; }
 
     .mako-prose {
       font-family: var(--font-response);

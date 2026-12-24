@@ -24,15 +24,17 @@ _STREAM_CTX = threading.local()
 MAX_HTTP_WORKERS = 16
 
 
-def set_stream_context(emit=None, cancel=None) -> None:
+def set_stream_context(emit=None, cancel=None, progress=None) -> None:
     _STREAM_CTX.emit = emit
     _STREAM_CTX.cancel = cancel
+    _STREAM_CTX.progress = progress
 
 
 def clear_stream_context() -> None:
     try:
         del _STREAM_CTX.emit
         del _STREAM_CTX.cancel
+        del _STREAM_CTX.progress
     except Exception:
         pass
 
@@ -40,9 +42,21 @@ def clear_stream_context() -> None:
 def current_stream_context() -> Optional[Dict[str, Any]]:
     emit = getattr(_STREAM_CTX, "emit", None)
     cancel = getattr(_STREAM_CTX, "cancel", None)
-    if emit is None:
+    progress = getattr(_STREAM_CTX, "progress", None)
+    if emit is None and progress is None:
         return None
-    return {"emit": emit, "cancel": cancel}
+    return {"emit": emit, "cancel": cancel, "progress": progress}
+
+
+def emit_stream_progress(etapa: str, detalhe: str = "", kind: str = "stage") -> bool:
+    """Emite evento SSE `stage` em tempo real a partir de qualquer modulo Python/Axia na thread de chat."""
+    fn = getattr(_STREAM_CTX, "progress", None)
+    if fn is None:
+        return False
+    try:
+        return bool(fn(str(etapa or ""), str(detalhe or ""), str(kind or "stage")))
+    except Exception:
+        return False
 
 _CONTENT_TYPES = {
     "index.html": "text/html; charset=utf-8",
@@ -203,18 +217,36 @@ class _PortalHandler(BaseHTTPRequestHandler):
         aborted = threading.Event()
         portal._active_cancel = aborted
         delta_count = {"n": 0}
+        stage_seq = {"n": 0}
+        write_lock = threading.Lock()
+        last_emitted_stage = {"sig": None}
 
         def emit(event: str, data: Any) -> bool:
             if aborted.is_set():
                 return False
             try:
                 payload = "event: " + event + "\ndata: " + json.dumps(data, ensure_ascii=False, default=str) + "\n\n"
-                self.wfile.write(payload.encode("utf-8"))
-                self.wfile.flush()
+                with write_lock:
+                    self.wfile.write(payload.encode("utf-8"))
+                    self.wfile.flush()
                 return True
             except Exception:
                 aborted.set()
                 return False
+
+        def emit_stage(etapa: str, detalhe: str = "", kind: str = "stage") -> bool:
+            if aborted.is_set() or self._client_gone():
+                aborted.set()
+                return False
+            sig = (str(etapa or ""), str(detalhe or ""), str(kind or "stage"))
+            if not (sig[0] or sig[1]) or sig == last_emitted_stage["sig"]:
+                return True
+            last_emitted_stage["sig"] = sig
+            stage_seq["n"] += 1
+            return emit("stage", {
+                "etapa": sig[0], "detalhe": sig[1], "kind": sig[2],
+                "seq": stage_seq["n"], "ts": round(time.time(), 3),
+            })
 
         def emit_delta_piece(piece: str) -> bool:
             if aborted.is_set() or self._client_gone():
@@ -228,7 +260,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
         result_box: Dict[str, Any] = {}
 
         def run_handler() -> None:
-            set_stream_context(emit=emit_delta_piece, cancel=aborted)
+            set_stream_context(emit=emit_delta_piece, cancel=aborted, progress=emit_stage)
             try:
                 out = portal.work.call_ax_handler(
                     portal.handler_name, ["POST", "/api/chat", body], portal.context,
@@ -241,7 +273,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
 
         th = threading.Thread(target=run_handler, name="mako-sse-chat", daemon=True)
         th.start()
-        emit("stage", {"etapa": "Entendendo contexto...", "detalhe": "preparando resposta", "seq": 0})
+        emit_stage("Entendendo contexto...", "preparando resposta", "stage")
         last_sig = None
         while th.is_alive() and not aborted.is_set():
             if self._client_gone():
@@ -257,7 +289,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
             seq = int(prog.get("seq", 0) or 0)
             sig = (etapa, detalhe, seq)
             if (etapa or detalhe) and sig != last_sig:
-                emit("stage", {"etapa": etapa, "detalhe": detalhe, "seq": seq})
+                emit_stage(etapa, detalhe, "stage")
                 last_sig = sig
             th.join(timeout=0.03)
         if aborted.is_set():

@@ -2001,12 +2001,19 @@ class Runtime:
         return executar_comando(str(comando), float(timeout))
 
     def _sistema_progresso(self, etapa: Any, detalhe: Any = "") -> None:
+        et = str(etapa or "")
+        dt = str(detalhe or "")
         with self._progress_lock:
             seq = int(self._progress.get("seq", 0) or 0) + 1
             self._progress = {
-                "etapa": str(etapa or ""), "detalhe": str(detalhe or ""),
+                "etapa": et, "detalhe": dt,
                 "seq": seq, "ts": time.time(),
             }
+        try:
+            from .stdlib.portal_server import emit_stream_progress
+            emit_stream_progress(et, dt, kind="stage")
+        except Exception:
+            pass
 
     def set_progress(self, etapa: Any, detalhe: Any = "") -> None:
         self._sistema_progresso(etapa, detalhe)

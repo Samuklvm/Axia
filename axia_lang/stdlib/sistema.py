@@ -101,6 +101,15 @@ def versao() -> str:
     return AXIA_VERSION
 
 
+def progresso(etapa: Any, detalhe: Any = "", kind: str = "stage") -> bool:
+    """Publica etapa em tempo real no stream SSE ativo da thread atual (se houver)."""
+    try:
+        from .portal_server import emit_stream_progress
+        return emit_stream_progress(str(etapa or ""), str(detalhe or ""), kind=str(kind or "stage"))
+    except Exception:
+        return False
+
+
 def caminho_absoluto(caminho: str, workdir: Any = None) -> str:
     try:
         p = Path(str(caminho))

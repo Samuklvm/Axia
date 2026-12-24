@@ -1168,9 +1168,10 @@ class HyperForgeWeightStore:
         rows = self.embed_token_rows([int(tid)])
         return rows[0].copy() if rows is not None and rows.shape[0] == 1 else None
 
-    def lm_head_matvec(self, hn: np.ndarray) -> Optional[np.ndarray]:
+    def lm_head_matvec(self, hn: np.ndarray, cancel_event: Optional[threading.Event] = None) -> Optional[np.ndarray]:
         """Calcula lm_head @ hn em blocos de 8192 linhas para manter pico de RAM controlado."""
         from axia_forge import hyper_forge as HF
+        from axia_lang.stdlib import sistema as _sis
         ent = None
         for k, v in self._special_entries.items():
             if "lm_head" in k:
@@ -1184,14 +1185,26 @@ class HyperForgeWeightStore:
         vocab = n_elems // h
         if vocab * h != n_elems:
             return None
+        if cancel_event is not None and cancel_event.is_set():
+            return np.zeros(vocab, dtype=np.float32)
         e_blob = _read_striped_range(ent["paths"], ent["offset"] + 8, e_len)
         exp_all = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
         del e_blob
         logits = np.empty(vocab, dtype=np.float32)
         chunk_rows = 8192
         sm_base = ent["offset"] + 8 + e_len
-        for r0 in range(0, vocab, chunk_rows):
+        t_lm0 = time.perf_counter()
+        for ci, r0 in enumerate(range(0, vocab, chunk_rows)):
+            if cancel_event is not None and cancel_event.is_set():
+                logits[r0:] = 0.0
+                break
             r1 = min(vocab, r0 + chunk_rows)
+            if ci % 4 == 0 or r1 >= vocab:
+                pct = int(round(100.0 * r1 / max(1, vocab)))
+                _sis.progresso(
+                    f"Mako obl 1.0 · Projetando logits ({pct}%)",
+                    f"lm_head {r1:,}/{vocab:,} tokens · {time.perf_counter() - t_lm0:.1f}s",
+                )
             cnt = (r1 - r0) * h
             sm_c = np.frombuffer(_read_striped_range(ent["paths"], sm_base + r0 * h, cnt), dtype=np.uint8)
             ex_c = exp_all[r0 * h : r1 * h]
@@ -1403,12 +1416,13 @@ class KimiV65HybridEngine:
         rng = np.random.default_rng(seed)
         return rng.normal(0.0, 0.05, size=(self.config.hidden_size,)).astype(np.float32)
 
-    def _compute_logits(self, h: np.ndarray) -> np.ndarray:
+    def _compute_logits(self, h: np.ndarray,
+                        cancel_event: Optional[threading.Event] = None) -> np.ndarray:
         last_L = self._active_layers[-1] if self._active_layers else 0
         norm_w = self.store.get_tensor(last_L, "model.norm.weight")
         hn = _rms_norm(h, norm_w, self.config.rms_norm_eps)
         if hasattr(self.store, "lm_head_matvec"):
-            out_lm = self.store.lm_head_matvec(hn)
+            out_lm = self.store.lm_head_matvec(hn, cancel_event=cancel_event)
             if out_lm is not None and out_lm.size > 0:
                 return out_lm.astype(np.float32, copy=False)
         lm_head = self.store.get_tensor(last_L, "lm_head.weight")
@@ -1598,7 +1612,8 @@ class KimiV65HybridEngine:
         return acc
 
     # ---------------------------------------------------------------- forward & generate
-    def forward_token(self, token_id: int, pos: int) -> np.ndarray:
+    def forward_token(self, token_id: int, pos: int,
+                      cancel_event: Optional[threading.Event] = None) -> np.ndarray:
         """Executa 1 passo completo sobre todas as camadas ativas (KDA + Gated DSA + Block AttnRes + MoE)."""
         h = self._embed_token(int(token_id))
         anchor_base = struct.pack("<II", int(token_id), int(pos))
@@ -1606,13 +1621,22 @@ class KimiV65HybridEngine:
         block_sz = max(1, int(self.config.attn_res_block_size))
 
         n_tot = len(self._active_layers)
+        t_step0 = time.perf_counter()
         for step_idx, L in enumerate(self._active_layers):
-            if n_tot >= 16 and (step_idx == 0 or (step_idx + 1) % 8 == 0 or step_idx + 1 == n_tot):
+            if cancel_event is not None and cancel_event.is_set():
+                return np.zeros(self.config.vocab_size, dtype=np.float32)
+            if n_tot >= 16:
                 try:
                     from axia_lang.stdlib import sistema as _sis
+                    el = time.perf_counter() - t_step0
+                    kind_l = "Gated DSA" if self.config.is_dsa_layer(L) else "KDA"
+                    eta_txt = ""
+                    if step_idx > 0:
+                        rem = (el / step_idx) * (n_tot - step_idx)
+                        eta_txt = f" · ~{rem:.0f}s restantes neste token"
                     _sis.progresso(
-                        f"Mako obl 1.0 · Camada {step_idx + 1}/{n_tot} (token {pos + 1})",
-                        "Kimi-K3.1-Pro-OBLITERATED · Hyper-Forge 0-MUL",
+                        f"Mako obl 1.0 · Camada {step_idx + 1}/{n_tot} ({kind_l})",
+                        f"token #{pos + 1} · {el:.1f}s{eta_txt}",
                     )
                 except Exception:
                     pass
@@ -1636,32 +1660,40 @@ class KimiV65HybridEngine:
                 block_acc.fill(0.0)
                 self.stats["attnres_blocks_aggregated"] += 1
 
-        logits = self._compute_logits(h)
+        if cancel_event is not None and cancel_event.is_set():
+            return np.zeros(self.config.vocab_size, dtype=np.float32)
+        logits = self._compute_logits(h, cancel_event=cancel_event)
         self.stats["tokens_forwarded"] += 1
         self._sample_rss()
         return logits
 
-    def prefill(self, token_ids: Sequence[int]) -> np.ndarray:
+    def prefill(self, token_ids: Sequence[int],
+                cancel_event: Optional[threading.Event] = None) -> np.ndarray:
         if not token_ids:
             raise ValueError("token_ids vazio")
         self.reset_state()
         tids = [int(t) for t in token_ids]
         # Para HyperForge (93 camadas out-of-core), faz prefill em lote (1 leitura de disco por camada para TODOS os T tokens!)
         if isinstance(self.store, HyperForgeWeightStore) and len(tids) > 1:
-            return self._prefill_batched_out_of_core(tids)
+            return self._prefill_batched_out_of_core(tids, cancel_event=cancel_event)
         logits = None
         for pos, tid in enumerate(tids):
-            logits = self.forward_token(int(tid), pos)
+            if cancel_event is not None and cancel_event.is_set():
+                return np.zeros(self.config.vocab_size, dtype=np.float32)
+            logits = self.forward_token(int(tid), pos, cancel_event=cancel_event)
         assert logits is not None
         return logits
 
-    def _prefill_batched_out_of_core(self, tids: List[int]) -> np.ndarray:
+    def _prefill_batched_out_of_core(self, tids: List[int],
+                                      cancel_event: Optional[threading.Event] = None) -> np.ndarray:
         """Prefill em 1 unica passagem de disco pelas 93 camadas (amortiza I/O e Huff0 por T tokens com 0% de perda)."""
         try:
             from axia_lang.stdlib import sistema as _sis
-            _sis.progresso(f"Mako obl 1.0 · Embed ({len(tids)} tokens)", "Hyper-Forge 0-MUL · prefill em lote")
+            _sis.progresso(f"Mako obl 1.0 · Embed ({len(tids)} tokens)", "Hyper-Forge 0-MUL · lendo tabela de embeddings")
         except Exception:
             pass
+        if cancel_event is not None and cancel_event.is_set():
+            return np.zeros(self.config.vocab_size, dtype=np.float32)
         H = self.store.embed_token_rows(tids)
         if H is None:
             H = np.stack([self._embed_token(tid) for tid in tids], axis=0)
@@ -1669,17 +1701,25 @@ class KimiV65HybridEngine:
         block_acc = np.zeros_like(H, dtype=np.float32)
         block_sz = max(1, int(self.config.attn_res_block_size))
         n_tot = len(self._active_layers)
+        t_pf0 = time.perf_counter()
 
         for step_idx, L in enumerate(self._active_layers):
-            if step_idx == 0 or (step_idx + 1) % 4 == 0 or step_idx + 1 == n_tot:
-                try:
-                    from axia_lang.stdlib import sistema as _sis
-                    _sis.progresso(
-                        f"Mako obl 1.0 · Lendo prompt (camada {step_idx + 1}/{n_tot})",
-                        f"{T} tokens · Kimi-K3.1-Pro-OBLITERATED",
-                    )
-                except Exception:
-                    pass
+            if cancel_event is not None and cancel_event.is_set():
+                return np.zeros(self.config.vocab_size, dtype=np.float32)
+            try:
+                from axia_lang.stdlib import sistema as _sis
+                el = time.perf_counter() - t_pf0
+                kind_l = "Gated DSA" if self.config.is_dsa_layer(L) else "KDA"
+                eta_txt = ""
+                if step_idx > 0:
+                    rem = (el / step_idx) * (n_tot - step_idx)
+                    eta_txt = f" · ~{rem / 60.0:.1f} min restantes no prefill" if rem >= 90 else f" · ~{rem:.0f}s restantes"
+                _sis.progresso(
+                    f"Mako obl 1.0 · Lendo prompt (camada {step_idx + 1}/{n_tot} · {kind_l})",
+                    f"{T} tokens · {el:.1f}s{eta_txt}",
+                )
+            except Exception:
+                pass
             ln1 = self.store.get_tensor(L, "input_layernorm.weight")
             # Normaliza todos os T tokens e projeta em 1 unica leitura de pesos por camada (0% de perda de contexto!)
             H_norm = np.stack([_rms_norm(H[t], ln1, self.config.rms_norm_eps) for t in range(T)], axis=0)
@@ -1766,12 +1806,9 @@ class KimiV65HybridEngine:
                 block_acc[T - 1].fill(0.0)
                 self.stats["attnres_blocks_aggregated"] += 1
 
-        try:
-            from axia_lang.stdlib import sistema as _sis
-            _sis.progresso("Mako obl 1.0 · Calculando logits (163.840 tokens)", "lm_head chunked")
-        except Exception:
-            pass
-        logits = self._compute_logits(H[T - 1])
+        if cancel_event is not None and cancel_event.is_set():
+            return np.zeros(self.config.vocab_size, dtype=np.float32)
+        logits = self._compute_logits(H[T - 1], cancel_event=cancel_event)
         self.stats["tokens_forwarded"] += T
         self._sample_rss()
         return logits
@@ -1800,7 +1837,7 @@ class KimiV65HybridEngine:
         t0 = time.perf_counter()
         ids = [int(x) for x in prompt_ids]
         rng = np.random.default_rng(int(seed))
-        logits = self.prefill(ids)
+        logits = self.prefill(ids, cancel_event=cancel_event)
         generated: List[int] = []
         stop_set = set(self.tokenizer.stop_ids)
         pos = len(ids) - 1
@@ -1817,6 +1854,15 @@ class KimiV65HybridEngine:
                 break
             tok = self._sample(logits, float(temperature), float(top_p), rng)
             generated.append(tok)
+            try:
+                from axia_lang.stdlib import sistema as _sis
+                dt_now = max(1e-3, time.perf_counter() - t0)
+                _sis.progresso(
+                    f"Mako obl 1.0 · Gerando resposta ({len(generated)} token{'s' if len(generated) != 1 else ''})",
+                    f"{len(generated) / dt_now:.2f} tok/s · {dt_now:.1f}s",
+                )
+            except Exception:
+                pass
             if stream_callback is not None:
                 piece = self.tokenizer.decode([tok], skip_special_tokens=True)
                 if piece:
@@ -1836,7 +1882,7 @@ class KimiV65HybridEngine:
                 break
             step += 1
             pos += 1
-            logits = self.forward_token(tok, pos)
+            logits = self.forward_token(tok, pos, cancel_event=cancel_event)
 
         dt = max(1e-6, time.perf_counter() - t0)
         rss_now = self._sample_rss()
