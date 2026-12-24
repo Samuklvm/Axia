@@ -11,36 +11,37 @@
 
 # Axia `.ax` · Mako Studio
 
-**A 0-MUL cognitive programming language with formal provenance and declarative UI — and Mako Studio, its local-first autonomous desktop ecosystem written 100% in Axia.**
+**A `0-MUL` cognitive programming language with typed SSA IR, formal provenance, and declarative UI — and Mako Studio, its local-first autonomous desktop ecosystem written 100% in Axia with the zero-discard `Axia-ZL0` codec and `Mako Omni-Evolution G3.5`.**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.4.md"><img src="https://img.shields.io/badge/Release-v0.7.4-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.4"></a>
-  <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
-  <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
-  <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.5.md"><img src="https://img.shields.io/badge/Release-v0.7.5-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.5"></a>
+  <a href="experimentos/EXP-074-axia-zl0-wreath-lifting/resultados/run_01/resultado_exp074_run_01.json"><img src="https://img.shields.io/badge/EXP--074..081-8%2F8%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-074..081 8/8 PASS"></a>
+  <a href="experimentos/EXP-061-hyperforge-zerodequant-60x/resultados/run_01/resultado_exp061_run_01.json"><img src="https://img.shields.io/badge/Hyper--Forge-EXP--061..065-22c55e?style=flat-square&labelColor=141413" alt="Hyper-Forge EXP-061..065"></a>
+  <img src="https://img.shields.io/badge/Tests-446%20Passed%20%C2%B7%20111%20Files-22c55e?style=flat-square&labelColor=141413" alt="446 Passed">
   <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
+  <img src="https://img.shields.io/badge/RAM%20G3.5-1%2C511%20MiB%20UMA-6CB8C6?style=flat-square&labelColor=141413" alt="RAM 1,511 MiB UMA">
 </p>
 
 <p align="center">
-  <a href="docs/AXIA_NOVIDADES.md"><img src="https://img.shields.io/badge/%E2%9A%A1%20Axia%20Updates-Language%20%26%20Engine%20%E2%86%92-6CB8C6?style=for-the-badge&labelColor=141413" alt="Axia Updates"></a>
+  <a href="docs/AXIA_NOVIDADES.md"><img src="https://img.shields.io/badge/%E2%9A%A1%20Axia%20Updates-Language%2C%20IR%20SSA%20%26%20ZL0%20%E2%86%92-6CB8C6?style=for-the-badge&labelColor=141413" alt="Axia Updates"></a>
   &nbsp;
-  <a href="docs/MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/%F0%9F%8C%8A%20Mako%20Updates-Mako%20Studio%20%26%20Chrome%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Mako Updates"></a>
+  <a href="docs/MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/%F0%9F%8C%8A%20Mako%20Updates-Mako%20Studio%20%26%20G3.5%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Mako Updates"></a>
 </p>
 
 </div>
 
 ---
 
-## 🚀 Spotlight — v0.7.0: Mako Browser Study, Editorial HUD & GameSense (`EXP-038`)
+## 🚀 Spotlight — v0.7.5: 29/29 UI Audit Resolved, Axia `v0.8–v0.9.5`, `Axia-ZL0` & `Mako Omni-Evolution G3.5`
 
-> **Full 4-language release notes:** [`docs/RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md) · **Audited proof:** [`EXP-038 run_01`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md)
+> **Full 4-language release notes:** [`docs/RELEASE_NOTES_v0.7.5.md`](docs/RELEASE_NOTES_v0.7.5.md) · **Unified scientific runner:** [`scripts/run_exp074_081.py`](scripts/run_exp074_081.py)
 
-| Pillar | v0.7.0 Implementation | Audited Evidence (`EXP-038`) |
+| Track | Key Deliverables (`v0.7.5`) | Real Measured Evidence |
 | :--- | :--- | :--- |
-| **Isolated Visible Browser** | [`MakoBrowserAgent`](axia_research/browser_agent.py) via CDP: dedicated `browser_profile_mako`, `--disable-gpu`, `SW_SHOWNOACTIVATE`, zero `bring_to_front`, `MAX_TABS = 2`, `TaintGuard`, Clean-Room UI inspection | `max_observed_tabs = 2` · `0` personal cookies · `5/5` injections blocked · `source_code_copied = False` |
-| **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) (Manifest V3) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) on `127.0.0.1` (`#141413` / `#F5F2EB` / `#D97757`) | Max WS latency **`< 1 ms`** (`< 250 ms`) · `hud.css` `@excelencia` PASS |
-| **`GameSense` Governor** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` (`>10m` idle, `4T`, `<=70%` RAM) · `Moderado` (`2-3T`, `<=55%` RAM) · `Modo Jogo` (`1-2T`, `IDLE`, `<350 MiB`, cooperative pause + `30 s` cooldown) | Game-mode RSS **`~42 MiB`** (`< 350 MiB`) · cooperative pause &amp; auto-resume verified |
-| **Procedural Memory &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py) + [`excelencia_audit.py`](axia_engine/excelencia_audit.py): `dossiers/` &amp; `playbooks/` in `Verbatim-Δ` + BLAKE3 `DBSP` | Verified BLAKE3 DBSP chain · learned rule blocks slop &amp; passes clean UI |
+| **Mako Studio 29/29 & Zero-Zig** | 14 precompiled native DLLs + [`.sha256` manifest](axia_native/native_dll_manifest.json) ([`dll_loader.py`](axia_native/dll_loader.py)); fallback shell-injection blocked (`A01`); true zero-disk Incognito (`C04`); `proj_axia` auto-seed + multi-project Orchestrator (`C02`); UMA RAM slider up to `1536 MiB` (`A03`); mobile/tablet responsiveness (`A08`). | Headless Chromium CDP on embedded Python (`has_ziglang=false`): **`0` `pageerror`**, **`0` HTTP 500**, `13/13` Settings sections OK, `390×844` (`94%` composer), `768×1024` (`86%`) |
+| **Axia Language `v0.8–v0.9.5`** | 1-to-1 PT-BR ↔ EN syntax, exhaustive `enum`/`match`, refined range types, `?`, `@SoA` 64 B, typed [`Axia-IR` SSA](axia_lang/ir_ssa.py) with formal pre-C99 `@no_mul` check, `O(1)` Arenas, `f32`/`f64`, [`std.win32`](axia_native/stdlib/win32_sys.c) + [`nexo_sensor_daemon.ax`](examples/nexo_sensor_daemon.ax), stamped `axia build --release`, and [`PolyΔ Q24.8`](axia_lang/polydelta_layout.py). | [`test_axia_evolution_v08_v095.py`](axia_lang/tests/test_axia_evolution_v08_v095.py) + [`test_axia_native_nexo_and_g2_fix.py`](mako/tests/test_axia_native_nexo_and_g2_fix.py) **100% PASS** · zero leak across 1M iterations |
+| **Zero-Discard `Axia-ZL0` (`EXP-074..077`)** | C99/AVX2 [`axia_zl0_codec.c`](axia_forge/csrc/axia_zl0_codec.c) (`phi4` 16/16, `ulpack_phi16` 65,536/65,536, `[RWH]_4`, `givens_lift_fwd/inv`, `wavelet53`, `split1 >= 1` fix), [`g35_memory_budget.py`](axia_engine/g35_memory_budget.py), Vega 7 [`shannonic_tans_rwh4_vega7.wgsl`](axia_engine/shaders/shannonic_tans_rwh4_vega7.wgsl), and `.axed75` cartridges. | **`0` MUL/DIV** in `.s` · **`0` discarded weights (`SHA-256` exact)** · `1,511 MiB` RAM with `207 MiB` resident KDA (`0 B` swap) · `.axed75` **`47.64 KiB`** mean (`MDM-OC diff = 0`) |
+| **`Mako Omni-Evolution G3.5` (`EXP-078..081`)** | [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) across **all 10 cognitive domains** (`01_code_prod`..`10_long_context_1m`), `RLCR Brier+Log`, defensive `CyberGym-E2E`, `ProRubric+ArenaRL`, Top-4 `0-MUL` router, `Share` distillation, and `EEVEE` gate wired to `/api/lab/omni`. | **4/4 PASS (`EXP-078..081`)** · `10/10` domains promoted · atomic rollback verified · **`112.7 MiB`** peak RSS |
 
 ---
 
@@ -48,33 +49,37 @@
 
 ```mermaid
 flowchart LR
-    subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
-        UI["mako_studio.ax<br/>Portal DBSP · 2 Themes · SSE"]
-        CORE["agente_mako.ax + registro.ax<br/>Threads · Duet · Mesh · Connectors"]
+    subgraph LANG["Axia Language (.ax · v0.8–v0.9.5)"]
+        FE["PT/EN Parser · 2-Pass Typechecker<br/>enum/match · Provenance · @no_mul"]
+        IR["Axia-IR SSA · Const Fold · DCE<br/>O(1) Arenas · @SoA 64B · PolyDelta Q24.8"]
+        NAT["C99/AVX2 Emitter · std.win32<br/>14 Stamped DLLs (.sha256)"]
+        FE --> IR --> NAT
+    end
+
+    subgraph STUDIO["Mako Studio v0.7.5 · 100% Axia (.ax)"]
+        UI["mako_studio.ax · Portal DBSP<br/>Zero-Zig · Responsive · 1-Click Update"]
+        CORE["agente_mako.ax · Threads · Duet<br/>Browser HUD · GameSense · Mesh"]
+        LAB["Mako Lab Omni-Evolution G3.5<br/>10 .axed75 Cartridges · Top-4 · EEVEE"]
         UI <--> CORE
+        CORE <--> LAB
     end
 
-    subgraph RESEARCH["Mako Browser Study & GameSense (v0.7.0)"]
-        BR["Isolated Visible Browser<br/>--disable-gpu · MAX_TABS=2 · TaintGuard"]
-        HUD["Mako Research HUD<br/>WS 127.0.0.1 &lt; 250 ms"]
-        GS["GameSense Governor<br/>Turbo · Moderado · Modo Jogo"]
-        KS["KnowledgeStore<br/>Dossiers · Playbooks · DBSP · @excelencia v2"]
-        BR <--> HUD
-        GS --> HUD
-        BR --> KS
+    subgraph FORGE["Hyper-Forge & Axia-ZL0 (Zero-Discard)"]
+        HF["Zero-Dequant AVX2 + Vega 7<br/>Zero-Temp IORING · BitNest Tri-Plane"]
+        ZL0["Axia-ZL0 0-MUL (Exact SHA-256)<br/>Wreath MDL · [RWH]4 · Givens · tANS"]
+        HF --> ZL0
     end
 
-    subgraph ENGINE["Hybrid Engines (RSS ≤ 200 MiB)"]
-        KIMI["kimi_k31_axpkg65<br/>LocalForge Split 72 GiB"]
-        MX4["axia_mx4_0mul<br/>AVX2 + Vega 7 WGSL"]
-        GGUF["llama_gguf<br/>Lazy System 2"]
+    subgraph ENGINE["Mako Overdrive G2 / G3.5 (1,511 MiB UMA)"]
+        KDA["69 Resident KDA Layers (207 MiB)<br/>0 B Swap · Gate-Clamping tau=4096"]
+        VEGA["Vega 7 WGSL 0-MUL<br/>Tiled PQ-LUT-16 + Shannonic tANS"]
+        IO["4-SSD Striping (4.47 GiB/s)<br/>Kimi-K3.1 · MX4 · GGUF"]
+        IO --> VEGA --> KDA
     end
 
-    CORE <--> KS
-    CORE <--> GS
-    CORE <--> KIMI
-    CORE <--> MX4
-    CORE <--> GGUF
+    NAT --> STUDIO
+    ZL0 --> IO
+    CORE <--> KDA
 ```
 
 ---
@@ -83,36 +88,21 @@ flowchart LR
 
 ```powershell
 pip install -e ".[desktop]"
-mako app   # legacy `mako app` alias preserved
-
-# Anti-Crash Split Forge (NVMe+SATA 72 GiB, --ablate off)
+mako app
+axia build examples/nexo_sensor_daemon.ax --release
 python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
-
-# Static verification & full isolated test suite
-axia check mako/app/mako_desktop.ax
+python scripts/run_exp074_081.py
 python scripts/run_all_tests.py
 ```
 
 ---
 
-## 📊 Audited Scoreboard &amp; Release Archive
+## 📊 Audited Scoreboard & Release History
 
-| Experiment | Release | Verified Result | Report |
-| :--- | :---: | :--- | :--- |
-| **`EXP-039`** | `v0.7.1` | **3/3 PASS** · Timed 4-phase Lab + Anti-Zombie · 3/3 slop rejected · Worktree Eyes Gate + ChronoBoot rollback | [`conclusao.md`](experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md) |
-| **`EXP-038`** | `v0.7.0` | **3/3 PASS** · Visible browser `<=2` tabs · WS `< 1 ms` · Game-mode RSS `~42 MiB` | [`conclusao.md`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md) |
-| **`EXP-037`** | `v0.6.7` | **3/3 PASS** · Zero-mmap `seek/readinto` · 75% RAM Watchdog · Kimi RSS `50.86 MiB` | [`conclusao.md`](experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md) |
-| **`EXP-036`** | `v0.6.6` | **3/3 PASS** · Real streaming forge · `MX4Engine ≤ 200 MiB` · `/api/status < 50 ms` | [`conclusao.md`](experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md) |
-| **`EXP-035`** | `v0.6.5` | **8/8 PASS** · Split 72 GiB · MXFP6/T-CSD 0-MUL · Free Multi-SSD Storage | [`conclusao.md`](experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md) |
+- **`v0.7.5`** ([`RELEASE_NOTES_v0.7.5.md`](docs/RELEASE_NOTES_v0.7.5.md)): 29/29 Studio audit fixes (Zero-Zig 14 stamped DLLs, CDP verified), Axia `v0.8–v0.9.5` SSA IR, `Axia-ZL0` zero-discard (`EXP-074..077`: `0` MUL, `1,511 MiB` with `207 MiB` resident KDA, honest raw `4.2981 bpw` vs. aligned `R5` `0.3469 bpw`, `.axed75` `47.64 KiB`), and `Mako Omni-Evolution G3.5` (`EXP-078..081`: 10 domains + EEVEE). Full suite: **446 passed, 0 failed across 111 files**.
+- **`v0.7.4`** ([`RELEASE_NOTES_v0.7.4.md`](docs/RELEASE_NOTES_v0.7.4.md)): 1-click in-app auto-updater (`SHA-256`), 100% `mako/` unification, `Axia Hyper-Forge` (`EXP-061..065`) & `Mako Overdrive G2` (`EXP-052`).
+- **`v0.7.3`** ([`RELEASE_NOTES_v0.7.3.md`](docs/RELEASE_NOTES_v0.7.3.md)), **`v0.7.2`** ([`RELEASE_NOTES_v0.7.2.md`](docs/RELEASE_NOTES_v0.7.2.md)), **`v0.7.1`** ([`RELEASE_NOTES_v0.7.1.md`](docs/RELEASE_NOTES_v0.7.1.md), `EXP-039` 3/3), **`v0.7.0`** ([`RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md), `EXP-038` 3/3).
+- **`v0.6.7`** ([`RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md), `EXP-037` 3/3), **`v0.6.6`** ([`RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md), `EXP-036` 3/3), **`v0.6.5`** ([`RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md), `EXP-035` 8/8), **`v0.6.4`** ([`RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md), `EXP-034`), **`v0.6.3`** ([`RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md), `EXP-032`/`EXP-033`), **`v0.6.2`** ([`RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)).
 
-<details>
-<summary><b>Release Archive (v0.6.7 → v0.4.0-alpha)</b></summary>
-
-- **`v0.6.7`** ([`docs/RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)) · **`v0.6.6`** ([`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md), `forge-local-k31` `--layers 19-23` `--storage-mode split`) · **`v0.6.5`** ([`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)) · **`v0.6.4`** ([`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)) · **`v0.6.3`** ([`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)) · **`v0.6.2`** ([`docs/RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)) · **`v0.6.1`** ([`docs/RELEASE_NOTES_v0.6.1.md`](docs/RELEASE_NOTES_v0.6.1.md)) · [`docs/manifesto.md`](docs/manifesto.md) · [`experimentos/README.md`](experimentos/README.md).
-
-</details>
-
-<p align="center">
-  <sub>Axia · Mako Studio · ΔΦ Calculus — 0-MUL, formal provenance, local-first engineering, and reproducible science.</sub>
-</p>
+> All raw artifacts and historical `EXP-001..065/resultados/` (SHA-256 verified intact) live under [`experimentos/`](experimentos/README.md).

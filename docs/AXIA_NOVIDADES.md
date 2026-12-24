@@ -5,37 +5,39 @@
   <a href="MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/Ver%20Novidades%20do%20Mako%20Studio%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Novidades do Mako"></a>
 </p>
 
-# ⚡ Axia (`.ax`) — Linguagem, Motor 0-MUL & LocalForge
+# ⚡ Axia (`.ax`) — Linguagem, IR SSA, `Axia-ZL0` & Hyper-Forge
 
-**Tudo o que há de novo no núcleo científico e de compilação da Axia.**
+**Tudo o que há de novo no compilador, runtime nativo C99/AVX2, shaders Vulkan/WGSL `0-MUL` e codecs Zero-Descarte da Axia.**
 
 </div>
 
 ---
 
-## 🎯 Linha do Tempo da Axia (Núcleo & Motor)
+## 🎯 Linha do Tempo da Axia (Núcleo, Compilador & Motores)
 
 | Release | Marco | Evidência Científica | Notas |
 | :---: | :--- | :--- | :--- |
-| **`v0.7.3`** | **Motor C99 AVX2+FMA+F16C Multi-Thread (`<= 4T`) Zero-Perda (`axia_forge/csrc/forge_fast.c`):** aceleração real de **`~18–20×`** na compressão `SC-SLBF-Delta` / `MXFP4` / `T-CSD` (`80 min → ~4,5–5 min/camada` em Ryzen 5 5600GT) mantendo **0% de perda (`0,000000000%`)** frente ao Python puro, além do canário real `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` `L0..L1` selado (`20,3×` de compressão real). | [`test_forge_fast_zero_loss.py`](../mako/tests/test_forge_fast_zero_loss.py): MXFP4 & T-CSD **bit-exact** · `min_logit_cos = 1.00000000` · `L0..L1` `tier0_min_cos = 0.99240` (`0` pausas RAM) | [`RELEASE_NOTES_v0.7.3.md`](RELEASE_NOTES_v0.7.3.md) |
-| **`v0.6.7`** | **Forja Anti-Crash + Ponte Híbrida Kimi (`.axpkg-v6.5`):** `StreamingSafetensorsReader` em `seek()` + `readinto()` (`0 mmap`), `SystemRAMWatchdog` global (`<= 75%` RAM), bases `SC-SLBF-Delta` em FP16 (`<= 4` threads), `896/896` experts MXFP4 U8 e motor `kimi_k31_axpkg65` (`KDA 6 MiB` + `GatedDSATop2048` 0-MUL + Top-K MoE sob demanda). | [`EXP-037`](../experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md): **3/3 PASS** · RSS **`50,86 MiB`** (`≤ 200 MiB`) · Tier-0 `cos ≥ 0,9931` | [`RELEASE_NOTES_v0.6.7.md`](RELEASE_NOTES_v0.6.7.md) |
-| **`v0.6.6`** | **Operação Endurecimento Total:** forja streaming real `Safetensors` (`weight_map`), `--resume` com verificação BLAKE3, `MX4Engine` integrado (`<= 200 MiB`), `/api/status < 50 ms`, DBSP persistente e CIM real NVMe/SATA. | [`EXP-036`](../experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md): **3/3 PASS** · `0` fallback sintético | [`RELEASE_NOTES_v0.6.6.md`](RELEASE_NOTES_v0.6.6.md) |
-| **`v0.6.5`** | **LocalForge Split 72 GiB & Storage Livre:** kernels `MXFP6/T-CSD` 0-MUL (AVX2 + Vega 7 WGSL), `SC-SLBF-Delta` 3-Tier, `Full-NullAblate-CoT` reversível (`--ablate off`) e layout multi-SSD NVMe+SATA com migração BLAKE3. | [`EXP-035`](../experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md): **8/8 PASS** · `0` bits divergentes no resume | [`RELEASE_NOTES_v0.6.5.md`](RELEASE_NOTES_v0.6.5.md) |
-| **`v0.6.3`** | **`G_rms` RMSNorm-aware + `DFlash2` + `Axia-Mesh` MLS-Diode:** `0,00%` router flip, prefill `20,91×`, especulação lossless `5,38×`, transporte X25519+BLAKE3 com `0,0000 bits` de vazamento. | [`EXP-032`](../experimentos/EXP-032-dflash2-speculative-nvme/resultados/run_01/conclusao.md) · [`EXP-033`](../experimentos/EXP-033-axia-mesh-mls-diode/resultados/run_01/conclusao.md) | [`RELEASE_NOTES_v0.6.3.md`](RELEASE_NOTES_v0.6.3.md) |
-| **`v0.6.1`** | **Axia Nativa Self-Hosting DDC & `PolyΔ-WIT-Immune`:** compilador C99 + `.ax` atingindo ponto fixo (`Stage1 == Stage2`) e layout Q24.8 `0-MUL / 0-DIV`. | [`EXP-030`](../experimentos/EXP-030-self-hosting-ddc/conclusao.md) · [`EXP-031`](../experimentos/EXP-031-polydelta-wit-immune/conclusao.md) | [`RELEASE_NOTES_v0.6.1.md`](RELEASE_NOTES_v0.6.1.md) |
+| **`v0.7.5`** | **Axia `v0.8–v0.9.5` + Codec Zero-Descarte `Axia-ZL0` + Orçamento `1.511 MiB` (`EXP-074..077`):** bilinguismo PT-BR ↔ EN, `enum`/`match` exaustivo, tipos refinados, `?`, `@SoA` 64 B, [`Axia-IR` SSA](../axia_lang/ir_ssa.py) com verificação formal `@no_mul` pré-C99, Arenas `O(1)`, `axia build --release` com estampa `.sha256` e 14 DLLs Zero-Zig; codec C99/AVX2 [`axia_zl0_codec.c`](../axia_forge/csrc/axia_zl0_codec.c) (`phi4` 16/16, `ulpack_phi16` 65.536/65.536, `[RWH]_4`, `givens_lift_fwd/inv`, `wavelet53`, fix `split1 >= 1`), `69` camadas `KDA` (`207 MiB`) 100% em RAM (`0 B` swap), shader Vega 7 [`shannonic_tans_rwh4_vega7.wgsl`](../axia_engine/shaders/shannonic_tans_rwh4_vega7.wgsl) e formato elástico `.axed75`. | [`EXP-074`](../experimentos/EXP-074-axia-zl0-wreath-lifting/resultados/run_01/resultado_exp074_run_01.json)..[`EXP-077`](../experimentos/EXP-077-axed75-top4-mdmoc/resultados/run_01/resultado_exp077_run_01.json): **4/4 PASS** · **`0` MUL/DIV** no `.s` · **`0` pesos descartados (`SHA-256` exato)** · `1.511 MiB` RAM · `.axed75` `47,64 KiB` (`MDM-OC diff=0`) | [`RELEASE_NOTES_v0.7.5.md`](RELEASE_NOTES_v0.7.5.md) |
+| **`v0.7.4`** | **Axia Nativa 24/7 + `Axia Hyper-Forge` (`EXP-061..065`) + `Mako Overdrive G2` (`EXP-052`):** resolvedor estático em 2 passagens (zero funções inexistentes passando para o C), ARC+Arena+SSO zero-leak (`≤ 4 MiB` após 1M iterações), `f32`/`f64` preservando `@no_mul`, `extern "C"` + `std.win32` + [`nexo_sensor_daemon.ax`](../examples/nexo_sensor_daemon.ax) (`≤ 3 MiB` RSS); `Zero-Dequant` AVX2+Vega 7, `Zero-Temp IORING`, `BitNest Tri-Plane` `0,0 ULP` e fix multi-linha `PQ-LUT-16` (`M_TILE=64`) na Vega 7. | [`EXP-052`](../experimentos/EXP-052-mako-overdrive-g2/resultados/run_01/resultado_exp052_run_01.json) + [`EXP-061..065`](../experimentos/EXP-061-hyperforge-zerodequant-60x/resultados/run_01/resultado_exp061_run_01.json): **6/6 PASS** · `0 B` temp · `0` bits divergentes · `max_diff == 0` | [`RELEASE_NOTES_v0.7.4.md`](RELEASE_NOTES_v0.7.4.md) |
+| **`v0.7.3`** | **Motor C99 AVX2+FMA+F16C Multi-Thread (`<= 4T`) Zero-Perda (`axia_forge/csrc/forge_fast.c`):** aceleração real de **`~18–20×`** na compressão `SC-SLBF-Delta` / `MXFP4` / `T-CSD` mantendo **0% de perda (`0,000000000%`)** frente ao Python puro + canário real `OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED` `L0..L1` selado (`20,3×`). | [`test_forge_fast_zero_loss.py`](../mako/tests/test_forge_fast_zero_loss.py): MXFP4 & T-CSD **bit-exact** · `min_logit_cos = 1.00000000` | [`RELEASE_NOTES_v0.7.3.md`](RELEASE_NOTES_v0.7.3.md) |
+| **`v0.6.7`** | **Forja Anti-Crash + Ponte Híbrida Kimi (`.axpkg-v6.5`):** `StreamingSafetensorsReader` em `seek()` + `readinto()` (`0 mmap`), `SystemRAMWatchdog` global (`<= 75%` RAM), bases `SC-SLBF-Delta` em FP16 (`<= 4` threads), `896/896` experts MXFP4 U8 e motor `kimi_k31_axpkg65`. | [`EXP-037`](../experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md): **3/3 PASS** · RSS **`50,86 MiB`** · Tier-0 `cos ≥ 0,9931` | [`RELEASE_NOTES_v0.6.7.md`](RELEASE_NOTES_v0.6.7.md) |
+| **`v0.6.6`** | **Operação Endurecimento Total:** forja streaming real `Safetensors` (`weight_map`), `--resume` BLAKE3, `MX4Engine ≤ 200 MiB`, `/api/status < 50 ms`, DBSP persistente e CIM real NVMe/SATA. | [`EXP-036`](../experimentos/EXP-036-hardening-real-forge-v066/resultados/run_01/conclusao.md): **3/3 PASS** · `0` fallback sintético | [`RELEASE_NOTES_v0.6.6.md`](RELEASE_NOTES_v0.6.6.md) |
+| **`v0.6.5`** | **LocalForge Split 72 GiB & Storage Livre:** kernels `MXFP6/T-CSD` 0-MUL (AVX2 + Vega 7 WGSL), `SC-SLBF-Delta` 3-Tier, `Full-NullAblate-CoT` reversível e layout multi-SSD NVMe+SATA com migração BLAKE3. | [`EXP-035`](../experimentos/EXP-035-localforge-k31-split/resultados/run_01/conclusao.md): **8/8 PASS** · `0` bits divergentes no resume | [`RELEASE_NOTES_v0.6.5.md`](RELEASE_NOTES_v0.6.5.md) |
+| **`v0.6.1`–`v0.6.3`** | **`G_rms` + `DFlash2` + `Axia-Mesh` MLS-Diode + Self-Hosting DDC & `PolyΔ-WIT-Immune`:** `0,00%` router flip, especulação lossless `5,38×`, ponto fixo `Stage1 == Stage2` e layout Q24.8 `0-MUL / 0-DIV`. | [`EXP-030`](../experimentos/EXP-030-self-hosting-ddc/conclusao.md) · [`EXP-031`](../experimentos/EXP-031-polydelta-wit-immune/conclusao.md) · [`EXP-032`](../experimentos/EXP-032-dflash2-speculative-nvme/resultados/run_01/conclusao.md) · [`EXP-033`](../experimentos/EXP-033-axia-mesh-mls-diode/resultados/run_01/conclusao.md) | [`RELEASE_NOTES_v0.6.3.md`](RELEASE_NOTES_v0.6.3.md) |
 
 ---
 
 ## ⚙️ Pilares Técnicos da Linguagem `.ax`
 
-1. **Aritmética `0-MUL / 0-DIV`:** kernels nativos em [`axia_engine/csrc/`](../axia_engine/csrc/) e [`axia_engine/shaders/`](../axia_engine/shaders/) auditados no assembly.
-2. **Proveniência Estática & Capacidades Lineares:** todo dado externo nasce `[untrusted] @ io.web` e não pode contaminar estado `[trusted]` nem DOM sem passar pelo `TaintGuard`; mutações exigem `ProvaPortao` de uso único.
-3. **Forja Local Segura em 13,89 GiB UMA:** `seek()` + `readinto()` sem `mmap` gigante, `SystemRAMWatchdog` em `75%` da RAM física e cap `<= 4` threads na compressão.
-4. **Compilador `Portal DBSP`:** gera HTML+CSS+JS limpos com atualização incremental (`Δ == 0` não re-renderiza).
+1. **`Axia-IR` SSA & Aritmética `0-MUL / 0-DIV`:** verificação formal de `@no_mul` direto na IR antes de emitir C99/AVX2 ([`axia_engine/csrc/`](../axia_engine/csrc/), [`axia_forge/csrc/`](../axia_forge/csrc/)) e shaders WGSL ([`axia_engine/shaders/`](../axia_engine/shaders/)).
+2. **Memória Determinística Zero-Leak:** ARC + RAII + SSO (`≤ 23 B`) + Arenas `O(1)` e layout `@SoA` alinhado em `64 B` para daemons 24/7 sem coletor de lixo.
+3. **Proveniência Estática & Capacidades Lineares:** dados externos nascem `[untrusted] @ io.web` (anti-XSS em compilação), mutações exigem `ProvaPortao` de uso único e `Segredo<T>` usa Windows DPAPI.
+4. **Zero-Zig & Zero-Descarte:** 14 DLLs nativas pré-estampadas (`axia_native/native_dll_manifest.json`) e codec bijetivo `Axia-ZL0` com reconstrução `SHA-256` exata.
 
 ```powershell
-# Planejar ou executar a Forja Anti-Crash (72 GiB Split, --ablate off)
-python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
+# Compilar binário nativo estampado + verificar contratos .ax + rodar todos os 111 arquivos de teste
+axia build examples/nexo_sensor_daemon.ax --release
 axia check mako/app/mako_desktop.ax
+python scripts/run_exp074_081.py
 python scripts/run_all_tests.py
 ```

@@ -11,35 +11,36 @@
 
 # Axia `.ax` · Mako Studio
 
-**0-MUL 演算・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio。**
+**`0-MUL` 演算・SSA 中間表現・形式的プロベナンス・宣言的 UI を備えた認知プログラミング言語と、100% Axia で構築された自律型ローカルファースト環境 Mako Studio（ゼロ破棄コーデック `Axia-ZL0` & `Mako Omni-Evolution G3.5` 搭載）。**
 
 <p align="center">
-  <a href="docs/RELEASE_NOTES_v0.7.4.md"><img src="https://img.shields.io/badge/Release-v0.7.4-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.4"></a>
-  <a href="experimentos/EXP-039-mako-lab-self-upgrade-v071/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--039-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-039 3/3 PASS"></a>
-  <a href="experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--038-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-038 3/3 PASS"></a>
-  <a href="experimentos/EXP-037-forja-anticrash-kimi-v067/resultados/run_01/conclusao.md"><img src="https://img.shields.io/badge/EXP--037-3%2F3%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-037 3/3 PASS"></a>
+  <a href="docs/RELEASE_NOTES_v0.7.5.md"><img src="https://img.shields.io/badge/Release-v0.7.5-D97757?style=flat-square&labelColor=141413" alt="Release v0.7.5"></a>
+  <a href="experimentos/EXP-074-axia-zl0-wreath-lifting/resultados/run_01/resultado_exp074_run_01.json"><img src="https://img.shields.io/badge/EXP--074..081-8%2F8%20PASS-22c55e?style=flat-square&labelColor=141413" alt="EXP-074..081 8/8 PASS"></a>
+  <a href="experimentos/EXP-061-hyperforge-zerodequant-60x/resultados/run_01/resultado_exp061_run_01.json"><img src="https://img.shields.io/badge/Hyper--Forge-EXP--061..065-22c55e?style=flat-square&labelColor=141413" alt="Hyper-Forge EXP-061..065"></a>
+  <img src="https://img.shields.io/badge/Tests-446%20Passed%20%C2%B7%20111%20Files-22c55e?style=flat-square&labelColor=141413" alt="446 Passed">
+  <img src="https://img.shields.io/badge/Kernels-0--MUL%20%C2%B7%200--DIV-6CB8C6?style=flat-square&labelColor=141413" alt="0-MUL 0-DIV">
 </p>
 
 <p align="center">
   <a href="docs/AXIA_NOVIDADES.md"><img src="https://img.shields.io/badge/%E2%9A%A1%20Axia%20%E6%9C%80%E6%96%B0%E6%83%85%E5%A0%B1-%E8%A8%80%E8%AA%9E%20%26%20%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%20%E2%86%92-6CB8C6?style=for-the-badge&labelColor=141413" alt="Axia Updates"></a>
   &nbsp;
-  <a href="docs/MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/%F0%9F%8C%8A%20Mako%20%E6%9C%80%E6%96%B0%E6%83%85%E5%A0%B1-Mako%20Studio%20%26%20Chrome%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Mako Updates"></a>
+  <a href="docs/MAKO_NOVIDADES.md"><img src="https://img.shields.io/badge/%F0%9F%8C%8A%20Mako%20%E6%9C%80%E6%96%B0%E6%83%85%E5%A0%B1-Mako%20Studio%20%26%20G3.5%20%E2%86%92-D97757?style=for-the-badge&labelColor=141413" alt="Mako Updates"></a>
 </p>
 
 </div>
 
 ---
 
-## 🚀 v0.7.0 ハイライト — Mako Browser Study、HUD オーバーレイ & GameSense (`EXP-038`)
+## 🚀 v0.7.5 ハイライト — UI 監査 29/29 完治・Axia `v0.8–v0.9.5`・`Axia-ZL0` & `Mako Omni-Evolution G3.5`
 
-> **4言語リリースノート:** [`docs/RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md) · **科学監査レポート:** [`EXP-038 run_01`](experimentos/EXP-038-browser-hud-gamesense-v070/resultados/run_01/conclusao.md)
+> **4言語リリースノート:** [`docs/RELEASE_NOTES_v0.7.5.md`](docs/RELEASE_NOTES_v0.7.5.md) · **統合検証ランナー:** [`scripts/run_exp074_081.py`](scripts/run_exp074_081.py)
 
-| 柱 | v0.7.0 実装 | `EXP-038` 実測結果 |
+| トラック | `v0.7.5` 主な成果 | 実測監査データ |
 | :--- | :--- | :--- |
-| **隔離・可視ブラウザ** | [`MakoBrowserAgent`](axia_research/browser_agent.py): 専用プロファイル、`--disable-gpu`、`bring_to_front` ゼロ、`MAX_TABS = 2`、`TaintGuard`、Clean-Room UI 監査 | 最大 `2` タブ · 個人 Cookie `0` · インジェクション `5/5` 防御 |
-| **Mako Research HUD** | [`hud_extension/`](axia_research/hud_extension/) + [`HudWebSocketServer`](axia_research/hud_ws_server.py) (`127.0.0.1`) | WS 遅延 **`< 1 ms`** (`< 250 ms`) · `@excelencia` 合格 |
-| **`GameSense` ガバナー** | [`GameSenseGovernor`](axia_engine/gamesense_governor.py): `Turbo` / `Moderado` / `Modo Jogo (< 350 MiB)` 協調停止 & 30 秒自動再開 | ゲーム時 RSS **`~42 MiB`** · 協調一時停止と自動再開を検証 |
-| **手続き記憶 &amp; `@excelencia v2`** | [`KnowledgeStore`](axia_research/knowledge_store.py): Dossiês + Playbooks (`Verbatim-Δ` + `DBSP` BLAKE3) による動的ルール進化 | DBSP チェーン検証済 · 学習ルールがスロップを検出 |
+| **Mako Studio 29/29 & ゼロ Zig** | 事前ビルド済み 14 本のネイティブ DLL + [`.sha256` マニフェスト](axia_native/native_dll_manifest.json)（[`dll_loader.py`](axia_native/dll_loader.py)）、フォールバック Shell 注入遮断（`A01`）、完全非永続シークレットモード（`C04`）、`proj_axia` 自動シード＋マルチプロジェクト対応（`C02`）、UMA RAM 上限 `1536 MiB`（`A03`）、レスポンシブ UI（`A08`）。 | 組み込み Python + ヘッドレス Chromium CDP（`has_ziglang=false`）：**`0` `pageerror`**、**`0` HTTP 500**、設定 13/13 セクション正常、`390×844`（`94%`）/ `768×1024`（`86%`） |
+| **Axia 言語 `v0.8–v0.9.5`** | PT-BR/EN バイリンガル構文、網羅的 `enum`/`match`、精密区間型、`?`、`@SoA` 64 B、[`Axia-IR` SSA](axia_lang/ir_ssa.py) と C99 生成前 `@no_mul` 形式検証、`O(1)` アリーナ、`f32`/`f64`、[`std.win32`](axia_native/stdlib/win32_sys.c)、署名付き `axia build --release`、[`PolyΔ Q24.8`](axia_lang/polydelta_layout.py)。 | [`test_axia_evolution_v08_v095.py`](axia_lang/tests/test_axia_evolution_v08_v095.py) + [`test_axia_native_nexo_and_g2_fix.py`](mako/tests/test_axia_native_nexo_and_g2_fix.py) **100% 合格** · 100 万回反復ゼロリーク |
+| **ゼロ破棄 `Axia-ZL0` (`EXP-074..077`)** | C99/AVX2 [`axia_zl0_codec.c`](axia_forge/csrc/axia_zl0_codec.c)（`phi4` 16/16、`ulpack_phi16` 65,536/65,536、`[RWH]_4`、`givens_lift_fwd/inv`、`wavelet53`、`split1 >= 1` 修正）、[`g35_memory_budget.py`](axia_engine/g35_memory_budget.py)、Vega 7 [`shannonic_tans_rwh4_vega7.wgsl`](axia_engine/shaders/shannonic_tans_rwh4_vega7.wgsl)、`.axed75`。 | `.s` 中 **`0` MUL/DIV** · **重み破棄 `0`（`SHA-256` 完全一致）** · `1,511 MiB` 予算（`207 MiB` KDA 全常駐、`0 B` スワップ）· `.axed75` 平均 **`47.64 KiB`**（`MDM-OC diff = 0`） |
+| **`Mako Omni-Evolution G3.5` (`EXP-078..081`)** | [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) による **全 10 認知領域** 検証、`RLCR Brier+Log`、防御型 `CyberGym-E2E`、`ProRubric+ArenaRL`、Top-4 `0-MUL` ルータ、`Share` 蒸留、`EEVEE` ゲート（`/api/lab/omni` 接続）。 | **4/4 PASS (`EXP-078..081`)** · `10/10` 領域昇格 · アトミックロールバック検証済 · ピーク **`112.7 MiB`** |
 
 ---
 
@@ -47,31 +48,37 @@
 
 ```mermaid
 flowchart LR
-    subgraph STUDIO["Mako Studio · 100% Axia (.ax)"]
-        UI["mako_studio.ax<br/>Portal DBSP · SSE"]
-        CORE["agente_mako.ax + registro.ax"]
+    subgraph LANG["Axia 言語 (.ax · v0.8–v0.9.5)"]
+        FE["PT/EN パーサ · 2パス型検査<br/>enum/match · プロベナンス · @no_mul"]
+        IR["Axia-IR SSA · 定数畳み込み · DCE<br/>O(1) アリーナ · @SoA 64B · PolyDelta"]
+        NAT["C99/AVX2 生成 · std.win32<br/>署名済み 14 DLL (.sha256)"]
+        FE --> IR --> NAT
+    end
+
+    subgraph STUDIO["Mako Studio v0.7.5 · 100% Axia (.ax)"]
+        UI["mako_studio.ax · Portal DBSP<br/>ゼロ Zig · レスポンシブ · 1クリック更新"]
+        CORE["agente_mako.ax · Threads · Duet<br/>Browser HUD · GameSense · Mesh"]
+        LAB["Mako Lab G3.5<br/>10 .axed75 · Top-4 · EEVEE"]
         UI <--> CORE
+        CORE <--> LAB
     end
 
-    subgraph RESEARCH["Mako Research & GameSense (v0.7.0)"]
-        BR["隔離ブラウザ (--disable-gpu · MAX_TABS=2)"]
-        HUD["Mako Research HUD (WS &lt; 250 ms)"]
-        GS["GameSense (Turbo / Moderado / Modo Jogo)"]
-        KS["KnowledgeStore (Verbatim-Δ · DBSP · @excelencia v2)"]
-        BR <--> HUD
-        GS --> HUD
-        BR --> KS
+    subgraph FORGE["Hyper-Forge & Axia-ZL0 (ゼロ破棄)"]
+        HF["Zero-Dequant AVX2 + Vega 7<br/>Zero-Temp IORING · BitNest"]
+        ZL0["Axia-ZL0 0-MUL (SHA-256 一致)<br/>Wreath MDL · [RWH]4 · tANS"]
+        HF --> ZL0
     end
 
-    subgraph ENGINE["ハイブリッドエンジン (RSS ≤ 200 MiB)"]
-        KIMI["kimi_k31_axpkg65 (Split 72 GiB)"]
-        MX4["axia_mx4_0mul (AVX2 + Vega 7)"]
+    subgraph ENGINE["Mako Overdrive G2 / G3.5 (1,511 MiB)"]
+        KDA["69層 KDA メモリ全常駐 (207 MiB)<br/>0 B Swap · Gate-Clamping"]
+        VEGA["Vega 7 WGSL 0-MUL<br/>PQ-LUT-16 タイル + Shannonic tANS"]
+        IO["4-SSD ストライピング (4.47 GiB/s)<br/>Kimi-K3.1 · MX4 · GGUF"]
+        IO --> VEGA --> KDA
     end
 
-    CORE <--> KS
-    CORE <--> GS
-    CORE <--> KIMI
-    CORE <--> MX4
+    NAT --> STUDIO
+    ZL0 --> IO
+    CORE <--> KDA
 ```
 
 ---
@@ -81,21 +88,20 @@ flowchart LR
 ```powershell
 pip install -e ".[desktop]"
 mako app
-
+axia build examples/nexo_sensor_daemon.ax --release
 python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
+python scripts/run_exp074_081.py
 python scripts/run_all_tests.py
 ```
 
-<details>
-<summary><b>過去リリースアーカイブ（v0.6.7 → v0.4.0-alpha）</b></summary>
+---
 
-- **`v0.6.7`** (`EXP-037`): [`docs/RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)
-- **`v0.6.6`** (`EXP-036`): [`docs/RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md) — `forge-local-k31` (`--layers 19-23`, `--storage-mode split`)
-- **`v0.6.5`** (`EXP-035`): [`docs/RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md) · **`v0.6.4`**: [`docs/RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md) · **`v0.6.3`**: [`docs/RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md) · **`v0.6.2`**: [`docs/RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md) · **`v0.6.1`**: [`docs/RELEASE_NOTES_v0.6.1.md`](docs/RELEASE_NOTES_v0.6.1.md) · [`docs/manifesto.md`](docs/manifesto.md) · [`experimentos/README.md`](experimentos/README.md)
+## 📊 科学監査 & リリース履歴
 
-</details>
+- **`v0.7.5`**（[`RELEASE_NOTES_v0.7.5.md`](docs/RELEASE_NOTES_v0.7.5.md)）：UI 監査 29/29 件修正（ゼロ Zig 14 DLL、CDP 0 エラー）、Axia `v0.8–v0.9.5`、`Axia-ZL0`（`EXP-074..077`：生データ実測 `4.2981 bpw` / 整列 `R5` `0.3469 bpw`、`1,511 MiB`）および `Mako Omni-Evolution G3.5`（`EXP-078..081`）。全テスト：**111 ファイル・446 合格・0 失敗**。
+- **`v0.7.4`**（[`RELEASE_NOTES_v0.7.4.md`](docs/RELEASE_NOTES_v0.7.4.md)）：アプリ内ワンクリック自動更新、100% `mako/` 統一、`Hyper-Forge`（`EXP-061..065`）& `Overdrive G2`（`EXP-052`）。
+- **`v0.7.3`**（[`RELEASE_NOTES_v0.7.3.md`](docs/RELEASE_NOTES_v0.7.3.md)）、**`v0.7.2`**（[`RELEASE_NOTES_v0.7.2.md`](docs/RELEASE_NOTES_v0.7.2.md)）、**`v0.7.1`**（[`RELEASE_NOTES_v0.7.1.md`](docs/RELEASE_NOTES_v0.7.1.md)、`EXP-039` 3/3）、**`v0.7.0`**（[`RELEASE_NOTES_v0.7.0.md`](docs/RELEASE_NOTES_v0.7.0.md)、`EXP-038` 3/3）。
+- **`v0.6.7`**（[`RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)、`EXP-037` 3/3）、**`v0.6.6`**（[`RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)、`EXP-036` 3/3）、**`v0.6.5`**（[`RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)、`EXP-035` 8/8）、**`v0.6.4`**（[`RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)）、**`v0.6.3`**（[`RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)）、**`v0.6.2`**（[`RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)）。
 
-<p align="center">
-  <sub>Axia · Mako Studio · ΔΦ 計算 — 0-MUL、形式的プロベナンス、ローカルファースト工学、再現可能な科学。</sub>
-</p>
+> 全実験ログと履歴 `EXP-001..065/resultados/`（`SHA-256` 検証済）は [`experimentos/`](experimentos/README.md) に保存されています。
