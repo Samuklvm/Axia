@@ -96,6 +96,9 @@ class Program(Node):
     functions: List["FnDecl"] = None  # type: ignore[assignment]
     portals: List["PortalDecl"] = None  # type: ignore[assignment]
     externs: List["ExternFnDecl"] = None  # type: ignore[assignment]
+    enums: List["EnumDecl"] = None  # type: ignore[assignment]
+    structs: List["StructDecl"] = None  # type: ignore[assignment]
+    contracts: List["ContractDecl"] = None  # type: ignore[assignment]
 
     def __post_init__(self):
         if self.imports is None:
@@ -110,6 +113,21 @@ class Program(Node):
             self.portals = []
         if self.externs is None:
             self.externs = []
+        if self.enums is None:
+            self.enums = []
+        if self.structs is None:
+            self.structs = []
+        if self.contracts is None:
+            self.contracts = []
+
+    def to_canonical(self) -> Any:
+        # Mantem compatibilidade retroativa exata com snapshots AST existentes quando
+        # enums/structs/contracts estiverem vazios.
+        out = super().to_canonical()
+        for k in ("enums", "structs", "contracts"):
+            if not out.get(k):
+                out.pop(k, None)
+        return out
 
 
 @dataclass
@@ -423,6 +441,61 @@ class PortalDecl(Node):
 class ActionRef(Expr):
     """Referência `@acao` usada em props de evento (`ao_clicar=@enviar`)."""
     name: str = ""
+
+
+@dataclass
+class EnumVariant(Node):
+    name: str = ""
+    payload_types: List[TypeExpr] = field(default_factory=list)
+
+
+@dataclass
+class EnumDecl(Node):
+    name: str = ""
+    type_params: List[str] = field(default_factory=list)
+    variants: List[EnumVariant] = field(default_factory=list)
+
+
+@dataclass
+class StructField(Node):
+    name: str = ""
+    type_expr: TypeExpr = None  # type: ignore[assignment]
+
+
+@dataclass
+class StructDecl(Node):
+    name: str = ""
+    type_params: List[str] = field(default_factory=list)
+    annotations: List[Annotation] = field(default_factory=list)
+    fields: List[StructField] = field(default_factory=list)
+    is_soa: bool = False
+    align_bytes: int = 8
+
+
+@dataclass
+class ContractDecl(Node):
+    name: str = ""
+    type_params: List[str] = field(default_factory=list)
+    methods: List["FnDecl"] = field(default_factory=list)
+
+
+@dataclass
+class MatchArm(Node):
+    pattern: str = ""
+    bind_vars: List[str] = field(default_factory=list)
+    body: Any = None  # Block ou Expr
+
+
+@dataclass
+class MatchStmt(Stmt):
+    scrutinee: Expr = None  # type: ignore[assignment]
+    arms: List[MatchArm] = field(default_factory=list)
+
+
+@dataclass
+class TryExpr(Expr):
+    """Operador pos-fixo `?` de propagacao deterministica para Resultado<T,E>/Opcao<T>."""
+    expr: Expr = None  # type: ignore[assignment]
 
 
 def canonical_ast(program: Program) -> Dict[str, Any]:

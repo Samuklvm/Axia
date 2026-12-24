@@ -25,6 +25,56 @@ def _load_checked(path: str):
     return program, report
 
 
+def cmd_build(args: argparse.Namespace) -> int:
+    """`axia build <arquivo.ax> [--release] [-o out.exe]`: IR SSA + @no_mul + nativo + estampa SHA-256."""
+    import hashlib
+    from .ir_ssa import AxiaIRError, optimize_and_verify_ssa
+    from axia_native import selfhost as SH
+
+    try:
+        program, report = _load_checked(args.file)
+        ir_mod = optimize_and_verify_ssa(program)
+    except (AxiaParseError, AxiaStaticError, AxiaIRError) as exc:
+        _print_static_error(exc)
+        return 1
+    except Exception as exc:
+        print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    out_path = Path(args.out).resolve() if args.out else Path(args.file).with_suffix(".exe").resolve()
+    try:
+        src_text = Path(args.file).resolve().read_text(encoding="utf-8")
+        res = SH.compile_source_to_exe(src_text, out_path, stage="py")
+    except Exception as exc:
+        print(f"AxiaBuildError: {exc}", file=sys.stderr)
+        return 1
+
+    sha = hashlib.sha256(out_path.read_bytes()).hexdigest()
+    stamp_path = out_path.with_suffix(out_path.suffix + ".sha256")
+    stamp_path.write_text(sha + "\n", encoding="utf-8", newline="\n")
+
+    manifest_info = None
+    if getattr(args, "release", False):
+        import subprocess
+        repo_root = Path(__file__).resolve().parents[1]
+        bscript = repo_root / "scripts" / "build_all_native_dlls.py"
+        if bscript.exists():
+            proc = subprocess.run([sys.executable, str(bscript)], capture_output=True, text=True)
+            manifest_info = {"ok": proc.returncode == 0, "manifest": str(repo_root / "axia_native" / "native_dll_manifest.json")}
+
+    print(json.dumps({
+        "ok": True,
+        "exe": str(out_path),
+        "bytes": out_path.stat().st_size,
+        "sha256": sha,
+        "stamp": str(stamp_path),
+        "ir_stats": ir_mod.stats,
+        "release_dll_manifest": manifest_info,
+        "compile_info": {k: v for k, v in (res.items() if isinstance(res, dict) else []) if isinstance(v, (str, int, float, bool))},
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     try:
         program, report = _load_checked(args.file)
@@ -547,6 +597,11 @@ def build_parser() -> argparse.ArgumentParser:
     pch.add_argument("--hot-mib", type=float, default=4.0)
     pch.add_argument("--no-stream", action="store_true")
     pch.set_defaults(func=cmd_engine)
+    p = sub.add_parser("build", help="compila .ax via Axia-IR SSA + nativo C99 com estampa .sha256 (--release atualiza manifesto DLLs)")
+    p.add_argument("file")
+    p.add_argument("-o", "--out", default=None)
+    p.add_argument("--release", action="store_true", help="gera estampa .sha256 e atualiza manifesto de DLLs nativas")
+    p.set_defaults(func=cmd_build)
     p = sub.add_parser("ui", help="abre a Mako Studio (Portal-DBSP) no navegador")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")

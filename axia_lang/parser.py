@@ -6,11 +6,11 @@ from typing import Any, List, Optional
 
 from .ast_nodes import (
     ActionDecl, ActionRef, ActionStmt, Annotation, ArenaStmt, AssignStmt, AtmosferaDecl, BinOp, Block,
-    Call, CallArg, CastExpr, ConstDecl, Expr, ExprStmt, ExternFnDecl, FnDecl, ForStmt, Hole, Ident, IfStmt,
-    ImportDecl, LetStmt, ListLiteral, Literal, Member, ObjectEntry, Param,
-    Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
-    TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
-    ViewDecl, ViewElement, ViewParam, WhileStmt,
+    Call, CallArg, CastExpr, ConstDecl, ContractDecl, EnumDecl, EnumVariant, Expr, ExprStmt, ExternFnDecl,
+    FnDecl, ForStmt, Hole, Ident, IfStmt, ImportDecl, LetStmt, ListLiteral, Literal, MatchArm, MatchStmt,
+    Member, ObjectEntry, Param, Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt,
+    StructDecl, StructField, ThemeDecl, TryExpr, TuplePattern, TypeAlias, TypeExpr, TypeParam,
+    UIStateDecl, UnaryOp, ViewDecl, ViewElement, ViewParam, WhileStmt,
 )
 from .lexer import (
     KEYWORDS, PORTAL_ELEMENT_ALIASES, PORTAL_KEYWORDS, Token, parse_number, tokenize,
@@ -87,8 +87,20 @@ class Parser:
             elif self.at("EXTERN"):
                 for ext in self.parse_extern():
                     prog.externs.append(ext)
-            elif self.at("AT", "FN"):
-                prog.functions.append(self.parse_fn())
+            elif self.at("AT", "FN") or (self.at("IDENT") and self.cur.value == "funcao" and self.peek().kind == "IDENT"):
+                anns: List[Annotation] = []
+                while self.at("AT"):
+                    anns.append(self.parse_annotation())
+                if self.at("IDENT") and self.cur.value in ("estrutura", "struct") and self.peek().kind == "IDENT":
+                    prog.structs.append(self.parse_struct(anns))
+                else:
+                    prog.functions.append(self.parse_fn(anns))
+            elif self.at("IDENT") and self.cur.value == "enum" and self.peek().kind == "IDENT":
+                prog.enums.append(self.parse_enum())
+            elif self.at("IDENT") and self.cur.value in ("estrutura", "struct") and self.peek().kind == "IDENT":
+                prog.structs.append(self.parse_struct([]))
+            elif self.at("IDENT") and self.cur.value in ("contrato", "contract") and self.peek().kind == "IDENT":
+                prog.contracts.append(self.parse_contract())
             elif self.at("IDENT") and self.cur.value == "portal":
                 prog.portals.append(self.parse_portal())
             elif self.at("IDENT") and self.cur.value in (
@@ -228,7 +240,12 @@ class Parser:
             # lista de parâmetros separados por ';' ou ','
             while True:
                 ptok = self.cur
-                if self.at("IDENT") and self.peek().kind == "EQ":
+                if self.at("NUMBER") and self.peek().kind == "DOTDOT":
+                    lo = parse_number(self.advance().value)
+                    self.advance()  # ..
+                    hi = parse_number(self.expect("NUMBER", "limite superior de faixa").value)
+                    params.append(TypeParam(**self._span(ptok), kind="range", name=f"{lo}..{hi}", value=(lo, hi)))
+                elif self.at("IDENT") and self.peek().kind == "EQ":
                     name = self.advance().value
                     self.advance()
                     val = self.parse_literal_value()
@@ -301,14 +318,146 @@ class Parser:
             out.append(self._parse_extern_sig(abi, link_lib))
         return out
 
+    # ----------------------------- enum / struct / contract (v0.8) -----------------------------
+    def _parse_generic_params(self) -> List[str]:
+        tparams: List[str] = []
+        if self.match("LBRACKET"):
+            if not self.at("RBRACKET"):
+                while True:
+                    tparams.append(self.expect("IDENT", "parametro de tipo").value)
+                    if not self.match("COMMA"):
+                        break
+            self.expect("RBRACKET")
+        return tparams
+
+    def parse_enum(self) -> EnumDecl:
+        tok = self.advance()  # enum
+        name = self.expect("IDENT", "nome do enum").value
+        tparams = self._parse_generic_params()
+        self.expect("LBRACE")
+        variants: List[EnumVariant] = []
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("enum sem '}'", tok)
+            vtok = self.expect("IDENT", "variante do enum")
+            ptypes: List[TypeExpr] = []
+            if self.match("LPAREN"):
+                if not self.at("RPAREN"):
+                    while True:
+                        ptypes.append(self.parse_type_expr())
+                        if not self.match("COMMA"):
+                            break
+                self.expect("RPAREN")
+            variants.append(EnumVariant(**self._span(vtok), name=vtok.value, payload_types=ptypes))
+            if not self.match("COMMA"):
+                break
+        self.expect("RBRACE")
+        return EnumDecl(**self._span(tok), name=name, type_params=tparams, variants=variants)
+
+    def parse_struct(self, annotations: List[Annotation]) -> StructDecl:
+        tok = self.advance()  # estrutura / struct
+        name = self.expect("IDENT", "nome da estrutura").value
+        tparams = self._parse_generic_params()
+        self.expect("LBRACE")
+        sfields: List[StructField] = []
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("estrutura sem '}'", tok)
+            ftok = self.expect("IDENT", "nome do campo")
+            self.expect("COLON")
+            ftype = self.parse_type_expr()
+            sfields.append(StructField(**self._span(ftok), name=ftok.value, type_expr=ftype))
+            if not (self.match("COMMA") or self.match("SEMI")):
+                break
+        self.expect("RBRACE")
+        is_soa = any(a.name.lower() == "soa" for a in annotations)
+        align_b = 64 if is_soa else 8
+        return StructDecl(**self._span(tok), name=name, type_params=tparams,
+                          annotations=annotations, fields=sfields, is_soa=is_soa, align_bytes=align_b)
+
+    def parse_contract(self) -> ContractDecl:
+        tok = self.advance()  # contrato / contract
+        name = self.expect("IDENT", "nome do contrato").value
+        tparams = self._parse_generic_params()
+        self.expect("LBRACE")
+        methods: List[FnDecl] = []
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("contrato sem '}'", tok)
+            mtok = self.cur
+            if self.at("FN") or (self.at("IDENT") and self.cur.value == "funcao"):
+                self.advance()
+            else:
+                raise AxiaParseError("esperado fn/funcao no contrato", self.cur)
+            mname = self.expect("IDENT", "nome do metodo").value
+            self.expect("LPAREN")
+            params: List[Param] = []
+            if not self.at("RPAREN"):
+                while True:
+                    ptok = self.cur
+                    pname = self.expect("IDENT", "nome do parametro").value
+                    self.expect("COLON")
+                    ptype = self.parse_type_expr()
+                    params.append(Param(**self._span(ptok), name=pname, type_expr=ptype))
+                    if not self.match("COMMA"):
+                        break
+                    if self.at("RPAREN"):
+                        break
+            self.expect("RPAREN")
+            ret = self.parse_type_expr() if self.match("ARROW") else None
+            self.expect("SEMI")
+            methods.append(FnDecl(**self._span(mtok), name=mname, params=params, return_type=ret, body=Block(**self._span(mtok), statements=[])))
+        self.expect("RBRACE")
+        return ContractDecl(**self._span(tok), name=name, type_params=tparams, methods=methods)
+
+    def parse_match(self) -> MatchStmt:
+        tok = self.advance()  # escolha / match
+        scrut = self.parse_expr()
+        self.expect("LBRACE")
+        arms: List[MatchArm] = []
+        while not self.at("RBRACE"):
+            if self.at("EOF"):
+                raise AxiaParseError("bloco match/escolha sem '}'", tok)
+            ptok = self.cur
+            if self.at("IDENT"):
+                pat = self.parse_dotted_name()
+            elif self.at("NUMBER", "STRING", "TRUE", "FALSE"):
+                pat = str(self.advance().value)
+            else:
+                raise AxiaParseError("padrao de match/escolha esperado", self.cur)
+            binds: List[str] = []
+            if self.match("LPAREN"):
+                if not self.at("RPAREN"):
+                    while True:
+                        binds.append(self.expect("IDENT", "variavel ligada").value)
+                        if not self.match("COMMA"):
+                            break
+                self.expect("RPAREN")
+            self.expect("FAT_ARROW", "'=>'")
+            if self.at("LBRACE"):
+                body: Any = self.parse_block()
+            else:
+                body = self.parse_expr()
+            self.match("COMMA")
+            self.match("SEMI")
+            arms.append(MatchArm(**self._span(ptok), pattern=pat, bind_vars=binds, body=body))
+        self.expect("RBRACE")
+        return MatchStmt(**self._span(tok), scrutinee=scrut, arms=arms)
+
     # ----------------------------- funções -----------------------------
-    def parse_fn(self) -> FnDecl:
+    def parse_fn(self, pre_annotations: Optional[List[Annotation]] = None) -> FnDecl:
         start = self.cur
-        annotations: List[Annotation] = []
+        annotations: List[Annotation] = list(pre_annotations or [])
         while self.at("AT"):
             annotations.append(self.parse_annotation())
-        self.expect("FN")
+        if self.at("FN"):
+            self.advance()
+        elif self.at("IDENT") and self.cur.value == "funcao":
+            self.advance()
+        else:
+            self.expect("FN")
         name = self.expect("IDENT", "nome da funcao").value
+        self._parse_generic_params()  # generics opcionais em fn nome[T](...)
         self.expect("LPAREN")
         params: List[Param] = []
         if not self.at("RPAREN"):
@@ -377,6 +526,8 @@ class Parser:
             cond = self.parse_expr()
             body = self.parse_block()
             return WhileStmt(**self._span(tok), cond=cond, body=body)
+        if self.at("IDENT") and self.cur.value in ("escolha", "match") and self.peek().kind not in ("EQ", "SEMI", "DOT", "LPAREN"):
+            return self.parse_match()
         if self.at("ARENA"):
             tok = self.advance()
             aname = self.expect("IDENT", "nome da arena").value
@@ -493,6 +644,10 @@ class Parser:
                 as_tok = self.advance()
                 target_t = self.parse_type_expr()
                 expr = CastExpr(**self._span(as_tok), expr=expr, target_type=target_t)
+                continue
+            if self.at("QUESTION"):
+                q_tok = self.advance()
+                expr = TryExpr(**self._span(q_tok), expr=expr)
                 continue
             break
         return expr

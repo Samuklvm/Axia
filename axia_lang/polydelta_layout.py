@@ -473,7 +473,69 @@ def benchmark_incremental(n_nodes: int = 10000, reps_layout: int = 5, reps_delta
     }
 
 
+# ---------------------------------------------------------------------------
+# Axia 0.9.5 — Lowering Declarativo `tema` / `estilo` / `visao` -> PolyDelta Q24.8
+# + Auditor @excelencia em tempo de compilacao (bloqueia `transition: all` e layout anims)
+# ---------------------------------------------------------------------------
+_RE_TRANSITION_ALL = re.compile(r"\btransition\s*:\s*[^;]*\ball\b", re.I)
+_RE_LAYOUT_ANIM = re.compile(r"\btransition\s*:\s*[^;]*\b(width|height|top|left|right|bottom|margin|padding)\b", re.I)
+
+
+def audit_excelencia_css(css_text: str) -> Dict[str, Any]:
+    """Audita regras CSS em tempo de compilacao sob @excelencia (zero transition:all / layout thrashing)."""
+    violations: List[str] = []
+    for lineno, ln in enumerate((css_text or "").splitlines(), 1):
+        clean = ln.split("//", 1)[0]
+        if _RE_TRANSITION_ALL.search(clean):
+            violations.append(f"linha {lineno}: proibido 'transition: all' sob @excelencia (use propriedades GPU explicitas)")
+        elif _RE_LAYOUT_ANIM.search(clean):
+            violations.append(f"linha {lineno}: proibido animar propriedade de layout (width/height/top/left/margin/padding) sob @excelencia")
+    return {
+        "ok": len(violations) == 0,
+        "violations": violations,
+        "zero_transition_all": not any("transition: all" in v for v in violations),
+    }
+
+
+def lower_portal_to_polydelta(portal: Any, *, container_w: float = 1280.0, strict_excelencia: bool = True) -> Dict[str, Any]:
+    """Compila `tema`, `estilo` e `visao` de um `PortalDecl` Axia diretamente para PolyDelta Q24.8 (0-MUL/0-DIV)."""
+    css_combined = "\n".join(getattr(portal, "styles", []) or [])
+    exc_audit = audit_excelencia_css(css_combined)
+    if strict_excelencia and not exc_audit["ok"]:
+        raise PolyDeltaError("Auditoria @excelencia bloqueou compilacao PolyDelta:\n" + "\n".join(exc_audit["violations"]))
+
+    theme_tokens: Dict[str, Any] = {}
+    for th in getattr(portal, "themes", []) or []:
+        theme_tokens[th.name] = dict(getattr(th, "tokens", {}) or {})
+
+    def _view_elem_to_html(el: Any) -> str:
+        tag = getattr(el, "tag", "coluna")
+        cls = "pd-row" if tag in ("linha", "row") else "pd-box"
+        children = getattr(el, "children", []) or []
+        inner = "".join(_view_elem_to_html(ch) for ch in children)
+        return f'<div class="{cls}" data-axtag="{tag}">{inner}</div>'
+
+    views = getattr(portal, "views", []) or []
+    root_html = "".join(_view_elem_to_html(v.root) for v in views if getattr(v, "root", None) is not None) or '<div class="pd-row"></div>'
+    base_css = ".pd-row { gap: 8px; } .pd-box { height: 32px; flex-basis: 64px; flex-grow: 1; }\n" + css_combined
+
+    eng = PolyDeltaLayout(container_w=container_w)
+    first = eng.apply(root_html, base_css)
+    second = eng.apply(root_html, base_css)  # ∂Δ = 0 -> zero recalculo
+    return {
+        "ok": True,
+        "portal": getattr(portal, "name", "AxiaApp"),
+        "themes": theme_tokens,
+        "excelencia_audit": exc_audit,
+        "first_layout": {"total": first["total"], "recalc": first["recalc"]},
+        "delta_zero_recalc": second["recalc"],
+        "q24_8_zero_mul_div": bool(eng.kernel.audit.get("zero_mul_div", True)),
+        "nodes": first["nodes"],
+    }
+
+
 __all__ = [
     "PolyDeltaError", "PolyDeltaLayout", "Kernel", "audit_assembly", "build_polydelta_kernel",
     "parse_declarative", "layout_html", "incremental_update", "benchmark_incremental", "SCALE",
+    "audit_excelencia_css", "lower_portal_to_polydelta",
 ]

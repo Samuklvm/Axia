@@ -61,15 +61,16 @@ KEYWORDS: Dict[str, str] = {
 
 TWO_CHAR = {
     "==": "EQEQ", "!=": "NEQ", "<=": "LE", ">=": "GE", "->": "ARROW",
+    "=>": "FAT_ARROW", "..": "DOTDOT",
     "&&": "AND", "||": "OR", "??": "HOLE",
 }
 ONE_CHAR = {
     "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH", "%": "PERCENT",
     "<": "LT", ">": "GT", "=": "EQ", ":": "COLON", ";": "SEMI", ",": "COMMA",
     ".": "DOT", "(": "LPAREN", ")": "RPAREN", "{": "LBRACE", "}": "RBRACE",
-    "[": "LBRACKET", "]": "RBRACKET", "@": "AT", "!": "BANG",
+    "[": "LBRACKET", "]": "RBRACKET", "@": "AT", "!": "BANG", "?": "QUESTION",
 }
-UNIT_SUFFIXES = ("KiB", "MiB", "GiB", "GB", "MB", "ms", "s")
+UNIT_SUFFIXES = ("KiB", "MiB", "GiB", "GB", "MB", "Bytes", "ms", "us", "px", "s")
 
 # Dialeto declarativo Portal (Camada +5): palavras contextuais bilíngues PT/EN.
 # Ficam FORA de KEYWORDS para preservar 100% da gramática Axia v0.1 (nomes de

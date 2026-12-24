@@ -17,11 +17,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .ast_nodes import (
     ActionDecl, ActionRef, ActionStmt, Annotation, ArenaStmt, AssignStmt, BinOp, Block,
-    Call, CallArg, CastExpr, ConstDecl, Expr, ExprStmt, ExternFnDecl, FnDecl, ForStmt, Hole, Ident, IfStmt,
-    LetStmt, ListLiteral, Literal, Member, Node, ObjectEntry, Paren,
-    PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt, ThemeDecl,
-    TuplePattern, TypeAlias, TypeExpr, TypeParam, UIStateDecl, UnaryOp,
-    ViewDecl, ViewElement, WhileStmt,
+    Call, CallArg, CastExpr, ConstDecl, ContractDecl, EnumDecl, Expr, ExprStmt, ExternFnDecl,
+    FnDecl, ForStmt, Hole, Ident, IfStmt, LetStmt, ListLiteral, Literal, MatchStmt, Member,
+    Node, ObjectEntry, Paren, PortalDecl, Program, ResourceSpec, ReturnStmt, Stmt,
+    StructDecl, ThemeDecl, TryExpr, TuplePattern, TypeAlias, TypeExpr, TypeParam,
+    UIStateDecl, UnaryOp, ViewDecl, ViewElement, WhileStmt,
 )
 
 _UNSET = object()
@@ -423,9 +423,39 @@ class TypeChecker:
 
     # ----------------------------- ponto de entrada -----------------------------
     def check_program(self, program: Program) -> Dict[str, Any]:
+        self.enums: Dict[str, EnumDecl] = {}
+        self.structs: Dict[str, StructDecl] = {}
+        self.contracts: Dict[str, ContractDecl] = {}
+        for en in getattr(program, "enums", []) or []:
+            if en.name in self.enums:
+                raise AxiaTypeError(f"enum duplicado: {en.name}", en)
+            self.enums[en.name] = en
+        for st_decl in getattr(program, "structs", []) or []:
+            if st_decl.name in self.structs:
+                raise AxiaTypeError(f"estrutura duplicada: {st_decl.name}", st_decl)
+            self.structs[st_decl.name] = st_decl
+        for ct_decl in getattr(program, "contracts", []) or []:
+            if ct_decl.name in self.contracts:
+                raise AxiaTypeError(f"contrato duplicado: {ct_decl.name}", ct_decl)
+            self.contracts[ct_decl.name] = ct_decl
         for ta in program.types:
             self.aliases[ta.name] = ta.type_expr
         # valida aliases
+        self.enums: Dict[str, EnumDecl] = {}
+        self.structs: Dict[str, StructDecl] = {}
+        self.contracts: Dict[str, ContractDecl] = {}
+        for en in getattr(program, "enums", []) or []:
+            if en.name in self.enums:
+                raise AxiaTypeError(f"enum duplicado: {en.name}", en)
+            self.enums[en.name] = en
+        for st_decl in getattr(program, "structs", []) or []:
+            if st_decl.name in self.structs:
+                raise AxiaTypeError(f"estrutura duplicada: {st_decl.name}", st_decl)
+            self.structs[st_decl.name] = st_decl
+        for ct_decl in getattr(program, "contracts", []) or []:
+            if ct_decl.name in self.contracts:
+                raise AxiaTypeError(f"contrato duplicado: {ct_decl.name}", ct_decl)
+            self.contracts[ct_decl.name] = ct_decl
         for ta in program.types:
             self.resolve_type(ta.type_expr)
         for ext in getattr(program, "externs", []) or []:
@@ -438,6 +468,12 @@ class TypeChecker:
             self.functions[fn.name] = fn
         # constantes
         self.push_scope()
+        for en_name, en_decl in self.enums.items():
+            self.bind(en_name, TypeInfo("EnumNamespace", proxy=en_name, provenance="trusted"), mutable=False)
+            for v in en_decl.variants:
+                self.bind(v.name, TypeInfo(en_name, proxy=en_name, provenance="trusted"), mutable=False)
+        for st_name in self.structs:
+            self.bind(st_name, TypeInfo(st_name, proxy="Struct", provenance="trusted"), mutable=False)
         for c in program.consts:
             t = self.resolve_type(c.type_expr)
             src = self.infer_expr(c.value, {})
@@ -1026,6 +1062,17 @@ class TypeChecker:
             init_t = self.infer_expr(st.init, {})
             declared = self.resolve_type(st.type_expr) if st.type_expr is not None else None
             if declared is not None:
+                # v0.8: verificacao de tipo refinado de faixa (ex.: Inteiro[0..895] / u32[0..895])
+                if isinstance(st.init, Literal) and st.init.kind in ("int", "float"):
+                    for p in declared.params:
+                        if p.kind == "range" and isinstance(p.value, tuple) and len(p.value) == 2:
+                            lo, hi = p.value
+                            if not (lo <= st.init.value <= hi):
+                                raise AxiaTypeError(
+                                    f"valor {st.init.value} fora da faixa refinada [{lo}..{hi}] para {declared.base}",
+                                    st,
+                                    error_code="AXIA-E2040",
+                                )
                 final_t = self.check_assignable(declared, init_t, st, f"let {st.pattern if isinstance(st.pattern, str) else 'pattern'}")
             else:
                 final_t = init_t
@@ -1078,6 +1125,35 @@ class TypeChecker:
             return None
         if isinstance(st, ArenaStmt):
             self.check_block(st.body)
+            return None
+        if isinstance(st, MatchStmt):
+            sc_t = self.infer_expr(st.scrutinee, {})
+            enum_decl = self.enums.get(sc_t.base)
+            covered: Set[str] = set()
+            has_wildcard = False
+            for arm in st.arms:
+                pat = arm.pattern
+                if pat == "_":
+                    has_wildcard = True
+                else:
+                    covered.add(pat.split(".")[-1])
+                self.push_scope()
+                for bv in arm.bind_vars:
+                    self.bind(bv, TypeInfo("Inteiro", provenance=sc_t.provenance or "trusted"), mutable=False)
+                if isinstance(arm.body, Block):
+                    self.check_block(arm.body)
+                else:
+                    self.infer_expr(arm.body, {})
+                self.pop_scope()
+            if enum_decl is not None and not has_wildcard:
+                expected = {v.name for v in enum_decl.variants}
+                missing = sorted(expected - covered)
+                if missing:
+                    raise AxiaTypeError(
+                        f"match/escolha nao exaustivo para enum '{enum_decl.name}': variantes ausentes {missing} (adicione os casos ou '_')",
+                        st,
+                        error_code="AXIA-E2050",
+                    )
             return None
         if isinstance(st, ReturnStmt):
             if st.value is not None:
@@ -1180,6 +1256,11 @@ class TypeChecker:
             if ot.base == "Registro" or ot.proxy == "Registro":
                 return TypeInfo("Texto", provenance=ot.provenance or "trusted",
                                 resources=list(ot.resources))
+            if ot.base == "EnumNamespace" and ot.proxy in self.enums:
+                en = self.enums[ot.proxy]
+                if any(v.name == expr.name for v in en.variants):
+                    return TypeInfo(en.name, proxy=en.name, provenance="trusted")
+                raise AxiaTypeError(f"variante '{expr.name}' nao existe no enum {en.name}", expr)
             if ot.base == "Namespace":
                 return TypeInfo("Namespace", provenance="trusted")
             raise AxiaTypeError(f"membro '{expr.name}' invalido em {ot.describe()}", expr)
@@ -1187,6 +1268,13 @@ class TypeChecker:
             src_t = self.infer_expr(expr.expr, ctx)
             tgt = self.resolve_type(expr.target_type)
             return tgt.with_provenance(src_t.provenance or "trusted")
+        if isinstance(expr, TryExpr):
+            inner_t = self.infer_expr(expr.expr, ctx)
+            if inner_t.base in ("Resultado", "Opcao", "Result", "Option") and inner_t.params:
+                p0 = inner_t.params[0]
+                if p0.type is not None:
+                    return self.resolve_type(p0.type).with_provenance(inner_t.provenance or "trusted")
+            return inner_t
         if isinstance(expr, Call):
             return self.infer_call(expr, ctx)
         raise AxiaTypeError(f"expressao nao suportada: {type(expr).__name__}", expr)
