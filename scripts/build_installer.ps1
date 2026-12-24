@@ -103,14 +103,17 @@ foreach ($f in @("README.md", "README.en.md", "README.zh-CN.md", "README.ja.md",
 }
 Set-Content -Path (Join-Path $Payload "app\INSTALLER_VERSION.txt") -Value ("Axia + Mako Studio v" + $Version) -Encoding Ascii
 
-Write-Host "[4/7] Compilando launchers nativos (axia.exe e mako.exe) com zig cc..."
+Write-Host "[4/7] Compilando launchers nativos (axia.exe e mako.exe) com zig cc (x86_64 baseline portatil)..."
 $Zig = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $Zig)) { $Zig = $Py }
-& $Zig -m ziglang cc -O2 -municode -o (Join-Path $Payload "bin\axia.exe") (Join-Path $Root "scripts\installer_launcher_axia.c")
+& $Zig -m ziglang cc -target x86_64-windows-gnu -mcpu=x86_64 -fno-sanitize=undefined -O2 -municode -o (Join-Path $Payload "bin\axia.exe") (Join-Path $Root "scripts\installer_launcher_axia.c")
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar axia.exe" }
-& $Zig -m ziglang cc -O2 -municode "-Wl,--subsystem,windows" -o (Join-Path $Payload "bin\mako.exe") (Join-Path $Root "scripts\installer_launcher_mako.c")
+& $Zig -m ziglang cc -target x86_64-windows-gnu -mcpu=x86_64 -fno-sanitize=undefined -O2 -municode "-Wl,--subsystem,windows" -o (Join-Path $Payload "bin\mako.exe") (Join-Path $Root "scripts\installer_launcher_mako.c")
 if ($LASTEXITCODE -ne 0) { throw "falha ao compilar mako.exe" }
 Remove-Item -Force (Join-Path $Payload "bin\*.pdb") -ErrorAction SilentlyContinue
+# Smoke-test real do launcher compilado (garante zero STATUS_ILLEGAL_INSTRUCTION 0xC000001D)
+& (Join-Path $Payload "bin\axia.exe") --help | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "smoke-test de bin\axia.exe falhou (exit $LASTEXITCODE)" }
 
 Write-Host "[5/7] Validando Python embutido + axia_lang/mako/conectores antes de empacotar..."
 $EmbPy = Join-Path $Payload "python\python.exe"
