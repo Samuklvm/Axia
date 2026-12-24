@@ -56,3 +56,7 @@ mako/ui/build/
 *.egg-info/
 dist/
 .build/
+
+_upstream_sources/
+node_modules/
+

@@ -1,0 +1,311 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+@import "./chat-ui.css";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Mako Studio Brand Palette (derived from the official Mako geometric icon) */
+  --color-mako-obsidian: #111214;
+  --color-mako-surface: #181A1F;
+  --color-mako-elevated: #20232B;
+  --color-mako-navy: #07214C;
+  --color-mako-navy-soft: #0D2C66;
+  --color-mako-indigo: #7B88FF;
+  --color-mako-indigo-hover: #6E7BFF;
+}
+
+/* Light theme (optional toggle) */
+:root {
+  --bg-primary: #F7F8FC;
+  --bg-secondary: #EEF0F7;
+  --bg-tertiary: #E5E8F2;
+  --bg-hover: #DCE1EE;
+  --text-primary: #111214;
+  --text-secondary: #474F66;
+  --text-tertiary: #6C748C;
+  --accent: #5564F0;
+  --accent-hover: #4453DF;
+  --accent-navy: #07214C;
+  --accent-navy-soft: #E5ECFB;
+  --accent-glow: rgba(85, 100, 240, 0.14);
+  --border: rgba(17, 18, 20, 0.1);
+  --border-light: rgba(17, 18, 20, 0.16);
+  --shadow: rgba(7, 33, 76, 0.06);
+  --shadow-md: rgba(7, 33, 76, 0.12);
+
+  /* Shared semantic tokens for transplanted Open Artifacts & E2B Fragments */
+  --popover: #FFFFFF;
+  --muted: #E9ECF5;
+  --muted-foreground: #5B647D;
+
+  --thinking-border: rgba(7, 33, 76, 0.14);
+  --thinking-hover: rgba(85, 100, 240, 0.06);
+  --thinking-accent: #474F66;
+  --thinking-text: #111214;
+  --thinking-muted: #6C748C;
+  --thinking-content-text: #474F66;
+  --thinking-scrollbar: rgba(17, 18, 20, 0.16);
+  --thinking-scrollbar-hover: rgba(17, 18, 20, 0.3);
+}
+
+/* Default Mako Dark Theme (Obsidian + Deep Navy + Luminous Indigo) */
+:root.dark {
+  --bg-primary: #111214;
+  --bg-secondary: #0E0F12;
+  --bg-tertiary: #181A1F;
+  --bg-hover: #20232B;
+  --text-primary: #F3F4F8;
+  --text-secondary: #9CA3B8;
+  --text-tertiary: #6E768E;
+  --accent: #7B88FF;
+  --accent-hover: #6E7BFF;
+  --accent-navy: #07214C;
+  --accent-navy-soft: #0D2C66;
+  --accent-glow: rgba(123, 136, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.14);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --shadow-md: rgba(0, 0, 0, 0.65);
+
+  --popover: #14161B;
+  --muted: #181A1F;
+  --muted-foreground: #9CA3B8;
+
+  --thinking-border: rgba(123, 136, 255, 0.22);
+  --thinking-hover: rgba(123, 136, 255, 0.09);
+  --thinking-accent: #A5AEFF;
+  --thinking-text: #E6E9FF;
+  --thinking-muted: #76809A;
+  --thinking-content-text: #B2B9CF;
+  --thinking-scrollbar: rgba(255, 255, 255, 0.14);
+  --thinking-scrollbar-hover: rgba(123, 136, 255, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-inter);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 1.5s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgba(123, 136, 255, 0.28);
+  color: var(--text-primary);
+}
+
+/* Mako Thinking / Reasoning Panel (derived from Open-claude) */
+.thinking-panel {
+  background: transparent;
+  margin-bottom: 12px;
+}
+
+.thinking-panel-header {
+  font-family: var(--font-inter);
+  font-size: 0.85rem;
+  color: var(--thinking-accent);
+  border-radius: 8px;
+}
+
+.thinking-panel-header:hover {
+  background: var(--thinking-hover);
+}
+
+.thinking-chevron {
+  color: var(--thinking-muted);
+}
+
+.thinking-label {
+  color: var(--thinking-accent);
+  transition: color 0.15s ease;
+}
+
+.thinking-shimmer {
+  background: linear-gradient(90deg, var(--thinking-muted) 0%, var(--accent) 45%, var(--thinking-muted) 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: thinking-shimmer-sweep 1.8s linear infinite;
+}
+
+@keyframes thinking-shimmer-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.thinking-scroll-container {
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-left: 2px solid var(--thinking-border);
+  margin-left: 8px;
+  padding: 6px 12px 10px 14px;
+  font-size: 0.85rem;
+  color: var(--thinking-content-text);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+/* Search & Citations (Mako Dark + Light aware) */
+.citations-collapsible {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin: 0.85rem 0;
+}
+
+.citations-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 13px;
+  user-select: none;
+  list-style: none;
+}
+
+.citations-summary::-webkit-details-marker { display: none; }
+
+.sources-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-card {
+  padding: 10px 12px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.15s;
+}
+
+.source-card:hover {
+  border-color: var(--accent);
+}
+
+.source-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.source-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--accent-navy);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+
+.source-title {
+  flex: 1;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-title:hover { color: var(--accent); }
+
+.source-snippet {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+/* Prose overrides */
+.prose {
+  --tw-prose-body: var(--text-primary);
+  --tw-prose-headings: var(--text-primary);
+  --tw-prose-lead: var(--text-secondary);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--text-primary);
+  --tw-prose-code: var(--text-primary);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--text-secondary);
+  --tw-prose-quote-borders: var(--accent);
+}

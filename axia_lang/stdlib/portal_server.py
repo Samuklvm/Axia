@@ -7,9 +7,11 @@ apenas faz o socket HTTP e a serialização JSON de fronteira.
 from __future__ import annotations
 
 import json
+import os
 import re
 import select
 import socket
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
-from . import rede
+from . import fragments_sandbox, rede
 
 # v0.6.6: contexto de streaming real por thread de handler (emit token-a-token + cancelamento)
 _STREAM_CTX = threading.local()
@@ -68,8 +70,44 @@ _CONTENT_TYPES = {
 _ASSET_TYPES = {
     ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
     ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+    ".html": "text/html; charset=utf-8",
 }
-_ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+_ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
+_WEB_ROOT_FILES = {
+    "/mako-icon.png": "mako-icon.png",
+    "/mako-icon-256.png": "mako-icon-256.png",
+    "/favicon.ico": "favicon.ico",
+    "/favicon.png": "favicon.png",
+    "/apple-touch-icon.png": "apple-touch-icon.png",
+}
+
+
+def _studio_web_dist_dir(portal: "ServidorPortalRuntime") -> Optional[Path]:
+    candidates: List[Path] = []
+    ax_path = getattr(portal, "ax_path", None)
+    if ax_path is not None:
+        try:
+            candidates.append(Path(ax_path).resolve().parent.parent / "studio_web" / "dist")
+        except Exception:
+            pass
+    candidates.append(Path(__file__).resolve().parents[2] / "mako" / "studio_web" / "dist")
+    for cand in candidates:
+        if (cand / "index.html").is_file():
+            return cand
+    return None
+
+
+def _use_merged_web_ui(portal: "ServidorPortalRuntime") -> bool:
+    if os.environ.get("MAKO_LEGACY_UI") == "1":
+        return False
+    if os.environ.get("MAKO_TEST_ISOLATED") == "1" and os.environ.get("MAKO_WEB_UI") != "1":
+        return False
+    return _studio_web_dist_dir(portal) is not None
 
 
 def _compile_portal_memory(ax_path: Path) -> Dict[str, Any]:
@@ -141,11 +179,30 @@ class _PortalHandler(BaseHTTPRequestHandler):
             return
         self._send(200, text.encode("utf-8"), _CONTENT_TYPES.get(name, "text/plain; charset=utf-8"))
 
+    def _serve_disk_file(self, fp: Path, cache_control: str = "public, max-age=3600") -> None:
+        raw = fp.read_bytes()
+        ctype = _ASSET_TYPES.get(fp.suffix.lower(), "application/octet-stream")
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", cache_control)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(raw)
+            except Exception:
+                pass
+
     def _serve_asset(self, portal: "ServidorPortalRuntime", name: str) -> None:
         if not _ASSET_NAME_RE.match(name or "") or ".." in name:
             self._send_json(404, {"ok": False, "erro": "asset invalido"})
             return
         candidates = []
+        dist_dir = _studio_web_dist_dir(portal)
+        if dist_dir is not None:
+            candidates.append(dist_dir / "assets")
+            candidates.append(dist_dir)
         ax_path = getattr(portal, "ax_path", None)
         if ax_path is not None:
             try:
@@ -162,19 +219,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
         if fp is None:
             self._send_json(404, {"ok": False, "erro": f"asset ausente: {name}"})
             return
-        raw = fp.read_bytes()
-        ctype = _ASSET_TYPES.get(fp.suffix.lower(), "application/octet-stream")
-        self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Cache-Control", "public, max-age=3600")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.end_headers()
-        if self.command != "HEAD":
-            try:
-                self.wfile.write(raw)
-            except Exception:
-                pass
+        self._serve_disk_file(fp)
 
     def _read_body(self) -> str:
         try:
@@ -421,11 +466,24 @@ class _PortalHandler(BaseHTTPRequestHandler):
         portal: ServidorPortalRuntime = self.server.portal
         path = urlparse(self.path).path
         try:
-            if path in ("/", "/index.html"):
+            if path in ("/", "/index.html") or path == "/settings" or path.startswith("/settings/"):
+                if _use_merged_web_ui(portal):
+                    dist_dir = _studio_web_dist_dir(portal)
+                    if dist_dir is not None and (dist_dir / "index.html").is_file():
+                        self._serve_disk_file(dist_dir / "index.html", cache_control="no-store")
+                        return
                 self._serve_file(portal, "index.html")
-            elif path == "/settings" or path.startswith("/settings/"):
-                # SPA full-page settings (/settings/<secao>) servido pelo mesmo index compilado
+            elif path == "/legacy":
                 self._serve_file(portal, "index.html")
+            elif path in _WEB_ROOT_FILES:
+                fname = _WEB_ROOT_FILES[path]
+                dist_dir = _studio_web_dist_dir(portal)
+                if dist_dir is not None and (dist_dir / fname).is_file():
+                    self._serve_disk_file(dist_dir / fname)
+                elif path == "/favicon.ico":
+                    self._send(204, b"", "image/x-icon")
+                else:
+                    self._send_json(404, {"ok": False, "erro": f"asset ausente: {fname}"})
             elif path == "/portal.css":
                 self._serve_file(portal, "portal.css")
             elif path == "/portal.js":
@@ -434,8 +492,6 @@ class _PortalHandler(BaseHTTPRequestHandler):
                 self._serve_file(portal, "portal_delta.js")
             elif path == "/manifest.json":
                 self._serve_file(portal, "manifest.json")
-            elif path == "/favicon.ico":
-                self._send(204, b"", "image/x-icon")
             elif path.startswith("/assets/"):
                 self._serve_asset(portal, path[len("/assets/"):])
             elif path == "/api/progress":
@@ -467,6 +523,14 @@ class _PortalHandler(BaseHTTPRequestHandler):
                     self._send_json(500, {"ok": False, "erro": f"{type(exc).__name__}: {exc}"})
                 except Exception:
                     pass
+            return
+        if path == "/api/fragments/execute":
+            try:
+                body = self._read_body()
+                res = fragments_sandbox.execute_fragment_request(body)
+                self._send_json(200 if res.get("ok") or res.get("runtimeError") else 422, res)
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "erro": f"{type(exc).__name__}: {exc}"})
             return
         if path.startswith("/api/"):
             self._handle_api(portal, "POST")
