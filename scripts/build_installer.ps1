@@ -70,6 +70,7 @@ function Copy-AppDir {
 }
 Copy-AppDir -Name "axia_lang" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "mako" -ExcludeDirs @("__pycache__", "tests", "build")
+Copy-AppDir -Name "mako_lab" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_research" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_connectors" -ExcludeDirs @("__pycache__", "tests")
 Copy-AppDir -Name "axia_engine" -ExcludeDirs @("__pycache__", "tests")

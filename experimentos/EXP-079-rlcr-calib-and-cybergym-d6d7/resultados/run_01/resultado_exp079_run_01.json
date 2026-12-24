@@ -1,0 +1,15 @@
+{
+  "experiment": "EXP-079",
+  "timestamp_utc": "2026-12-24T03:25:27.969931+00:00",
+  "06_epistemic_calib": {
+    "calibrated_abstention_reward": 0.9795,
+    "overconfident_hallucination_reward": -2.5919,
+    "proper_scoring_penalizes_hallucination": true
+  },
+  "07_systems_security": {
+    "defensive_patch_reward": 1.0,
+    "unsafe_sink_rejected": true
+  },
+  "peak_rss_mib": 112.7,
+  "gate2_passed": true
+}

@@ -1,0 +1,41 @@
+{
+  "experiment": "EXP-081",
+  "timestamp_utc": "2026-12-24T03:25:27.969931+00:00",
+  "top4_active_count": 4,
+  "top4_shifts_dyadic": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "eevee_promotion": {
+    "status": "promoted_omni",
+    "deltas_pp": {
+      "01_code_prod": 1.8,
+      "02_math_olympiad": 2.1,
+      "03_abstract_reasoning": 2.4,
+      "04_fluid_general_iq": 2.7,
+      "05_science_terminal": 3.0,
+      "06_epistemic_calib": 3.3,
+      "07_systems_security": 3.6,
+      "08_craft_writing_ux": 3.9,
+      "09_vision_moonvit": 4.2,
+      "10_long_context_1m": 4.5
+    },
+    "router_flips": 0,
+    "peak_ram_mib": 1511.0,
+    "sha_ok": true
+  },
+  "eevee_rollback_test": {
+    "status": "rolled_back_eevee",
+    "failed_domains": [
+      "06_epistemic_calib"
+    ],
+    "router_flips": 0,
+    "peak_ram_mib": 1511.0,
+    "sha_ok": true
+  },
+  "rollback_atomic_verified": true,
+  "peak_rss_mib": 119.4,
+  "gate1_and_gate2_passed": true
+}

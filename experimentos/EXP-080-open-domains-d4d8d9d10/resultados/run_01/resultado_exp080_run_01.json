@@ -1,0 +1,19 @@
+{
+  "experiment": "EXP-080",
+  "timestamp_utc": "2026-12-24T03:25:27.969931+00:00",
+  "04_fluid_general_iq": {
+    "reward": 0.94
+  },
+  "08_craft_writing_ux": {
+    "clean_reward": 1.0,
+    "slop_vetoed_reward": 0.0
+  },
+  "09_vision_moonvit": {
+    "reward": 1.0
+  },
+  "10_long_context_1m": {
+    "reward": 1.0
+  },
+  "peak_rss_mib": 112.7,
+  "gate2_passed": true
+}

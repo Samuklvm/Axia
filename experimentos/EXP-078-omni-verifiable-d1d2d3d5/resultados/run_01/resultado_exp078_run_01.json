@@ -1,0 +1,25 @@
+{
+  "experiment": "EXP-078",
+  "timestamp_utc": "2026-12-24T03:25:27.969931+00:00",
+  "domains": {
+    "01_code_prod": {
+      "good_reward": 1.0,
+      "bad_reward": 0.0,
+      "gain_pp": 100.0
+    },
+    "02_math_olympiad": {
+      "good_reward": 1.0,
+      "bad_reward": 0.0,
+      "gain_pp": 100.0
+    },
+    "03_abstract_reasoning": {
+      "reward": 1.0,
+      "negative_flips": 0
+    },
+    "05_science_terminal": {
+      "reward": 1.0
+    }
+  },
+  "peak_rss_mib": 112.7,
+  "gate2_passed": true
+}

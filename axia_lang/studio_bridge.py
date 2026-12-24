@@ -1012,6 +1012,10 @@ def studio_api(metodo: str, rota: str, corpo: str = "", workdir: Any = None) -> 
     if path == "/api/forge/job" and metodo.upper() in ("DELETE", "POST"):
         from axia_forge.job_manager import cancel_forge_job
         return json.dumps(cancel_forge_job(workdir), ensure_ascii=False)
+    # v0.7.5 / G3.5 — Mako Omni-Evolution Lab (10 cartuchos .axed75, agenda 168h, portao EEVEE)
+    if path == "/api/lab/omni" and metodo.upper() == "GET":
+        from mako_lab.omni_orchestrator_g35 import get_omni_lab_status
+        return json.dumps(get_omni_lab_status(), ensure_ascii=False)
     # v0.7.0 / v0.7.1 — Mako Browser Study, Chrome 1-clique, HUD, GameSense, KnowledgeStore, Mako Lab, Amplifier & Self-Upgrade
     if path.startswith(("/api/chrome/", "/api/gamesense/", "/api/knowledge/", "/api/research/", "/api/lab/", "/api/amplifier/", "/api/self_upgrade/")):
         from axia_research.research_api import research_api
