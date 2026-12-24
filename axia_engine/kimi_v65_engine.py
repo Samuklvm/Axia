@@ -1270,6 +1270,40 @@ class HyperForgeWeightStore:
         h1 = _silu(_proj("w1", x_exp)) * _proj("w3", x_exp)
         return _proj("w2", h1)
 
+    def expert_swiglu_batch_fused(self, layer_idx: int, expert_id: int, X_sub: np.ndarray, n_threads: int = 1) -> np.ndarray:
+        """Executa 1 especialista MoE sobre B tokens [B, r_dim] em 1 UNICA leitura de disco + Huff0 + AVX2 batch."""
+        from axia_forge import hyper_forge as HF
+        from axia_engine import kimi_fused_infer as KFI
+        idx = self.load_layer_index(layer_idx)
+        cfg = self.config
+        r_dim = cfg.routed_expert_hidden_size if cfg else 3584
+        m_dim = cfg.moe_intermediate_size if cfg else 3072
+        X_arr = np.ascontiguousarray(X_sub, dtype=np.float32)
+        if X_arr.ndim == 1:
+            return self.expert_swiglu_fused(layer_idx, expert_id, X_arr, n_threads=n_threads)
+
+        def _proj_b(proj: str, mat: np.ndarray) -> np.ndarray:
+            slot = (idx["moe_by_proj"].get(proj) or {}).get(int(expert_id))
+            if not slot or "weight_packed" not in slot or "weight_scale" not in slot:
+                raise KeyError(f"especialista L{layer_idx} {proj} e={expert_id} ausente localmente")
+            rows, cols = (r_dim, m_dim) if proj == "w2" else (m_dim, r_dim)
+            packed_len = rows * (cols // 2)
+            scale_len = rows * (cols // 32)
+            ep = slot["weight_packed"]
+            es = slot["weight_scale"]
+            raw_p = _read_striped_range(ep["paths"], ep["offset"], ep["length"])
+            raw_s = _read_striped_range(es["paths"], es["offset"], es["length"])
+            packed = HF.huff0_decode_concat(raw_p, packed_len, n_slices=20) if packed_len >= 4096 else np.frombuffer(raw_p, dtype=np.uint8)
+            scale = HF.huff0_decode_concat(raw_s, scale_len, n_slices=20) if scale_len >= 4096 else np.frombuffer(raw_s, dtype=np.uint8)
+            out = KFI.mxfp4_matmul(packed, scale, mat, rows, cols, n_threads=n_threads)
+            del packed, scale, raw_p, raw_s
+            self.stats["experts_reconstructed"] += 1
+            self.stats["experts_by_tier"]["hyperforge_huff0_bit_exact"] += 1
+            return out
+
+        h1 = _silu(_proj_b("w1", X_arr)) * _proj_b("w3", X_arr)
+        return _proj_b("w2", h1)
+
     def embed_token_rows(self, tids: Sequence[int]) -> Optional[np.ndarray]:
         """Extrai T linhas [T, hidden_size] de embed_tokens em UMA unica passagem (40x+ mais rapido no prefill)."""
         from axia_forge import hyper_forge as HF
@@ -1349,6 +1383,57 @@ class HyperForgeWeightStore:
             sm_c = np.frombuffer(_read_striped_range(ent["paths"], sm_base + r0 * h, cnt), dtype=np.uint8)
             ex_c = exp_all[r0 * h : r1 * h]
             logits[r0:r1] = KFI.bf16_split_matmul(ex_c, sm_c, hn, r1 - r0, h, n_threads=6)
+            del sm_c
+        del exp_all
+        self.stats["tier0_reconstructed"] += 1
+        return logits
+
+    def lm_head_matmul_batch(self, Hn: np.ndarray, cancel_event: Optional[threading.Event] = None) -> Optional[np.ndarray]:
+        """Calcula Hn @ lm_head^T para B tokens [B, h] em 1 UNICA leitura de disco de lm_head."""
+        from axia_forge import hyper_forge as HF
+        from axia_engine import kimi_fused_infer as KFI
+        from axia_lang.stdlib import sistema as _sis
+        H_arr = np.ascontiguousarray(Hn, dtype=np.float32)
+        if H_arr.ndim == 1:
+            r = self.lm_head_matvec(H_arr, cancel_event=cancel_event)
+            return r[None, :] if r is not None else None
+        B, h = int(H_arr.shape[0]), int(H_arr.shape[1])
+        ent = None
+        for k, v in self._special_entries.items():
+            if "lm_head" in k:
+                ent = v
+                break
+        if ent is None:
+            return None
+        hdr = _read_striped_range(ent["paths"], ent["offset"], 8)
+        n_elems, e_len = struct.unpack("<II", hdr)
+        vocab = n_elems // h
+        if vocab * h != n_elems:
+            return None
+        if cancel_event is not None and cancel_event.is_set():
+            return np.zeros((B, vocab), dtype=np.float32)
+        e_blob = _read_striped_range(ent["paths"], ent["offset"] + 8, e_len)
+        exp_all = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
+        del e_blob
+        logits = np.empty((B, vocab), dtype=np.float32)
+        chunk_rows = 16384
+        sm_base = ent["offset"] + 8 + e_len
+        t_lm0 = time.perf_counter()
+        for ci, r0 in enumerate(range(0, vocab, chunk_rows)):
+            if cancel_event is not None and cancel_event.is_set():
+                logits[:, r0:] = 0.0
+                break
+            r1 = min(vocab, r0 + chunk_rows)
+            if ci % 2 == 0 or r1 >= vocab:
+                pct = int(round(100.0 * r1 / max(1, vocab)))
+                _sis.progresso(
+                    f"Mako obl 1.0 · Verificando logits em lote ({B} tokens · {pct}%)",
+                    f"lm_head {r1:,}/{vocab:,} · {time.perf_counter() - t_lm0:.1f}s",
+                )
+            cnt = (r1 - r0) * h
+            sm_c = np.frombuffer(_read_striped_range(ent["paths"], sm_base + r0 * h, cnt), dtype=np.uint8)
+            ex_c = exp_all[r0 * h : r1 * h]
+            logits[:, r0:r1] = KFI.bf16_split_matmul(ex_c, sm_c, H_arr, r1 - r0, h, n_threads=6)
             del sm_c
         del exp_all
         self.stats["tier0_reconstructed"] += 1
@@ -1571,6 +1656,22 @@ class KimiV65HybridEngine:
         for i in range(v):
             out[i] = float(hn[i % hn.size])
         return out
+
+    def _compute_logits_batch(self, H_batch: np.ndarray,
+                              cancel_event: Optional[threading.Event] = None) -> np.ndarray:
+        """Projeta [B, h] -> [B, vocab] em 1 unica passada sobre lm_head (0% de perda)."""
+        B = int(H_batch.shape[0])
+        last_L = self._active_layers[-1] if self._active_layers else 0
+        norm_w = self.store.get_tensor(last_L, "model.norm.weight")
+        Hn = np.stack([_rms_norm(H_batch[t], norm_w, self.config.rms_norm_eps) for t in range(B)], axis=0)
+        if hasattr(self.store, "lm_head_matmul_batch"):
+            out_lm = self.store.lm_head_matmul_batch(Hn, cancel_event=cancel_event)
+            if out_lm is not None and out_lm.size > 0:
+                return out_lm.astype(np.float32, copy=False)
+        lm_head = self.store.get_tensor(last_L, "lm_head.weight")
+        if lm_head is not None and lm_head.ndim == 2 and lm_head.shape[1] == Hn.shape[1]:
+            return (Hn @ lm_head.T).astype(np.float32)
+        return np.stack([self._compute_logits(H_batch[t], cancel_event=cancel_event) for t in range(B)], axis=0)
 
     # ---------------------------------------------------------------- camadas KDA / DSA / MoE
     def _proj(self, layer: int, suffix: str, x: np.ndarray) -> np.ndarray:
@@ -2032,6 +2133,388 @@ class KimiV65HybridEngine:
         self._sample_rss()
         return logits
 
+    # ---------------------------------------------------------------- Verificacao Especulativa Lossless em Bloco
+    def _proj_batch(self, layer: int, suffix: str, X: np.ndarray) -> np.ndarray:
+        if hasattr(self.store, "linear_tensor"):
+            y = self.store.linear_tensor(layer, suffix, X)
+            if y is not None:
+                return y
+        w = self.store.get_tensor(layer, suffix)
+        if w is not None and w.ndim == 2 and w.shape[1] == X.shape[1]:
+            return (X @ w.T).astype(np.float32)
+        return X.astype(np.float32)
+
+    def _kda_attention_batch(
+        self, layer: int, H_norm: np.ndarray, start_pos: int, tids: Sequence[int]
+    ) -> Tuple[np.ndarray, Dict[str, Any]]:
+        B, d = int(H_norm.shape[0]), int(H_norm.shape[1])
+        if hasattr(self.store, "linear_tensors_parallel"):
+            p3 = self.store.linear_tensors_parallel(
+                layer, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), H_norm
+            )
+            Q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else H_norm
+            K = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else H_norm
+            V = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else H_norm
+        else:
+            Q = self._proj_batch(layer, "self_attn.q_proj.weight", H_norm)
+            K = self._proj_batch(layer, "self_attn.k_proj.weight", H_norm)
+            V = self._proj_batch(layer, "self_attn.v_proj.weight", H_norm)
+
+        slot = self.config.kda_slot_index(layer)
+        had_prev = slot in self._kda_anchors
+        if had_prev:
+            prev_anchor = self._kda_anchors[slot]
+            prev_rec = self.kda_state.ler(slot, prev_anchor)
+            prev_state = np.frombuffer(prev_rec["dados"], dtype="<f4").copy()
+            if prev_state.size != d:
+                prev_state = np.zeros(d, dtype=np.float32)
+        else:
+            prev_anchor = None
+            prev_state = np.zeros(d, dtype=np.float32)
+
+        decay = np.float32(0.85)
+        state = prev_state.copy()
+        att_mat = np.empty((B, d), dtype=np.float32)
+        state_hist: List[bytes] = []
+        anchor_hist: List[bytes] = []
+        for t in range(B):
+            pos_t = start_pos + t
+            kv_t = (K[t, :d] * V[t, :d]) if (K.shape[1] >= d and V.shape[1] >= d) else H_norm[t]
+            state = (decay * state + (np.float32(1.0) - decay) * kv_t).astype(np.float32)
+            anchor_base = struct.pack("<II", int(tids[t]), int(pos_t))
+            new_anchor = blake3.blake3(anchor_base + struct.pack("<II", layer, pos_t)).digest()
+            state_hist.append(state.tobytes())
+            anchor_hist.append(new_anchor)
+            att_mat[t] = (Q[t, :d] * state) if Q.shape[1] >= d else state
+
+        self.kda_state.escrever(slot, state_hist[-1], anchor_hist[-1])
+        self._kda_anchors[slot] = anchor_hist[-1]
+        self.stats["kda_steps"] += B
+        out_o = self._proj_batch(layer, "self_attn.o_proj.weight", att_mat)
+        rb_info = {
+            "slot": slot, "had_prev": had_prev, "prev_state": prev_state.tobytes(),
+            "prev_anchor": prev_anchor, "state_hist": state_hist, "anchor_hist": anchor_hist,
+        }
+        return out_o[:, :d] if out_o.shape[1] >= d else att_mat, rb_info
+
+    def _gated_dsa_attention_batch(self, layer: int, H_norm: np.ndarray) -> Tuple[np.ndarray, Dict[str, Any]]:
+        B, d = int(H_norm.shape[0]), int(H_norm.shape[1])
+        has_q = (self.store._find_entry(layer, "self_attn.q_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "self_attn.q_proj.weight") is not None)
+        if has_q:
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p3 = self.store.linear_tensors_parallel(
+                    layer, ("self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight"), H_norm
+                )
+                Q = p3["self_attn.q_proj.weight"] if p3["self_attn.q_proj.weight"] is not None else H_norm
+                K = p3["self_attn.k_proj.weight"] if p3["self_attn.k_proj.weight"] is not None else H_norm
+                V = p3["self_attn.v_proj.weight"] if p3["self_attn.v_proj.weight"] is not None else H_norm
+            else:
+                Q = self._proj_batch(layer, "self_attn.q_proj.weight", H_norm)
+                K = self._proj_batch(layer, "self_attn.k_proj.weight", H_norm)
+                V = self._proj_batch(layer, "self_attn.v_proj.weight", H_norm)
+        else:
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p2 = self.store.linear_tensors_parallel(
+                    layer, ("self_attn.q_a_proj.weight", "self_attn.kv_a_proj_with_mqa.weight"), H_norm
+                )
+                QA = p2["self_attn.q_a_proj.weight"] if p2["self_attn.q_a_proj.weight"] is not None else H_norm
+                KVA = p2["self_attn.kv_a_proj_with_mqa.weight"] if p2["self_attn.kv_a_proj_with_mqa.weight"] is not None else H_norm
+            else:
+                QA = self._proj_batch(layer, "self_attn.q_a_proj.weight", H_norm)
+                KVA = self._proj_batch(layer, "self_attn.kv_a_proj_with_mqa.weight", H_norm)
+            wqn = self.store.get_tensor(layer, "self_attn.q_a_layernorm.weight")
+            QA = np.stack([_rms_norm(QA[t], wqn, self.config.rms_norm_eps) for t in range(B)], axis=0)
+            Q = self._proj_batch(layer, "self_attn.q_b_proj.weight", QA)
+            wkvn = self.store.get_tensor(layer, "self_attn.kv_a_layernorm.weight")
+            kr = wkvn.size if wkvn is not None else min(512, KVA.shape[1])
+            KVL = np.stack([_rms_norm(KVA[t, :kr], wkvn, self.config.rms_norm_eps) for t in range(B)], axis=0)
+            KVB = self._proj_batch(layer, "self_attn.kv_b_proj.weight", KVL)
+            half = KVB.shape[1] // 2
+            K = KVB[:, :half] if half > 0 else KVB
+            V = KVB[:, half:] if half > 0 else KVB
+
+        kv = self._dsa_kv.setdefault(int(layer), {"k": [], "v": []})
+        prev_k_copy = list(kv["k"])
+        prev_v_copy = list(kv["v"])
+        max_win = min(self.config.dsa_topk, 2048)
+
+        g_has = (self.store._find_entry(layer, "self_attn.g_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "self_attn.g_proj.weight") is not None)
+        G_mat = self._proj_batch(layer, "self_attn.g_proj.weight", H_norm) if g_has else None
+
+        scale = 1.0 / math.sqrt(max(1.0, float(d)))
+        ctx_mat = np.empty((B, d), dtype=np.float32)
+        kv_len_after: List[int] = []
+        for t in range(B):
+            q_v = Q[t, :d] if Q.shape[1] >= d else H_norm[t]
+            k_v = K[t, :d] if K.shape[1] >= d else H_norm[t]
+            v_v = V[t, :d] if V.shape[1] >= d else H_norm[t]
+            kv["k"].append(k_v.astype(np.float16))
+            kv["v"].append(v_v.astype(np.float16))
+            if len(kv["k"]) > max_win:
+                kv["k"].pop(0)
+                kv["v"].pop(0)
+            kv_len_after.append(len(kv["k"]))
+            scores = [float(np.dot(q_v, kk.astype(np.float32))) * scale for kk in kv["k"]]
+            g_val = float(np.mean(_sigmoid(G_mat[t]))) if G_mat is not None else 0.75
+            sel = self.dsa_selector.selecionar(scores, [g_val] * len(scores))
+            self.stats["gated_dsa_zero_mul"] = bool(self.stats["gated_dsa_zero_mul"] and sel["zero_mul_gate"])
+            idxs = sel["indices"]
+            probs = _softmax(np.asarray(sel["scores"], dtype=np.float64))
+            ctx = np.zeros(d, dtype=np.float32)
+            for j, ti in enumerate(idxs):
+                ctx += np.float32(probs[j]) * kv["v"][int(ti)].astype(np.float32)
+            ctx_mat[t] = ctx
+        self.stats["dsa_steps"] += B
+        out_o = self._proj_batch(layer, "self_attn.o_proj.weight", ctx_mat)
+        rb_info = {
+            "layer": int(layer), "prev_k": prev_k_copy, "prev_v": prev_v_copy,
+            "added_k": [K[t, :d].astype(np.float16) if K.shape[1] >= d else H_norm[t].astype(np.float16) for t in range(B)],
+            "added_v": [V[t, :d].astype(np.float16) if V.shape[1] >= d else H_norm[t].astype(np.float16) for t in range(B)],
+            "max_win": max_win,
+        }
+        return out_o[:, :d] if out_o.shape[1] >= d else ctx_mat, rb_info
+
+    def _mlp_or_moe_batch(self, layer: int, X: np.ndarray) -> np.ndarray:
+        """MLP denso ou MoE em lote [B, d]: agrupa especialistas unicos do bloco para 1 unica leitura de disco."""
+        B, d = int(X.shape[0]), int(X.shape[1])
+        idx = self.store.load_layer_index(layer)
+        moe_projs = idx["moe_by_proj"]
+        if not moe_projs:
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p2 = self.store.linear_tensors_parallel(layer, ("mlp.gate_proj.weight", "mlp.up_proj.weight"), X)
+                gate = p2["mlp.gate_proj.weight"] if p2["mlp.gate_proj.weight"] is not None else X
+                up = p2["mlp.up_proj.weight"] if p2["mlp.up_proj.weight"] is not None else X
+            else:
+                gate = self._proj_batch(layer, "mlp.gate_proj.weight", X)
+                up = self._proj_batch(layer, "mlp.up_proj.weight", X)
+            h_mid = (_silu(gate) * up) if gate.shape == up.shape else _silu(gate)
+            return self._proj_batch(layer, "mlp.down_proj.weight", h_mid)[:, :d]
+
+        p_names = sorted(moe_projs.keys())
+        avail_eids = sorted(moe_projs[p_names[0]].keys())
+        n_avail = len(avail_eids)
+        top_k = max(1, min(self.config.num_experts_per_token, n_avail))
+
+        r_logits_mat = None
+        if hasattr(self.store, "linear_tensor"):
+            r_logits_mat = self.store.linear_tensor(layer, "block_sparse_moe.gate.weight", X)
+            if r_logits_mat is None:
+                r_logits_mat = self.store.linear_tensor(layer, "mlp.gate.weight", X)
+        else:
+            wg = self.store.get_tensor(layer, "block_sparse_moe.gate.weight")
+            if wg is None:
+                wg = self.store.get_tensor(layer, "mlp.gate.weight")
+            if wg is not None and wg.ndim == 2 and wg.shape[1] == d:
+                r_logits_mat = (X @ wg.T).astype(np.float32)
+        r_bias = self.store.get_tensor(layer, "block_sparse_moe.gate.e_score_correction_bias")
+
+        # Mapeia cada especialista unico -> lista de (token_idx, peso) no bloco B
+        expert_map: Dict[int, List[Tuple[int, float]]] = {}
+        for t in range(B):
+            if r_logits_mat is not None and r_logits_mat.shape[1] > 0:
+                rl = r_logits_mat[t]
+                if r_bias is not None and r_bias.size == rl.size:
+                    rl = rl + r_bias.astype(np.float32)
+                r_all = _sigmoid(rl)
+                r_scores = np.array([r_all[eid] if eid < r_all.size else 0.0 for eid in avail_eids], dtype=np.float32)
+            else:
+                r_scores = np.array([abs(float(X[t, i % d])) for i in range(n_avail)], dtype=np.float32)
+            top_pos = np.argsort(-r_scores)[:top_k]
+            w_t = r_scores[top_pos].astype(np.float32)
+            wsum = float(np.sum(w_t))
+            if wsum > 1e-12:
+                w_t = w_t / np.float32(wsum)
+            for slot_i, p_idx in enumerate(top_pos):
+                eid = avail_eids[int(p_idx)]
+                expert_map.setdefault(eid, []).append((t, float(w_t[slot_i])))
+
+        # Latent MoE down projection em lote [B, r_dim]
+        X_exp = X
+        has_rdown = (self.store._find_entry(layer, "block_sparse_moe.routed_expert_down_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "block_sparse_moe.routed_expert_down_proj.weight") is not None)
+        if has_rdown:
+            y_down = self._proj_batch(layer, "block_sparse_moe.routed_expert_down_proj.weight", X)
+            r_norm = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_norm.weight")
+            if r_norm is not None and r_norm.size == y_down.shape[1]:
+                X_exp = np.stack([_rms_norm(y_down[t], r_norm, self.config.rms_norm_eps) for t in range(B)], axis=0)
+            else:
+                X_exp = y_down
+
+        acc_exp = np.zeros_like(X_exp, dtype=np.float32)
+        has_w123 = all(k in moe_projs for k in ("w1", "w2", "w3"))
+        unique_eids = sorted(expert_map.keys())
+        if has_w123 and hasattr(self.store, "expert_swiglu_batch_fused") and hasattr(self.store, "_io_pool"):
+            futs = []
+            for eid in unique_eids:
+                pairs = expert_map[eid]
+                t_idxs = [p[0] for p in pairs]
+                X_sub = np.ascontiguousarray(X_exp[t_idxs], dtype=np.float32)
+                futs.append((pairs, self.store._io_pool.submit(self.store.expert_swiglu_batch_fused, layer, eid, X_sub, 1)))
+            for pairs, fut in futs:
+                Y_sub = fut.result()
+                for local_i, (t_idx, coef) in enumerate(pairs):
+                    acc_exp[t_idx] += np.float32(coef) * Y_sub[local_i, :X_exp.shape[1]]
+        else:
+            for eid in unique_eids:
+                pairs = expert_map[eid]
+                t_idxs = [p[0] for p in pairs]
+                X_sub = X_exp[t_idxs]
+                if has_w123:
+                    W1 = self.store.reconstruct_expert(layer, "w1", eid)
+                    W3 = self.store.reconstruct_expert(layer, "w3", eid)
+                    W2 = self.store.reconstruct_expert(layer, "w2", eid)
+                    H1 = _silu(X_sub @ W1.T) * (X_sub @ W3.T)
+                    Y_sub = (H1 @ W2.T).astype(np.float32)
+                    del W1, W2, W3
+                else:
+                    W0 = self.store.reconstruct_expert(layer, p_names[0], eid)
+                    Y_sub = _silu(X_sub @ W0.T).astype(np.float32)
+                    del W0
+                for local_i, (t_idx, coef) in enumerate(pairs):
+                    acc_exp[t_idx] += np.float32(coef) * Y_sub[local_i, :X_exp.shape[1]]
+
+        has_rup = (self.store._find_entry(layer, "block_sparse_moe.routed_expert_up_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "block_sparse_moe.routed_expert_up_proj.weight") is not None)
+        acc = self._proj_batch(layer, "block_sparse_moe.routed_expert_up_proj.weight", acc_exp)[:, :d] if has_rup else acc_exp[:, :d]
+        self.stats["moe_layers_executed"] += B
+        self.stats["experts_routed_total"] += sum(len(v) for v in expert_map.values())
+
+        has_sh = (self.store._find_entry(layer, "shared_experts.gate_proj.weight") is not None) if hasattr(self.store, "_find_entry") else (self.store.get_tensor(layer, "shared_experts.gate_proj.weight") is not None)
+        if has_sh:
+            if hasattr(self.store, "linear_tensors_parallel"):
+                p_sh = self.store.linear_tensors_parallel(layer, ("shared_experts.gate_proj.weight", "shared_experts.up_proj.weight"), X)
+                sg, su = p_sh["shared_experts.gate_proj.weight"], p_sh["shared_experts.up_proj.weight"]
+            else:
+                sg = self._proj_batch(layer, "shared_experts.gate_proj.weight", X)
+                su = self._proj_batch(layer, "shared_experts.up_proj.weight", X)
+            if sg is not None and su is not None:
+                h_sh = _silu(sg) * su
+                sd = self._proj_batch(layer, "shared_experts.down_proj.weight", h_sh)
+                acc = acc + sd[:, :d]
+        return acc
+
+    def forward_batch_tokens(
+        self, token_ids: Sequence[int], start_pos: int,
+        cancel_event: Optional[threading.Event] = None,
+    ) -> Tuple[np.ndarray, Dict[str, Any]]:
+        """Executa B tokens em 1 UNICA passada pelas 93 camadas com suporte a rollback bit-exato."""
+        tids = [int(t) for t in token_ids]
+        B = len(tids)
+        if hasattr(self.store, "embed_token_rows"):
+            H = self.store.embed_token_rows(tids)
+            if H is None:
+                H = np.stack([self._embed_token(tid) for tid in tids], axis=0)
+        else:
+            H = np.stack([self._embed_token(tid) for tid in tids], axis=0)
+        d = int(H.shape[1])
+        block_acc = np.zeros_like(H, dtype=np.float32)
+        block_sz = max(1, int(self.config.attn_res_block_size))
+        n_tot = len(self._active_layers)
+        kda_rb: List[Dict[str, Any]] = []
+        dsa_rb: List[Dict[str, Any]] = []
+        t_b0 = time.perf_counter()
+
+        for step_idx, L in enumerate(self._active_layers):
+            if cancel_event is not None and cancel_event.is_set():
+                return np.zeros((B, self.config.vocab_size), dtype=np.float32), {"kda": kda_rb, "dsa": dsa_rb, "B": B}
+            if n_tot >= 16:
+                try:
+                    from axia_lang.stdlib import sistema as _sis
+                    el = time.perf_counter() - t_b0
+                    kind_l = "Gated DSA" if self.config.is_dsa_layer(L) else "KDA"
+                    eta_txt = ""
+                    if step_idx > 0:
+                        rem = (el / step_idx) * (n_tot - step_idx)
+                        eta_txt = f" · ~{rem / 60.0:.1f} min restantes" if rem >= 90 else f" · ~{rem:.0f}s restantes"
+                    _sis.progresso(
+                        f"Mako obl 1.0 · Verificando bloco ({B} tokens) · Camada {step_idx + 1}/{n_tot} ({kind_l})",
+                        f"especulacao lossless 0% perda · {el:.1f}s{eta_txt}",
+                    )
+                except Exception:
+                    pass
+            if hasattr(self.store, "prefetch_layer_tier0"):
+                self.store.prefetch_layer_tier0(L)
+            ln1 = self.store.get_tensor(L, "input_layernorm.weight")
+            H_norm = np.stack([_rms_norm(H[t], ln1, self.config.rms_norm_eps) for t in range(B)], axis=0)
+            if self.config.is_dsa_layer(L):
+                attn_out, drb = self._gated_dsa_attention_batch(L, H_norm)
+                dsa_rb.append(drb)
+            else:
+                attn_out, krb = self._kda_attention_batch(L, H_norm, start_pos, tids)
+                kda_rb.append(krb)
+            H = H + attn_out[:, :d]
+
+            ln2 = self.store.get_tensor(L, "post_attention_layernorm.weight")
+            H_norm2 = np.stack([_rms_norm(H[t], ln2, self.config.rms_norm_eps) for t in range(B)], axis=0)
+            if step_idx + 1 < n_tot and hasattr(self.store, "prefetch_layer_tier0"):
+                self.store.prefetch_layer_tier0(self._active_layers[step_idx + 1], keep_layer=L)
+            mlp_out = self._mlp_or_moe_batch(L, H_norm2)
+            if hasattr(self.store, "clear_layer_prefetch"):
+                self.store.clear_layer_prefetch(L)
+            H = H + mlp_out[:, :d]
+
+            block_acc += H
+            if (step_idx + 1) % block_sz == 0:
+                H = (np.float32(0.85) * H + np.float32(0.15 / block_sz) * block_acc).astype(np.float32)
+                block_acc.fill(0.0)
+                self.stats["attnres_blocks_aggregated"] += B
+
+        logits_batch = self._compute_logits_batch(H, cancel_event=cancel_event)
+        self.stats["tokens_forwarded"] += B
+        self._sample_rss()
+        return logits_batch, {"kda": kda_rb, "dsa": dsa_rb, "B": B}
+
+    def rollback_batch_state(self, rb_ctx: Dict[str, Any], keep_count: int) -> None:
+        """Restaura estado KDA e DSA KV exatamente para `keep_count` tokens aceitos (0% deriva)."""
+        B = int(rb_ctx.get("B", 0))
+        keep = max(0, min(int(keep_count), B))
+        if keep == B:
+            return
+        for krb in rb_ctx.get("kda", []):
+            slot = int(krb["slot"])
+            if keep == 0:
+                if krb["had_prev"] and krb["prev_anchor"] is not None:
+                    self.kda_state.escrever(slot, krb["prev_state"], krb["prev_anchor"])
+                    self._kda_anchors[slot] = krb["prev_anchor"]
+                else:
+                    self._kda_anchors.pop(slot, None)
+            else:
+                st_b = krb["state_hist"][keep - 1]
+                anc = krb["anchor_hist"][keep - 1]
+                self.kda_state.escrever(slot, st_b, anc)
+                self._kda_anchors[slot] = anc
+        for drb in rb_ctx.get("dsa", []):
+            L = int(drb["layer"])
+            max_win = int(drb["max_win"])
+            k_list = list(drb["prev_k"]) + list(drb["added_k"][:keep])
+            v_list = list(drb["prev_v"]) + list(drb["added_v"][:keep])
+            if len(k_list) > max_win:
+                k_list = k_list[-max_win:]
+                v_list = v_list[-max_win:]
+            self._dsa_kv[L] = {"k": k_list, "v": v_list}
+
+    @staticmethod
+    def _sample_at_pos(logits: np.ndarray, temperature: float, top_p: float,
+                       seed: int, pos: int) -> int:
+        """Amostragem canonica deterministica por posicao (garante bit-exatidao na especulacao)."""
+        if temperature <= 0.0:
+            return int(np.argmax(logits))
+        rng = np.random.default_rng((int(seed) * 1000003 + int(pos) * 9176) & 0xFFFFFFFF)
+        return KimiV65HybridEngine._sample(logits, temperature, top_p, rng)
+
+    @staticmethod
+    def _suffix_draft(context_ids: Sequence[int], max_k: int) -> List[int]:
+        """SuffixDecoding O(N) zero-custo: propoe continuacao exata por maior sufixo correspondente."""
+        n = len(context_ids)
+        if n < 4 or max_k <= 0:
+            return []
+        for span in range(min(8, n - 1), 1, -1):
+            needle = context_ids[n - span : n]
+            for i in range(n - span - 1, -1, -1):
+                if list(context_ids[i : i + span]) == list(needle):
+                    cand = list(context_ids[i + span : min(n, i + span + max_k)])
+                    if cand:
+                        return [int(x) for x in cand]
+        return []
+
     @staticmethod
     def _sample(logits: np.ndarray, temperature: float, top_p: float,
                 rng: np.random.Generator) -> int:
@@ -2052,10 +2535,11 @@ class KimiV65HybridEngine:
     def generate(self, prompt_ids: Sequence[int], max_new_tokens: Optional[int] = 0,
                  temperature: float = 0.0, top_p: float = 0.9, seed: int = 42,
                  stream_callback: Optional[Callable[[str], Any]] = None,
-                 cancel_event: Optional[threading.Event] = None) -> Dict[str, Any]:
+                 cancel_event: Optional[threading.Event] = None,
+                 speculative: bool = False, draft_tokens: int = 16,
+                 drafter: Optional[Callable[[List[int], int], List[int]]] = None) -> Dict[str, Any]:
         t0 = time.perf_counter()
         ids = [int(x) for x in prompt_ids]
-        rng = np.random.default_rng(int(seed))
         logits = self.prefill(ids, cancel_event=cancel_event)
         generated: List[int] = []
         stop_set = set(self.tokenizer.stop_ids)
@@ -2065,43 +2549,183 @@ class KimiV65HybridEngine:
         finish_reason = "stop" if unlimited else "length"
         cancelled = False
 
-        step = 0
-        while True:
-            if cancel_event is not None and cancel_event.is_set():
-                cancelled = True
-                finish_reason = "cancelled"
-                break
-            tok = self._sample(logits, float(temperature), float(top_p), rng)
-            generated.append(tok)
+        spec_passes = 0
+        spec_drafted = 0
+        spec_accepted = 0
+
+        def _emit_token(tok_id: int) -> bool:
+            if stream_callback is None:
+                return True
+            piece = self.tokenizer.decode([tok_id], skip_special_tokens=True)
+            if not piece:
+                return True
+            try:
+                keep = stream_callback(piece)
+            except Exception:
+                keep = False
+            return keep is not False
+
+        def _report_progress(extra: str = "") -> None:
             try:
                 from axia_lang.stdlib import sistema as _sis
                 dt_now = max(1e-3, time.perf_counter() - t0)
+                det = f"{len(generated) / dt_now:.2f} tok/s · {dt_now:.1f}s"
+                if extra:
+                    det = det + " · " + extra
                 _sis.progresso(
                     f"Mako obl 1.0 · Gerando resposta ({len(generated)} token{'s' if len(generated) != 1 else ''})",
-                    f"{len(generated) / dt_now:.2f} tok/s · {dt_now:.1f}s",
+                    det,
                 )
             except Exception:
                 pass
-            if stream_callback is not None:
-                piece = self.tokenizer.decode([tok], skip_special_tokens=True)
-                if piece:
-                    try:
-                        keep = stream_callback(piece)
-                    except Exception:
-                        keep = False
-                    if keep is False:
+
+        # Primeiro token sempre vem direto dos logits exatos do prefill
+        if cancel_event is not None and cancel_event.is_set():
+            cancelled = True
+            finish_reason = "cancelled"
+        else:
+            first_tok = self._sample_at_pos(logits, float(temperature), float(top_p), int(seed), pos + 1)
+            generated.append(first_tok)
+            _report_progress()
+            if not _emit_token(first_tok):
+                cancelled = True
+                finish_reason = "cancelled"
+            elif first_tok in stop_set:
+                finish_reason = "stop"
+            elif (not unlimited) and len(generated) >= limit:
+                finish_reason = "length"
+            else:
+                last_tok = first_tok
+                pos += 1
+                while True:
+                    if cancel_event is not None and cancel_event.is_set():
                         cancelled = True
                         finish_reason = "cancelled"
                         break
-            if tok in stop_set:
-                finish_reason = "stop"
-                break
-            if (not unlimited) and (step + 1 >= limit):
-                finish_reason = "length"
-                break
-            step += 1
-            pos += 1
-            logits = self.forward_token(tok, pos, cancel_event=cancel_event)
+                    rem_lim = (limit - len(generated)) if not unlimited else int(draft_tokens)
+                    k_want = max(0, min(int(draft_tokens), rem_lim - 1 if (not unlimited and rem_lim > 1) else int(draft_tokens)))
+                    draft: List[int] = []
+                    if speculative and k_want >= 1:
+                        ctx_full = ids + generated
+                        if drafter is not None:
+                            try:
+                                draft = [int(x) % max(1, self.config.vocab_size) for x in (drafter(ctx_full, k_want) or [])][:k_want]
+                            except Exception:
+                                draft = []
+                        if not draft:
+                            draft = self._suffix_draft(ctx_full, k_want)
+
+                    if speculative and draft:
+                        # Verificacao especulativa lossless em bloco: 1 UNICA passada nas 93 camadas para K+1 tokens!
+                        spec_passes += 1
+                        spec_drafted += len(draft)
+                        try:
+                            from axia_lang.stdlib import sistema as _sis
+                            _sis.progresso(
+                                f"Especulacao Lossless · Verificando bloco de {len(draft)} tokens",
+                                "1 passada nas 93 camadas · 0% perda matematica (TEV-DAG)",
+                            )
+                        except Exception:
+                            pass
+                        block_in = [last_tok] + draft
+                        logits_b, rb_ctx = self.forward_batch_tokens(block_in, start_pos=pos, cancel_event=cancel_event)
+                        if cancel_event is not None and cancel_event.is_set():
+                            self.rollback_batch_state(rb_ctx, 0)
+                            cancelled = True
+                            finish_reason = "cancelled"
+                            break
+
+                        accepted_here = 0
+                        stopped_or_cancelled = False
+                        mismatched = False
+                        emitted_count = 0
+                        for i in range(len(draft)):
+                            t_star = self._sample_at_pos(logits_b[i], float(temperature), float(top_p), int(seed), pos + 1 + i)
+                            generated.append(t_star)
+                            emitted_count += 1
+                            if not _emit_token(t_star):
+                                self.rollback_batch_state(rb_ctx, i + 1)
+                                cancelled = True
+                                finish_reason = "cancelled"
+                                stopped_or_cancelled = True
+                                break
+                            if t_star in stop_set:
+                                self.rollback_batch_state(rb_ctx, i + 1)
+                                finish_reason = "stop"
+                                stopped_or_cancelled = True
+                                break
+                            if (not unlimited) and len(generated) >= limit:
+                                self.rollback_batch_state(rb_ctx, i + 1)
+                                finish_reason = "length"
+                                stopped_or_cancelled = True
+                                break
+                            if t_star == draft[i]:
+                                accepted_here += 1
+                                spec_accepted += 1
+                                last_tok = t_star
+                            else:
+                                # Mismatch exato: aceita t_star do Kimi e desfaz estados dos rascunhos rejeitados!
+                                self.rollback_batch_state(rb_ctx, i + 1)
+                                last_tok = t_star
+                                pos = pos + i + 1
+                                mismatched = True
+                                break
+
+                        if stopped_or_cancelled:
+                            _report_progress(f"bloco +{emitted_count} toks ({accepted_here}/{len(draft)} aceitos)")
+                            break
+
+                        if not mismatched:
+                            # Todos os K tokens do rascunho bateram! Coleta ainda o token bonus (K+1) de logits_b[K]!
+                            t_bonus = self._sample_at_pos(logits_b[len(draft)], float(temperature), float(top_p), int(seed), pos + 1 + len(draft))
+                            generated.append(t_bonus)
+                            emitted_count += 1
+                            last_tok = t_bonus
+                            pos = pos + len(draft) + 1
+                            _report_progress(f"bloco +{emitted_count} toks ({accepted_here}/{len(draft)} aceitos + bonus)")
+                            if not _emit_token(t_bonus):
+                                cancelled = True
+                                finish_reason = "cancelled"
+                                break
+                            if t_bonus in stop_set:
+                                finish_reason = "stop"
+                                break
+                            if (not unlimited) and len(generated) >= limit:
+                                finish_reason = "length"
+                                break
+                        else:
+                            _report_progress(f"bloco +{emitted_count} toks ({accepted_here}/{len(draft)} aceitos)")
+                        continue
+
+                    # Passo padrao 1-token quando sem rascunho disponivel
+                    logits = self.forward_token(last_tok, pos, cancel_event=cancel_event)
+                    if cancel_event is not None and cancel_event.is_set():
+                        cancelled = True
+                        finish_reason = "cancelled"
+                        break
+                    tok = self._sample_at_pos(logits, float(temperature), float(top_p), int(seed), pos + 1)
+                    generated.append(tok)
+                    _report_progress()
+                    if not _emit_token(tok):
+                        cancelled = True
+                        finish_reason = "cancelled"
+                        break
+                    if tok in stop_set:
+                        finish_reason = "stop"
+                        break
+                    if (not unlimited) and len(generated) >= limit:
+                        finish_reason = "length"
+                        break
+                    last_tok = tok
+                    pos += 1
+
+        if spec_passes > 0:
+            self.stats["speculative_passes"] = int(self.stats.get("speculative_passes", 0)) + spec_passes
+            self.stats["speculative_drafted"] = int(self.stats.get("speculative_drafted", 0)) + spec_drafted
+            self.stats["speculative_accepted"] = int(self.stats.get("speculative_accepted", 0)) + spec_accepted
+            self.stats["speculative_avg_tokens_per_pass"] = round(
+                (spec_accepted + spec_passes) / max(1, spec_passes), 2
+            )
 
         dt = max(1e-6, time.perf_counter() - t0)
         rss_now = self._sample_rss()
@@ -2239,6 +2863,60 @@ class KimiV65ChatRuntime:
             "model": self.model_info(),
         }
 
+    def _make_hybrid_drafter(
+        self, system_prompt: str, user_prompt: str, history: Optional[List[Dict[str, str]]] = None,
+    ) -> Callable[[List[int], int], List[int]]:
+        """Rascunhador hibrido lossless: SuffixDecoding O(N) + Dolphin 1.5B (se llama-server ativo)."""
+        import urllib.request
+
+        tok = self.engine.tokenizer if self.engine is not None else None
+        draft_url = os.environ.get("AXIA_SPEC_DRAFT_URL", "http://127.0.0.1:8080/v1/chat/completions").strip()
+        base_msgs: List[Dict[str, str]] = []
+        if system_prompt:
+            base_msgs.append({"role": "system", "content": str(system_prompt)[:1200]})
+        if history:
+            for h_item in history[-4:]:
+                if isinstance(h_item, dict) and h_item.get("role") and h_item.get("content"):
+                    base_msgs.append({"role": str(h_item["role"]), "content": str(h_item["content"])[:600]})
+        base_msgs.append({"role": "user", "content": str(user_prompt or "")})
+        server_alive = {"ok": True}
+
+        def _draft(ctx_ids: List[int], k_want: int) -> List[int]:
+            # 1) SuffixDecoding instantaneo (<1ms) para continuacoes/codigo/tabelas
+            suf = KimiV65HybridEngine._suffix_draft(ctx_ids, k_want)
+            if len(suf) >= max(3, k_want // 3):
+                return suf[:k_want]
+            # 2) Rascunhador neural Dolphin 1.5B via llama-server local (timeout curto 2.5s, 0 bloqueio)
+            if tok is not None and server_alive["ok"] and draft_url:
+                try:
+                    prefix_txt = tok.decode(ctx_ids[-64:], skip_special_tokens=True)
+                    msgs = list(base_msgs)
+                    if prefix_txt:
+                        msgs.append({"role": "assistant", "content": prefix_txt})
+                    payload = json.dumps({
+                        "messages": msgs, "max_tokens": max(8, int(k_want) + 4),
+                        "temperature": 0.0, "stream": False,
+                    }).encode("utf-8")
+                    req = urllib.request.Request(
+                        draft_url, data=payload,
+                        headers={"Content-Type": "application/json"}, method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=2.5) as resp:
+                        body = json.loads(resp.read().decode("utf-8", errors="replace"))
+                    choices = body.get("choices") or []
+                    if choices:
+                        msg_obj = choices[0].get("message") or {}
+                        txt = str(msg_obj.get("content") or "")
+                        if txt:
+                            d_ids = tok.encode(txt)
+                            if d_ids:
+                                return d_ids[:k_want]
+                except Exception:
+                    server_alive["ok"] = False
+            return suf[:k_want]
+
+        return _draft
+
     def chat(self, system_prompt: str, user_prompt: str, max_tokens: Optional[int] = 0,
              temperature: float = 0.0, top_p: float = 0.9, seed: Optional[int] = None,
              history: Optional[List[Dict[str, str]]] = None,
@@ -2259,10 +2937,16 @@ class KimiV65ChatRuntime:
                 ids = ids[-max(8, self.max_context_tokens - mt - 1):]
             elif unlimited and len(ids) > self.max_context_tokens:
                 ids = ids[-self.max_context_tokens:]
+            use_spec = bool(kwargs.get("speculative", isinstance(self.engine.store, HyperForgeWeightStore)))
+            draft_k = int(kwargs.get("draft_tokens", 16))
+            drafter_fn = kwargs.get("drafter")
+            if use_spec and drafter_fn is None:
+                drafter_fn = self._make_hybrid_drafter(system_prompt, user_prompt, history)
             gen = self.engine.generate(
                 ids, max_new_tokens=mt, temperature=float(temperature), top_p=float(top_p),
                 seed=int(seed if seed is not None else 42),
                 stream_callback=stream_callback, cancel_event=cancel_event,
+                speculative=use_spec, draft_tokens=draft_k, drafter=drafter_fn,
             )
             self._peak_rss_mb = max(self._peak_rss_mb, float(gen.get("rss_pico_mb", 0.0)))
             self._last_activity = time.perf_counter()

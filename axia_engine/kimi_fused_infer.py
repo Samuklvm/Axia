@@ -57,6 +57,11 @@ def load_kimi_fused_dll(force: bool = False) -> ctypes.CDLL:
         ctypes.c_size_t, ctypes.c_size_t, ctypes.c_uint32,
     ]
     lib.kimi_mxfp4_matvec_mt.restype = ctypes.c_int
+    lib.kimi_mxfp4_matmul_mt.argtypes = [
+        u8p, u8p, f32p, f32p,
+        ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_uint32,
+    ]
+    lib.kimi_mxfp4_matmul_mt.restype = ctypes.c_int
     _LIB = lib
     return lib
 
@@ -102,18 +107,36 @@ def mxfp4_matvec(
     n_threads: int = 6,
 ) -> np.ndarray:
     """Calcula W_mxfp4 @ x diretamente de (packed_u8, e8m0_u8) sem alocar W float32."""
+    return mxfp4_matmul(packed, scales, x, rows, cols, n_threads=n_threads)
+
+
+def mxfp4_matmul(
+    packed: np.ndarray,
+    scales: np.ndarray,
+    x: np.ndarray,
+    rows: int,
+    cols: int,
+    n_threads: int = 6,
+) -> np.ndarray:
+    """Calcula X @ W_mxfp4^T para 1D [cols] ou 2D [B, cols] sem alocar W float32."""
     lib = load_kimi_fused_dll()
     p_c = np.ascontiguousarray(packed.ravel(), dtype=np.uint8)
     s_c = np.ascontiguousarray(scales.ravel(), dtype=np.uint8)
-    x_c = np.ascontiguousarray(x.ravel(), dtype=np.float32)
-    y = np.empty(int(rows), dtype=np.float32)
-    rc = int(lib.kimi_mxfp4_matvec_mt(
+    x_arr = np.ascontiguousarray(x, dtype=np.float32)
+    is_1d = (x_arr.ndim == 1)
+    if is_1d:
+        batch_t = 1
+        y = np.empty(int(rows), dtype=np.float32)
+    else:
+        batch_t = int(x_arr.shape[0])
+        y = np.empty((batch_t, int(rows)), dtype=np.float32)
+    rc = int(lib.kimi_mxfp4_matmul_mt(
         p_c.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
         s_c.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
-        x_c.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+        x_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
         y.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-        int(rows), int(cols), int(n_threads),
+        int(rows), int(cols), int(batch_t), int(n_threads),
     ))
     if rc != 0:
-        raise RuntimeError(f"kimi_mxfp4_matvec_mt falhou: rc={rc}")
+        raise RuntimeError(f"kimi_mxfp4_matmul_mt falhou: rc={rc}")
     return y

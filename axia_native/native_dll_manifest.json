@@ -112,11 +112,11 @@
     },
     "kimi_fused_infer": {
       "asm_rel": null,
-      "dll_bytes": 221184,
+      "dll_bytes": 221696,
       "dll_rel": "axia_engine/build/kimi_fused/kimi_fused_infer.dll",
-      "dll_sha256": "cce2abd49d7f682be7a3e30f1b1ad6698175b6b9be4fa87bf32d1d48b24738fe",
+      "dll_sha256": "4174f827469c2c11231cb0f567958e382395412395ac94d5ca13eeee9223574e",
       "key": "kimi_fused_infer",
-      "src_sha256": "b6a64d1137e4185a9467fc312f33b03f8012d6d352f0b5e2b781ea2f67fc7a14",
+      "src_sha256": "08f58ad6fe952f81e96da78ce9f5d76de20cf9b404f7d7867925d0329eefd4ef",
       "stamp_rel": "axia_engine/build/kimi_fused/kimi_fused_infer.sha256",
       "zero_mul_verified": false
     },

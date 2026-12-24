@@ -260,12 +260,15 @@ typedef struct {
     float *y;
     size_t rows;
     size_t cols;
+    size_t batch_t;
     size_t r_start;
     size_t r_end;
 } Mxfp4MatvecJob;
 
 static void kfi_mxfp4_matvec_range(const Mxfp4MatvecJob *j) {
     const size_t cols = j->cols;
+    const size_t rows = j->rows;
+    const size_t T = j->batch_t;
     const size_t bpr = cols >> 5; /* blocos de 32 por linha */
     const size_t p_stride = cols >> 1; /* 16 bytes por bloco */
     const float *x = j->x;
@@ -279,27 +282,77 @@ static void kfi_mxfp4_matvec_range(const Mxfp4MatvecJob *j) {
     const __m256i mask_0f  = _mm256_set1_epi32(0x0F);
 #endif
 
+    if (T == 1u) {
+        for (size_t r = j->r_start; r < j->r_end; r++) {
+            const uint8_t *pr = j->packed + r * p_stride;
+            const uint8_t *sr = j->scales + r * bpr;
+            float row_sum = 0.0f;
+
+            for (size_t b = 0u; b < bpr; b++) {
+                uint8_t e8 = sr[b];
+                if (e8 == 0u) continue;
+                float sc = kfi_e8m0_to_f32(e8);
+                const uint8_t *pb = pr + (b << 4);
+                const float *xb = x + (b << 5);
+#ifdef __AVX2__
+                __m128i p16 = _mm_loadu_si128((const __m128i *)pb);
+                __m256i lo_a = _mm256_and_si256(_mm256_cvtepu8_epi32(p16), mask_0f);
+                __m256i lo_b = _mm256_and_si256(_mm256_cvtepu8_epi32(_mm_srli_si128(p16, 8)), mask_0f);
+                __m256i hi_a = _mm256_srli_epi32(_mm256_cvtepu8_epi32(p16), 4);
+                __m256i hi_b = _mm256_srli_epi32(_mm256_cvtepu8_epi32(_mm_srli_si128(p16, 8)), 4);
+
+                __m256 w0 = _mm256_blendv_ps(_mm256_permutevar8x32_ps(lut_pos, _mm256_and_si256(lo_a, mask_lo7)),
+                                             _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(lo_a, mask_lo7)),
+                                             _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(lo_a, mask_hi8), 28)));
+                __m256 w1 = _mm256_blendv_ps(_mm256_permutevar8x32_ps(lut_pos, _mm256_and_si256(lo_b, mask_lo7)),
+                                             _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(lo_b, mask_lo7)),
+                                             _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(lo_b, mask_hi8), 28)));
+                __m256 w2 = _mm256_blendv_ps(_mm256_permutevar8x32_ps(lut_pos, _mm256_and_si256(hi_a, mask_lo7)),
+                                             _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(hi_a, mask_lo7)),
+                                             _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(hi_a, mask_hi8), 28)));
+                __m256 w3 = _mm256_blendv_ps(_mm256_permutevar8x32_ps(lut_pos, _mm256_and_si256(hi_b, mask_lo7)),
+                                             _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(hi_b, mask_lo7)),
+                                             _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(hi_b, mask_hi8), 28)));
+
+                __m256 acc = _mm256_mul_ps(w0, _mm256_loadu_ps(xb));
+                acc = _mm256_fmadd_ps(w1, _mm256_loadu_ps(xb + 8u), acc);
+                acc = _mm256_fmadd_ps(w2, _mm256_loadu_ps(xb + 16u), acc);
+                acc = _mm256_fmadd_ps(w3, _mm256_loadu_ps(xb + 24u), acc);
+                row_sum += kfi_hsum256_ps(acc) * sc;
+#else
+                float bsum = 0.0f;
+                for (int k = 0; k < 16; k++) {
+                    uint8_t byte = pb[k];
+                    bsum += KFI_E2M1_LUT[byte & 0x0Fu] * xb[k];
+                    bsum += KFI_E2M1_LUT[(byte >> 4) & 0x0Fu] * xb[k + 16];
+                }
+                row_sum += bsum * sc;
+#endif
+            }
+            j->y[r] = row_sum;
+        }
+        return;
+    }
+
+    /* Batch T > 1 (verificacao especulativa em bloco): decodifica cada bloco MXFP4 1 unica vez para todos os T tokens! */
     for (size_t r = j->r_start; r < j->r_end; r++) {
         const uint8_t *pr = j->packed + r * p_stride;
         const uint8_t *sr = j->scales + r * bpr;
-        float row_sum = 0.0f;
+        for (size_t t = 0u; t < T; t++) j->y[t * rows + r] = 0.0f;
 
         for (size_t b = 0u; b < bpr; b++) {
             uint8_t e8 = sr[b];
             if (e8 == 0u) continue;
             float sc = kfi_e8m0_to_f32(e8);
             const uint8_t *pb = pr + (b << 4);
-            const float *xb = x + (b << 5);
+            const size_t x_off = b << 5;
 #ifdef __AVX2__
             __m128i p16 = _mm_loadu_si128((const __m128i *)pb);
-            /* lo nibbles [0..7] e [8..15] */
             __m256i lo_a = _mm256_and_si256(_mm256_cvtepu8_epi32(p16), mask_0f);
             __m256i lo_b = _mm256_and_si256(_mm256_cvtepu8_epi32(_mm_srli_si128(p16, 8)), mask_0f);
-            /* hi nibbles [16..23] e [24..31] */
             __m256i hi_a = _mm256_srli_epi32(_mm256_cvtepu8_epi32(p16), 4);
             __m256i hi_b = _mm256_srli_epi32(_mm256_cvtepu8_epi32(_mm_srli_si128(p16, 8)), 4);
 
-            /* Lookup 16-entry via permutevar8x32 + blendv (0-gather, 100% L1 register!) */
             __m256 w0 = _mm256_blendv_ps(_mm256_permutevar8x32_ps(lut_pos, _mm256_and_si256(lo_a, mask_lo7)),
                                          _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(lo_a, mask_lo7)),
                                          _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(lo_a, mask_hi8), 28)));
@@ -313,22 +366,29 @@ static void kfi_mxfp4_matvec_range(const Mxfp4MatvecJob *j) {
                                          _mm256_permutevar8x32_ps(lut_neg, _mm256_and_si256(hi_b, mask_lo7)),
                                          _mm256_castsi256_ps(_mm256_slli_epi32(_mm256_and_si256(hi_b, mask_hi8), 28)));
 
-            __m256 acc = _mm256_mul_ps(w0, _mm256_loadu_ps(xb));
-            acc = _mm256_fmadd_ps(w1, _mm256_loadu_ps(xb + 8u), acc);
-            acc = _mm256_fmadd_ps(w2, _mm256_loadu_ps(xb + 16u), acc);
-            acc = _mm256_fmadd_ps(w3, _mm256_loadu_ps(xb + 24u), acc);
-            row_sum += kfi_hsum256_ps(acc) * sc;
+            for (size_t t = 0u; t < T; t++) {
+                const float *xb = x + t * cols + x_off;
+                __m256 acc = _mm256_mul_ps(w0, _mm256_loadu_ps(xb));
+                acc = _mm256_fmadd_ps(w1, _mm256_loadu_ps(xb + 8u), acc);
+                acc = _mm256_fmadd_ps(w2, _mm256_loadu_ps(xb + 16u), acc);
+                acc = _mm256_fmadd_ps(w3, _mm256_loadu_ps(xb + 24u), acc);
+                j->y[t * rows + r] += kfi_hsum256_ps(acc) * sc;
+            }
 #else
-            float bsum = 0.0f;
+            float wbuf[32];
             for (int k = 0; k < 16; k++) {
                 uint8_t byte = pb[k];
-                bsum += KFI_E2M1_LUT[byte & 0x0Fu] * xb[k];
-                bsum += KFI_E2M1_LUT[(byte >> 4) & 0x0Fu] * xb[k + 16];
+                wbuf[k] = KFI_E2M1_LUT[byte & 0x0Fu];
+                wbuf[k + 16] = KFI_E2M1_LUT[(byte >> 4) & 0x0Fu];
             }
-            row_sum += bsum * sc;
+            for (size_t t = 0u; t < T; t++) {
+                const float *xb = x + t * cols + x_off;
+                float bsum = 0.0f;
+                for (int k = 0; k < 32; k++) bsum += wbuf[k] * xb[k];
+                j->y[t * rows + r] += bsum * sc;
+            }
 #endif
         }
-        j->y[r] = row_sum;
     }
 }
 
@@ -344,16 +404,16 @@ static void *kfi_mxfp4_worker(void *arg) {
 }
 #endif
 
-KFI_EXPORT int kimi_mxfp4_matvec_mt(
+KFI_EXPORT int kimi_mxfp4_matmul_mt(
     const uint8_t *packed, const uint8_t *scales,
     const float *x, float *y,
-    size_t rows, size_t cols, uint32_t n_threads
+    size_t rows, size_t cols, size_t batch_t, uint32_t n_threads
 ) {
-    if (!packed || !scales || !x || !y || rows == 0u || (cols & 31u) != 0u) return -1;
+    if (!packed || !scales || !x || !y || rows == 0u || batch_t == 0u || (cols & 31u) != 0u) return -1;
     if (n_threads < 1u) n_threads = 1u;
     if (n_threads > 8u) n_threads = 8u;
     if (rows < 64u || n_threads == 1u) {
-        Mxfp4MatvecJob j = { packed, scales, x, y, rows, cols, 0u, rows };
+        Mxfp4MatvecJob j = { packed, scales, x, y, rows, cols, batch_t, 0u, rows };
         kfi_mxfp4_matvec_range(&j);
         return 0;
     }
@@ -365,7 +425,7 @@ KFI_EXPORT int kimi_mxfp4_matvec_mt(
     for (uint32_t t = 0u; t < n_threads; t++) {
         size_t cnt = base + (t < rem ? 1u : 0u);
         jobs[t].packed = packed; jobs[t].scales = scales; jobs[t].x = x; jobs[t].y = y;
-        jobs[t].rows = rows; jobs[t].cols = cols;
+        jobs[t].rows = rows; jobs[t].cols = cols; jobs[t].batch_t = batch_t;
         jobs[t].r_start = cur; jobs[t].r_end = cur + cnt;
         cur += cnt;
     }
@@ -385,4 +445,12 @@ KFI_EXPORT int kimi_mxfp4_matvec_mt(
     for (uint32_t t = 1u; t < n_threads; t++) pthread_join(th[t], NULL);
 #endif
     return 0;
+}
+
+KFI_EXPORT int kimi_mxfp4_matvec_mt(
+    const uint8_t *packed, const uint8_t *scales,
+    const float *x, float *y,
+    size_t rows, size_t cols, uint32_t n_threads
+) {
+    return kimi_mxfp4_matmul_mt(packed, scales, x, y, rows, cols, 1u, n_threads);
 }
