@@ -3595,11 +3595,12 @@ class _TeeStream:
 
     def write(self, data: str) -> int:
         try:
-            self._orig.write(data)
+            self._fp.write(data)
+            self._fp.flush()
         except Exception:
             pass
         try:
-            self._fp.write(data)
+            self._orig.write(data)
         except Exception:
             pass
         return len(data)
