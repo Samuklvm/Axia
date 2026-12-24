@@ -876,7 +876,8 @@ class LLMBridgeRuntime:
             try:
                 if c.exists() and c.is_file() and c.name.lower().endswith(".manifest.json"):
                     man = json.loads(c.read_text(encoding="utf-8"))
-                    if isinstance(man, dict) and man.get("format") == "axpkg-v6.5":
+                    fmt = str(man.get("format") or man.get("formato") or "").strip().lower() if isinstance(man, dict) else ""
+                    if fmt in ("axpkg-v6.5", "axpkg-v6.5-hyperforge-clight", "axpkg-v6.5-hyperforge"):
                         return c
             except Exception:
                 continue
@@ -1171,6 +1172,20 @@ class LLMBridgeRuntime:
             except Exception:
                 pass
         return "dormindo"
+
+    def motor_ativo(self) -> str:
+        """Retorna o motor ativo/configurado: kimi_k31_axpkg65 | axia_mx4_0mul | llama_gguf."""
+        try:
+            modo, _alvo, _err = self._motor_config()
+            if modo != "erro":
+                return modo
+            s = self._settings()
+            m = str(s.get("motor_ativo") or "").strip().lower()
+            if m:
+                return m
+        except Exception:
+            pass
+        return self._motor_ativo
 
     def esta_dormindo(self) -> bool:
         if self._runtime is None:

@@ -3514,7 +3514,6 @@ portal MakoStudio {
           tLbl.textContent = 'Interrompido';
         } else {
           // fallback não-streaming
-          clearTimeout(streamTimer);
           const fb = await API.post('/api/chat', payload);
           if (fb.ok && fb.data) { finalResp = fb.data; acc = fb.data.resposta || acc; mObj.passos = fb.data.passos || []; }
           else { mObj.text = acc || ('Falha no backend: ' + ((fb.data && fb.data.erro) || (e && e.message) || 'erro')); }

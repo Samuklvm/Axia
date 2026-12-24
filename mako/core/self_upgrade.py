@@ -77,6 +77,10 @@ class SelfUpgradeReport:
         return asdict(self)
 
 
+def _no_win_flags() -> int:
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
 def _git(cwd: Path, *args: str, timeout: float = 30.0) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
@@ -86,6 +90,7 @@ def _git(cwd: Path, *args: str, timeout: float = 30.0) -> subprocess.CompletedPr
         encoding="utf-8",
         errors="replace",
         timeout=timeout,
+        creationflags=_no_win_flags(),
     )
 
 
@@ -196,6 +201,7 @@ class SelfUpgradeOrchestrator:
                 encoding="utf-8",
                 errors="replace",
                 timeout=60,
+                creationflags=_no_win_flags(),
             )
             ax_checks.append({"file": rel, "ok": r.returncode == 0, "stdout": r.stdout[:300], "stderr": r.stderr[:300]})
 
@@ -210,6 +216,7 @@ class SelfUpgradeOrchestrator:
                 encoding="utf-8",
                 errors="replace",
                 timeout=300,
+                creationflags=_no_win_flags(),
             )
             tests_ok = rt.returncode == 0
             test_out = (rt.stdout + "\n" + rt.stderr)[-800:]

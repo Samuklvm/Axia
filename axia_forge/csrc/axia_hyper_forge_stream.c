@@ -1129,6 +1129,56 @@ HF_EXPORT int hf_huff0_batch_decode(
     return 0;
 }
 
+static int hf_huff0_decode_slice_consumed_0mul(
+    const uint8_t *in, size_t in_len, const HfHuff0Table *t, uint8_t *out, size_t n, size_t *bytes_consumed
+) {
+    uint64_t bb = 0ULL;
+    uint32_t bp = 0u;
+    size_t pos = 0u;
+    uint64_t bits_used = 0ULL;
+    for (size_t i = 0; i < n; i++) {
+        while (bp < HUFF0_MAX_BITS && pos < in_len) {
+            bb |= ((uint64_t)in[pos++]) << bp;
+            bp += 8u;
+        }
+        uint32_t idx = (uint32_t)(bb & (HUFF0_LUT_SIZE - 1u));
+        uint8_t sym = t->dec_sym[idx];
+        uint8_t nb  = t->dec_bits[idx];
+        if (nb == 0u) return -1;
+        out[i] = sym;
+        bb >>= nb;
+        bp = (bp >= nb) ? (bp - nb) : 0u;
+        bits_used += (uint64_t)nb;
+    }
+    if (bytes_consumed) *bytes_consumed = (size_t)((bits_used + 7ULL) >> 3);
+    return 0;
+}
+
+HF_EXPORT int hf_huff0_decode_concat_0mul(
+    const uint8_t *in_stream, size_t stream_len, uint32_t n_slices,
+    const uint8_t code_lens[256], uint8_t *out_data, size_t total_len
+) {
+    if (!in_stream || !code_lens || !out_data || n_slices == 0 || total_len == 0) return -1;
+    HfHuff0Table tbl;
+    hf_huff0_build_from_lengths(&tbl, code_lens);
+    size_t base_sz = total_len / n_slices;
+    size_t rem = total_len % n_slices;
+    size_t out_cur = 0;
+    size_t in_cur = 0;
+    for (uint32_t s = 0; s < n_slices; s++) {
+        size_t slen = base_sz + (s < rem ? 1u : 0u);
+        if (in_cur > stream_len) return -2;
+        size_t consumed = 0;
+        int rc = hf_huff0_decode_slice_consumed_0mul(
+            in_stream + in_cur, stream_len - in_cur, &tbl, out_data + out_cur, slen, &consumed
+        );
+        if (rc != 0) return rc;
+        in_cur += consumed;
+        out_cur += slen;
+    }
+    return (in_cur == stream_len) ? 0 : -3;
+}
+
 /* =========================================================================
  * 4. Permutacao Ortogonal Reversivel P^T P = I (Radix O(d_ff)) +
  *    Predicao Condicional Cross-Expert (0.0 ULP reversivel)

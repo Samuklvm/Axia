@@ -1039,8 +1039,12 @@ fn detectar_conversa_natural(mensagem: Texto) -> Texto {
         retorne "despedida";
     }
     let t_saud: Lista[Texto] = ["e ai", "eai", "ola", "opa", "bom dia", "boa tarde", "boa noite", "tudo bem", "tudo bom", "tudo certo", "como ta", "como vc ta", "como voce ta", "como vc esta", "como voce esta", "como vai", "beleza", "fala ai", "salve", "oi mako", "oi tudo", "oi gente"];
-    se contem_algum(mensagem, t_saud) || (contem(mensagem, "oi") && tamanho_texto(mensagem) <= 24) {
-        retorne "saudacao";
+    let t_tarefa: Lista[Texto] = ["busca", "pesquisa", "verifica", "ve se", "conversao", "parametro", "kimi", "axia", "sistema", "codigo", "arquivo", "bug", "erro", "explica", "analisa", "cria", "mostra", "modelo", "forja", "oblitered", "obliterated", "como funciona"];
+    let msg_limpa: Texto = sanitizar_texto(mensagem);
+    se tamanho_texto(msg_limpa) <= 36 && !contem_algum(mensagem, t_tarefa) {
+        se contem_algum(mensagem, t_saud) || (contem(mensagem, "oi") && tamanho_texto(msg_limpa) <= 24) {
+            retorne "saudacao";
+        }
     }
     retorne "";
 }
@@ -2695,6 +2699,62 @@ fn responder_mensagem(mensagem: Texto, parser: Parser, estado: EstadoDBSP,
     mut sys_base: Texto = SYSTEM_PROMPT_MAKO_AX + "\n\n" + contexto;
     se dominio_exc != "" {
         sys_base = sys_base + "\n\n" + expandir_briefing_excelencia(mensagem);
+    }
+
+    // 8.4b) Motor Mako obl 1.0 (Kimi-K3.1-Pro-OBLITERATED .axpkg-v6.5 Split / Hyper-Forge)
+    // Quando Mako obl 1.0 esta selecionado, responde SEMPRE com ele desde a primeira mensagem
+    // (sem atalho System 1 de saudacao e sem cair para Dolphin/LLM antigo), com raciocinio
+    // e saida ilimitados (max_tokens=0) em passada unica profunda.
+    let motor_atual: Texto = llm.motor_ativo();
+    se motor_atual == "kimi_k31_axpkg65" {
+        mut txt_obl: Texto = "";
+        let tobl0: Real = sistema.tempo_ms();
+        mut instr_obl: Texto = "\nResponda usando o Mako obl 1.0 (Kimi-K3.1-Pro-OBLITERATED) em português do Brasil natural, direto e completo, sem limites artificiais de raciocínio ou tamanho.";
+        se nivel == "maximo" || nivel == "extremo" {
+            instr_obl = "\nModo de raciocínio " + rot + " (Mako obl 1.0 · ilimitado): pense com toda a profundidade necessária, verifique fatos do contexto/sistema sem inventar nada e entregue uma resposta completa e cristalina.";
+        } senao se nivel == "alto" {
+            instr_obl = "\nModo analítico (Mako obl 1.0): raciocine com cuidado e entregue uma resposta bem fundamentada e clara.";
+        }
+        se disp {
+            sistema.progresso("Pensando com Mako obl 1.0...", "Kimi-K3.1-Pro-OBLITERATED · nível " + rot + " · sem limite de tokens");
+            let bruto_obl = llm.chat(sys_base + instr_obl, mensagem, temperatura=0.45, max_tokens=0, historico=hist_llm, top_p=0.9);
+            let t_obl: Real = sistema.tempo_ms() - tobl0;
+            let limpo_obl: Texto = limpar_resposta_llm(bruto_obl);
+            passos = passos + [passo_json("Mako obl 1.0", "Kimi-K3.1-Pro-OBLITERATED (.axpkg-v6.5 Hyper-Forge 0-MUL) · nível=" + rot + " · max_tokens=ilimitado · " + segundos_fmt(t_obl), t_obl, "llm")];
+            se limpo_obl != "" {
+                txt_obl = limpo_obl;
+                sistema_nome = "Mako obl 1.0";
+                caixa.guardar("decisao_atual", "mako_obl_1_0");
+            }
+        } senao {
+            passos = passos + [passo_json("Mako obl 1.0", "manifesto/cartucho indisponível: " + llm.motor_info_json(), 0.1, "llm")];
+        }
+        se txt_obl == "" {
+            se ferramenta_fallback != "" {
+                txt_obl = ferramenta_fallback;
+                sistema_nome = "Mako obl 1.0 (ferramenta local)";
+            } senao {
+                txt_obl = "Não consegui obter resposta do **Mako obl 1.0** agora (`kimi_k31_axpkg65`). Diagnóstico real do motor:\n```json\n" + llm.motor_info_json() + "\n```";
+                sistema_nome = "Mako obl 1.0 (diagnóstico)";
+                caixa.guardar("decisao_atual", "mako_obl_diagnostico");
+            }
+        } senao {
+            se n_fontes > 0 {
+                sistema_nome = "Web [untrusted] + Mako obl 1.0";
+                caixa.guardar("decisao_atual", "web_mako_obl");
+            }
+            txt_obl = txt_obl + ferramenta_anexo;
+        }
+        txt_obl = anexar_referencias(txt_obl, lista_fontes, refs_codigo, nivel);
+        se nivel == "alto" || nivel == "extremo" || nivel == "maximo" {
+            let tsv0: Real = sistema.tempo_ms();
+            let audit_obl = sheaf_auditar(estado, txt_obl, n_fontes);
+            let t_sv: Real = sistema.tempo_ms() - tsv0;
+            passos = passos + [passo_json("Verificação Sheaf-⊢", "H1=" + json_campo(audit_obl, "h1") + " · consistência=" + json_campo(audit_obl, "score") + "/100 · fatos DBSP=" + texto(n_fatos), t_sv, "guard")];
+            sistema_nome = sistema_nome + " + Sheaf-⊢";
+        }
+        resposta = txt_obl;
+        retorne finalizar_chat(caixa, estado, llm, gate, parser, resposta, sistema_nome, passos, fontes, t0);
     }
 
     // 8.5) Nível Baixo — 1 passada curta do LLM, sem revisão extra

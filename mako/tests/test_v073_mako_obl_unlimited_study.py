@@ -148,3 +148,92 @@ def test_upgraded_study_mode_unlimited_artifact_and_cross_verification(tmp_path:
     assert api_doc["ok"] is True and len(api_doc["document"]["content"]) == len(big_text)
     api_cv = json.loads(research_api("POST", "/api/lab/verify_sources", json.dumps({"sources": [{"url": "https://a.org", "title": "A", "summary": "ganho lossless"}]}), workdir=str(tmp_path)))
     assert api_cv["ok"] is True and api_cv["sources_total"] == 1
+
+
+def test_mako_obl_1_0_turn1_routing_and_no_saudacao_hijack(tmp_path: Path, monkeypatch, capsys):
+    """Quando Mako obl 1.0 esta selecionado, responde desde a 1a mensagem com kimi_k31_axpkg65 (nunca System 1 sem LLM)."""
+    import base64
+    import numpy as np
+    from axia_engine.kimi_v65_engine import _PureTiktokenBPE
+    from axia_forge import hyper_forge as HF
+    from axia_lang.parser import parse_file
+    from axia_lang.runtime import LLMBridgeRuntime, run_program
+    from types import SimpleNamespace
+
+    # 1) Huff0 concat 0-MUL round-trip bit-exato (0 bits divergentes sem out_lens)
+    rng = np.random.default_rng(7)
+    raw = rng.integers(0, 256, size=32768, dtype=np.uint8)
+    enc = HF.huff0_batch_encode_mt(raw, n_slices=20, n_threads=2)
+    blob = bytes(enc["code_lens"].tobytes()) + b"".join(
+        bytes(enc["out_buf"][s, :int(enc["out_lens"][s])]) for s in range(20)
+    )
+    rec = HF.huff0_decode_concat(blob, raw.size, n_slices=20)
+    assert np.array_equal(raw, rec)
+
+    # 2) PureTiktokenBPE round-trip
+    tik_file = tmp_path / "tiktoken.model"
+    lines = [f"{base64.b64encode(bytes([b])).decode('ascii')} {b}" for b in range(256)]
+    tik_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    bpe = _PureTiktokenBPE(tik_file, {"[BOS]": 163584, "<|end_of_msg|>": 163586})
+    ids = bpe.encode("[BOS]Eai Mako?<|end_of_msg|>")
+    assert ids[0] == 163584 and ids[-1] == 163586
+    assert bpe.decode(ids, skip_special_tokens=False) == "[BOS]Eai Mako?<|end_of_msg|>"
+
+    # 3) LLMBridgeRuntime reconhece formato axpkg-v6.5-hyperforge-clight
+    man = tmp_path / ".cache_models" / "mako_obl_1.0_obliterated.axpkg.manifest.json"
+    man.parent.mkdir(parents=True, exist_ok=True)
+    man.write_text(json.dumps({"formato": "axpkg-v6.5-hyperforge-clight", "layers": [0, 1]}), encoding="utf-8")
+    cfg = tmp_path / "mako_settings.json"
+    cfg.write_text(json.dumps({"motor_ativo": "kimi_k31_axpkg65", "cerebro_local_ativo": man.name}), encoding="utf-8")
+    monkeypatch.setenv("MAKO_CONFIG_PATH", str(cfg))
+    bridge = LLMBridgeRuntime(SimpleNamespace(workdir=str(tmp_path), audit={}))
+    assert bridge.disponivel() is True
+    assert bridge.motor_ativo() == "kimi_k31_axpkg65"
+
+    # 4) agente_mako.ax roteia saudacao E pergunta com 'como ta' direto para Mako obl 1.0 (nunca System 1 sem LLM)
+    seen_calls = []
+
+    def fake_chat(self, system, user, temperatura=None, max_tokens=None, historico=None, top_p=None, seed=None):
+        seen_calls.append({"user": user, "max_tokens": max_tokens})
+        return f"Resposta real Mako obl 1.0 para: {user}"
+
+    monkeypatch.setattr(LLMBridgeRuntime, "chat", fake_chat)
+    monkeypatch.setattr(LLMBridgeRuntime, "disponivel", lambda self: True)
+    monkeypatch.setattr(LLMBridgeRuntime, "motor_ativo", lambda self: "kimi_k31_axpkg65")
+    monkeypatch.setattr(LLMBridgeRuntime, "esta_dormindo", lambda self: False)
+    monkeypatch.setattr(LLMBridgeRuntime, "ram_mb", lambda self: 120.0)
+
+    probe = tmp_path / "probe_mako_obl.ax"
+    probe.write_text(
+        'importar axia.nucleo;\n'
+        'importar mako.core.agente_mako;\n'
+        'fn principais() -> Unit @ cpu {\n'
+        '    let parser = IntentDeltaParser.novo();\n'
+        '    let estado = fluxo_delta.abrir(bitemporal=true);\n'
+        '    let gate = portao.configurar(anti_alucinacao=true, anti_falsa_recusa=true);\n'
+        '    let memoria = memoria_verbatim.abrir(bloco=256KiB, cache=4MiB, trilha=".mako/probe.bin");\n'
+        '    let llm = ponte.llm_local(modelo="Dolphin3.0-Qwen2.5-1.5B-Q4_K_M.gguf", max_tokens=0);\n'
+        '    let caixa = portal.caixa();\n'
+        '    let r1 = responder_mensagem("Eai Mako?tudo bem? :3", parser, estado, gate, memoria, llm, caixa, false, "maximo");\n'
+        '    let r2 = responder_mensagem("faz uma busca profunda no seu sistema ve como ta a conversao dos parametros do kimi pro 3.1 pro oblitered para Axia e mako. Ve se foi tudo certinho pfvr", parser, estado, gate, memoria, llm, caixa, false, "maximo");\n'
+        '    imprimir("R1=" + r1);\n'
+        '    imprimir("R2=" + r2);\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    _val, rt = run_program(parse_file(probe), workdir=tmp_path, entry="principais")
+    rt.close()
+    captured_out = capsys.readouterr().out
+    out_lines = [ln for ln in captured_out.splitlines() if ln.startswith(("R1=", "R2="))]
+    assert len(out_lines) == 2
+    j1 = json.loads(out_lines[0][3:])
+    j2 = json.loads(out_lines[1][3:])
+    assert "Mako obl 1.0" in j1["sistema"]
+    assert "System 1 (sem LLM)" not in j1["sistema"]
+    assert "Resposta real Mako obl 1.0" in j1["resposta"]
+    assert "Mako obl 1.0" in j2["sistema"]
+    assert "boa noite! tudo certo por aqui" not in j2["resposta"].lower()
+    assert "Resposta real Mako obl 1.0" in j2["resposta"]
+    assert len(seen_calls) == 2
+    assert all(c["max_tokens"] == 0 for c in seen_calls)
+

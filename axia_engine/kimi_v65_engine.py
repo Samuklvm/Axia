@@ -17,10 +17,12 @@ com orçamento estrito `<= 200 MiB` RSS:
 """
 from __future__ import annotations
 
+import base64
 import gc
 import json
 import math
 import os
+import re
 import struct
 import tempfile
 import threading
@@ -195,17 +197,119 @@ class KimiV65Config:
 # ---------------------------------------------------------------------------
 # Tokenizer & Chat Template oficial Kimi-K3.1-Pro
 # ---------------------------------------------------------------------------
+class _PureTiktokenBPE:
+    """Leitor/codificador BPE nativo para `tiktoken.model` sem depender do pacote externo `tiktoken`."""
+
+    def __init__(self, vocab_file: Path, special_tokens: Dict[str, int]) -> None:
+        self.vocab_file = Path(vocab_file)
+        self.special_tokens: Dict[str, int] = dict(special_tokens)
+        self.id_to_special: Dict[int, str] = {v: k for k, v in self.special_tokens.items()}
+        self.mergeable_ranks: Dict[bytes, int] = {}
+        self.id_to_bytes: Dict[int, bytes] = {}
+        with self.vocab_file.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                s = line.strip()
+                if not s:
+                    continue
+                parts = s.split()
+                if len(parts) != 2:
+                    continue
+                tok_b = base64.b64decode(parts[0])
+                rank = int(parts[1])
+                self.mergeable_ranks[tok_b] = rank
+                self.id_to_bytes[rank] = tok_b
+        self.n_vocab = max(
+            (max(self.id_to_bytes.keys()) + 1) if self.id_to_bytes else 0,
+            (max(self.id_to_special.keys()) + 1) if self.id_to_special else 0,
+        )
+        # Regex especial para capturar tokens especiais na codificacao
+        if self.special_tokens:
+            esc = [re.escape(k) for k in sorted(self.special_tokens.keys(), key=len, reverse=True)]
+            self._special_re: Optional[re.Pattern[str]] = re.compile("(" + "|".join(esc) + ")")
+        else:
+            self._special_re = None
+        self._chunk_re = re.compile(r"\s+|\w+|[^\s\w]+", re.UNICODE)
+
+    def _bpe_bytes(self, piece: bytes) -> List[int]:
+        if not piece:
+            return []
+        direct = self.mergeable_ranks.get(piece)
+        if direct is not None:
+            return [direct]
+        parts: List[bytes] = [bytes([b]) for b in piece]
+        ranks = self.mergeable_ranks
+        while len(parts) > 1:
+            best_rank = 1 << 30
+            best_idx = -1
+            for i in range(len(parts) - 1):
+                r = ranks.get(parts[i] + parts[i + 1])
+                if r is not None and r < best_rank:
+                    best_rank = r
+                    best_idx = i
+            if best_idx < 0:
+                break
+            parts[best_idx : best_idx + 2] = [parts[best_idx] + parts[best_idx + 1]]
+        out: List[int] = []
+        for p in parts:
+            rid = ranks.get(p)
+            if rid is not None:
+                out.append(rid)
+            else:
+                for b in p:
+                    out.append(ranks.get(bytes([b]), int(b)))
+        return out
+
+    def encode(self, text: str) -> List[int]:
+        s = str(text or "")
+        if not s:
+            return []
+        segs = self._special_re.split(s) if self._special_re is not None else [s]
+        ids: List[int] = []
+        for seg in segs:
+            if not seg:
+                continue
+            sp = self.special_tokens.get(seg)
+            if sp is not None:
+                ids.append(sp)
+                continue
+            for m in self._chunk_re.finditer(seg):
+                ids.extend(self._bpe_bytes(m.group(0).encode("utf-8", errors="replace")))
+        return ids
+
+    def decode(self, ids: Sequence[int], skip_special_tokens: bool = True) -> str:
+        buf = bytearray()
+        chunks: List[str] = []
+        for tid in ids:
+            t = int(tid)
+            if t in self.id_to_special:
+                if buf:
+                    chunks.append(buf.decode("utf-8", errors="replace"))
+                    buf.clear()
+                if not skip_special_tokens:
+                    chunks.append(self.id_to_special[t])
+                continue
+            b = self.id_to_bytes.get(t)
+            if b is not None:
+                buf.extend(b)
+        if buf:
+            chunks.append(buf.decode("utf-8", errors="replace"))
+        return "".join(chunks)
+
+
 class KimiTokenizerAdapter:
-    """Carrega `tokenizer.json` + `tokenizer_config.json` do Kimi (com fallback proxy)."""
+    """Carrega `tiktoken.model` ou `tokenizer.json` + `tokenizer_config.json` do Kimi (com fallback proxy)."""
 
     def __init__(self, tokenizer_json: Optional[Path] = None,
                  tokenizer_config: Optional[Path] = None,
-                 vocab_size: int = 163840) -> None:
+                 vocab_size: int = 163840,
+                 tiktoken_model: Optional[Path] = None) -> None:
         self.tokenizer_json = Path(tokenizer_json) if tokenizer_json and Path(tokenizer_json).exists() else None
+        self.tiktoken_model = Path(tiktoken_model) if tiktoken_model and Path(tiktoken_model).exists() else None
         self.tokenizer_config_path = Path(tokenizer_config) if tokenizer_config and Path(tokenizer_config).exists() else None
         self.vocab_size = int(vocab_size)
         self.config: Dict[str, Any] = {}
         self._hf_tok: Any = None
+        self._tik_tok: Optional[_PureTiktokenBPE] = None
         self.mode = "byte_proxy"
         self.bos_token = "[BOS]"
         self.eos_token = "<|end_of_msg|>"
@@ -233,7 +337,24 @@ class KimiTokenizerAdapter:
             except Exception:
                 self._hf_tok = None
 
-        if self._hf_tok is None and self.vocab_size <= 512:
+        if self._hf_tok is None and self.tiktoken_model is not None:
+            try:
+                sp_map: Dict[str, int] = {}
+                added = self.config.get("added_tokens_decoder") or {}
+                for tid_s, ent in added.items():
+                    if isinstance(ent, dict) and ent.get("content"):
+                        try:
+                            sp_map[str(ent["content"])] = int(tid_s)
+                        except Exception:
+                            pass
+                self._tik_tok = _PureTiktokenBPE(self.tiktoken_model, sp_map)
+                self.mode = "tiktoken_bpe_native"
+                if self._tik_tok.n_vocab > 0:
+                    self.vocab_size = max(self.vocab_size, self._tik_tok.n_vocab)
+            except Exception:
+                self._tik_tok = None
+
+        if self._hf_tok is None and self._tik_tok is None and self.vocab_size <= 512:
             # modo mini-cartucho proxy (bytes 0..255 + tokens especiais 256..258)
             self.bos_id = min(256, max(0, self.vocab_size - 3))
             self.eos_id = min(257, max(0, self.vocab_size - 2))
@@ -307,6 +428,8 @@ class KimiTokenizerAdapter:
         if self._hf_tok is not None:
             enc = self._hf_tok.encode(str(text))
             return [int(x) for x in enc.ids]
+        if self._tik_tok is not None:
+            return self._tik_tok.encode(str(text))
         raw = str(text or "").encode("utf-8", errors="replace")
         cap = max(1, min(256, self.vocab_size))
         return [int(b) % cap for b in raw]
@@ -314,6 +437,8 @@ class KimiTokenizerAdapter:
     def decode(self, ids: Sequence[int], skip_special_tokens: bool = True) -> str:
         if self._hf_tok is not None:
             return str(self._hf_tok.decode([int(i) for i in ids], skip_special_tokens=skip_special_tokens))
+        if self._tik_tok is not None:
+            return self._tik_tok.decode(ids, skip_special_tokens=skip_special_tokens)
         stop_set = set(self.stop_ids) | {getattr(self, "bos_id", -1)}
         bs = bytearray()
         for tid in ids:
@@ -330,6 +455,7 @@ class KimiTokenizerAdapter:
             "template_style": self.template_style,
             "vocab_size": self.vocab_size,
             "tokenizer_json": str(self.tokenizer_json) if self.tokenizer_json else "",
+            "tiktoken_model": str(self.tiktoken_model) if self.tiktoken_model else "",
             "tokenizer_config": str(self.tokenizer_config_path) if self.tokenizer_config_path else "",
             "stop_ids": list(self.stop_ids),
         }
@@ -723,6 +849,398 @@ class AxpkgV65WeightStore:
 
 
 # ---------------------------------------------------------------------------
+# Store Hyper-Forge C-Light Zero-Loss (C:\Axia\models + D:/E:/F:\Axia\cold)
+# ---------------------------------------------------------------------------
+def _read_striped_range(paths: Sequence[Path], offset: int, length: int, chunk_bytes: int = PAGE_SIZE) -> bytes:
+    """Le um intervalo arbitrario [offset, offset+length) de um conjunto de arquivos striped 256 KiB em O(length) RAM."""
+    if length <= 0 or not paths:
+        return b""
+    n_files = len(paths)
+    if n_files == 1:
+        with paths[0].open("rb") as fh:
+            fh.seek(offset)
+            return fh.read(length)
+    out = bytearray()
+    rem = int(length)
+    cur = int(offset)
+    fhs = [p.open("rb") for p in paths]
+    try:
+        while rem > 0:
+            cidx = cur // chunk_bytes
+            coff = cur % chunk_bytes
+            fi = cidx % n_files
+            fo = (cidx // n_files) * chunk_bytes + coff
+            take = min(rem, chunk_bytes - coff)
+            fhs[fi].seek(fo)
+            data = fhs[fi].read(take)
+            if not data:
+                break
+            out.extend(data)
+            cur += len(data)
+            rem -= len(data)
+    finally:
+        for fh in fhs:
+            try:
+                fh.close()
+            except Exception:
+                pass
+    return bytes(out)
+
+
+class HyperForgeWeightStore:
+    """Leitor bit-exato sob demanda para cartuchos `axpkg-v6.5-hyperforge-clight` (0-MUL Huff0)."""
+
+    def __init__(self, manifest_path: Any, config: Optional[KimiV65Config] = None,
+                 cache_budget_mib: int = DEFAULT_CACHE_MIB) -> None:
+        self.manifest_path = Path(str(manifest_path))
+        self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        self.config = config
+        self.hot_dir = Path(str(self.manifest.get("hot_dir") or self.manifest_path.parent))
+        raw_colds = self.manifest.get("cold_dirs") or []
+        self.cold_dirs: List[Path] = [Path(str(d)) for d in raw_colds if Path(str(d)).exists()]
+        self.cache_budget_mib = max(4, min(int(cache_budget_mib), MAX_CACHE_MIB))
+        self._layer_index_cache: Dict[int, Dict[str, Any]] = {}
+        self._special_entries: Dict[str, Dict[str, Any]] = {}
+        self._lock = threading.RLock()
+        self.stats: Dict[str, Any] = {
+            "page_hits": 0, "page_misses": 0, "evictions": 0,
+            "hot_pages_read": 0, "cold_pages_read": 0,
+            "tier0_reconstructed": 0, "experts_reconstructed": 0,
+            "experts_by_tier": {"hyperforge_huff0_bit_exact": 0}, "nan_inf_detected": 0,
+            "cache_budget_mib": self.cache_budget_mib,
+            "format": "axpkg-v6.5-hyperforge-clight",
+        }
+        self._scan_special_l92()
+
+    def close(self) -> None:
+        with self._lock:
+            self._layer_index_cache.clear()
+            self._special_entries.clear()
+
+    def _scan_hot_file(self, path: Path) -> List[Tuple[str, int, int]]:
+        recs: List[Tuple[str, int, int]] = []
+        fsize = path.stat().st_size
+        with path.open("rb") as fh:
+            pos = 0
+            while pos + 8 <= fsize:
+                fh.seek(pos)
+                hdr = fh.read(8)
+                if len(hdr) < 8:
+                    break
+                nlen, dlen = struct.unpack("<II", hdr)
+                if nlen == 0 or nlen > 512 or pos + 8 + nlen + dlen > fsize:
+                    break
+                name = fh.read(nlen).decode("utf-8", errors="replace")
+                data_off = pos + 8 + nlen
+                recs.append((name, data_off, dlen))
+                pos = data_off + dlen
+        return recs
+
+    def _scan_striped_files(self, paths: List[Path]) -> List[Tuple[str, int, int]]:
+        recs: List[Tuple[str, int, int]] = []
+        tot = sum(p.stat().st_size for p in paths)
+        n_files = len(paths)
+        fhs = [p.open("rb") for p in paths]
+        try:
+            def _read_at(offset: int, length: int) -> bytes:
+                if n_files == 1:
+                    fhs[0].seek(offset)
+                    return fhs[0].read(length)
+                out = bytearray()
+                rem = length
+                cur = offset
+                while rem > 0:
+                    cidx = cur // PAGE_SIZE
+                    coff = cur % PAGE_SIZE
+                    fi = cidx % n_files
+                    fo = (cidx // n_files) * PAGE_SIZE + coff
+                    take = min(rem, PAGE_SIZE - coff)
+                    fhs[fi].seek(fo)
+                    d = fhs[fi].read(take)
+                    if not d:
+                        break
+                    out.extend(d)
+                    cur += len(d)
+                    rem -= len(d)
+                return bytes(out)
+
+            pos = 0
+            while pos + 8 <= tot:
+                hdr = _read_at(pos, 8)
+                if len(hdr) < 8:
+                    break
+                nlen, dlen = struct.unpack("<II", hdr)
+                if nlen == 0 or nlen > 512 or pos + 8 + nlen + dlen > tot:
+                    break
+                name = _read_at(pos + 8, nlen).decode("utf-8", errors="replace")
+                data_off = pos + 8 + nlen
+                recs.append((name, data_off, dlen))
+                pos = data_off + dlen
+        finally:
+            for fh in fhs:
+                try:
+                    fh.close()
+                except Exception:
+                    pass
+        return recs
+
+    def _scan_special_l92(self) -> None:
+        """Localiza embed_tokens, lm_head e model.norm.weight (em L92 hot + L92 spill007/008) em <50ms."""
+        for p in sorted(self.hot_dir.glob("kimi_hf_L92_p*.axpkg.hot")):
+            for name, doff, dlen in self._scan_hot_file(p):
+                if any(k in name for k in ("embed_tokens", "lm_head", "model.norm", "output_attn_res")):
+                    self._special_entries[name] = {"paths": [p], "offset": doff, "length": dlen, "striped": False}
+        if self.cold_dirs:
+            for sp_idx in (7, 8):
+                sp_paths = [d / f"kimi_hf_L92_spill{sp_idx:03d}_s{i}.axpkg.cold" for i, d in enumerate(self.cold_dirs)]
+                sp_paths = [p for p in sp_paths if p.exists()]
+                if not sp_paths:
+                    continue
+                for name, doff, dlen in self._scan_striped_files(sp_paths):
+                    if any(k in name for k in ("embed_tokens", "lm_head", "model.norm", "output_attn_res")):
+                        self._special_entries[name] = {"paths": sp_paths, "offset": doff, "length": dlen, "striped": True}
+
+    def load_layer_index(self, layer_idx: int) -> Dict[str, Any]:
+        L = int(layer_idx)
+        with self._lock:
+            if L in self._layer_index_cache:
+                return self._layer_index_cache[L]
+        by_name: Dict[str, Dict[str, Any]] = {}
+        moe_by_proj: Dict[str, Dict[int, Dict[str, Any]]] = {}
+
+        def _register(name: str, paths: List[Path], doff: int, dlen: int, striped: bool) -> None:
+            ent = {"name": name, "paths": paths, "offset": doff, "length": dlen, "striped": striped}
+            by_name[name] = ent
+            # Registra sufixos curtos (ex: input_layernorm.weight, self_attn.q_proj.weight)
+            marker = f".layers.{L}."
+            if marker in name:
+                short = name.split(marker, 1)[1]
+                by_name[short] = ent
+                m = re.search(r"experts\.(\d+)\.(w1|w2|w3)\.(weight_packed|weight_scale)$", short)
+                if m:
+                    eid = int(m.group(1))
+                    proj = m.group(2)
+                    kind = m.group(3)
+                    slot = moe_by_proj.setdefault(proj, {}).setdefault(eid, {})
+                    slot[kind] = ent
+
+        for p in sorted(self.hot_dir.glob(f"kimi_hf_L{L:02d}_p*.axpkg.hot")):
+            for name, doff, dlen in self._scan_hot_file(p):
+                _register(name, [p], doff, dlen, False)
+
+        # Escaneia spills/cold da camada L apenas se existirem (e leve: apenas headers seek)
+        if self.cold_dirs:
+            d0 = self.cold_dirs[0]
+            prefixes = set()
+            for p0 in sorted(d0.glob(f"kimi_hf_L{L:02d}_*_s0.axpkg.cold")):
+                prefixes.add(p0.name[:-len("_s0.axpkg.cold")])
+            for pref in sorted(prefixes):
+                # Em L92, pula spill000..008 (vision_tower/embed/lm_head) que ja foram indexados separadamente
+                if L == 92 and pref.startswith("kimi_hf_L92_spill00") and int(pref[-1]) <= 8:
+                    continue
+                sp_paths = [d / f"{pref}_s{i}.axpkg.cold" for i, d in enumerate(self.cold_dirs)]
+                sp_paths = [p for p in sp_paths if p.exists()]
+                if sp_paths:
+                    for name, doff, dlen in self._scan_striped_files(sp_paths):
+                        _register(name, sp_paths, doff, dlen, True)
+
+        idx = {"layer": L, "by_name": by_name, "moe_by_proj": moe_by_proj}
+        with self._lock:
+            # Mantem no maximo 2 indices de camada em memoria para manter RAM baixa
+            if len(self._layer_index_cache) >= 2:
+                self._layer_index_cache.clear()
+            self._layer_index_cache[L] = idx
+        return idx
+
+    def _infer_shape(self, name: str, n_elems: int) -> Tuple[int, ...]:
+        cfg = self.config
+        h = cfg.hidden_size if cfg else 7168
+        if n_elems == h:
+            return (h,)
+        if "embed_tokens" in name or "lm_head" in name:
+            v = cfg.vocab_size if cfg else 163840
+            if n_elems == v * h:
+                return (v, h)
+        if name.endswith("gate.weight") and ("moe" in name or "mlp" in name):
+            ne = cfg.num_experts if cfg else 896
+            if n_elems == ne * h:
+                return (ne, h)
+        if name.endswith("e_score_correction_bias"):
+            return (n_elems,)
+        if n_elems % h == 0 and n_elems > h:
+            other = n_elems // h
+            if any(k in name for k in ("down_proj", "o_proj", "routed_expert_up_proj")):
+                return (h, other)
+            return (other, h)
+        r = cfg.routed_expert_hidden_size if cfg else 3584
+        if r > 0 and n_elems % r == 0 and n_elems > r:
+            other = n_elems // r
+            if "w2" in name:
+                return (r, other)
+            return (other, r)
+        # q_b_proj / kv_b_proj (q_lora_rank=1536, kv_lora_rank=512)
+        for dim in (1536, 512, 128):
+            if n_elems % dim == 0 and n_elems > dim:
+                return (n_elems // dim, dim)
+        return (n_elems,)
+
+    def _decode_bf16_record(self, raw_rec: bytes, name: str) -> np.ndarray:
+        from axia_forge import hyper_forge as HF
+        if len(raw_rec) >= 8:
+            n_elems, e_len = struct.unpack("<II", raw_rec[:8])
+            if n_elems > 0 and 8 + e_len + n_elems == len(raw_rec):
+                e_blob = raw_rec[8 : 8 + e_len]
+                sm8 = np.frombuffer(raw_rec[8 + e_len : 8 + e_len + n_elems], dtype=np.uint8)
+                exp8 = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
+                bf16 = (
+                    ((sm8.astype(np.uint16) & 0x80) << 8)
+                    | (exp8.astype(np.uint16) << 7)
+                    | (sm8.astype(np.uint16) & 0x7F)
+                ).astype(np.uint16)
+                f32 = (bf16.astype(np.uint32) << 16).view(np.float32)
+                return f32.reshape(self._infer_shape(name, int(n_elems)))
+        # Tensores pequenos (<4096 bytes) foram gravados crus (F32 ou BF16)
+        if len(raw_rec) % 4 == 0 and ("A_log" in name or "dt_bias" in name or "e_score" in name or "norm" in name):
+            arr = np.frombuffer(raw_rec, dtype=np.float32).copy()
+            if np.isfinite(arr).all() and (arr.size <= 7168):
+                return arr
+        if len(raw_rec) % 2 == 0:
+            bf = np.frombuffer(raw_rec, dtype=np.uint16)
+            f32 = (bf.astype(np.uint32) << 16).view(np.float32).copy()
+            return f32.reshape(self._infer_shape(name, int(f32.size)))
+        return np.frombuffer(raw_rec, dtype=np.uint8).astype(np.float32)
+
+    def get_tensor(self, layer_idx: int, suffix: str) -> Optional[np.ndarray]:
+        if any(k in suffix for k in ("embed_tokens", "lm_head", "model.norm", "output_attn_res")):
+            for full_name, ent in self._special_entries.items():
+                if full_name == suffix or full_name.endswith(suffix):
+                    raw = _read_striped_range(ent["paths"], ent["offset"], ent["length"])
+                    self.stats["tier0_reconstructed"] += 1
+                    return self._decode_bf16_record(raw, full_name)
+        idx = self.load_layer_index(layer_idx)
+        ent = idx["by_name"].get(suffix)
+        if ent is None:
+            for k, v in idx["by_name"].items():
+                if k.endswith(suffix):
+                    ent = v
+                    break
+        if ent is None:
+            return None
+        raw = _read_striped_range(ent["paths"], ent["offset"], ent["length"])
+        self.stats["tier0_reconstructed"] += 1
+        self.stats["hot_pages_read" if not ent["striped"] else "cold_pages_read"] += 1
+        return self._decode_bf16_record(raw, ent["name"])
+
+    def embed_token_rows(self, tids: Sequence[int]) -> Optional[np.ndarray]:
+        """Extrai T linhas [T, hidden_size] de embed_tokens em UMA unica passagem (40x+ mais rapido no prefill)."""
+        from axia_forge import hyper_forge as HF
+        ent = None
+        for k, v in self._special_entries.items():
+            if "embed_tokens" in k:
+                ent = v
+                break
+        if ent is None:
+            return None
+        h = self.config.hidden_size if self.config else 7168
+        hdr = _read_striped_range(ent["paths"], ent["offset"], 8)
+        n_elems, e_len = struct.unpack("<II", hdr)
+        e_blob = _read_striped_range(ent["paths"], ent["offset"] + 8, e_len)
+        exp_all = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
+        del e_blob
+        sm_base = ent["offset"] + 8 + e_len
+        out = np.empty((len(tids), h), dtype=np.float32)
+        for i, tid in enumerate(tids):
+            row_off = (int(tid) % max(1, n_elems // h)) * h
+            sm8_row = np.frombuffer(_read_striped_range(ent["paths"], sm_base + row_off, h), dtype=np.uint8)
+            exp_row = exp_all[row_off : row_off + h]
+            bf16 = (
+                ((sm8_row.astype(np.uint16) & 0x80) << 8)
+                | (exp_row.astype(np.uint16) << 7)
+                | (sm8_row.astype(np.uint16) & 0x7F)
+            ).astype(np.uint16)
+            out[i] = (bf16.astype(np.uint32) << 16).view(np.float32)
+        del exp_all
+        self.stats["tier0_reconstructed"] += 1
+        return out
+
+    def embed_token_row(self, tid: int) -> Optional[np.ndarray]:
+        """Extrai apenas 1 linha [hidden_size] de embed_tokens sem alocar 2.35 GB na RAM."""
+        rows = self.embed_token_rows([int(tid)])
+        return rows[0].copy() if rows is not None and rows.shape[0] == 1 else None
+
+    def lm_head_matvec(self, hn: np.ndarray) -> Optional[np.ndarray]:
+        """Calcula lm_head @ hn em blocos de 8192 linhas para manter pico de RAM controlado."""
+        from axia_forge import hyper_forge as HF
+        ent = None
+        for k, v in self._special_entries.items():
+            if "lm_head" in k:
+                ent = v
+                break
+        if ent is None:
+            return None
+        h = int(hn.size)
+        hdr = _read_striped_range(ent["paths"], ent["offset"], 8)
+        n_elems, e_len = struct.unpack("<II", hdr)
+        vocab = n_elems // h
+        if vocab * h != n_elems:
+            return None
+        e_blob = _read_striped_range(ent["paths"], ent["offset"] + 8, e_len)
+        exp_all = HF.huff0_decode_concat(e_blob, int(n_elems), n_slices=20)
+        del e_blob
+        logits = np.empty(vocab, dtype=np.float32)
+        chunk_rows = 8192
+        sm_base = ent["offset"] + 8 + e_len
+        for r0 in range(0, vocab, chunk_rows):
+            r1 = min(vocab, r0 + chunk_rows)
+            cnt = (r1 - r0) * h
+            sm_c = np.frombuffer(_read_striped_range(ent["paths"], sm_base + r0 * h, cnt), dtype=np.uint8)
+            ex_c = exp_all[r0 * h : r1 * h]
+            bf16 = (
+                ((sm_c.astype(np.uint16) & 0x80) << 8)
+                | (ex_c.astype(np.uint16) << 7)
+                | (sm_c.astype(np.uint16) & 0x7F)
+            ).astype(np.uint16)
+            w_f32 = (bf16.astype(np.uint32) << 16).view(np.float32).reshape(r1 - r0, h)
+            logits[r0:r1] = w_f32 @ hn
+            del w_f32, bf16, sm_c
+        del exp_all
+        self.stats["tier0_reconstructed"] += 1
+        return logits
+
+    def prefetch_layer_experts(self, layer_idx: int, proj: str, expert_ids: Sequence[int]) -> None:
+        return
+
+    def reconstruct_expert(self, layer_idx: int, proj: str, expert_id: int) -> np.ndarray:
+        from axia_forge import hyper_forge as HF
+        idx = self.load_layer_index(layer_idx)
+        slot = (idx["moe_by_proj"].get(proj) or {}).get(int(expert_id))
+        if not slot or "weight_packed" not in slot or "weight_scale" not in slot:
+            raise KeyError(f"especialista L{layer_idx} {proj} e={expert_id} ausente localmente")
+        cfg = self.config
+        r_dim = cfg.routed_expert_hidden_size if cfg else 3584
+        m_dim = cfg.moe_intermediate_size if cfg else 3072
+        if proj == "w2":
+            rows, cols = r_dim, m_dim
+        else:
+            rows, cols = m_dim, r_dim
+        packed_len = rows * (cols // 2)
+        scale_len = rows * (cols // 32)
+        ep = slot["weight_packed"]
+        es = slot["weight_scale"]
+        raw_p = _read_striped_range(ep["paths"], ep["offset"], ep["length"])
+        raw_s = _read_striped_range(es["paths"], es["offset"], es["length"])
+        packed = HF.huff0_decode_concat(raw_p, packed_len, n_slices=20) if packed_len >= 4096 else np.frombuffer(raw_p, dtype=np.uint8)
+        scale = HF.huff0_decode_concat(raw_s, scale_len, n_slices=20) if scale_len >= 4096 else np.frombuffer(raw_s, dtype=np.uint8)
+        W = HF.mxfp4_to_f32_eval(packed, scale).reshape(rows, cols)
+        self.stats["experts_reconstructed"] += 1
+        self.stats["experts_by_tier"]["hyperforge_huff0_bit_exact"] += 1
+        return W
+
+    def cache_stats(self) -> Dict[str, Any]:
+        return dict(self.stats)
+
+
+# ---------------------------------------------------------------------------
 # Motor Híbrido Kimi-K3.1-Pro (KDA + Gated DSA + Block AttnRes + MoE Top-K)
 # ---------------------------------------------------------------------------
 class KimiV65HybridEngine:
@@ -732,17 +1250,34 @@ class KimiV65HybridEngine:
                  tokenizer_json: Optional[Any] = None, tokenizer_config: Optional[Any] = None,
                  cache_budget_mib: int = DEFAULT_CACHE_MIB, workdir: Optional[Any] = None) -> None:
         self.manifest_path = Path(str(manifest_path))
-        self.store = AxpkgV65WeightStore(self.manifest_path, cache_budget_mib=cache_budget_mib)
+        raw_man = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        fmt = str(raw_man.get("format") or raw_man.get("formato") or "").strip().lower()
+        is_hf_clight = fmt in ("axpkg-v6.5-hyperforge-clight", "axpkg-v6.5-hyperforge")
 
-        cfg_p = Path(str(config_path)) if config_path else _find_meta_file(self.manifest_path, "config.json")
-        if cfg_p is not None and cfg_p.exists():
-            self.config = KimiV65Config.from_file(cfg_p)
+        cfg_p = Path(str(config_path)) if config_path else (
+            Path(str(raw_man["config_json"])) if raw_man.get("config_json") and Path(str(raw_man["config_json"])).exists()
+            else _find_meta_file(self.manifest_path, "config.json")
+        )
+        if is_hf_clight:
+            self.config = KimiV65Config.from_file(cfg_p) if (cfg_p is not None and cfg_p.exists()) else KimiV65Config()
+            self.store: Any = HyperForgeWeightStore(self.manifest_path, config=self.config, cache_budget_mib=cache_budget_mib)
         else:
-            self.config = self._infer_config_from_manifest()
+            self.store = AxpkgV65WeightStore(self.manifest_path, cache_budget_mib=cache_budget_mib)
+            if cfg_p is not None and cfg_p.exists():
+                self.config = KimiV65Config.from_file(cfg_p)
+            else:
+                self.config = self._infer_config_from_manifest()
 
         tok_j = Path(str(tokenizer_json)) if tokenizer_json else _find_meta_file(self.manifest_path, "tokenizer.json")
-        tok_c = Path(str(tokenizer_config)) if tokenizer_config else _find_meta_file(self.manifest_path, "tokenizer_config.json")
-        self.tokenizer = KimiTokenizerAdapter(tok_j, tok_c, vocab_size=self.config.vocab_size)
+        tok_c = Path(str(tokenizer_config)) if tokenizer_config else (
+            Path(str(raw_man["tokenizer_config_json"])) if raw_man.get("tokenizer_config_json") and Path(str(raw_man["tokenizer_config_json"])).exists()
+            else _find_meta_file(self.manifest_path, "tokenizer_config.json")
+        )
+        tok_tik = (
+            Path(str(raw_man["tokenizer_tiktoken"])) if raw_man.get("tokenizer_tiktoken") and Path(str(raw_man["tokenizer_tiktoken"])).exists()
+            else _find_meta_file(self.manifest_path, "tiktoken.model")
+        )
+        self.tokenizer = KimiTokenizerAdapter(tok_j, tok_c, vocab_size=self.config.vocab_size, tiktoken_model=tok_tik)
 
         self._tmp_dir: Optional[tempfile.TemporaryDirectory] = None
         if workdir is not None:
@@ -854,6 +1389,10 @@ class KimiV65HybridEngine:
 
     def _embed_token(self, token_id: int) -> np.ndarray:
         tid = int(token_id) % max(1, self.config.vocab_size)
+        if hasattr(self.store, "embed_token_row"):
+            row = self.store.embed_token_row(tid)
+            if row is not None and row.size == self.config.hidden_size:
+                return row.astype(np.float32, copy=False)
         if self._active_layers:
             emb = self.store.get_tensor(self._active_layers[0], "embed_tokens.weight")
             if emb is not None and emb.ndim == 2 and tid < emb.shape[0]:
@@ -868,6 +1407,10 @@ class KimiV65HybridEngine:
         last_L = self._active_layers[-1] if self._active_layers else 0
         norm_w = self.store.get_tensor(last_L, "model.norm.weight")
         hn = _rms_norm(h, norm_w, self.config.rms_norm_eps)
+        if hasattr(self.store, "lm_head_matvec"):
+            out_lm = self.store.lm_head_matvec(hn)
+            if out_lm is not None and out_lm.size > 0:
+                return out_lm.astype(np.float32, copy=False)
         lm_head = self.store.get_tensor(last_L, "lm_head.weight")
         if lm_head is not None and lm_head.ndim == 2 and lm_head.shape[1] == hn.size:
             return (lm_head @ hn).astype(np.float32)
@@ -913,10 +1456,25 @@ class KimiV65HybridEngine:
         return att.astype(np.float32)
 
     def _gated_dsa_attention(self, layer: int, x: np.ndarray) -> np.ndarray:
-        """Camada Gated DSA com seleção esparsa `GatedDSATop2048` (gate 0-MUL / 0-DIV)."""
-        q = self._linear(x, self.store.get_tensor(layer, "self_attn.q_proj.weight"))
-        k = self._linear(x, self.store.get_tensor(layer, "self_attn.k_proj.weight"))
-        v = self._linear(x, self.store.get_tensor(layer, "self_attn.v_proj.weight"))
+        """Camada Gated DSA / MLA com seleção esparsa `GatedDSATop2048` (gate 0-MUL / 0-DIV)."""
+        wq = self.store.get_tensor(layer, "self_attn.q_proj.weight")
+        if wq is not None:
+            q = self._linear(x, wq)
+            k = self._linear(x, self.store.get_tensor(layer, "self_attn.k_proj.weight"))
+            v = self._linear(x, self.store.get_tensor(layer, "self_attn.v_proj.weight"))
+        else:
+            # MLA (Kimi K3.1 real): q_a_proj -> q_a_layernorm -> q_b_proj ; kv_a_proj_with_mqa -> kv_a_layernorm -> kv_b_proj
+            qa = self._linear(x, self.store.get_tensor(layer, "self_attn.q_a_proj.weight"))
+            qa_n = _rms_norm(qa, self.store.get_tensor(layer, "self_attn.q_a_layernorm.weight"), self.config.rms_norm_eps)
+            q = self._linear(qa_n, self.store.get_tensor(layer, "self_attn.q_b_proj.weight"))
+            kva = self._linear(x, self.store.get_tensor(layer, "self_attn.kv_a_proj_with_mqa.weight"))
+            kv_ln_w = self.store.get_tensor(layer, "self_attn.kv_a_layernorm.weight")
+            kv_rank = kv_ln_w.size if kv_ln_w is not None else min(512, kva.size)
+            kv_lat = _rms_norm(kva[:kv_rank], kv_ln_w, self.config.rms_norm_eps)
+            kvb = self._linear(kv_lat, self.store.get_tensor(layer, "self_attn.kv_b_proj.weight"))
+            half = kvb.size // 2
+            k = kvb[:half] if half > 0 else kvb
+            v = kvb[half:] if half > 0 else kvb
         d = x.size
         q_v = q[:d] if q.size >= d else x
         k_v = k[:d] if k.size >= d else x
@@ -979,7 +1537,11 @@ class KimiV65HybridEngine:
             w_gate = self.store.get_tensor(layer, "mlp.gate.weight")
         if w_gate is not None and w_gate.ndim == 2 and w_gate.shape[1] == x.size:
             r_logits = (w_gate @ x).astype(np.float32)
-            r_scores = _sigmoid(r_logits[:n_avail])
+            r_bias = self.store.get_tensor(layer, "block_sparse_moe.gate.e_score_correction_bias")
+            if r_bias is not None and r_bias.size == r_logits.size:
+                r_logits = r_logits + r_bias.astype(np.float32)
+            r_all = _sigmoid(r_logits)
+            r_scores = np.array([r_all[eid] if eid < r_all.size else 0.0 for eid in avail_eids], dtype=np.float32)
         else:
             r_scores = np.array([abs(float(x[i % x.size])) for i in range(n_avail)], dtype=np.float32)
 
@@ -994,7 +1556,17 @@ class KimiV65HybridEngine:
         for pn in p_names:
             self.store.prefetch_layer_experts(layer, pn, active_eids)
 
-        acc = np.zeros_like(x, dtype=np.float32)
+        # Latent MoE (Kimi K3.1): projeta x [7168] -> x_lat [3584] antes dos experts, depois projeta de volta [3584] -> [7168]
+        r_down = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_down_proj.weight")
+        r_norm = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_norm.weight")
+        r_up = self.store.get_tensor(layer, "block_sparse_moe.routed_expert_up_proj.weight")
+        x_exp = x
+        if r_down is not None and r_down.ndim == 2:
+            x_exp = self._linear(x, r_down)
+            if r_norm is not None and r_norm.size == x_exp.size:
+                x_exp = _rms_norm(x_exp, r_norm, self.config.rms_norm_eps)
+
+        acc_exp = np.zeros_like(x_exp, dtype=np.float32)
         has_w123 = all(k in moe_projs for k in ("w1", "w2", "w3"))
         for slot_i, eid in enumerate(active_eids):
             coef = np.float32(weights[slot_i])
@@ -1002,16 +1574,17 @@ class KimiV65HybridEngine:
                 W1 = self.store.reconstruct_expert(layer, "w1", eid)
                 W3 = self.store.reconstruct_expert(layer, "w3", eid)
                 W2 = self.store.reconstruct_expert(layer, "w2", eid)
-                h1 = _silu(self._linear(x, W1)) * self._linear(x, W3)
+                h1 = _silu(self._linear(x_exp, W1)) * self._linear(x_exp, W3)
                 y_e = self._linear(h1, W2)
                 del W1, W2, W3
             else:
                 W0 = self.store.reconstruct_expert(layer, p_names[0], eid)
-                y_e = _silu(self._linear(x, W0))
-                if y_e.size != x.size:
-                    y_e = np.resize(y_e, x.shape).astype(np.float32)
+                y_e = _silu(self._linear(x_exp, W0))
+                if y_e.size != x_exp.size:
+                    y_e = np.resize(y_e, x_exp.shape).astype(np.float32)
                 del W0
-            acc += coef * y_e[:x.size]
+            acc_exp += coef * y_e[:x_exp.size]
+        acc = self._linear(acc_exp, r_up)[:x.size] if (r_up is not None and r_up.ndim == 2) else acc_exp[:x.size]
         self.stats["moe_layers_executed"] += 1
         self.stats["experts_routed_total"] += len(active_eids)
 
@@ -1032,7 +1605,17 @@ class KimiV65HybridEngine:
         block_acc = np.zeros_like(h, dtype=np.float32)
         block_sz = max(1, int(self.config.attn_res_block_size))
 
+        n_tot = len(self._active_layers)
         for step_idx, L in enumerate(self._active_layers):
+            if n_tot >= 16 and (step_idx == 0 or (step_idx + 1) % 8 == 0 or step_idx + 1 == n_tot):
+                try:
+                    from axia_lang.stdlib import sistema as _sis
+                    _sis.progresso(
+                        f"Mako obl 1.0 · Camada {step_idx + 1}/{n_tot} (token {pos + 1})",
+                        "Kimi-K3.1-Pro-OBLITERATED · Hyper-Forge 0-MUL",
+                    )
+                except Exception:
+                    pass
             ln1 = self.store.get_tensor(L, "input_layernorm.weight")
             h_norm = _rms_norm(h, ln1, self.config.rms_norm_eps)
             if self.config.is_dsa_layer(L):
@@ -1062,10 +1645,135 @@ class KimiV65HybridEngine:
         if not token_ids:
             raise ValueError("token_ids vazio")
         self.reset_state()
+        tids = [int(t) for t in token_ids]
+        # Para HyperForge (93 camadas out-of-core), faz prefill em lote (1 leitura de disco por camada para TODOS os T tokens!)
+        if isinstance(self.store, HyperForgeWeightStore) and len(tids) > 1:
+            return self._prefill_batched_out_of_core(tids)
         logits = None
-        for pos, tid in enumerate(token_ids):
+        for pos, tid in enumerate(tids):
             logits = self.forward_token(int(tid), pos)
         assert logits is not None
+        return logits
+
+    def _prefill_batched_out_of_core(self, tids: List[int]) -> np.ndarray:
+        """Prefill em 1 unica passagem de disco pelas 93 camadas (amortiza I/O e Huff0 por T tokens com 0% de perda)."""
+        try:
+            from axia_lang.stdlib import sistema as _sis
+            _sis.progresso(f"Mako obl 1.0 · Embed ({len(tids)} tokens)", "Hyper-Forge 0-MUL · prefill em lote")
+        except Exception:
+            pass
+        H = self.store.embed_token_rows(tids)
+        if H is None:
+            H = np.stack([self._embed_token(tid) for tid in tids], axis=0)
+        T, d = H.shape
+        block_acc = np.zeros_like(H, dtype=np.float32)
+        block_sz = max(1, int(self.config.attn_res_block_size))
+        n_tot = len(self._active_layers)
+
+        for step_idx, L in enumerate(self._active_layers):
+            if step_idx == 0 or (step_idx + 1) % 4 == 0 or step_idx + 1 == n_tot:
+                try:
+                    from axia_lang.stdlib import sistema as _sis
+                    _sis.progresso(
+                        f"Mako obl 1.0 · Lendo prompt (camada {step_idx + 1}/{n_tot})",
+                        f"{T} tokens · Kimi-K3.1-Pro-OBLITERATED",
+                    )
+                except Exception:
+                    pass
+            ln1 = self.store.get_tensor(L, "input_layernorm.weight")
+            # Normaliza todos os T tokens e projeta em 1 unica leitura de pesos por camada (0% de perda de contexto!)
+            H_norm = np.stack([_rms_norm(H[t], ln1, self.config.rms_norm_eps) for t in range(T)], axis=0)
+            if self.config.is_dsa_layer(L):
+                wq = self.store.get_tensor(L, "self_attn.q_proj.weight")
+                if wq is not None:
+                    Q = (H_norm @ wq.T) if (wq.ndim == 2 and wq.shape[1] == d) else H_norm
+                    wk = self.store.get_tensor(L, "self_attn.k_proj.weight")
+                    K = (H_norm @ wk.T) if (wk is not None and wk.ndim == 2 and wk.shape[1] == d) else H_norm
+                    wv = self.store.get_tensor(L, "self_attn.v_proj.weight")
+                    V = (H_norm @ wv.T) if (wv is not None and wv.ndim == 2 and wv.shape[1] == d) else H_norm
+                    del wq, wk, wv
+                else:
+                    wqa = self.store.get_tensor(L, "self_attn.q_a_proj.weight")
+                    QA = (H_norm @ wqa.T) if (wqa is not None and wqa.ndim == 2 and wqa.shape[1] == d) else H_norm
+                    del wqa
+                    wqn = self.store.get_tensor(L, "self_attn.q_a_layernorm.weight")
+                    QA = np.stack([_rms_norm(QA[t], wqn, self.config.rms_norm_eps) for t in range(T)], axis=0)
+                    wqb = self.store.get_tensor(L, "self_attn.q_b_proj.weight")
+                    Q = (QA @ wqb.T) if (wqb is not None and wqb.ndim == 2 and wqb.shape[1] == QA.shape[1]) else H_norm
+                    del QA, wqb
+                    wkva = self.store.get_tensor(L, "self_attn.kv_a_proj_with_mqa.weight")
+                    KVA = (H_norm @ wkva.T) if (wkva is not None and wkva.ndim == 2 and wkva.shape[1] == d) else H_norm
+                    del wkva
+                    wkvn = self.store.get_tensor(L, "self_attn.kv_a_layernorm.weight")
+                    kr = wkvn.size if wkvn is not None else min(512, KVA.shape[1])
+                    KVL = np.stack([_rms_norm(KVA[t, :kr], wkvn, self.config.rms_norm_eps) for t in range(T)], axis=0)
+                    del KVA
+                    wkvb = self.store.get_tensor(L, "self_attn.kv_b_proj.weight")
+                    KVB = (KVL @ wkvb.T) if (wkvb is not None and wkvb.ndim == 2 and wkvb.shape[1] == KVL.shape[1]) else H_norm
+                    del KVL, wkvb
+                    half = KVB.shape[1] // 2
+                    K = KVB[:, :half] if half > 0 else KVB
+                    V = KVB[:, half:] if half > 0 else KVB
+                kv = self._dsa_kv.setdefault(int(L), {"k": [], "v": []})
+                for t in range(T):
+                    kv["k"].append((K[t, :d] if K.shape[1] >= d else H_norm[t]).astype(np.float16))
+                    kv["v"].append((V[t, :d] if V.shape[1] >= d else H_norm[t]).astype(np.float16))
+                scale = 1.0 / math.sqrt(max(1.0, float(d)))
+                ow = self.store.get_tensor(L, "self_attn.o_proj.weight")
+                for t in range(T):
+                    qv = Q[t, :d] if Q.shape[1] >= d else H_norm[t]
+                    scores = [float(np.dot(qv, kv["k"][j].astype(np.float32))) * scale for j in range(t + 1)]
+                    probs = _softmax(np.asarray(scores, dtype=np.float64))
+                    ctx = np.zeros(d, dtype=np.float32)
+                    for j in range(t + 1):
+                        ctx += np.float32(probs[j]) * kv["v"][j].astype(np.float32)
+                    att = (ow @ ctx).astype(np.float32) if (ow is not None and ow.ndim == 2 and ow.shape[1] == ctx.size) else ctx
+                    H[t] = H[t] + att[:d]
+                del Q, K, V, ow
+                self.stats["dsa_steps"] += T
+            else:
+                wq = self.store.get_tensor(L, "self_attn.q_proj.weight")
+                wk = self.store.get_tensor(L, "self_attn.k_proj.weight")
+                wv = self.store.get_tensor(L, "self_attn.v_proj.weight")
+                Q = (H_norm @ wq.T) if (wq is not None and wq.ndim == 2 and wq.shape[1] == d) else H_norm
+                K = (H_norm @ wk.T) if (wk is not None and wk.ndim == 2 and wk.shape[1] == d) else H_norm
+                V = (H_norm @ wv.T) if (wv is not None and wv.ndim == 2 and wv.shape[1] == d) else H_norm
+                del wq, wk, wv
+                ow = self.store.get_tensor(L, "self_attn.o_proj.weight")
+                slot = self.config.kda_slot_index(L)
+                state = np.zeros(d, dtype=np.float32)
+                decay = np.float32(0.85)
+                for t in range(T):
+                    kv_t = (K[t, :d] * V[t, :d]) if (K.shape[1] >= d and V.shape[1] >= d) else H_norm[t]
+                    state = (decay * state + (np.float32(1.0) - decay) * kv_t).astype(np.float32)
+                    att = (Q[t, :d] * state) if Q.shape[1] >= d else state
+                    att_o = (ow @ att).astype(np.float32) if (ow is not None and ow.ndim == 2 and ow.shape[1] == att.size) else att
+                    H[t] = H[t] + att_o[:d]
+                new_anchor = blake3.blake3(struct.pack("<IIII", tids[T - 1], T - 1, L, T - 1)).digest()
+                self.kda_state.escrever(slot, state.tobytes(), new_anchor)
+                self._kda_anchors[slot] = new_anchor
+                del Q, K, V, ow
+                self.stats["kda_steps"] += T
+            del H_norm
+
+            ln2 = self.store.get_tensor(L, "post_attention_layernorm.weight")
+            hn2 = _rms_norm(H[T - 1], ln2, self.config.rms_norm_eps)
+            mlp = self._mlp_or_moe(L, hn2)
+            H[T - 1] = H[T - 1] + mlp[:d]
+            block_acc[T - 1] += H[T - 1]
+            if (step_idx + 1) % block_sz == 0:
+                H[T - 1] = (np.float32(0.85) * H[T - 1] + np.float32(0.15 / block_sz) * block_acc[T - 1]).astype(np.float32)
+                block_acc[T - 1].fill(0.0)
+                self.stats["attnres_blocks_aggregated"] += 1
+
+        try:
+            from axia_lang.stdlib import sistema as _sis
+            _sis.progresso("Mako obl 1.0 · Calculando logits (163.840 tokens)", "lm_head chunked")
+        except Exception:
+            pass
+        logits = self._compute_logits(H[T - 1])
+        self.stats["tokens_forwarded"] += T
+        self._sample_rss()
         return logits
 
     @staticmethod

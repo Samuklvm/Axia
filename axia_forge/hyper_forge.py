@@ -154,6 +154,11 @@ def load_hyper_forge_dll(force: bool = False) -> ctypes.CDLL:
         ]
         lib.hf_huff0_batch_decode.restype = ctypes.c_int
 
+        lib.hf_huff0_decode_concat_0mul.argtypes = [
+            u8p, ctypes.c_size_t, ctypes.c_uint32, u8p, u8p, ctypes.c_size_t,
+        ]
+        lib.hf_huff0_decode_concat_0mul.restype = ctypes.c_int
+
         lib.hf_permute_neurons_radix.argtypes = [u8p, ctypes.c_uint32, ctypes.c_uint32, u16p, u16p]
         lib.hf_permute_neurons_radix.restype = ctypes.c_int
 
@@ -458,6 +463,22 @@ def huff0_batch_decode(enc: Dict[str, Any]) -> np.ndarray:
     ))
     if rc != 0:
         raise RuntimeError(f"hf_huff0_batch_decode falhou: rc={rc}")
+    return out
+
+
+def huff0_decode_concat(blob: bytes, total_len: int, n_slices: int = 20) -> np.ndarray:
+    """Decodifica stream Huff0 concatenado [code_lens 256B][fatias 0..n_slices-1] com 0-MUL."""
+    if len(blob) < 256:
+        raise ValueError("blob Huff0 truncado (<256 B)")
+    lib = load_hyper_forge_dll()
+    clens = np.frombuffer(blob[:256], dtype=np.uint8).copy()
+    stream = np.frombuffer(blob[256:], dtype=np.uint8).copy()
+    out = np.empty(int(total_len), dtype=np.uint8)
+    rc = int(lib.hf_huff0_decode_concat_0mul(
+        _u8p(stream), stream.size, int(n_slices), _u8p(clens), _u8p(out), int(total_len)
+    ))
+    if rc != 0:
+        raise RuntimeError(f"hf_huff0_decode_concat_0mul falhou: rc={rc} (total_len={total_len}, stream={stream.size})")
     return out
 
 
