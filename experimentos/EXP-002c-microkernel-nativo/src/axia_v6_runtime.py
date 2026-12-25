@@ -48,7 +48,12 @@ def f2q(x: np.ndarray) -> np.ndarray:
 
 
 def ensure_v6_built() -> Dict[str, Any]:
-    if not (BUILD / "axia_q16_v6.dll").exists() or not (BUILD / "kernel_axia_q16_v6.s").exists():
+    # Uma DLL já existente pode ser anterior à correção do cache.
+    outputs = (BUILD / "axia_q16_v6.dll", BUILD / "kernel_axia_q16_v6.s")
+    sources = (SRC_DIR / "kernel_axia_q16_v5.c", SRC_DIR / "make_v6_source.py",
+               SRC_DIR / "kernel_axia_q16_v6.c")
+    newest = max((p.stat().st_mtime_ns for p in sources if p.is_file()), default=0)
+    if any(not p.is_file() or p.stat().st_mtime_ns < newest for p in outputs):
         return build_v6()
     return {
         "dll_axia_v6": str((BUILD / "axia_q16_v6.dll").relative_to(EXP_DIR)).replace("\\", "/"),
