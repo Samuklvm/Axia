@@ -65,10 +65,12 @@ static int32_t p_e2[AX_D];
 static int32_t p_s2[AX_D];
 
 // cache Zero-Delta (bloco de ate 64 consultas)
-static int32_t z_cache_valid;
-static int32_t z_cache_n;
-static int32_t z_cache_x[AX_MAX_BATCH][AX_D];
-static int32_t z_cache_y[AX_MAX_BATCH][AX_D];
+// Uma entrada por biblioteca. Serializar consultas Zero-Delta e recargas.
+enum { AX_CACHE_EMPTY, AX_CACHE_ONE, AX_CACHE_BATCH };
+static int32_t z_cache_kind;
+static int32_t z_cache_n, z_cache_eps, z_cache_eta, z_cache_steps, z_cache_freeze;
+static int32_t z_cache_x[AX_MAX_BATCH * AX_D];
+static int32_t z_cache_y[AX_MAX_BATCH * AX_D];
 static int32_t z_steps_scratch[AX_MAX_BATCH];
 #if defined(__AVX2__)
 static void ax_infer_static_r8_v(const int32_t x[AX_D], int32_t y[AX_D]);
@@ -111,7 +113,7 @@ AX_EXPORT void axia_q16_load_params_v4(
         p_e2[i] = e2_in[i];
         p_s2[i] = s2_in[i] > 0 ? 1 : (s2_in[i] < 0 ? -1 : 0);
     }
-    z_cache_valid = 0; z_cache_n = 0;
+    z_cache_kind = AX_CACHE_EMPTY;
 }
 
 // BEGIN_NO_MUL_INFERENCE
@@ -274,23 +276,16 @@ AX_EXPORT int32_t axia_q16_adaptive_cf_one(const int32_t X[], int32_t Y[]) {
 }
 
 AX_EXPORT int32_t axia_q16_zero_delta_one(const int32_t X[], int32_t Y[]) {
-    int32_t i;
-    if (z_cache_valid && z_cache_n == 1 && memcmp(&z_cache_x[0][0], &X[0], (size_t)128) == 0) {
-        for (i = 0; i < AX_D; ++i) Y[i] = z_cache_y[0][i];
+    const size_t nbytes = sizeof(int32_t[AX_D]);
+    if (z_cache_kind == AX_CACHE_ONE && memcmp(z_cache_x, X, nbytes) == 0) {
+        memcpy(Y, z_cache_y, nbytes);
         return 0;
     }
-    int32_t yr[AX_D], rf[1] = {0}, re[1] = {0};
-#if defined(__AVX2__)
-    (void)ax_infer_adaptive_one_v(X, yr, AX_EPS_015, AX_ETA_005, 8, 1, rf, re);
-#else
-    {
-        int32_t xr[AX_D];
-        for (i = 0; i < AX_D; ++i) xr[i] = X[i];
-        (void)ax_infer_adaptive_one(xr, yr, AX_EPS_015, AX_ETA_005, 8, 1, rf, re);
-    }
-#endif
-    for (i = 0; i < AX_D; ++i) { Y[i] = yr[i]; z_cache_x[0][i] = X[i]; z_cache_y[0][i] = yr[i]; }
-    z_cache_n = 1; z_cache_valid = 1;
+    // Salvar a entrada antes de escrever Y, inclusive quando X == Y.
+    memcpy(z_cache_x, X, nbytes);
+    (void)axia_q16_adaptive_cf_one(z_cache_x, z_cache_y);
+    z_cache_kind = AX_CACHE_ONE;
+    memcpy(Y, z_cache_y, nbytes);
     return 1;
 }
 
@@ -742,14 +737,23 @@ AX_EXPORT int32_t axia_q16_zero_delta_batch(
 ) {
     if (n <= 0 || n > AX_MAX_BATCH) return -1;
     size_t nbytes = ((size_t)n) << 7;
-    if (z_cache_valid && z_cache_n == n && memcmp(&z_cache_x[0][0], &X[0], nbytes) == 0) {
-        memcpy(Y, &z_cache_y[0][0], nbytes);
+    if (z_cache_kind == AX_CACHE_BATCH && z_cache_n == n &&
+        z_cache_eps == eps_q && z_cache_eta == eta_q &&
+        z_cache_steps == max_steps && z_cache_freeze == use_freeze &&
+        memcmp(z_cache_x, X, nbytes) == 0) {
+        memcpy(Y, z_cache_y, nbytes);
         return 0;
     }
-    (void)axia_q16_adaptive_batch(X, Y, n, eps_q, eta_q, max_steps, use_freeze, 0, 0, 0);
-    memcpy(&z_cache_x[0][0], &X[0], nbytes);
-    memcpy(&z_cache_y[0][0], &Y[0], nbytes);
-    z_cache_n = n; z_cache_valid = 1;
+    memcpy(z_cache_x, X, nbytes);
+    (void)axia_q16_adaptive_batch(z_cache_x, z_cache_y, n, eps_q, eta_q,
+                                  max_steps, use_freeze, 0, 0, 0);
+    z_cache_n = n;
+    z_cache_eps = eps_q;
+    z_cache_eta = eta_q;
+    z_cache_steps = max_steps;
+    z_cache_freeze = use_freeze;
+    z_cache_kind = AX_CACHE_BATCH;
+    memcpy(Y, z_cache_y, nbytes);
     return 1;
 }
 
