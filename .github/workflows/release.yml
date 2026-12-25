@@ -2,20 +2,24 @@ name: Release Axia & Mako Studio (Windows)
 
 on:
   push:
+    # A branch de release deve nascer no commit atual da main.
+    branches:
+      - "release/v*"
     tags:
       - "v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag da release (ex.: v0.7.4)"
+        description: "Tag da release (ex.: v0.7.5)"
         required: true
-        default: "v0.7.4"
+        default: "v0.7.5"
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || github.event.created
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -25,6 +29,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Check version and release commit
+        id: version
+        shell: pwsh
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          $tag = if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") { $env:REQUESTED_TAG } else { $env:GITHUB_REF_NAME -replace '^release/', '' }
+          if ($tag -cnotmatch '^v[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.-]+)?$') { throw "Tag inválida" }
+          $declared = python -c "import tomllib; print('v' + tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          if ($declared -cne $tag) { throw "A versão do pacote não corresponde a $tag" }
+          if ($env:GITHUB_REF_TYPE -eq 'branch') {
+            $main = git ls-remote origin refs/heads/main
+            if ($LASTEXITCODE -ne 0 -or ($main -split '\s+')[0] -ne $env:GITHUB_SHA) { throw "Use o commit atual da main" }
+            $existing = git ls-remote origin "refs/tags/$tag"
+            if ($LASTEXITCODE -ne 0 -or $existing) { throw "A tag deve ser nova para publicar a partir de uma branch" }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
 
       - name: Install dependencies
         shell: pwsh
@@ -36,16 +58,20 @@ jobs:
         shell: pwsh
         run: |
           $env:AXIA_FORGE_RAM_WATCHDOG_DISABLE = "1"
+          $env:PYTHONUTF8 = "1"
           python scripts/check_readme_links.py --verbose
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m axia_lang check mako/app/mako_desktop.ax
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m axia_lang check mako/ui/mako_studio.ax
-          python -m pytest axia_lang/tests/test_readme_links.py axia_lang/tests/test_portal_atmos.py mako/tests/test_forge_fast_zero_loss.py mako/tests/test_v073_mako_obl_unlimited_study.py mako/tests/test_v067_anticrash_kimi.py mako/tests/test_v070_browser_hud_gamesense.py mako/tests/test_v071_mako_lab_creative_self_upgrade.py -q
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pytest axia_lang/tests/test_readme_links.py axia_lang/tests/test_portal_atmos.py mako/tests/test_forge_fast_zero_loss.py mako/tests/test_v073_mako_obl_unlimited_study.py mako/tests/test_v067_anticrash_kimi.py mako/tests/test_v070_browser_hud_gamesense.py mako/tests/test_v071_mako_lab_creative_self_upgrade.py experimentos/EXP-002c-microkernel-nativo/src/test_prepared_topk.py -q
 
       - name: Resolve version & build Windows installer (.exe + SHA256SUMS)
         id: meta
         shell: pwsh
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $tag = "${{ steps.version.outputs.tag }}"
           $ver = $tag.TrimStart("v")
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "ver=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
@@ -54,7 +80,8 @@ jobs:
           "notes=$notesFile" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
           powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1 -Version $ver
-          $exe = Get-ChildItem dist\Axia-Mako-Setup-v*.exe | Select-Object -First 1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = Get-Item "dist\Axia-Mako-Setup-$tag.exe"
           if (-not $exe) { throw "Instalador .exe não encontrado em dist/" }
           $hash = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $($exe.Name)" | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding ascii
@@ -64,6 +91,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          fail_on_unmatched_files: true
           name: "Axia & Mako Studio ${{ steps.meta.outputs.tag }}"
           body_path: ${{ steps.meta.outputs.notes }}
           draft: false
