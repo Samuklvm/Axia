@@ -1,0 +1,129 @@
+{
+  "git_commit": "c26c14b351a6892352b1fe6267c4052ec751109f",
+  "timestamp": "2026-12-25T23:14:28.772171+00:00",
+  "seeds": {
+    "exemplo_ax": 2026,
+    "perturbadas": 910247
+  },
+  "sistema": "Linux",
+  "compilador": "clang version 22.1.8",
+  "flags": [
+    "-O3",
+    "-std=c99",
+    "-shared",
+    "-fPIC",
+    "-march=native"
+  ],
+  "hardware": {
+    "cpu": "x86_64",
+    "cpu_logicas": 9,
+    "ram_bytes": 10451402752,
+    "gpu": "não utilizada"
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "torch": "2.16.0+cpu",
+    "ziglang": "0.17.1"
+  },
+  "hiperparametros": {
+    "k": 10,
+    "passos": 8,
+    "dimensao": 32,
+    "passo_codigo": 1024,
+    "desvio_ruido": 0.02,
+    "aquecimentos": 2,
+    "lotes": 16
+  },
+  "arquivos_sha256": {
+    "filtro.c": "b0a059a314f839aada0f008c65400bcfbc5b29f99f1668e5dfcc164e59d9ebe0",
+    "observar.py": "e42dbd9e3b685b239b7cccc52ff1b8567d5c3e31a64ba976aa3584d18486bd9d",
+    "cortex_top10_l1.ax": "e638196fa4565710e758b81f976045ec4c26842229f47707d5c0c0390fd8170b",
+    "kernel_axia_q16_v5.c": "040b5402496d44e9f4ceaaeec9809cf540ee2107841c1538062d1efb40b158df"
+  },
+  "avx2_filtro": true,
+  "linhas": 2600,
+  "sha256_indice": "f5c9e1ba7a76efc88c365d4c37c7570a4d52bfc63f1e8d0287628be16a25deef",
+  "bytes_codigos": 83200,
+  "preparo_com_copia_ns": 101782,
+  "exemplo_ax": {
+    "consultas": 64,
+    "k": 10,
+    "divergencias": 0,
+    "distancias_integrais": 166400,
+    "distancias_com_filtro": 9153,
+    "sha256_consultas": "ff67078a7298a9c903ac9ba22e06392f5a37671c6d1a9939f946a6dd33a45ce2",
+    "sha256_ids": "27db0ceb6bdcd9c5ff38eb6bbe73fa3968fb7896cd3bb9f6d56337d9de6e3436",
+    "sha256_distancias": "5112d4094cd4ed54d9f34204f8a611c4943b8e7e3a437390ed1b207bfacafd94"
+  },
+  "perturbadas": {
+    "consultas": 2048,
+    "k": 10,
+    "divergencias": 0,
+    "distancias_integrais": 5324800,
+    "distancias_com_filtro": 278523,
+    "sha256_consultas": "638fe162dee0e88a97e94300d2ae90dfaf81672122e4beb489e000cd09fe2557",
+    "sha256_ids": "9b5c7c8fb9ec30403fb92c8cdd469e133aac256665fe709f404f89650786fcbe",
+    "sha256_distancias": "c6ab613ce3a790638c361b024485f4f4c679c718c405b2132c79f5c481786491"
+  },
+  "energia_zona": null,
+  "tempos_perturbadas": {
+    "integral": {
+      "ns_por_lote": [
+        13322765,
+        13084920,
+        12340690,
+        12315663,
+        12195143,
+        12284116,
+        12328382,
+        12276444,
+        12168183,
+        12220100,
+        14031461,
+        12380580,
+        12307580,
+        12138299,
+        12115004,
+        12326269
+      ],
+      "mediana_us_por_consulta": 6.011533935546875,
+      "energia_zona_uj_por_lote": null
+    },
+    "filtro": {
+      "ns_por_lote": [
+        8507705,
+        8450731,
+        8320175,
+        8321959,
+        8455633,
+        8444231,
+        8416589,
+        8235429,
+        8315900,
+        8239626,
+        8433044,
+        11312507,
+        8560333,
+        8253927,
+        8400335,
+        8214668
+      ],
+      "mediana_us_por_consulta": 4.1056943359375,
+      "energia_zona_uj_por_lote": null
+    }
+  },
+  "latencia_unitaria_us": {
+    "integral": {
+      "p50": 9.714,
+      "p95": 10.616,
+      "p99": 23.841729999999984
+    },
+    "filtro": {
+      "p50": 8.122,
+      "p95": 9.620849999999999,
+      "p99": 10.867669999999999
+    }
+  },
+  "tempo_execucao_segundos": 4.359229939
+}
