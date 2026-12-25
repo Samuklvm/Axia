@@ -26,9 +26,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from .ast_nodes import (
-    AssignStmt, BinOp, Block, Call, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt,
+    ArenaStmt, AssignStmt, BinOp, Block, Call, ConstDecl, Expr, ExprStmt, FnDecl, ForStmt,
     Hole, Ident, IfStmt, LetStmt, ListLiteral, Literal, Member, Paren, Program,
-    ReturnStmt, TuplePattern, UnaryOp,
+    ReturnStmt, TuplePattern, UnaryOp, WhileStmt,
 )
 
 
@@ -2390,6 +2390,15 @@ class Runtime:
                 self.exec_block(st.else_branch)
             elif isinstance(st.else_branch, IfStmt):
                 self.exec_stmt(st.else_branch)
+            return
+        if isinstance(st, WhileStmt):
+            while self.truthy(self.eval_expr(st.cond)):
+                self.exec_block(st.body)
+            return
+        if isinstance(st, ArenaStmt):
+            # Modelo de referência dos valores e do escopo. O alocador
+            # físico e os limites de memória só são medidos no nativo.
+            self.exec_block(st.body)
             return
         if isinstance(st, ForStmt):
             seq = self.eval_expr(st.iterable)

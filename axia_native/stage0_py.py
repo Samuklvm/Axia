@@ -18,7 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from axia_lang import ast_nodes as A  # noqa: E402
 from axia_lang.merkle_abt import blake3_hex  # noqa: E402
-from axia_lang.parser import parse_source  # noqa: E402
+from axia_lang.parser import parse_file_with_sources, parse_source  # noqa: E402
 
 ALLOWED_ANNOTATIONS = {
     "cirurgico", "uma_gpu", "persistente", "reversivel", "excelencia",
@@ -709,7 +709,14 @@ def compile_source(source: str, *, check: bool = True, source_name: str = "<inpu
     """Compila um bundle Axia Core para C99 determinístico (Stage0_Py)."""
     if source.startswith("\ufeff"):
         source = source[1:]
-    program = parse_source(source)
+    return compile_program(parse_source(source), (source,), check=check, source_name=source_name)
+
+
+def compile_program(program: A.Program, sources: Sequence[str], *, check: bool = True,
+                    source_name: str = "<input>") -> str:
+    """Emite da árvore recebida. As fontes só identificam o conteúdo de entrada."""
+    if not sources:
+        raise ValueError("programa sem fontes")
     if check:
         static_checks(program, source_name=source_name)
     names = [f.name for f in program.functions]
@@ -719,7 +726,14 @@ def compile_source(source: str, *, check: bool = True, source_name: str = "<inpu
         entry = "main"
     else:
         raise Stage0Error("programa sem funcao principais/main", code="AXIA-E1009", source_name=source_name)
-    digest = blake3_hex(source.encode("utf-8"))
+    if len(sources) == 1:
+        # Compatibilidade bit a bit com os demais estágios no bootstrap.
+        payload = sources[0].encode("utf-8")
+    else:
+        # Fronteiras inequívocas e ordem determinística, sem caminhos locais.
+        chunks = (s.encode("utf-8") for s in sources)
+        payload = b"AXIA-MODULES-v1\0" + b"".join(len(b).to_bytes(8, "little") + b for b in chunks)
+    digest = blake3_hex(payload)
     uses_win32 = _program_uses_win32(program)
     link_libs: List[str] = []
     if uses_win32:
@@ -756,8 +770,8 @@ def compile_source(source: str, *, check: bool = True, source_name: str = "<inpu
 
 
 def compile_file(path: str | Path, out: str | Path | None = None) -> str:
-    src = Path(path).read_text(encoding="utf-8")
-    c = compile_source(src)
+    program, sources = parse_file_with_sources(path)
+    c = compile_program(program, sources, source_name=str(path))
     if out is not None:
         Path(out).write_text(c, encoding="utf-8", newline="\n")
     return c
@@ -775,8 +789,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         src = Path(args[1])
         out = Path(args[3]) if len(args) >= 4 and args[2] == "-o" else None
         if out is not None and out.suffix.lower() == ".exe":
-            from .selfhost import compile_source_to_exe
-            res = compile_source_to_exe(src.read_text(encoding="utf-8"), out)
+            from .selfhost import compile_c_to_exe
+            res = compile_c_to_exe(compile_file(src), out)
             print(f"stage0_py: {out} ({res['exe_sha256'][:16]}…)")
             return 0
         c = compile_file(src, out)

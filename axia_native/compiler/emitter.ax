@@ -113,7 +113,7 @@ fn ax_tem_nome(nomes: Lista[Texto], alvo: Texto) -> Booleano {
     retorne achou;
 }
 
-fn ax_montar_programa(protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Texto], hash: Texto) -> Texto {
+fn ax_montar_programa(protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Texto], hash: Texto, usa_win32: Booleano) -> Texto {
     mut entry: Texto = "";
     se ax_tem_nome(nomes, "principais") {
         entry = "principais";
@@ -124,6 +124,10 @@ fn ax_montar_programa(protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Tex
     }
     mut out: Texto = "/* AXIA NATIVE C99 - gerado por axia_c0/Axia Core (deterministico) */\n";
     out = out + "/* AXIA-BLAKE3: " + hash + " */\n";
+    se usa_win32 {
+        out = out + "/* AXIA-LINK: -lkernel32 -lpsapi */\n";
+        out = out + "#define AXIA_USE_WIN32 1\n";
+    }
     out = out + "#include \"axia_native.h\"\n\n";
     para pr em protos {
         out = out + texto(pr) + "\n";

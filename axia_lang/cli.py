@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from .ast_nodes import canonical_ast
-from .parser import AxiaParseError, parse_file
+from .parser import AxiaParseError, parse_file, parse_file_with_sources
 from .runtime import AxiaRuntimeError, run_program
 from .typechecker import AxiaStaticError, check_program
 
@@ -29,10 +29,11 @@ def cmd_build(args: argparse.Namespace) -> int:
     """`axia build <arquivo.ax> [--release] [-o out.exe]`: IR SSA + @no_mul + nativo + estampa SHA-256."""
     import hashlib
     from .ir_ssa import AxiaIRError, optimize_and_verify_ssa
-    from axia_native import selfhost as SH
+    from axia_native import selfhost as SH, stage0_py
 
     try:
-        program, report = _load_checked(args.file)
+        program, sources = parse_file_with_sources(args.file)
+        check_program(program, source_name=args.file)
         ir_mod = optimize_and_verify_ssa(program)
     except (AxiaParseError, AxiaStaticError, AxiaIRError) as exc:
         _print_static_error(exc)
@@ -43,8 +44,11 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     out_path = Path(args.out).resolve() if args.out else Path(args.file).with_suffix(".exe").resolve()
     try:
-        src_text = Path(args.file).resolve().read_text(encoding="utf-8")
-        res = SH.compile_source_to_exe(src_text, out_path, stage="py")
+        # A SSA ainda é uma análise auxiliar. O emissor recebe a mesma AST
+        # que o verificador e não volta a abrir o arquivo principal.
+        c_source = stage0_py.compile_program(program, sources, source_name=args.file)
+        res = SH.compile_c_to_exe(c_source, out_path)
+        res["stage"] = "py"
     except Exception as exc:
         print(f"AxiaBuildError: {exc}", file=sys.stderr)
         return 1
@@ -68,6 +72,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         "bytes": out_path.stat().st_size,
         "sha256": sha,
         "stamp": str(stamp_path),
+        "codegen_input": "resolved_ast",
+        "source_count": len(sources),
+        "ir_role": "analysis_only",
         "ir_stats": ir_mod.stats,
         "release_dll_manifest": manifest_info,
         "compile_info": {k: v for k, v in (res.items() if isinstance(res, dict) else []) if isinstance(v, (str, int, float, bool))},
@@ -135,7 +142,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         rt.close()
     except Exception:
         pass
-    print("Axia v0.1 — execucao nativa concluida")
+    print("Axia — execucao interpretada concluida")
     print(f"arquivo: {args.file} | entry: {rt.audit.get('entry')} | status: OK")
     print(f"verificacao: funcoes={report['functions_checked']} proveniencia={report['provenance_checked']} "
           f"linear={report['linear_capabilities_checked']} no_mul={report['no_mul_functions']} geometria={report['geometry_checked']}")
@@ -479,7 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("ast", help="imprime a AST canonica")
     p.add_argument("file")
     p.set_defaults(func=cmd_ast)
-    p = sub.add_parser("run", help="verifica e executa no runtime nativo")
+    p = sub.add_parser("run", help="verifica e executa no interpretador de referencia")
     p.add_argument("file")
     p.add_argument("--workdir", default=None)
     p.add_argument("--entry", default=None)
