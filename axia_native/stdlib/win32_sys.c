@@ -320,7 +320,10 @@ static AxVal ax_bi_win32_escrever_pipe_json(AxVal pipe_v, AxVal json_v) {
 }
 
 #else
-/* Stubs portaveis para hosts POSIX (mantem compilacao limpa fora do Windows) */
+#if defined(__linux__)
+#include "linux_sensors.h"
+#else
+/* Outras plataformas mantem os retornos de indisponibilidade. */
 static AxVal ax_bi_win32_ram_total_mb(void) { return ax_f64(0.0); }
 static AxVal ax_bi_win32_ram_usada_mb(void) { return ax_f64(0.0); }
 static AxVal ax_bi_win32_ram_livre_mb(void) { return ax_f64(0.0); }
@@ -332,8 +335,10 @@ static AxVal ax_bi_win32_timestamp_ms(void) { return ax_int(0); }
 static AxVal ax_bi_win32_dormir_ms(AxVal ms) { (void)ms; return ax_unit(); }
 static AxVal ax_bi_win32_processo_ram_kb(AxVal pid) { (void)pid; return ax_f64(0.0); }
 static AxVal ax_bi_win32_processo_privada_kb(AxVal pid) { (void)pid; return ax_f64(0.0); }
-static AxVal ax_bi_win32_trim_working_set(AxVal pid) { (void)pid; return ax_bool(0); }
 static AxVal ax_bi_win32_listar_processos(AxVal lim) { (void)lim; return ax_list_new(); }
+#endif
+/* Sem alteracao de memoria, drivers de temperatura ou pipes fora do Windows. */
+static AxVal ax_bi_win32_trim_working_set(AxVal pid) { (void)pid; return ax_bool(0); }
 static AxVal ax_bi_win32_temperatura_cpu_c(void) { return ax_str("erro:nao_windows"); }
 static AxVal ax_bi_win32_temperatura_cpu_f64(void) { return ax_f64(-1.0); }
 static AxVal ax_bi_win32_sensor_ok(AxVal res) { (void)res; return ax_bool(0); }

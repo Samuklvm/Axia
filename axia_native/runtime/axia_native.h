@@ -11,6 +11,10 @@
 #ifndef AXIA_NATIVE_H
 #define AXIA_NATIVE_H
 
+#if defined(__linux__) && defined(AXIA_USE_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

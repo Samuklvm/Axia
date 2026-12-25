@@ -1,9 +1,9 @@
-// examples/nexo_sensor_daemon.ax — Daemon nativo de sensores Windows para o Nexo.
+// examples/nexo_sensor_daemon.ax — Sensores locais para o Nexo, Windows e Linux.
 //
-// Compilado 100% nativamente pela Axia (C99 + Win32, zero Python, zero GC):
-//  - Tamanho do executavel: < 100 KB;
-//  - RAM estacionaria: <= 3 MiB (reducao > 93% vs 44 MB atuais do Nexo);
-//  - Arena lexica O(1) por ciclo: 0 bytes de vazamento em operacao 24/7.
+// Compilar com "axia build" e executar o binario. Cada linha de stdout
+// contem um ciclo JSON. O campo top_procs inclui PIDs e nomes locais.
+// Em Linux, as leituras de CPU e RAM refletem /proc. Temperatura pode
+// ficar indisponivel. --pipe e --trim-self so atuam no Windows.
 //
 // Uso:
 //   nexo_sensor_daemon.exe                        (loop infinito 1000 ms)

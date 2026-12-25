@@ -1,6 +1,13 @@
 // std.win32 — Bindings declarativos nativos Windows (sensores, processos, CPU e RAM).
 // Uso: `importar std.win32;` e chamadas `win32.<funcao>(...)`.
 //
+// Em Linux, o mesmo modulo oferece CPU, RAM e temporizacao para o Nexo.
+// RAM livre usa MemAvailable (MemFree como alternativa), e a memoria
+// privada soma Private_Clean e Private_Dirty de smaps_rollup. Leituras
+// ausentes retornam zero. RSS da lista vem de statm e e aproximado.
+// Os dados refletem a visao de /proc e nao o limite do cgroup.
+// O relogio e monotonico. Nao ha trim, pipe Win32 ou termometria no Linux.
+//
 // Funcoes disponiveis no runtime nativo:
 //   win32.ram_total_mb() -> f64
 //   win32.ram_usada_mb() -> f64
