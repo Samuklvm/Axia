@@ -470,10 +470,32 @@ fn ax_parse_fn(toks: Lista[Texto], pos: Inteiro, mz: Booleano) -> Lista[Texto] {
     retorne [texto(inteiro(lista_obter(rb, 0))), proto, defn, name];
 }
 
+// O lexer descarta comentarios e marca os literais de texto com "S:".
+// Detecte a dependencia nos tokens, antes de montar o preambulo C.
+fn ax_usa_win32(toks: Lista[Texto]) -> Booleano {
+    mut em_importacao: Booleano = falso;
+    para i em intervalo(0, lista_tamanho(toks)) {
+        let t: Texto = ax_tok_e(toks, i);
+        se t == "importar" || t == "import" {
+            em_importacao = verdadeiro;
+        } senao se t == ";" {
+            em_importacao = falso;
+        } senao se t == "win32" {
+            se em_importacao { retorne verdadeiro; }
+            se ax_tok_e(toks, i + 1) == "." && ax_tok_e(toks, i + 3) == "(" {
+                se ax_eh_builtin_win32(ax_tok_e(toks, i + 2)) {
+                    retorne verdadeiro;
+                }
+            }
+        }
+    }
+    retorne falso;
+}
+
 fn ax_parse_top(toks: Lista[Texto], pos: Inteiro, protos: Lista[Texto], defs: Lista[Texto], nomes: Lista[Texto], hash: Texto) -> Texto {
     let t: Texto = ax_tok_e(toks, pos);
     se t == "<EOF>" {
-        retorne ax_montar_programa(protos, defs, nomes, hash);
+        retorne ax_montar_programa(protos, defs, nomes, hash, ax_usa_win32(toks));
     }
     se t == "importar" || t == "import" {
         let np: Inteiro = ax_pular_ate(toks, pos, ";");

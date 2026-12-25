@@ -650,9 +650,9 @@ static char *emit_primary(Parser *p) {
         return buf_take(&b);
     }
     if (strncmp(t, "F:", 2) == 0) {
-        double dv = strtod(t + 2, NULL);
+        /* O lexer ja validou o decimal. Preservar o token como no Stage2. */
         buf_init(&b);
-        buf_printf(&b, "ax_f64(%.17g)", dv);
+        buf_printf(&b, "ax_f64(%s)", t + 2);
         p->pos++;
         return buf_take(&b);
     }

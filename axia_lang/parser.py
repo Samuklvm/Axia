@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, List, Optional
 
 from .ast_nodes import (
@@ -1012,7 +1013,6 @@ for _name in (
 
 
 def _find_import_file(path_parts: List[str], importer: "Path") -> Optional["Path"]:
-    from pathlib import Path
     if not path_parts or path_parts[0] == "axia":
         return None
     repo_root = Path(__file__).resolve().parents[1]
@@ -1053,26 +1053,27 @@ def _merge_imported(prog: Program, imp: Program, is_root: bool) -> None:
     prog.portals.extend(imp.portals)
 
 
-def _resolve_imports(prog: Program, base_path: "Path", seen: set) -> None:
-    from pathlib import Path
+def _resolve_imports(prog: Program, base_path: Path, seen: set[Path], sources: List[str]) -> None:
     for imp in list(prog.imports):
         target = _find_import_file(list(imp.path), base_path)
         if target is None or target in seen:
             continue
         seen.add(target)
-        sub = parse_source(target.read_text(encoding="utf-8"))
-        _resolve_imports(sub, target, seen)
+        text = target.read_text(encoding="utf-8-sig")
+        sources.append(text)
+        sub = parse_source(text)
+        _resolve_imports(sub, target, seen, sources)
         _merge_imported(prog, sub, is_root=False)
 
 
+def parse_file_with_sources(path: str | Path) -> tuple[Program, tuple[str, ...]]:
+    """Devolve a árvore resolvida e os textos lidos uma só vez, em ordem de visita."""
+    p = Path(path).resolve()
+    sources = [p.read_text(encoding="utf-8-sig")]
+    program = parse_source(sources[0])
+    _resolve_imports(program, p, {p}, sources)
+    return program, tuple(sources)
+
+
 def parse_file(path: str | Path) -> Program:
-    from pathlib import Path
-    p = Path(path)
-    program = parse_source(p.read_text(encoding="utf-8"))
-    try:
-        seen = {p.resolve()}
-        _resolve_imports(program, p.resolve(), seen)
-    except Exception:
-        # falha de import local não deve mascarar erros de sintaxe do arquivo raiz
-        raise
-    return program
+    return parse_file_with_sources(path)[0]
