@@ -150,7 +150,8 @@ fn item_fixo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], k: Inteiro) -> Un
     } senao se k<=127 { emitir(e,m,hx("488338")+b8(k)); }
     senao { emitir(e,m,hx("488138")+b32(k)); }
     ligar(e,m,"abaixo_igual",alvo_funcao(m,i));
-    se arm(m) { emitir(e,m,hx("000840f9")+b32(4181723136+1024*k)); }
+    // LDR X0,[X0,#16] obtem dados. O segundo LDR parte de deslocamento zero.
+    se arm(m) { emitir(e,m,hx("000840f9")+b32(4181721088+1024*k)); }
     senao se k<=15 { emitir(e,m,hx("488b4010488b40")+b8(k*8)); }
     senao { emitir(e,m,hx("488b4010488b80")+b32(k*8)); }
 }
