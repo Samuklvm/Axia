@@ -1,12 +1,14 @@
-# Axia Core 0.2.0-dev
+# Axia Core 0.3.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, o gerador x86-64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux x64 e Windows x64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
-## Matemática de estados finitos
+## Matemática nativa
 
-A versão de desenvolvimento verifica `@reversivel(N)`, gera a inversa e mede o que se perde em `@observacao(N)`. Use `audit matematica/eco.ax` para examinar a tabela. O [guia de informação e reversibilidade](matematica/README.md) inclui quatro experimentos e o modo de reproduzi-los nos dois sistemas. A [prévia 0.1.0](https://github.com/Samuklvm/Axia/releases/tag/axia-core-v0.1.0) permanece disponível separadamente.
+Com `@jato`, o compilador gera uma rotina de valor, gradiente e Hessiana para uma fórmula polinomial. Com `@previsao`, ele encontra o menor conjunto de estados suficiente para reproduzir todas as observações futuras de uma permutação finita. Rode `audit matematica/previsao.ax` para conferir um caso com redução e um controle sem redução. O [guia](matematica/README.md) cobre também a inversa, a informação descartada, a simulação de energia e os pesos ternários. A [prévia 0.1.0](https://github.com/Samuklvm/Axia/releases/tag/axia-core-v0.1.0) permanece disponível separadamente.
+
+A [bancada de tempo](matematica/bancada.ax) já vem compilada em [Windows](bin/windows-x64/bancada.exe) e [Linux](bin/linux-x64/bancada). Execute em uma pasta gravável. Ela verifica os resultados e cria um arquivo local `Axia-bancada-<PID>.txt` com seis rodadas em microssegundos, sem telemetria. O desempenho depende da máquina e da carga.
 
 ## Comece aqui
 
@@ -91,7 +93,7 @@ Os comandos `cmp` terminam silenciosamente se os arquivos forem idênticos. Os h
 - `Inteiro` e `i64` têm 64 bits com sinal. Soma, subtração e multiplicação são modulares. A divisão inteira trunca em direção a zero. `Natural` é um alias de inteiro nesta prévia.
 - `Real` e `f64` usam SSE2. Literais decimais aceitam ponto e até 15 algarismos, sem expoente. Operações mistas promovem inteiros. `formatar_f64` permite 0 a 12 casas e arredonda empates para o par. `texto` usa até 9 casas. A formatação exige valores finitos com parte inteira na faixa de i64.
 - `Booleano`, `Unit`, `Texto` e listas homogêneas. Listas de inteiros e de textos permitem um segundo nível. Índices, tamanhos e cortes de texto usam bytes. `minusculo` cobre ASCII. Caminhos e argumentos aceitam UTF-8.
-- Módulos `.ax` locais, entrada e saída, relógio, PID, funções de texto, escape JSON e `blake3_texto`. A leitura aceita arquivos regulares de até 64 MiB. `sistema.criar_diretorio` cria um nível. `sistema.salvar_dados` pode substituir dados. O compilador usa criação exclusiva para o executável.
+- Módulos `.ax` locais, entrada e saída, relógio, PID, funções de texto, escape JSON e `blake3_texto`. A leitura aceita arquivos regulares de até 64 MiB. `sistema.criar_diretorio` cria um nível. `sistema.salvar_dados` pode substituir dados. `sistema.criar_dados` usa criação exclusiva. `sistema.microssegundos()` mede intervalos por diferença entre leituras e retorna −1 em caso de falha.
 - `@mul_zero` e `@no_mul` proíbem o operador de multiplicação no corpo anotado. Essa regra local não audita a cadeia de chamadas. Os contratos finitos com domínio são verificados. A forma antiga `@reversivel` sem domínio e as demais anotações descritivas são metadados.
 - A memória de textos e listas fica reservada até o fim do processo. Prefira tarefas finitas. Recursão profunda pode esgotar a pilha. Use fontes confiáveis, pois programas compilados podem acessar arquivos com suas permissões.
 
@@ -108,6 +110,8 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [comandos.ax](comandos.ax) e [expressoes.ax](expressoes.ax) | Checagem e emissão de comandos e expressões |
 | [reais.ax](reais.ax) e [alvo.ax](alvo.ax) | Instruções x86-64, chamadas e cálculos em SSE2 |
 | [finito.ax](finito.ax) | Verificação exaustiva, classes de preimagem e inversão |
+| [orbitas.ax](orbitas.ax) | Refinamento de classes, verificação de quocientes e índice de ciclos |
+| [jatos.ax](jatos.ax) | Grafo de expressões, diferenciação formal e emissão nativa SSE2 |
 | [formato.ax](formato.ax) | Imagens ELF64 e PE32+ |
 | [rt/](rt/) | Memória, texto, números, listas, BLAKE3 e serviços do sistema |
 | [testes/](testes/) | Casos válidos, rejeição de fontes e erros de execução |
