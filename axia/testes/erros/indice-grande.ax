@@ -1,0 +1,1 @@
+fn main() { imprimir(lista_obter([7],4095)); }

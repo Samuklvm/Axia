@@ -84,6 +84,7 @@ fn ligar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], classe: Texto, alvo: 
     se classe=="diferente" { h="0f85"; }
     se classe=="maior_igual" { h="0f8d"; }
     se classe=="acima_igual" { h="0f83"; }
+    se classe=="abaixo_igual" { h="0f86"; }
     se classe=="literal" { h="488d05"; }
     se h=="" { falhar("referencia x64 desconhecida"); }
     let prefixo: Texto = hx(h);

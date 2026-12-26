@@ -139,3 +139,18 @@ fn inicio(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], principal: Inteiro) 
     rt(e, m, "__sair");
     instr(e, m, "0f0b", "000020d4");
 }
+
+// A lista ja foi avaliada uma unica vez. Mesmo um indice conhecido requer
+// conferir o comprimento em execucao, antes de ler o ponteiro de dados.
+fn item_fixo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], k: Inteiro) -> Unit {
+    let i = buscar(ts(e,1),"__indice_invalido");
+    se i<0 { falhar("rotina de indice ausente"); }
+    se arm(m) {
+        emitir(e,m,hx("090040f9")+b32(4043309375+1024*k));
+    } senao se k<=127 { emitir(e,m,hx("488338")+b8(k)); }
+    senao { emitir(e,m,hx("488138")+b32(k)); }
+    ligar(e,m,"abaixo_igual",alvo_funcao(m,i));
+    se arm(m) { emitir(e,m,hx("000840f9")+b32(4181723136+1024*k)); }
+    senao se k<=15 { emitir(e,m,hx("488b4010488b40")+b8(k*8)); }
+    senao { emitir(e,m,hx("488b4010488b80")+b32(k*8)); }
+}

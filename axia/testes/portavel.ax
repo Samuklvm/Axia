@@ -81,5 +81,12 @@ fn principais() {
         afirmar(quadro(i)==163+7*i,"locais");
     }
     afirmar(1234567890123456789%123456789 == 0, "resto");
+    let itens: Lista[Inteiro] = [];
+    para i em intervalo(0,4097) { lista_adicionar(itens,i+3); }
+    afirmar(lista_obter(itens,0)==3 && lista_obter(itens,15)==18 && lista_obter(itens,16)==19,"offset");
+    afirmar(lista_obter(itens,127)==130 && lista_obter(itens,128)==131,"comparacao");
+    afirmar(lista_obter(itens,4095)==4098 && lista_obter(itens,4096)==4099,"imediato");
+    afirmar(lista_obter(itens,1+3)==7 && lista_obter(lista_adicionar(itens,5),0)==3,"ordem");
+    afirmar(lista_tamanho(itens)==4098,"uma avaliacao");
     imprimir("AXIA-OK");
 }

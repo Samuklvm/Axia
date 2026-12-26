@@ -114,6 +114,23 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
         mut mais: Booleano = verdadeiro;
         enquanto mais {
             let t: Texto = expr(e, m, vars, 1);
+            // A segunda expressao deve ser um unico literal. Nao absorver
+            // prefixos de somas, indices negativos ou funcoes do usuario.
+            se nome=="lista_obter" && args=="" && tok(e,m)=="," && pos(m)+2<lista_tamanho(ts(e,0)) {
+                let s = txt(e,0,pos(m)+1);
+                se digito(codigo_caractere(s,0)) && tamanho_texto(s)<=4 && txt(e,0,pos(m)+2)==")"
+                    && buscar(ts(e,1),nome)<0 {
+                    let k = inteiro(s);
+                    se k<=4095 && texto(k)==s {
+                        let tipo = elemento(t);
+                        pegar(e,m);
+                        pegar(e,m);
+                        pegar(e,m);
+                        item_fixo(e,m,k);
+                        retorne tipo;
+                    }
+                }
+            }
             se imp {
                 como_texto(e, m, t);
                 instr(e, m, "50", "e00f1ff8");

@@ -53,6 +53,7 @@ fn arm_relativo(classe: Texto, pc: Inteiro, alvo: Inteiro, pe64: Booleano) -> Te
         se classe=="diferente" { inversa=0; }
         se classe=="maior_igual" { inversa=11; }
         se classe=="acima_igual" { inversa=3; }
+        se classe=="abaixo_igual" { inversa=8; }
         se inversa<0 { falhar("salto ARM64 desconhecido"); }
         antes = b32(1409286208+inversa);
     }
