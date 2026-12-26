@@ -67,3 +67,9 @@ fn __mkdir(path: Inteiro) -> Booleano {
     __linux(3, fd, 0, 0, 0, 0, 0);
     retorne verdadeiro;
 }
+fn __criar(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 193, 420); }
+fn __micros() -> Inteiro {
+    let ts = __alocar(16);
+    se __linux(228, 1, ts, 0, 0, 0, 0) != 0 { retorne -1; }
+    retorne __ld(ts) * 1000000 + __ld(ts + 8) / 1000;
+}

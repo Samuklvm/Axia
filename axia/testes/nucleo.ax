@@ -56,6 +56,9 @@ fn principais() -> Unit {
     afirmar(lista_tamanho(args) == 2 && lista_obter(args, 0) == "olá mundo", "argv");
     let arquivo = lista_obter(args, 1);
     afirmar(sistema.salvar_dados(arquivo, s), "salvar");
+    afirmar(!sistema.criar_dados(arquivo,"troca"),"criacao exclusiva");
+    let tempo = sistema.microssegundos();
+    afirmar(tempo >= 0 && sistema.microssegundos() >= tempo,"relogio");
     afirmar(sistema.arquivo_existe(arquivo) && sistema.ler_texto(arquivo) == s, "arquivo");
     afirmar(!salvar_executavel(arquivo, "x") && sistema.ler_texto(arquivo) == s, "preservar");
     imprimir("AXIA-OK");

@@ -1,0 +1,74 @@
+// Bancada local, sem rede. Uma rodada curta aquece os dois caminhos.
+// As rodadas seguintes alternam a ordem e usam exatamente as mesmas entradas.
+@reversivel(4096) @orbita
+fn mover(x: Inteiro) -> Inteiro { retorne (5*x+1)%4096; }
+
+@jato
+fn campo(x: Real, y: Real) -> Real {
+    let u = x*x+y;
+    retorne u*u+0.5*y*y-x;
+}
+
+fn trajetorias(n: Inteiro, direto: Booleano) -> Inteiro {
+    mut soma = 0;
+    para i em intervalo(0,n) {
+        mut x = (i*13+7)%4096;
+        let k = 257+i%128;
+        se direto { x = saltar(mover,x,k); }
+        senao {
+            para t em intervalo(0,k) { x = (5*x+1)%4096; }
+        }
+        soma = soma+x;
+    }
+    retorne soma;
+}
+fn derivadas(n: Inteiro, gerado: Booleano) -> Real {
+    let v = [0.0,0.0,0.0,0.0,0.0,0.0];
+    mut soma = 0.0;
+    para i em intervalo(0,n) {
+        let x = f64(i%33-16)*0.25;
+        let y = f64((i/33)%33-16)*0.25;
+        se gerado {
+            jato_em(campo,v,x,y);
+            soma = soma+lista_obter(v,0)+lista_obter(v,1)+lista_obter(v,2)
+                +lista_obter(v,3)+lista_obter(v,4)+lista_obter(v,5);
+        } senao {
+            let u = x*x+y;
+            soma = soma+(u*u+0.5*y*y-x)+(4*x*u-1)+(2*u+y)+(12*x*x+4*y)+(4*x)+3;
+        }
+    }
+    retorne soma;
+}
+fn rodada(i: Inteiro, n: Inteiro, m: Inteiro) -> Texto {
+    let par = i%2 == 0;
+    let a = sistema.microssegundos();
+    let r = trajetorias(n,par);
+    let b = sistema.microssegundos();
+    let s = trajetorias(n,!par);
+    let c = sistema.microssegundos();
+    let u = derivadas(m,par);
+    let d = sistema.microssegundos();
+    let v = derivadas(m,!par);
+    let e = sistema.microssegundos();
+    afirmar(a>=0 && a<=b && b<=c && c<=d && d<=e,"relogio indisponivel");
+    afirmar(r == s && u == v,"resultados diferentes");
+    mut tempo = texto(b-a)+" "+texto(c-b)+" "+texto(d-c)+" "+texto(e-d);
+    se par { tempo = texto(c-b)+" "+texto(b-a)+" "+texto(e-d)+" "+texto(d-c); }
+    retorne texto(i)+" "+tempo+" "+texto(r)+" "+formatar_f64(u,6);
+}
+fn principais() -> Unit {
+    let titulo = "Axia-Core-0.3.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
+    imprimir(titulo);
+    imprimir(cab);
+    rodada(0,5000,20000);
+    mut rel = titulo+"\n"+cab+"\n";
+    para i em intervalo(1,7) {
+        let linha = rodada(i,200000,2000000);
+        imprimir(linha);
+        rel = rel+linha+"\n";
+    }
+    let nome = "Axia-bancada-"+texto(sistema.pid())+".txt";
+    afirmar(sistema.criar_dados(nome,rel),"use uma pasta gravavel sem arquivo de mesmo nome");
+    imprimir("AXIA-OK",nome);
+}

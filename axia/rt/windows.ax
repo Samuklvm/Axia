@@ -81,3 +81,13 @@ fn __mkdir(path: Inteiro) -> Booleano {
     let attr: Inteiro = __win_GetFileAttributesW(w);
     retorne attr != 4294967295 && (attr / 16) % 2 == 1;
 }
+fn __criar(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 1); }
+fn __micros() -> Inteiro {
+    let p = __alocar(16);
+    se __win_QueryPerformanceFrequency(p) == 0 || __win_QueryPerformanceCounter(p+8) == 0 { retorne -1; }
+    let hz = __ld(p);
+    let ticks = __ld(p+8);
+    se hz <= 0 || hz > 9223372036854 || ticks < 0 { retorne -1; }
+    // Separar os segundos antes de multiplicar o resto.
+    retorne (ticks / hz) * 1000000 + (ticks % hz) * 1000000 / hz;
+}

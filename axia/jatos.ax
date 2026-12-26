@@ -1,0 +1,242 @@
+// IR de uma expressao polinomial f64 em ordem de dependencias (SSA).
+// Cada linha e [operacao, a, b]. 0 = constante a/b, 1 = argumento a,
+// 2 = negacao, 3 = soma, 4 = subtracao, 5 = produto. IDs 0 e 1 sao 0.0 e 1.0.
+// Somente nos estruturalmente iguais sao compartilhados. A ordem e preservada.
+fn j_no(g: Lista[Lista[Inteiro]], opj: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    let n = lista_tamanho(g);
+    para i em intervalo(0, n) {
+        let v = lista_obter(g, i);
+        se lista_obter(v, 0) == opj && lista_obter(v, 1) == a && lista_obter(v, 2) == b { retorne i; }
+    }
+    se n >= 448 { falhar("@jato excedeu 448 nos SSA"); }
+    lista_adicionar(g, [opj, a, b]);
+    retorne n;
+}
+fn j_nome(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nomes: Lista[Texto]) -> Texto {
+    let v = ident(e, m);
+    se buscar(nomes, v) >= 0 || v == "true" || v == "false" || v == "verdadeiro" || v == "falso" {
+        erro(e, m, "nome repetido ou reservado em @jato: " + v);
+    }
+    retorne v;
+}
+fn j_termo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Inteiro]], nomes: Lista[Texto], ids: Lista[Inteiro]) -> Inteiro {
+    let t = pegar(e, m);
+    se t == "(" {
+        let a = j_expr(e, m, g, nomes, ids, 5);
+        exigir(e, m, ")");
+        retorne a;
+    }
+    se t == "-" { retorne j_no(g, 2, j_termo(e, m, g, nomes, ids), 0); }
+    se digito(codigo_caractere(t, 0)) {
+        mut escala = 1;
+        mut digitos = t;
+        se tamanho_texto(t) > 1 && codigo_caractere(t,0) == 48 { erro(e,m,"zero inicial em @jato"); }
+        se aceitar(e, m, ".") {
+            let fr = pegar(e,m);
+            se !digito(codigo_caractere(fr,0)) { erro(e,m,"fracao esperada em @jato"); }
+            digitos = t + fr;
+            se tamanho_texto(digitos) > 15 { erro(e,m,"literal longo em @jato"); }
+            para i em intervalo(0,tamanho_texto(fr)) { escala = escala * 10; }
+        }
+        se tamanho_texto(digitos) > 15 { erro(e,m,"literal longo em @jato"); }
+        mut nume = inteiro(digitos);
+        enquanto escala > 1 && nume % 10 == 0 { nume = nume / 10; escala = escala / 10; }
+        retorne j_no(g, 0, nume, escala);
+    }
+    let k = buscar(nomes, t);
+    se k < 0 || tok(e,m) == "(" { erro(e,m,"termo nao polinomial ou valor ausente em @jato: " + t); }
+    retorne lista_obter(ids, k);
+}
+fn j_expr(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Inteiro]], nomes: Lista[Texto], ids: Lista[Inteiro], min: Inteiro) -> Inteiro {
+    mut a = j_termo(e, m, g, nomes, ids);
+    enquanto prioridade(tok(e,m)) >= min {
+        let t = pegar(e,m);
+        mut codigo = 3;
+        se t == "-" { codigo = 4; }
+        senao se t == "*" { codigo = 5; }
+        senao se t != "+" { erro(e,m,"@jato requer polinomio, operador recebido " + t); }
+        let b = j_expr(e,m,g,nomes,ids,prioridade(t)+1);
+        a = j_no(g, codigo, a, b);
+    }
+    retorne a;
+}
+
+// Marcar apenas dependencias transitivas das saidas solicitadas.
+fn j_ativos(g: Lista[Lista[Inteiro]], saidas: Lista[Inteiro]) -> Lista[Lista[Inteiro]] {
+    let vivos: Lista[Lista[Inteiro]] = [];
+    mut n = lista_tamanho(g);
+    para i em intervalo(0,n) { let marca: Lista[Inteiro] = []; lista_adicionar(vivos,marca); }
+    para id em saidas { an(vivos,id,1); }
+    enquanto n > 0 {
+        n = n - 1;
+        se lista_tamanho(ns(vivos,n)) > 0 {
+            let t = num(g,n,0);
+            se t >= 2 { an(vivos,num(g,n,1),1); }
+            se t >= 3 { an(vivos,num(g,n,2),1); }
+        }
+    }
+    retorne vivos;
+}
+// Simplificacoes formais somente nos coeficientes derivados.
+fn j_prod(g: Lista[Lista[Inteiro]], a: Inteiro, b: Inteiro) -> Inteiro {
+    se a == 0 || b == 0 { retorne 0; }
+    se a == 1 { retorne b; }
+    se b == 1 { retorne a; }
+    retorne j_no(g,5,a,b);
+}
+fn j_soma(g: Lista[Lista[Inteiro]], t: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    se b == 0 { retorne a; }
+    se t == 3 && a == 0 { retorne b; }
+    se t == 4 && a == 0 { retorne j_no(g,2,b,0); }
+    retorne j_no(g,t,a,b);
+}
+fn j_parcial(g: Lista[Lista[Inteiro]], raiz: Inteiro, eixo: Inteiro) -> Inteiro {
+    let vivos = j_ativos(g,[raiz]);
+    let der: Lista[Inteiro] = [];
+    para i em intervalo(0,raiz+1) {
+        mut d = 0;
+        se lista_tamanho(ns(vivos,i)) > 0 {
+            let t = num(g,i,0);
+            let a = num(g,i,1);
+            let b = num(g,i,2);
+            se t == 1 && a == eixo { d = 1; }
+            senao se t == 2 { d = j_soma(g,4,0,lista_obter(der,a)); }
+            senao se t == 3 || t == 4 { d = j_soma(g,t,lista_obter(der,a),lista_obter(der,b)); }
+            senao se t == 5 {
+                let p = j_prod(g,lista_obter(der,a),b);
+                let q = j_prod(g,a,lista_obter(der,b));
+                d = j_soma(g,3,p,q);
+            }
+        }
+        lista_adicionar(der,d);
+    }
+    retorne lista_obter(der,raiz);
+}
+
+// Um slot de 8 bytes por no vivo. Em cada kernel, cada no e calculado uma vez.
+// ABI do jato: lista de destino antes dos argumentos escalares, ponteiro
+// para os elementos em RDX. O trecho aritmetico nao aloca nem chama o runtime.
+fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Inteiro]], saidas: Lista[Inteiro], aridade: Inteiro) -> Inteiro {
+    let vivos = j_ativos(g,saidas);
+    let posicoes: Lista[Inteiro] = [];
+    mut k = 0;
+    para v em vivos {
+        se lista_tamanho(v) != 0 { k = k + 1; }
+        lista_adicionar(posicoes,k);
+    }
+    emitir(e,m,hx("4881ec") + b32(k * 8));
+    se lista_tamanho(saidas) > 1 {
+        let ok = novo(m);
+        emitir(e,m,hx("488b55") + b8(16 + 8*aridade));
+        emitir(e,m,hx("48833a") + b8(lista_tamanho(saidas)));
+        ligar(e,m,"0f84",ok);
+        literal(e,m,"tamanho invalido do destino de jato_em");
+        op(e,m,"50");
+        rt(e,m,"__erro");
+        marcar(m,ok);
+        op(e,m,"488b5210");
+    }
+    para i em intervalo(0,lista_tamanho(g)) {
+        se lista_tamanho(ns(vivos,i)) > 0 {
+            let t = num(g,i,0);
+            let a = num(g,i,1);
+            let b = num(g,i,2);
+            let dest = -8 * lista_obter(posicoes,i);
+            se t == 0 {
+                carregar(e,m,a);
+                op(e,m,"f2480f2ac0");
+                se b != 1 {
+                    carregar(e,m,b);
+                    op(e,m,"f2480f2ac8f20f5ec1");
+                }
+            } senao se t == 1 {
+                emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a)));
+            } senao {
+                let da = b32(-8 * lista_obter(posicoes,a));
+                se t == 2 {
+                    emitir(e,m,hx("488b85") + da + hx("480fbaf83f66480f6ec0"));
+                } senao {
+                    emitir(e,m,hx("f20f1085") + da);
+                    let db = b32(-8 * lista_obter(posicoes,b));
+                    se t == 3 { emitir(e,m,hx("f20f5885") + db); }
+                    senao se t == 4 { emitir(e,m,hx("f20f5c85") + db); }
+                    senao { emitir(e,m,hx("f20f5985") + db); }
+                }
+            }
+            emitir(e,m,hx("f20f1185") + b32(dest));
+        }
+    }
+    mut i = 0;
+    para id em saidas {
+        emitir(e,m,hx("488b85") + b32(-8 * lista_obter(posicoes,id)));
+        se lista_tamanho(saidas) > 1 { emitir(e,m,hx("488942") + b8(i * 8)); }
+        i = i + 1;
+    }
+    op(e,m,"c9c3");
+    retorne k;
+}
+
+fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Unit {
+    let n = tamanho_texto(txt(e,3,f));
+    se n < 1 || n > 4 || txt(e,2,f) != "r" { erro(e,m,"@jato exige 1 a 4 parametros reais e retorno real"); }
+    let g: Lista[Lista[Inteiro]] = [];
+    let nomes: Lista[Texto] = [];
+    let ids: Lista[Inteiro] = [];
+    j_no(g,0,0,1);
+    j_no(g,0,1,1);
+    para i em intervalo(0,n) {
+        se i > 0 { exigir(e,m,","); }
+        lista_adicionar(nomes,j_nome(e,m,nomes));
+        exigir(e,m,":");
+        compativel(e,m,"r",tipo_ax(e,m));
+        lista_adicionar(ids,j_no(g,1,i,0));
+    }
+    an(m,0,num(m,4,f));
+    exigir(e,m,"{");
+    enquanto tok(e,m) == "let" || tok(e,m) == "deixe" {
+        pegar(e,m);
+        let nome = j_nome(e,m,nomes);
+        se aceitar(e,m,":") { compativel(e,m,"r",tipo_ax(e,m)); }
+        exigir(e,m,"=");
+        let v = j_expr(e,m,g,nomes,ids,5);
+        exigir(e,m,";");
+        lista_adicionar(nomes,nome);
+        lista_adicionar(ids,v);
+    }
+    let retorno = pegar(e,m);
+    se retorno != "retorne" && retorno != "return" { erro(e,m,"@jato aceita apenas let e retorne"); }
+    let raiz = j_expr(e,m,g,nomes,ids,5);
+    exigir(e,m,";");
+    exigir(e,m,"}");
+    let escalar = j_kernel(e,m,g,[raiz],n);
+    let saidas = [raiz];
+    para i em intervalo(0,n) { lista_adicionar(saidas,j_parcial(g,raiz,i)); }
+    para i em intervalo(0,n) {
+        para j em intervalo(i,n) {
+            lista_adicionar(saidas,j_parcial(g,lista_obter(saidas,1+i),j));
+        }
+    }
+    marcar(m,inteiro(txt(e,13,f)));
+    op(e,m,"554889e5");
+    let total = j_kernel(e,m,g,saidas,n);
+    at(e,9,txt(e,1,f) + " jato f64 dimensao=" + texto(n) + " saidas=" + texto(lista_tamanho(saidas))
+        + " nos_escalar=" + texto(escalar) + " nos_jato=" + texto(total) + " temporarios_bytes=" + texto(total*8));
+}
+
+fn j_chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {
+    let f = buscar(ts(e,1),ident(e,m));
+    se f < 0 || num(m,13,f) != 4 { erro(e,m,"jato_em exige funcao @jato"); }
+    exigir(e,m,",");
+    compativel(e,m,"R",expr(e,m,vars,1));
+    op(e,m,"50");
+    let n = tamanho_texto(txt(e,3,f));
+    para i em intervalo(0,n) {
+        exigir(e,m,",");
+        compativel(e,m,"r",expr(e,m,vars,1));
+        op(e,m,"50");
+    }
+    exigir(e,m,")");
+    ligar(e,m,"e8",inteiro(txt(e,13,f)));
+    limpar(e,m,n+1);
+    retorne "u";
+}

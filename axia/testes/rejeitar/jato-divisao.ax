@@ -1,0 +1,2 @@
+@jato fn f(x: Real) -> Real { retorne 1.0 / x; }
+fn main() {}

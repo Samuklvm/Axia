@@ -1,0 +1,50 @@
+// Energia quadratica. O campo conservativo usa (dH/dp, -dH/dq).
+@jato
+fn energia(q: Real, p: Real) -> Real {
+    retorne 0.5 * (p*p + 4*q*q);
+}
+fn modulo_real(x: Real) -> Real {
+    se x < 0.0 { retorne -x; }
+    retorne x;
+}
+// Ponto medio implicito resolvido algebricamente, massa unitaria.
+// Para H quadratica, a variacao exata e o gradiente medio vezes o passo.
+fn simular(nome: Texto, atrito: Real, entrada: Real, h: Real, passos: Inteiro) -> Unit {
+    mut q = 1.0;
+    mut p = 0.0;
+    let j = [0.0,0.0,0.0,0.0,0.0,0.0];
+    let inicial = energia(q,p);
+    mut dissipado = 0.0;
+    mut trabalho = 0.0;
+    mut pior = 0.0;
+    para t em intervalo(0,passos) {
+        jato_em(energia,j,q,p);
+        let k = lista_obter(j,3);
+        afirmar(k == 4.0 && lista_obter(j,4) == 0.0 && lista_obter(j,5) == 1.0, "modelo inesperado");
+        let pm = (lista_obter(j,2) + h*0.5*(entrada-lista_obter(j,1))) / (1.0 + atrito*h*0.5 + k*h*h*0.25);
+        q = q + h*pm;
+        p = 2.0*pm - p;
+        trabalho = trabalho + h*entrada*pm;
+        dissipado = dissipado + h*atrito*pm*pm;
+        let erro = modulo_real(energia(q,p) - inicial - trabalho + dissipado);
+        afirmar(erro < 0.000000001, "balanco de energia");
+        se erro > pior { pior = erro; }
+    }
+    imprimir(nome, formatar_f64(energia(q,p),9), formatar_f64(trabalho,9), formatar_f64(dissipado,9), formatar_f64(pior*1000000000000000,5));
+}
+fn principais() -> Unit {
+    imprimir("caso H_final trabalho dissipacao maior_residuo_em_1e-15");
+    let h = 0.03125;
+    simular("livre",0.0,0.0,h,2048);
+    simular("amortecido",0.125,0.0,h,2048);
+    simular("forcado",0.125,1.0,h,2048);
+    mut x = 1.0;
+    mut v = 0.0;
+    para i em intervalo(0,2048) {
+        let prox = x + h*v;
+        v = v - h*4*x;
+        x = prox;
+    }
+    afirmar(energia(x,v) > 2.0, "controle Euler");
+    imprimir("Euler_explicito_livre",formatar_f64(energia(x,v),6));
+}

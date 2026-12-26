@@ -63,6 +63,8 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "salvar_executavel" && args == "ss" { rt(e, m, "__executavel"); retorne "b"; }
     se nome == "sistema.pid" && args == "" { rt(e, m, "__pid"); retorne "i"; }
     se nome == "sistema.milisegundos" && args == "" { rt(e, m, "__milis"); retorne "i"; }
+    se nome == "sistema.microssegundos" && args == "" { rt(e, m, "__micros"); retorne "i"; }
+    se nome == "sistema.criar_dados" && args == "ss" { rt(e, m, "__criar"); retorne "b"; }
     se nome == "indice_de" && args == "ss" { rt(e, m, "__indice"); retorne "i"; }
     se nome == "comeca_com" && args == "ss" { rt(e, m, "__prefixo"); retorne "b"; }
     se nome == "termina_com" && args == "ss" { rt(e, m, "__sufixo"); retorne "b"; }
@@ -88,6 +90,8 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
     exigir(e, m, "(");
     let imp: Booleano = nome == "imprimir" || nome == "print";
     se interno(nome) && ult(m, 8) >= ult(m, 10) { erro(e, m, "nome reservado ao runtime"); }
+    se nome == "saltar" && buscar(ts(e,1),nome) < 0 { retorne chamar_salto(e,m,vars); }
+    se nome == "jato_em" && buscar(ts(e,1),nome) < 0 { retorne j_chamada(e,m,vars); }
     se nome == "inversa" || nome == "residuo" || nome == "multiplicidade" || nome == "recompor" {
         se buscar(ts(e, 1), nome) < 0 { retorne consulta_finita(e, m, vars, nome); }
     }

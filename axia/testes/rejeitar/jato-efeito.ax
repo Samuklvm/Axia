@@ -1,0 +1,2 @@
+@jato fn f(x: Real) -> Real { imprimir(x); retorne x; }
+fn main() {}

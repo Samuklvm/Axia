@@ -1,0 +1,35 @@
+@jato
+fn campo(x: Real, y: Real) -> Real {
+    let lixo = x*y*y*y;
+    let u = x*x + y;
+    retorne u*(x*x + y) + 0.5*y*y - x;
+}
+@jato
+fn quatro(a: Real, b: Real, c: Real, d: Real) -> Real {
+    retorne a*b*c*d + 0.5 * a*a - d;
+}
+@jato
+fn fixa(x: Real) -> Real { retorne -3; }
+fn principais() {
+    let v = [0.0,0.0,0.0,0.0,0.0,0.0];
+    para i em intervalo(-16,17) {
+        para k em intervalo(-16,17) {
+            let x = f64(i)*0.25;
+            let y = f64(k)*0.25;
+            let u = x*x + y;
+            jato_em(campo,v,x,y);
+            afirmar(lista_obter(v,0) == campo(x,y) && campo(x,y) == u*u + 0.5*y*y - x, "valor");
+            afirmar(lista_obter(v,1) == 4*x*u - 1 && lista_obter(v,2) == 2*u + y, "gradiente");
+            afirmar(lista_obter(v,3) == 12*x*x + 4*y && lista_obter(v,4) == 4*x && lista_obter(v,5) == 3, "Hessiana");
+        }
+    }
+    let u = [0.0,0.0,0.0];
+    jato_em(fixa,u,10.0);
+    afirmar(lista_obter(u,0) == -3 && lista_obter(u,1) == 0 && lista_obter(u,2) == 0, "constante");
+    let matriz: Lista[Real] = [];
+    para i em intervalo(0,15) { lista_adicionar(matriz,0.0); }
+    jato_em(quatro,matriz,2.0,3.0,5.0,7.0);
+    let ref = [205,107,70,42,29,1,35,21,15,0,14,10,0,6,0];
+    para i em intervalo(0,15) { afirmar(lista_obter(matriz,i)==lista_obter(ref,i),"mista"); }
+    imprimir("AXIA-OK");
+}

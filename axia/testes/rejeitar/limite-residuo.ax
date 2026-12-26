@@ -1,0 +1,3 @@
+@observacao(7) @residuo_max(1)
+fn fase(x: Inteiro) -> Inteiro { retorne x%3; }
+fn main() {}
