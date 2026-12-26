@@ -3,6 +3,7 @@ importar formato;
 importar estado;
 importar leitura;
 importar alvo;
+importar reais;
 importar expressoes;
 importar comandos;
 
@@ -20,6 +21,7 @@ fn compilar(arq: Texto, windows: Booleano) -> Texto {
     an(m, 1, 0);
     an(m, 10, 0);
     lex(e, m, "rt/base.ax", embutir_ax("rt/base.ax"));
+    lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
     se windows {
         an(m, 9, 1);

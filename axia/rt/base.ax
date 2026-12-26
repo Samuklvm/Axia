@@ -157,8 +157,23 @@ fn __erro(s: Inteiro) -> Unit {
 fn __achar(s: Inteiro, parte: Inteiro, de: Inteiro) -> Inteiro {
     mut i: Inteiro = de;
     let n: Inteiro = __ld(parte);
-    enquanto i + n <= __ld(s) {
-        se __same(s + 8 + i, parte + 8, n) != 0 { retorne i; }
+    se n == 0 { retorne i; }
+    let ultimo: Inteiro = __ld(s) - n;
+    let p: Inteiro = s + 8;
+    let q: Inteiro = parte + 8;
+    // Comparar em blocos sem ler alem do fim, mesmo com NUL no texto.
+    se n >= 4 && n <= 8 {
+        let a: Inteiro = __u32(q);
+        let b: Inteiro = __u32(q + n - 4);
+        enquanto i <= ultimo {
+            se __u32(p + i) == a && __u32(p + i + n - 4) == b { retorne i; }
+            i = i + 1;
+        }
+        retorne -1;
+    }
+    let inicial: Inteiro = __byte(q);
+    enquanto i <= ultimo {
+        se __byte(p + i) == inicial && (n == 1 || __same(p + i, q, n) != 0) { retorne i; }
         i = i + 1;
     }
     retorne -1;
@@ -194,7 +209,8 @@ fn __dividir(s: Inteiro, p: Inteiro) -> Inteiro {
     }
     retorne __adicionar(out, __corte(s, i, __ld(s)));
 }
-// Duas passagens e uma alocacao, mesmo com milhares de substituicoes.
+// Se a expansao maxima couber em 2x a entrada, preencher em uma passagem.
+// Para expansoes maiores, contar as ocorrencias antes de reservar memoria.
 fn __trocar(s: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
     let n: Inteiro = __ld(s);
     let na: Inteiro = __ld(a);
@@ -203,14 +219,21 @@ fn __trocar(s: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
     mut j: Inteiro = __achar(s, a, 0);
     se j < 0 { retorne s; }
     mut tam: Inteiro = n;
-    enquanto j >= 0 {
-        tam = tam + nb - na;
-        j = __achar(s, a, j + na);
+    se nb > na {
+        let adicional: Inteiro = (n / na) * (nb - na);
+        se adicional <= n && n + adicional <= 1073741815 {
+            tam = n + adicional;
+        } senao {
+            enquanto j >= 0 {
+                tam = tam + nb - na;
+                j = __achar(s, a, j + na);
+            }
+            j = __achar(s, a, 0);
+        }
     }
     let out: Inteiro = __novo(tam);
     mut dst: Inteiro = out + 8;
     mut i: Inteiro = 0;
-    j = __achar(s, a, 0);
     enquanto j >= 0 {
         __copy(dst, s + 8 + i, j - i);
         dst = dst + j - i;
@@ -220,6 +243,9 @@ fn __trocar(s: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
         j = __achar(s, a, i);
     }
     __copy(dst, s + 8 + i, n - i);
+    let fim: Inteiro = dst + n - i;
+    __put(fim, 0);
+    __st(out, fim - out - 8);
     retorne out;
 }
 fn __afirmar(b: Inteiro, msg: Inteiro) -> Unit {

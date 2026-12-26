@@ -1,0 +1,59 @@
+fn __para_int(x: f64) -> Inteiro {
+    let limite = f64(-9223372036854775808);
+    se !(x >= limite && x < -limite) { __erro(__ptr("real fora da faixa i64")); }
+    retorne __truncar(x);
+}
+
+// Gerar ate 12 casas em base 10 com arredondamento para o par mais proximo.
+// 96 bits cobrem os 53 bits da mantissa ate abaixo de meia unidade na 12a casa.
+fn __fixo(x: f64, casas: Inteiro) -> Inteiro {
+    mut n = casas;
+    se n < 0 { n = 0; }
+    se n > 12 { n = 12; }
+    let negativo = __bits(x) < 0;
+    mut v = x;
+    se negativo { v = -x; }
+    se x == f64(-9223372036854775808) {
+        let menor = __ptr("-9223372036854775808");
+        se n == 0 { retorne menor; }
+        retorne __cat(menor, __corte(__ptr(".000000000000"), 0, n + 1));
+    }
+    mut parte = __para_int(v);
+    let base = 4294967296;
+    let a = (v - f64(parte)) * base;
+    mut hi = __truncar(a);
+    let b = (a - f64(hi)) * base;
+    mut meio = __truncar(b);
+    mut lo = __truncar((b - f64(meio)) * base);
+    mut resto = 0;
+    mut dez = 1;
+    para i em intervalo(0, n) {
+        lo = lo * 10;
+        meio = meio * 10 + lo / base;
+        hi = hi * 10 + meio / base;
+        lo = lo % base;
+        meio = meio % base;
+        resto = resto * 10 + hi / base;
+        hi = hi % base;
+        dez = dez * 10;
+    }
+    mut impar = resto % 2 == 1;
+    se n == 0 { impar = parte % 2 == 1; }
+    se hi > 2147483648 || (hi == 2147483648 && (meio != 0 || lo != 0 || impar)) {
+        resto = resto + 1;
+        se resto == dez { parte = parte + 1; resto = 0; }
+    }
+    mut out = __decimal(parte);
+    se negativo { out = __cat(__ptr("-"), out); }
+    se n == 0 { retorne out; }
+    let frac = __decimal(dez + resto);
+    __put(frac + 8, 46);
+    retorne __cat(out, frac);
+}
+fn __real_texto(x: f64) -> Inteiro {
+    let s = __fixo(x, 9);
+    mut fim = __ld(s);
+    enquanto __byte(s + 7 + fim) == 48 { fim = fim - 1; }
+    se __byte(s + 7 + fim) == 46 { fim = fim - 1; }
+    retorne __corte(s, 0, fim);
+}

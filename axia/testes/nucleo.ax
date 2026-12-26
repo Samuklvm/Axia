@@ -44,6 +44,10 @@ fn principais() -> Unit {
     afirmar(subtexto(s, 0, 6) == "ação" && termina_com(s, "fim"), "corte");
     afirmar(!comeca_com("a", "aa") && !termina_com("b", "ab"), "texto curto");
     afirmar(substituir("a:a:", "a", "xy") == "xy:xy:", "troca");
+    afirmar(substituir("abcabcdabcd", "abcd", "X") == "abcXX", "encolher");
+    afirmar(substituir("1234567", "1234567", "X") == "X", "sobreposicao interna");
+    afirmar(substituir("abc", "b", "12345678") == "a12345678c", "crescer");
+    afirmar(substituir("x", "", "y") == "x" && substituir("abc", "abc", "") == "", "vazio");
     afirmar(lista_tamanho(dividir("a:a:", ":")) == 3, "dividir");
     afirmar(json_obj("a", "b\n") == "{\"a\":\"b\\n\"}", "json");
     afirmar(json_escapar(caractere_codigo(0)) == "\"\\u0000\"", "json controle");

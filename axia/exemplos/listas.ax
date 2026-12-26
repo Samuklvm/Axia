@@ -1,0 +1,7 @@
+fn principais() -> Unit {
+    mut xs: Lista[Inteiro] = [];
+    para i em intervalo(0, 300000) { lista_adicionar(xs, i); }
+    mut total: Inteiro = 0;
+    para x em xs { total = total + x; }
+    imprimir(total);
+}

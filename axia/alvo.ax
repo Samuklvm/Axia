@@ -64,6 +64,8 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se subtexto(nome, 0, 6) == "__win_" {
         chamar_win(e, m, subtexto(nome, 6, tamanho_texto(nome)), n);
     }
+    senao se nome == "__truncar" && args == "r" { op(e, m, "5866480f6ec0f2480f2cc0"); }
+    senao se nome == "__bits" && args == "r" { op(e, m, "58"); }
     senao se nome == "__u32" && n == 1 { op(e, m, "588b00"); }
     senao se nome == "__w32" && n == 2 { op(e, m, "58598901"); }
     senao se nome == "__xor32" && n == 2 { op(e, m, "595831c8"); }
@@ -87,6 +89,7 @@ fn como_texto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Uni
     se t == "s" { retorne; }
     op(e, m, "50");
     se t == "i" { rt(e, m, "__decimal"); }
+    senao se t == "r" { rt(e, m, "__real_texto"); }
     senao se t == "b" { rt(e, m, "__logico"); }
     senao { erro(e, m, "esperado valor imprimivel"); }
 }
@@ -94,8 +97,10 @@ fn como_texto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Uni
 fn inicio(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], principal: Inteiro) -> Unit {
     se txt(e, 3, principal) != "" { falhar("a entrada deve ter zero parametros"); }
     op(e, m, "4989e74531ed4531f6");
-    rt(e, m, "__iniciar");
-    op(e, m, "4989c7");
+    se buscar(ts(e, 0), "argumentos") >= 0 {
+        rt(e, m, "__iniciar");
+        op(e, m, "4989c7");
+    }
     chamar(e, m, principal);
     let t: Texto = txt(e, 2, principal);
     se t != "u" {

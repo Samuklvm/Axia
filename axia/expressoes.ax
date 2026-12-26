@@ -28,6 +28,16 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         como_texto(e, m, args);
         retorne "s";
     }
+    se nome == "inteiro" && args == "r" { rt(e, m, "__para_int"); retorne "i"; }
+    se (nome == "f64" || nome == "real") && (args == "i" || args == "r") {
+        op(e, m, "58");
+        se args == "i" { para_real(e, m); }
+        retorne "r";
+    }
+    se (nome == "formatar_f64" || nome == "formatar_real") && args == "ri" {
+        rt(e, m, "__fixo");
+        retorne "s";
+    }
     se nome == "inteiro" && args == "s" { rt(e, m, "__inteiro"); retorne "i"; }
     se nome == "inteiro" && (args == "i" || args == "b") { op(e, m, "58"); retorne "i"; }
     se nome == "lista_tamanho" && tamanho_texto(args) == 1 {
@@ -122,6 +132,7 @@ fn primaria(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]
     se digito(c) {
         let v: Inteiro = inteiro(t);
         se texto(v) != t { erro(e, m, "literal inteiro fora da faixa ou com zero inicial"); }
+        se aceitar(e, m, ".") { literal_real(e, m, t); retorne "r"; }
         carregar(e, m, v);
         retorne "i";
     }
@@ -140,6 +151,7 @@ fn primaria(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]
             retorne "i";
         }
         let tipo: Texto = primaria(e, m, vars);
+        se t == "-" && tipo == "r" { op(e, m, "480fbaf83f"); retorne tipo; }
         se t == "-" { compativel(e, m, "i", tipo); op(e, m, "48f7d8"); }
         senao { compativel(e, m, "b", tipo); op(e, m, "4883f001"); }
         retorne tipo;
@@ -184,6 +196,7 @@ fn prioridade(t: Texto) -> Inteiro {
     retorne 0;
 }
 fn binario(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, a: Texto, b: Texto) -> Texto {
+    se a == "r" || b == "r" { retorne calculo_real(e, m, t, a, b); }
     compativel(e, m, a, b);
     se a == "s" {
         op(e, m, "50");
@@ -249,7 +262,8 @@ fn comparar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Texto
 fn imediato(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, prec: Inteiro) -> Texto {
     let s: Texto = tok(e, m);
     se !digito(codigo_caractere(s, 0)) || tamanho_texto(s) > 9 { retorne ""; }
-    se prioridade(txt(e, 0, pos(m) + 1)) > prec { retorne ""; }
+    let seguinte = txt(e, 0, pos(m) + 1);
+    se seguinte == "." || prioridade(seguinte) > prec { retorne ""; }
     let v: Inteiro = inteiro(s);
     se texto(v) != s { retorne ""; }
     se (t == "/" || t == "%") && v == 0 { retorne ""; }

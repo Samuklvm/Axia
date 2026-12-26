@@ -1,0 +1,6 @@
+fn principais() -> Unit {
+    mut s: Texto = "caminho:axia/nucleo/axia;";
+    para i em intervalo(0, 15) { s = s + s; }
+    let saida = substituir(s, "axia", "texto");
+    imprimir(tamanho_texto(saida), subtexto(saida, 0, 27));
+}

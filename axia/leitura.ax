@@ -97,6 +97,7 @@ fn importar_modulo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
 // Um caractere por tipo. Listas homogeneas sao verificadas antes da emissao.
 fn lista_tipo(t: Texto) -> Texto {
     se t == "i" { retorne "I"; }
+    se t == "r" { retorne "R"; }
     se t == "s" { retorne "S"; }
     se t == "b" { retorne "B"; }
     se t == "I" { retorne "N"; }
@@ -106,6 +107,7 @@ fn lista_tipo(t: Texto) -> Texto {
 }
 fn elemento(t: Texto) -> Texto {
     se t == "I" { retorne "i"; }
+    se t == "R" { retorne "r"; }
     se t == "S" { retorne "s"; }
     se t == "B" { retorne "b"; }
     se t == "N" { retorne "I"; }
@@ -116,6 +118,7 @@ fn elemento(t: Texto) -> Texto {
 fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     let t: Texto = ident(e, m);
     se t == "Inteiro" || t == "i64" || t == "Natural" { retorne "i"; }
+    se t == "f64" || t == "Real" { retorne "r"; }
     se t == "Texto" { retorne "s"; }
     se t == "Unit" { retorne "u"; }
     se t == "Booleano" { retorne "b"; }
@@ -135,7 +138,7 @@ fn compativel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Texto, b: Tex
         para i em intervalo(0, tamanho_texto(a)) {
             let esperado: Texto = subtexto(a, i, i + 1);
             let recebido: Texto = subtexto(b, i, i + 1);
-            se esperado != recebido && (recebido != "?" || !contem("ISNTB", esperado)) {
+            se esperado != recebido && (recebido != "?" || !contem("ISNTBR", esperado)) {
                 erro(e, m, "tipo esperado " + a + ", recebido " + b);
             }
         }

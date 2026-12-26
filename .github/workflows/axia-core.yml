@@ -49,7 +49,7 @@ jobs:
           Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
           Compare-Axia "$out/linux" $linux
           Compare-Axia "$out/windows.exe" $windows
-          foreach ($name in 'nucleo', 'resumo', 'ingles') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -71,9 +71,15 @@ jobs:
             & "$out/$($f.BaseName).exe"
             if ($LASTEXITCODE -ne 0) { throw "Exemplo falhou em $f" }
           }
-          foreach ($name in 'carga', 'sequencia') {
+          $cases = @{
+            carga = '377848'
+            sequencia = '2178309'
+            listas = '44999850000'
+            texto = '884736 caminho:texto/nucleo/texto;'
+          }
+          foreach ($name in $cases.Keys) {
             Build-Axia $ax "axia/exemplos/$name.ax" "$out/$name.exe"
             $value = & "$out/$name.exe"
-            $expected = if ($name -eq 'carga') { '377848' } else { '2178309' }
+            $expected = $cases[$name]
             if ($LASTEXITCODE -ne 0 -or $value -cne $expected) { throw "Resultado errado em $name" }
           }
