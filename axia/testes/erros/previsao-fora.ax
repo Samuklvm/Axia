@@ -1,0 +1,5 @@
+@reversivel(8)
+fn giro(x: Inteiro) -> Inteiro { retorne (x+1)%8; }
+@observacao(8) @previsao(giro)
+fn zero(x: Inteiro) -> Inteiro { retorne 0; }
+fn main() { imprimir(saida_de(zero,1)); }

@@ -164,12 +164,13 @@ fn catalogar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
             enquanto aceitar(e, m, "@") {
                 let anot: Texto = ident(e, m);
                 se anot == "no_mul" || anot == "mul_zero" { restrito = 1; }
-                senao se anot == "orbita" || anot == "quociente" {
+                senao se anot == "orbita" || anot == "quociente" || anot == "previsao" {
                     se trajetoria != "" { erro(e,m,"orbita repetida"); }
                     trajetoria = "@";
-                    se anot == "quociente" {
+                    se anot == "quociente" || anot == "previsao" {
                         exigir(e,m,"(");
                         trajetoria = ident(e,m);
+                        se anot == "previsao" { trajetoria = "#" + trajetoria; }
                         exigir(e,m,")");
                     }
                 }

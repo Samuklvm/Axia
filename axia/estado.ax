@@ -1,6 +1,7 @@
 // Colunas de texto: 0 tokens, 1 nomes, 2 retornos, 3 assinaturas, 4 codigo,
 // 5 constantes, 6 mapas finitos, 7 modulos, 8 arquivos, 9 relatorio.
 // 10 passo associado, 11 indice de ciclos, 12 teto de residuo, 13 rotulo do jato.
+// 14 codificador do estado preditivo, 15 leitura da observacao original.
 // Colunas numericas: 0 cursor, 1 offsets, 2 referencias, 3 rotulos de funcoes,
 // 4 corpos, 5 parametros, 6 rotulos dos textos, 7 quadros, 8 funcao atual,
 // 9 plataforma, 10 limite interno, 11 fila do runtime, 12 dominio,

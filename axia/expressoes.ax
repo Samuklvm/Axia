@@ -91,6 +91,7 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
     let imp: Booleano = nome == "imprimir" || nome == "print";
     se interno(nome) && ult(m, 8) >= ult(m, 10) { erro(e, m, "nome reservado ao runtime"); }
     se nome == "saltar" && buscar(ts(e,1),nome) < 0 { retorne chamar_salto(e,m,vars); }
+    se (nome == "estado_de" || nome == "saida_de") && buscar(ts(e,1),nome) < 0 { retorne chamar_previsao(e,m,vars,nome); }
     se nome == "jato_em" && buscar(ts(e,1),nome) < 0 { retorne j_chamada(e,m,vars); }
     se nome == "inversa" || nome == "residuo" || nome == "multiplicidade" || nome == "recompor" {
         se buscar(ts(e, 1), nome) < 0 { retorne consulta_finita(e, m, vars, nome); }

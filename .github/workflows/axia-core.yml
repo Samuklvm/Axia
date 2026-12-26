@@ -71,7 +71,7 @@ jobs:
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
-          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes') {
+          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao') {
             $source = "axia/matematica/$name.ax"
             $report = @(& $ax audit $source)
             if ($LASTEXITCODE -ne 0) { throw "Auditoria de $name falhou" }
