@@ -140,3 +140,32 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [testes/](testes/) | Casos válidos, rejeição de fontes e erros de execução |
 
 Consulte as [medições históricas da versão 0.1.0](MEDIDAS.md) e os [testes de recompilação nos dois sistemas](https://github.com/Samuklvm/Axia/actions/workflows/axia-core.yml).
+
+### Regressões entre caminhos de execução
+
+O workflow Core também roda em pull requests para `main`, antes da integração.
+A matriz nativa continua validando os quatro alvos sem dependências externas.
+Uma tarefa adicional em Windows e Linux x64 compara cinco caminhos de execução
+(`axia_lang run`, Core recompilado, Stage0 Python, Stage0 C99 e Stage2) com um
+oráculo independente, em vez de apenas comparar os compiladores entre si.
+
+A bateria verifica 289 pares de inteiros (incluindo negativos e zero), recursão,
+listas, texto UTF-8, divisão exata e as fronteiras de divisão inteira, resto e
+tamanho de texto, incluindo divisão por zero. Divergências já conhecidas do legado
+são registradas como tais e não contam como paridade. Uma divergência inédita ou
+uma violação do contrato do Core falha o teste. A validação usa Python e Zig apenas
+para executar as ferramentas de compatibilidade, não para compilar o Core.
+
+Para reproduzir em Windows/Linux x64 a partir da raiz do repositório (Python 3.12):
+
+```sh
+python -m pip install numpy==2.3.5 ziglang==0.17.1
+python scripts/check_execution_parity.py
+```
+
+As divergências de referência são explícitas no script: a divisão inteira,
+o resto negativo e o comprimento UTF-8 diferem no interpretador legado; a divisão
+por zero retorna zero nos compiladores C99 legados, em vez de falhar como no Core.
+O teste aceita a correção dessas divergências sem exigir que o código antigo
+permaneça incorreto. Isso não prova equivalência de toda a linguagem, nem mede
+desempenho.

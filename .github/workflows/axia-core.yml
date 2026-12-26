@@ -3,6 +3,8 @@ name: Axia Core x64 e ARM64
 on:
   push:
     branches: ["main", "autonomia/**", "entrega/axia-core-v0.1.0"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -126,6 +128,33 @@ jobs:
             $expected = $cases[$name]
             if ($LASTEXITCODE -ne 0 -or $value -cne $expected) { throw "Resultado errado em $name" }
           }
+
+  paridade:
+    name: Paridade interpretador e compiladores (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+      ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/axia-zig-global
+      ZIG_LOCAL_CACHE_DIR: ${{ runner.temp }}/axia-zig-local
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências apenas da validação legada
+        run: python -m pip install numpy==2.3.5 ziglang==0.17.1
+      - name: Comparar resultados com oráculo independente
+        run: python scripts/check_execution_parity.py
 
   pacotes:
     needs: core
