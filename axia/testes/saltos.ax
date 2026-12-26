@@ -1,0 +1,58 @@
+// Mesma transicao da bancada escrita de outro modo. A decisao usa a tabela.
+@orbita @reversivel(4096)
+fn longo(x: Inteiro) -> Inteiro { retorne (4101*x+4097)%4096; }
+@orbita @reversivel(16)
+fn dois(x: Inteiro) -> Inteiro { retorne (x+8)%16; }
+@orbita @reversivel(32)
+fn varios(x: Inteiro) -> Inteiro { retorne (5*x+2)%32; }
+@orbita @reversivel(8)
+fn oito(x: Inteiro) -> Inteiro { retorne (x+3)%8; }
+// Periodo dois mas a regra inferida de 0 e 1 falha em 2.
+@orbita @reversivel(8)
+fn irregular(x: Inteiro) -> Inteiro { retorne (x+4*((x/2)%2))%8; }
+@orbita @reversivel(64)
+fn identidade(x: Inteiro) -> Inteiro { retorne x; }
+@orbita @reversivel(17)
+fn primo(x: Inteiro) -> Inteiro { retorne (x+1)%17; }
+
+fn anotar(log: Lista[Inteiro], v: Inteiro) -> Inteiro {
+    lista_adicionar(log,v);
+    retorne v;
+}
+fn main() {
+    let log: Lista[Inteiro] = [];
+    afirmar(saltar(oito,anotar(log,5),anotar(log,3))==6,"efeitos");
+    afirmar(lista_tamanho(log)==2 && lista_obter(log,0)==5 && lista_obter(log,1)==3,"ordem");
+    afirmar(saltar(oito,anotar(log,1),-2)==3 && lista_tamanho(log)==3,"avaliar uma vez");
+    afirmar(saltar(oito,0,1+2*3)==5 && saltar(oito,0,-1+3)==6,"distancia composta");
+    afirmar(saltar(oito,saltar(oito,2,4),-4)==2,"salto aninhado");
+
+    let menor = -9223372036854775808;
+    let maior = 9223372036854775807;
+    para x em intervalo(0,4096) {
+        afirmar(saltar(longo,x,-9223372036854775808)==x && saltar(longo,x,menor)==x,"minimo");
+        afirmar(saltar(longo,x,9223372036854775807)==inversa(longo,x),"maximo literal");
+        afirmar(saltar(longo,x,maior)==inversa(longo,x),"maximo variavel");
+        afirmar(saltar(longo,x,4095)==inversa(longo,x) && saltar(longo,x,0)==x,"bordas");
+        afirmar(saltar(longo,x,127)==saltar(longo,x,63+64),"duas partes");
+        afirmar(saltar(longo,x,-127)==saltar(longo,x,-63-64),"duas partes negativas");
+    }
+    para k em intervalo(-65,66) {
+        para x em intervalo(0,8) {
+            mut y = x;
+            se k%2!=0 { y=irregular(x); }
+            afirmar(saltar(irregular,x,k)==y,"nao afim");
+            afirmar(saltar(oito,x,k)==(x+3*k+256)%8,"base assimetrica");
+        }
+        para x em intervalo(0,16) {
+            afirmar(saltar(dois,x,k)==(x+8*k+1040)%16,"periodo dois");
+        }
+        para x em intervalo(0,32) {
+            mut y = x;
+            para i em intervalo(0,(k%32+32)%32) { y=(5*y+2)%32; }
+            afirmar(saltar(varios,x,k)==y,"periodo menor que dominio");
+        }
+        afirmar(saltar(identidade,42,k)==42 && saltar(primo,7,k)==(7+k+85)%17,"geral");
+    }
+    imprimir("AXIA-OK");
+}

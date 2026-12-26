@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.4.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.5.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,8 +64,9 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.4.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.5.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
+            if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             $sweep = @($rows -match ' [0-6]/6 [0-9]+$')
             if ($sweep.Count -ne 9) { throw 'Faltam distâncias' }
             $sums = 204724528,204747920,204769744,204746320,204611408,204751184,204744016,204750160,204746064
@@ -80,7 +81,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }

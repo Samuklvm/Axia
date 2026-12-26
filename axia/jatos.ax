@@ -119,7 +119,6 @@ fn j_parcial(g: Lista[Lista[Inteiro]], raiz: Inteiro, eixo: Inteiro) -> Inteiro 
 // no ultimo uso ja pode receber o resultado da mesma instrucao.
 fn j_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], acao: Texto, slot: Inteiro) -> Unit {
     se slot < 0 { falhar("dependencia sem slot no jato"); }
-    se arm(m) { arm_operando(e,m,acao,slot); retorne; }
     mut instr = "f20f10";
     se acao=="somar" { instr="f20f58"; }
     se acao=="subtrair" { instr="f20f5c"; }
@@ -180,19 +179,21 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
             let t = num(g,i,0);
             let a = num(g,i,1);
             let b = num(g,i,2);
-            se t == 0 {
+            let dest = lista_obter(posicoes,i);
+            mut rd = 0;
+            se arm(m) { rd=arm_no_jato(e,m,posicoes,dest,t,a,b,aridade); }
+            senao se t == 0 {
                 carregar(e,m,a);
-                instr(e, m, "f2480f2ac0", "0000629e");
+                op(e,m,"f2480f2ac0");
                 se b != 1 {
                     carregar(e,m,b);
-                    instr(e, m, "f2480f2ac8f20f5ec1", "0100629e0018611e");
+                    op(e,m,"f2480f2ac8f20f5ec1");
                 }
             } senao se t == 1 {
-                se arm(m) { emitir(e,m,b32(4248830880+2048*(aridade-a))); }
-                senao { emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a))); }
+                emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a)));
             } senao {
                 j_operando(e,m,"ler",lista_obter(posicoes,a));
-                se t == 2 { instr(e, m, "66480f7ec0480fbaf83f66480f6ec0", "0040611e"); }
+                se t == 2 { op(e,m,"66480f7ec0480fbaf83f66480f6ec0"); }
                 senao {
                     let db = lista_obter(posicoes,b);
                     se t == 3 { j_operando(e,m,"somar",db); }
@@ -200,19 +201,16 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
                     senao { j_operando(e,m,"multiplicar",db); }
                 }
             }
-            let dest = lista_obter(posicoes,i);
-            se arm(m) {
-                se dest>=22 { arm_endereco(e,m,-8*(dest-21)); op(e,m,"200100fd"); }
-                senao se dest>=0 { emitir(e,m,b32(509624320+arm_reg_jato(dest))); }
-            } senao se dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
-            senao se dest >= 0 { emitir(e,m,hx("660f28") + b8(208+8*dest)); }
+            se !arm(m) && dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
+            senao se !arm(m) && dest >= 0 { emitir(e,m,hx("660f28") + b8(208+8*dest)); }
             // Os argumentos ja estao copiados na pilha. Gravar na ultima
             // forma calculada dispensa manter as saidas vivas ate o retorno.
             para j em intervalo(0,lista_tamanho(saidas)) {
                 se lista_obter(saidas,j)==i {
-                    se lista_tamanho(saidas)>1 && arm(m) { emitir(e,m,b32(4244635712+j*1024)); }
+                    se lista_tamanho(saidas)>1 && arm(m) { emitir(e,m,b32(4244635712+j*1024+rd)); }
                     senao se lista_tamanho(saidas)>1 { emitir(e,m,hx("f20f1142") + b8(8*j)); }
-                    senao { instr(e, m, "66480f7ec0", "0000669e"); }
+                    senao se arm(m) { emitir(e,m,b32(2657484800+rd*32)); }
+                    senao { op(e,m,"66480f7ec0"); }
                 }
             }
         }

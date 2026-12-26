@@ -62,20 +62,60 @@ fn arm_relativo(classe: Texto, pc: Inteiro, alvo: Inteiro, pe64: Booleano) -> Te
     retorne antes+b32(base+(delta/4+67108864)%67108864);
 }
 
-// Os jatos usam D0 como acumulador e D2..D7 e D16..D31 como temporarios.
-// D1 recebe um operando de pilha quando todos os registradores estao vivos.
-fn arm_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], acao: Texto, slot: Inteiro) -> Unit {
-    mut r = arm_reg_jato(slot);
-    se slot>=22 {
-        arm_endereco(e,m,-8*(slot-21));
-        emitir(e,m,hx("210140fd"));
-        r = 1;
+// Cada no escreve no proprio destino. D0 e D1 recebem operandos da pilha.
+// As posicoes alocadas usam D2..D7 e D16..D31. Os demais ficam intactos.
+fn arm_fonte_jato(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], slot: Inteiro, tmp: Inteiro) -> Inteiro {
+    se slot<0 { falhar("dependencia sem slot no jato"); }
+    se slot<22 { retorne arm_reg_jato(slot); }
+    arm_endereco(e,m,-8*(slot-21));
+    emitir(e,m,b32(4248830240+tmp));
+    retorne tmp;
+}
+
+// FMOV imediato representa exatamente (16+f)*2^(i-7), com f=0..15 e
+// i=0..7. Decidir em inteiros. O parser limita a e b a 15 digitos.
+fn arm_fracao_jato(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Inteiro, b: Inteiro, rd: Inteiro) -> Unit {
+    se a==0 { emitir(e,m,b32(2657551328+rd)); retorne; }
+    let nume = 128*a;
+    mut den = b;
+    mut i = 0;
+    enquanto i<7 && nume>=32*den { den=den*2; i=i+1; }
+    se nume>=16*den && nume<32*den && nume%den==0 {
+        let imm = ((i+4)%8)*16+nume/den-16;
+        emitir(e,m,b32(509612032+8192*imm+rd));
+        retorne;
     }
-    se acao=="ler" { emitir(e,m,b32(509624320+r*32)); }
-    senao se acao=="somar" { emitir(e,m,b32(509618176+r*65536)); }
-    senao se acao=="subtrair" { emitir(e,m,b32(509622272+r*65536)); }
-    senao se acao=="multiplicar" { emitir(e,m,b32(509609984+r*65536)); }
-    senao { falhar("operacao real ARM64 desconhecida"); }
+    // Preservar a conversao seguida da divisao para as demais fracoes.
+    carregar(e,m,a);
+    emitir(e,m,b32(2657222656+rd));
+    se b!=1 {
+        carregar(e,m,b);
+        op(e,m,"0100629e");
+        emitir(e,m,b32(509679616+32*rd+rd));
+    }
+}
+
+fn arm_no_jato(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], posicoes: Lista[Inteiro],
+    dest: Inteiro, t: Inteiro, a: Inteiro, b: Inteiro, aridade: Inteiro) -> Inteiro {
+    mut rd = 0;
+    se dest>=0 && dest<22 { rd=arm_reg_jato(dest); }
+    se t==0 { arm_fracao_jato(e,m,a,b,rd); }
+    senao se t==1 { emitir(e,m,b32(4248830880+2048*(aridade-a)+rd)); }
+    senao {
+        let rn = arm_fonte_jato(e,m,lista_obter(posicoes,a),0);
+        mut codigo = 509689856;
+        se t!=2 {
+            let rm = arm_fonte_jato(e,m,lista_obter(posicoes,b),1);
+            se t==3 { codigo=509618176; }
+            senao se t==4 { codigo=509622272; }
+            senao se t==5 { codigo=509609984; }
+            senao { falhar("operacao real ARM64 desconhecida"); }
+            codigo = codigo+65536*rm;
+        }
+        emitir(e,m,b32(codigo+32*rn+rd));
+    }
+    se dest>=22 { arm_endereco(e,m,-8*(dest-21)); op(e,m,"200100fd"); }
+    retorne rd;
 }
 
 // ABI do Windows ARM64 para as APIs inteiras e ponteiros do Core.

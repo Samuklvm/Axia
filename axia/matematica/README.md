@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.4.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.5.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -85,6 +85,28 @@ A primeira linha imprime `0 1` e a segunda imprime `4095`. Começando em 0 e em 
 O passo deve ser reversível no mesmo domínio. Os saltos aceitam todo o intervalo i64, inclusive o menor inteiro. Rótulos ausentes e índices fora da faixa produzem erro. Os códigos preditivos são internos à função compilada. Não misture códigos de funções ou versões distintas. Eles têm tipo `Inteiro` e o Core confere apenas o domínio em execução.
 
 O contrato opcional `@residuo_max(b)` aceita de 0 a 12. Ele limita a largura fixa do posto necessário para recuperar a entrada a partir da **saída original**. Um estado preditivo preserva o futuro observável. Para recuperar cada detalhe da entrada, use também o posto correspondente à saída original. A auditoria separa o custo lógico em bits do custo das tabelas em bytes.
+
+## Saltos afins
+
+Considere uma máquina de 4.096 estados que avança pela regra $F(x)=(5x+1) \bmod 4096$. Um segundo passo leva a $25x+6$ no mesmo domínio. O Core usa essa propriedade de composição para calcular saltos maiores.
+
+```axia
+@orbita @reversivel(4096)
+fn mover(x: Inteiro) -> Inteiro { retorne (5*x+1)%4096; }
+
+fn main() {
+    let k = 4098;
+    imprimir(saltar(mover,3,2));
+    imprimir(saltar(mover,3,k));
+    imprimir(saltar(mover,81,-2));
+}
+```
+
+O programa imprime `81`, `81` e `3`, cada um em sua linha. Com uma distância literal, o Core incorpora os coeficientes ao código. Com uma variável, divide a distância pelo tamanho de um bloco e combina os coeficientes do bloco e do resto. Nos dois casos, o estado precisa pertencer ao domínio, mesmo para distância zero.
+
+Rode `axia audit matematica/bancada.ax` na pasta do Core. Para `mover`, procure `indice_bytes=520 metodo=afim base=64 geral_bytes=32770`. São 64 pares de coeficientes para os restos e 64 para os blocos, mais 8 bytes de cabeçalho. O campo `tabela_bytes` mede separadamente o mapa direto e inverso. A auditoria informa o índice escolhido na compilação. Uma chamada com distância literal dispensa a leitura desse índice.
+
+A especialização exige estados consecutivos a partir de zero, domínio e período que sejam potências de dois, uma regra afim válida para cada estado e um índice menor. A implementação cobre domínios de 4 a 4.096 estados e períodos a partir de 2. Os outros casos continuam usando os ciclos. Veja os [testes](../testes/saltos.ax) e os [dois domínios de rotas](rotas.txt).
 
 ## Escreva um contrato
 

@@ -158,8 +158,17 @@ fn orbita_indice(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, p
             }
         } senao se lista_obter(prox,x) != -1 { erro(e,m,"estado perdido"); }
     }
-    at(e,9,txt(e,1,f) + " orbita estados=" + texto(lista_tamanho(ordem)) + " ciclos=" + texto(ciclos)
-        + " maior_periodo=" + texto(maior) + " indice_bytes=" + texto(tamanho_texto(tab)));
+    let info = txt(e,1,f) + " orbita estados=" + texto(lista_tamanho(ordem)) + " ciclos=" + texto(ciclos)
+        + " maior_periodo=" + texto(maior);
+    se n==lista_tamanho(ordem) {
+        let afim = indice_afim(prox,maior);
+        se afim!="" && tamanho_texto(afim)<tamanho_texto(tab) {
+            at(e,9,info+" indice_bytes="+texto(tamanho_texto(afim))+" metodo=afim base="+texto(ler16(afim,3))
+                +" geral_bytes="+texto(tamanho_texto(tab)));
+            retorne afim;
+        }
+    }
+    at(e,9,info+" indice_bytes="+texto(tamanho_texto(tab)));
     retorne tab;
 }
 
@@ -193,7 +202,9 @@ fn verificar_orbitas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
 fn chamar_salto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {
     let f = buscar(ts(e,1),ident(e,m));
     se f < 0 || txt(e,11,f) == "" { erro(e,m,"saltar exige @orbita, @quociente ou @previsao"); }
-    literal(e,m,txt(e,11,f));
+    let tab = txt(e,11,f);
+    se ler16(tab,0)==0 { chamar_afim(e,m,vars,tab); retorne "i"; }
+    literal(e,m,tab);
     instr(e, m, "50", "e00f1ff8");
     para i em intervalo(0,2) {
         exigir(e,m,",");

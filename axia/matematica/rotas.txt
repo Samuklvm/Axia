@@ -1,8 +1,8 @@
 Contratos finitos | X uniforme | entropias em bits
 passo_micro reversivel N=4096 classes=4096 max=1 bits_fixos=0 H(Y)=12.000000000 H(X|Y)=0.000000000 tabela_bytes=16386
 fase observacao N=4096 classes=16 max=256 bits_fixos=8 H(Y)=4.000000000 H(X|Y)=8.000000000 tabela_bytes=32772
-passo_micro orbita estados=4096 ciclos=1 maior_periodo=4096 indice_bytes=32770
-fase orbita estados=16 ciclos=1 maior_periodo=16 indice_bytes=130
+passo_micro orbita estados=4096 ciclos=1 maior_periodo=4096 indice_bytes=520 metodo=afim base=64 geral_bytes=32770
+fase orbita estados=16 ciclos=1 maior_periodo=16 indice_bytes=40 metodo=afim base=4 geral_bytes=130
 status: OK
 estados 4096 pares 266240 salto 1000000000001
 fase 1 posto_inicial_bits 8
