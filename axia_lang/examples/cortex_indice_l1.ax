@@ -1,0 +1,22 @@
+// Para um índice fixo, prepare uma vez e reutilize em todas as consultas.
+// Para adotar outros vetores, crie outro índice com preparar_indice_l1.
+importar axia.nucleo;
+
+fn principais() -> Unit @ cpu {
+    let cortex = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    // Dados sintéticos com repetições. O exemplo também funciona no instalador sem PyTorch.
+    let nos = carregar_features("exemplo_l1", n=512);
+    let vetores = cortex.codificar_static(nos);
+    let indice = cortex.preparar_indice_l1(vetores);
+    let consultas = gerar_consultas(n=64, seed=2026, base=nos);
+    mut total = 0;
+    para q em consultas {
+        let vetor = cortex.codificar_static(q);
+        let ids = cortex.topk_l1_preparado(vetor, indice, k=10);
+        let esperado = referencia_l1_bruta(vetor, vetores, k=10);
+        afirmar(ids == esperado, "Ordem de vizinhos divergente");
+        total = total + 1;
+    }
+    afirmar(total == 64, "Exemplo incompleto");
+    relatorio("axia_lang_out/indice_l1.json", consultas=total);
+}

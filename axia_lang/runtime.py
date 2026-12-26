@@ -72,6 +72,10 @@ def _load_features(source: str, n: Optional[int] = None) -> np.ndarray:
         from datasets_real import build_axia_full_ast_large
         tree = build_axia_full_ast_large()
         feats = tree.features.detach().cpu().numpy().astype(np.float32)
+    elif source == "exemplo_l1":
+        # O exemplo embarcado roda sem o PyTorch usado para extrair a AST do laboratório.
+        feats = np.random.default_rng(75).uniform(-0.5, 0.5, (512, 32)).astype(np.float32)
+        feats[1::4] = feats[::4]
     else:
         raise AxiaRuntimeError(f"fonte de features desconhecida: {source}")
     if n is not None:
@@ -551,6 +555,27 @@ class CortexRuntime:
             y = self.rt.encode_static(arr.reshape(1, -1))
             return y[0].astype(np.int32)
         return self.rt.encode_static(arr).astype(np.int32)
+
+    def preparar_indice_l1(self, indice: Any) -> Any:
+        try:
+            return self.rt.prepare_topk(indice)
+        except ValueError as exc:
+            raise AxiaRuntimeError(str(exc)) from exc
+
+    def topk_l1_preparado(self, query: Any, indice: Any, k: int = 10) -> List[int]:
+        from axia_topk import PreparedTopK
+        q = np.asarray(query)
+        if not isinstance(indice, PreparedTopK) or q.shape != (32,):
+            raise AxiaRuntimeError("Esperados um vetor Q16 de 32 valores e um IndiceL1")
+        try:
+            ids, _ = indice.search(q[None, :], k)
+        except ValueError as exc:
+            raise AxiaRuntimeError(str(exc)) from exc
+        audit = self.work.audit
+        audit["topk_calls"] = int(audit.get("topk_calls", 0)) + 1
+        audit["topk_preparado"] = int(audit.get("topk_preparado", 0)) + 1
+        audit["last_topk"] = ids[0].tolist()
+        return audit["last_topk"].copy()
 
     def topk_l1_avx2(self, query: Any, indice: Any, k: int = 10) -> List[int]:
         q = np.asarray(query, dtype=np.int32)

@@ -838,6 +838,8 @@ AX_EXPORT int32_t axia_q16_topk_l1_avx2(
 
 // END_NO_MUL_INFERENCE
 
+#include "axia_topk_index.h"
+
 // ============================================================================
 // v6 (run_06): despachante multi-thread NATIVO Win32 (CreateThread /
 // WaitForMultipleObjects) sem GIL + buffers alinhados a cache-line (64 bytes)

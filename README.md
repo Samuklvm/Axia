@@ -132,7 +132,10 @@ axia check mako/app/mako_desktop.ax
 python -m axia_lang forge-local-k31 --plan --profile 72gib --storage-mode split
 python -m axia_lang forge-local-k31 --profile 72gib --storage-mode split --layers 19-23 --ablate off --max-ram-pct 75 --source-index <model.safetensors.index.json>
 
-# 5. Rodar a validação científica EXP-074..081 e a suíte completa isolada (111 arquivos / 446 testes)
+# Exercitar o índice L1 no interpretador com 64 consultas e conferência dos resultados
+python -m axia_lang run axia_lang/examples/cortex_indice_l1.ax
+
+# 5. Rodar a validação científica EXP-074..081 e a suíte completa isolada
 python scripts/run_exp074_081.py
 python scripts/run_all_tests.py
 ```
@@ -145,7 +148,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
-| **`EXP-082`** | Experimental | Busca L1 após oito passos Q16, com filtro em observação | 2.112 consultas sem divergência. A meta de desempenho foi atingida apenas com Zig e AVX2. A busca padrão foi mantida. | [Medições e limites](experimentos/EXP-082-observacao-topk/conclusao.md) |
+| **`EXP-082`** | `v0.7.5` | Índice L1 opcional para consultas repetidas em Q16 v5 e v6 | Tempo em lote 47,7% a 78,5% menor no índice de 2.600 linhas. Sem divergências nos 4 perfis. Com GCC e AVX2, o ganho no índice sem duplicatas ficou em 5,0% a 5,5%. | [Resultados e uso](experimentos/EXP-082-observacao-topk/indice_preparado.md) · [Primeiro filtro](experimentos/EXP-082-observacao-topk/conclusao.md) |
 | **`EXP-078..081`** | `v0.7.5` | `Mako Omni-Evolution G3.5`: 10 domínios cognitivos, `RLCR Brier+Log`, `CyberGym-E2E`, `ProRubric+ArenaRL`, Top-4 `0-MUL`, destilação `Share` e portão `EEVEE` | **4/4 PASS** · `10/10` domínios promovidos · rollback atômico OK · pico **`112,7 MiB`** | [`EXP-081`](experimentos/EXP-081-g35-omni-integration-eevee/resultados/run_01/resultado_exp081_run_01.json) |
 | **`EXP-074..077`** | `v0.7.5` | Codec Zero-Descarte `Axia-ZL0` (`0` MUL, `split1>=1`), auditoria honesta `bpw`, orçamento **`1.511 MiB`** (`207 MiB` KDA residente) + `Shannonic tANS` Vega 7 + 10 `.axed75` | **4/4 PASS** · `0` pesos descartados (`SHA-256` exato) · `R0` bruto `4,2981 bpw` / `R5` alinhado `0,3469 bpw` · `.axed75` `47,64 KiB` (`MDM-OC diff=0`) | [`EXP-074`](experimentos/EXP-074-axia-zl0-wreath-lifting/resultados/run_01/resultado_exp074_run_01.json) · [`EXP-076`](experimentos/EXP-076-kda-ram-shannonic-vega7/resultados/run_01/resultado_exp076_run_01.json) |
 | **`EXP-061..065`** | `v0.7.4` | `Axia Hyper-Forge`: `Zero-Dequant` AVX2+Vega 7 (`>=60×`), `Zero-Temp IORING`, `BitNest Tri-Plane` `0,0 ULP`, permutação `P^T P = I` e canário Kimi `L0..L1` | **5/5 PASS** · `0 B` temp · `0` bits divergentes · `0` router flips | [`EXP-061`](experimentos/EXP-061-hyperforge-zerodequant-60x/resultados/run_01/resultado_exp061_run_01.json) · [`EXP-065`](experimentos/EXP-065-hyperforge-kimi-canary/resultados/run_01/resultado_exp065_run_01.json) |
@@ -170,7 +173,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-081`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-082`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

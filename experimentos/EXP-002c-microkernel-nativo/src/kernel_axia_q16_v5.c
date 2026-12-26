@@ -830,3 +830,5 @@ AX_EXPORT int32_t axia_q16_topk_l1_avx2(
 }
 
 // END_NO_MUL_INFERENCE
+
+#include "axia_topk_index.h"

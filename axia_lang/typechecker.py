@@ -217,6 +217,7 @@ class TypeChecker:
     SLOTS_REGISTRO = ("cortex", "reasoner", "memoria", "codec", "ferramentas")
     NO_MUL_BUILTIN_METHODS = {
         "abrir", "codificar_static", "topk_l1_avx2", "referencia_l1_bruta",
+        "preparar_indice_l1", "topk_l1_preparado",
         "carregar_features", "gerar_consultas", "afirmar", "relatorio", "imprimir",
         "tamanho", "estatisticas", "hash_estado", "proveniencia",
     }
@@ -1933,6 +1934,25 @@ class TypeChecker:
                 return TypeInfo("Tensor", provenance="trusted",
                                 params=[TypeParam(kind="type", type=TypeExpr(
                                     base="Q16", params=[TypeParam(kind="kw", name="d", value=dim)]))])
+            if method == "preparar_indice_l1":
+                if len(pos) != 1 or len(call.args) != 1:
+                    raise AxiaTypeError("cortex.preparar_indice_l1 espera um índice", call)
+                it = self.infer_expr(pos[0], ctx)
+                self._check_topk_geometry(it, it, call)
+                return TypeInfo("IndiceL1", provenance=it.provenance, resources=list(it.resources))
+            if method == "topk_l1_preparado":
+                if len(pos) != 2 or any(a.name not in (None, "k") for a in call.args) or len(call.args) > 3:
+                    raise AxiaTypeError("cortex.topk_l1_preparado espera (query, indice, k=...)", call)
+                qt = self.infer_expr(pos[0], ctx)
+                self._check_topk_geometry(qt, qt, call)
+                it = self.infer_expr(pos[1], ctx)
+                if it.base != "IndiceL1":
+                    raise AxiaTypeError("Use cortex.preparar_indice_l1 antes da busca", call)
+                for a in call.args:
+                    if a.name == "k" and self.infer_expr(a.value, ctx).base != "Inteiro":
+                        raise AxiaTypeError("k deve ser inteiro", call)
+                prov = "untrusted" if "untrusted" in (it.provenance, qt.provenance) else "trusted"
+                return TypeInfo("Lista", provenance=prov)
             if method == "topk_l1_avx2":
                 if len(pos) < 2:
                     raise AxiaTypeError("cortex.topk_l1_avx2 espera (query, indice, k=...)", call)
