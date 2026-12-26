@@ -29,8 +29,8 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/finito.ax", embutir_ax("rt/finito.ax"));
     lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
-    se alvo == "windows-x64" {
-        an(m, 9, 1);
+    se alvo == "windows-x64" || alvo == "windows-arm64" {
+        se alvo=="windows-arm64" { an(m,9,3); } senao { an(m, 9, 1); }
         lex(e, m, "rt/windows.ax", embutir_ax("rt/windows.ax"));
     } senao {
         se alvo == "linux-arm64" {
@@ -76,7 +76,7 @@ fn uso() -> Unit {
     imprimir("Axia Core x64 e ARM64");
     imprimir("axia check programa.ax");
     imprimir("axia audit programa.ax");
-    imprimir("axia build programa.ax -o programa [--target linux-x64|linux-arm64|windows-x64]");
+    imprimir("axia build programa.ax -o programa [--target linux-x64|linux-arm64|windows-x64|windows-arm64]");
     imprimir("axia version");
 }
 
@@ -105,7 +105,7 @@ fn principais() -> Unit {
         i = i + 2;
     }
     se alvo == "" { alvo = plataforma_ax(); }
-    se alvo != "windows-x64" && alvo != "linux-x64" && alvo != "linux-arm64" { falhar("alvo desconhecido " + alvo); }
+    se alvo != "windows-x64" && alvo != "windows-arm64" && alvo != "linux-x64" && alvo != "linux-arm64" { falhar("alvo desconhecido " + alvo); }
     se cmd != "build" && out != "" { falhar("apenas build grava executavel"); }
     se cmd == "build" && out == "" { falhar("informe -o e um destino novo"); }
     let bin: Texto = compilar(arq, alvo, cmd == "audit");

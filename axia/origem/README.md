@@ -21,6 +21,8 @@ env -i PATH= "$d/primeira" build axia.ax -o "$d/windows.exe" --target windows-x6
 cmp "$d/windows.exe" bin/windows-x64/axia.exe
 env -i PATH= "$d/primeira" build axia.ax -o "$d/arm64" --target linux-arm64
 cmp "$d/arm64" bin/linux-arm64/axia
+env -i PATH= "$d/primeira" build axia.ax -o "$d/winarm.exe" --target windows-arm64
+cmp "$d/winarm.exe" bin/windows-arm64/axia.exe
 ```
 
-A ponte adapta três operações de inicialização ao ambiente anterior. O programa transitório lê os fontes do novo compilador, executa o emissor Axia e escreve a primeira imagem ELF. A partir de `primeira`, a emissão de ambos os formatos é direta. Os três `cmp` devem terminar com código zero. Os arquivos intermediários ficam no diretório temporário indicado por `$d`.
+A ponte adapta três operações de inicialização ao ambiente anterior. O programa transitório lê os fontes do novo compilador, executa o emissor Axia e escreve a primeira imagem ELF. A partir de `primeira`, a emissão de ambos os formatos é direta. Os quatro `cmp` devem terminar com código zero. Os arquivos intermediários ficam no diretório temporário indicado por `$d`.

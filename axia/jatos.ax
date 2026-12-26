@@ -113,7 +113,7 @@ fn j_parcial(g: Lista[Lista[Inteiro]], raiz: Inteiro, eixo: Inteiro) -> Inteiro 
     retorne lista_obter(der,raiz);
 }
 
-// Em AArch64, D0..D5 desempenham os mesmos papeis.
+// Em AArch64, D0 e D1 calculam e 22 registradores guardam temporarios.
 // XMM0 acumula, XMM1 escala literais e XMM2..5 guardam intermediarios.
 // Os demais valores usam slots reutilizaveis na pilha. Uma posicao livre
 // no ultimo uso ja pode receber o resultado da mesma instrucao.
@@ -152,17 +152,17 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
         }
         lista_adicionar(posicoes,slot);
     }
-    mut bytes = 0;
-    se lista_tamanho(ocupados)>4 {
-        bytes = 8*(lista_tamanho(ocupados)-4);
-        se arm(m) { arm_pilha(e,m,bytes,verdadeiro); }
-        senao { emitir(e,m,hx("4881ec") + b32(bytes)); }
-    }
+    mut pilha_x64 = 0;
+    mut pilha_arm = 0;
+    se lista_tamanho(ocupados)>4 { pilha_x64 = 8*(lista_tamanho(ocupados)-4); }
+    se lista_tamanho(ocupados)>22 { pilha_arm = alinhar(8*(lista_tamanho(ocupados)-22),16); }
+    se arm(m) { arm_pilha(e,m,pilha_arm,verdadeiro); }
+    senao se pilha_x64>0 { emitir(e,m,hx("4881ec") + b32(pilha_x64)); }
     se lista_tamanho(saidas) > 1 {
         let ok = novo(m);
         se arm(m) {
-            arm_endereco(e,m,16+16*aridade);
-            op(e,m,"220140f9490040f9");
+            emitir(e,m,b32(4181722018+2048*(aridade+1)));
+            op(e,m,"490040f9");
             emitir(e,m,b32(4043309375+1024*lista_tamanho(saidas)));
         } senao {
             emitir(e,m,hx("488b55") + b8(16 + 8*aridade));
@@ -188,7 +188,7 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
                     instr(e, m, "f2480f2ac8f20f5ec1", "0100629e0018611e");
                 }
             } senao se t == 1 {
-                se arm(m) { arm_endereco(e,m,16*(aridade-a)); op(e,m,"200140fd"); }
+                se arm(m) { emitir(e,m,b32(4248830880+2048*(aridade-a))); }
                 senao { emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a))); }
             } senao {
                 j_operando(e,m,"ler",lista_obter(posicoes,a));
@@ -202,8 +202,8 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
             }
             let dest = lista_obter(posicoes,i);
             se arm(m) {
-                se dest>=4 { arm_endereco(e,m,-8*(dest-3)); op(e,m,"200100fd"); }
-                senao se dest>=0 { emitir(e,m,b32(509624322+dest)); }
+                se dest>=22 { arm_endereco(e,m,-8*(dest-21)); op(e,m,"200100fd"); }
+                senao se dest>=0 { emitir(e,m,b32(509624320+arm_reg_jato(dest))); }
             } senao se dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
             senao se dest >= 0 { emitir(e,m,hx("660f28") + b8(208+8*dest)); }
             // Os argumentos ja estao copiados na pilha. Gravar na ultima
@@ -218,7 +218,7 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
         }
     }
     instr(e, m, "c9c3", "bf030091fd7bc1a8c0035fd6");
-    retorne [k,bytes];
+    retorne [k,pilha_x64,pilha_arm];
 }
 
 fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Unit {
@@ -265,7 +265,7 @@ fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Uni
     instr(e, m, "554889e5", "fd7bbfa9fd030091");
     let total = j_kernel(e,m,g,saidas,n);
     at(e,9,txt(e,1,f) + " jato f64 dimensao=" + texto(n) + " saidas=" + texto(lista_tamanho(saidas))
-        + " nos_escalar=" + texto(lista_obter(escalar,0)) + " nos_jato=" + texto(lista_obter(total,0)) + " pilha_jato_bytes=" + texto(lista_obter(total,1)));
+        + " nos_escalar=" + texto(lista_obter(escalar,0)) + " nos_jato=" + texto(lista_obter(total,0)) + " pilha_x64_bytes=" + texto(lista_obter(total,1)) + " pilha_arm64_bytes=" + texto(lista_obter(total,2)));
 }
 
 fn j_chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {

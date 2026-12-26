@@ -65,7 +65,7 @@ fn elf(corpo: Texto, maquina: Inteiro, pagina: Inteiro) -> Texto {
     retorne preencher(cab + carga + pilha, 256) + corpo;
 }
 
-// PE32+. As chamadas ao Windows usam a IAT relativa a RIP. Nao ha CRT.
+// PE32+. A IAT e enderecada via RIP ou ADRP. Nao ha CRT.
 fn api_win() -> Lista[Texto] {
     retorne ["ExitProcess", "GetStdHandle", "ReadFile", "WriteFile", "CreateFileW",
              "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
@@ -103,12 +103,12 @@ fn secao(nome: Texto, usado: Inteiro, inicio: Inteiro, n: Inteiro, off: Inteiro,
         + b64(0) + b32(0) + b32(flags);
 }
 
-fn pe(corpo: Texto) -> Texto {
+fn pe(corpo: Texto, maquina: Inteiro) -> Texto {
     let n: Inteiro = tamanho_texto(corpo);
     let disco: Inteiro = alinhar(n, 512);
     let tam: Inteiro = alinhar(8192 + n, 4096);
     let dos: Texto = preencher("MZ", 60) + b32(64);
-    let coff: Texto = "PE" + b16(0) + b16(34404) + b16(2) + b64(0) + b32(0) + b16(240) + b16(34);
+    let coff: Texto = "PE" + b16(0) + b16(maquina) + b16(2) + b64(0) + b32(0) + b16(240) + b16(34);
     let opc: Texto = b16(523) + b16(1) + b32(disco) + b32(2048) + b32(0)
         + b32(8192) + b32(8192) + b64(5368709120) + b32(4096) + b32(512)
         + b16(6) + b16(0) + b32(0) + b16(6) + b16(0) + b32(0)

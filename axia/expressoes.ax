@@ -11,7 +11,8 @@ fn procurar(vars: Lista[Texto], nome: Texto) -> Inteiro {
 
 fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     se nome == "plataforma_ax" && args == "" {
-        se win(m) { literal(e, m, "windows-x64"); }
+        se win(m) && arm(m) { literal(e,m,"windows-arm64"); }
+        senao se win(m) { literal(e, m, "windows-x64"); }
         senao se arm(m) { literal(e,m,"linux-arm64"); } senao { literal(e, m, "linux-x64"); }
         retorne "s";
     }

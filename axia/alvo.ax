@@ -41,16 +41,20 @@ fn ler_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Uni
     mut d: Inteiro = -8 * i;
     se i <= n { d = 16 + 8 * (n - i); }
     se arm(m) {
-        se i<=n { d=16+16*(n-i); }
-        arm_endereco(e,m,d);
-        op(e,m,"200140f9");
+        se i<=n { emitir(e,m,b32(4181722016+2048*(n-i+1))); }
+        senao se d>=-256 { emitir(e,m,b32(4164944800+(512+d)*4096)); }
+        senao { arm_endereco(e,m,d); op(e,m,"200140f9"); }
         retorne;
     }
     se d >= -128 && d <= 127 { emitir(e, m, hx("488b45") + b8(d)); }
     senao { emitir(e, m, hx("488b85") + b32(d)); }
 }
 fn gravar_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
-    se arm(m) { arm_endereco(e,m,-8*i); op(e,m,"200100f9"); retorne; }
+    se arm(m) {
+        se i<=32 { emitir(e,m,b32(4160750496+(512-8*i)*4096)); }
+        senao { arm_endereco(e,m,-8*i); op(e,m,"200100f9"); }
+        retorne;
+    }
     se i <= 16 { emitir(e, m, hx("488945") + b8(-8 * i)); }
     senao { emitir(e, m, hx("488985") + b32(-8 * i)); }
 }
@@ -63,6 +67,7 @@ fn chamar_win(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, n: I
     mut rva: Inteiro = 4864 + i * 8;
     se api == "CommandLineToArgvW" { rva = 5120; }
     senao se i < 0 { falhar("API desconhecida " + api); }
+    se arm(m) { arm_windows(e,m,api,rva,n); retorne; }
     op(e, m, "4989e34883e4f04883ec504c895c2448");
     para a em intervalo(0, n) {
         let d: Texto = b8((n - a - 1) * 8);

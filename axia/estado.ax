@@ -4,7 +4,7 @@
 // 14 codificador do estado preditivo, 15 leitura da observacao original.
 // Colunas numericas: 0 cursor, 1 offsets, 2 referencias, 3 rotulos de funcoes,
 // 4 corpos, 5 parametros, 6 rotulos dos textos, 7 quadros, 8 funcao atual,
-// 9 plataforma (0 Linux x64, 1 Windows x64, 2 Linux ARM64), 10 limite interno, 11 fila do runtime, 12 dominio,
+// 9 plataforma (0 Linux x64, 1 Windows x64, 2 Linux ARM64, 3 Windows ARM64), 10 limite interno, 11 fila do runtime, 12 dominio,
 // 13 modo do contrato (0 ausente, 1 legado, 2 bijecao, 3 observacao, 4 jato), 14 linhas, 15 fim do rt.
 // 16..271 indexam os literais. A partir de 272 cada coluna e um rotulo.
 fn ts(e: Lista[Lista[Texto]], k: Inteiro) -> Lista[Texto] { retorne lista_obter(e, k); }
@@ -17,7 +17,7 @@ fn ult(m: Lista[Lista[Inteiro]], k: Inteiro) -> Inteiro {
 }
 fn at(e: Lista[Lista[Texto]], k: Inteiro, s: Texto) -> Unit { lista_adicionar(ts(e, k), s); }
 fn an(m: Lista[Lista[Inteiro]], k: Inteiro, v: Inteiro) -> Unit { lista_adicionar(ns(m, k), v); }
-fn win(m: Lista[Lista[Inteiro]]) -> Booleano { retorne ult(m, 9) == 1; }
+fn win(m: Lista[Lista[Inteiro]]) -> Booleano { retorne ult(m, 9)%2 == 1; }
 fn novo(m: Lista[Lista[Inteiro]]) -> Inteiro {
     let itens: Lista[Inteiro] = [];
     lista_adicionar(m, itens);
@@ -124,7 +124,7 @@ fn juntar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Inteiro, b: Intei
         let s: Texto = txt(e, 4, a);
         se id == 0 { retorne s; }
         se lista_tamanho(ns(m, id)) == 0 || ult(m, id) < 0 { falhar("rotulo sem definicao"); }
-        se arm(m) { retorne arm_relativo(s,num(m,1,a),ult(m,id)); }
+        se arm(m) { retorne arm_relativo(s,num(m,1,a),ult(m,id),win(m)); }
         retorne s + b32(ult(m, id) - num(m, 1, a + 1));
     }
     let meio: Inteiro = (a + b) / 2;
@@ -139,7 +139,10 @@ fn fechar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     }
     let corpo: Texto = juntar(e, m, 0, lista_tamanho(ts(e, 4)));
     se tamanho_texto(corpo) != ult(m, 1) { falhar("imagem inconsistente"); }
-    se win(m) { retorne pe(corpo); }
+    se win(m) {
+        se arm(m) { retorne pe(corpo,43620); }
+        retorne pe(corpo,34404);
+    }
     se arm(m) { retorne elf(corpo,183,65536); }
     retorne elf(corpo,62,4096);
 }
