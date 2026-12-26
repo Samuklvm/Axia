@@ -1,0 +1,48 @@
+@reversivel(1)
+fn unico(x: Inteiro) -> Inteiro { retorne x; }
+
+@no_mul
+@reversivel(7)
+fn rodar(x: Inteiro) -> Inteiro { retorne (x + 2) % 7; }
+
+@observacao(7)
+fn separar(x: Inteiro) -> Inteiro { retorne rodar(x) % 3; }
+
+@observacao(19)
+fn apagar(x: Inteiro) -> Inteiro { retorne 0; }
+
+@observacao(17)
+fn espelho(x: Inteiro) -> Inteiro { retorne 16 - x; }
+
+@reversivel(17)
+fn reversao(x: Inteiro) -> Inteiro { retorne espelho(espelho(x)); }
+
+@observacao(256)
+fn peso(x: Inteiro) -> Inteiro {
+    retorne x%2 + x/2%2 + x/4%2 + x/8%2 + x/16%2 + x/32%2 + x/64%2 + x/128;
+}
+
+fn principais() -> Unit {
+    afirmar(unico(0) == 0 && inversa(unico, 0) == 0, "unitario");
+    para x em intervalo(0, 7) {
+        let y = rodar(x);
+        afirmar(y == (x+2)%7 && inversa(rodar, y) == x && recompor(rodar, y, 0) == x, "permutacao");
+        afirmar(residuo(rodar, x) == 0 && multiplicidade(rodar, y) == 1, "fibra unitaria");
+        afirmar(separar(x) == y % 3 && recompor(separar, separar(x), residuo(separar, x)) == x, "composicao");
+    }
+    afirmar(multiplicidade(separar, 0) == 3 && multiplicidade(separar, 3) == 0, "preimagens");
+    para x em intervalo(0, 19) {
+        afirmar(apagar(x) == 0 && residuo(apagar, x) == x && recompor(apagar, 0, x) == x, "constante");
+    }
+    para x em intervalo(0, 17) {
+        afirmar(espelho(x) == 16 - x && recompor(espelho, espelho(x), 0) == x, "involucao");
+        afirmar(reversao(x) == x && inversa(reversao, x) == x, "dupla");
+    }
+    afirmar(multiplicidade(peso, 4) == 70 && multiplicidade(peso, 0) == 1, "binomial");
+    para x em intervalo(0, 256) {
+        let y = peso(x);
+        let r = residuo(peso, x);
+        afirmar(r >= 0 && r < multiplicidade(peso, y) && recompor(peso, y, r) == x, "retorno");
+    }
+    imprimir("AXIA-OK");
+}

@@ -2,6 +2,8 @@
 
 O caminho normal começa por um dos binários de [bin](../bin). Após a primeira geração, todo o ciclo de compilação e execução do Core usa Axia e o sistema operacional. A ponte desta pasta serve exclusivamente para repetir a transição histórica a partir do Stage0 da versão v0.7.5. Ela não é importada por `axia.ax`.
 
+A geração de desenvolvimento também foi construída diretamente pela [semente autônoma 0.1.0](https://github.com/Samuklvm/Axia/releases/tag/axia-core-v0.1.0). Com o executável anterior, basta rodar `build axia.ax -o primeira` na nova árvore, recompilar com `primeira` e comparar o resultado com a semente atual.
+
 Para auditar a origem sem usar as sementes distribuídas, obtenha o [repositório completo](https://github.com/Samuklvm/Axia) na revisão da versão e entre em `axia/` no Linux x64. Essa reconstrução alternativa usa o Stage0 C99 e o GCC. Os arquivos de compatibilidade usados na transição vieram da [revisão bd79b39](https://github.com/Samuklvm/Axia/tree/bd79b3995273c2f6d885cb9175d266ff87ba5d1a/axia_native).
 
 ```sh
@@ -9,7 +11,7 @@ set -eu
 d=$(mktemp -d)
 gcc -O2 ../axia_native/stage0_c99/axia_c0.c -o "$d/antigo" -lm
 cat origem/ponte.ax formato.ax estado.ax leitura.ax alvo.ax reais.ax \
-    expressoes.ax comandos.ax axia.ax > "$d/partida.ax"
+    expressoes.ax comandos.ax matematica/informacao.ax finito.ax axia.ax > "$d/partida.ax"
 "$d/antigo" compile "$d/partida.ax" -o "$d/partida.c"
 gcc -O1 -I../axia_native/runtime "$d/partida.c" -o "$d/partida" -lm
 "$d/partida" build axia.ax -o "$d/primeira"

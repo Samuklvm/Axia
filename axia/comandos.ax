@@ -142,6 +142,15 @@ fn funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit 
     an(m, 0, num(m, 5, i));
     marcar(m, num(m, 3, i));
     op(e, m, "554889e5");
+    se num(m, 12, i) > 0 {
+        literal(e, m, txt(e, 6, i));
+        op(e, m, "50");
+        ler_slot(e, m, 1);
+        op(e, m, "50");
+        rt(e, m, "__mapear");
+        op(e, m, "c9c3");
+        retorne;
+    }
     let quadro: Inteiro = num(m, 7, i) * 8;
     let n: Inteiro = tamanho_texto(txt(e, 3, i));
     se quadro > n * 8 {

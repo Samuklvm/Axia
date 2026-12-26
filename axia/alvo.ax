@@ -66,6 +66,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     }
     senao se nome == "__truncar" && args == "r" { op(e, m, "5866480f6ec0f2480f2cc0"); }
     senao se nome == "__bits" && args == "r" { op(e, m, "58"); }
+    senao se nome == "__u16" && args == "i" { op(e, m, "580fb700"); }
     senao se nome == "__u32" && n == 1 { op(e, m, "588b00"); }
     senao se nome == "__w32" && n == 2 { op(e, m, "58598901"); }
     senao se nome == "__xor32" && n == 2 { op(e, m, "595831c8"); }

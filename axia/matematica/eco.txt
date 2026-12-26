@@ -1,0 +1,15 @@
+Contratos finitos | X uniforme | entropias em bits
+passo reversivel N=4096 classes=4096 max=1 bits_fixos=0 H(Y)=12.000000000 H(X|Y)=0.000000000 tabela_bytes=16386
+faixa observacao N=4096 classes=16 max=256 bits_fixos=8 H(Y)=4.000000000 H(X|Y)=8.000000000 tabela_bytes=32772
+status: OK
+passo H_faixa_bits H_estado_bits
+0 0.00 8
+1 1.00 8
+2 2.00 8
+3 3.00 8
+4 4.00 8
+5 3.00 8
+6 2.00 8
+7 1.00 8
+8 0.00 8
+recuperados 256 controle 16

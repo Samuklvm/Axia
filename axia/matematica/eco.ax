@@ -1,0 +1,64 @@
+// Mapa discreto de dois registros de seis bits. Um passo leva o bit
+// superior de x para y e o bit inferior de y para x. Estado s = 64*x + y.
+importar informacao;
+
+@reversivel(4096)
+fn passo(s: Inteiro) -> Inteiro {
+    retorne ((2 * (s / 64) + s % 2) % 64) * 64 + (s % 64) / 2 + (s / 2048) * 32;
+}
+
+@observacao(4096)
+fn faixa(s: Inteiro) -> Inteiro { retorne s / 256; }
+
+// O observador distingue 16 faixas. As amostras equiprovaveis sao os
+// 256 estados s de 0 a 255. Sua entropia conjunta inicial e log2(256).
+fn observar(estados: Lista[Inteiro]) -> f64 {
+    let freq: Lista[Inteiro] = [];
+    para y em intervalo(0, 16) {
+        mut conta = 0;
+        para s em estados { se faixa(s) == y { conta = conta + 1; } }
+        lista_adicionar(freq, conta);
+    }
+    retorne entropia_contagens(freq);
+}
+fn principais() -> Unit {
+    // Verificar o mapa em todo o dominio com uma referencia independente.
+    para s em intervalo(0, 4096) {
+        let x = s / 64;
+        let y = s % 64;
+        let ref = ((x % 32) * 2 + y % 2) * 64 + y / 2 + 32 * (x / 32);
+        afirmar(passo(s) == ref && inversa(passo, ref) == s, "referencia divergente");
+        afirmar(recompor(faixa, faixa(s), residuo(faixa, s)) == s, "faixa sem retorno");
+    }
+    mut estados = intervalo(0, 256);
+    imprimir("passo H_faixa_bits H_estado_bits");
+    para t em intervalo(0, 9) {
+        let h = observar(estados);
+        mut previsto = t;
+        se t > 4 { previsto = 8 - t; }
+        afirmar(h == f64(previsto), "entropia observada inesperada");
+        // Injetividade do passo e de sua inversa preserva os 256 estados distintos.
+        imprimir(t, formatar_f64(h, 2), 8);
+        se t < 8 {
+            let prox: Lista[Inteiro] = [];
+            para s em estados {
+                se t < 4 { lista_adicionar(prox, passo(s)); }
+                senao { lista_adicionar(prox, inversa(passo, s)); }
+            }
+            estados = prox;
+        }
+    }
+    mut exatos = 0;
+    mut sem_residuo = 0;
+    para s em intervalo(0, 256) {
+        se lista_obter(estados, s) == s { exatos = exatos + 1; }
+        mut z = s;
+        para i em intervalo(0, 4) { z = passo(z); }
+        // Controle. Descartar o resto e escolher o primeiro representante.
+        z = recompor(faixa, faixa(z), 0);
+        para i em intervalo(0, 4) { z = inversa(passo, z); }
+        se z == s { sem_residuo = sem_residuo + 1; }
+    }
+    afirmar(exatos == 256 && sem_residuo == 16, "controle de perda");
+    imprimir("recuperados", exatos, "controle", sem_residuo);
+}

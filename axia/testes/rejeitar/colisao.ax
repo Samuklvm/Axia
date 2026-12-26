@@ -1,0 +1,3 @@
+@reversivel(8)
+fn metade(x: Inteiro) -> Inteiro { retorne x / 2; }
+fn principais() { imprimir(metade(0)); }

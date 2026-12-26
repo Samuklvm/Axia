@@ -88,6 +88,9 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
     exigir(e, m, "(");
     let imp: Booleano = nome == "imprimir" || nome == "print";
     se interno(nome) && ult(m, 8) >= ult(m, 10) { erro(e, m, "nome reservado ao runtime"); }
+    se nome == "inversa" || nome == "residuo" || nome == "multiplicidade" || nome == "recompor" {
+        se buscar(ts(e, 1), nome) < 0 { retorne consulta_finita(e, m, vars, nome); }
+    }
     se nome == "embutir_ax" {
         let path: Texto = pegar(e, m);
         se codigo_caractere(path, 0) != 36 || !termina_com(path, ".ax") { erro(e, m, "esperado caminho .ax literal"); }
