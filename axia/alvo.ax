@@ -1,7 +1,9 @@
+// Convencao x64. Para AArch64, ver arm64.ax.
 // Convencao interna: argumentos empilhados da esquerda para a direita,
 // resultado em RAX, RBP ancora os locais, R13/R14 demarcam o espaco de
 // alocacao e R15 guarda os argumentos do processo. Chamadas sao relativas.
 fn limpar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], n: Inteiro) -> Unit {
+    se arm(m) { arm_pilha(e,m,n*16,falso); retorne; }
     se n > 0 {
         se n < 16 { emitir(e, m, hx("4883c4") + b8(n * 8)); }
         senao { emitir(e, m, hx("4881c4") + b32(n * 8)); }
@@ -16,7 +18,7 @@ fn alvo_funcao(m: Lista[Lista[Inteiro]], i: Inteiro) -> Inteiro {
     retorne id;
 }
 fn chamar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
-    ligar(e, m, "e8", alvo_funcao(m,i));
+    ligar(e, m, "chamar", alvo_funcao(m,i));
     limpar(e, m, tamanho_texto(txt(e, 3, i)));
 }
 fn obter_item(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
@@ -24,9 +26,9 @@ fn obter_item(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     // O caminho de erro termina o processo e nao retorna ao chamador.
     let i = buscar(ts(e,1),"__indice_invalido");
     se i < 0 { falhar("rotina de indice ausente"); }
-    op(e,m,"5958483b08");
-    ligar(e,m,"0f83",alvo_funcao(m,i));
-    op(e,m,"488b4010488b04c8");
+    instr(e, m, "5958483b08", "e10741f8e00741f8090040f93f0009eb");
+    ligar(e, m, "acima_igual",alvo_funcao(m,i));
+    instr(e, m, "488b4010488b04c8", "000840f9007861f8");
 }
 fn rt(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto) -> Unit {
     let i: Inteiro = buscar(ts(e, 1), nome);
@@ -38,10 +40,17 @@ fn ler_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Uni
     let n: Inteiro = tamanho_texto(txt(e, 3, ult(m, 8)));
     mut d: Inteiro = -8 * i;
     se i <= n { d = 16 + 8 * (n - i); }
+    se arm(m) {
+        se i<=n { d=16+16*(n-i); }
+        arm_endereco(e,m,d);
+        op(e,m,"200140f9");
+        retorne;
+    }
     se d >= -128 && d <= 127 { emitir(e, m, hx("488b45") + b8(d)); }
     senao { emitir(e, m, hx("488b85") + b32(d)); }
 }
 fn gravar_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    se arm(m) { arm_endereco(e,m,-8*i); op(e,m,"200100f9"); retorne; }
     se i <= 16 { emitir(e, m, hx("488945") + b8(-8 * i)); }
     senao { emitir(e, m, hx("488985") + b32(-8 * i)); }
 }
@@ -71,36 +80,36 @@ fn chamar_win(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, n: I
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
 fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     let n: Inteiro = tamanho_texto(args);
-    se nome == "__ptr" && args == "s" { op(e, m, "58"); }
-    senao se nome == "__linux" && n == 7 && !win(m) { op(e, m, "41594158415a5a5e5f580f05"); }
+    se nome == "__ptr" && args == "s" { instr(e, m, "58", "e00741f8"); }
+    senao se nome == "__linux" && n == 7 && !win(m) { instr(e, m, "41594158415a5a5e5f580f05", "e50741f8e40741f8e30741f8e20741f8e10741f8e00741f8e80741f8010000d4"); }
     senao se subtexto(nome, 0, 6) == "__win_" {
         chamar_win(e, m, subtexto(nome, 6, tamanho_texto(nome)), n);
     }
-    senao se nome == "__truncar" && args == "r" { op(e, m, "5866480f6ec0f2480f2cc0"); }
-    senao se nome == "__bits" && args == "r" { op(e, m, "58"); }
-    senao se nome == "__u16" && args == "i" { op(e, m, "580fb700"); }
-    senao se nome == "__u32" && n == 1 { op(e, m, "588b00"); }
-    senao se nome == "__w32" && n == 2 { op(e, m, "58598901"); }
-    senao se nome == "__xor32" && n == 2 { op(e, m, "595831c8"); }
-    senao se nome == "__ror32" && n == 2 { op(e, m, "5958d3c8"); }
-    senao se nome == "__ld" && n == 1 { op(e, m, "58488b00"); }
-    senao se nome == "__byte" && n == 1 { op(e, m, "580fb600"); }
-    senao se nome == "__st" && n == 2 { op(e, m, "5859488901"); }
-    senao se nome == "__put" && n == 2 { op(e, m, "58598801"); }
-    senao se nome == "__copy" && n == 3 { op(e, m, "595e5ff3a4"); }
-    senao se nome == "__same" && n == 3 { op(e, m, "595e5f4885c9f3a60f94c0480fb6c0"); }
-    senao se nome == "__cursor" && n == 0 { op(e, m, "4c89f0"); }
-    senao se nome == "__limite" && n == 0 { op(e, m, "4c89e8"); }
-    senao se nome == "__avancar" && n == 1 { op(e, m, "415e"); }
-    senao se nome == "__teto" && n == 1 { op(e, m, "415d"); }
-    senao se nome == "__argbase" && n == 0 { op(e, m, "4c89f8"); }
+    senao se nome == "__truncar" && args == "r" { instr(e, m, "5866480f6ec0f2480f2cc0", "e00741f80000679e0000789e"); }
+    senao se nome == "__bits" && args == "r" { instr(e, m, "58", "e00741f8"); }
+    senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
+    senao se nome == "__u32" && n == 1 { instr(e, m, "588b00", "e00741f8000040b9"); }
+    senao se nome == "__w32" && n == 2 { instr(e, m, "58598901", "e00741f8e10741f8200000b9"); }
+    senao se nome == "__xor32" && n == 2 { instr(e, m, "595831c8", "e10741f8e00741f80000014a"); }
+    senao se nome == "__ror32" && n == 2 { instr(e, m, "5958d3c8", "e10741f8e00741f8002cc11a"); }
+    senao se nome == "__ld" && n == 1 { instr(e, m, "58488b00", "e00741f8000040f9"); }
+    senao se nome == "__byte" && n == 1 { instr(e, m, "580fb600", "e00741f800004039"); }
+    senao se nome == "__st" && n == 2 { instr(e, m, "5859488901", "e00741f8e10741f8200000f9"); }
+    senao se nome == "__put" && n == 2 { instr(e, m, "58598801", "e00741f8e10741f820000039"); }
+    senao se nome == "__copy" && n == 3 { instr(e, m, "595e5ff3a4", "e20741f8e10741f8e00741f8a20000b42914403809140038420400f1a1ffff54"); }
+    senao se nome == "__same" && n == 3 { instr(e, m, "595e5f4885c9f3a60f94c0480fb6c0", "e20741f8e10741f8e00741f85f0000f1e0000054291440380a1440383f010a6b61000054420400f161ffff54e0179f9a"); }
+    senao se nome == "__cursor" && n == 0 { instr(e, m, "4c89f0", "e00314aa"); }
+    senao se nome == "__limite" && n == 0 { instr(e, m, "4c89e8", "e00315aa"); }
+    senao se nome == "__avancar" && n == 1 { instr(e, m, "415e", "f40741f8"); }
+    senao se nome == "__teto" && n == 1 { instr(e, m, "415d", "f50741f8"); }
+    senao se nome == "__argbase" && n == 0 { instr(e, m, "4c89f8", "e00316aa"); }
     senao { erro(e, m, "primitiva desconhecida " + nome + " " + args); }
     retorne "i";
 }
 
 fn como_texto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Unit {
     se t == "s" { retorne; }
-    op(e, m, "50");
+    instr(e, m, "50", "e00f1ff8");
     se t == "i" { rt(e, m, "__decimal"); }
     senao se t == "r" { rt(e, m, "__real_texto"); }
     senao se t == "b" { rt(e, m, "__logico"); }
@@ -109,19 +118,19 @@ fn como_texto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Uni
 
 fn inicio(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], principal: Inteiro) -> Unit {
     se txt(e, 3, principal) != "" { falhar("a entrada deve ter zero parametros"); }
-    op(e, m, "4989e74531ed4531f6");
+    instr(e, m, "4989e74531ed4531f6", "f6030091f4031faaf5031faa");
     se buscar(ts(e, 0), "argumentos") >= 0 {
         rt(e, m, "__iniciar");
-        op(e, m, "4989c7");
+        instr(e, m, "4989c7", "f60300aa");
     }
     chamar(e, m, principal);
     let t: Texto = txt(e, 2, principal);
     se t != "u" {
         como_texto(e, m, t);
-        op(e, m, "50");
+        instr(e, m, "50", "e00f1ff8");
         rt(e, m, "__linha");
     }
-    op(e, m, "6a00");
+    instr(e, m, "6a00", "ff0f1ff8");
     rt(e, m, "__sair");
-    op(e, m, "0f0b");
+    instr(e, m, "0f0b", "000020d4");
 }

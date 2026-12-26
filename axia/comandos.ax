@@ -1,8 +1,8 @@
 fn condicao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], fim: Inteiro) -> Unit {
     let t: Texto = expr(e, m, vars, 1);
     compativel(e, m, "b", t);
-    op(e, m, "4885c0");
-    ligar(e, m, "0f84", fim);
+    instr(e, m, "4885c0", "1f0000f1");
+    ligar(e, m, "igual", fim);
 }
 fn decisao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Booleano {
     pegar(e, m);
@@ -12,7 +12,7 @@ fn decisao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto])
     se tok(e, m) == "senao" || tok(e, m) == "else" {
         pegar(e, m);
         let fim: Inteiro = novo(m);
-        se !a { ligar(e, m, "e9", fim); }
+        se !a { ligar(e, m, "sempre", fim); }
         marcar(m, outro);
         mut b: Booleano = falso;
         se tok(e, m) == "se" || tok(e, m) == "if" { b = decisao(e, m, vars); }
@@ -53,15 +53,17 @@ fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) 
     marcar(m, topo);
     ler_slot(e, m, limite);
     se faixa {
-        emitir(e, m, hx("483985") + b32(-8 * item));
-        ligar(e, m, "0f8d", fim);
+        se arm(m) { arm_endereco(e,m,-8*item); op(e,m,"2a0140f95f0100eb"); }
+        senao { emitir(e, m, hx("483985") + b32(-8 * item)); }
+        ligar(e, m, "maior_igual", fim);
     } senao {
-        op(e, m, "488b08");
-        emitir(e, m, hx("48398d") + b32(-8 * indice));
-        ligar(e, m, "0f8d", fim);
-        op(e, m, "50");
+        instr(e, m, "488b08", "010040f9");
+        se arm(m) { arm_endereco(e,m,-8*indice); op(e,m,"2a0140f95f0101eb"); }
+        senao { emitir(e, m, hx("48398d") + b32(-8 * indice)); }
+        ligar(e, m, "maior_igual", fim);
+        instr(e, m, "50", "e00f1ff8");
         ler_slot(e, m, indice);
-        op(e, m, "50");
+        instr(e, m, "50", "e00f1ff8");
         obter_item(e, m);
         gravar_slot(e, m, item);
     }
@@ -69,8 +71,9 @@ fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) 
     bloco(e, m, locais);
     mut iter: Inteiro = indice;
     se faixa { iter = item; }
-    emitir(e, m, hx("48ff85") + b32(-8 * iter));
-    ligar(e, m, "e9", topo);
+    se arm(m) { arm_endereco(e,m,-8*iter); op(e,m,"2a0140f94a0500912a0100f9"); }
+    senao { emitir(e, m, hx("48ff85") + b32(-8 * iter)); }
+    ligar(e, m, "sempre", topo);
     marcar(m, fim);
 }
 
@@ -102,7 +105,7 @@ fn bloco(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], anteriores: Lista[Tex
             se tok(e, m) != ";" { tipo = expr(e, m, vars, 1); }
             compativel(e, m, txt(e, 2, ult(m, 8)), tipo);
             exigir(e, m, ";");
-            op(e, m, "c9c3");
+            instr(e, m, "c9c3", "bf030091fd7bc1a8c0035fd6");
             saiu = verdadeiro;
         } senao se t == "se" || t == "if" {
             let ambos: Booleano = decisao(e, m, vars);
@@ -114,7 +117,7 @@ fn bloco(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], anteriores: Lista[Tex
             marcar(m, topo);
             condicao(e, m, vars, fim);
             bloco(e, m, vars);
-            ligar(e, m, "e9", topo);
+            ligar(e, m, "sempre", topo);
             marcar(m, fim);
         } senao se t == "para" || t == "for" {
             iterar(e, m, vars);
@@ -141,21 +144,22 @@ fn funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit 
     an(m, 8, i);
     an(m, 0, num(m, 5, i));
     marcar(m, num(m, 3, i));
-    op(e, m, "554889e5");
+    instr(e, m, "554889e5", "fd7bbfa9fd030091");
     se num(m, 13, i) == 4 { j_funcao(e,m,i); retorne; }
     se num(m, 12, i) > 0 {
         literal(e, m, txt(e, 6, i));
-        op(e, m, "50");
+        instr(e, m, "50", "e00f1ff8");
         ler_slot(e, m, 1);
-        op(e, m, "50");
+        instr(e, m, "50", "e00f1ff8");
         rt(e, m, "__mapear");
-        op(e, m, "c9c3");
+        instr(e, m, "c9c3", "bf030091fd7bc1a8c0035fd6");
         retorne;
     }
     let quadro: Inteiro = num(m, 7, i) * 8;
     let n: Inteiro = tamanho_texto(txt(e, 3, i));
     se quadro > n * 8 {
-        se quadro <= 127 { emitir(e, m, hx("4883ec") + b8(quadro)); }
+        se arm(m) { arm_pilha(e,m,quadro,verdadeiro); }
+        senao se quadro <= 127 { emitir(e, m, hx("4883ec") + b8(quadro)); }
         senao { emitir(e, m, hx("4881ec") + b32(quadro)); }
     }
     mut vars: Lista[Texto] = [];
@@ -171,6 +175,6 @@ fn funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit 
     let saiu: Booleano = bloco(e, m, vars);
     se !saiu {
         se txt(e, 2, i) != "u" { erro(e, m, "falta retorne em " + txt(e, 1, i)); }
-        op(e, m, "c9c3");
+        instr(e, m, "c9c3", "bf030091fd7bc1a8c0035fd6");
     }
 }

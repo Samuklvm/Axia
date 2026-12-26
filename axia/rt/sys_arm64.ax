@@ -1,0 +1,14 @@
+// Linux arm64. __linux recebe o numero da chamada e seis argumentos.
+// faccessat, openat e mkdirat usam AT_FDCWD (-100). O_DIRECTORY = 040000.
+fn __reservar(n: Inteiro) -> Inteiro { retorne __linux(222, 0, n, 3, 34, -1, 0); }
+fn __sair(codigo: Inteiro) -> Unit { __linux(93, codigo, 0, 0, 0, 0, 0); }
+fn __pid() -> Inteiro { retorne __linux(172, 0, 0, 0, 0, 0, 0); }
+fn __escrever_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(64, fd, p, n, 0, 0, 0); }
+fn __ler_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(63, fd, p, n, 0, 0, 0); }
+fn __acesso(p: Inteiro) -> Inteiro { retorne __linux(48, -100, p, 0, 0, 0, 0); }
+fn __abrir_fd(p: Inteiro, flags: Inteiro, modo: Inteiro) -> Inteiro { retorne __linux(56, -100, p, flags, modo, 0, 0); }
+fn __fechar_fd(fd: Inteiro) -> Inteiro { retorne __linux(57, fd, 0, 0, 0, 0, 0); }
+fn __posicionar(fd: Inteiro, de: Inteiro) -> Inteiro { retorne __linux(62, fd, 0, de, 0, 0, 0); }
+fn __relogio(ts: Inteiro) -> Inteiro { retorne __linux(113, 1, ts, 0, 0, 0, 0); }
+fn __criar_pasta(p: Inteiro) -> Inteiro { retorne __linux(34, -100, p, 493, 0, 0, 0); }
+fn __abrir_pasta(p: Inteiro) -> Inteiro { retorne __linux(56, -100, p, 16384, 0, 0, 0); }

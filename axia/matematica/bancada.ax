@@ -57,7 +57,7 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro) -> Texto {
     retorne texto(i)+" "+tempo+" "+texto(r)+" "+formatar_f64(u,6);
 }
 fn principais() -> Unit {
-    let titulo = "Axia-Core-0.3.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.4.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);

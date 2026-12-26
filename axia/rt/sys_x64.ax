@@ -1,0 +1,13 @@
+// Linux x64. __linux recebe o numero da chamada e seis argumentos.
+fn __reservar(n: Inteiro) -> Inteiro { retorne __linux(9, 0, n, 3, 34, -1, 0); }
+fn __sair(codigo: Inteiro) -> Unit { __linux(60, codigo, 0, 0, 0, 0, 0); }
+fn __pid() -> Inteiro { retorne __linux(39, 0, 0, 0, 0, 0, 0); }
+fn __escrever_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(1, fd, p, n, 0, 0, 0); }
+fn __ler_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(0, fd, p, n, 0, 0, 0); }
+fn __acesso(p: Inteiro) -> Inteiro { retorne __linux(21, p, 0, 0, 0, 0, 0); }
+fn __abrir_fd(p: Inteiro, flags: Inteiro, modo: Inteiro) -> Inteiro { retorne __linux(2, p, flags, modo, 0, 0, 0); }
+fn __fechar_fd(fd: Inteiro) -> Inteiro { retorne __linux(3, fd, 0, 0, 0, 0, 0); }
+fn __posicionar(fd: Inteiro, de: Inteiro) -> Inteiro { retorne __linux(8, fd, 0, de, 0, 0, 0); }
+fn __relogio(ts: Inteiro) -> Inteiro { retorne __linux(228, 1, ts, 0, 0, 0, 0); }
+fn __criar_pasta(p: Inteiro) -> Inteiro { retorne __linux(83, p, 493, 0, 0, 0, 0); }
+fn __abrir_pasta(p: Inteiro) -> Inteiro { retorne __linux(2, p, 65536, 0, 0, 0, 0); }

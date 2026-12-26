@@ -113,11 +113,17 @@ fn j_parcial(g: Lista[Lista[Inteiro]], raiz: Inteiro, eixo: Inteiro) -> Inteiro 
     retorne lista_obter(der,raiz);
 }
 
+// Em AArch64, D0..D5 desempenham os mesmos papeis.
 // XMM0 acumula, XMM1 escala literais e XMM2..5 guardam intermediarios.
 // Os demais valores usam slots reutilizaveis na pilha. Uma posicao livre
 // no ultimo uso ja pode receber o resultado da mesma instrucao.
-fn j_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], instr: Texto, slot: Inteiro) -> Unit {
+fn j_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], acao: Texto, slot: Inteiro) -> Unit {
     se slot < 0 { falhar("dependencia sem slot no jato"); }
+    se arm(m) { arm_operando(e,m,acao,slot); retorne; }
+    mut instr = "f20f10";
+    se acao=="somar" { instr="f20f58"; }
+    se acao=="subtrair" { instr="f20f5c"; }
+    se acao=="multiplicar" { instr="f20f59"; }
     se slot < 4 { emitir(e,m,hx(instr)+b8(194+slot)); }
     senao { emitir(e,m,hx(instr)+b8(133)+b32(-8*(slot-3))); }
 }
@@ -149,18 +155,25 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
     mut bytes = 0;
     se lista_tamanho(ocupados)>4 {
         bytes = 8*(lista_tamanho(ocupados)-4);
-        emitir(e,m,hx("4881ec") + b32(bytes));
+        se arm(m) { arm_pilha(e,m,bytes,verdadeiro); }
+        senao { emitir(e,m,hx("4881ec") + b32(bytes)); }
     }
     se lista_tamanho(saidas) > 1 {
         let ok = novo(m);
-        emitir(e,m,hx("488b55") + b8(16 + 8*aridade));
-        emitir(e,m,hx("48833a") + b8(lista_tamanho(saidas)));
-        ligar(e,m,"0f84",ok);
+        se arm(m) {
+            arm_endereco(e,m,16+16*aridade);
+            op(e,m,"220140f9490040f9");
+            emitir(e,m,b32(4043309375+1024*lista_tamanho(saidas)));
+        } senao {
+            emitir(e,m,hx("488b55") + b8(16 + 8*aridade));
+            emitir(e,m,hx("48833a") + b8(lista_tamanho(saidas)));
+        }
+        ligar(e, m, "igual",ok);
         literal(e,m,"tamanho invalido do destino de jato_em");
-        op(e,m,"50");
+        instr(e, m, "50", "e00f1ff8");
         rt(e,m,"__erro");
         marcar(m,ok);
-        op(e,m,"488b5210");
+        instr(e, m, "488b5210", "420840f9");
     }
     para i em intervalo(0,n) {
         se lista_tamanho(ns(vivos,i)) > 0 {
@@ -169,37 +182,42 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
             let b = num(g,i,2);
             se t == 0 {
                 carregar(e,m,a);
-                op(e,m,"f2480f2ac0");
+                instr(e, m, "f2480f2ac0", "0000629e");
                 se b != 1 {
                     carregar(e,m,b);
-                    op(e,m,"f2480f2ac8f20f5ec1");
+                    instr(e, m, "f2480f2ac8f20f5ec1", "0100629e0018611e");
                 }
             } senao se t == 1 {
-                emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a)));
+                se arm(m) { arm_endereco(e,m,16*(aridade-a)); op(e,m,"200140fd"); }
+                senao { emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a))); }
             } senao {
-                j_operando(e,m,"f20f10",lista_obter(posicoes,a));
-                se t == 2 { op(e,m,"66480f7ec0480fbaf83f66480f6ec0"); }
+                j_operando(e,m,"ler",lista_obter(posicoes,a));
+                se t == 2 { instr(e, m, "66480f7ec0480fbaf83f66480f6ec0", "0040611e"); }
                 senao {
                     let db = lista_obter(posicoes,b);
-                    se t == 3 { j_operando(e,m,"f20f58",db); }
-                    senao se t == 4 { j_operando(e,m,"f20f5c",db); }
-                    senao { j_operando(e,m,"f20f59",db); }
+                    se t == 3 { j_operando(e,m,"somar",db); }
+                    senao se t == 4 { j_operando(e,m,"subtrair",db); }
+                    senao { j_operando(e,m,"multiplicar",db); }
                 }
             }
             let dest = lista_obter(posicoes,i);
-            se dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
+            se arm(m) {
+                se dest>=4 { arm_endereco(e,m,-8*(dest-3)); op(e,m,"200100fd"); }
+                senao se dest>=0 { emitir(e,m,b32(509624322+dest)); }
+            } senao se dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
             senao se dest >= 0 { emitir(e,m,hx("660f28") + b8(208+8*dest)); }
             // Os argumentos ja estao copiados na pilha. Gravar na ultima
             // forma calculada dispensa manter as saidas vivas ate o retorno.
             para j em intervalo(0,lista_tamanho(saidas)) {
                 se lista_obter(saidas,j)==i {
-                    se lista_tamanho(saidas)>1 { emitir(e,m,hx("f20f1142") + b8(8*j)); }
-                    senao { op(e,m,"66480f7ec0"); }
+                    se lista_tamanho(saidas)>1 && arm(m) { emitir(e,m,b32(4244635712+j*1024)); }
+                    senao se lista_tamanho(saidas)>1 { emitir(e,m,hx("f20f1142") + b8(8*j)); }
+                    senao { instr(e, m, "66480f7ec0", "0000669e"); }
                 }
             }
         }
     }
-    op(e,m,"c9c3");
+    instr(e, m, "c9c3", "bf030091fd7bc1a8c0035fd6");
     retorne [k,bytes];
 }
 
@@ -244,7 +262,7 @@ fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Uni
         }
     }
     marcar(m,inteiro(txt(e,13,f)));
-    op(e,m,"554889e5");
+    instr(e, m, "554889e5", "fd7bbfa9fd030091");
     let total = j_kernel(e,m,g,saidas,n);
     at(e,9,txt(e,1,f) + " jato f64 dimensao=" + texto(n) + " saidas=" + texto(lista_tamanho(saidas))
         + " nos_escalar=" + texto(lista_obter(escalar,0)) + " nos_jato=" + texto(lista_obter(total,0)) + " pilha_jato_bytes=" + texto(lista_obter(total,1)));
@@ -255,15 +273,15 @@ fn j_chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto
     se f < 0 || num(m,13,f) != 4 { erro(e,m,"jato_em exige funcao @jato"); }
     exigir(e,m,",");
     compativel(e,m,"R",expr(e,m,vars,1));
-    op(e,m,"50");
+    instr(e, m, "50", "e00f1ff8");
     let n = tamanho_texto(txt(e,3,f));
     para i em intervalo(0,n) {
         exigir(e,m,",");
         compativel(e,m,"r",expr(e,m,vars,1));
-        op(e,m,"50");
+        instr(e, m, "50", "e00f1ff8");
     }
     exigir(e,m,")");
-    ligar(e,m,"e8",inteiro(txt(e,13,f)));
+    ligar(e, m, "chamar",inteiro(txt(e,13,f)));
     limpar(e,m,n+1);
     retorne "u";
 }

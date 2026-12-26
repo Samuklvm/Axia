@@ -71,10 +71,10 @@ fn chamar_previsao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista
     mut col = 14;
     se nome == "saida_de" { col = 15; }
     literal(e,m,txt(e,col,f));
-    op(e,m,"50");
+    instr(e, m, "50", "e00f1ff8");
     exigir(e,m,",");
     compativel(e,m,"i",expr(e,m,vars,1));
-    op(e,m,"50");
+    instr(e, m, "50", "e00f1ff8");
     exigir(e,m,")");
     rt(e,m,"__mapear");
     retorne "i";
@@ -194,11 +194,11 @@ fn chamar_salto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Te
     let f = buscar(ts(e,1),ident(e,m));
     se f < 0 || txt(e,11,f) == "" { erro(e,m,"saltar exige @orbita, @quociente ou @previsao"); }
     literal(e,m,txt(e,11,f));
-    op(e,m,"50");
+    instr(e, m, "50", "e00f1ff8");
     para i em intervalo(0,2) {
         exigir(e,m,",");
         compativel(e,m,"i",expr(e,m,vars,1));
-        op(e,m,"50");
+        instr(e, m, "50", "e00f1ff8");
     }
     exigir(e,m,")");
     rt(e,m,"__saltar");

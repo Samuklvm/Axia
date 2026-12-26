@@ -1,4 +1,4 @@
-// Axia x86-64. Todos os inteiros do arquivo usam o byte menos significativo primeiro.
+// Axia ELF64 e PE32+. Todos os inteiros do arquivo usam o byte menos significativo primeiro.
 fn b8(n: Inteiro) -> Texto {
     retorne caractere_codigo((n % 256 + 256) % 256);
 }
@@ -53,13 +53,13 @@ fn preencher(s: Texto, n: Inteiro) -> Texto {
 fn alinhar(n: Inteiro, a: Inteiro) -> Inteiro { retorne (n + a - 1) / a * a; }
 
 // ELF64 System V. O mapeamento de codigo e constantes e RX, a pilha e RW.
-fn elf(corpo: Texto) -> Texto {
+fn elf(corpo: Texto, maquina: Inteiro, pagina: Inteiro) -> Texto {
     let total: Inteiro = 256 + tamanho_texto(corpo);
     let id: Texto = preencher(hx("7f454c46020101"), 16);
-    let cab: Texto = id + b16(2) + b16(62) + b32(1) + b64(4194560) + b64(64)
+    let cab: Texto = id + b16(2) + b16(maquina) + b32(1) + b64(4194560) + b64(64)
         + b64(0) + b32(0) + b16(64) + b16(56) + b16(2) + b16(0) + b32(0);
     let carga: Texto = b32(1) + b32(5) + b64(0) + b64(4194304) + b64(4194304)
-        + b64(total) + b64(total) + b64(4096);
+        + b64(total) + b64(total) + b64(pagina);
     let pilha: Texto = b32(1685382481) + b32(6) + b64(0) + b64(0) + b64(0)
         + b64(0) + b64(0) + b64(16);
     retorne preencher(cab + carga + pilha, 256) + corpo;

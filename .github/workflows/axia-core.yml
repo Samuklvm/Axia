@@ -1,4 +1,4 @@
-name: Axia Core x64
+name: Axia Core x64 e ARM64
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
@@ -26,7 +26,11 @@ jobs:
           [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
           $linux = (Resolve-Path axia/bin/linux-x64/axia).Path
           $windows = (Resolve-Path axia/bin/windows-x64/axia.exe).Path
-          $seed = if ($IsWindows) { $windows } else { $linux }
+          $arm = (Resolve-Path axia/bin/linux-arm64/axia).Path
+          $isA64 = $env:RUNNER_ARCH -eq 'ARM64'
+          $native = if ($IsWindows) { 'windows-x64' } elseif ($isA64) { 'linux-arm64' } else { 'linux-x64' }
+          $seed = if ($IsWindows) { $windows } elseif ($isA64) { $arm } else { $linux }
+          Write-Host "Alvo nativo $native em $env:RUNNER_ARCH"
           $out = Join-Path $env:RUNNER_TEMP 'Axia teste ação'
           New-Item -ItemType Directory -Path $out | Out-Null
           $env:PATH = ''
@@ -38,21 +42,27 @@ jobs:
           function Compare-Axia($a, $b) {
             if ((Get-FileHash $a).Hash -ne (Get-FileHash $b).Hash) { throw "Binários diferentes $a e $b" }
           }
-          & $seed version
+          $version = & $seed version
+          Write-Host $version
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.4.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
           $ax = "$out/terceira.exe"
           Compare-Axia $seed $ax
           Build-Axia $ax axia/axia.ax "$out/linux" linux-x64
+          Build-Axia $ax axia/axia.ax "$out/arm" linux-arm64
           Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
           Compare-Axia "$out/linux" $linux
+          Compare-Axia "$out/arm" $arm
           Compare-Axia "$out/windows.exe" $windows
           Build-Axia $ax axia/matematica/bancada.ax "$out/bancada.exe" windows-x64
           Build-Axia $ax axia/matematica/bancada.ax "$out/bancada" linux-x64
+          Build-Axia $ax axia/matematica/bancada.ax "$out/bancada-arm" linux-arm64
+          Compare-Axia "$out/bancada-arm" axia/bin/linux-arm64/bancada
           Compare-Axia "$out/bancada.exe" axia/bin/windows-x64/bancada.exe
           Compare-Axia "$out/bancada" axia/bin/linux-x64/bancada
-          $bench = if ($IsWindows) { "$out/bancada.exe" } else { "$out/bancada" }
+          $bench = if ($IsWindows) { "$out/bancada.exe" } elseif ($isA64) { "$out/bancada-arm" } else { "$out/bancada" }
           Push-Location $out
           try {
             & $bench
@@ -142,9 +152,11 @@ jobs:
           cmp bin/linux-x64/axia segunda
           env -i PATH= ./segunda build axia.ax --target windows-x64 -o windows.exe
           cmp bin/windows-x64/axia.exe windows.exe
+          env -i PATH= ./segunda build axia.ax --target linux-arm64 -o arm
+          cmp bin/linux-arm64/axia arm
       - uses: actions/upload-artifact@v4
         with:
-          name: axia-core-x64
+          name: axia-core-x64-arm64
           if-no-files-found: error
           path: |
             Axia-Core-*.zip
@@ -164,7 +176,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: axia-core-x64
+          name: axia-core-x64-arm64
       - name: Publicar somente a prévia independente no commit da main
         env:
           GH_TOKEN: ${{ github.token }}
