@@ -1,0 +1,62 @@
+{
+  "git_commit": "2732cafa5aada68ce2019bb568dc2e571b6e02c7",
+  "base_git": "f08faff29d444813b492a3df2cdf24febff9d440",
+  "revisao": "Core 0.6.0-dev, caminho de pontos",
+  "timestamp": "2026-12-26T19:49:04+00:00",
+  "seeds": [],
+  "gerador": "determinístico, x=(37*i+3)%(129-dx), y=(53*i+7)%(97-dy), delta=i%17-7, 0<=i<1024",
+  "hardware": {
+    "plataforma": "Linux x64, máquina virtual",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "ram_visivel_kib": 10206448,
+    "gpu": "sem uso",
+    "threads": 1
+  },
+  "versoes_bibliotecas": {
+    "core": "0.6.0-dev",
+    "externas": []
+  },
+  "hiperparametros": {
+    "grade": [
+      128,
+      96
+    ],
+    "formas": [
+      [
+        1,
+        1
+      ],
+      [
+        64,
+        1
+      ],
+      [
+        1,
+        48
+      ],
+      [
+        64,
+        48
+      ]
+    ],
+    "lotes_por_rodada": [
+      16,
+      4,
+      4,
+      1
+    ],
+    "operacoes_por_lote": 1024,
+    "aquecimentos": 1,
+    "rodadas": 10,
+    "metodos": 5
+  },
+  "tempo_execucao_segundos": 4.149,
+  "escopo_tempo": "Processo da bancada inteira, incluindo saltos, jatos e verificações. O CSV contém os tempos de cada lote de grades, em microssegundos.",
+  "sha256": {
+    "compilador": "ada03893414c555035d8522fe007d3e0b7db57bc6a13353eb953aa68ab8b56f8",
+    "bancada": "e2e7e84857eef5140abea8cfeae1051bbcc3b5caa66bd95fc06cb1e8b1fa0c7f",
+    "grades.csv": "cf6abe5f3fe92dcd13b7f7e059f9b6d1f58ba58d063ccbacd45add29855717d9"
+  },
+  "celulas_conferidas": 2703360,
+  "divergencias": 0
+}

@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.6.0-dev** atualiza grades de inteiros em lote. Se muitas regiões se sobrepõem, ele pode alterar só as bordas de cada região e reconstruir a grade uma vez. Para pontos isolados, usa a soma direta. O [EXP-087](experimentos/EXP-087-incidencia/README.md) compara os quatro métodos e o seletor automático. O [exemplo em Axia](axia/matematica/incidencia.ax) mostra também como acumular valores por coordenadas ou subconjuntos e recuperar os originais.
+O **Axia Core 0.6.0-dev** atualiza grades de inteiros em lote. Se muitas regiões se sobrepõem, ele pode alterar só as bordas de cada região e reconstruir a grade uma vez. Para pontos isolados, usa a soma direta. O [EXP-087](experimentos/EXP-087-incidencia/README.md) compara os quatro métodos e o seletor automático. Nos [quatro testes nativos](experimentos/EXP-087-incidencia/conclusao.md#medições-nativas-no-github), o seletor ficou entre 35,73× e 39,42× mais rápido que a soma direta para 1.024 blocos de 64 × 48. Para pontos isolados, os tempos ficaram próximos. O [exemplo em Axia](axia/matematica/incidencia.ax) mostra também como acumular valores por coordenadas ou subconjuntos e recuperar os originais.
 
 O Core reconhece quando uma regra de movimento pode ser calculada por uma fórmula afim. Na bancada de 4.096 estados, o índice de saltos encolheu de 32.770 para 520 bytes. O [EXP-086](experimentos/EXP-086-saltos-afins/README.md) compara o mesmo programa compilado pelas duas versões e mostra como verificar um ciclo inteiro.
 
