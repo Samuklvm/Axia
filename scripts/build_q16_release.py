@@ -54,6 +54,21 @@ def verify_windows(exp: Path):
             np.testing.assert_array_equal(np.take_along_axis(d, ids, axis=1), distances)
             print(f"[OK] Q16 {path.name} / {len(queries)} consultas")
 
+    # Exercitar o interpretador e o exemplo realmente distribuídos com o instalador.
+    import tempfile
+    from axia_lang.parser import parse_file
+    from axia_lang.runtime import Runtime
+    from axia_lang.typechecker import check_program
+
+    example = exp.parents[1] / "axia_lang/examples/cortex_indice_l1.ax"
+    program = parse_file(example)
+    check_program(program)
+    with tempfile.TemporaryDirectory() as folder, Runtime(program, Path(folder)) as vm:
+        vm.run()
+        if vm.audit.get("topk_preparado") != 64:
+            raise RuntimeError("O exemplo Axia não usou o índice em todas as consultas")
+    print("[OK] cortex_indice_l1.ax / 64 consultas")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

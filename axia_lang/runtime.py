@@ -72,6 +72,10 @@ def _load_features(source: str, n: Optional[int] = None) -> np.ndarray:
         from datasets_real import build_axia_full_ast_large
         tree = build_axia_full_ast_large()
         feats = tree.features.detach().cpu().numpy().astype(np.float32)
+    elif source == "exemplo_l1":
+        # O exemplo embarcado roda sem o PyTorch usado para extrair a AST do laboratório.
+        feats = np.random.default_rng(75).uniform(-0.5, 0.5, (512, 32)).astype(np.float32)
+        feats[1::4] = feats[::4]
     else:
         raise AxiaRuntimeError(f"fonte de features desconhecida: {source}")
     if n is not None:

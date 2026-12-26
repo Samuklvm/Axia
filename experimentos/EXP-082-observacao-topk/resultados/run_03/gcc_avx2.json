@@ -1,0 +1,193 @@
+{
+  "git_commit": "e06062182fc8e26485eb3e52d1c711d43bbbeb8d",
+  "timestamp": "2026-12-26T03:55:35.656808+00:00",
+  "sistema": "Linux",
+  "cpu": "x86_64",
+  "compilador": "gcc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O3",
+    "-std=c99",
+    "-shared",
+    "-fPIC",
+    "-march=native"
+  ],
+  "numpy": "2.3.5",
+  "python": "3.12.16",
+  "largura_bloco": 16,
+  "seeds": {
+    "exemplo_ax": 2026,
+    "perturbadas": 910247
+  },
+  "arquivos_sha256": {
+    "preparado.py": "15b27f3a7df9957b79bec695acd5bc1ed08826f87ecda2b0e2ea62ee90566c8e",
+    "observar.py": "e42dbd9e3b685b239b7cccc52ff1b8567d5c3e31a64ba976aa3584d18486bd9d",
+    "filtro.c": "b0a059a314f839aada0f008c65400bcfbc5b29f99f1668e5dfcc164e59d9ebe0",
+    "cortex_top10_l1.ax": "e638196fa4565710e758b81f976045ec4c26842229f47707d5c0c0390fd8170b",
+    "axia_topk_index.h": "140c361357068d5a3f1a7679a3a1b98e30f731df90ce626a57cd08a9ddb56ee7",
+    "axia_topk.py": "5e943355cfb584c8477045413add63d37907f687a49e185485c950b97122006a",
+    "kernel_axia_q16_v5.c": "262717bf4bccd626ead11b58185ed8a2dfc095c65ae96338037f409d3781a194"
+  },
+  "linhas": 2600,
+  "sha256_indice": "f5c9e1ba7a76efc88c365d4c37c7570a4d52bfc63f1e8d0287628be16a25deef",
+  "grupos": 1391,
+  "bytes_codigos": 44544,
+  "bytes_persistentes": 398144,
+  "preparos_ns": [
+    106429,
+    91477,
+    87260,
+    87190,
+    107881,
+    85959,
+    84296,
+    84276,
+    84776,
+    83484,
+    85858,
+    84276,
+    82934,
+    82854,
+    82844,
+    96885,
+    84746
+  ],
+  "preparo_com_copia_ns": 84776,
+  "exemplo_ax": {
+    "consultas": 64,
+    "k": 10,
+    "divergencias": 0,
+    "distancias_integrais": 166400,
+    "distancias_com_filtro": 5244,
+    "sha256_consultas": "ff67078a7298a9c903ac9ba22e06392f5a37671c6d1a9939f946a6dd33a45ce2",
+    "sha256_ids": "27db0ceb6bdcd9c5ff38eb6bbe73fa3968fb7896cd3bb9f6d56337d9de6e3436",
+    "sha256_distancias": "5112d4094cd4ed54d9f34204f8a611c4943b8e7e3a437390ed1b207bfacafd94"
+  },
+  "perturbadas": {
+    "consultas": 2048,
+    "k": 10,
+    "divergencias": 0,
+    "distancias_integrais": 5324800,
+    "distancias_com_filtro": 156974,
+    "sha256_consultas": "638fe162dee0e88a97e94300d2ae90dfaf81672122e4beb489e000cd09fe2557",
+    "sha256_ids": "9b5c7c8fb9ec30403fb92c8cdd469e133aac256665fe709f404f89650786fcbe",
+    "sha256_distancias": "c6ab613ce3a790638c361b024485f4f4c679c718c405b2132c79f5c481786491"
+  },
+  "tempos_perturbadas": {
+    "integral": {
+      "ns_por_lote": [
+        8819920,
+        10222742,
+        9020890,
+        9251434,
+        9540405,
+        9000620,
+        9258675,
+        9194198,
+        9399415,
+        8993560,
+        9076413,
+        9129041,
+        9729927,
+        9410852,
+        9208791,
+        9023414
+      ],
+      "mediana_us_por_consulta": 4.492917236328125,
+      "energia_zona_uj_por_lote": null
+    },
+    "filtro": {
+      "ns_por_lote": [
+        4636433,
+        5076289,
+        4803142,
+        4743843,
+        4815490,
+        4701470,
+        5007687,
+        4765015,
+        4855209,
+        4778936,
+        4936520,
+        4793387,
+        4751284,
+        4880116,
+        4738425,
+        4677454
+      ],
+      "mediana_us_por_consulta": 2.336992919921875,
+      "energia_zona_uj_por_lote": null
+    }
+  },
+  "latencia_unitaria_us": {
+    "integral": {
+      "p50": 5.5285,
+      "p95": 6.219,
+      "p99": 8.227929999999995
+    },
+    "filtro": {
+      "p50": 3.5055,
+      "p95": 4.53665,
+      "p99": 5.36283
+    }
+  },
+  "controle_sem_duplicatas": {
+    "linhas": 1391,
+    "sha256_indice": "15f53b8132cf030958af032bbf88e51eaeacaefe8d0a68c081d8403d3675cc8f",
+    "controle": {
+      "consultas": 2048,
+      "k": 10,
+      "divergencias": 0,
+      "distancias_integrais": 2848768,
+      "distancias_com_filtro": 216376,
+      "sha256_consultas": "638fe162dee0e88a97e94300d2ae90dfaf81672122e4beb489e000cd09fe2557",
+      "sha256_ids": "d871169bfc8c38cd437ef1b53ff1ae5b895c2f850ff4b787eaeaac187699bcd9",
+      "sha256_distancias": "63605c393dc44e63d2bdc46fc3a6524505d47924c3b4daf3bdac30abc4ef51fb"
+    },
+    "tempos": {
+      "integral": {
+        "ns_por_lote": [
+          6080917,
+          6211051,
+          6048218,
+          6362387,
+          6043001,
+          6104642,
+          6136049,
+          6041438,
+          5998915,
+          6267395,
+          5996221,
+          6028809,
+          6355686,
+          6142809,
+          6347354,
+          6037672
+        ],
+        "mediana_us_por_consulta": 2.974989990234375,
+        "energia_zona_uj_por_lote": null
+      },
+      "filtro": {
+        "ns_por_lote": [
+          6212603,
+          5918684,
+          5807559,
+          5743423,
+          5735832,
+          5785907,
+          5864164,
+          5677646,
+          5965865,
+          5968800,
+          5699929,
+          5773338,
+          5670485,
+          5640731,
+          5675392,
+          5600160
+        ],
+        "mediana_us_por_consulta": 2.811709228515625,
+        "energia_zona_uj_por_lote": null
+      }
+    }
+  }
+}

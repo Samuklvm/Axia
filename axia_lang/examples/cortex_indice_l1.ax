@@ -4,7 +4,8 @@ importar axia.nucleo;
 
 fn principais() -> Unit @ cpu {
     let cortex = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
-    let nos = carregar_features("axia_full_ast_large", n=2600);
+    // Dados sintéticos com repetições. O exemplo também funciona no instalador sem PyTorch.
+    let nos = carregar_features("exemplo_l1", n=512);
     let vetores = cortex.codificar_static(nos);
     let indice = cortex.preparar_indice_l1(vetores);
     let consultas = gerar_consultas(n=64, seed=2026, base=nos);
