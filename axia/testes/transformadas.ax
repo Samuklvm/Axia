@@ -1,0 +1,120 @@
+// Ordem por coordenadas, calculada por divisao, sem varrer prefixos.
+fn precede(i: Inteiro, j: Inteiro, forma: Lista[Inteiro]) -> Booleano {
+    mut x = i;
+    mut y = j;
+    para lado em forma {
+        se x % lado > y % lado { retorne falso; }
+        x = x / lado;
+        y = y / lado;
+    }
+    retorne verdadeiro;
+}
+fn dados_teste(n: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para i em intervalo(0,n) {
+        se i==0 { lista_adicionar(v,9223372036854775807); }
+        senao se i==2 { lista_adicionar(v,-9223372036854775808); }
+        senao { lista_adicionar(v,(i*17)%23-9); }
+    }
+    retorne v;
+}
+fn iguais(a: Lista[Inteiro], b: Lista[Inteiro]) -> Unit {
+    afirmar(lista_tamanho(a)==lista_tamanho(b),"tamanho alterado");
+    para i em intervalo(0,lista_tamanho(a)) {
+        afirmar(lista_obter(a,i)==lista_obter(b,i),"elemento alterado");
+    }
+}
+fn conferir_forma(forma: Lista[Inteiro]) -> Unit {
+    mut n = 1;
+    para eixo em forma { n = n*eixo; }
+    let original = dados_teste(n);
+    let v = dados_teste(n);
+    let copia = forma + [0];
+    zeta_em(v,forma);
+    para j em intervalo(0,n) {
+        mut soma = 0;
+        para i em intervalo(0,n) {
+            se precede(i,j,forma) { soma = soma + lista_obter(original,i); }
+        }
+        afirmar(soma==lista_obter(v,j),"soma dos predecessores");
+    }
+    mobius_em(v,forma);
+    iguais(v,original);
+    mobius_em(v,forma);
+    zeta_em(v,forma);
+    iguais(v,original);
+    iguais(forma + [0],copia);
+}
+
+fn conferir_grade(w: Inteiro, h: Inteiro, ops: Lista[Inteiro]) -> Inteiro {
+    let copia = ops + [0];
+    let ref = dados_teste(w*h);
+    let esperado: Lista[Inteiro] = [];
+    // Referencia por celula. Nao usa cantos, transformadas ou custo.
+    para y em intervalo(0,h) {
+        para x em intervalo(0,w) {
+            mut soma = lista_obter(ref,y*w+x);
+            mut i = 0;
+            enquanto i < lista_tamanho(ops) {
+                se x>=lista_obter(ops,i) && x<lista_obter(ops,i+2)
+                    && y>=lista_obter(ops,i+1) && y<lista_obter(ops,i+3) {
+                    soma = soma + lista_obter(ops,i+4);
+                }
+                i = i+5;
+            }
+            lista_adicionar(esperado,soma);
+        }
+    }
+    para plano em intervalo(0,4) {
+        let v = dados_teste(w*h);
+        retangulos_via_em(v,w,ops,plano);
+        iguais(v,esperado);
+    }
+    let escolhido = retangulos_em(ref,w,ops);
+    iguais(ref,esperado);
+    iguais(ops + [0],copia);
+    retorne escolhido;
+}
+fn repetir_retangulo(x: Inteiro, y: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    let ops: Lista[Inteiro] = [];
+    para i em intervalo(0,64) {
+        para valor em [x,y,a,b,i-7] { lista_adicionar(ops,valor); }
+    }
+    retorne conferir_grade(9,7,ops);
+}
+fn principais() {
+    conferir_forma([1]);
+    conferir_forma([13]);
+    conferir_forma([1,3,1,5,1]);
+    conferir_forma([2,2,2,2,2,2,2]);
+    para x em intervalo(1,6) {
+        para y em intervalo(1,5) {
+            para z em intervalo(1,4) { conferir_forma([x,y,z]); }
+        }
+    }
+    // Cada retangulo possivel em grades de ate 5 por 4, incluindo vazios.
+    para w em intervalo(1,6) {
+        para h em intervalo(1,5) {
+            para x em intervalo(0,w+1) {
+                para y em intervalo(0,h+1) {
+                    para a em intervalo(x,w+1) {
+                        para b em intervalo(y,h+1) {
+                            conferir_grade(w,h,[x,y,a,b,-7]);
+                            conferir_grade(w,h,[x,y,a,b,-9223372036854775808]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    afirmar(conferir_grade(1,1,[])==0,"lote vazio");
+    afirmar(conferir_grade(3,2,[0,0,3,2,0, 2,0,2,2,5, 1,2,3,2,4])==0,"sem mudancas");
+    afirmar(conferir_grade(2,1,[0,0,2,1,1, 0,0,2,1,2])==0,"empate no plano direto");
+    afirmar(conferir_grade(4,3,[0,0,4,3,11, 1,0,3,2,-5, 2,1,4,3,7, 0,2,4,3,-8])>=0,"sobreposicao");
+    afirmar(repetir_retangulo(3,2,4,3)==0,"ponto");
+    afirmar(repetir_retangulo(1,2,8,3)==1,"faixa horizontal");
+    afirmar(repetir_retangulo(3,1,4,6)==2,"faixa vertical");
+    afirmar(repetir_retangulo(1,1,8,6)==3,"bloco interno");
+    afirmar(repetir_retangulo(0,0,9,7)==3,"borda inferior e direita");
+    imprimir("AXIA-OK");
+}

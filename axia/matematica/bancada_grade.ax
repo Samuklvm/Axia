@@ -1,0 +1,96 @@
+// Modulo da bancada. A referencia calcula a contribuicao de cada
+// retangulo para cada celula, sem recorrer aos quatro planos do Core.
+fn operacoes_grade(dx: Inteiro, dy: Inteiro) -> Lista[Inteiro] {
+    let ops: Lista[Inteiro] = [];
+    para i em intervalo(0,1024) {
+        let x = (i*37+3)%(129-dx);
+        let y = (i*53+7)%(97-dy);
+        lista_adicionar(ops,x);
+        lista_adicionar(ops,y);
+        lista_adicionar(ops,x+dx);
+        lista_adicionar(ops,y+dy);
+        lista_adicionar(ops,i%17-7);
+    }
+    retorne ops;
+}
+
+fn referencia_grade(ops: Lista[Inteiro]) -> Lista[Inteiro] {
+    let ref: Lista[Inteiro] = [];
+    para y em intervalo(0,96) {
+        para x em intervalo(0,128) {
+            mut soma = 0;
+            para i em intervalo(0,1024) {
+                let j = 5*i;
+                se x >= lista_obter(ops,j) && y >= lista_obter(ops,j+1)
+                    && x < lista_obter(ops,j+2) && y < lista_obter(ops,j+3) {
+                    soma = soma + lista_obter(ops,j+4);
+                }
+            }
+            lista_adicionar(ref,soma);
+        }
+    }
+    retorne ref;
+}
+
+// Os cinco metodos recebem grades iguais, iniciadas com 1..12288.
+// Cada rodada continua da anterior. Conferir o estado apos cada medicao.
+fn ensaio_grade(dx: Inteiro, dy: Inteiro, lotes: Inteiro, plano: Inteiro, controle: Inteiro) -> Texto {
+    let ops = operacoes_grade(dx,dy);
+    let ref = referencia_grade(ops);
+    let grades: Lista[Lista[Inteiro]] = [];
+    let tempos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,5) {
+        lista_adicionar(grades,intervalo(1,12289));
+        let t: Lista[Inteiro] = [];
+        lista_adicionar(tempos,t);
+    }
+    mut rel = "";
+    mut soma = 0;
+    // Aquecimento e dois ciclos em sentidos opostos. Cada metodo
+    // ocupa duas vezes cada posicao entre as dez rodadas medidas.
+    para r em intervalo(0,11) {
+        para j em intervalo(0,5) {
+            mut modo = (r+j)%5;
+            se r>5 { modo = (r+5-j)%5; }
+            let v = lista_obter(grades,modo);
+            mut escolhido = plano;
+            let inicio = sistema.microssegundos();
+            se modo==4 {
+                para k em intervalo(0,lotes) { escolhido = retangulos_em(v,128,ops); }
+            } senao {
+                para k em intervalo(0,lotes) { retangulos_via_em(v,128,ops,modo); }
+            }
+            let fim = sistema.microssegundos();
+            afirmar(inicio>=0 && fim>=inicio,"relogio da grade");
+            afirmar(escolhido==plano,"selecao de plano");
+            para k em intervalo(0,12288) {
+                afirmar(lista_obter(v,k)==k+1+(r+1)*lotes*lista_obter(ref,k),"celula da grade");
+            }
+            se r==0 && modo==4 {
+                para valor em v { soma = soma + valor; }
+                afirmar(soma==controle,"controle da grade");
+            }
+            se r>0 { lista_adicionar(lista_obter(tempos,modo),fim-inicio); }
+        }
+        se r>0 {
+            rel = rel+"grade_us "+texto(dx)+" "+texto(dy)+" "+texto(r);
+            para t em tempos { rel = rel+" "+texto(lista_obter(t,r-1)); }
+            rel = rel+"\n";
+        }
+    }
+    let direto = mediana(lista_obter(tempos,0));
+    let auto = mediana(lista_obter(tempos,4));
+    retorne rel+"grade_resumo "+texto(dx)+" "+texto(dy)+" "+texto(lotes)+" "+texto(plano)
+        +" "+f3(direto)+" "+f3(auto)+" "+razao(direto,auto)+" "+texto(soma)+"\n";
+}
+
+fn comparar_grades() -> Texto {
+    retorne "\n[grades] 128x96 | 1024 retangulos por lote | medianas em us\n"
+        +"grade_us largura altura rodada direto x y xy auto\n"
+        +"grade_resumo largura altura lotes plano direto_us auto_us fator soma_controle\n"
+        +ensaio_grade(1,1,16,0,75519584)
+        +ensaio_grade(64,1,4,1,75759104)
+        +ensaio_grade(1,48,4,2,75695232)
+        +ensaio_grade(64,48,1,3,78569472)
+        +"grades_conferidas=220 celulas_conferidas=2703360\n";
+}

@@ -1,0 +1,187 @@
+// Produto de cadeias, primeiro eixo contiguo. Cada eixo ocupa blocos de
+// tamanho passo * lado. As diferencas leem o vizinho ainda nao modificado.
+// Todos os deslocamentos internos desta rotina estao em bytes.
+fn __eixo(dados: Inteiro, n: Inteiro, passo: Inteiro, lado: Inteiro, inversa: Booleano) -> Unit {
+    se lado == 1 { retorne; }
+    let salto = passo * 8;
+    let bloco = salto * lado;
+    let fim = dados + n * 8;
+    mut base = dados;
+    enquanto base < fim {
+        let inicio = base + salto;
+        let limite = base + bloco;
+        se inversa {
+            mut p = limite;
+            enquanto p > inicio {
+                p = p - 8;
+                __st(p, __ld(p) - __ld(p - salto));
+            }
+        } senao {
+            mut p = inicio;
+            enquanto p < limite {
+                __st(p, __ld(p) + __ld(p - salto));
+                p = p + 8;
+            }
+        }
+        base = limite;
+    }
+}
+
+// Validar toda a forma antes da primeira escrita. Dividir antes de multiplicar
+// mantem o produto entre 1 e n, mesmo com dimensoes i64 malformadas.
+fn __incidencia(v: Inteiro, forma: Inteiro, inversa: Booleano) -> Unit {
+    let n = __ld(v);
+    let d = __ld(forma);
+    se v == forma || d == 0 || n == 0 { __erro(__ptr("dados e forma devem ser distintos e nao vazios")); }
+    let eixos = __ld(forma + 16);
+    mut passo = 1;
+    para i em intervalo(0, d) {
+        let lado = __ld(eixos + i * 8);
+        se lado < 1 || lado > n / passo { __erro(__ptr("dimensao invalida")); }
+        passo = passo * lado;
+    }
+    se passo != n { __erro(__ptr("forma incompativel com a lista")); }
+    passo = 1;
+    para i em intervalo(0, d) {
+        let lado = __ld(eixos + i * 8);
+        __eixo(__ld(v + 16), n, passo, lado, inversa);
+        passo = passo * lado;
+    }
+}
+fn __zeta(v: Inteiro, forma: Inteiro) -> Unit { __incidencia(v, forma, falso); }
+fn __mobius(v: Inteiro, forma: Inteiro) -> Unit { __incidencia(v, forma, verdadeiro); }
+
+// Uma entrada por retangulo: x0, y0, x1 exclusivo, y1 exclusivo, delta.
+// Se todas as operacoes sao pontos, nenhuma transformacao economiza
+// escritas. Detectar o caso ao validar, sem uma passagem de planejamento.
+fn __so_pontos(ops: Inteiro, w: Inteiro, h: Inteiro) -> Booleano {
+    let n = __ld(ops);
+    se n % 5 != 0 { __erro(__ptr("esperados cinco inteiros por retangulo")); }
+    mut pontos = verdadeiro;
+    mut p = __ld(ops + 16);
+    let fim = p + n * 8;
+    enquanto p < fim {
+        let x = __ld(p);
+        let y = __ld(p + 8);
+        let a = __ld(p + 16);
+        let b = __ld(p + 24);
+        se x < 0 || y < 0 || x > a || y > b || a > w || b > h {
+            __erro(__ptr("retangulo fora da grade"));
+        }
+        se a - x != 1 || b - y != 1 { pontos = falso; }
+        p = p + 40;
+    }
+    retorne pontos;
+}
+
+fn __pontos(dados: Inteiro, w: Inteiro, ops: Inteiro) -> Unit {
+    mut p = __ld(ops + 16);
+    let fim = p + __ld(ops) * 8;
+    enquanto p < fim {
+        let delta = __ld(p + 32);
+        se delta != 0 {
+            let q = dados + (__ld(p + 8) * w + __ld(p)) * 8;
+            __st(q, __ld(q) + delta);
+        }
+        p = p + 40;
+    }
+}
+
+// Incluir nas contas tanto as diferencas quanto a reconstrucao.
+// O limite de uma alocacao do Core (1 GiB) mantem todos os custos em i64.
+fn __plano(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
+    let n = __ld(ops);
+    mut direto = 0;
+    mut horizontal = 2 * (w - 1) * h;
+    mut vertical = 2 * (h - 1) * w;
+    mut ambos = horizontal + vertical;
+    mut p = __ld(ops + 16);
+    let fim = p + n * 8;
+    enquanto p < fim {
+        let x = __ld(p);
+        let y = __ld(p + 8);
+        let a = __ld(p + 16);
+        let b = __ld(p + 24);
+        se x < a && y < b && __ld(p + 32) != 0 {
+            mut nx = 1;
+            mut ny = 1;
+            se a < w { nx = 2; }
+            se b < h { ny = 2; }
+            direto = direto + (a - x) * (b - y);
+            horizontal = horizontal + nx * (b - y);
+            vertical = vertical + ny * (a - x);
+            ambos = ambos + nx * ny;
+        }
+        p = p + 40;
+    }
+    mut melhor = 0;
+    mut custo = direto;
+    se horizontal < custo { melhor = 1; custo = horizontal; }
+    se vertical < custo { melhor = 2; custo = vertical; }
+    se ambos < custo { melhor = 3; }
+    retorne melhor;
+}
+
+// Sem diferencas em X, somar a faixa contigua. Com diferencas, escrever
+// somente o inicio e, se ainda estiver na linha, o fim exclusivo.
+fn __faixa_x(linha: Inteiro, w: Inteiro, x: Inteiro, a: Inteiro, delta: Inteiro, dx: Booleano) -> Unit {
+    mut p = linha + x * 8;
+    let fim = linha + a * 8;
+    se dx {
+        __st(p, __ld(p) + delta);
+        se a < w { __st(fim, __ld(fim) - delta); }
+    } senao {
+        enquanto p < fim {
+            __st(p, __ld(p) + delta);
+            p = p + 8;
+        }
+    }
+}
+
+fn __retangulos(v: Inteiro, w: Inteiro, ops: Inteiro, pedido: Inteiro) -> Inteiro {
+    let n = __ld(v);
+    se v == ops || n == 0 || w <= 0 || n % w != 0 {
+        __erro(__ptr("grade invalida ou compartilhada com as operacoes"));
+    }
+    let h = n / w;
+    let pontos = __so_pontos(ops, w, h);
+    let dados = __ld(v + 16);
+    se pontos && pedido <= 0 {
+        __pontos(dados, w, ops);
+        retorne 0;
+    }
+    mut plano = pedido;
+    se plano < 0 { plano = __plano(ops, w, h); }
+    let dx = plano == 1 || plano == 3;
+    let dy = plano >= 2;
+    se dx { __eixo(dados, n, 1, w, verdadeiro); }
+    se dy { __eixo(dados, n, w, h, verdadeiro); }
+    mut p = __ld(ops + 16);
+    let fim = p + __ld(ops) * 8;
+    enquanto p < fim {
+        let x = __ld(p);
+        let y = __ld(p + 8);
+        let a = __ld(p + 16);
+        let b = __ld(p + 24);
+        let delta = __ld(p + 32);
+        se x < a && y < b && delta != 0 {
+            se dy {
+                __faixa_x(dados + y * w * 8, w, x, a, delta, dx);
+                se b < h { __faixa_x(dados + b * w * 8, w, x, a, -delta, dx); }
+            } senao {
+                para j em intervalo(y, b) { __faixa_x(dados + j * w * 8, w, x, a, delta, dx); }
+            }
+        }
+        p = p + 40;
+    }
+    se dy { __eixo(dados, n, w, h, falso); }
+    se dx { __eixo(dados, n, 1, w, falso); }
+    retorne plano;
+}
+fn __retangulos_auto(v: Inteiro, w: Inteiro, ops: Inteiro) -> Inteiro {
+    retorne __retangulos(v, w, ops, -1);
+}
+fn __retangulos_via(v: Inteiro, w: Inteiro, ops: Inteiro, plano: Inteiro) -> Unit {
+    se plano < 0 || plano > 3 { __erro(__ptr("plano de retangulos fora de 0 a 3")); }
+    __retangulos(v, w, ops, plano);
+}

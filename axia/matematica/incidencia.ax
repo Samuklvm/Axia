@@ -1,0 +1,21 @@
+// Vendas em seis setores, tres colunas por linha. Cada prefixo soma
+// tudo do canto superior esquerdo ate a posicao consultada, inclusive.
+fn principais() {
+    let setores = [1,2,3,4,5,6];
+    let forma = [3,2];
+    zeta_em(setores, forma);
+    imprimir("Prefixos", lista_obter(setores,4), lista_obter(setores,5));
+    mobius_em(setores, forma);
+    imprimir("Restaurado", lista_obter(setores,4));
+
+    // Cada bit indica a presenca de uma caracteristica. Na mascara 5,
+    // so entram os subconjuntos 0, 1, 4 e 5.
+    let contagens = [1,2,3,4,5,6,7,8];
+    zeta_em(contagens, [2,2,2]);
+    imprimir("Subconjuntos", lista_obter(contagens,5), lista_obter(contagens,7));
+
+    // O primeiro ajuste cobre tudo. O segundo cobre apenas o meio.
+    let plano = retangulos_em(setores, 3, [0,0,3,2,10, 1,0,2,2,-3]);
+    imprimir("Plano", plano);
+    para valor em setores { imprimir(valor); }
+}

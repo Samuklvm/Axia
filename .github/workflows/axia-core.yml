@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.5.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.6.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,9 +64,23 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.5.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.6.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
+            if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
+            $grades = @($rows -cmatch '^grade_resumo [0-9]')
+            $samples = @($rows -cmatch '^grade_us [0-9]')
+            if ($grades.Count -ne 4 -or $samples.Count -ne 40) { throw 'Medições de grades incompletas' }
+            $sizes = '1 1','64 1','1 48','64 48'
+            $batches = 16,4,4,1
+            $controls = 75519584,75759104,75695232,78569472
+            for ($i=0; $i -lt 4; $i++) {
+              $prefix = "grade_resumo $($sizes[$i]) $($batches[$i]) $i "
+              if ($grades[$i] -cnotlike "$prefix* $($controls[$i])") { throw "Plano ou soma incorreta em $i" }
+              for ($j=1; $j -le 10; $j++) {
+                if ($samples[10*$i+$j-1] -cnotmatch "^grade_us $($sizes[$i]) $j( [0-9]+){5}$") { throw 'Rodada de grade incorreta' }
+              }
+            }
             $sweep = @($rows -match ' [0-6]/6 [0-9]+$')
             if ($sweep.Count -ne 9) { throw 'Faltam distâncias' }
             $sums = 204724528,204747920,204769744,204746320,204611408,204751184,204744016,204750160,204746064
@@ -78,15 +92,18 @@ jobs:
               if ($row -notmatch '^[1-6] (\d+ ){4}410628160 295104279\.222656$') { throw "Soma incorreta em $row" }
             }
           } finally { Pop-Location }
+          Build-Axia $ax experimentos/EXP-087-incidencia/src/conferir_planos.ax "$out/planos.exe"
+          $plans = & "$out/planos.exe"
+          if ($LASTEXITCODE -ne 0 -or $plans -cne 'AXIA-OK') { throw 'Seleção de planos incorreta' }
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
-          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao') {
+          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao', 'incidencia') {
             $source = "axia/matematica/$name.ax"
             $report = @(& $ax audit $source)
             if ($LASTEXITCODE -ne 0) { throw "Auditoria de $name falhou" }

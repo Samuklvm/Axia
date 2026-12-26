@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.6.0-dev
+
+A biblioteca do [Core autônomo](../axia/README.md) ganhou quatro funções para trabalhar com grades de inteiros. `zeta_em` calcula somas acumuladas e `mobius_em` recupera os valores de entrada. `retangulos_em` escolhe como aplicar um lote de alterações. `retangulos_via_em` permite repetir a operação com um método específico.
+
+O [EXP-087](../experimentos/EXP-087-incidencia/README.md) mede desde pontos isolados até blocos de 64 × 48. A [bancada](../axia/matematica/bancada.ax) preserva os testes anteriores de saltos e derivadas e acrescenta 2.703.360 comparações de células em cada execução. A numeração do Core é independente da versão do Mako Studio.
+
 ## 🎯 Linha do Tempo da Axia (Núcleo, Compilador & Motores)
 
 | Release | Marco | Evidência Científica | Notas |

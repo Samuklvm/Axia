@@ -1,0 +1,13 @@
+Contratos finitos | X uniforme | entropias em bits
+Sem contratos finitos.
+status: OK
+Prefixos 12 21
+Restaurado 5
+Subconjuntos 14 36
+Plano 0
+11
+9
+13
+14
+12
+16

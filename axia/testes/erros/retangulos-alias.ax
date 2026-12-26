@@ -1,0 +1,1 @@
+fn main() { let v = [0,0,1,1,5]; retangulos_em(v,5,v); }

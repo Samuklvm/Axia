@@ -1,0 +1,1 @@
+fn main() { retangulos_via_em([1],1,[],falso); }
