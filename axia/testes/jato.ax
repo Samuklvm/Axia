@@ -10,6 +10,27 @@ fn quatro(a: Real, b: Real, c: Real, d: Real) -> Real {
 }
 @jato
 fn fixa(x: Real) -> Real { retorne -3; }
+// Todos os expoentes de FMOV, uma fracao nao representavel e negacao.
+@jato
+fn fracao(x: Real) -> Real {
+    let a = 0.125+0.25+0.5+1+2+4+8+16+31;
+    retorne -(a*x+0.1);
+}
+// Manter mais de 22 valores vivos antes dos produtos. Forca o caminho
+// de pilha em ARM64, inclusive dois operandos de pilha na mesma operacao.
+@jato
+fn pressao(x: Real) -> Real {
+    let u1 = x-1; let u2 = x-2; let u3 = x-3; let u4 = x-4;
+    let u5 = x-5; let u6 = x-6; let u7 = x-7; let u8 = x-8;
+    let u9 = x-9; let u10 = x-10; let u11 = x-11; let u12 = x-12;
+    let u13 = x-13; let u14 = x-14; let u15 = x-15; let u16 = x-16;
+    let u17 = x-17; let u18 = x-18; let u19 = x-19; let u20 = x-20;
+    let u21 = x-21; let u22 = x-22; let u23 = x-23; let u24 = x-24;
+    retorne u1 + u2 + u3 + u4 + u5 + u6
+        + u7 + u8 + u9 + u10 + u11 + u12
+        + u13 + u14 + u15 + u16 + u17 + u18
+        + u19 + u20 + u21*u21 + u22*u22 + u23*u23 + u24*u24;
+}
 fn principais() {
     let v = [0.0,0.0,0.0,0.0,0.0,0.0];
     para i em intervalo(-16,17) {
@@ -31,5 +52,14 @@ fn principais() {
     jato_em(quatro,matriz,2.0,3.0,5.0,7.0);
     let ref = [205,107,70,42,29,1,35,21,15,0,14,10,0,6,0];
     para i em intervalo(0,15) { afirmar(lista_obter(matriz,i)==lista_obter(ref,i),"mista"); }
+    para i em intervalo(-30,31) {
+        let x = f64(i)*0.25;
+        jato_em(fracao,u,x);
+        afirmar(lista_obter(u,0)==-(62.875*x+0.1) && lista_obter(u,0)==fracao(x),"fracao");
+        afirmar(lista_obter(u,1)==-62.875 && lista_obter(u,2)==0,"derivadas da fracao");
+        jato_em(pressao,u,x);
+        afirmar(lista_obter(u,0)==4*x*x-160*x+1820 && lista_obter(u,0)==pressao(x),"pilha");
+        afirmar(lista_obter(u,1)==8*x-160 && lista_obter(u,2)==8,"derivadas na pilha");
+    }
     imprimir("AXIA-OK");
 }
