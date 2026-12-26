@@ -1,0 +1,3 @@
+@orbita @observacao(4)
+fn metade(x: Inteiro) -> Inteiro { retorne x/2; }
+fn main() {}

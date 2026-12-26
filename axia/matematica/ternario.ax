@@ -1,0 +1,136 @@
+// Perfil T32. Matriz ternaria 32 x 32, com K ou K-1 entradas por linha.
+// Cabecalho de um byte K. O bit alto sinaliza uma mascara de quatro bytes.
+// Em cada linha, gravar o posto combinatorio das posicoes e os k sinais.
+importar informacao;
+
+fn tabela_escolhas() -> Lista[Lista[Inteiro]] {
+    let c: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,33) {
+        let v = [1];
+        para j em intervalo(1,33) {
+            mut n = 0;
+            se j <= i {
+                let ant = lista_obter(c,i-1);
+                n = lista_obter(ant,j) + lista_obter(ant,j-1);
+            }
+            lista_adicionar(v,n);
+        }
+        lista_adicionar(c,v);
+    }
+    retorne c;
+}
+fn potencias_dois() -> Lista[Inteiro] {
+    let out = [1];
+    para i em intervalo(0,60) { lista_adicionar(out,lista_obter(out,i)*2); }
+    retorne out;
+}
+fn largura_linha(c: Lista[Lista[Inteiro]], k: Inteiro) -> Inteiro {
+    retorne k + largura_finita(lista_obter(lista_obter(c,32),k));
+}
+fn codificar32(w: Lista[Inteiro], c: Lista[Lista[Inteiro]], pot: Lista[Inteiro]) -> Texto {
+    afirmar(lista_tamanho(w) == 1024,"dimensao T32");
+    let contagens: Lista[Inteiro] = [];
+    mut maior = 0;
+    mut bolsa = 0;
+    mut bits = 0;
+    mut dados = "";
+    para i em intervalo(0,32) {
+        mut posto = 0;
+        mut sinais = 0;
+        mut k = 0;
+        para j em intervalo(0,32) {
+            let a = lista_obter(w,i*32+j);
+            afirmar(a >= -1 && a <= 1,"peso nao ternario");
+            se a != 0 {
+                k = k+1;
+                posto = posto + lista_obter(lista_obter(c,j),k);
+                sinais = sinais+sinais;
+                se a < 0 { sinais = sinais+1; }
+            }
+        }
+        lista_adicionar(contagens,k);
+        se k > maior { maior = k; }
+        let codigo = posto*lista_obter(pot,k)+sinais;
+        bolsa = bolsa + codigo*lista_obter(pot,bits);
+        bits = bits+largura_linha(c,k);
+        enquanto bits >= 8 {
+            dados = dados+caractere_codigo(bolsa%256);
+            bolsa = bolsa/256;
+            bits = bits-8;
+        }
+    }
+    se bits > 0 { dados = dados+caractere_codigo(bolsa); }
+    mut mascara = 0;
+    para i em intervalo(0,32) {
+        let k = lista_obter(contagens,i);
+        afirmar(k >= maior-1,"dispersao fora do perfil T32");
+        se k < maior { mascara = mascara+lista_obter(pot,i); }
+    }
+    se mascara == 0 { retorne caractere_codigo(maior)+dados; }
+    mut cab = caractere_codigo(maior+128);
+    para i em intervalo(0,4) { cab = cab + caractere_codigo(mascara%256); mascara = mascara/256; }
+    retorne cab+dados;
+}
+
+// Desenfileira um codigo por linha e acumula +/- x[j] sem reconstituir W.
+fn aplicar32(dados: Texto, x: Lista[Inteiro], c: Lista[Lista[Inteiro]], pot: Lista[Inteiro]) -> Lista[Inteiro] {
+    afirmar(lista_tamanho(x) == 32 && tamanho_texto(dados)>0,"entrada T32");
+    let cab = codigo_caractere(dados,0);
+    let maior = cab%128;
+    afirmar(maior<=32,"cabecalho T32");
+    mut pos = 1;
+    mut mascara = 0;
+    se cab >= 128 {
+        afirmar(tamanho_texto(dados)>=5 && maior>0,"mascara T32");
+        para i em intervalo(0,4) { mascara = mascara*256+codigo_caractere(dados,4-i); }
+        afirmar(mascara>0 && mascara<4294967295,"mascara redundante");
+        pos = 5;
+    }
+    let out: Lista[Inteiro] = [];
+    mut bolsa = 0;
+    mut bits = 0;
+    para linha em intervalo(0,32) {
+        mut k = maior-mascara%2;
+        mascara = mascara/2;
+        let largura = largura_linha(c,k);
+        enquanto bits < largura {
+            afirmar(pos<tamanho_texto(dados),"T32 incompleto");
+            bolsa = bolsa + codigo_caractere(dados,pos)*lista_obter(pot,bits);
+            bits = bits+8;
+            pos = pos+1;
+        }
+        let base = lista_obter(pot,largura);
+        let codigo = bolsa%base;
+        bolsa = bolsa/base;
+        bits = bits-largura;
+        mut posto = codigo/lista_obter(pot,k);
+        mut sinais = codigo%lista_obter(pot,k);
+        afirmar(posto<lista_obter(lista_obter(c,32),k),"posto T32 invalido");
+        mut s = 0;
+        mut j = 31;
+        enquanto k > 0 {
+            let q = lista_obter(lista_obter(c,j),k);
+            se q <= posto {
+                se sinais%2 == 0 { s = s+lista_obter(x,j); }
+                senao { s = s-lista_obter(x,j); }
+                sinais = sinais/2;
+                posto = posto-q;
+                k = k-1;
+            }
+            j = j-1;
+        }
+        lista_adicionar(out,s);
+    }
+    afirmar(pos==tamanho_texto(dados) && bolsa==0,"sobra ou preenchimento T32 invalido");
+    retorne out;
+}
+
+fn aplicar_denso(w: Lista[Inteiro], x: Lista[Inteiro]) -> Lista[Inteiro] {
+    let out: Lista[Inteiro] = [];
+    para i em intervalo(0,32) {
+        mut s = 0;
+        para j em intervalo(0,32) { s = s + lista_obter(w,32*i+j)*lista_obter(x,j); }
+        lista_adicionar(out,s);
+    }
+    retorne out;
+}

@@ -1,0 +1,5 @@
+@reversivel(256)
+fn mover(x: Inteiro) -> Inteiro { retorne (x+5)%256; }
+@observacao(256) @quociente(mover)
+fn fase(x: Inteiro) -> Inteiro { retorne x/16; }
+fn main() {}

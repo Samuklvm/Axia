@@ -70,7 +70,8 @@ fn api_win() -> Lista[Texto] {
     retorne ["ExitProcess", "GetStdHandle", "ReadFile", "WriteFile", "CreateFileW",
              "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
              "WideCharToMultiByte", "MultiByteToWideChar", "GetFileAttributesW",
-             "GetCurrentProcessId", "GetTickCount64", "CreateDirectoryW"];
+             "GetCurrentProcessId", "GetTickCount64", "CreateDirectoryW",
+             "QueryPerformanceFrequency", "QueryPerformanceCounter"];
 }
 
 fn importacoes() -> Texto {

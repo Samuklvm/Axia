@@ -8,12 +8,14 @@ importar expressoes;
 importar comandos;
 importar matematica.informacao;
 importar finito;
+importar jatos;
+importar orbitas;
 
 fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
     mut e: Lista[Lista[Texto]] = [];
     mut m: Lista[Lista[Inteiro]] = [];
     para i em intervalo(0, 272) {
-        se i < 10 {
+        se i < 16 {
             let coluna: Lista[Texto] = [];
             lista_adicionar(e, coluna);
         }
@@ -39,6 +41,7 @@ fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
     catalogar(e, m);
     token(e, m, arq, 0, "<EOF>");
     verificar_mapas(e, m);
+    verificar_orbitas(e, m);
     mut entrada: Inteiro = buscar(ts(e, 1), "principais");
     se entrada < 0 { entrada = buscar(ts(e, 1), "main"); }
     se entrada < 0 { falhar("esperada fn principais ou fn main"); }
@@ -52,7 +55,10 @@ fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
     }
     let imagem = fechar(e, m);
     se auditoria {
-        imprimir("Contratos finitos | X uniforme | entropias em bits");
+        mut tem_jato = falso;
+        para modo em ns(m,13) { se modo == 4 { tem_jato = verdadeiro; } }
+        se tem_jato { imprimir("Auditoria matematica | jatos f64 | mapas com X uniforme em bits"); }
+        senao { imprimir("Contratos finitos | X uniforme | entropias em bits"); }
         se lista_tamanho(ts(e, 9)) == 0 { imprimir("Sem contratos finitos."); }
         para linha em ts(e, 9) { imprimir(linha); }
     }
@@ -74,7 +80,7 @@ fn principais() -> Unit {
     let cmd: Texto = lista_obter(args, 0);
     se cmd == "help" || cmd == "--help" { uso(); retorne; }
     se cmd == "version" || cmd == "--version" {
-        imprimir("Axia Core 0.2.0-dev", plataforma_ax());
+        imprimir("Axia Core 0.3.0-dev", plataforma_ax());
         retorne;
     }
     se cmd != "check" && cmd != "audit" && cmd != "build" { falhar("comando invalido, use axia help"); }

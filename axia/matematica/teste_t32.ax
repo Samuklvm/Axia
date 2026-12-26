@@ -1,0 +1,24 @@
+importar ternario;
+fn principais() {
+    let c = tabela_escolhas();
+    let pot = potencias_dois();
+    let x: Lista[Inteiro] = [];
+    para j em intervalo(0,32) { lista_adicionar(x,j*j-300); }
+    para k em intervalo(0,33) {
+        let w: Lista[Inteiro] = [];
+        para i em intervalo(0,32) {
+            mut n = k;
+            se i%3 == 1 && k>0 { n = n-1; }
+            para j em intervalo(0,32) {
+                mut v = 0;
+                se (j*13+i)%32 < n { v = 1-2*((i+j)%2); }
+                lista_adicionar(w,v);
+            }
+        }
+        let dados = codificar32(w,c,pot);
+        let a = aplicar_denso(w,x);
+        let b = aplicar32(dados,x,c,pot);
+        para i em intervalo(0,32) { afirmar(lista_obter(a,i)==lista_obter(b,i),"T32"); }
+    }
+    imprimir("AXIA-OK");
+}

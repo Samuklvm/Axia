@@ -1,0 +1,39 @@
+// Um relogio de quatro quadrantes. Saber o quadrante de agora nao
+// informa quando ele muda. O Core descobre o estado que falta.
+@reversivel(4096)
+fn avancar(x: Inteiro) -> Inteiro { retorne (x+1)%4096; }
+@observacao(4096) @previsao(avancar)
+fn quadrante(x: Inteiro) -> Inteiro { retorne (x%16)/4; }
+
+// Controle negativo. Aqui todos os 256 estados sao distinguiveis.
+@reversivel(256)
+fn mover(x: Inteiro) -> Inteiro { retorne (x+5)%256; }
+@observacao(256) @previsao(mover)
+fn bloco(x: Inteiro) -> Inteiro { retorne x/16; }
+
+fn principais() {
+    afirmar(quadrante(0)==quadrante(3) && quadrante(1)!=quadrante(4),"ambiguidade");
+    afirmar(estado_de(quadrante,0)!=estado_de(quadrante,3),"distincao necessaria");
+    mut casos = 0;
+    para x em intervalo(0,4096) {
+        let c = estado_de(quadrante,x);
+        afirmar(c==estado_de(quadrante,x%16) && c>=0 && c<16,"periodo minimo");
+        para t em intervalo(-32,33) {
+            let y = (x+4096+t)%4096;
+            let futuro = saltar(quadrante,c,t);
+            afirmar(futuro==estado_de(quadrante,y) && saida_de(quadrante,futuro)==quadrante(y),"quadrante");
+            casos = casos+1;
+        }
+    }
+    para x em intervalo(0,256) {
+        let c = estado_de(bloco,x);
+        para t em intervalo(0,256) {
+            let y = (x+5*t)%256;
+            let futuro = saltar(bloco,c,t);
+            afirmar(saida_de(bloco,futuro)==bloco(y),"bloco");
+            se y!=x { afirmar(futuro!=c,"colisao preditiva"); }
+            casos = casos+1;
+        }
+    }
+    imprimir("pares",casos,"quadrantes",4,"fases",16,"controle",256);
+}

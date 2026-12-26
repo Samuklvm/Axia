@@ -1,0 +1,206 @@
+// Particao minima que conserva toda a sequencia de observacoes.
+// A chave de comprimento 2L concatena as classes em x e em passo^L(x).
+// Dois agrupamentos estaveis por digito ordenam os pares sem matriz N x N.
+fn grupos_vazios(n: Inteiro) -> Lista[Lista[Inteiro]] {
+    let r: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,n) { novo(r); }
+    retorne r;
+}
+fn prever_classes(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, passo: Inteiro) -> Texto {
+    let n = num(m,12,f);
+    let p = txt(e,6,passo);
+    let obs = txt(e,6,f);
+    mut cod: Lista[Inteiro] = [];
+    mut salto: Lista[Inteiro] = [];
+    para x em intervalo(0,n) {
+        lista_adicionar(cod,ler16(obs,1+x));
+        lista_adicionar(salto,ler16(p,1+x));
+    }
+    mut tam = 1;
+    mut antes = 0;
+    mut saidas: Lista[Inteiro] = [];
+    mut pronto = falso;
+    enquanto !pronto {
+        let baixo = grupos_vazios(n);
+        let alto = grupos_vazios(n);
+        let ids = grupos_vazios(n);
+        para x em intervalo(0,n) { an(baixo,lista_obter(cod,lista_obter(salto,x)),x); }
+        para b em baixo { para x em b { an(alto,lista_obter(cod,x),x); } }
+        let leituras: Lista[Inteiro] = [];
+        para a em alto {
+            mut ultimo = -1;
+            para x em a {
+                let segundo = lista_obter(cod,lista_obter(salto,x));
+                se segundo != ultimo {
+                    lista_adicionar(leituras,ler16(obs,1+x));
+                    ultimo = segundo;
+                }
+                an(ids,x,lista_tamanho(leituras)-1);
+            }
+        }
+        let pares: Lista[Inteiro] = [];
+        let duplo: Lista[Inteiro] = [];
+        para x em intervalo(0,n) {
+            lista_adicionar(pares,num(ids,x,0));
+            lista_adicionar(duplo,lista_obter(salto,lista_obter(salto,x)));
+        }
+        salto = duplo;
+        cod = pares;
+        saidas = leituras;
+        tam = tam*2;
+        pronto = lista_tamanho(saidas) == antes || tam >= n;
+        antes = lista_tamanho(saidas);
+    }
+    // Conferir o decodificador em todos os estados. A verificacao de
+    // fechamento em orbita_classes e feita de novo sobre os codigos finais.
+    para x em intervalo(0,n) {
+        se lista_obter(saidas,lista_obter(cod,x)) != ler16(obs,1+x) { erro(e,m,"projecao inconsistente"); }
+    }
+    let ids_finais = b16(n) + vetor16(cod,0,n);
+    let leitura = b16(antes) + vetor16(saidas,0,antes);
+    at(e,14,ids_finais);
+    at(e,15,leitura);
+    at(e,9,txt(e,1,f) + " previsao estados_minimos=" + texto(antes)
+        + " bits_estado=" + texto(largura_finita(antes)) + " janela_verificada=" + texto(tam)
+        + " conversoes_bytes=" + texto(tamanho_texto(ids_finais)+tamanho_texto(leitura)));
+    retorne ids_finais;
+}
+fn chamar_previsao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], nome: Texto) -> Texto {
+    let f = buscar(ts(e,1),ident(e,m));
+    se f < 0 || txt(e,14,f) == "" { erro(e,m,nome+" exige @previsao"); }
+    mut col = 14;
+    se nome == "saida_de" { col = 15; }
+    literal(e,m,txt(e,col,f));
+    op(e,m,"50");
+    exigir(e,m,",");
+    compativel(e,m,"i",expr(e,m,vars,1));
+    op(e,m,"50");
+    exigir(e,m,")");
+    rt(e,m,"__mapear");
+    retorne "i";
+}
+
+// Um quociente exato existe se obs(x) = obs(z) implica
+// obs(passo(x)) = obs(passo(z)). Exigir uma permutacao de base
+// permite tambem passos negativos. As classes vazias nao sao estados.
+fn orbita_classes(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, passo: Inteiro, obs: Texto) -> Lista[Inteiro] {
+    let n = num(m,12,f);
+    let p = txt(e,6,passo);
+    let classes: Lista[Lista[Inteiro]] = [];
+    mut limite = 0;
+    para i em intervalo(0,n) { let v: Lista[Inteiro] = []; lista_adicionar(classes,v); }
+    para x em intervalo(0,n) {
+        let y = ler16(obs,1+x);
+        let z = ler16(obs,1+ler16(p,1+x));
+        let c = ns(classes,y);
+        se lista_tamanho(c) == 0 {
+            lista_adicionar(c,z);
+            lista_adicionar(c,x);
+        } senao se lista_obter(c,0) != z {
+            erro(e,m,txt(e,1,f) + " nao fecha em y=" + texto(y) + " para x=" + texto(lista_obter(c,1))
+                + " e x=" + texto(x) + ", proximas saidas " + texto(lista_obter(c,0)) + " e " + texto(z));
+        }
+        se y >= limite { limite = y + 1; }
+    }
+    let prox: Lista[Inteiro] = [];
+    para i em intervalo(0,limite) {
+        let c = ns(classes,i);
+        se lista_tamanho(c) == 0 { lista_adicionar(prox,-1); }
+        senao { lista_adicionar(prox,lista_obter(c,0)); }
+    }
+    retorne prox;
+}
+
+// u16: tamanho do indice, depois (inicio, periodo, fase) para cada
+// rotulo, depois os ciclos concatenados. Periodo 0 sinaliza lacuna.
+fn orbita_indice(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, prox: Lista[Inteiro]) -> Texto {
+    let n = lista_tamanho(prox);
+    let meta: Lista[Lista[Inteiro]] = [];
+    let ordem: Lista[Inteiro] = [];
+    mut ciclos = 0;
+    mut maior = 0;
+    para i em intervalo(0,n) { let v: Lista[Inteiro] = []; lista_adicionar(meta,v); }
+    para i em intervalo(0,n) {
+        se lista_obter(prox,i) >= 0 && lista_tamanho(ns(meta,i)) == 0 {
+            let base = lista_tamanho(ordem);
+            mut x = i;
+            enquanto lista_tamanho(ns(meta,x)) == 0 {
+                an(meta,x,base);
+                lista_adicionar(ordem,x);
+                x = lista_obter(prox,x);
+                se x < 0 || x >= n { erro(e,m,"classe sem sucessor"); }
+            }
+            se x != i { erro(e,m,"dinamica sem inversa"); }
+            let periodo = lista_tamanho(ordem) - base;
+            ciclos = ciclos + 1;
+            se periodo > maior { maior = periodo; }
+            para j em intervalo(0,periodo) {
+                let y = lista_obter(ordem,base+j);
+                an(meta,y,periodo);
+                an(meta,y,j);
+            }
+        }
+    }
+    let dados: Lista[Inteiro] = [];
+    para c em meta {
+        se lista_tamanho(c) == 0 { para k em intervalo(0,3) { lista_adicionar(dados,0); } }
+        senao { para v em c { lista_adicionar(dados,v); } }
+    }
+    let tab = b16(n) + vetor16(dados,0,3*n) + vetor16(ordem,0,lista_tamanho(ordem));
+    para x em intervalo(0,n) {
+        let off = 1+3*x;
+        let tam = ler16(tab,off+1);
+        se tam > 0 {
+            let base = 1+3*n+ler16(tab,off);
+            let fase = ler16(tab,off+2);
+            se fase >= tam || ler16(tab,base+fase) != x || ler16(tab,base+(fase+1)%tam) != lista_obter(prox,x) {
+                erro(e,m,"ciclo inconsistente");
+            }
+        } senao se lista_obter(prox,x) != -1 { erro(e,m,"estado perdido"); }
+    }
+    at(e,9,txt(e,1,f) + " orbita estados=" + texto(lista_tamanho(ordem)) + " ciclos=" + texto(ciclos)
+        + " maior_periodo=" + texto(maior) + " indice_bytes=" + texto(tamanho_texto(tab)));
+    retorne tab;
+}
+
+fn verificar_orbitas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    para f em intervalo(0,lista_tamanho(ts(e,1))) {
+        mut base = txt(e,10,f);
+        let refinar = subtexto(base,0,1) == "#";
+        se refinar { base = subtexto(base,1,tamanho_texto(base)); }
+        senao { at(e,14,""); at(e,15,""); }
+        se base == "" { at(e,11,""); }
+        senao {
+            an(m,0,num(m,4,f));
+            mut prox: Lista[Inteiro] = [];
+            se base == "@" {
+                se num(m,13,f) != 2 { erro(e,m,"@orbita exige @reversivel(N)"); }
+                para i em intervalo(0,num(m,12,f)) { lista_adicionar(prox,ler16(txt(e,6,f),1+i)); }
+            } senao {
+                let passo = buscar(ts(e,1),base);
+                se num(m,13,f) != 3 || passo < 0 || num(m,13,passo) != 2 || num(m,12,passo) != num(m,12,f) {
+                    erro(e,m,"@quociente ou @previsao exige observacao e passo reversivel no mesmo dominio");
+                }
+                mut obs = txt(e,6,f);
+                se refinar { obs = prever_classes(e,m,f,passo); }
+                prox = orbita_classes(e,m,f,passo,obs);
+            }
+            at(e,11,orbita_indice(e,m,f,prox));
+        }
+    }
+}
+
+fn chamar_salto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {
+    let f = buscar(ts(e,1),ident(e,m));
+    se f < 0 || txt(e,11,f) == "" { erro(e,m,"saltar exige @orbita, @quociente ou @previsao"); }
+    literal(e,m,txt(e,11,f));
+    op(e,m,"50");
+    para i em intervalo(0,2) {
+        exigir(e,m,",");
+        compativel(e,m,"i",expr(e,m,vars,1));
+        op(e,m,"50");
+    }
+    exigir(e,m,")");
+    rt(e,m,"__saltar");
+    retorne "i";
+}

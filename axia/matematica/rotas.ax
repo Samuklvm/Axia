@@ -1,0 +1,34 @@
+// O passo micro altera os 12 bits. A fase baixa de quatro bits fecha por si.
+@reversivel(4096)
+@orbita
+fn passo_micro(x: Inteiro) -> Inteiro { retorne (5*x + 1) % 4096; }
+
+@observacao(4096)
+@residuo_max(8)
+@quociente(passo_micro)
+fn fase(x: Inteiro) -> Inteiro { retorne x % 16; }
+
+fn principais() -> Unit {
+    mut casos = 0;
+    para x em intervalo(0,4096) {
+        let y = fase(x);
+        let r = residuo(fase,x);
+        mut atual = x;
+        para t em intervalo(0,65) {
+            afirmar(saltar(passo_micro,x,t) == atual, "divergencia em micro");
+            let previsao = saltar(fase,y,t);
+            afirmar(previsao == fase(atual), "divergencia em macro");
+            // Para restaurar a descricao completa, basta a fase atual, o tempo
+            // e o posto inicial. Nao e preciso registrar os passos percorridos.
+            let inicial = recompor(fase,saltar(fase,previsao,-t),r);
+            afirmar(inicial == x, "retomada");
+            atual = (5*atual + 1) % 4096;
+            casos = casos + 1;
+        }
+        let longe = saltar(passo_micro,x,1000000000001);
+        afirmar(longe == passo_micro(x), "periodo de 4096");
+        afirmar(saltar(passo_micro,longe,-1000000000001)==x,"volta longa");
+    }
+    imprimir("estados",4096,"pares",casos,"salto",1000000000001);
+    imprimir("fase",saltar(fase,0,1000000000001),"posto_inicial_bits",8);
+}

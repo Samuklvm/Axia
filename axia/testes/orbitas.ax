@@ -1,0 +1,20 @@
+// Tres ciclos de comprimento cinco e quociente com lacunas (rotulos pares).
+@quociente(giro) @observacao(15) @residuo_max(2)
+fn faixa(x: Inteiro) -> Inteiro { retorne 2*(x%5); }
+@orbita @reversivel(15) @residuo_max(0)
+fn giro(x: Inteiro) -> Inteiro { retorne (x+3)%15; }
+@orbita @reversivel(1)
+fn fixo(x: Inteiro) -> Inteiro { retorne x; }
+fn main() {
+    para x em intervalo(0,15) {
+        para t em intervalo(-100,101) {
+            let ref = (x + 300 + 3*t)%15;
+            afirmar(saltar(giro,x,t)==ref,"ciclos");
+            afirmar(saltar(faixa,faixa(x),t)==faixa(ref),"lacunas");
+        }
+    }
+    afirmar(saltar(giro,0,9223372036854775807)==6,"maximo");
+    afirmar(saltar(giro,0,-9223372036854775808)==6,"minimo");
+    afirmar(saltar(fixo,0,-9223372036854775808)==0,"fixo");
+    imprimir("AXIA-OK");
+}

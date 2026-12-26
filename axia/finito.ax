@@ -166,6 +166,10 @@ fn construir_mapa(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, 
             erro(e, m, "falha ao conferir retorno em x=" + texto(x));
         }
     }
+    let teto = txt(e,12,f);
+    se teto != "" && largura_finita(maior) > inteiro(teto) {
+        erro(e,m,nome + " exige " + texto(largura_finita(maior)) + " bits auxiliares, limite " + teto);
+    }
     let h = soma / f64(n);
     mut tipo = "observacao";
     se estrito { tipo = "reversivel"; }

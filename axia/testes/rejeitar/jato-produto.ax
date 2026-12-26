@@ -1,0 +1,2 @@
+@jato @no_mul fn f(x: Real) -> Real { retorne x*x; }
+fn main() {}

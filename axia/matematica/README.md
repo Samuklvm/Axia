@@ -1,8 +1,8 @@
-# Informação e reversibilidade no Axia Core
+# Matemática no Axia Core
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Esta funcionalidade requer o Core **0.2.0-dev** da árvore atual. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.3.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -29,6 +29,62 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 | [memoria.ax](memoria.ax) | Qual registro guarda a informação depois de uma medição? | [memoria.txt](memoria.txt) |
 | [ciclos.ax](ciclos.ax) | Uma transformação de três bits consegue limpar o dado e devolver os dois auxiliares? | [ciclos.txt](ciclos.txt) |
 | [flutuacoes.ax](flutuacoes.ax) | Quanto pesam as trajetórias de produção negativa em uma caminhada de 12 passos? | [flutuacoes.txt](flutuacoes.txt) |
+| [rotas.ax](rotas.ax) | Quando é possível saltar no tempo e restaurar a entrada? | [rotas.txt](rotas.txt) |
+| [previsao.ax](previsao.ax) | Quanto do estado preciso guardar para prever tudo que será observado? | [previsao.txt](previsao.txt) |
+| [energia.ax](energia.ax) | O saldo entre energia, trabalho e dissipação fecha a cada passo? | [energia.txt](energia.txt) |
+| [matrizes.ax](matrizes.ax) | Dá para multiplicar diretamente pelos pesos compactados? | [matrizes.txt](matrizes.txt) |
+
+Nos três primeiros exemplos novos, troque `flutuacoes` pelo nome do programa nos comandos acima. Para `matrizes`, use o repositório completo e passe ao executável o argumento `../experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz` a partir da pasta `axia`. O leitor verifica o arquivo de referência inteiro antes de ler as matrizes. O [EXP-084](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-084-matematica-nativa/README.md) detalha as contas.
+
+## Derivar uma fórmula durante a compilação
+
+```axia
+@jato
+fn campo(x: Real, y: Real) -> Real {
+    let u = x*x+y;
+    retorne u*u + 0.5*y*y - x;
+}
+fn principais() {
+    let v = [0.0,0.0,0.0,0.0,0.0,0.0];
+    jato_em(campo,v,2.0,3.0);
+    para a em v { imprimir(formatar_f64(a,1)); }
+}
+```
+
+A chamada escalar `campo(2.0,3.0)` dá 51,5. A lista recebe, na ordem, valor, duas derivadas de primeira ordem e o triângulo superior da Hessiana por linha. O resultado é `[51.5, 55, 17, 60, 8, 3]`. O termo misto 8 aparece uma vez. A diagonal contém derivadas segundas sem divisão por dois.
+
+- Use de um a quatro argumentos `Real` com retorno `Real`, variáveis locais `let`, constantes decimais de até 15 algarismos, parênteses, soma, subtração, negação e produto. Dentro da fórmula, todos os números são reais. O corpo tem limite de 256 tokens e o grafo completo de 448 nós.
+- Para dimensão $d$, passe uma `Lista[Real]` com exatamente $1+d+d(d+1)/2$ elementos. São 3, 6, 10 ou 15 posições. Reutilize a mesma lista em um laço. Cada chamada sobrescreve o conteúdo. A rotina retorna `Unit`.
+- O compilador verifica o tipo. A rotina verifica o tamanho antes de escrever. O cálculo usa f64. Derivar o polinômio formal preserva o significado algébrico, com arredondamento ao avaliar. Use entradas e intermediários finitos.
+
+## Prever uma observação sem atualizar todo o sistema
+
+```axia
+@reversivel(4096) @orbita
+fn passo(x: Inteiro) -> Inteiro { retorne (x+1)%4096; }
+
+@observacao(4096) @previsao(passo)
+fn quadrante(x: Inteiro) -> Inteiro { retorne (x%16)/4; }
+
+fn principais() {
+    let c = estado_de(quadrante,3);
+    let futuro = saltar(quadrante,c,1);
+    imprimir(quadrante(3),saida_de(quadrante,futuro));
+    imprimir(saltar(passo,3,-4));
+}
+```
+
+A primeira linha imprime `0 1` e a segunda imprime `4095`. Começando em 0 e em 3 vemos o mesmo quadrante, mas só a segunda posição muda de quadrante no próximo passo. O compilador separa esses casos e reúne 0 e 16, que sempre produzem o mesmo sinal.
+
+| Contrato | Segundo argumento de `saltar(f, estado, passos)` | O que ele garante |
+|---|---|---|
+| `@orbita` sobre `@reversivel(N)` | Estado original | Avanço ou recuo na permutação |
+| `@quociente(passo)` sobre `@observacao(N)` | Valor observado, por exemplo `fase(x)` | A observação basta para prever a próxima. Um par que diverge impede a compilação |
+| `@previsao(passo)` sobre `@observacao(N)` | Código de `estado_de(f,x)` | Conjunto mínimo de estados para toda a sequência. Use `saida_de(f,codigo)` para ler a observação |
+
+O passo deve ser reversível no mesmo domínio. Os saltos aceitam todo o intervalo i64, inclusive o menor inteiro. Rótulos ausentes e índices fora da faixa produzem erro. Os códigos preditivos são internos à função compilada. Não misture códigos de funções ou versões distintas. Eles têm tipo `Inteiro` e o Core confere apenas o domínio em execução.
+
+O contrato opcional `@residuo_max(b)` aceita de 0 a 12. Ele limita a largura fixa do posto necessário para recuperar a entrada a partir da **saída original**. Um estado preditivo preserva o futuro observável. Para recuperar cada detalhe da entrada, use também o posto correspondente à saída original. A auditoria separa o custo lógico em bits do custo das tabelas em bytes.
 
 ## Escreva um contrato
 

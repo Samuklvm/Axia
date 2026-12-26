@@ -126,10 +126,7 @@ fn __adicionar(p: Inteiro, valor: Inteiro) -> Inteiro {
     __st(p, n + 1);
     retorne p;
 }
-fn __obter(p: Inteiro, i: Inteiro) -> Inteiro {
-    se i < 0 || i >= __ld(p) { __erro(__ptr("indice fora da lista")); }
-    retorne __ld(__ld(p + 16) + i * 8);
-}
+fn __indice_invalido() -> Unit { __erro(__ptr("indice fora da lista")); }
 fn __listas(a: Inteiro, b: Inteiro) -> Inteiro {
     let p: Inteiro = __lista();
     let n: Inteiro = __ld(a);

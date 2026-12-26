@@ -48,19 +48,39 @@ jobs:
           Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
           Compare-Axia "$out/linux" $linux
           Compare-Axia "$out/windows.exe" $windows
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito') {
+          Build-Axia $ax axia/matematica/bancada.ax "$out/bancada.exe" windows-x64
+          Build-Axia $ax axia/matematica/bancada.ax "$out/bancada" linux-x64
+          Compare-Axia "$out/bancada.exe" axia/bin/windows-x64/bancada.exe
+          Compare-Axia "$out/bancada" axia/bin/linux-x64/bancada
+          $bench = if ($IsWindows) { "$out/bancada.exe" } else { "$out/bancada" }
+          Push-Location $out
+          try {
+            & $bench
+            if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
+            $rows = @(Get-Content 'Axia-bancada-*.txt')
+            if ($rows.Count -ne 8) { throw 'Relatório incompleto' }
+            foreach ($row in $rows[2..7]) {
+              if ($row -notmatch '^[1-6] (\d+ ){4}410628160 295104279\.222656$') { throw "Soma incorreta em $row" }
+            }
+          } finally { Pop-Location }
+          Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
+          & "$out/teste_t32.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
-          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes') {
+          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao') {
             $source = "axia/matematica/$name.ax"
             $report = @(& $ax audit $source)
             if ($LASTEXITCODE -ne 0) { throw "Auditoria de $name falhou" }
             $cross = @(& $ax audit $source --target $(if ($IsWindows) { 'linux-x64' } else { 'windows-x64' }))
             if ($LASTEXITCODE -ne 0 -or ($report -join [char]10) -cne ($cross -join [char]10)) { throw "Auditoria cruzada de $name divergiu" }
             Build-Axia $ax $source "$out/$name.exe"
-            $report += @(& "$out/$name.exe")
+            if ($name -eq 'matrizes') {
+              $report += @(& "$out/$name.exe" 'experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz')
+            } else { $report += @(& "$out/$name.exe") }
             if ($LASTEXITCODE -ne 0) { throw "Experimento $name falhou" }
             $expected = Get-Content "axia/matematica/$name.txt"
             if (($report -join [char]10) -cne ($expected -join [char]10)) { throw "Resultado inesperado em $name" }

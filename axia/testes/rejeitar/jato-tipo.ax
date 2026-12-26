@@ -1,0 +1,2 @@
+@jato fn f(x: Real) -> Real { retorne x; }
+fn main() { jato_em(f,[0,0,0],1.0); }

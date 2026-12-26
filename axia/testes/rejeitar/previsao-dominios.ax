@@ -1,0 +1,5 @@
+@reversivel(4)
+fn giro(x: Inteiro) -> Inteiro { retorne (x+1)%4; }
+@observacao(8) @previsao(giro)
+fn fase(x: Inteiro) -> Inteiro { retorne x%2; }
+fn main() {}

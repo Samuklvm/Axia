@@ -1,0 +1,59 @@
+// Entrada de referencia imutavel do EXP-002c. Leitura restrita a este arquivo,
+// com verificacao do conteudo inteiro antes de usar o layout dos dois arrays.
+importar ternario;
+fn ler_matriz(arquivo: Texto, nome: Texto) -> Lista[Inteiro] {
+    let p = indice_de(arquivo,nome);
+    afirmar(p>=0,"matriz ausente");
+    let inicio = p + tamanho_texto(nome) + 20;
+    afirmar(subtexto(arquivo,inicio+1,inicio+6) == "NUMPY","entrada inesperada");
+    let base = inicio + 10 + codigo_caractere(arquivo,inicio+8)+256*codigo_caractere(arquivo,inicio+9);
+    let w: Lista[Inteiro] = [];
+    para i em intervalo(0,1024) {
+        mut v = codigo_caractere(arquivo,base+8*i);
+        se v == 255 { v = -1; }
+        afirmar(v>=-1 && v<=1,"valor fora da matriz");
+        para j em intervalo(1,8) {
+            let b = codigo_caractere(arquivo,base+8*i+j);
+            afirmar((v == -1 && b == 255) || (v != -1 && b == 0),"extensao do sinal");
+        }
+        lista_adicionar(w,v);
+    }
+    retorne w;
+}
+fn ensaio32(w: Lista[Inteiro], nome: Texto) -> Texto {
+    let c = tabela_escolhas();
+    let pot = potencias_dois();
+    let dados = codificar32(w,c,pot);
+    mut neg = 0;
+    mut pos = 0;
+    para v em w {
+        se v<0 { neg = neg+1; }
+        se v>0 { pos = pos+1; }
+    }
+    // Base canonica completa mais 256 vetores densos deterministas.
+    para t em intervalo(0,288) {
+        let x: Lista[Inteiro] = [];
+        para j em intervalo(0,32) {
+            mut v = 0;
+            se t>=32 { v = (t*997+j*31+t*j*17)%4093-2046; }
+            senao se t==j { v = 1; }
+            lista_adicionar(x,v);
+        }
+        let a = aplicar_denso(w,x);
+        let b = aplicar32(dados,x,c,pot);
+        para i em intervalo(0,32) { afirmar(lista_obter(a,i)==lista_obter(b,i),"produto incorreto"); }
+    }
+    let h = entropia_contagens([neg,1024-neg-pos,pos]);
+    imprimir(nome,neg,1024-neg-pos,pos,tamanho_texto(dados),formatar_f64(h*128,6),blake3_texto(dados));
+    retorne dados;
+}
+fn principais() -> Unit {
+    let args = argumentos();
+    afirmar(lista_tamanho(args)==1,"uso: matrizes caminho/model_params_v4.npz");
+    let arq = sistema.ler_texto(lista_obter(args,0));
+    afirmar(blake3_texto(arq)=="5762d6e64489dc67bd6e532db88d47254cb730aab59bc8f7b6d465cb3306930a","arquivo diferente da referencia");
+    imprimir("matriz neg zero pos T32_bytes H0_bytes BLAKE3");
+    let a = ensaio32(ler_matriz(arq,"W_in.npy"),"W_in");
+    let b = ensaio32(ler_matriz(arq,"W_core.npy"),"W_core");
+    imprimir("total_bytes",tamanho_texto(a)+tamanho_texto(b),"produtos",576,"componentes",18432);
+}

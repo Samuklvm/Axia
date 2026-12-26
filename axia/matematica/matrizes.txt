@@ -1,0 +1,7 @@
+Contratos finitos | X uniforme | entropias em bits
+Sem contratos finitos.
+status: OK
+matriz neg zero pos T32_bytes H0_bytes BLAKE3
+W_in 192 640 192 161 170.167552 905c5548dcf3a54778f7f356523b2a8dde8a2cc8bb54ac34a628e7c3bc2e2ba4
+W_core 115 801 108 121 124.633549 1b1b6f6e8faff4effb417356a6d5d58a77fbc057142d7fae2cd8215458fd7aba
+total_bytes 282 produtos 576 componentes 18432

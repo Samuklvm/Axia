@@ -1,0 +1,11 @@
+Contratos finitos | X uniforme | entropias em bits
+avancar reversivel N=4096 classes=4096 max=1 bits_fixos=0 H(Y)=12.000000000 H(X|Y)=0.000000000 tabela_bytes=16386
+quadrante observacao N=4096 classes=4 max=1024 bits_fixos=10 H(Y)=2.000000000 H(X|Y)=10.000000000 tabela_bytes=32772
+mover reversivel N=256 classes=256 max=1 bits_fixos=0 H(Y)=8.000000000 H(X|Y)=0.000000000 tabela_bytes=1026
+bloco observacao N=256 classes=16 max=16 bits_fixos=4 H(Y)=4.000000000 H(X|Y)=4.000000000 tabela_bytes=2052
+quadrante previsao estados_minimos=16 bits_estado=4 janela_verificada=8 conversoes_bytes=8228
+quadrante orbita estados=16 ciclos=1 maior_periodo=16 indice_bytes=130
+bloco previsao estados_minimos=256 bits_estado=8 janela_verificada=32 conversoes_bytes=1028
+bloco orbita estados=256 ciclos=1 maior_periodo=256 indice_bytes=2050
+status: OK
+pares 331776 quadrantes 4 fases 16 controle 256
