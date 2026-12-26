@@ -39,7 +39,136 @@ fn derivadas(n: Inteiro, gerado: Booleano) -> Real {
     }
     retorne soma;
 }
-fn rodada(i: Inteiro, n: Inteiro, m: Inteiro) -> Texto {
+// O posto e definido pelo numero de tempos menores. Empates ocupam
+// posicoes consecutivas, inclusive os dois centros de uma amostra par.
+fn selecionar(v: Lista[Inteiro], k: Inteiro) -> Inteiro {
+    afirmar(k>=0 && k<lista_tamanho(v),"posto fora da amostra");
+    para x em v {
+        mut abaixo = 0;
+        mut iguais = 0;
+        para y em v {
+            se y<x { abaixo = abaixo+1; }
+            se y==x { iguais = iguais+1; }
+        }
+        se abaixo<=k && k<abaixo+iguais { retorne x; }
+    }
+    falhar("amostra inconsistente");
+    retorne 0;
+}
+fn mediana(v: Lista[Inteiro]) -> Real {
+    let n = lista_tamanho(v);
+    retorne (f64(selecionar(v,(n-1)/2))+selecionar(v,n/2))*0.5;
+}
+fn f3(x: Real) -> Texto { retorne formatar_f64(x,3); }
+fn razao(ref: Real, novo: Real) -> Texto {
+    se ref<=0 || novo<=0 { retorne "n/d"; }
+    retorne f3(ref/novo);
+}
+fn reducao(ref: Real, novo: Real) -> Texto {
+    se ref<=0 || novo<=0 { retorne "n/d"; }
+    retorne f3(100.0*(1.0-novo/ref));
+}
+fn linha_stats(nome: Texto, v: Lista[Inteiro], n: Inteiro) -> Texto {
+    let med = mediana(v);
+    retorne nome+" "+texto(selecionar(v,0))+" "+f3(med)+" "+texto(selecionar(v,lista_tamanho(v)-1))
+        +" "+f3(1000.0*med/n)+" "+razao(1000000.0*n,med)+"\n";
+}
+fn resumo_tempos(t: Lista[Lista[Inteiro]]) -> Texto {
+    let a = lista_obter(t,0);
+    let b = lista_obter(t,1);
+    let c = lista_obter(t,2);
+    let d = lista_obter(t,3);
+    retorne "\n[resumo] menor tempo e melhor | n/d = resolucao insuficiente\n"
+        +"metodo min_us mediana_us max_us ns_por_consulta consultas_por_segundo\n"
+        +linha_stats("passos",a,200000)+linha_stats("salto",b,200000)
+        +linha_stats("manual",c,2000000)+linha_stats("jato",d,2000000)
+        +"salto_fator="+razao(mediana(a),mediana(b))+" reducao_tempo_pct="+reducao(mediana(a),mediana(b))+"\n"
+        +"jato_fator="+razao(mediana(c),mediana(d))+" reducao_tempo_pct="+reducao(mediana(c),mediana(d))+"\n";
+}
+
+// Terceiro controle. Se k for constante no lote, a composicao de
+// x -> (5*x+1) mod 4096 continua afim. Preparacao fora do cronometro.
+fn lote(k: Inteiro, metodo: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    mut soma = 0;
+    para i em intervalo(0,100000) {
+        mut x = (i*13+7)%4096;
+        se metodo==0 { para t em intervalo(0,k) { x = (5*x+1)%4096; } }
+        senao se metodo==1 { x = saltar(mover,x,k); }
+        senao { x = (a*x+b)%4096; }
+        soma = soma+x;
+    }
+    retorne soma;
+}
+fn comparar_lotes() -> Texto {
+    mut rel = "\n[passos_fixos] 100000 consultas por lote | 6 ordens | medianas em us\n"
+        +"k passos_us salto_us afim_us fator_salto fator_afim vitorias_salto_vs_passos soma\n";
+    let ordem = [0,1,2,2,1,0,1,2,0,0,2,1,2,0,1,1,0,2];
+    let distancias = [1,2,4,8,16,32,64,128,256];
+    mut primeira = 0;
+    para k em distancias {
+        mut a = 1;
+        mut b = 0;
+        para t em intervalo(0,k) { a = (5*a)%4096; b = (5*b+1)%4096; }
+        // Comparacao componente a componente dos 4096 estados de entrada.
+        para x em intervalo(0,4096) {
+            afirmar(saltar(mover,x,k)==(a*x+b)%4096,"composicao afim");
+        }
+        let p: Lista[Inteiro] = [];
+        let s: Lista[Inteiro] = [];
+        let f: Lista[Inteiro] = [];
+        let amostras = [p,s,f];
+        mut soma = -1;
+        mut vitorias = 0;
+        para i em intervalo(0,6) {
+            para j em intervalo(0,3) {
+                let metodo = lista_obter(ordem,3*i+j);
+                let ini = sistema.microssegundos();
+                let valor = lote(k,metodo,a,b);
+                let fim = sistema.microssegundos();
+                afirmar(ini>=0 && fim>=ini,"relogio indisponivel");
+                se soma<0 { soma = valor; }
+                afirmar(valor==soma,"metodos com resultados diferentes");
+                lista_adicionar(lista_obter(amostras,metodo),fim-ini);
+            }
+            se lista_obter(s,i)<lista_obter(p,i) { vitorias = vitorias+1; }
+        }
+        let mp = mediana(p);
+        let ms = mediana(s);
+        let mf = mediana(f);
+        se primeira==0 && ms>0 && ms<mp && vitorias>=5 { primeira = k; }
+        rel = rel+texto(k)+" "+f3(mp)+" "+f3(ms)+" "+f3(mf)+" "+razao(mp,ms)+" "+razao(mp,mf)
+            +" "+texto(vitorias)+"/6 "+texto(soma)+"\n";
+    }
+    mut k0 = "nenhum";
+    se primeira>0 { k0 = texto(primeira); }
+    retorne rel+"primeiro_k_testado_com_salto_menor_em_5_de_6="+k0+"\n"
+        +"Afim usa k fixo e coeficientes preparados fora da medicao. Indice de ciclos = 32770 bytes.\n";
+}
+
+fn validar_resultados() -> Texto {
+    afirmar(mediana([2,1,3,1])==1.5 && mediana([4,4,1])==4.0,"mediana");
+    let v = [0.0,0.0,0.0,0.0,0.0,0.0];
+    para i em intervalo(-16,17) {
+        para j em intervalo(-16,17) {
+            let x = f64(i)*0.25;
+            let y = f64(j)*0.25;
+            let u = x*x+y;
+            jato_em(campo,v,x,y);
+            afirmar(lista_obter(v,0)==u*u+0.5*y*y-x && lista_obter(v,1)==4*x*u-1
+                && lista_obter(v,2)==2*u+y && lista_obter(v,3)==12*x*x+4*y
+                && lista_obter(v,4)==4*x && lista_obter(v,5)==3,"verificacao do jato");
+        }
+    }
+    para x em intervalo(0,4096) {
+        let y = saltar(mover,x,1000000000001);
+        afirmar(y==(5*x+1)%4096 && saltar(mover,y,-1000000000001)==x,"ida e volta");
+    }
+    retorne "\n[validacao] OK\ncomponentes_jato=6534 estados_por_distancia=4096 distancias=9 retornos_longos=4096\n"
+        +"Uma thread. Relogio monotono. Preparacao, impressao e arquivo fora das medicoes.\n"
+        +"Tempos do programa. Sem leitura de temperatura, energia, modelo da CPU ou dados pessoais.\n";
+}
+
+fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> Texto {
     let par = i%2 == 0;
     let a = sistema.microssegundos();
     let r = trajetorias(n,par);
@@ -52,22 +181,41 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro) -> Texto {
     let e = sistema.microssegundos();
     afirmar(a>=0 && a<=b && b<=c && c<=d && d<=e,"relogio indisponivel");
     afirmar(r == s && u == v,"resultados diferentes");
-    mut tempo = texto(b-a)+" "+texto(c-b)+" "+texto(d-c)+" "+texto(e-d);
-    se par { tempo = texto(c-b)+" "+texto(b-a)+" "+texto(e-d)+" "+texto(d-c); }
+    se i>0 {
+        afirmar(r == 410628160 && u == 295104279.0+0.22265625,"controle de referencia");
+    }
+    mut tempos = [b-a,c-b,d-c,e-d];
+    se par { tempos = [c-b,b-a,e-d,d-c]; }
+    mut tempo = "";
+    para j em intervalo(0,4) {
+        let valor = lista_obter(tempos,j);
+        se i>0 { lista_adicionar(lista_obter(dados,j),valor); }
+        se j>0 { tempo = tempo+" "; }
+        tempo = tempo+texto(valor);
+    }
     retorne texto(i)+" "+tempo+" "+texto(r)+" "+formatar_f64(u,6);
 }
 fn principais() -> Unit {
-    let titulo = "Axia-Core-0.3.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.4.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);
-    rodada(0,5000,20000);
+    let dados: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,4) { let v: Lista[Inteiro] = []; lista_adicionar(dados,v); }
+    rodada(0,5000,20000,dados);
     mut rel = titulo+"\n"+cab+"\n";
     para i em intervalo(1,7) {
-        let linha = rodada(i,200000,2000000);
+        let linha = rodada(i,200000,2000000,dados);
         imprimir(linha);
         rel = rel+linha+"\n";
     }
+    let resumo = resumo_tempos(dados);
+    imprimir(resumo);
+    let lotes = comparar_lotes();
+    imprimir(lotes);
+    let testes = validar_resultados();
+    imprimir(testes);
+    rel = rel+resumo+lotes+testes;
     let nome = "Axia-bancada-"+texto(sistema.pid())+".txt";
     afirmar(sistema.criar_dados(nome,rel),"use uma pasta gravavel sem arquivo de mesmo nome");
     imprimir("AXIA-OK",nome);

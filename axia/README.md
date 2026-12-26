@@ -1,14 +1,36 @@
-# Axia Core 0.3.0-dev
+# Axia Core 0.4.0-dev
 
-Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, o gerador x86-64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
+Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
-Esta é uma prévia para programas de console em **Linux x64 e Windows x64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
+Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 ## Matemática nativa
 
 Com `@jato`, o compilador gera uma rotina de valor, gradiente e Hessiana para uma fórmula polinomial. Com `@previsao`, ele encontra o menor conjunto de estados suficiente para reproduzir todas as observações futuras de uma permutação finita. Rode `audit matematica/previsao.ax` para conferir um caso com redução e um controle sem redução. O [guia](matematica/README.md) cobre também a inversa, a informação descartada, a simulação de energia e os pesos ternários. A [prévia 0.1.0](https://github.com/Samuklvm/Axia/releases/tag/axia-core-v0.1.0) permanece disponível separadamente.
 
-A [bancada de tempo](matematica/bancada.ax) já vem compilada em [Windows](bin/windows-x64/bancada.exe) e [Linux](bin/linux-x64/bancada). Execute em uma pasta gravável. Ela verifica os resultados e cria um arquivo local `Axia-bancada-<PID>.txt` com seis rodadas em microssegundos, sem telemetria. O desempenho depende da máquina e da carga.
+## Escolha o binário da máquina que vai executar o programa
+
+Cada compilador abaixo gera os quatro alvos. Para conferir qual versão está em execução, use `axia version`. Para escolher outro destino ao compilar, use `--target` seguido pelo nome da primeira coluna. Por padrão, o destino é o do compilador em uso.
+
+| Alvo | Compilador | Teste portátil |
+|---|---|---|
+| `windows-x64` | [axia.exe](bin/windows-x64/axia.exe) | [bancada.exe](bin/windows-x64/bancada.exe) |
+| `windows-arm64` | [axia.exe](bin/windows-arm64/axia.exe) | [bancada.exe](bin/windows-arm64/bancada.exe) |
+| `linux-x64` | [axia](bin/linux-x64/axia) | [bancada](bin/linux-x64/bancada) |
+| `linux-arm64` | [axia](bin/linux-arm64/axia) | [bancada](bin/linux-arm64/bancada) |
+
+No Windows, confira o tipo de sistema em Configurações → Sistema → Sobre. No Linux, `uname -m` normalmente mostra `x86_64` para x64 e `aarch64` para ARM64. Use a variante correspondente em todos os caminhos dos exemplos. No Linux, restaure a permissão de execução com `chmod +x` se o descompactador a tiver removido. A compilação cruzada produz um arquivo para executar na plataforma de destino.
+
+### Bancada portátil
+
+Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondente ao seu sistema. Ela usa uma thread e não solicita privilégios administrativos. Ao final, procure `Axia-bancada-<PID>.txt` na pasta de trabalho. Não há envio automático. O relatório não identifica o modelo de CPU, a conta nem o nome do computador.
+
+- As oito primeiras linhas mantêm as colunas de 0.3.0-dev, com uma rodada curta de aquecimento fora das seis medições. Confira as somas `410628160` e `295104279.222656` em todas as rodadas.
+- `[resumo]` mostra mínimo, mediana e máximo em microssegundos, tempo por consulta e vazão. Fator acima de 1 indica vantagem do segundo método. Redução negativa indica que ele demorou mais. `n/d` indica tempo insuficiente para calcular a razão.
+- `[passos_fixos]` testa nove distâncias. Compare o laço, o índice de ciclos e uma fórmula especializada para um lote de distância fixa. O primeiro valor com cinco vitórias em seis é um dado daquela execução. Não há ajuste automático do compilador.
+- `[validacao] OK` confirma a grade de derivadas, os saltos em todos os estados e as voltas longas. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
+
+Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
 
 ## Comece aqui
 
@@ -49,9 +71,9 @@ fn principais() -> Unit {
 }
 ```
 
-O resultado é `Tempo médio em ms 12.50`. A opção `--target windows-x64` ou `--target linux-x64` permite gerar o executável do outro sistema. O comando `check` valida o código e as referências sem gravar arquivos.
+O resultado é `Tempo médio em ms 12.50`. Por exemplo, `--target linux-arm64` gera um executável para Linux ARM64 a partir de qualquer uma das quatro variantes. O comando `check` valida o código e as referências sem gravar arquivos.
 
-## Reproduzir os dois compiladores
+## Reproduzir os compiladores
 
 A cópia inicial de um compilador que compila a si mesmo é chamada de semente. Os comandos abaixo recompilam o Core usando a semente local e verificam se os bytes são iguais aos distribuídos. O Core carrega os módulos ao lado de `axia.ax` e embute os arquivos de `rt/`. Preserve os finais de linha LF para reproduzir os hashes.
 
@@ -91,7 +113,7 @@ Os comandos `cmp` terminam silenciosamente se os arquivos forem idênticos. Os h
 
 - Funções, recursão, escopos, `let`, `mut`, `se`, `senao`, `enquanto`, `para`, `intervalo` e aliases de controle em inglês. A entrada é `principais()` ou `main()`. Os identificadores usam ASCII.
 - `Inteiro` e `i64` têm 64 bits com sinal. Soma, subtração e multiplicação são modulares. A divisão inteira trunca em direção a zero. `Natural` é um alias de inteiro nesta prévia.
-- `Real` e `f64` usam SSE2. Literais decimais aceitam ponto e até 15 algarismos, sem expoente. Operações mistas promovem inteiros. `formatar_f64` permite 0 a 12 casas e arredonda empates para o par. `texto` usa até 9 casas. A formatação exige valores finitos com parte inteira na faixa de i64.
+- `Real` e `f64` usam SSE2 em x64 e as instruções de ponto flutuante escalar em ARM64. Literais decimais aceitam ponto e até 15 algarismos, sem expoente. Operações mistas promovem inteiros. `formatar_f64` permite 0 a 12 casas e arredonda empates para o par. `texto` usa até 9 casas. A formatação exige valores finitos com parte inteira na faixa de i64.
 - `Booleano`, `Unit`, `Texto` e listas homogêneas. Listas de inteiros e de textos permitem um segundo nível. Índices, tamanhos e cortes de texto usam bytes. `minusculo` cobre ASCII. Caminhos e argumentos aceitam UTF-8.
 - Módulos `.ax` locais, entrada e saída, relógio, PID, funções de texto, escape JSON e `blake3_texto`. A leitura aceita arquivos regulares de até 64 MiB. `sistema.criar_diretorio` cria um nível. `sistema.salvar_dados` pode substituir dados. `sistema.criar_dados` usa criação exclusiva. `sistema.microssegundos()` mede intervalos por diferença entre leituras e retorna −1 em caso de falha.
 - `@mul_zero` e `@no_mul` proíbem o operador de multiplicação no corpo anotado. Essa regra local não audita a cadeia de chamadas. Os contratos finitos com domínio são verificados. A forma antiga `@reversivel` sem domínio e as demais anotações descritivas são metadados.
@@ -99,7 +121,7 @@ Os comandos `cmp` terminam silenciosamente se os arquivos forem idênticos. Os h
 
 ## Limites e arquitetura
 
-O Core é o caminho autônomo para este conjunto de recursos. O compilador de compatibilidade em `axia_native`, o interpretador em `axia_lang`, os sensores, os tensores, o treinamento e o Mako Studio ainda têm dependências próprias. A prévia não executa o Mako completo. Recursos como FFI, arenas, tipos refinados, proveniência, UI e GPU ficam fora deste pacote. Fontes incompatíveis precisam ser adaptadas. O Core não aciona outro compilador como alternativa.
+O Core é o caminho autônomo para este conjunto de recursos. O compilador de compatibilidade em `axia_native`, o interpretador em `axia_lang`, os sensores, os tensores, o treinamento e o Mako Studio ainda têm dependências próprias. O escopo de portabilidade aqui é o Core de console. O Mako completo, macOS, Android, iOS e alvos de 32 bits ficam fora desta matriz. Recursos como FFI, arenas, tipos refinados, proveniência, UI e GPU ficam fora deste pacote. Fontes incompatíveis precisam ser adaptadas. O Core não aciona outro compilador como alternativa.
 
 O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL32.dll` e `SHELL32.dll` do sistema. Ambos recebem o código de máquina e as constantes diretamente do emissor Axia.
 
@@ -108,10 +130,11 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [axia.ax](axia.ax) | CLI, importação do runtime e ordem das fases |
 | [leitura.ax](leitura.ax) e [estado.ax](estado.ax) | Tokens, tipos, módulos, símbolos, referências e constantes |
 | [comandos.ax](comandos.ax) e [expressoes.ax](expressoes.ax) | Checagem e emissão de comandos e expressões |
-| [reais.ax](reais.ax) e [alvo.ax](alvo.ax) | Instruções x86-64, chamadas e cálculos em SSE2 |
+| [reais.ax](reais.ax) e [alvo.ax](alvo.ax) | Instruções dos alvos, chamadas e operações escalares |
 | [finito.ax](finito.ax) | Verificação exaustiva, classes de preimagem e inversão |
 | [orbitas.ax](orbitas.ax) | Refinamento de classes, verificação de quocientes e índice de ciclos |
-| [jatos.ax](jatos.ax) | Grafo de expressões, diferenciação formal e emissão nativa SSE2 |
+| [jatos.ax](jatos.ax) | Grafo de expressões, diferenciação formal e emissão nativa x64 e ARM64 |
+| [arm64.ax](arm64.ax) | AArch64, referências a literais, desvios, pilha, registradores e interface do Windows |
 | [formato.ax](formato.ax) | Imagens ELF64 e PE32+ |
 | [rt/](rt/) | Memória, texto, números, listas, BLAKE3 e serviços do sistema |
 | [testes/](testes/) | Casos válidos, rejeição de fontes e erros de execução |

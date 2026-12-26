@@ -4,7 +4,7 @@
 // 14 codificador do estado preditivo, 15 leitura da observacao original.
 // Colunas numericas: 0 cursor, 1 offsets, 2 referencias, 3 rotulos de funcoes,
 // 4 corpos, 5 parametros, 6 rotulos dos textos, 7 quadros, 8 funcao atual,
-// 9 plataforma, 10 limite interno, 11 fila do runtime, 12 dominio,
+// 9 plataforma (0 Linux x64, 1 Windows x64, 2 Linux ARM64, 3 Windows ARM64), 10 limite interno, 11 fila do runtime, 12 dominio,
 // 13 modo do contrato (0 ausente, 1 legado, 2 bijecao, 3 observacao, 4 jato), 14 linhas, 15 fim do rt.
 // 16..271 indexam os literais. A partir de 272 cada coluna e um rotulo.
 fn ts(e: Lista[Lista[Texto]], k: Inteiro) -> Lista[Texto] { retorne lista_obter(e, k); }
@@ -17,7 +17,7 @@ fn ult(m: Lista[Lista[Inteiro]], k: Inteiro) -> Inteiro {
 }
 fn at(e: Lista[Lista[Texto]], k: Inteiro, s: Texto) -> Unit { lista_adicionar(ts(e, k), s); }
 fn an(m: Lista[Lista[Inteiro]], k: Inteiro, v: Inteiro) -> Unit { lista_adicionar(ns(m, k), v); }
-fn win(m: Lista[Lista[Inteiro]]) -> Booleano { retorne ult(m, 9) == 1; }
+fn win(m: Lista[Lista[Inteiro]]) -> Booleano { retorne ult(m, 9)%2 == 1; }
 fn novo(m: Lista[Lista[Inteiro]]) -> Inteiro {
     let itens: Lista[Inteiro] = [];
     lista_adicionar(m, itens);
@@ -63,7 +63,30 @@ fn emitir(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], bytes: Texto) -> Uni
     an(m, 1, ult(m, 1) + tamanho_texto(bytes));
 }
 fn op(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], h: Texto) -> Unit { emitir(e, m, hx(h)); }
-fn ligar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], h: Texto, alvo: Inteiro) -> Unit {
+// Par de codificacoes fixas na ordem x86-64, AArch64.
+fn instr(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], x64: Texto, a64: Texto) -> Unit {
+    se arm(m) { se a64!="" { op(e,m,a64); } }
+    senao { op(e,m,x64); }
+}
+fn ligar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], classe: Texto, alvo: Inteiro) -> Unit {
+    se arm(m) {
+        mut tam = 8;
+        se classe=="chamar" || classe=="sempre" { tam=4; }
+        at(e,4,classe);
+        an(m,2,alvo);
+        an(m,1,ult(m,1)+tam);
+        retorne;
+    }
+    mut h = "";
+    se classe=="chamar" { h="e8"; }
+    se classe=="sempre" { h="e9"; }
+    se classe=="igual" { h="0f84"; }
+    se classe=="diferente" { h="0f85"; }
+    se classe=="maior_igual" { h="0f8d"; }
+    se classe=="acima_igual" { h="0f83"; }
+    se classe=="abaixo_igual" { h="0f86"; }
+    se classe=="literal" { h="488d05"; }
+    se h=="" { falhar("referencia x64 desconhecida"); }
     let prefixo: Texto = hx(h);
     at(e, 4, prefixo);
     an(m, 2, alvo);
@@ -79,7 +102,7 @@ fn literal(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], s: Texto) -> Unit {
     let balde: Lista[Inteiro] = ns(m, 16 + k);
     para i em balde {
         se txt(e, 5, i) == s {
-            ligar(e, m, "488d05", num(m, 6, i));
+            ligar(e, m, "literal", num(m, 6, i));
             retorne;
         }
     }
@@ -87,10 +110,11 @@ fn literal(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], s: Texto) -> Unit {
     let id: Inteiro = novo(m);
     at(e, 5, s);
     an(m, 6, id);
-    ligar(e, m, "488d05", id);
+    ligar(e, m, "literal", id);
 }
 fn carregar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], valor: Inteiro) -> Unit {
-    se valor == 0 { op(e, m, "31c0"); }
+    se arm(m) { arm_constante(e,m,valor,0); }
+    senao se valor == 0 { instr(e, m, "31c0", "e0031faa"); }
     senao se valor >= 0 && valor <= 4294967295 { emitir(e, m, b8(184) + b32(valor)); }
     senao { emitir(e, m, hx("48b8") + b64(valor)); }
 }
@@ -101,6 +125,7 @@ fn juntar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Inteiro, b: Intei
         let s: Texto = txt(e, 4, a);
         se id == 0 { retorne s; }
         se lista_tamanho(ns(m, id)) == 0 || ult(m, id) < 0 { falhar("rotulo sem definicao"); }
+        se arm(m) { retorne arm_relativo(s,num(m,1,a),ult(m,id),win(m)); }
         retorne s + b32(ult(m, id) - num(m, 1, a + 1));
     }
     let meio: Inteiro = (a + b) / 2;
@@ -108,12 +133,17 @@ fn juntar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Inteiro, b: Intei
 }
 fn fechar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     para i em intervalo(0, lista_tamanho(ts(e, 5))) {
+        se arm(m) && ult(m,1)%8!=0 { emitir(e,m,preencher("",8-ult(m,1)%8)); }
         marcar(m, num(m, 6, i));
         let s: Texto = txt(e, 5, i);
         emitir(e, m, b64(tamanho_texto(s)) + s + b8(0));
     }
     let corpo: Texto = juntar(e, m, 0, lista_tamanho(ts(e, 4)));
     se tamanho_texto(corpo) != ult(m, 1) { falhar("imagem inconsistente"); }
-    se win(m) { retorne pe(corpo); }
-    retorne elf(corpo);
+    se win(m) {
+        se arm(m) { retorne pe(corpo,43620); }
+        retorne pe(corpo,34404);
+    }
+    se arm(m) { retorne elf(corpo,183,65536); }
+    retorne elf(corpo,62,4096);
 }

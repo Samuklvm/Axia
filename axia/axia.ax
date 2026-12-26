@@ -1,6 +1,7 @@
 // Compilador autonomo da Axia. O resultado de build e um executavel do sistema.
 importar formato;
 importar estado;
+importar arm64;
 importar leitura;
 importar alvo;
 importar reais;
@@ -11,7 +12,7 @@ importar finito;
 importar jatos;
 importar orbitas;
 
-fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
+fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     mut e: Lista[Lista[Texto]] = [];
     mut m: Lista[Lista[Inteiro]] = [];
     para i em intervalo(0, 272) {
@@ -28,11 +29,17 @@ fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/finito.ax", embutir_ax("rt/finito.ax"));
     lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
-    se windows {
-        an(m, 9, 1);
+    se alvo == "windows-x64" || alvo == "windows-arm64" {
+        se alvo=="windows-arm64" { an(m,9,3); } senao { an(m, 9, 1); }
         lex(e, m, "rt/windows.ax", embutir_ax("rt/windows.ax"));
     } senao {
-        an(m, 9, 0);
+        se alvo == "linux-arm64" {
+            an(m,9,2);
+            lex(e,m,"rt/sys_arm64.ax",embutir_ax("rt/sys_arm64.ax"));
+        } senao {
+            an(m,9,0);
+            lex(e,m,"rt/sys_x64.ax",embutir_ax("rt/sys_x64.ax"));
+        }
         lex(e, m, "rt/linux.ax", embutir_ax("rt/linux.ax"));
     }
     an(m, 15, lista_tamanho(ts(e, 0)));
@@ -66,10 +73,10 @@ fn compilar(arq: Texto, windows: Booleano, auditoria: Booleano) -> Texto {
 }
 
 fn uso() -> Unit {
-    imprimir("Axia Core x86-64");
+    imprimir("Axia Core x64 e ARM64");
     imprimir("axia check programa.ax");
     imprimir("axia audit programa.ax");
-    imprimir("axia build programa.ax -o programa [--target linux-x64|windows-x64]");
+    imprimir("axia build programa.ax -o programa [--target linux-x64|linux-arm64|windows-x64|windows-arm64]");
     imprimir("axia version");
 }
 
@@ -80,7 +87,7 @@ fn principais() -> Unit {
     let cmd: Texto = lista_obter(args, 0);
     se cmd == "help" || cmd == "--help" { uso(); retorne; }
     se cmd == "version" || cmd == "--version" {
-        imprimir("Axia Core 0.3.0-dev", plataforma_ax());
+        imprimir("Axia Core 0.4.0-dev", plataforma_ax());
         retorne;
     }
     se cmd != "check" && cmd != "audit" && cmd != "build" { falhar("comando invalido, use axia help"); }
@@ -98,10 +105,10 @@ fn principais() -> Unit {
         i = i + 2;
     }
     se alvo == "" { alvo = plataforma_ax(); }
-    se alvo != "windows-x64" && alvo != "linux-x64" { falhar("alvo desconhecido " + alvo); }
+    se alvo != "windows-x64" && alvo != "windows-arm64" && alvo != "linux-x64" && alvo != "linux-arm64" { falhar("alvo desconhecido " + alvo); }
     se cmd != "build" && out != "" { falhar("apenas build grava executavel"); }
     se cmd == "build" && out == "" { falhar("informe -o e um destino novo"); }
-    let bin: Texto = compilar(arq, alvo == "windows-x64", cmd == "audit");
+    let bin: Texto = compilar(arq, alvo, cmd == "audit");
     se cmd != "build" { imprimir("status: OK"); retorne; }
     se !salvar_executavel(out, bin) { falhar("destino existente ou sem acesso: " + out); }
     imprimir("OK", alvo, tamanho_texto(bin), "bytes");

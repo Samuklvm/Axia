@@ -1,4 +1,4 @@
-name: Axia Core x64
+name: Axia Core x64 e ARM64
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm, windows-11-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
@@ -24,9 +24,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
           [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-          $linux = (Resolve-Path axia/bin/linux-x64/axia).Path
-          $windows = (Resolve-Path axia/bin/windows-x64/axia.exe).Path
-          $seed = if ($IsWindows) { $windows } else { $linux }
+          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          $native = if ($IsWindows) { "windows-$cpu" } else { "linux-$cpu" }
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $seed = (Resolve-Path "axia/bin/$native/axia$suffix").Path
+          Write-Host "Alvo nativo $native em $env:RUNNER_ARCH"
           $out = Join-Path $env:RUNNER_TEMP 'Axia teste ação'
           New-Item -ItemType Directory -Path $out | Out-Null
           $env:PATH = ''
@@ -38,27 +40,37 @@ jobs:
           function Compare-Axia($a, $b) {
             if ((Get-FileHash $a).Hash -ne (Get-FileHash $b).Hash) { throw "Binários diferentes $a e $b" }
           }
-          & $seed version
+          $version = & $seed version
+          Write-Host $version
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.4.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
           $ax = "$out/terceira.exe"
           Compare-Axia $seed $ax
-          Build-Axia $ax axia/axia.ax "$out/linux" linux-x64
-          Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
-          Compare-Axia "$out/linux" $linux
-          Compare-Axia "$out/windows.exe" $windows
-          Build-Axia $ax axia/matematica/bancada.ax "$out/bancada.exe" windows-x64
-          Build-Axia $ax axia/matematica/bancada.ax "$out/bancada" linux-x64
-          Compare-Axia "$out/bancada.exe" axia/bin/windows-x64/bancada.exe
-          Compare-Axia "$out/bancada" axia/bin/linux-x64/bancada
-          $bench = if ($IsWindows) { "$out/bancada.exe" } else { "$out/bancada" }
+          $targets = 'linux-x64', 'windows-x64', 'linux-arm64', 'windows-arm64'
+          foreach ($target in $targets) {
+            $ext = if ($target.StartsWith('windows')) { '.exe' } else { '' }
+            Build-Axia $ax axia/axia.ax "$out/axia-$target$ext" $target
+            Compare-Axia "$out/axia-$target$ext" "axia/bin/$target/axia$ext"
+            Build-Axia $ax axia/matematica/bancada.ax "$out/bancada-$target$ext" $target
+            Compare-Axia "$out/bancada-$target$ext" "axia/bin/$target/bancada$ext"
+          }
+          $bench = "$out/bancada-$native$suffix"
           Push-Location $out
           try {
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows.Count -ne 8) { throw 'Relatório incompleto' }
+            if ($rows[0] -cne "Axia-Core-0.4.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
+            $sweep = @($rows -match ' [0-6]/6 [0-9]+$')
+            if ($sweep.Count -ne 9) { throw 'Faltam distâncias' }
+            $sums = 204724528,204747920,204769744,204746320,204611408,204751184,204744016,204750160,204746064
+            for ($i=0; $i -lt 9; $i++) {
+              $fields = $sweep[$i].Split(' ')
+              if ($fields.Count -ne 8 -or [int]$fields[0] -ne (1 -shl $i) -or [int]$fields[7] -ne $sums[$i]) { throw 'Controle de lote incorreto' }
+            }
             foreach ($row in $rows[2..7]) {
               if ($row -notmatch '^[1-6] (\d+ ){4}410628160 295104279\.222656$') { throw "Soma incorreta em $row" }
             }
@@ -66,7 +78,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -142,9 +154,13 @@ jobs:
           cmp bin/linux-x64/axia segunda
           env -i PATH= ./segunda build axia.ax --target windows-x64 -o windows.exe
           cmp bin/windows-x64/axia.exe windows.exe
+          env -i PATH= ./segunda build axia.ax --target linux-arm64 -o arm
+          cmp bin/linux-arm64/axia arm
+          env -i PATH= ./segunda build axia.ax --target windows-arm64 -o arm.exe
+          cmp bin/windows-arm64/axia.exe arm.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: axia-core-x64
+          name: axia-core-x64-arm64
           if-no-files-found: error
           path: |
             Axia-Core-*.zip
@@ -164,7 +180,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: axia-core-x64
+          name: axia-core-x64-arm64
       - name: Publicar somente a prévia independente no commit da main
         env:
           GH_TOKEN: ${{ github.token }}

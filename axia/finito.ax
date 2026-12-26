@@ -206,17 +206,17 @@ fn consulta_finita(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista
     se f < 0 || num(m, 12, f) == 0 { erro(e, m, "esperado mapa finito verificado"); }
     se nome == "inversa" && num(m, 13, f) != 2 { erro(e, m, "inversa exige @reversivel(N)"); }
     literal(e, m, txt(e, 6, f));
-    op(e, m, "50");
+    instr(e, m, "50", "e00f1ff8");
     exigir(e, m, ",");
     compativel(e, m, "i", expr(e, m, vars, 1));
-    op(e, m, "50");
+    instr(e, m, "50", "e00f1ff8");
     se nome == "recompor" {
         exigir(e, m, ",");
         compativel(e, m, "i", expr(e, m, vars, 1));
-        op(e, m, "50");
+        instr(e, m, "50", "e00f1ff8");
     }
     exigir(e, m, ")");
-    se nome == "inversa" { op(e, m, "6a00"); }
+    se nome == "inversa" { instr(e, m, "6a00", "ff0f1ff8"); }
     se nome == "residuo" { rt(e, m, "__residuo"); }
     senao se nome == "multiplicidade" { rt(e, m, "__multiplicidade"); }
     senao { rt(e, m, "__recompor"); }

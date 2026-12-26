@@ -1,4 +1,4 @@
-// Windows x64. Argumentos e caminhos passam pelas APIs UTF-16 do sistema.
+// Windows x64 e ARM64. Argumentos e caminhos passam pelas APIs UTF-16 do sistema.
 fn __reservar(n: Inteiro) -> Inteiro { retorne __win_VirtualAlloc(0, n, 12288, 4); }
 fn __sair(codigo: Inteiro) -> Unit { __win_ExitProcess(codigo); }
 fn __utf8(w: Inteiro) -> Inteiro {

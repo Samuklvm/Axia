@@ -1,0 +1,101 @@
+// AArch64 Linux e Windows. Nas operacoes comuns instr seleciona uma das duas
+// codificacoes. X0 = resultado, X1 = esquerda, X2 = resto/destino.
+// X20 = cursor, X21 = limite, X22 = argumentos. X29/X30 = quadro/retorno.
+// SP preserva alinhamento de 16 bytes, inclusive ao empilhar um escalar.
+// O quadro salva FP e LR juntos. Locais continuam com 8 bytes cada.
+fn arm(m: Lista[Lista[Inteiro]]) -> Booleano { retorne ult(m,9)>=2; }
+
+fn arm_constante(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], valor: Inteiro, reg: Inteiro) -> Unit {
+    // MOVZ, seguido apenas pelos MOVK dos blocos nao nulos.
+    let v = b64(valor);
+    mut palavra = 3531603968;
+    para i em intervalo(0,4) {
+        let parte = codigo_caractere(v,i*2)+256*codigo_caractere(v,i*2+1);
+        se i==0 || parte!=0 { emitir(e,m,b32(palavra + i*2097152 + parte*32 + reg)); }
+        palavra = 4068474880;
+    }
+}
+
+fn arm_pilha(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], bytes: Inteiro, reservar: Booleano) -> Unit {
+    mut base = 2432697343;
+    se reservar { base = 3506439167; }
+    let n = alinhar(bytes,16);
+    se n>=4096 { emitir(e,m,b32(base+4194304+(n/4096)*1024)); }
+    se n%4096!=0 { emitir(e,m,b32(base+(n%4096)*1024)); }
+}
+
+// X9 = X29 +/- deslocamento. Parametros e locais usam passos diferentes.
+fn arm_endereco(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], d: Inteiro) -> Unit {
+    se d < -4095 || d>4095 { falhar("deslocamento de quadro ARM64 fora da faixa"); }
+    se d<0 { emitir(e,m,b32(3506439081-d*1024)); }
+    senao { emitir(e,m,b32(2432697257+d*1024)); }
+}
+
+fn arm_relativo(classe: Texto, pc: Inteiro, alvo: Inteiro, pe64: Booleano) -> Texto {
+    // O cabecalho ELF ocupa 256 bytes. ADRP usa paginas de 4096 bytes
+    // mesmo quando o sistema operacional trabalha com paginas maiores.
+    se classe == "literal" {
+        mut inicio = 256;
+        se pe64 { inicio = 8192; }
+        let pagina = (alvo+inicio)/4096 - (pc+inicio)/4096;
+        se pagina<0 || pagina>=1048576 { falhar("literal ARM64 fora da faixa"); }
+        let adrp = 2415919104 + (pagina%4)*536870912 + (pagina/4)*32;
+        retorne b32(adrp) + b32(2432696320 + ((alvo+inicio)%4096)*1024);
+    }
+    mut antes = "";
+    mut base = 335544320;
+    se classe=="chamar" { base = 2483027968; }
+    senao se classe!="sempre" {
+        // Condicao inversa pula um B de alcance longo. Assim o alcance
+        // das condicionais nao limita o tamanho de uma funcao a 1 MiB.
+        mut inversa = -1;
+        se classe=="igual" { inversa=1; }
+        se classe=="diferente" { inversa=0; }
+        se classe=="maior_igual" { inversa=11; }
+        se classe=="acima_igual" { inversa=3; }
+        se classe=="abaixo_igual" { inversa=8; }
+        se inversa<0 { falhar("salto ARM64 desconhecido"); }
+        antes = b32(1409286208+inversa);
+    }
+    let delta = alvo-pc-tamanho_texto(antes);
+    se delta%4!=0 || delta < -134217728 || delta >=134217728 { falhar("salto ARM64 fora da faixa"); }
+    retorne antes+b32(base+(delta/4+67108864)%67108864);
+}
+
+// Os jatos usam D0 como acumulador e D2..D7 e D16..D31 como temporarios.
+// D1 recebe um operando de pilha quando todos os registradores estao vivos.
+fn arm_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], acao: Texto, slot: Inteiro) -> Unit {
+    mut r = arm_reg_jato(slot);
+    se slot>=22 {
+        arm_endereco(e,m,-8*(slot-21));
+        emitir(e,m,hx("210140fd"));
+        r = 1;
+    }
+    se acao=="ler" { emitir(e,m,b32(509624320+r*32)); }
+    senao se acao=="somar" { emitir(e,m,b32(509618176+r*65536)); }
+    senao se acao=="subtrair" { emitir(e,m,b32(509622272+r*65536)); }
+    senao se acao=="multiplicar" { emitir(e,m,b32(509609984+r*65536)); }
+    senao { falhar("operacao real ARM64 desconhecida"); }
+}
+
+// ABI do Windows ARM64 para as APIs inteiras e ponteiros do Core.
+// X0..X7 recebem os parametros. X16 aponta para a entrada da IAT,
+// X18 pertence ao sistema. O bloco de codigo comeca no RVA 8192.
+fn arm_windows(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, rva: Inteiro, n: Inteiro) -> Unit {
+    para i em intervalo(0,n) { emitir(e,m,b32(4181722080+i+(n-i-1)*2048)); }
+    let pagina = 2097152 + rva/4096 - (8192+ult(m,1))/4096;
+    se pagina<1048576 || pagina>=2097152 { falhar("IAT ARM64 fora da faixa"); }
+    emitir(e,m,b32(2415919120+(pagina%4)*536870912+(pagina/4)*32));
+    emitir(e,m,b32(4181721616+(rva%4096)*128));
+    op(e,m,"00023fd6");
+    se api!="VirtualAlloc" && api!="GetCommandLineW" && api!="CommandLineToArgvW" && api!="GetStdHandle"
+        && api!="CreateFileW" && api!="GetTickCount64" { op(e,m,"e003002a"); }
+    arm_pilha(e,m,16*n,falso);
+}
+
+// D2..D7 e D16..D31 sao volateis. Os jatos nao chamam outras funcoes
+// durante a avaliacao. D8..D15 permanecem intocados nos dois sistemas.
+fn arm_reg_jato(slot: Inteiro) -> Inteiro {
+    se slot<6 { retorne slot+2; }
+    retorne slot+10;
+}

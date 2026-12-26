@@ -32,9 +32,9 @@
 
 </div>
 
-## Axia Core · compilador autônomo para Linux e Windows x64
+## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O Core **0.3.0-dev** gera código para calcular derivadas de segunda ordem de polinômios e descobre quantos estados são necessários para prever uma observação de um sistema finito. O [guia de programação](axia/matematica/README.md) traz exemplos em Axia. O [EXP-084](experimentos/EXP-084-matematica-nativa/README.md) mede o desempenho e testa a conservação de energia em uma simulação e a representação compacta de pesos reais do projeto. A base de informação e reversibilidade está no [EXP-083](experimentos/EXP-083-reversibilidade-finita/README.md).
+O Core **0.4.0-dev** compila para quatro alvos. O [EXP-085](experimentos/EXP-085-portabilidade/README.md) detalha a validação cruzada e a bancada portátil. O Core gera código para calcular derivadas de segunda ordem de polinômios e descobre quantos estados são necessários para prever uma observação de um sistema finito. O [guia de programação](axia/matematica/README.md) traz exemplos em Axia. O [EXP-084](experimentos/EXP-084-matematica-nativa/README.md) mede o desempenho e testa a conservação de energia em uma simulação e a representação compacta de pesos reais do projeto. A base de informação e reversibilidade está no [EXP-083](experimentos/EXP-083-reversibilidade-finita/README.md).
 
 [Comece pelo Core](axia/README.md) para compilar programas de console e recompilar o compilador usando só Axia e o sistema operacional. A prévia inclui os executáveis de partida, os fontes `.ax` e [medições reproduzíveis](axia/MEDIDAS.md). O Mako Studio, a UI, o treinamento e os sensores continuam no caminho de compatibilidade descrito abaixo.
 

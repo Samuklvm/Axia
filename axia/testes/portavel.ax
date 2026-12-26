@@ -1,0 +1,92 @@
+// Forca intermediarios vivos em registradores e na pilha dos dois emissores.
+// Soma de x+1 ate x+24, mais o quadrado de x.
+@jato
+fn larga(x: Real) -> Real {
+    let a1 = x+1;
+    let a2 = x+2;
+    let a3 = x+3;
+    let a4 = x+4;
+    let a5 = x+5;
+    let a6 = x+6;
+    let a7 = x+7;
+    let a8 = x+8;
+    let a9 = x+9;
+    let a10 = x+10;
+    let a11 = x+11;
+    let a12 = x+12;
+    let a13 = x+13;
+    let a14 = x+14;
+    let a15 = x+15;
+    let a16 = x+16;
+    let a17 = x+17;
+    let a18 = x+18;
+    let a19 = x+19;
+    let a20 = x+20;
+    let a21 = x+21;
+    let a22 = x+22;
+    let a23 = x+23;
+    let a24 = x+24;
+    retorne a1+a2+a3+a4+a5+a6 +
+        a7+a8+a9+a10+a11+a12 +
+        a13+a14+a15+a16+a17+a18 +
+        a19+a20+a21+a22+a23+a24 + x*x;
+}
+
+// Quadro com deslocamentos pequenos e grandes. Cada grupo deve sobreviver.
+fn quadro(x: Inteiro) -> Inteiro {
+    let a1 = x+1;
+    let a2 = x+2;
+    let a3 = x+3;
+    let a4 = x+4;
+    let a5 = x+5;
+    let a6 = x+6;
+    let a7 = x+7;
+    let a8 = x+8;
+    let a9 = x+9;
+    let a10 = x+10;
+    let a11 = x+11;
+    let a12 = x+12;
+    let a13 = x+13;
+    let a14 = x+14;
+    let a15 = x+15;
+    let a16 = x+16;
+    let a17 = x+17;
+    let a18 = x+18;
+    let a19 = x+19;
+    let a20 = x+20;
+    let a21 = x+21;
+    let a22 = x+22;
+    let a23 = x+23;
+    let a24 = x+24;
+    let a25 = x+25;
+    let a26 = x+26;
+    let a27 = x+27;
+    let a28 = x+28;
+    let a29 = x+29;
+    let a30 = x+30;
+    let a31 = x+31;
+    let a32 = x+32;
+    let a33 = x+33;
+    let a34 = x+34;
+    let a35 = x+35;
+    retorne a1+a15+a16+a31+a32+a33+a35;
+}
+fn principais() {
+    let v = [0.0,0.0,0.0];
+    para i em intervalo(-9,10) {
+        let x = f64(i);
+        jato_em(larga,v,x);
+        afirmar(lista_obter(v,0)==300+24*x+x*x && lista_obter(v,0)==larga(x),"valor");
+        afirmar(lista_obter(v,1)==24+2*x && lista_obter(v,2)==2,"derivadas");
+        afirmar(quadro(i)==163+7*i,"locais");
+    }
+    afirmar(1234567890123456789%123456789 == 0, "resto");
+    let itens: Lista[Inteiro] = [];
+    para i em intervalo(0,4097) { lista_adicionar(itens,i+3); }
+    afirmar(lista_obter(itens,0)==3 && lista_obter(itens,15)==18 && lista_obter(itens,16)==19,"offset");
+    afirmar(lista_obter(itens,127)==130 && lista_obter(itens,128)==131,"comparacao");
+    afirmar(lista_obter(itens,4095)==4098 && lista_obter(itens,4096)==4099,"imediato");
+    afirmar(lista_obter(itens,1+3)==7 && lista_obter(lista_adicionar(itens,5),0)==3,"ordem");
+    afirmar(lista_tamanho(itens)==4098,"uma avaliacao");
+    imprimir("AXIA-OK");
+}
