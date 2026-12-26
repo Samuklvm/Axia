@@ -1,0 +1,3 @@
+@orbita @reversivel(16)
+fn girar(x: Inteiro) -> Inteiro { retorne (x+3)%16; }
+fn main() { imprimir(saltar(girar,-1,0)); }

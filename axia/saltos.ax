@@ -1,0 +1,153 @@
+// Especializacao para uma permutacao densa F(x)=(a*x+b) mod N.
+// O indice so substitui o geral quando a lei vale para TODO o dominio.
+// Formato u16: marcador 0, N, periodo P e base B. Seguem os pares
+// (a_r,b_r) de F^r e (a_q,b_q) de F^(q*B), com 0<=r<B e 0<=q<P/B.
+// A palavra inicial dos indices gerais e N, sempre estritamente positiva.
+fn potencia_dois_salto(n: Inteiro) -> Booleano {
+    mut p = 1;
+    enquanto p<n { p = p*2; }
+    retorne p==n;
+}
+
+fn indice_afim(prox: Lista[Inteiro], periodo: Inteiro) -> Texto {
+    let n = lista_tamanho(prox);
+    se n<4 || !potencia_dois_salto(n) || periodo<2 || !potencia_dois_salto(periodo) { retorne ""; }
+    let b = lista_obter(prox,0);
+    let a = (lista_obter(prox,1)-b+n)%n;
+    se b<0 || a%2!=1 { retorne ""; }
+    para x em intervalo(0,n) {
+        se (a*x+b)%n!=lista_obter(prox,x) { retorne ""; }
+    }
+
+    // Os comprimentos dos ciclos foram validados. Conferir tambem que
+    // o maior deles e periodo da transformacao inteira. Evita supor isso
+    // para permutacoes arbitrarias com mais de um ciclo.
+    mut base = 1;
+    enquanto base*base<periodo { base = base*2; }
+    let baixos: Lista[Inteiro] = [];
+    let altos: Lista[Inteiro] = [];
+    mut u = 1;
+    mut v = 0;
+    para k em intervalo(0,periodo) {
+        se k<base { lista_adicionar(baixos,u); lista_adicionar(baixos,v); }
+        se k%base==0 { lista_adicionar(altos,u); lista_adicionar(altos,v); }
+        u = a*u%n;
+        v = (a*v+b)%n;
+    }
+    se u!=1 || v!=0 { retorne ""; }
+    let tab = b16(0)+b16(n)+b16(periodo)+b16(base)
+        +vetor16(baixos,0,lista_tamanho(baixos))+vetor16(altos,0,lista_tamanho(altos));
+
+    // Reler os bytes e comparar todos os pares compostos com a recorrencia.
+    // A igualdade dos dois coeficientes prova o resultado para todo x.
+    para k em intervalo(0,periodo) {
+        let r = 4+2*(k%base);
+        let q = 4+2*(base+k/base);
+        se ler16(tab,q)*ler16(tab,r)%n!=u ||
+            (ler16(tab,q)*ler16(tab,r+1)+ler16(tab,q+1))%n!=v {
+            falhar("composicao afim inconsistente");
+        }
+        u = a*u%n;
+        v = (a*v+b)%n;
+    }
+    retorne tab;
+}
+
+// A via curta so consome um literal i64 completo, inclusive o minimo.
+// Expressoes com sinais adicionais, parenteses ou efeitos usam a via geral.
+fn distancia_literal(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
+    mut i = pos(m);
+    mut sinal = "";
+    se tok(e,m)=="-" { i=i+1; sinal="-"; }
+    se i+1>=lista_tamanho(ts(e,0)) || txt(e,0,i+1)!=")" { retorne ""; }
+    let digitos = txt(e,0,i);
+    se !digito(codigo_caractere(digitos,0)) || tamanho_texto(digitos)>19 { retorne ""; }
+    let s = sinal+digitos;
+    se texto(inteiro(s))!=s { retorne ""; }
+    se sinal!="" { pegar(e,m); }
+    pegar(e,m);
+    retorne s;
+}
+
+fn conferir_estado_salto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], n: Inteiro, fixo: Booleano) -> Unit {
+    // Comparacao sem sinal rejeita negativos e x>=N. X0/RAX contem o
+    // estado no caso literal. Para distancia variavel, ele esta em X1/RCX.
+    se arm(m) {
+        arm_constante(e,m,n,9);
+        se fixo { op(e,m,"1f0009eb"); }
+        senao { op(e,m,"3f0009eb"); }
+    } senao se fixo { emitir(e,m,hx("483d")+b32(n)); }
+    senao { emitir(e,m,hx("4881f9")+b32(n)); }
+    let erro_id = buscar(ts(e,1),"__estado_invalido");
+    se erro_id<0 { falhar("rotina de dominio ausente"); }
+    ligar(e,m,"acima_igual",alvo_funcao(m,erro_id));
+}
+
+// Em modulo potencia de dois, os bits baixos de produtos e somas de
+// 32 bits coincidem com os da operacao exata. N<=4096 usa ate 12 bits.
+fn salto_constante(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], tab: Texto, passos: Inteiro) -> Unit {
+    let n = ler16(tab,1);
+    let p = ler16(tab,2);
+    let base = ler16(tab,3);
+    let k = (passos%p+p)%p;
+    let r = 4+2*(k%base);
+    let q = 4+2*(base+k/base);
+    let a = ler16(tab,q)*ler16(tab,r)%n;
+    let b = (ler16(tab,q)*ler16(tab,r+1)+ler16(tab,q+1))%n;
+    conferir_estado_salto(e,m,n,verdadeiro);
+    se a==1 && b==0 { retorne; }
+    se arm(m) {
+        // MADD W0,W0,W9,W10. UBFX retira os bits altos.
+        arm_constante(e,m,a,9);
+        arm_constante(e,m,b,10);
+        emitir(e,m,hx("0028091b")+b32(1392508928+1024*(largura_finita(n)-1)));
+    } senao {
+        se a!=1 { emitir(e,m,hx("69c0")+b32(a)); }
+        se b!=0 { emitir(e,m,hx("05")+b32(b)); }
+        emitir(e,m,hx("25")+b32(n-1));
+    }
+}
+
+fn salto_variavel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], tab: Texto) -> Unit {
+    let n = ler16(tab,1);
+    let p = ler16(tab,2);
+    let base = ler16(tab,3);
+    let bits = largura_finita(base);
+    // Guardar k e desempilhar x. Os dois argumentos ja foram avaliados.
+    instr(e,m,"89c259","e203002ae10741f8");
+    conferir_estado_salto(e,m,n,falso);
+    literal(e,m,tab);
+    se arm(m) {
+        // UBFX W3,W2,bits,log2(P)-bits e UBFX W2,W2,0,bits.
+        se base==p { op(e,m,"e3031f2a"); }
+        senao { emitir(e,m,b32(1392508995+65536*bits+1024*(largura_finita(p)-1))); }
+        emitir(e,m,b32(1392508994+1024*(bits-1)));
+        // Apos os 8 bytes de tamanho e 8 de cabecalho, ler um par u16
+        // por palavra. Compor dois MADD e aplicar a mascara do dominio.
+        op(e,m,"00400091047862b8");
+        emitir(e,m,b32(2432696320+4096*base));
+        op(e,m,"057863b8863c0053847c10532110061ba63c0053a57c10532014061b");
+        emitir(e,m,b32(1392508928+1024*(largura_finita(n)-1)));
+    } senao {
+        // EDX = resto, R8D = quociente. A mascara funciona para k
+        // negativo sem negar INT64_MIN. Os pares usam escala de 4 bytes.
+        emitir(e,m,hx("4189d083e2")+b8(base-1)+hx("4181e0")+b32(p-1)+hx("41c1e8")+b8(bits));
+        op(e,m,"440fb74c90100fb7549012");
+        emitir(e,m,hx("460fb79480")+b32(16+4*base)+hx("420fb78480")+b32(18+4*base));
+        emitir(e,m,hx("410fafc901d1410fafca01c825")+b32(n-1));
+    }
+}
+
+fn chamar_afim(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], tab: Texto) -> Unit {
+    exigir(e,m,",");
+    compativel(e,m,"i",expr(e,m,vars,1));
+    exigir(e,m,",");
+    let s = distancia_literal(e,m);
+    se s!="" { salto_constante(e,m,tab,inteiro(s)); }
+    senao {
+        instr(e,m,"50","e00f1ff8");
+        compativel(e,m,"i",expr(e,m,vars,1));
+        salto_variavel(e,m,tab);
+    }
+    exigir(e,m,")");
+}

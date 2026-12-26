@@ -3,9 +3,10 @@
 fn __palavra16(t: Inteiro, i: Inteiro) -> Inteiro {
     retorne __u16(t + 8 + i * 2);
 }
+fn __estado_invalido() -> Unit { __erro(__ptr("valor fora do dominio finito")); }
 fn __dominio(t: Inteiro, x: Inteiro) -> Inteiro {
     let n = __palavra16(t, 0);
-    se x < 0 || x >= n { __erro(__ptr("valor fora do dominio finito")); }
+    se x < 0 || x >= n { __estado_invalido(); }
     retorne n;
 }
 fn __mapear(t: Inteiro, x: Inteiro) -> Inteiro {

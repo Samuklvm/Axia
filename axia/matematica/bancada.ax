@@ -142,7 +142,7 @@ fn comparar_lotes() -> Texto {
     mut k0 = "nenhum";
     se primeira>0 { k0 = texto(primeira); }
     retorne rel+"primeiro_k_testado_com_salto_menor_em_5_de_6="+k0+"\n"
-        +"Afim usa k fixo e coeficientes preparados fora da medicao. Indice de ciclos = 32770 bytes.\n";
+        +"Afim usa k fixo e coeficientes preparados fora da medicao. Consulte o indice em axia audit matematica/bancada.ax.\n";
 }
 
 fn validar_resultados() -> Texto {
@@ -162,8 +162,16 @@ fn validar_resultados() -> Texto {
     para x em intervalo(0,4096) {
         let y = saltar(mover,x,1000000000001);
         afirmar(y==(5*x+1)%4096 && saltar(mover,y,-1000000000001)==x,"ida e volta");
+        // Referencia independente, sem tabela nem salto, fora dos cronometros.
+        mut atual = x;
+        para k em intervalo(0,4096) {
+            let obtido = saltar(mover,x,k);
+            afirmar(obtido==atual && saltar(mover,obtido,-k)==x,"ciclo completo");
+            atual = (5*atual+1)%4096;
+        }
     }
     retorne "\n[validacao] OK\ncomponentes_jato=6534 estados_por_distancia=4096 distancias=9 retornos_longos=4096\n"
+        +"pares_ciclo=16777216 retornos_ciclo=16777216\n"
         +"Uma thread. Relogio monotono. Preparacao, impressao e arquivo fora das medicoes.\n"
         +"Tempos do programa. Sem leitura de temperatura, energia, modelo da CPU ou dados pessoais.\n";
 }
@@ -196,7 +204,7 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> T
     retorne texto(i)+" "+tempo+" "+texto(r)+" "+formatar_f64(u,6);
 }
 fn principais() -> Unit {
-    let titulo = "Axia-Core-0.4.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.5.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);
