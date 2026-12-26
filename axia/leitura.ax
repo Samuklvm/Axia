@@ -1,0 +1,210 @@
+fn letra(c: Inteiro) -> Booleano {
+    retorne c == 95 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+}
+fn digito(c: Inteiro) -> Booleano { retorne c >= 48 && c <= 57; }
+fn interno(s: Texto) -> Booleano { retorne codigo_caractere(s, 0) == 95 && codigo_caractere(s, 1) == 95; }
+
+fn token(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, linha: Inteiro, t: Texto) -> Unit {
+    at(e, 0, t);
+    at(e, 8, arq);
+    an(m, 14, linha);
+}
+
+// Identificadores ASCII. O conteudo dos textos permanece em UTF-8.
+// Percurso iterativo evita recursao por caractere em arquivos grandes.
+fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -> Unit {
+    let n: Inteiro = tamanho_texto(s);
+    mut i: Inteiro = 0;
+    mut linha: Inteiro = 1;
+    se codigo_caractere(s, 0) == 239 && codigo_caractere(s, 1) == 187 && codigo_caractere(s, 2) == 191 { i = 3; }
+    enquanto i < n {
+        let c: Inteiro = codigo_caractere(s, i);
+        let a: Inteiro = i;
+        i = i + 1;
+        se c == 10 { linha = linha + 1; }
+        senao se c == 32 || c == 9 || c == 13 { }
+        senao se c == 47 && codigo_caractere(s, i) == 47 {
+            enquanto i < n && codigo_caractere(s, i) != 10 { i = i + 1; }
+        } senao se c == 34 {
+            mut txto: Texto = "$";
+            mut p: Inteiro = i;
+            enquanto i < n && codigo_caractere(s, i) != 34 {
+                let ch: Inteiro = codigo_caractere(s, i);
+                se ch == 10 { linha = linha + 1; }
+                se ch == 92 {
+                    let esc: Inteiro = codigo_caractere(s, i + 1);
+                    txto = txto + subtexto(s, p, i);
+                    se esc == 110 { txto = txto + "\n"; }
+                    senao se esc == 114 { txto = txto + "\r"; }
+                    senao se esc == 116 { txto = txto + "\t"; }
+                    senao se esc == 92 || esc == 34 { txto = txto + caractere_codigo(esc); }
+                    senao { falhar(arq + ":" + texto(linha) + " escape invalido"); }
+                    i = i + 2;
+                    p = i;
+                } senao { i = i + 1; }
+            }
+            se i >= n { falhar(arq + ":" + texto(linha) + " texto aberto"); }
+            token(e, m, arq, linha, txto + subtexto(s, p, i));
+            i = i + 1;
+        } senao se letra(c) {
+            enquanto letra(codigo_caractere(s, i)) || digito(codigo_caractere(s, i)) { i = i + 1; }
+            token(e, m, arq, linha, subtexto(s, a, i));
+        } senao se digito(c) {
+            enquanto digito(codigo_caractere(s, i)) { i = i + 1; }
+            token(e, m, arq, linha, subtexto(s, a, i));
+        } senao {
+            let d: Inteiro = codigo_caractere(s, i);
+            se (d == 61 && (c == 33 || c == 61 || c == 60 || c == 62)) ||
+                (d == 62 && c == 45) || (c == 38 && d == 38) || (c == 124 && d == 124) {
+                i = i + 1;
+            } senao se c < 33 || c > 126 || c == 36 {
+                falhar(arq + ":" + texto(linha) + " caractere invalido");
+            }
+            token(e, m, arq, linha, subtexto(s, a, i));
+        }
+    }
+}
+
+fn pasta(caminho: Texto) -> Texto {
+    mut i: Inteiro = tamanho_texto(caminho);
+    enquanto i > 0 {
+        let c: Inteiro = codigo_caractere(caminho, i - 1);
+        se c == 47 || c == 92 { retorne subtexto(caminho, 0, i); }
+        i = i - 1;
+    }
+    retorne "";
+}
+
+fn ident(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
+    se !letra(codigo_caractere(tok(e, m), 0)) { erro(e, m, "esperado identificador"); }
+    retorne pegar(e, m);
+}
+
+fn importar_modulo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    let dir: Texto = pasta(txt(e, 8, pos(m)));
+    pegar(e, m);
+    mut nome: Texto = ident(e, m);
+    enquanto aceitar(e, m, ".") { nome = nome + "/" + ident(e, m); }
+    exigir(e, m, ";");
+    se nome == "axia/nucleo" { retorne; }
+    let path: Texto = dir + nome + ".ax";
+    se buscar(ts(e, 7), path) >= 0 { retorne; }
+    se lista_tamanho(ts(e, 7)) >= 256 { erro(e, m, "muitos modulos"); }
+    at(e, 7, path);
+    lex(e, m, path, sistema.ler_texto(path));
+}
+
+// Um caractere por tipo. Listas homogeneas sao verificadas antes da emissao.
+fn lista_tipo(t: Texto) -> Texto {
+    se t == "i" { retorne "I"; }
+    se t == "r" { retorne "R"; }
+    se t == "s" { retorne "S"; }
+    se t == "b" { retorne "B"; }
+    se t == "I" { retorne "N"; }
+    se t == "S" { retorne "T"; }
+    falhar("elemento de lista nao suportado: " + t);
+    retorne "";
+}
+fn elemento(t: Texto) -> Texto {
+    se t == "I" { retorne "i"; }
+    se t == "R" { retorne "r"; }
+    se t == "S" { retorne "s"; }
+    se t == "B" { retorne "b"; }
+    se t == "N" { retorne "I"; }
+    se t == "T" { retorne "S"; }
+    falhar("esperada Lista, recebido " + t);
+    retorne "";
+}
+fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
+    let t: Texto = ident(e, m);
+    se t == "Inteiro" || t == "i64" || t == "Natural" { retorne "i"; }
+    se t == "f64" || t == "Real" { retorne "r"; }
+    se t == "Texto" { retorne "s"; }
+    se t == "Unit" { retorne "u"; }
+    se t == "Booleano" { retorne "b"; }
+    se t == "Lista" {
+        exigir(e, m, "[");
+        let filho: Texto = tipo_ax(e, m);
+        exigir(e, m, "]");
+        retorne lista_tipo(filho);
+    }
+    erro(e, m, "tipo fora do nucleo autonomo: " + t);
+    retorne "";
+}
+fn compativel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], a: Texto, b: Texto) -> Unit {
+    se a == b { retorne; }
+    // Cada [] assume apenas o tipo da sua propria posicao em uma chamada.
+    se tamanho_texto(a) == tamanho_texto(b) {
+        para i em intervalo(0, tamanho_texto(a)) {
+            let esperado: Texto = subtexto(a, i, i + 1);
+            let recebido: Texto = subtexto(b, i, i + 1);
+            se esperado != recebido && (recebido != "?" || !contem("ISNTBR", esperado)) {
+                erro(e, m, "tipo esperado " + a + ", recebido " + b);
+            }
+        }
+        retorne;
+    }
+    erro(e, m, "tipo esperado " + a + ", recebido " + b);
+}
+
+// Primeira passagem. Guardar assinaturas e delimitar corpos para chamadas futuras.
+fn catalogar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    mut limite: Inteiro = lista_tamanho(ts(e, 0));
+    enquanto pos(m) < limite {
+        let t: Texto = tok(e, m);
+        se t == "importar" || t == "import" {
+            importar_modulo(e, m);
+            limite = lista_tamanho(ts(e, 0));
+        } senao {
+            mut restrito: Inteiro = 0;
+            enquanto aceitar(e, m, "@") {
+                let anot: Texto = ident(e, m);
+                se anot == "no_mul" || anot == "mul_zero" { restrito = 1; }
+                senao se anot != "cirurgico" && anot != "reversivel" && anot != "excelencia" &&
+                   anot != "persistente" && anot != "uma_gpu" { erro(e, m, "anotacao fora do nucleo"); }
+            }
+            exigir(e, m, "fn");
+            let rt: Booleano = pos(m) < ult(m, 15);
+            let nome: Texto = ident(e, m);
+            se interno(nome) != rt { erro(e, m, "prefixo __ reservado ao runtime"); }
+            se buscar(ts(e, 1), nome) >= 0 { erro(e, m, "funcao repetida " + nome); }
+            at(e, 1, nome);
+            an(m, 3, novo(m));
+            exigir(e, m, "(");
+            an(m, 5, pos(m));
+            mut args: Texto = "";
+            se tok(e, m) != ")" {
+                mut mais: Booleano = verdadeiro;
+                enquanto mais {
+                    ident(e, m);
+                    exigir(e, m, ":");
+                    let tp: Texto = tipo_ax(e, m);
+                    se tp == "u" { erro(e, m, "parametro Unit nao possui valor"); }
+                    args = args + tp;
+                    mais = aceitar(e, m, ",");
+                }
+            }
+            exigir(e, m, ")");
+            mut ret: Texto = "u";
+            se aceitar(e, m, "->") { ret = tipo_ax(e, m); }
+            at(e, 2, ret);
+            at(e, 3, args);
+            an(m, 4, pos(m));
+            exigir(e, m, "{");
+            mut n: Inteiro = tamanho_texto(args);
+            mut depth: Inteiro = 1;
+            enquanto depth > 0 {
+                se pos(m) >= limite { falhar("bloco aberto na funcao " + nome); }
+                let v: Texto = pegar(e, m);
+                se v == "{" { depth = depth + 1; }
+                se v == "}" { depth = depth - 1; }
+                se v == "let" || v == "mut" || v == "var" || v == "deixe" { n = n + 1; }
+                se v == "para" || v == "for" { n = n + 3; }
+                se v == "*" && restrito == 1 { erro(e, m, "@mul_zero violado em " + nome); }
+            }
+            se n > 480 { falhar("quadro local muito grande em " + nome); }
+            an(m, 7, n);
+            se rt { an(m, 10, lista_tamanho(ts(e, 1))); }
+        }
+    }
+}

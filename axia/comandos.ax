@@ -1,0 +1,166 @@
+fn condicao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], fim: Inteiro) -> Unit {
+    let t: Texto = expr(e, m, vars, 1);
+    compativel(e, m, "b", t);
+    op(e, m, "4885c0");
+    ligar(e, m, "0f84", fim);
+}
+fn decisao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Booleano {
+    pegar(e, m);
+    let outro: Inteiro = novo(m);
+    condicao(e, m, vars, outro);
+    let a: Booleano = bloco(e, m, vars);
+    se tok(e, m) == "senao" || tok(e, m) == "else" {
+        pegar(e, m);
+        let fim: Inteiro = novo(m);
+        se !a { ligar(e, m, "e9", fim); }
+        marcar(m, outro);
+        mut b: Booleano = falso;
+        se tok(e, m) == "se" || tok(e, m) == "if" { b = decisao(e, m, vars); }
+        senao { b = bloco(e, m, vars); }
+        marcar(m, fim);
+        retorne a && b;
+    }
+    marcar(m, outro);
+    retorne falso;
+}
+
+fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Unit {
+    pegar(e, m);
+    let nome: Texto = ident(e, m);
+    let palavra: Texto = pegar(e, m);
+    se palavra != "em" && palavra != "in" { erro(e, m, "esperado em/in"); }
+    let item: Inteiro = lista_tamanho(vars) / 3 + 1;
+    let limite: Inteiro = item + 1;
+    let indice: Inteiro = item + 2;
+    let faixa: Booleano = aceitar(e, m, "intervalo");
+    mut tipo: Texto = "i";
+    se faixa {
+        exigir(e, m, "(");
+        compativel(e, m, "i", expr(e, m, vars, 1));
+        gravar_slot(e, m, item);
+        exigir(e, m, ",");
+        compativel(e, m, "i", expr(e, m, vars, 1));
+        gravar_slot(e, m, limite);
+        exigir(e, m, ")");
+    } senao {
+        tipo = elemento(expr(e, m, vars, 1));
+        gravar_slot(e, m, limite);
+        carregar(e, m, 0);
+        gravar_slot(e, m, indice);
+    }
+    let topo: Inteiro = novo(m);
+    let fim: Inteiro = novo(m);
+    marcar(m, topo);
+    ler_slot(e, m, limite);
+    se faixa {
+        emitir(e, m, hx("483985") + b32(-8 * item));
+        ligar(e, m, "0f8d", fim);
+    } senao {
+        op(e, m, "488b08");
+        emitir(e, m, hx("48398d") + b32(-8 * indice));
+        ligar(e, m, "0f8d", fim);
+        op(e, m, "50");
+        ler_slot(e, m, indice);
+        op(e, m, "50");
+        rt(e, m, "__obter");
+        gravar_slot(e, m, item);
+    }
+    let locais: Lista[Texto] = vars + [nome, tipo, "c", "", "", "", "", "", ""];
+    bloco(e, m, locais);
+    mut iter: Inteiro = indice;
+    se faixa { iter = item; }
+    emitir(e, m, hx("48ff85") + b32(-8 * iter));
+    ligar(e, m, "e9", topo);
+    marcar(m, fim);
+}
+
+fn bloco(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], anteriores: Lista[Texto]) -> Booleano {
+    exigir(e, m, "{");
+    mut vars: Lista[Texto] = anteriores;
+    mut saiu: Booleano = falso;
+    enquanto tok(e, m) != "}" {
+        let t: Texto = tok(e, m);
+        se t == "let" || t == "mut" || t == "deixe" || t == "var" {
+            pegar(e, m);
+            let nome: Texto = ident(e, m);
+            se procurar(vars, nome) >= lista_tamanho(anteriores) { erro(e, m, "nome local repetido " + nome); }
+            mut tipo: Texto = "";
+            se aceitar(e, m, ":") { tipo = tipo_ax(e, m); }
+            exigir(e, m, "=");
+            let obtido: Texto = expr(e, m, vars, 1);
+            se tipo == "" { tipo = obtido; }
+            compativel(e, m, tipo, obtido);
+            se tipo == "?" || tipo == "u" { erro(e, m, "informe o tipo de valor"); }
+            mut modo: Texto = "c";
+            se t == "mut" || t == "var" { modo = "m"; }
+            vars = vars + [nome, tipo, modo];
+            gravar_slot(e, m, lista_tamanho(vars) / 3);
+            exigir(e, m, ";");
+        } senao se t == "retorne" || t == "return" {
+            pegar(e, m);
+            mut tipo: Texto = "u";
+            se tok(e, m) != ";" { tipo = expr(e, m, vars, 1); }
+            compativel(e, m, txt(e, 2, ult(m, 8)), tipo);
+            exigir(e, m, ";");
+            op(e, m, "c9c3");
+            saiu = verdadeiro;
+        } senao se t == "se" || t == "if" {
+            let ambos: Booleano = decisao(e, m, vars);
+            saiu = saiu || ambos;
+        } senao se t == "enquanto" || t == "while" {
+            pegar(e, m);
+            let topo: Inteiro = novo(m);
+            let fim: Inteiro = novo(m);
+            marcar(m, topo);
+            condicao(e, m, vars, fim);
+            bloco(e, m, vars);
+            ligar(e, m, "e9", topo);
+            marcar(m, fim);
+        } senao se t == "para" || t == "for" {
+            iterar(e, m, vars);
+        } senao se txt(e, 0, pos(m) + 1) == "=" {
+            let i: Inteiro = procurar(vars, t);
+            se i < 0 { erro(e, m, "variavel ausente"); }
+            se lista_obter(vars, i + 2) != "m" { erro(e, m, "atribuicao exige mut"); }
+            pegar(e, m);
+            pegar(e, m);
+            let valor: Texto = expr(e, m, vars, 1);
+            compativel(e, m, lista_obter(vars, i + 1), valor);
+            exigir(e, m, ";");
+            gravar_slot(e, m, i / 3 + 1);
+        } senao {
+            expr(e, m, vars, 1);
+            exigir(e, m, ";");
+        }
+    }
+    pegar(e, m);
+    retorne saiu;
+}
+
+fn funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    an(m, 8, i);
+    an(m, 0, num(m, 5, i));
+    marcar(m, num(m, 3, i));
+    op(e, m, "554889e5");
+    let quadro: Inteiro = num(m, 7, i) * 8;
+    let n: Inteiro = tamanho_texto(txt(e, 3, i));
+    se quadro > n * 8 {
+        se quadro <= 127 { emitir(e, m, hx("4883ec") + b8(quadro)); }
+        senao { emitir(e, m, hx("4881ec") + b32(quadro)); }
+    }
+    mut vars: Lista[Texto] = [];
+    para k em intervalo(0, n) {
+        se k > 0 { exigir(e, m, ","); }
+        let nome: Texto = ident(e, m);
+        se procurar(vars, nome) >= 0 { erro(e, m, "parametro repetido " + nome); }
+        exigir(e, m, ":");
+        let tipo: Texto = tipo_ax(e, m);
+        vars = vars + [nome, tipo, "c"];
+    }
+    an(m, 0, num(m, 4, i));
+    let saiu: Booleano = bloco(e, m, vars);
+    se !saiu {
+        se txt(e, 2, i) != "u" { erro(e, m, "falta retorne em " + txt(e, 1, i)); }
+        op(e, m, "c9c3");
+    }
+}

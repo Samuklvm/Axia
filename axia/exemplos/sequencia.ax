@@ -1,0 +1,8 @@
+fn termo(n: Inteiro) -> Inteiro {
+    se n <= 1 { retorne n; }
+    retorne termo(n - 1) + termo(n - 2);
+}
+
+fn principais() -> Unit {
+    imprimir(termo(32));
+}

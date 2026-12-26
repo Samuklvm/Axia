@@ -1,0 +1,11 @@
+fn verificar(n: Inteiro, nomes: Lista[Texto], xs: Lista[Inteiro]) -> Booleano {
+    retorne n == 2 && lista_tamanho(nomes) == 0 && lista_tamanho(xs) == 0;
+}
+fn fib(n: Inteiro) -> Inteiro {
+    se n <= 1 { retorne n; }
+    retorne fib(n - 1) + fib(n - 2);
+}
+fn efeito() -> Booleano {
+    falhar("curto-circuito violado");
+    retorne falso;
+}

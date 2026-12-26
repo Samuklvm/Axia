@@ -1,0 +1,8 @@
+// Mesmo trabalho nos dois compiladores. O valor final depende de cada passo.
+fn principais() -> Unit {
+    mut total: Inteiro = 17;
+    para i em intervalo(0, 2000000) {
+        total = (total * 33 + i) % 1000003;
+    }
+    imprimir(total);
+}

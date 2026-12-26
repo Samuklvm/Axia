@@ -1,0 +1,69 @@
+// Interface x86-64 Linux. __linux recebe o numero da chamada e seis argumentos.
+fn __reservar(n: Inteiro) -> Inteiro { retorne __linux(9, 0, n, 3, 34, -1, 0); }
+fn __sair(codigo: Inteiro) -> Unit { __linux(60, codigo, 0, 0, 0, 0, 0); }
+fn __iniciar() -> Inteiro {
+    let base: Inteiro = __argbase();
+    let args: Inteiro = __lista();
+    mut i: Inteiro = 1;
+    enquanto i < __ld(base) {
+        let s: Inteiro = __ld(base + 8 + i * 8);
+        mut n: Inteiro = 0;
+        enquanto __byte(s + n) != 0 { n = n + 1; }
+        __adicionar(args, __texto(s, n));
+        i = i + 1;
+    }
+    retorne args;
+}
+fn __write(fd: Inteiro, s: Inteiro) -> Booleano {
+    mut i: Inteiro = 0;
+    enquanto i < __ld(s) {
+        let r: Inteiro = __linux(1, fd, s + 8 + i, __ld(s) - i, 0, 0, 0);
+        se r > 0 { i = i + r; }
+        senao se r != -4 { retorne falso; }
+    }
+    retorne verdadeiro;
+}
+fn __saida(fd: Inteiro, s: Inteiro) -> Unit {
+    se !__write(fd, s) { __sair(74); }
+}
+fn __existe(path: Inteiro) -> Booleano {
+    retorne __linux(21, path + 8, 0, 0, 0, 0, 0) == 0;
+}
+fn __ler(path: Inteiro) -> Inteiro {
+    let fd: Inteiro = __linux(2, path + 8, 0, 0, 0, 0, 0);
+    se fd < 0 { __erro(__cat(__ptr("falha ao abrir "), path)); }
+    let n: Inteiro = __linux(8, fd, 0, 2, 0, 0, 0);
+    se n < 0 || n > 67108864 { __erro(__ptr("arquivo nao regular ou maior que 64 MiB")); }
+    __linux(8, fd, 0, 0, 0, 0, 0);
+    let p: Inteiro = __novo(n);
+    mut i: Inteiro = 0;
+    enquanto i < n {
+        let r: Inteiro = __linux(0, fd, p + 8 + i, n - i, 0, 0, 0);
+        se r > 0 { i = i + r; }
+        senao se r != -4 { __erro(__ptr("leitura incompleta")); }
+    }
+    __linux(3, fd, 0, 0, 0, 0, 0);
+    retorne p;
+}
+fn __salvar(path: Inteiro, s: Inteiro, flags: Inteiro, modo: Inteiro) -> Booleano {
+    let fd: Inteiro = __linux(2, path + 8, flags, modo, 0, 0, 0);
+    se fd < 0 { retorne falso; }
+    let ok: Booleano = __write(fd, s);
+    let rc: Inteiro = __linux(3, fd, 0, 0, 0, 0, 0);
+    retorne ok && rc == 0;
+}
+fn __dados(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 577, 420); }
+fn __executavel(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 193, 493); }
+fn __pid() -> Inteiro { retorne __linux(39, 0, 0, 0, 0, 0, 0); }
+fn __milis() -> Inteiro {
+    let ts: Inteiro = __alocar(16);
+    se __linux(228, 1, ts, 0, 0, 0, 0) != 0 { retorne -1; }
+    retorne __ld(ts) * 1000 + __ld(ts + 8) / 1000000;
+}
+fn __mkdir(path: Inteiro) -> Booleano {
+    se __linux(83, path + 8, 493, 0, 0, 0, 0) == 0 { retorne verdadeiro; }
+    let fd: Inteiro = __linux(2, path + 8, 65536, 0, 0, 0, 0);
+    se fd < 0 { retorne falso; }
+    __linux(3, fd, 0, 0, 0, 0, 0);
+    retorne verdadeiro;
+}

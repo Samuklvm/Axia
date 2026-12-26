@@ -1,0 +1,3 @@
+fn embutir_ax(arq: Texto) -> Texto { retorne sistema.ler_texto(arq); }
+fn salvar_executavel(dest: Texto, b: Texto) -> Booleano { retorne sistema.salvar_dados(dest, b); }
+fn plataforma_ax() -> Texto { retorne "linux-x64"; }

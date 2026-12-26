@@ -1,0 +1,55 @@
+// Reais ficam em uma palavra de 64 bits, inclusive em listas e chamadas.
+// Usar SSE2 apenas durante o calculo, sem depender de uma biblioteca numerica.
+fn para_real(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    op(e, m, "f2480f2ac066480f7ec0");
+}
+
+fn literal_real(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], parte: Texto) -> Unit {
+    let frac: Texto = pegar(e, m);
+    se !digito(codigo_caractere(frac, 0)) || tamanho_texto(parte) + tamanho_texto(frac) > 15 {
+        erro(e, m, "literal real exige fracao e ate 15 algarismos");
+    }
+    // Tanto o numerador quanto o denominador sao representaveis exatamente.
+    mut escala: Inteiro = 1;
+    para i em intervalo(0, tamanho_texto(frac)) { escala = escala * 10; }
+    carregar(e, m, inteiro(parte + frac));
+    op(e, m, "f2480f2ac0");
+    carregar(e, m, escala);
+    op(e, m, "f2480f2ac8f20f5ec166480f7ec0");
+}
+
+fn calculo_real(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, a: Texto, b: Texto) -> Texto {
+    op(e, m, "59");
+    se a == "r" { op(e, m, "66480f6ec1"); }
+    senao se a == "i" { op(e, m, "f2480f2ac1"); }
+    senao { erro(e, m, "esperado numero a esquerda"); }
+    se b == "r" { op(e, m, "66480f6ec8"); }
+    senao se b == "i" { op(e, m, "f2480f2ac8"); }
+    senao { erro(e, m, "esperado numero a direita"); }
+    se t == "+" { op(e, m, "f20f58c1"); }
+    senao se t == "-" { op(e, m, "f20f5cc1"); }
+    senao se t == "*" { op(e, m, "f20f59c1"); }
+    senao se t == "/" {
+        let ok: Inteiro = novo(m);
+        op(e, m, "66480f7eca4801d2");
+        ligar(e, m, "0f85", ok);
+        literal(e, m, "divisao por zero");
+        op(e, m, "50");
+        rt(e, m, "__erro");
+        marcar(m, ok);
+        op(e, m, "f20f5ec1");
+    } senao {
+        // Inverter os operandos de < e <= mantem comparacoes NaN falsas.
+        se t == "<" || t == "<=" { op(e, m, "660f2ec8"); }
+        senao { op(e, m, "660f2ec1"); }
+        se t == "==" { op(e, m, "0f94c00f9bc120c8"); }
+        senao se t == "!=" { op(e, m, "0f95c00f9ac108c8"); }
+        senao se t == ">" || t == "<" { op(e, m, "0f97c0"); }
+        senao se t == ">=" || t == "<=" { op(e, m, "0f93c0"); }
+        senao { erro(e, m, "operador de real invalido"); }
+        op(e, m, "480fb6c0");
+        retorne "b";
+    }
+    op(e, m, "66480f7ec0");
+    retorne "r";
+}

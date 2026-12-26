@@ -1,0 +1,9 @@
+fn principais() -> Unit {
+    afirmar(blake3_texto("") == "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", "vazio");
+    afirmar(blake3_texto("abc") == "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85", "abc");
+    mut t = "0123456789abcdef";
+    para i em intervalo(0, 6) { t = t + t; }
+    let cinco = t + t + t + t + t;
+    afirmar(blake3_texto(cinco) == "b173aa8c241da8eb91593c2ebc5ca69553f0308a1b54506f0ce428bffa364de1", "cinco blocos de 1 KiB");
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,10 @@
+fn dobro(x: i64) -> i64 {
+    if x > 0 { return x + x; } else { return 0; }
+}
+fn main() {
+    var n = 0;
+    for i in intervalo(0, 5) { n = n + dobro(i); }
+    while n < 23 { n = n + 1; }
+    afirmar(n == 23 && true && !false, "controle");
+    print("AXIA-OK");
+}

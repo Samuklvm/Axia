@@ -1,0 +1,123 @@
+// Axia x86-64. Todos os inteiros do arquivo usam o byte menos significativo primeiro.
+fn b8(n: Inteiro) -> Texto {
+    retorne caractere_codigo((n % 256 + 256) % 256);
+}
+
+fn b16(n: Inteiro) -> Texto {
+    let v: Inteiro = (n % 65536 + 65536) % 65536;
+    retorne b8(v) + b8(v / 256);
+}
+
+fn b32(n: Inteiro) -> Texto {
+    let v: Inteiro = (n % 4294967296 + 4294967296) % 4294967296;
+    retorne b16(v) + b16(v / 65536);
+}
+
+fn b64(n: Inteiro) -> Texto {
+    mut hi: Inteiro = n / 4294967296;
+    se n < 0 && n % 4294967296 != 0 { hi = hi - 1; }
+    retorne b32(n) + b32(hi);
+}
+
+fn dighex(c: Inteiro) -> Inteiro {
+    se c >= 48 && c <= 57 { retorne c - 48; }
+    se c >= 97 && c <= 102 { retorne c - 87; }
+    falhar("instrucao interna malformada");
+    retorne 0;
+}
+
+fn hx(h: Texto) -> Texto {
+    mut s: Texto = "";
+    mut i: Inteiro = 0;
+    enquanto i < tamanho_texto(h) {
+        s = s + caractere_codigo(dighex(codigo_caractere(h, i)) * 16 + dighex(codigo_caractere(h, i + 1)));
+        i = i + 2;
+    }
+    retorne s;
+}
+
+fn preencher(s: Texto, n: Inteiro) -> Texto {
+    mut r: Texto = s;
+    mut zeros: Texto = b8(0);
+    se tamanho_texto(r) > n { falhar("secao maior que o espaco reservado"); }
+    enquanto tamanho_texto(r) < n {
+        se tamanho_texto(zeros) > n - tamanho_texto(r) {
+            retorne r + subtexto(zeros, 0, n - tamanho_texto(r));
+        }
+        r = r + zeros;
+        zeros = zeros + zeros;
+    }
+    retorne r;
+}
+
+fn alinhar(n: Inteiro, a: Inteiro) -> Inteiro { retorne (n + a - 1) / a * a; }
+
+// ELF64 System V. O mapeamento de codigo e constantes e RX, a pilha e RW.
+fn elf(corpo: Texto) -> Texto {
+    let total: Inteiro = 256 + tamanho_texto(corpo);
+    let id: Texto = preencher(hx("7f454c46020101"), 16);
+    let cab: Texto = id + b16(2) + b16(62) + b32(1) + b64(4194560) + b64(64)
+        + b64(0) + b32(0) + b16(64) + b16(56) + b16(2) + b16(0) + b32(0);
+    let carga: Texto = b32(1) + b32(5) + b64(0) + b64(4194304) + b64(4194304)
+        + b64(total) + b64(total) + b64(4096);
+    let pilha: Texto = b32(1685382481) + b32(6) + b64(0) + b64(0) + b64(0)
+        + b64(0) + b64(0) + b64(16);
+    retorne preencher(cab + carga + pilha, 256) + corpo;
+}
+
+// PE32+. As chamadas ao Windows usam a IAT relativa a RIP. Nao ha CRT.
+fn api_win() -> Lista[Texto] {
+    retorne ["ExitProcess", "GetStdHandle", "ReadFile", "WriteFile", "CreateFileW",
+             "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
+             "WideCharToMultiByte", "MultiByteToWideChar", "GetFileAttributesW",
+             "GetCurrentProcessId", "GetTickCount64", "CreateDirectoryW"];
+}
+
+fn importacoes() -> Texto {
+    let nomes: Lista[Texto] = api_win();
+    let desc: Texto = b32(4352) + b64(0) + b32(4192) + b32(4864)
+        + b32(4608) + b64(0) + b32(4224) + b32(5120) + b32(0) + b64(0) + b64(0);
+    mut dados: Texto = preencher(desc, 96) + "KERNEL32.dll" + b8(0);
+    dados = preencher(dados, 128) + "SHELL32.dll" + b8(0);
+    mut tabela: Texto = "";
+    mut rotulos: Texto = "";
+    para nm em nomes {
+        tabela = tabela + b64(5376 + tamanho_texto(rotulos));
+        rotulos = rotulos + b16(0) + nm + b8(0);
+        se tamanho_texto(rotulos) % 2 != 0 { rotulos = rotulos + b8(0); }
+    }
+    let shell: Texto = b64(5376 + tamanho_texto(rotulos)) + b64(0);
+    rotulos = rotulos + b16(0) + "CommandLineToArgvW" + b8(0);
+    dados = preencher(dados, 256) + tabela + b64(0);
+    dados = preencher(dados, 512) + shell;
+    dados = preencher(dados, 768) + tabela + b64(0);
+    dados = preencher(dados, 1024) + shell;
+    dados = preencher(dados, 1280) + rotulos;
+    // Bloco de relocacao vazio. O codigo e independente do endereco de carga.
+    retorne preencher(dados, 2036) + b32(8192) + b32(12) + b32(0);
+}
+
+fn secao(nome: Texto, usado: Inteiro, inicio: Inteiro, n: Inteiro, off: Inteiro, flags: Inteiro) -> Texto {
+    retorne preencher(nome, 8) + b32(usado) + b32(inicio) + b32(n) + b32(off)
+        + b64(0) + b32(0) + b32(flags);
+}
+
+fn pe(corpo: Texto) -> Texto {
+    let n: Inteiro = tamanho_texto(corpo);
+    let disco: Inteiro = alinhar(n, 512);
+    let tam: Inteiro = alinhar(8192 + n, 4096);
+    let dos: Texto = preencher("MZ", 60) + b32(64);
+    let coff: Texto = "PE" + b16(0) + b16(34404) + b16(2) + b64(0) + b32(0) + b16(240) + b16(34);
+    let opc: Texto = b16(523) + b16(1) + b32(disco) + b32(2048) + b32(0)
+        + b32(8192) + b32(8192) + b64(5368709120) + b32(4096) + b32(512)
+        + b16(6) + b16(0) + b32(0) + b16(6) + b16(0) + b32(0)
+        + b32(tam) + b32(512) + b32(0) + b16(3) + b16(33120)
+        + b64(8388608) + b64(65536) + b64(1048576) + b64(4096) + b32(0) + b32(16);
+    mut dirs: Texto = b64(0) + b32(4096) + b32(60);
+    dirs = preencher(dirs, 40) + b32(6132) + b32(12);
+    dirs = preencher(dirs, 96) + b32(4864) + b32(272);
+    let secoes: Texto = secao(".idata", 2048, 4096, 2048, 512, 3221225536)
+        + secao(".text", n, 8192, disco, 2560, 1610612768);
+    retorne preencher(dos + coff + opc + preencher(dirs, 128) + secoes, 512)
+        + importacoes() + preencher(corpo, disco);
+}

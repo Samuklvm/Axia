@@ -1,0 +1,19 @@
+fn media(dados: Lista[Real]) -> f64 {
+    mut soma = 0.0;
+    para x em dados { soma = soma + x; }
+    retorne soma / lista_tamanho(dados);
+}
+fn principais() -> Unit {
+    afirmar(media([1.75, 2.25, 3.5]) == 2.5, "media");
+    afirmar(2 + 3.5 * 4 == 16 && 0.5 < 1 && 5 >= 4.75, "promocao");
+    afirmar(5.0 <= 5.0 && 5.0 > 4 && -3.0 != 3.0, "comparacao");
+    afirmar(2 / 4.0 == 0.5 && 7.5 - 3.5 == 4, "operacoes");
+    afirmar(inteiro(-2.75) == -2 && f64(-500) == -500.0, "conversao");
+    afirmar(texto(0.0078125) == "0.0078125", "texto");
+    afirmar(formatar_f64(2.675, 2) == "2.67", "arredondamento");
+    afirmar(formatar_real(0.125, 2) == "0.12" && formatar_real(0.375, 2) == "0.38", "empate");
+    afirmar(formatar_f64(-0.0, 4) == "-0.0000", "zero");
+    afirmar(formatar_f64(0.99999999, 5) == "1.00000", "transporte");
+    afirmar(formatar_f64(f64(-9223372036854775808), 1) == "-9223372036854775808.0", "limite");
+    imprimir("AXIA-OK");
+}

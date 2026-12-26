@@ -1,0 +1,2 @@
+fn numero(b: Booleano) -> Inteiro { se b { retorne 42; } }
+fn main() { imprimir(numero(verdadeiro)); }

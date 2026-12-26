@@ -1,0 +1,114 @@
+// Convencao interna: argumentos empilhados da esquerda para a direita,
+// resultado em RAX, RBP ancora os locais, R13/R14 demarcam o espaco de
+// alocacao e R15 guarda os argumentos do processo. Chamadas sao relativas.
+fn limpar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], n: Inteiro) -> Unit {
+    se n > 0 {
+        se n < 16 { emitir(e, m, hx("4883c4") + b8(n * 8)); }
+        senao { emitir(e, m, hx("4881c4") + b32(n * 8)); }
+    }
+}
+fn chamar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    let id: Inteiro = num(m, 3, i);
+    se i < ult(m, 10) && lista_tamanho(ns(m, id)) == 0 {
+        an(m, 11, i);
+        an(m, id, -1);
+    }
+    ligar(e, m, "e8", id);
+    limpar(e, m, tamanho_texto(txt(e, 3, i)));
+}
+fn rt(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto) -> Unit {
+    let i: Inteiro = buscar(ts(e, 1), nome);
+    se i < 0 { falhar("rotina ausente " + nome); }
+    chamar(e, m, i);
+}
+fn ler_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    // Parametros imutaveis ja estao na pilha do chamador.
+    let n: Inteiro = tamanho_texto(txt(e, 3, ult(m, 8)));
+    mut d: Inteiro = -8 * i;
+    se i <= n { d = 16 + 8 * (n - i); }
+    se d >= -128 && d <= 127 { emitir(e, m, hx("488b45") + b8(d)); }
+    senao { emitir(e, m, hx("488b85") + b32(d)); }
+}
+fn gravar_slot(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    se i <= 16 { emitir(e, m, hx("488945") + b8(-8 * i)); }
+    senao { emitir(e, m, hx("488985") + b32(-8 * i)); }
+}
+
+// Adaptacao para chamadas do Windows x64. Reservar a area de sombra,
+// alinhar a pilha e restaurar o valor exato apos o retorno da API.
+fn chamar_win(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, n: Inteiro) -> Unit {
+    se !win(m) || n > 8 { falhar("ABI Windows invalida"); }
+    let i: Inteiro = buscar(api_win(), api);
+    mut rva: Inteiro = 4864 + i * 8;
+    se api == "CommandLineToArgvW" { rva = 5120; }
+    senao se i < 0 { falhar("API desconhecida " + api); }
+    op(e, m, "4989e34883e4f04883ec504c895c2448");
+    para a em intervalo(0, n) {
+        let d: Texto = b8((n - a - 1) * 8);
+        se a == 0 { emitir(e, m, hx("498b4b") + d); }
+        senao se a == 1 { emitir(e, m, hx("498b53") + d); }
+        senao se a == 2 { emitir(e, m, hx("4d8b43") + d); }
+        senao se a == 3 { emitir(e, m, hx("4d8b4b") + d); }
+        senao { emitir(e, m, hx("498b43") + d + hx("48894424") + b8(8 * a)); }
+    }
+    emitir(e, m, hx("ff15") + b32(rva - 8192 - ult(m, 1) - 6));
+    op(e, m, "488b642448");
+    limpar(e, m, n);
+}
+
+// Somente os modulos internos de rt/ podem usar as primitivas abaixo.
+fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
+    let n: Inteiro = tamanho_texto(args);
+    se nome == "__ptr" && args == "s" { op(e, m, "58"); }
+    senao se nome == "__linux" && n == 7 && !win(m) { op(e, m, "41594158415a5a5e5f580f05"); }
+    senao se subtexto(nome, 0, 6) == "__win_" {
+        chamar_win(e, m, subtexto(nome, 6, tamanho_texto(nome)), n);
+    }
+    senao se nome == "__truncar" && args == "r" { op(e, m, "5866480f6ec0f2480f2cc0"); }
+    senao se nome == "__bits" && args == "r" { op(e, m, "58"); }
+    senao se nome == "__u32" && n == 1 { op(e, m, "588b00"); }
+    senao se nome == "__w32" && n == 2 { op(e, m, "58598901"); }
+    senao se nome == "__xor32" && n == 2 { op(e, m, "595831c8"); }
+    senao se nome == "__ror32" && n == 2 { op(e, m, "5958d3c8"); }
+    senao se nome == "__ld" && n == 1 { op(e, m, "58488b00"); }
+    senao se nome == "__byte" && n == 1 { op(e, m, "580fb600"); }
+    senao se nome == "__st" && n == 2 { op(e, m, "5859488901"); }
+    senao se nome == "__put" && n == 2 { op(e, m, "58598801"); }
+    senao se nome == "__copy" && n == 3 { op(e, m, "595e5ff3a4"); }
+    senao se nome == "__same" && n == 3 { op(e, m, "595e5f4885c9f3a60f94c0480fb6c0"); }
+    senao se nome == "__cursor" && n == 0 { op(e, m, "4c89f0"); }
+    senao se nome == "__limite" && n == 0 { op(e, m, "4c89e8"); }
+    senao se nome == "__avancar" && n == 1 { op(e, m, "415e"); }
+    senao se nome == "__teto" && n == 1 { op(e, m, "415d"); }
+    senao se nome == "__argbase" && n == 0 { op(e, m, "4c89f8"); }
+    senao { erro(e, m, "primitiva desconhecida " + nome + " " + args); }
+    retorne "i";
+}
+
+fn como_texto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Unit {
+    se t == "s" { retorne; }
+    op(e, m, "50");
+    se t == "i" { rt(e, m, "__decimal"); }
+    senao se t == "r" { rt(e, m, "__real_texto"); }
+    senao se t == "b" { rt(e, m, "__logico"); }
+    senao { erro(e, m, "esperado valor imprimivel"); }
+}
+
+fn inicio(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], principal: Inteiro) -> Unit {
+    se txt(e, 3, principal) != "" { falhar("a entrada deve ter zero parametros"); }
+    op(e, m, "4989e74531ed4531f6");
+    se buscar(ts(e, 0), "argumentos") >= 0 {
+        rt(e, m, "__iniciar");
+        op(e, m, "4989c7");
+    }
+    chamar(e, m, principal);
+    let t: Texto = txt(e, 2, principal);
+    se t != "u" {
+        como_texto(e, m, t);
+        op(e, m, "50");
+        rt(e, m, "__linha");
+    }
+    op(e, m, "6a00");
+    rt(e, m, "__sair");
+    op(e, m, "0f0b");
+}

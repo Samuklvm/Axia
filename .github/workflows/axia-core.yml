@@ -1,0 +1,145 @@
+name: Axia Core x64
+
+on:
+  push:
+    branches: ["main", "autonomia/**", "entrega/axia-core-v0.1.0"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Autocompilação e testes com PATH vazio
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+          $linux = (Resolve-Path axia/bin/linux-x64/axia).Path
+          $windows = (Resolve-Path axia/bin/windows-x64/axia.exe).Path
+          $seed = if ($IsWindows) { $windows } else { $linux }
+          $out = Join-Path $env:RUNNER_TEMP 'Axia teste ação'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $env:PATH = ''
+          function Build-Axia($compiler, $source, $file, $target) {
+            if ($target) { & $compiler build $source -o $file --target $target }
+            else { & $compiler build $source -o $file }
+            if ($LASTEXITCODE -ne 0) { throw "Erro em $source ($LASTEXITCODE)" }
+          }
+          function Compare-Axia($a, $b) {
+            if ((Get-FileHash $a).Hash -ne (Get-FileHash $b).Hash) { throw "Binários diferentes $a e $b" }
+          }
+          & $seed version
+          Build-Axia $seed axia/axia.ax "$out/segunda.exe"
+          Compare-Axia $seed "$out/segunda.exe"
+          Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
+          $ax = "$out/terceira.exe"
+          Compare-Axia $seed $ax
+          Build-Axia $ax axia/axia.ax "$out/linux" linux-x64
+          Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
+          Compare-Axia "$out/linux" $linux
+          Compare-Axia "$out/windows.exe" $windows
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais') {
+            Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
+            $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
+            if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
+          }
+          foreach ($f in Get-ChildItem axia/testes/rejeitar/*.ax) {
+            & $ax build $f.FullName -o "$out/invalido.exe"
+            if ($LASTEXITCODE -ne 1 -or (Test-Path "$out/invalido.exe")) { throw "Diagnóstico incorreto em $f" }
+          }
+          foreach ($f in Get-ChildItem axia/testes/erros/*.ax) {
+            Build-Axia $ax $f.FullName "$out/$($f.BaseName).exe"
+            & "$out/$($f.BaseName).exe"
+            if ($LASTEXITCODE -ne 1) { throw "Erro de execução não tratado em $f" }
+          }
+          Build-Axia $ax axia_native/compiler/compiler.ax "$out/anterior.exe"
+          foreach ($f in Get-ChildItem axia_native/programs/*.ax) {
+            & "$out/anterior.exe" check $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Verificação anterior falhou em $f" }
+            Build-Axia $ax $f.FullName "$out/$($f.BaseName).exe"
+            & "$out/$($f.BaseName).exe"
+            if ($LASTEXITCODE -ne 0) { throw "Exemplo falhou em $f" }
+          }
+          $cases = @{
+            carga = '377848'
+            sequencia = '2178309'
+            listas = '44999850000'
+            texto = '884736 caminho:texto/nucleo/texto;'
+          }
+          foreach ($name in $cases.Keys) {
+            Build-Axia $ax "axia/exemplos/$name.ax" "$out/$name.exe"
+            $value = & "$out/$name.exe"
+            $expected = $cases[$name]
+            if ($LASTEXITCODE -ne 0 -or $value -cne $expected) { throw "Resultado errado em $name" }
+          }
+
+  pacotes:
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empacotar e verificar a distribuição isolada
+        shell: bash
+        run: |
+          set -euo pipefail
+          nome=Axia-Core-0.1.0
+          git archive --format=zip --prefix="$nome/" -o "$nome.zip" HEAD:axia
+          git archive --format=tar.gz --prefix="$nome/" -o "$nome.tar.gz" HEAD:axia
+          sha256sum "$nome.zip" "$nome.tar.gz" > SHA256SUMS
+          mkdir "$RUNNER_TEMP/zip" "$RUNNER_TEMP/tar"
+          unzip -q "$nome.zip" -d "$RUNNER_TEMP/zip"
+          tar xf "$nome.tar.gz" -C "$RUNNER_TEMP/tar"
+          diff -qr "$RUNNER_TEMP/zip" "$RUNNER_TEMP/tar"
+          cd "$RUNNER_TEMP/tar/$nome"
+          sha256sum -c SHA256SUMS
+          env -i PATH= ./bin/linux-x64/axia build axia.ax -o segunda
+          cmp bin/linux-x64/axia segunda
+          env -i PATH= ./segunda build axia.ax --target windows-x64 -o windows.exe
+          cmp bin/windows-x64/axia.exe windows.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axia-core-x64
+          if-no-files-found: error
+          path: |
+            Axia-Core-0.1.0.zip
+            Axia-Core-0.1.0.tar.gz
+            SHA256SUMS
+
+  previa:
+    needs: pacotes
+    if: github.event_name == 'push' && github.event.created && github.ref == 'refs/heads/entrega/axia-core-v0.1.0' && github.repository == 'Samuklvm/Axia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: axia-core-x64
+      - name: Publicar somente a prévia independente no commit da main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          sha256sum -c SHA256SUMS
+          gh release create axia-core-v0.1.0 --target "$GITHUB_SHA" --prerelease \
+            --title 'Axia Core 0.1.0 · Compilador autônomo x64' --notes-file axia/NOTAS.md \
+            Axia-Core-0.1.0.zip Axia-Core-0.1.0.tar.gz SHA256SUMS

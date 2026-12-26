@@ -1,0 +1,96 @@
+// blake3_texto em Axia. Modo sem chave, 32 bytes de saida.
+// As palavras de 32 bits sao lidas em little endian nos dois alvos x64.
+fn __iv(p: Inteiro) -> Unit {
+    __w32(p, 1779033703);
+    __w32(p + 4, 3144134277);
+    __w32(p + 8, 1013904242);
+    __w32(p + 12, 2773480762);
+    __w32(p + 16, 1359893119);
+    __w32(p + 20, 2600822924);
+    __w32(p + 24, 528734635);
+    __w32(p + 28, 1541459225);
+}
+fn __g(pa: Inteiro, pb: Inteiro, pc: Inteiro, pd: Inteiro, x: Inteiro, y: Inteiro) -> Unit {
+    mut a: Inteiro = __u32(pa) + __u32(pb) + x;
+    mut d: Inteiro = __ror32(__xor32(__u32(pd), a), 16);
+    mut c: Inteiro = __u32(pc) + d;
+    mut b: Inteiro = __ror32(__xor32(__u32(pb), c), 12);
+    a = a + b + y;
+    d = __ror32(__xor32(d, a), 8);
+    c = c + d;
+    b = __ror32(__xor32(b, c), 7);
+    __w32(pa, a);
+    __w32(pb, b);
+    __w32(pc, c);
+    __w32(pd, d);
+}
+fn __comprimir(cv: Inteiro, bloco: Inteiro, k: Inteiro, n: Inteiro, flags: Inteiro, s: Inteiro, dst: Inteiro) -> Unit {
+    __copy(s, cv, 32);
+    __iv(s + 32);
+    __w32(s + 48, k);
+    __w32(s + 52, 0);
+    __w32(s + 56, n);
+    __w32(s + 60, flags);
+    mut m: Inteiro = s + 64;
+    mut tmp: Inteiro = s + 128;
+    para j em intervalo(0, 8) { __st(m + j * 8, 0); }
+    __copy(m, bloco, n);
+    // Indices da permutacao codificados como A=0 ate P=15.
+    let perm: Inteiro = __ptr("CGDKHAENBLMFJOPI") + 8;
+    para rodada em intervalo(0, 7) {
+        __g(s, s + 16, s + 32, s + 48, __u32(m), __u32(m + 4));
+        __g(s + 4, s + 20, s + 36, s + 52, __u32(m + 8), __u32(m + 12));
+        __g(s + 8, s + 24, s + 40, s + 56, __u32(m + 16), __u32(m + 20));
+        __g(s + 12, s + 28, s + 44, s + 60, __u32(m + 24), __u32(m + 28));
+        __g(s, s + 20, s + 40, s + 60, __u32(m + 32), __u32(m + 36));
+        __g(s + 4, s + 24, s + 44, s + 48, __u32(m + 40), __u32(m + 44));
+        __g(s + 8, s + 28, s + 32, s + 52, __u32(m + 48), __u32(m + 52));
+        __g(s + 12, s + 16, s + 36, s + 56, __u32(m + 56), __u32(m + 60));
+        se rodada < 6 {
+            para i em intervalo(0, 16) {
+                __w32(tmp + i * 4, __u32(m + (__byte(perm + i) - 65) * 4));
+            }
+            let aux: Inteiro = m;
+            m = tmp;
+            tmp = aux;
+        }
+    }
+    para i em intervalo(0, 8) {
+        __w32(dst + i * 4, __xor32(__u32(s + i * 4), __u32(s + 32 + i * 4)));
+    }
+}
+fn __arvore(p: Inteiro, n: Inteiro, k: Inteiro, raiz: Inteiro, area: Inteiro, s: Inteiro, dst: Inteiro) -> Unit {
+    __iv(dst);
+    se n <= 1024 {
+        mut inicio: Inteiro = 1;
+        mut i: Inteiro = 0;
+        enquanto n - i > 64 {
+            __comprimir(dst, p + i, k, 64, inicio, s, dst);
+            inicio = 0;
+            i = i + 64;
+        }
+        __comprimir(dst, p + i, k, n - i, inicio + 2 + raiz, s, dst);
+        retorne;
+    }
+    mut esq: Inteiro = 1024;
+    enquanto esq + esq < n { esq = esq + esq; }
+    __arvore(p, esq, k, 0, area + 64, s, area);
+    __arvore(p + esq, n - esq, k + esq / 1024, 0, area + 64, s, area + 32);
+    __comprimir(dst, area, 0, 64, 4 + raiz, s, dst);
+}
+fn __resumo(t: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(t);
+    mut cap: Inteiro = 1024;
+    mut bytes: Inteiro = 224;
+    enquanto cap < n { bytes = bytes + 64; cap = cap + cap; }
+    let b: Inteiro = __alocar(bytes);
+    __arvore(t + 8, n, 0, 8, b + 224, b + 32, b);
+    let out: Inteiro = __novo(64);
+    let dig: Inteiro = __ptr("0123456789abcdef") + 8;
+    para i em intervalo(0, 32) {
+        let x: Inteiro = __byte(b + i);
+        __put(out + 8 + i * 2, __byte(dig + x / 16));
+        __put(out + 9 + i * 2, __byte(dig + x % 16));
+    }
+    retorne out;
+}
