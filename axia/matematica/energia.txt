@@ -1,5 +1,5 @@
 Auditoria matematica | jatos f64 | mapas com X uniforme em bits
-energia jato f64 dimensao=2 saidas=6 nos_escalar=9 nos_jato=19 temporarios_bytes=152
+energia jato f64 dimensao=2 saidas=6 nos_escalar=9 nos_jato=19 pilha_jato_bytes=24
 status: OK
 caso H_final trabalho dissipacao maior_residuo_em_1e-15
 livre 2.000000000 0.000000000 0.000000000 17.76357

@@ -47,7 +47,7 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     }
     se nome == "lista_obter" && tamanho_texto(args) == 2 && subtexto(args, 1, 2) == "i" {
         let filho: Texto = elemento(subtexto(args, 0, 1));
-        rt(e, m, "__obter");
+        obter_item(e, m);
         retorne filho;
     }
     se nome == "lista_adicionar" && tamanho_texto(args) == 2 {

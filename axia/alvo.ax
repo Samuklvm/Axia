@@ -7,14 +7,26 @@ fn limpar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], n: Inteiro) -> Unit 
         senao { emitir(e, m, hx("4881c4") + b32(n * 8)); }
     }
 }
-fn chamar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+fn alvo_funcao(m: Lista[Lista[Inteiro]], i: Inteiro) -> Inteiro {
     let id: Inteiro = num(m, 3, i);
     se i < ult(m, 10) && lista_tamanho(ns(m, id)) == 0 {
         an(m, 11, i);
         an(m, id, -1);
     }
-    ligar(e, m, "e8", id);
+    retorne id;
+}
+fn chamar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit {
+    ligar(e, m, "e8", alvo_funcao(m,i));
     limpar(e, m, tamanho_texto(txt(e, 3, i)));
+}
+fn obter_item(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // RCX = indice, RAX = lista. O teste sem sinal rejeita negativos e i >= n.
+    // O caminho de erro termina o processo e nao retorna ao chamador.
+    let i = buscar(ts(e,1),"__indice_invalido");
+    se i < 0 { falhar("rotina de indice ausente"); }
+    op(e,m,"5958483b08");
+    ligar(e,m,"0f83",alvo_funcao(m,i));
+    op(e,m,"488b4010488b04c8");
 }
 fn rt(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto) -> Unit {
     let i: Inteiro = buscar(ts(e, 1), nome);

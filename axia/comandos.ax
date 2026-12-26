@@ -62,7 +62,7 @@ fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) 
         op(e, m, "50");
         ler_slot(e, m, indice);
         op(e, m, "50");
-        rt(e, m, "__obter");
+        obter_item(e, m);
         gravar_slot(e, m, item);
     }
     let locais: Lista[Texto] = vars + [nome, tipo, "c", "", "", "", "", "", ""];

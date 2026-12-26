@@ -113,18 +113,44 @@ fn j_parcial(g: Lista[Lista[Inteiro]], raiz: Inteiro, eixo: Inteiro) -> Inteiro 
     retorne lista_obter(der,raiz);
 }
 
-// Um slot de 8 bytes por no vivo. Em cada kernel, cada no e calculado uma vez.
-// ABI do jato: lista de destino antes dos argumentos escalares, ponteiro
-// para os elementos em RDX. O trecho aritmetico nao aloca nem chama o runtime.
-fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Inteiro]], saidas: Lista[Inteiro], aridade: Inteiro) -> Inteiro {
+// XMM0 acumula, XMM1 escala literais e XMM2..5 guardam intermediarios.
+// Os demais valores usam slots reutilizaveis na pilha. Uma posicao livre
+// no ultimo uso ja pode receber o resultado da mesma instrucao.
+fn j_operando(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], instr: Texto, slot: Inteiro) -> Unit {
+    se slot < 0 { falhar("dependencia sem slot no jato"); }
+    se slot < 4 { emitir(e,m,hx(instr)+b8(194+slot)); }
+    senao { emitir(e,m,hx(instr)+b8(133)+b32(-8*(slot-3))); }
+}
+fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Inteiro]], saidas: Lista[Inteiro], aridade: Inteiro) -> Lista[Inteiro] {
     let vivos = j_ativos(g,saidas);
     let posicoes: Lista[Inteiro] = [];
+    let ocupados: Lista[Lista[Inteiro]] = [];
+    let usos: Lista[Lista[Inteiro]] = [];
+    let n = lista_tamanho(g);
     mut k = 0;
-    para v em vivos {
-        se lista_tamanho(v) != 0 { k = k + 1; }
-        lista_adicionar(posicoes,k);
+    para i em intervalo(0,n) {
+        novo(usos);
+        se lista_tamanho(ns(vivos,i)) > 0 {
+            k = k+1;
+            se num(g,i,0)>=2 { an(usos,num(g,i,1),i); }
+            se num(g,i,0)>=3 { an(usos,num(g,i,2),i); }
+        }
     }
-    emitir(e,m,hx("4881ec") + b32(k * 8));
+    para i em intervalo(0,n) {
+        mut slot = -1;
+        se lista_tamanho(ns(usos,i))>0 {
+            slot = 0;
+            enquanto slot < lista_tamanho(ocupados) && ult(ocupados,slot)>i { slot = slot+1; }
+            se slot == lista_tamanho(ocupados) { novo(ocupados); }
+            an(ocupados,slot,ult(usos,i));
+        }
+        lista_adicionar(posicoes,slot);
+    }
+    mut bytes = 0;
+    se lista_tamanho(ocupados)>4 {
+        bytes = 8*(lista_tamanho(ocupados)-4);
+        emitir(e,m,hx("4881ec") + b32(bytes));
+    }
     se lista_tamanho(saidas) > 1 {
         let ok = novo(m);
         emitir(e,m,hx("488b55") + b8(16 + 8*aridade));
@@ -136,12 +162,11 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
         marcar(m,ok);
         op(e,m,"488b5210");
     }
-    para i em intervalo(0,lista_tamanho(g)) {
+    para i em intervalo(0,n) {
         se lista_tamanho(ns(vivos,i)) > 0 {
             let t = num(g,i,0);
             let a = num(g,i,1);
             let b = num(g,i,2);
-            let dest = -8 * lista_obter(posicoes,i);
             se t == 0 {
                 carregar(e,m,a);
                 op(e,m,"f2480f2ac0");
@@ -152,28 +177,30 @@ fn j_kernel(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], g: Lista[Lista[Int
             } senao se t == 1 {
                 emitir(e,m,hx("f20f1045") + b8(16 + 8*(aridade-1-a)));
             } senao {
-                let da = b32(-8 * lista_obter(posicoes,a));
-                se t == 2 {
-                    emitir(e,m,hx("488b85") + da + hx("480fbaf83f66480f6ec0"));
-                } senao {
-                    emitir(e,m,hx("f20f1085") + da);
-                    let db = b32(-8 * lista_obter(posicoes,b));
-                    se t == 3 { emitir(e,m,hx("f20f5885") + db); }
-                    senao se t == 4 { emitir(e,m,hx("f20f5c85") + db); }
-                    senao { emitir(e,m,hx("f20f5985") + db); }
+                j_operando(e,m,"f20f10",lista_obter(posicoes,a));
+                se t == 2 { op(e,m,"66480f7ec0480fbaf83f66480f6ec0"); }
+                senao {
+                    let db = lista_obter(posicoes,b);
+                    se t == 3 { j_operando(e,m,"f20f58",db); }
+                    senao se t == 4 { j_operando(e,m,"f20f5c",db); }
+                    senao { j_operando(e,m,"f20f59",db); }
                 }
             }
-            emitir(e,m,hx("f20f1185") + b32(dest));
+            let dest = lista_obter(posicoes,i);
+            se dest >= 4 { emitir(e,m,hx("f20f1185") + b32(-8*(dest-3))); }
+            senao se dest >= 0 { emitir(e,m,hx("660f28") + b8(208+8*dest)); }
+            // Os argumentos ja estao copiados na pilha. Gravar na ultima
+            // forma calculada dispensa manter as saidas vivas ate o retorno.
+            para j em intervalo(0,lista_tamanho(saidas)) {
+                se lista_obter(saidas,j)==i {
+                    se lista_tamanho(saidas)>1 { emitir(e,m,hx("f20f1142") + b8(8*j)); }
+                    senao { op(e,m,"66480f7ec0"); }
+                }
+            }
         }
     }
-    mut i = 0;
-    para id em saidas {
-        emitir(e,m,hx("488b85") + b32(-8 * lista_obter(posicoes,id)));
-        se lista_tamanho(saidas) > 1 { emitir(e,m,hx("488942") + b8(i * 8)); }
-        i = i + 1;
-    }
     op(e,m,"c9c3");
-    retorne k;
+    retorne [k,bytes];
 }
 
 fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Unit {
@@ -220,7 +247,7 @@ fn j_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro) -> Uni
     op(e,m,"554889e5");
     let total = j_kernel(e,m,g,saidas,n);
     at(e,9,txt(e,1,f) + " jato f64 dimensao=" + texto(n) + " saidas=" + texto(lista_tamanho(saidas))
-        + " nos_escalar=" + texto(escalar) + " nos_jato=" + texto(total) + " temporarios_bytes=" + texto(total*8));
+        + " nos_escalar=" + texto(lista_obter(escalar,0)) + " nos_jato=" + texto(lista_obter(total,0)) + " pilha_jato_bytes=" + texto(lista_obter(total,1)));
 }
 
 fn j_chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {
