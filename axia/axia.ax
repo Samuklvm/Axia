@@ -1,0 +1,89 @@
+// Compilador autonomo da Axia. O resultado de build e um executavel do sistema.
+importar formato;
+importar estado;
+importar leitura;
+importar alvo;
+importar expressoes;
+importar comandos;
+
+fn compilar(arq: Texto, windows: Booleano) -> Texto {
+    mut e: Lista[Lista[Texto]] = [];
+    mut m: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0, 272) {
+        se i < 9 {
+            let coluna: Lista[Texto] = [];
+            lista_adicionar(e, coluna);
+        }
+        novo(m);
+    }
+    an(m, 0, 0);
+    an(m, 1, 0);
+    an(m, 10, 0);
+    lex(e, m, "rt/base.ax", embutir_ax("rt/base.ax"));
+    lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
+    se windows {
+        an(m, 9, 1);
+        lex(e, m, "rt/windows.ax", embutir_ax("rt/windows.ax"));
+    } senao {
+        an(m, 9, 0);
+        lex(e, m, "rt/linux.ax", embutir_ax("rt/linux.ax"));
+    }
+    an(m, 15, lista_tamanho(ts(e, 0)));
+    at(e, 7, arq);
+    lex(e, m, arq, sistema.ler_texto(arq));
+    catalogar(e, m);
+    token(e, m, arq, 0, "<EOF>");
+    mut entrada: Inteiro = buscar(ts(e, 1), "principais");
+    se entrada < 0 { entrada = buscar(ts(e, 1), "main"); }
+    se entrada < 0 { falhar("esperada fn principais ou fn main"); }
+    inicio(e, m, entrada);
+    para i em intervalo(ult(m, 10), lista_tamanho(ts(e, 1))) { funcao(e, m, i); }
+    // Emitir somente a parte da biblioteca realmente alcancada.
+    mut j: Inteiro = 0;
+    enquanto j < lista_tamanho(ns(m, 11)) {
+        funcao(e, m, num(m, 11, j));
+        j = j + 1;
+    }
+    retorne fechar(e, m);
+}
+
+fn uso() -> Unit {
+    imprimir("Axia Core x86-64");
+    imprimir("axia check programa.ax");
+    imprimir("axia build programa.ax -o programa [--target linux-x64|windows-x64]");
+    imprimir("axia version");
+}
+
+fn principais() -> Unit {
+    let args: Lista[Texto] = argumentos();
+    let n: Inteiro = lista_tamanho(args);
+    se n == 0 { uso(); retorne; }
+    let cmd: Texto = lista_obter(args, 0);
+    se cmd == "help" || cmd == "--help" { uso(); retorne; }
+    se cmd == "version" || cmd == "--version" {
+        imprimir("Axia Core 0.1.0", plataforma_ax());
+        retorne;
+    }
+    se cmd != "check" && cmd != "build" { falhar("comando invalido, use axia help"); }
+    se n < 2 { falhar("informe o arquivo .ax"); }
+    let arq: Texto = lista_obter(args, 1);
+    mut alvo: Texto = "";
+    mut out: Texto = "";
+    mut i: Inteiro = 2;
+    enquanto i < n {
+        let opc: Texto = lista_obter(args, i);
+        se i + 1 >= n { falhar("opcao sem valor " + opc); }
+        se opc == "-o" && out == "" { out = lista_obter(args, i + 1); }
+        senao se opc == "--target" && alvo == "" { alvo = lista_obter(args, i + 1); }
+        senao { falhar("opcao invalida " + opc); }
+        i = i + 2;
+    }
+    se alvo == "" { alvo = plataforma_ax(); }
+    se alvo != "windows-x64" && alvo != "linux-x64" { falhar("alvo desconhecido " + alvo); }
+    se cmd == "check" && out != "" { falhar("check nao grava executavel"); }
+    se cmd == "build" && out == "" { falhar("informe -o e um destino novo"); }
+    let bin: Texto = compilar(arq, alvo == "windows-x64");
+    se cmd == "check" { imprimir("status: OK"); retorne; }
+    se !salvar_executavel(out, bin) { falhar("destino existente ou sem acesso: " + out); }
+    imprimir("OK", alvo, tamanho_texto(bin), "bytes");
+}

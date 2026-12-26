@@ -1,0 +1,58 @@
+importar axia.nucleo;
+importar apoio;
+importar apoio;
+
+@no_mul
+fn somar(n: Inteiro) -> Inteiro {
+    mut total: Inteiro = 0;
+    para i em intervalo(0, n + 1) {
+        total = total + i;
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    afirmar(somar(100) == 5050 && fib(15) == 610, "recursao");
+    afirmar(verdadeiro || efeito(), "ou");
+    afirmar(!(falso && efeito()), "e");
+    afirmar(2 + 3 * 4 == 14 && (7 - 5) - 128 == -126, "precedencia");
+    afirmar(-23 / 5 == -4 && -23 % 5 == -3 && -23 % 1 == 0, "divisao");
+    let minimo = -9223372036854775808;
+    let menos = -1;
+    afirmar(minimo / menos == minimo && minimo % menos == 0, "limite");
+    afirmar(texto(minimo) == "-9223372036854775808", "i64 minimo");
+    afirmar(inteiro(texto(minimo)) == minimo, "ida e volta");
+    afirmar(9223372036854775807 + 1 == minimo, "soma modular");
+    afirmar(500 > 127 && 128 >= 128 && 0 < 999999999 && -10 < 0, "imediatos");
+    afirmar(verificar(2, [], []), "inferencia de vazias");
+    let grupos: Lista[Lista[Inteiro]] = [[2, 3], [4, 5]];
+    mut xs: Lista[Inteiro] = [];
+    para g em grupos {
+        para x em g { lista_adicionar(xs, x); }
+    }
+    let mais = xs + [6, 7, 8, 9];
+    afirmar(lista_obter(mais, 7) == 9 && lista_tamanho(xs) == 4, "lista");
+    let trecho = intervalo(-3, 1);
+    afirmar(lista_tamanho(trecho) == 4 && lista_obter(trecho, 0) == -3, "intervalo");
+    mut soma = 0;
+    para i em intervalo(0, 10000) { lista_adicionar(xs, i); }
+    para i em xs { soma = soma + i; }
+    afirmar(soma == 49995014, "crescimento");
+    let s = "ação" + caractere_codigo(0) + "fim";
+    afirmar(tamanho_texto(s) == 10 && codigo_caractere(s, 6) == 0, "utf8");
+    afirmar(codigo_caractere(s, -1) == -1 && codigo_caractere(s, 10) == -1, "indices");
+    afirmar(subtexto(s, 0, 6) == "ação" && termina_com(s, "fim"), "corte");
+    afirmar(!comeca_com("a", "aa") && !termina_com("b", "ab"), "texto curto");
+    afirmar(substituir("a:a:", "a", "xy") == "xy:xy:", "troca");
+    afirmar(lista_tamanho(dividir("a:a:", ":")) == 3, "dividir");
+    afirmar(json_obj("a", "b\n") == "{\"a\":\"b\\n\"}", "json");
+    afirmar(json_escapar(caractere_codigo(0)) == "\"\\u0000\"", "json controle");
+    afirmar(sistema.pid() > 0 && sistema.milisegundos() >= 0, "sistema");
+    let args = argumentos();
+    afirmar(lista_tamanho(args) == 2 && lista_obter(args, 0) == "olá mundo", "argv");
+    let arquivo = lista_obter(args, 1);
+    afirmar(sistema.salvar_dados(arquivo, s), "salvar");
+    afirmar(sistema.arquivo_existe(arquivo) && sistema.ler_texto(arquivo) == s, "arquivo");
+    afirmar(!salvar_executavel(arquivo, "x") && sistema.ler_texto(arquivo) == s, "preservar");
+    imprimir("AXIA-OK");
+}

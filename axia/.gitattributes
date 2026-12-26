@@ -1,0 +1,4 @@
+*.ax text eol=lf
+*.md text eol=lf
+SHA256SUMS text eol=lf
+bin/** binary

@@ -1,0 +1,83 @@
+// Windows x64. Argumentos e caminhos passam pelas APIs UTF-16 do sistema.
+fn __reservar(n: Inteiro) -> Inteiro { retorne __win_VirtualAlloc(0, n, 12288, 4); }
+fn __sair(codigo: Inteiro) -> Unit { __win_ExitProcess(codigo); }
+fn __utf8(w: Inteiro) -> Inteiro {
+    let n: Inteiro = __win_WideCharToMultiByte(65001, 0, w, -1, 0, 0, 0, 0);
+    se n <= 0 { __sair(74); }
+    let s: Inteiro = __novo(n - 1);
+    se __win_WideCharToMultiByte(65001, 0, w, -1, s + 8, n, 0, 0) != n { __sair(74); }
+    retorne s;
+}
+fn __utf16(s: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(s) + 1;
+    let w: Inteiro = __alocar(n * 2);
+    se __win_MultiByteToWideChar(65001, 8, s + 8, -1, w, n) == 0 { __sair(74); }
+    retorne w;
+}
+fn __iniciar() -> Inteiro {
+    let argc: Inteiro = __alocar(8);
+    __st(argc, 0);
+    let p: Inteiro = __win_CommandLineToArgvW(__win_GetCommandLineW(), argc);
+    se p == 0 { __sair(74); }
+    let args: Inteiro = __lista();
+    mut i: Inteiro = 1;
+    enquanto i < __ld(argc) {
+        __adicionar(args, __utf8(__ld(p + i * 8)));
+        i = i + 1;
+    }
+    retorne args;
+}
+fn __write(fd: Inteiro, s: Inteiro) -> Booleano {
+    let total: Inteiro = __alocar(8);
+    mut i: Inteiro = 0;
+    enquanto i < __ld(s) {
+        __st(total, 0);
+        se __win_WriteFile(fd, s + 8 + i, __ld(s) - i, total, 0) == 0 || __ld(total) == 0 {
+            retorne falso;
+        }
+        i = i + __ld(total);
+    }
+    retorne verdadeiro;
+}
+fn __saida(fd: Inteiro, s: Inteiro) -> Unit {
+    se !__write(__win_GetStdHandle(-10 - fd), s) { __sair(74); }
+}
+fn __existe(path: Inteiro) -> Booleano {
+    retorne __win_GetFileAttributesW(__utf16(path)) != 4294967295;
+}
+fn __ler(path: Inteiro) -> Inteiro {
+    let fd: Inteiro = __win_CreateFileW(__utf16(path), 2147483648, 7, 0, 3, 128, 0);
+    se fd == -1 { __erro(__cat(__ptr("falha ao abrir "), path)); }
+    let total: Inteiro = __alocar(8);
+    __st(total, 0);
+    let n: Inteiro = __win_GetFileSize(fd, total);
+    se __ld(total) != 0 || n < 0 || n > 67108864 { __erro(__ptr("arquivo maior que 64 MiB")); }
+    let p: Inteiro = __novo(n);
+    mut i: Inteiro = 0;
+    enquanto i < n {
+        __st(total, 0);
+        se __win_ReadFile(fd, p + 8 + i, n - i, total, 0) == 0 || __ld(total) == 0 {
+            __erro(__ptr("leitura incompleta"));
+        }
+        i = i + __ld(total);
+    }
+    __win_CloseHandle(fd);
+    retorne p;
+}
+fn __salvar(path: Inteiro, s: Inteiro, modo: Inteiro) -> Booleano {
+    let fd: Inteiro = __win_CreateFileW(__utf16(path), 1073741824, 0, 0, modo, 128, 0);
+    se fd == -1 { retorne falso; }
+    let ok: Booleano = __write(fd, s);
+    let rc: Inteiro = __win_CloseHandle(fd);
+    retorne ok && rc != 0;
+}
+fn __dados(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 2); }
+fn __executavel(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 1); }
+fn __pid() -> Inteiro { retorne __win_GetCurrentProcessId(); }
+fn __milis() -> Inteiro { retorne __win_GetTickCount64(); }
+fn __mkdir(path: Inteiro) -> Booleano {
+    let w: Inteiro = __utf16(path);
+    se __win_CreateDirectoryW(w, 0) != 0 { retorne verdadeiro; }
+    let attr: Inteiro = __win_GetFileAttributesW(w);
+    retorne attr != 4294967295 && (attr / 16) % 2 == 1;
+}

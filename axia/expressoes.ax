@@ -1,0 +1,315 @@
+// Cada expressao deixa seu valor em RAX e devolve o tipo estatico.
+// As variaveis locais guardam triplas (nome, tipo, mutabilidade).
+fn procurar(vars: Lista[Texto], nome: Texto) -> Inteiro {
+    mut i: Inteiro = lista_tamanho(vars);
+    enquanto i > 0 {
+        i = i - 3;
+        se lista_obter(vars, i) == nome { retorne i; }
+    }
+    retorne -1;
+}
+
+fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
+    se nome == "plataforma_ax" && args == "" {
+        se win(m) { literal(e, m, "windows-x64"); } senao { literal(e, m, "linux-x64"); }
+        retorne "s";
+    }
+    se nome == "argumentos" && args == "" { op(e, m, "4c89f8"); retorne "S"; }
+    se nome == "tamanho_texto" && args == "s" { op(e, m, "58488b00"); retorne "i"; }
+    se nome == "codigo_caractere" && args == "si" {
+        // Comparacao sem sinal tambem cobre indices negativos. Fora do texto = -1.
+        op(e, m, "5958483b0873070fb6440808eb044883c8ff");
+        retorne "i";
+    }
+    se nome == "caractere_codigo" && args == "i" { rt(e, m, "__caractere"); retorne "s"; }
+    se nome == "subtexto" && args == "sii" { rt(e, m, "__corte"); retorne "s"; }
+    se nome == "texto" && tamanho_texto(args) == 1 {
+        op(e, m, "58");
+        como_texto(e, m, args);
+        retorne "s";
+    }
+    se nome == "inteiro" && args == "s" { rt(e, m, "__inteiro"); retorne "i"; }
+    se nome == "inteiro" && (args == "i" || args == "b") { op(e, m, "58"); retorne "i"; }
+    se nome == "lista_tamanho" && tamanho_texto(args) == 1 {
+        elemento(args);
+        op(e, m, "58488b00");
+        retorne "i";
+    }
+    se nome == "lista_obter" && tamanho_texto(args) == 2 && subtexto(args, 1, 2) == "i" {
+        let filho: Texto = elemento(subtexto(args, 0, 1));
+        rt(e, m, "__obter");
+        retorne filho;
+    }
+    se nome == "lista_adicionar" && tamanho_texto(args) == 2 {
+        let a: Texto = subtexto(args, 0, 1);
+        compativel(e, m, elemento(a), subtexto(args, 1, 2));
+        rt(e, m, "__adicionar");
+        retorne a;
+    }
+    se nome == "falhar" && args == "s" { rt(e, m, "__erro"); retorne "u"; }
+    se nome == "sistema.ler_texto" && args == "s" { rt(e, m, "__ler"); retorne "s"; }
+    se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }
+    se nome == "sistema.arquivo_existe" && args == "s" { rt(e, m, "__existe"); retorne "b"; }
+    se nome == "salvar_executavel" && args == "ss" { rt(e, m, "__executavel"); retorne "b"; }
+    se nome == "sistema.pid" && args == "" { rt(e, m, "__pid"); retorne "i"; }
+    se nome == "sistema.milisegundos" && args == "" { rt(e, m, "__milis"); retorne "i"; }
+    se nome == "indice_de" && args == "ss" { rt(e, m, "__indice"); retorne "i"; }
+    se nome == "comeca_com" && args == "ss" { rt(e, m, "__prefixo"); retorne "b"; }
+    se nome == "termina_com" && args == "ss" { rt(e, m, "__sufixo"); retorne "b"; }
+    se nome == "json_escapar" && args == "s" { rt(e, m, "__json"); retorne "s"; }
+    se nome == "json_obj" && args == "ss" { rt(e, m, "__obj"); retorne "s"; }
+    se nome == "afirmar" && args == "bs" { rt(e, m, "__afirmar"); retorne "u"; }
+    se nome == "intervalo" && args == "ii" { rt(e, m, "__faixa"); retorne "I"; }
+    se nome == "sistema.criar_diretorio" && args == "s" { rt(e, m, "__mkdir"); retorne "b"; }
+    se nome == "blake3_texto" && args == "s" { rt(e, m, "__resumo"); retorne "s"; }
+    se nome == "minusculo" && args == "s" { rt(e, m, "__minusculo"); retorne "s"; }
+    se (nome == "contem" || nome == "contem_literal" || nome == "nao_contem") && args == "ss" {
+        rt(e, m, "__possui");
+        se nome == "nao_contem" { op(e, m, "4883f001"); }
+        retorne "b";
+    }
+    se nome == "dividir" && args == "ss" { rt(e, m, "__dividir"); retorne "S"; }
+    se nome == "substituir" && args == "sss" { rt(e, m, "__trocar"); retorne "s"; }
+    erro(e, m, "funcao desconhecida ou argumentos invalidos: " + nome + "(" + args + ")");
+    retorne "u";
+}
+
+fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], nome: Texto) -> Texto {
+    exigir(e, m, "(");
+    let imp: Booleano = nome == "imprimir" || nome == "print";
+    se interno(nome) && ult(m, 8) >= ult(m, 10) { erro(e, m, "nome reservado ao runtime"); }
+    se nome == "embutir_ax" {
+        let path: Texto = pegar(e, m);
+        se codigo_caractere(path, 0) != 36 || !termina_com(path, ".ax") { erro(e, m, "esperado caminho .ax literal"); }
+        se contem(path, "..") || contem(path, ":") || codigo_caractere(path, 1) == 47 || contem(path, "\\") {
+            erro(e, m, "caminho embutido deve ser relativo ao modulo");
+        }
+        exigir(e, m, ")");
+        let dir: Texto = pasta(txt(e, 8, pos(m) - 1));
+        literal(e, m, sistema.ler_texto(dir + subtexto(path, 1, tamanho_texto(path))));
+        retorne "s";
+    }
+    mut args: Texto = "";
+    se tok(e, m) != ")" {
+        mut mais: Booleano = verdadeiro;
+        enquanto mais {
+            let t: Texto = expr(e, m, vars, 1);
+            se imp {
+                como_texto(e, m, t);
+                op(e, m, "50");
+                se tamanho_texto(args) != 0 { rt(e, m, "__espaco"); }
+                rt(e, m, "__imprimir");
+            } senao { op(e, m, "50"); }
+            args = args + t;
+            mais = aceitar(e, m, ",");
+        }
+    }
+    exigir(e, m, ")");
+    se imp { rt(e, m, "__fim"); retorne "u"; }
+    let i: Inteiro = buscar(ts(e, 1), nome);
+    se i >= 0 {
+        compativel(e, m, txt(e, 3, i), args);
+        chamar(e, m, i);
+        retorne txt(e, 2, i);
+    }
+    se interno(nome) { retorne primitiva(e, m, nome, args); }
+    retorne builtin(e, m, nome, args);
+}
+
+fn primaria(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {
+    let t: Texto = pegar(e, m);
+    let c: Inteiro = codigo_caractere(t, 0);
+    se digito(c) {
+        let v: Inteiro = inteiro(t);
+        se texto(v) != t { erro(e, m, "literal inteiro fora da faixa ou com zero inicial"); }
+        carregar(e, m, v);
+        retorne "i";
+    }
+    se c == 36 { literal(e, m, subtexto(t, 1, tamanho_texto(t))); retorne "s"; }
+    se t == "verdadeiro" || t == "true" { carregar(e, m, 1); retorne "b"; }
+    se t == "falso" || t == "false" { carregar(e, m, 0); retorne "b"; }
+    se t == "(" {
+        let tipo: Texto = expr(e, m, vars, 1);
+        exigir(e, m, ")");
+        retorne tipo;
+    }
+    se t == "-" || t == "!" {
+        se t == "-" && tok(e, m) == "9223372036854775808" {
+            pegar(e, m);
+            emitir(e, m, hx("48b80000000000000080"));
+            retorne "i";
+        }
+        let tipo: Texto = primaria(e, m, vars);
+        se t == "-" { compativel(e, m, "i", tipo); op(e, m, "48f7d8"); }
+        senao { compativel(e, m, "b", tipo); op(e, m, "4883f001"); }
+        retorne tipo;
+    }
+    se t == "[" {
+        rt(e, m, "__lista");
+        mut tipo: Texto = "?";
+        se tok(e, m) != "]" {
+            mut mais: Booleano = verdadeiro;
+            enquanto mais {
+                op(e, m, "50");
+                let filho: Texto = expr(e, m, vars, 1);
+                se tipo == "?" { tipo = lista_tipo(filho); }
+                senao { compativel(e, m, elemento(tipo), filho); }
+                op(e, m, "50");
+                rt(e, m, "__adicionar");
+                mais = aceitar(e, m, ",");
+            }
+        }
+        exigir(e, m, "]");
+        retorne tipo;
+    }
+    se letra(c) {
+        mut nome: Texto = t;
+        se aceitar(e, m, ".") { nome = t + "." + ident(e, m); }
+        se tok(e, m) == "(" { retorne chamada(e, m, vars, nome); }
+        let i: Inteiro = procurar(vars, nome);
+        se i < 0 { erro(e, m, "variavel desconhecida " + nome); }
+        ler_slot(e, m, i / 3 + 1);
+        retorne lista_obter(vars, i + 1);
+    }
+    erro(e, m, "expressao invalida: " + t);
+    retorne "u";
+}
+fn prioridade(t: Texto) -> Inteiro {
+    se t == "||" { retorne 1; }
+    se t == "&&" { retorne 2; }
+    se t == "==" || t == "!=" { retorne 3; }
+    se t == "<" || t == ">" || t == "<=" || t == ">=" { retorne 4; }
+    se t == "+" || t == "-" { retorne 5; }
+    se t == "*" || t == "/" || t == "%" { retorne 6; }
+    retorne 0;
+}
+fn binario(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, a: Texto, b: Texto) -> Texto {
+    compativel(e, m, a, b);
+    se a == "s" {
+        op(e, m, "50");
+        se t == "+" { rt(e, m, "__cat"); retorne "s"; }
+        se t == "==" || t == "!=" {
+            rt(e, m, "__igual");
+            se t == "!=" { op(e, m, "4883f001"); }
+            retorne "b";
+        }
+        erro(e, m, "operador de texto invalido");
+    }
+    se t == "+" && a != "i" {
+        elemento(a);
+        op(e, m, "50");
+        rt(e, m, "__listas");
+        retorne a;
+    }
+    se a != "i" && !((t == "==" || t == "!=") && a == "b") { erro(e, m, "operandos invalidos"); }
+    // O operando esquerdo vai para RCX. O direito permanece em RAX.
+    op(e, m, "59");
+    se t == "+" { op(e, m, "4801c8"); retorne "i"; }
+    se t == "-" { op(e, m, "4829c14889c8"); retorne "i"; }
+    se t == "*" { op(e, m, "480fafc1"); retorne "i"; }
+    se t == "/" || t == "%" {
+        let ok: Inteiro = novo(m);
+        op(e, m, "4885c0");
+        ligar(e, m, "0f85", ok);
+        literal(e, m, "divisao por zero");
+        op(e, m, "50");
+        rt(e, m, "__erro");
+        marcar(m, ok);
+        // -1 usa negacao modular e evita o estouro de INT64_MIN / -1.
+        let normal: Inteiro = novo(m);
+        let fim: Inteiro = novo(m);
+        op(e, m, "4883f8ff");
+        ligar(e, m, "0f85", normal);
+        op(e, m, "4889c848f7d831d2");
+        ligar(e, m, "e9", fim);
+        marcar(m, normal);
+        op(e, m, "4891489948f7f9");
+        marcar(m, fim);
+        se t == "%" { op(e, m, "4889d0"); }
+        retorne "i";
+    }
+    op(e, m, "4839c1");
+    retorne comparar(e, m, t);
+}
+
+fn comparar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto) -> Texto {
+    se t == "==" { op(e, m, "0f94c0"); }
+    senao se t == "!=" { op(e, m, "0f95c0"); }
+    senao se t == "<" { op(e, m, "0f9cc0"); }
+    senao se t == "<=" { op(e, m, "0f9ec0"); }
+    senao se t == ">" { op(e, m, "0f9fc0"); }
+    senao se t == ">=" { op(e, m, "0f9dc0"); }
+    senao { erro(e, m, "operador invalido"); }
+    op(e, m, "480fb6c0");
+    retorne "b";
+}
+
+// Evitar empilhar uma constante pequena. Respeitar a precedencia do
+// operador seguinte (por exemplo, a + 2 * b) e a divisao inteira assinada.
+fn imediato(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, prec: Inteiro) -> Texto {
+    let s: Texto = tok(e, m);
+    se !digito(codigo_caractere(s, 0)) || tamanho_texto(s) > 9 { retorne ""; }
+    se prioridade(txt(e, 0, pos(m) + 1)) > prec { retorne ""; }
+    let v: Inteiro = inteiro(s);
+    se texto(v) != s { retorne ""; }
+    se (t == "/" || t == "%") && v == 0 { retorne ""; }
+    pegar(e, m);
+    se prec == 3 || prec == 4 {
+        se v == 0 { op(e, m, "4885c0"); }
+        senao se v <= 127 { emitir(e, m, hx("4883f8") + b8(v)); }
+        senao { emitir(e, m, hx("483d") + b32(v)); }
+        retorne comparar(e, m, t);
+    }
+    se t == "+" || t == "-" {
+        se v == 0 { retorne "i"; }
+        mut k: Inteiro = v;
+        se t == "-" { k = -v; }
+        se k >= -128 && k <= 127 { emitir(e, m, hx("4883c0") + b8(k)); }
+        senao { emitir(e, m, hx("4805") + b32(k)); }
+    } senao se t == "*" {
+        se v == 0 { op(e, m, "31c0"); }
+        senao se v == 1 { retorne "i"; }
+        senao se v == 2 { op(e, m, "4801c0"); }
+        senao se v == 4 { op(e, m, "48c1e002"); }
+        senao se v == 8 { op(e, m, "48c1e003"); }
+        senao se v <= 127 { emitir(e, m, hx("486bc0") + b8(v)); }
+        senao { emitir(e, m, hx("4869c0") + b32(v)); }
+    } senao {
+        se v == 1 {
+            se t == "%" { op(e, m, "31c0"); }
+            retorne "i";
+        }
+        // O divisor ja e estritamente positivo, inclusive para INT64_MIN.
+        emitir(e, m, b8(185) + b32(v) + hx("489948f7f9"));
+        se t == "%" { op(e, m, "4889d0"); }
+    }
+    retorne "i";
+}
+
+fn expr(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], minimo: Inteiro) -> Texto {
+    mut t: Texto = primaria(e, m, vars);
+    enquanto prioridade(tok(e, m)) >= minimo {
+        let operador: Texto = pegar(e, m);
+        let prec: Inteiro = prioridade(operador);
+        se prec <= 2 {
+            compativel(e, m, "b", t);
+            let fim: Inteiro = novo(m);
+            op(e, m, "4885c0");
+            se prec == 1 { ligar(e, m, "0f85", fim); }
+            senao { ligar(e, m, "0f84", fim); }
+            t = expr(e, m, vars, prec + 1);
+            compativel(e, m, "b", t);
+            marcar(m, fim);
+        } senao {
+            mut rapido: Texto = "";
+            se t == "i" { rapido = imediato(e, m, operador, prec); }
+            se rapido != "" { t = rapido; }
+            senao {
+                op(e, m, "50");
+                let rhs: Texto = expr(e, m, vars, prec + 1);
+                t = binario(e, m, operador, t, rhs);
+            }
+        }
+    }
+    retorne t;
+}

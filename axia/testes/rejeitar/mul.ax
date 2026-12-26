@@ -1,0 +1,2 @@
+@mul_zero
+fn main() { imprimir(1 * 2); }

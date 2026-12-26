@@ -1,0 +1,268 @@
+// Biblioteca fundamental. Somente aqui e nas duas adaptacoes do sistema
+// enderecos de memoria sao representados pelo tipo Inteiro.
+// Texto: [tamanho em bytes, UTF-8..., zero]. Lista: [n, capacidade, dados].
+fn __alocar(n: Inteiro) -> Inteiro {
+    se n < 0 || n > 1073741824 { __sair(70); }
+    let tam: Inteiro = (n + 7) / 8 * 8;
+    mut p: Inteiro = __cursor();
+    se p + tam > __limite() {
+        mut cap: Inteiro = 1048576;
+        se tam > cap { cap = (tam + 4095) / 4096 * 4096; }
+        p = __reservar(cap);
+        se p <= 0 { __sair(70); }
+        __teto(p + cap);
+    }
+    __avancar(p + tam);
+    retorne p;
+}
+fn __novo(n: Inteiro) -> Inteiro {
+    let p: Inteiro = __alocar(n + 9);
+    __st(p, n);
+    __put(p + 8 + n, 0);
+    retorne p;
+}
+fn __texto(p: Inteiro, n: Inteiro) -> Inteiro {
+    let s: Inteiro = __novo(n);
+    __copy(s + 8, p, n);
+    retorne s;
+}
+fn __cat(a: Inteiro, b: Inteiro) -> Inteiro {
+    let na: Inteiro = __ld(a);
+    let nb: Inteiro = __ld(b);
+    se na == 0 { retorne b; }
+    se nb == 0 { retorne a; }
+    let p: Inteiro = __novo(na + nb);
+    __copy(p + 8, a + 8, na);
+    __copy(p + 8 + na, b + 8, nb);
+    retorne p;
+}
+fn __igual(a: Inteiro, b: Inteiro) -> Inteiro {
+    se a == b { retorne 1; }
+    se __ld(a) != __ld(b) { retorne 0; }
+    retorne __same(a + 8, b + 8, __ld(a));
+}
+fn __corte(s: Inteiro, de: Inteiro, ate: Inteiro) -> Inteiro {
+    mut a: Inteiro = de;
+    mut b: Inteiro = ate;
+    se a < 0 { a = 0; }
+    se b > __ld(s) { b = __ld(s); }
+    se a >= b { retorne __ptr(""); }
+    se a == 0 && b == __ld(s) { retorne s; }
+    retorne __texto(s + 8 + a, b - a);
+}
+fn __codigo(s: Inteiro, i: Inteiro) -> Inteiro {
+    se i < 0 || i >= __ld(s) { retorne -1; }
+    retorne __byte(s + 8 + i);
+}
+fn __caractere(c: Inteiro) -> Inteiro {
+    let s: Inteiro = __novo(1);
+    se c < 0 { __put(s + 8, 0); }
+    senao se c > 255 { __put(s + 8, 63); }
+    senao { __put(s + 8, c); }
+    retorne s;
+}
+fn __logico(b: Inteiro) -> Inteiro {
+    se b != 0 { retorne __ptr("verdadeiro"); }
+    retorne __ptr("falso");
+}
+fn __decimal(n: Inteiro) -> Inteiro {
+    // Dividir o numero assinado evita negar INT64_MIN.
+    let fim: Inteiro = __alocar(32) + 31;
+    mut p: Inteiro = fim;
+    mut v: Inteiro = n;
+    mut mais: Booleano = verdadeiro;
+    enquanto mais {
+        mut r: Inteiro = v % 10;
+        se r < 0 { r = -r; }
+        p = p - 1;
+        __put(p, r + 48);
+        v = v / 10;
+        mais = v != 0;
+    }
+    se n < 0 { p = p - 1; __put(p, 45); }
+    __put(fim, 0);
+    __st(p - 8, fim - p);
+    retorne p - 8;
+}
+fn __inteiro(s: Inteiro) -> Inteiro {
+    mut i: Inteiro = 0;
+    mut v: Inteiro = 0;
+    let neg: Booleano = __codigo(s, 0) == 45;
+    mut ultimo: Inteiro = 7;
+    se neg { i = 1; ultimo = 8; }
+    se i == __ld(s) { __erro(__ptr("inteiro invalido")); }
+    // Acumular no lado negativo inclui INT64_MIN sem overflow.
+    enquanto i < __ld(s) {
+        let c: Inteiro = __byte(s + 8 + i) - 48;
+        se c < 0 || c > 9 { __erro(__ptr("inteiro invalido")); }
+        se v < -922337203685477580 || (v == -922337203685477580 && c > ultimo) {
+            __erro(__ptr("inteiro fora da faixa i64"));
+        }
+        v = v * 10 - c;
+        i = i + 1;
+    }
+    se neg { retorne v; }
+    retorne -v;
+}
+fn __lista() -> Inteiro {
+    let p: Inteiro = __alocar(24);
+    __st(p, 0);
+    __st(p + 8, 0);
+    __st(p + 16, 0);
+    retorne p;
+}
+fn __adicionar(p: Inteiro, valor: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(p);
+    mut dados: Inteiro = __ld(p + 16);
+    se n == __ld(p + 8) {
+        let cap: Inteiro = 4 + n * 2;
+        let novo: Inteiro = __alocar(cap * 8);
+        se n > 0 { __copy(novo, dados, n * 8); }
+        dados = novo;
+        __st(p + 16, dados);
+        __st(p + 8, cap);
+    }
+    __st(dados + n * 8, valor);
+    __st(p, n + 1);
+    retorne p;
+}
+fn __obter(p: Inteiro, i: Inteiro) -> Inteiro {
+    se i < 0 || i >= __ld(p) { __erro(__ptr("indice fora da lista")); }
+    retorne __ld(__ld(p + 16) + i * 8);
+}
+fn __listas(a: Inteiro, b: Inteiro) -> Inteiro {
+    let p: Inteiro = __lista();
+    let n: Inteiro = __ld(a);
+    let k: Inteiro = __ld(b);
+    se n + k > 0 {
+        let dados: Inteiro = __alocar((n + k) * 8);
+        __st(p, n + k);
+        __st(p + 8, n + k);
+        __st(p + 16, dados);
+        se n > 0 { __copy(dados, __ld(a + 16), n * 8); }
+        se k > 0 { __copy(dados + n * 8, __ld(b + 16), k * 8); }
+    }
+    retorne p;
+}
+fn __imprimir(s: Inteiro) -> Unit { __saida(1, s); }
+fn __espaco() -> Unit { __saida(1, __ptr(" ")); }
+fn __fim() -> Unit { __saida(1, __ptr("\n")); }
+fn __linha(s: Inteiro) -> Unit { __imprimir(s); __fim(); }
+fn __erro(s: Inteiro) -> Unit {
+    __saida(2, __ptr("Axia: "));
+    __saida(2, s);
+    __saida(2, __ptr("\n"));
+    __sair(1);
+}
+fn __achar(s: Inteiro, parte: Inteiro, de: Inteiro) -> Inteiro {
+    mut i: Inteiro = de;
+    let n: Inteiro = __ld(parte);
+    enquanto i + n <= __ld(s) {
+        se __same(s + 8 + i, parte + 8, n) != 0 { retorne i; }
+        i = i + 1;
+    }
+    retorne -1;
+}
+fn __indice(s: Inteiro, p: Inteiro) -> Inteiro { retorne __achar(s, p, 0); }
+fn __possui(s: Inteiro, p: Inteiro) -> Booleano { retorne __indice(s, p) >= 0; }
+fn __prefixo(s: Inteiro, p: Inteiro) -> Booleano {
+    retorne __ld(s) >= __ld(p) && __same(s + 8, p + 8, __ld(p)) != 0;
+}
+fn __sufixo(s: Inteiro, p: Inteiro) -> Booleano {
+    let a: Inteiro = __ld(s) - __ld(p);
+    retorne a >= 0 && __same(s + 8 + a, p + 8, __ld(p)) != 0;
+}
+fn __minusculo(s: Inteiro) -> Inteiro {
+    let t: Inteiro = __texto(s + 8, __ld(s));
+    mut i: Inteiro = 0;
+    enquanto i < __ld(s) {
+        let c: Inteiro = __byte(t + 8 + i);
+        se c >= 65 && c <= 90 { __put(t + 8 + i, c + 32); }
+        i = i + 1;
+    }
+    retorne t;
+}
+fn __dividir(s: Inteiro, p: Inteiro) -> Inteiro {
+    let out: Inteiro = __lista();
+    se __ld(p) == 0 { retorne __adicionar(out, s); }
+    mut i: Inteiro = 0;
+    mut j: Inteiro = __achar(s, p, i);
+    enquanto j >= 0 {
+        __adicionar(out, __corte(s, i, j));
+        i = j + __ld(p);
+        j = __achar(s, p, i);
+    }
+    retorne __adicionar(out, __corte(s, i, __ld(s)));
+}
+// Duas passagens e uma alocacao, mesmo com milhares de substituicoes.
+fn __trocar(s: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(s);
+    let na: Inteiro = __ld(a);
+    let nb: Inteiro = __ld(b);
+    se na == 0 { retorne s; }
+    mut j: Inteiro = __achar(s, a, 0);
+    se j < 0 { retorne s; }
+    mut tam: Inteiro = n;
+    enquanto j >= 0 {
+        tam = tam + nb - na;
+        j = __achar(s, a, j + na);
+    }
+    let out: Inteiro = __novo(tam);
+    mut dst: Inteiro = out + 8;
+    mut i: Inteiro = 0;
+    j = __achar(s, a, 0);
+    enquanto j >= 0 {
+        __copy(dst, s + 8 + i, j - i);
+        dst = dst + j - i;
+        __copy(dst, b + 8, nb);
+        dst = dst + nb;
+        i = j + na;
+        j = __achar(s, a, i);
+    }
+    __copy(dst, s + 8 + i, n - i);
+    retorne out;
+}
+fn __afirmar(b: Inteiro, msg: Inteiro) -> Unit {
+    se b == 0 { __erro(msg); }
+}
+fn __faixa(a: Inteiro, b: Inteiro) -> Inteiro {
+    let out: Inteiro = __lista();
+    para i em intervalo(a, b) { __adicionar(out, i); }
+    retorne out;
+}
+fn __json(s: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(s);
+    let res: Inteiro = __novo(n * 6 + 2);
+    let dig: Inteiro = __ptr("0123456789abcdef") + 8;
+    __put(res + 8, 34);
+    mut p: Inteiro = res + 9;
+    para i em intervalo(0, n) {
+        let c: Inteiro = __byte(s + 8 + i);
+        se c == 34 || c == 92 || c == 10 || c == 13 || c == 9 {
+            __put(p, 92);
+            p = p + 1;
+            se c == 10 { __put(p, 110); }
+            senao se c == 13 { __put(p, 114); }
+            senao se c == 9 { __put(p, 116); }
+            senao { __put(p, c); }
+        } senao se c < 32 {
+            __put(p, 92);
+            __put(p + 1, 117);
+            __put(p + 2, 48);
+            __put(p + 3, 48);
+            __put(p + 4, __byte(dig + c / 16));
+            __put(p + 5, __byte(dig + c % 16));
+            p = p + 5;
+        } senao { __put(p, c); }
+        p = p + 1;
+    }
+    __put(p, 34);
+    __put(p + 1, 0);
+    __st(res, p - res - 7);
+    retorne res;
+}
+fn __obj(k: Inteiro, v: Inteiro) -> Inteiro {
+    let nome: Inteiro = __cat(__ptr("{"), __json(k));
+    let valor: Inteiro = __cat(__json(v), __ptr("}"));
+    retorne __cat(__cat(nome, __ptr(":")), valor);
+}
