@@ -1,0 +1,98 @@
+# Informação e reversibilidade no Axia Core
+
+O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
+
+Esta funcionalidade requer o Core **0.2.0-dev** da árvore atual. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+
+## Experimente
+
+Execute a partir da pasta `axia`. Use nomes de saída novos.
+
+```powershell
+$ax = ".\bin\windows-x64\axia.exe"
+& $ax audit .\matematica\flutuacoes.ax
+& $ax build .\matematica\flutuacoes.ax -o .\ensaio.exe
+.\ensaio.exe
+```
+
+```sh
+./bin/linux-x64/axia audit matematica/flutuacoes.ax
+./bin/linux-x64/axia build matematica/flutuacoes.ax -o ensaio
+./ensaio
+```
+
+O comando `audit` compila em memória e mostra os contratos sem rodar a função principal. Execute o programa gerado para realizar os experimentos. Os arquivos de referência concatenam essas duas saídas e omitem a mensagem de gravação do compilador.
+
+| Programa | Pergunta | Saída esperada |
+|---|---|---|
+| [eco.ax](eco.ax) | Quanto do estado persiste quando vemos apenas uma faixa? | [eco.txt](eco.txt) |
+| [memoria.ax](memoria.ax) | Qual registro guarda a informação depois de uma medição? | [memoria.txt](memoria.txt) |
+| [ciclos.ax](ciclos.ax) | Uma transformação de três bits consegue limpar o dado e devolver os dois auxiliares? | [ciclos.txt](ciclos.txt) |
+| [flutuacoes.ax](flutuacoes.ax) | Quanto pesam as trajetórias de produção negativa em uma caminhada de 12 passos? | [flutuacoes.txt](flutuacoes.txt) |
+
+## Escreva um contrato
+
+```axia
+@reversivel(8)
+fn girar(x: Inteiro) -> Inteiro { retorne (x + 3) % 8; }
+
+@observacao(8)
+fn paridade(x: Inteiro) -> Inteiro { retorne x % 2; }
+
+fn principais() -> Unit {
+    let x = 5;
+    let y = paridade(x);
+    let r = residuo(paridade, x);
+    imprimir(inversa(girar, girar(x)));
+    imprimir(y, multiplicidade(paridade, y), r, recompor(paridade, y, r));
+}
+```
+
+A primeira linha imprime `5`. A segunda imprime `1 4 2 5`. Entre os quatro ímpares 1, 3, 5 e 7, o valor 5 tem posto 2, contando a partir de zero. Para restaurar cada ímpar, bastam dois bits além da paridade. Usar `@reversivel(8)` na segunda função faz a compilação falhar com o primeiro par em colisão, 0 e 2.
+
+| Operação | Regra |
+|---|---|
+| `@reversivel(N)` | Exige uma bijeção de 0 até N−1 sobre o mesmo intervalo. Toda entrada é verificada. |
+| `@observacao(N)` | Exige uma função total no mesmo domínio. Permite saídas repetidas. |
+| `inversa(f, y)` | Recupera a única entrada. Exige a declaração estrita com domínio. |
+| `multiplicidade(f, y)` | Conta quantas entradas resultam em y, inclusive zero para saídas ausentes. |
+| `residuo(f, x)` | Posição de x na lista crescente das entradas que dão a mesma saída. |
+| `recompor(f, y, r)` | Recupera a entrada indicada pelo posto r. Recusa uma saída ausente ou um posto inválido. |
+
+A forma antiga `@reversivel` sem domínio continua sendo apenas metadado de compatibilidade. O relatório a identifica como tal. Ela não habilita `inversa`.
+
+## O que o compilador verifica
+
+Um contrato finito admite uma função de um inteiro para um inteiro, com um único `retorne` ou `return`. A expressão pode usar o argumento, inteiros decimais não negativos até o máximo de i64, negação, parênteses, soma, subtração, multiplicação, divisão inteira, resto e composição com mapas finitos já verificados na ordem do catálogo. Coloque mapas que dependem um do outro no mesmo módulo, em ordem de definição. Efeitos, ramificações, recursão, ponto flutuante e chamadas arbitrárias ficam fora do fragmento.
+
+A semântica de i64 é a do Core. Verifica-se a faixa do resultado final de cada função e das entradas em cada chamada, inclusive dentro de uma composição. A divisão por zero em uma única linha da tabela rejeita toda a função. A avaliação segue a precedência aritmética do Core e usa operações inteiras. As aproximações de logaritmos só participam do relatório.
+
+- O domínio tem de 1 a 4.096 valores. O corpo permite até 128 tokens antes do fechamento, contando a chave inicial. O orçamento somado é de 1.048.576 unidades, cobrando N vezes o número desses tokens mais oito por entrada.
+- A tabela verificada é a mesma que vai para o executável. A consulta usa índices limitados e não reavalia o corpo. Um acesso fora do domínio encerra a execução com erro.
+- O custo inclui armazenamento de tabelas. A coluna `tabela_bytes` mede a carga útil lógica por mapa, sem os cabeçalhos de texto, alinhamento, código e eventual compartilhamento de literais. O posto em execução ocupa um inteiro de 64 bits. O limite teórico em bits não empacota automaticamente um arquivo.
+
+## Por que o posto é suficiente
+
+Para a saída $y$, defina a lista crescente $C_y$ de entradas $x$ com $f(x)=y$ e o tamanho $m_y=|C_y|$. O índice $r$ de $x$ nessa lista completa a descrição. Os pares válidos são precisamente aqueles com $0\le r<m_y$. Cada entrada aparece uma vez. O compilador relê a tabela empacotada e verifica a volta de todas as entradas.
+
+Se a saída já é conhecida e a largura auxiliar é fixa, a pior classe exige $2^b\ge\max_y m_y$. O índice alcança esse mínimo com $b=\lceil\log_2\max_y m_y\rceil$. Uma codificação variável ou com informação lateral é outro problema.
+
+Para $X$ uniforme nas $N$ entradas e $Y=f(X)$, a incerteza residual média é
+
+$$H(X\mid Y)=\frac{1}{N}\sum_{y:m_y>0} m_y\log_2 m_y,\qquad H(Y)=\log_2 N-H(X\mid Y).$$
+
+Por exemplo, em `flutuacoes.ax`, conhecer a contagem de passos para a direita deixa no pior caso 924 trajetórias. São necessários 10 bits fixos auxiliares. A incerteza média é 9,16147 bits se todas as trajetórias forem equiprováveis. Com probabilidade de avanço de 75%, a média passa a 7,12399 bits. O programa usa os pesos reais do modelo nessa segunda conta.
+
+## Representação
+
+| Caso detectado | Dados em palavras de 16 bits | Bytes |
+|---|---|---:|
+| Função igual à própria inversa | N e tabela direta | 2 + 2N |
+| Outra permutação | N, tabela direta e inversa | 2 + 4N |
+| Há colisões | N, tabela direta, postos, N+1 deslocamentos e lista concatenada das entradas | 4 + 8N |
+
+A implementação está em [finito.ax](../finito.ax) e [rt/finito.ax](../rt/finito.ax). A biblioteca [informacao.ax](informacao.ax) oferece `largura_finita`, `log2_contagem` e `entropia_contagens`. Esta última recebe contagens inteiras não negativas com soma entre 1 e 2⁵³. Pesos nulos são ignorados. Os logaritmos são aproximações f64 com 48 passos de extração da parte fracionária.
+
+## Limite físico
+
+Estes testes distinguem reversibilidade lógica, entropia de uma distribuição e produção de entropia de um modelo estocástico. O compilador e o processador comum têm operações internas cujo custo físico não foi medido. Leia o [relatório do EXP-083](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-083-reversibilidade-finita/README.md) para ver hipóteses, resultados e os critérios de um teste físico.
