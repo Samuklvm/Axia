@@ -48,10 +48,22 @@ jobs:
           Build-Axia $ax axia/axia.ax "$out/windows.exe" windows-x64
           Compare-Axia "$out/linux" $linux
           Compare-Axia "$out/windows.exe" $windows
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
+          }
+          foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes') {
+            $source = "axia/matematica/$name.ax"
+            $report = @(& $ax audit $source)
+            if ($LASTEXITCODE -ne 0) { throw "Auditoria de $name falhou" }
+            $cross = @(& $ax audit $source --target $(if ($IsWindows) { 'linux-x64' } else { 'windows-x64' }))
+            if ($LASTEXITCODE -ne 0 -or ($report -join [char]10) -cne ($cross -join [char]10)) { throw "Auditoria cruzada de $name divergiu" }
+            Build-Axia $ax $source "$out/$name.exe"
+            $report += @(& "$out/$name.exe")
+            if ($LASTEXITCODE -ne 0) { throw "Experimento $name falhou" }
+            $expected = Get-Content "axia/matematica/$name.txt"
+            if (($report -join [char]10) -cne ($expected -join [char]10)) { throw "Resultado inesperado em $name" }
           }
           foreach ($f in Get-ChildItem axia/testes/rejeitar/*.ax) {
             & $ax build $f.FullName -o "$out/invalido.exe"
@@ -95,7 +107,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          nome=Axia-Core-0.1.0
+          nome=Axia-Core-dev
+          if [[ "$GITHUB_REF" == refs/heads/entrega/axia-core-v0.1.0 ]]; then nome=Axia-Core-0.1.0; fi
           git archive --format=zip --prefix="$nome/" -o "$nome.zip" HEAD:axia
           git archive --format=tar.gz --prefix="$nome/" -o "$nome.tar.gz" HEAD:axia
           sha256sum "$nome.zip" "$nome.tar.gz" > SHA256SUMS
@@ -114,8 +127,8 @@ jobs:
           name: axia-core-x64
           if-no-files-found: error
           path: |
-            Axia-Core-0.1.0.zip
-            Axia-Core-0.1.0.tar.gz
+            Axia-Core-*.zip
+            Axia-Core-*.tar.gz
             SHA256SUMS
 
   previa:

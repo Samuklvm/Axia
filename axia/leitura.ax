@@ -157,10 +157,18 @@ fn catalogar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
             limite = lista_tamanho(ts(e, 0));
         } senao {
             mut restrito: Inteiro = 0;
+            mut dominio: Inteiro = 0;
+            mut modo: Inteiro = 0;
             enquanto aceitar(e, m, "@") {
                 let anot: Texto = ident(e, m);
                 se anot == "no_mul" || anot == "mul_zero" { restrito = 1; }
-                senao se anot != "cirurgico" && anot != "reversivel" && anot != "excelencia" &&
+                senao se anot == "reversivel" || anot == "observacao" {
+                    se modo != 0 { erro(e, m, "contratos finitos repetidos"); }
+                    se anot == "observacao" { modo = 3; dominio = limite_finito(e, m); }
+                    senao se tok(e, m) == "(" { modo = 2; dominio = limite_finito(e, m); }
+                    senao { modo = 1; }
+                }
+                senao se anot != "cirurgico" && anot != "excelencia" &&
                    anot != "persistente" && anot != "uma_gpu" { erro(e, m, "anotacao fora do nucleo"); }
             }
             exigir(e, m, "fn");
@@ -168,6 +176,11 @@ fn catalogar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
             let nome: Texto = ident(e, m);
             se interno(nome) != rt { erro(e, m, "prefixo __ reservado ao runtime"); }
             se buscar(ts(e, 1), nome) >= 0 { erro(e, m, "funcao repetida " + nome); }
+            se dominio > 0 && (nome == "imprimir" || nome == "print" || nome == "embutir_ax" || nome == "intervalo") {
+                erro(e, m, "nome reservado para mapa finito");
+            }
+            an(m, 12, dominio);
+            an(m, 13, modo);
             at(e, 1, nome);
             an(m, 3, novo(m));
             exigir(e, m, "(");

@@ -1,0 +1,13 @@
+Contratos finitos | X uniforme | entropias em bits
+medir reversivel N=4 classes=4 max=1 bits_fixos=0 H(Y)=2.000000000 H(X|Y)=0.000000000 tabela_bytes=10
+agir reversivel N=4 classes=4 max=1 bits_fixos=0 H(Y)=2.000000000 H(X|Y)=0.000000000 tabela_bytes=10
+ciclo reversivel N=4 classes=4 max=1 bits_fixos=0 H(Y)=2.000000000 H(X|Y)=0.000000000 tabela_bytes=18
+limpar_memoria observacao N=4 classes=2 max=2 bits_fixos=1 H(Y)=1.000000000 H(X|Y)=1.000000000 tabela_bytes=36
+status: OK
+etapa H_X H_M H_XM I_XM_bits
+inicio 1 0 1 0
+medir 1 1 1 1
+agir 0 1 1 0
+desfazer 1 0 1 0
+apagar_apos_agir 0 0 0 0
+referencia_300K_zJ 2.870978885

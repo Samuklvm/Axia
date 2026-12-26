@@ -1,0 +1,110 @@
+// Caminhada estacionaria em um anel com pelo menos tres sitios.
+// Cada sequencia de 12 passos tem peso a^k b^(12-k). A posicao inicial
+// uniforme se cancela na razao entre as trajetorias direta e reversa.
+importar informacao;
+
+@observacao(4096)
+fn direitas(s: Inteiro) -> Inteiro {
+    retorne s % 2 + s/2 % 2 + s/4 % 2 + s/8 % 2 + s/16 % 2 + s/32 % 2
+        + s/64 % 2 + s/128 % 2 + s/256 % 2 + s/512 % 2 + s/1024 % 2 + s/2048;
+}
+
+// Inverter a ordem temporal e trocar direita por esquerda.
+@reversivel(4096)
+fn reverter(s: Inteiro) -> Inteiro {
+    retorne 4095 - (s%2*2048 + s/2%2*1024 + s/4%2*512 + s/8%2*256 + s/16%2*128
+        + s/32%2*64 + s/64%2*32 + s/128%2*16 + s/256%2*8 + s/512%2*4 + s/1024%2*2 + s/2048);
+}
+
+fn potencia(a: Inteiro, n: Inteiro) -> Inteiro {
+    mut v = 1;
+    para j em intervalo(0, n) { v = v * a; }
+    retorne v;
+}
+fn peso(a: Inteiro, b: Inteiro, k: Inteiro) -> Inteiro {
+    retorne potencia(a, k) * potencia(b, 12 - k);
+}
+fn ensaio(a: Inteiro, b: Inteiro, mostrar: Booleano) -> Unit {
+    afirmar(a >= 1 && b >= 1 && a <= 7 && b <= 7, "pesos fora do ensaio");
+    let z = potencia(a + b, 12);
+    mut massa = 0;
+    mut inversa_total = 0;
+    mut negativa = 0;
+    mut nula = 0;
+    mut saldo = 0;
+    mut caminhos = 0;
+    mut saldo_neg = 0;
+    mut massa_neg_reversa = 0;
+    para s em intervalo(0, 4096) {
+        let k = direitas(s);
+        let r = reverter(s);
+        mut bits = s;
+        mut conta = 0;
+        mut volta = 0;
+        para i em intervalo(0, 12) {
+            conta = conta + bits % 2;
+            volta = 2 * volta + 1 - bits % 2;
+            bits = bits / 2;
+        }
+        afirmar(k == conta && volta == r && reverter(r) == s && inversa(reverter, s) == r, "inversao");
+        afirmar(recompor(direitas, k, residuo(direitas, s)) == s, "perda da trajetoria");
+        let w = peso(a, b, k);
+        let wr = peso(a, b, direitas(r));
+        afirmar(direitas(r) == 12 - k, "corrente reversa");
+        massa = massa + w;
+        inversa_total = inversa_total + wr;
+        se w < wr {
+            negativa = negativa + w;
+            caminhos = caminhos + 1;
+            saldo_neg = saldo_neg + (2 * k - 12) * w;
+            massa_neg_reversa = massa_neg_reversa + wr;
+        }
+        se w == wr { nula = nula + w; }
+        saldo = saldo + (2 * k - 12) * w;
+    }
+    // Sigma/kB = ln(w/wr). A soma ponderada de exp(-Sigma/kB) e soma(wr)/Z.
+    afirmar(massa == z && inversa_total == z, "identidade de flutuacao");
+    afirmar(saldo * (a + b) == 12 * (a - b) * z, "corrente media");
+    afirmar((a - b) * saldo >= 0, "producao media negativa");
+    // A mesma probabilidade, obtida pela multiplicidade das classes.
+    mut ref = 0;
+    let hist: Lista[Inteiro] = [];
+    para k em intervalo(0, 13) {
+        let wk = peso(a, b, k);
+        let pk = multiplicidade(direitas, k) * wk;
+        lista_adicionar(hist, pk);
+        se wk < peso(a, b, 12 - k) { ref = ref + pk; }
+    }
+    afirmar(ref == negativa, "frequencia das classes");
+    let ln2 = 0.69314718055994;
+    let passo = (log2_contagem(a) - log2_contagem(b)) * ln2;
+    let media = f64(saldo) / f64(z) * passo;
+    let perda = 12 * entropia_contagens([a,b]) - entropia_contagens(hist);
+    mut condicionada = "NA";
+    mut corrigida = "NA";
+    mut surpresa = "NA";
+    se negativa > 0 {
+        afirmar(massa_neg_reversa == z - nula - negativa, "evento reverso");
+        let recorte = f64(saldo_neg) / f64(negativa) * passo;
+        // A razao de probabilidades condicionais inclui a normalizacao
+        // do evento em cada sentido. Ela entra uma vez por trajetoria.
+        let ajuste = (log2_contagem(massa_neg_reversa) - log2_contagem(negativa)) * ln2;
+        afirmar(recorte < 0.0 && recorte + ajuste >= -0.000000000001, "condicionamento");
+        condicionada = formatar_f64(recorte, 9);
+        corrigida = formatar_f64(recorte + ajuste, 9);
+        surpresa = formatar_f64(log2_contagem(z) - log2_contagem(negativa), 9);
+    } senao { afirmar(a == b && nula == z && saldo == 0, "equilibrio"); }
+    se mostrar {
+        imprimir(a, b, caminhos, negativa, nula, z, formatar_f64(f64(negativa)/f64(z), 9),
+            formatar_f64(media, 9), formatar_f64(perda, 9), inversa_total, condicionada, corrigida, surpresa);
+    }
+}
+fn principais() -> Unit {
+    imprimir("a b n_neg peso_neg peso_zero Z p_neg media_em_kB H_trajetoria_dado_k_bits peso_reverso media_neg_em_kB D_cond_nats surpresa_bits");
+    para a em intervalo(1, 8) {
+        para b em intervalo(1, 8) {
+            ensaio(a, b, (b == 1 && (a == 1 || a == 2 || a == 3 || a == 7)) || (a == 1 && b == 3));
+        }
+    }
+    imprimir("pares", 49, "trajetorias", 49 * 4096);
+}

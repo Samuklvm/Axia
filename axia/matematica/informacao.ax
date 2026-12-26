@@ -1,0 +1,44 @@
+// O arredondamento do relatorio nunca participa de uma decisao de prova.
+fn log2_contagem(n: Inteiro) -> f64 {
+    se n <= 0 || n > 9007199254740992 { falhar("log2 exige contagem positiva ate 2^53"); }
+    mut v = f64(n);
+    mut r = 0.0;
+    enquanto v >= 2.0 { v = v / 2.0; r = r + 1.0; }
+    mut peso = 0.5;
+    para i em intervalo(0, 48) {
+        v = v * v;
+        se v >= 2.0 { v = v / 2.0; r = r + peso; }
+        peso = peso / 2.0;
+    }
+    retorne r;
+}
+fn largura_finita(n: Inteiro) -> Inteiro {
+    se n < 1 || n > 4611686018427387904 { falhar("largura exige 1 a 2^62 estados"); }
+    mut pot = 1;
+    mut largura = 0;
+    enquanto pot < n { pot = pot + pot; largura = largura + 1; }
+    retorne largura;
+}
+
+// Histograma de contagens ou pesos inteiros. Um peso nulo nao contribui.
+// A soma cabe em 53 bits de precisao, inclusive quando vale exatamente 2^53.
+fn entropia_contagens(pesos: Lista[Inteiro]) -> f64 {
+    mut total = 0;
+    para n em pesos {
+        se n < 0 || n > 9007199254740992 - total { falhar("peso invalido ou soma acima de 2^53"); }
+        total = total + n;
+    }
+    se total == 0 { falhar("histograma sem massa"); }
+    let h = log2_contagem(total);
+    mut soma = 0.0;
+    mut correcao = 0.0;
+    para n em pesos {
+        se n > 0 {
+            let termo = f64(n) / f64(total) * (h - log2_contagem(n)) - correcao;
+            let nova = soma + termo;
+            correcao = (nova - soma) - termo;
+            soma = nova;
+        }
+    }
+    retorne soma;
+}

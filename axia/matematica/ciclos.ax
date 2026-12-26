@@ -1,0 +1,66 @@
+// Busca sobre todas as transformacoes bijetivas de tres bits.
+// s = 4*X + 2*M + E. Objetivo: X'=0 para ambos os valores de X,
+// devolver a memoria M e o ambiente E ao seu estado inicial.
+@reversivel(8)
+fn trocar(s: Inteiro) -> Inteiro { retorne s % 2 * 4 + s / 2 % 2 * 2 + s / 4; }
+
+@observacao(8)
+fn descartar(s: Inteiro) -> Inteiro { retorne s % 4; }
+
+fn classificar(p: Lista[Inteiro]) -> Inteiro {
+    let a = lista_obter(p, 0);
+    let b = lista_obter(p, 4);
+    se a >= 4 || b >= 4 { retorne 0; }
+    se a >= 2 || b >= 2 { retorne 1; }
+    se a == 0 && b == 0 { retorne 3; }
+    // Ambiente reutilizado sem limpeza, agora E pode ser 0 ou 1.
+    se lista_obter(p, 1) < 2 && lista_obter(p, 5) < 2 { retorne 4; }
+    afirmar(a + b == 1, "ambiente sem distincao");
+    retorne 2;
+}
+
+// Enumeracao por prefixos sem repeticao. Cada folha especifica a imagem
+// de 0, 1, ... 7 exatamente uma vez, na ordem da entrada.
+fn visitar(prefixo: Lista[Inteiro], classes: Lista[Inteiro]) -> Unit {
+    se lista_tamanho(prefixo) == 8 {
+        lista_adicionar(classes, classificar(prefixo));
+        retorne;
+    }
+    para y em intervalo(0, 8) {
+        mut livre = verdadeiro;
+        para a em prefixo { se a == y { livre = falso; } }
+        se livre { visitar(prefixo + [y], classes); }
+    }
+}
+
+fn principais() -> Unit {
+    let classes: Lista[Inteiro] = [];
+    visitar([], classes);
+    mut ordenam = 0;
+    mut devolvem_m = 0;
+    mut devolvem_tudo = 0;
+    mut reutilizam = 0;
+    para c em classes {
+        se c >= 1 { ordenam = ordenam + 1; }
+        se c >= 2 { devolvem_m = devolvem_m + 1; }
+        se c == 3 { devolvem_tudo = devolvem_tudo + 1; }
+        se c == 4 { reutilizam = reutilizam + 1; }
+    }
+    // Contagem independente: 4*3 ou 2*1 imagens para s=0 e s=4.
+    // As outras seis imagens admitem 6! permutacoes.
+    afirmar(lista_tamanho(classes) == 40320, "permutacoes");
+    afirmar(ordenam == 4 * 3 * 720 && devolvem_m == 2 * 720, "contagem independente");
+    afirmar(devolvem_tudo == 0 && reutilizam == 0, "rever contraexemplo");
+    para s em intervalo(0, 8) {
+        afirmar(inversa(trocar, trocar(s)) == s, "controle reversivel");
+        afirmar(residuo(descartar, s) == s / 4, "bit descartado");
+        afirmar(recompor(descartar, descartar(s), residuo(descartar, s)) == s, "controle irreversivel");
+    }
+    afirmar(trocar(0) == 0 && trocar(4) == 1 && trocar(1) == 4, "ambiente ocupado");
+    afirmar(descartar(0) == descartar(4), "controle de colisao");
+    imprimir("permutacoes", lista_tamanho(classes));
+    imprimir("zeram_X", ordenam);
+    imprimir("zeram_X_restauram_M", devolvem_m);
+    imprimir("zeram_X_restauram_M_E", devolvem_tudo);
+    imprimir("zeram_X_restauram_M_para_E_desconhecido", reutilizam);
+}

@@ -1,8 +1,9 @@
 // Colunas de texto: 0 tokens, 1 nomes, 2 retornos, 3 assinaturas, 4 codigo,
-// 5 constantes, 7 modulos, 8 arquivo de cada token.
+// 5 constantes, 6 mapas finitos, 7 modulos, 8 arquivos, 9 relatorio.
 // Colunas numericas: 0 cursor, 1 offsets, 2 referencias, 3 rotulos de funcoes,
 // 4 corpos, 5 parametros, 6 rotulos dos textos, 7 quadros, 8 funcao atual,
-// 9 plataforma, 10 limite interno, 11 fila do runtime, 14 linhas, 15 fim do rt.
+// 9 plataforma, 10 limite interno, 11 fila do runtime, 12 dominio,
+// 13 modo do contrato (0 ausente, 1 legado, 2 bijecao, 3 observacao), 14 linhas, 15 fim do rt.
 // 16..271 indexam os literais. A partir de 272 cada coluna e um rotulo.
 fn ts(e: Lista[Lista[Texto]], k: Inteiro) -> Lista[Texto] { retorne lista_obter(e, k); }
 fn ns(m: Lista[Lista[Inteiro]], k: Inteiro) -> Lista[Inteiro] { retorne lista_obter(m, k); }

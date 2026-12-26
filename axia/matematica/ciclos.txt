@@ -1,0 +1,9 @@
+Contratos finitos | X uniforme | entropias em bits
+trocar reversivel N=8 classes=8 max=1 bits_fixos=0 H(Y)=3.000000000 H(X|Y)=0.000000000 tabela_bytes=18
+descartar observacao N=8 classes=4 max=2 bits_fixos=1 H(Y)=2.000000000 H(X|Y)=1.000000000 tabela_bytes=68
+status: OK
+permutacoes 40320
+zeram_X 8640
+zeram_X_restauram_M 1440
+zeram_X_restauram_M_E 0
+zeram_X_restauram_M_para_E_desconhecido 0

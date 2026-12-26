@@ -1,0 +1,220 @@
+// Subconjunto puro para contratos finitos. A mesma tabela que foi conferida
+// implementa a funcao nativa. Nenhum programa de usuario roda no compilador.
+fn limite_finito(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Inteiro {
+    exigir(e, m, "(");
+    let s = pegar(e, m);
+    se !digito(codigo_caractere(s, 0)) || tamanho_texto(s) > 4 {
+        erro(e, m, "dominio exige inteiro de 1 a 4096");
+    }
+    let n = inteiro(s);
+    se texto(n) != s || n < 1 || n > 4096 { erro(e, m, "dominio fora de 1 a 4096"); }
+    exigir(e, m, ")");
+    retorne n;
+}
+
+fn ler16(tab: Texto, i: Inteiro) -> Inteiro {
+    retorne codigo_caractere(tab, 2 * i) + 256 * codigo_caractere(tab, 2 * i + 1);
+}
+fn vetor16(xs: Lista[Inteiro], a: Inteiro, b: Inteiro) -> Texto {
+    se a == b { retorne ""; }
+    se a + 1 == b { retorne b16(lista_obter(xs, a)); }
+    let meio = (a + b) / 2;
+    retorne vetor16(xs, a, meio) + vetor16(xs, meio, b);
+}
+
+// Uma coluna por subexpressao, uma linha por entrada do dominio. A gramatica
+// admite apenas inteiros, aritmetica e composicao de mapas ja certificados.
+fn termo_finito(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], param: Texto, n: Inteiro) -> Lista[Inteiro] {
+    let s = pegar(e, m);
+    se s == "(" {
+        let v = expr_finita(e, m, param, n, 5);
+        exigir(e, m, ")");
+        retorne v;
+    }
+    let out: Lista[Inteiro] = [];
+    se s == "-" {
+        let u = termo_finito(e, m, param, n);
+        para z em u { lista_adicionar(out, -z); }
+    } senao se digito(codigo_caractere(s, 0)) {
+        let v = inteiro(s);
+        se texto(v) != s { erro(e, m, "literal inteiro invalido"); }
+        para i em intervalo(0, n) { lista_adicionar(out, v); }
+    } senao se letra(codigo_caractere(s, 0)) && tok(e, m) == "(" {
+        let f = buscar(ts(e, 1), s);
+        se f < 0 || f >= lista_tamanho(ts(e, 6)) { erro(e, m, "mapa anterior exigido: " + s); }
+        let tab = txt(e, 6, f);
+        se tab == "" { erro(e, m, "chamada sem contrato finito: " + s); }
+        pegar(e, m);
+        let entradas = expr_finita(e, m, param, n, 5);
+        exigir(e, m, ")");
+        let limite = ler16(tab, 0);
+        para x em intervalo(0, n) {
+            let z = lista_obter(entradas, x);
+            se z < 0 || z >= limite { erro(e, m, s + " fora do dominio em x=" + texto(x)); }
+            lista_adicionar(out, ler16(tab, 1 + z));
+        }
+    } senao se s == param {
+        para i em intervalo(0, n) { lista_adicionar(out, i); }
+    } senao { erro(e, m, "termo fora do subconjunto finito: " + s); }
+    retorne out;
+}
+fn expr_finita(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], param: Texto, n: Inteiro, minimo: Inteiro) -> Lista[Inteiro] {
+    mut esq = termo_finito(e, m, param, n);
+    enquanto prioridade(tok(e, m)) >= minimo {
+        let simb = pegar(e, m);
+        let dir = expr_finita(e, m, param, n, prioridade(simb) + 1);
+        let prox: Lista[Inteiro] = [];
+        para x em intervalo(0, n) {
+            let a = lista_obter(esq, x);
+            let b = lista_obter(dir, x);
+            mut v = 0;
+            se simb == "+" { v = a + b; }
+            senao se simb == "-" { v = a - b; }
+            senao se simb == "*" { v = a * b; }
+            senao se b == 0 { erro(e, m, "divisao por zero em x=" + texto(x)); }
+            senao se simb == "/" { v = a / b; }
+            senao se simb == "%" { v = a % b; }
+            senao { erro(e, m, "operador finito invalido"); }
+            lista_adicionar(prox, v);
+        }
+        esq = prox;
+    }
+    retorne esq;
+}
+
+fn construir_mapa(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], f: Inteiro, n: Inteiro, estrito: Booleano) -> Texto {
+    let nome = txt(e, 1, f);
+    se txt(e, 3, f) != "i" || txt(e, 2, f) != "i" {
+        erro(e, m, "contrato finito exige (Inteiro) -> Inteiro em " + nome);
+    }
+    let param = txt(e, 0, num(m, 5, f));
+    se param == "true" || param == "false" || param == "verdadeiro" || param == "falso" {
+        erro(e, m, "parametro reservado");
+    }
+    exigir(e, m, "{");
+    let palavra = pegar(e, m);
+    se palavra != "retorne" && palavra != "return" { erro(e, m, "esperado retorne de expressao pura"); }
+    let frente = expr_finita(e, m, param, n, 5);
+    exigir(e, m, ";");
+    exigir(e, m, "}");
+    an(m, 0, num(m, 4, f));
+    let grupos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0, n) {
+        let vazio: Lista[Inteiro] = [];
+        lista_adicionar(grupos, vazio);
+    }
+    let ordem: Lista[Inteiro] = [];
+    para x em intervalo(0, n) {
+        let y = lista_obter(frente, x);
+        se y < 0 || y >= n {
+            erro(e, m, nome + " fora do dominio em x=" + texto(x) + " y=" + texto(y));
+        }
+        let grupo = lista_obter(grupos, y);
+        se estrito && lista_tamanho(grupo) != 0 {
+            erro(e, m, nome + " colisao x=" + texto(lista_obter(grupo, 0)) + " e x=" + texto(x) + " para y=" + texto(y));
+        }
+        lista_adicionar(ordem, lista_tamanho(grupo));
+        lista_adicionar(grupo, x);
+    }
+    let inicio_grupo: Lista[Inteiro] = [];
+    let volta: Lista[Inteiro] = [];
+    mut maior = 0;
+    mut classes = 0;
+    mut soma = 0.0;
+    para g em grupos {
+        lista_adicionar(inicio_grupo, lista_tamanho(volta));
+        let k = lista_tamanho(g);
+        se k > 0 { classes = classes + 1; }
+        se k > maior { maior = k; }
+        se k > 1 { soma = soma + f64(k) * log2_contagem(k); }
+        para x em g { lista_adicionar(volta, x); }
+    }
+    lista_adicionar(inicio_grupo, n);
+    // Formato u16 little-endian. A frente sempre vem logo depois de N.
+    // Permutacoes dispensam posto e deslocamentos. Uma involucao usa
+    // a propria tabela de ida como tabela de volta.
+    mut tab = b16(n) + vetor16(frente, 0, n);
+    mut esperado = 2 + 2 * n;
+    mut base_volta = 1;
+    se maior == 1 {
+        mut involucao = verdadeiro;
+        para x em intervalo(0, n) {
+            se lista_obter(frente, x) != lista_obter(volta, x) { involucao = falso; }
+        }
+        se !involucao {
+            tab = tab + vetor16(volta, 0, n);
+            esperado = 2 + 4 * n;
+            base_volta = 1 + n;
+        }
+    } senao {
+        tab = tab + vetor16(ordem, 0, n) + vetor16(inicio_grupo, 0, n + 1) + vetor16(volta, 0, n);
+        esperado = 8 * n + 4;
+        base_volta = 2 + 3 * n;
+    }
+    se tamanho_texto(tab) != esperado || ler16(tab, 0) != n { erro(e, m, "mapa inconsistente"); }
+    para x em intervalo(0, n) {
+        let y = ler16(tab, 1 + x);
+        mut indice = y;
+        se maior > 1 {
+            let r = ler16(tab, 1 + n + x);
+            let ini = ler16(tab, 1 + 2 * n + y);
+            let fim = ler16(tab, 2 + 2 * n + y);
+            se ini + r >= fim || fim > n { erro(e, m, "residuo inconsistente"); }
+            indice = ini + r;
+        }
+        se y != lista_obter(frente, x) || ler16(tab, base_volta + indice) != x {
+            erro(e, m, "falha ao conferir retorno em x=" + texto(x));
+        }
+    }
+    let h = soma / f64(n);
+    mut tipo = "observacao";
+    se estrito { tipo = "reversivel"; }
+    at(e, 9, nome + " " + tipo + " N=" + texto(n) + " classes=" + texto(classes)
+        + " max=" + texto(maior) + " bits_fixos=" + texto(largura_finita(maior))
+        + " H(Y)=" + formatar_f64(log2_contagem(n) - h, 9) + " H(X|Y)=" + formatar_f64(h, 9)
+        + " tabela_bytes=" + texto(tamanho_texto(tab)));
+    retorne tab;
+}
+
+fn verificar_mapas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    mut trabalho = 0;
+    para f em intervalo(0, lista_tamanho(ts(e, 1))) {
+        let n = num(m, 12, f);
+        let modo = num(m, 13, f);
+        se n == 0 {
+            at(e, 6, "");
+            se modo == 1 { at(e, 9, txt(e, 1, f) + " @reversivel sem dominio, apenas metadado"); }
+        } senao {
+            an(m, 0, num(m, 4, f));
+            mut tamanho = 0;
+            enquanto tamanho <= 128 && txt(e, 0, pos(m) + tamanho) != "}" { tamanho = tamanho + 1; }
+            trabalho = trabalho + n * (tamanho + 8);
+            se tamanho > 128 || trabalho > 1048576 { erro(e, m, "limite de verificacao finita excedido"); }
+            at(e, 6, construir_mapa(e, m, f, n, modo == 2));
+        }
+    }
+}
+
+// O primeiro argumento e um nome de funcao, resolvido estaticamente.
+// Os argumentos numericos sao avaliados uma unica vez, na ordem da fonte.
+fn consulta_finita(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], nome: Texto) -> Texto {
+    let f = buscar(ts(e, 1), ident(e, m));
+    se f < 0 || num(m, 12, f) == 0 { erro(e, m, "esperado mapa finito verificado"); }
+    se nome == "inversa" && num(m, 13, f) != 2 { erro(e, m, "inversa exige @reversivel(N)"); }
+    literal(e, m, txt(e, 6, f));
+    op(e, m, "50");
+    exigir(e, m, ",");
+    compativel(e, m, "i", expr(e, m, vars, 1));
+    op(e, m, "50");
+    se nome == "recompor" {
+        exigir(e, m, ",");
+        compativel(e, m, "i", expr(e, m, vars, 1));
+        op(e, m, "50");
+    }
+    exigir(e, m, ")");
+    se nome == "inversa" { op(e, m, "6a00"); }
+    se nome == "residuo" { rt(e, m, "__residuo"); }
+    senao se nome == "multiplicidade" { rt(e, m, "__multiplicidade"); }
+    senao { rt(e, m, "__recompor"); }
+    retorne "i";
+}

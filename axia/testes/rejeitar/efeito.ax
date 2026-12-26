@@ -1,0 +1,3 @@
+@observacao(8)
+fn impura(x: Inteiro) -> Inteiro { retorne sistema.pid(); }
+fn principais() {}

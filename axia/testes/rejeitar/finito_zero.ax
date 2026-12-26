@@ -1,0 +1,3 @@
+@observacao(8)
+fn parcial(x: Inteiro) -> Inteiro { retorne 0 / (x - 7); }
+fn principais() {}

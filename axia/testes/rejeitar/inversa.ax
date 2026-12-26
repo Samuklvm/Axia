@@ -1,0 +1,3 @@
+@observacao(8)
+fn metade(x: Inteiro) -> Inteiro { retorne x / 2; }
+fn principais() { imprimir(inversa(metade, 1)); }

@@ -1,0 +1,38 @@
+// O comprimento e os deslocamentos referem-se a palavras de 16 bits.
+// Uma consulta so ocorre depois da validacao de todos os indices externos.
+fn __palavra16(t: Inteiro, i: Inteiro) -> Inteiro {
+    retorne __u16(t + 8 + i * 2);
+}
+fn __dominio(t: Inteiro, x: Inteiro) -> Inteiro {
+    let n = __palavra16(t, 0);
+    se x < 0 || x >= n { __erro(__ptr("valor fora do dominio finito")); }
+    retorne n;
+}
+fn __mapear(t: Inteiro, x: Inteiro) -> Inteiro {
+    __dominio(t, x);
+    retorne __palavra16(t, 1 + x);
+}
+fn __residuo(t: Inteiro, x: Inteiro) -> Inteiro {
+    let n = __dominio(t, x);
+    se __ld(t) <= 2 + 4 * n { retorne 0; }
+    retorne __palavra16(t, 1 + n + x);
+}
+fn __multiplicidade(t: Inteiro, y: Inteiro) -> Inteiro {
+    let n = __dominio(t, y);
+    se __ld(t) <= 2 + 4 * n { retorne 1; }
+    let i = 1 + 2 * n + y;
+    retorne __palavra16(t, i + 1) - __palavra16(t, i);
+}
+fn __recompor(t: Inteiro, y: Inteiro, r: Inteiro) -> Inteiro {
+    let n = __dominio(t, y);
+    let i = 1 + 2 * n + y;
+    se __ld(t) <= 2 + 4 * n {
+        se r != 0 { __erro(__ptr("permutacao exige residuo zero")); }
+        se __ld(t) == 2 + 2 * n { retorne __palavra16(t, 1 + y); }
+        retorne __palavra16(t, 1 + n + y);
+    }
+    let a = __palavra16(t, i);
+    let b = __palavra16(t, i + 1);
+    se r < 0 || r >= b - a { __erro(__ptr("residuo invalido ou saida sem preimagem")); }
+    retorne __palavra16(t, 2 + 3 * n + a + r);
+}

@@ -1,0 +1,43 @@
+// Dois bits. O registro x ocupa o bit superior, a memoria m o inferior.
+// A distribuicao de entrada e uniforme em (0,0) e (1,0).
+importar informacao;
+
+@reversivel(4)
+fn medir(s: Inteiro) -> Inteiro { retorne 2 * (s / 2) + (s / 2 + s % 2) % 2; }
+
+@reversivel(4)
+fn agir(s: Inteiro) -> Inteiro { retorne 2 * ((s / 2 + s % 2) % 2) + s % 2; }
+
+@reversivel(4)
+fn ciclo(s: Inteiro) -> Inteiro { retorne agir(medir(s)); }
+
+@observacao(4)
+fn limpar_memoria(s: Inteiro) -> Inteiro { retorne s - s % 2; }
+
+fn h_par(a: Inteiro, b: Inteiro) -> f64 {
+    se a == b { retorne entropia_contagens([2]); }
+    retorne entropia_contagens([1,1]);
+}
+fn relatar(etapa: Texto, a: Inteiro, b: Inteiro, hx: Inteiro, hm: Inteiro, conjunto: Inteiro) -> Unit {
+    let x = h_par(a / 2, b / 2);
+    let m = h_par(a % 2, b % 2);
+    let h = h_par(a, b);
+    afirmar(x == hx && m == hm && h == conjunto, "balanco incorreto");
+    imprimir(etapa, x, m, h, x + m - h);
+}
+fn principais() -> Unit {
+    imprimir("etapa H_X H_M H_XM I_XM_bits");
+    relatar("inicio", 0, 2, 1, 0, 1);
+    relatar("medir", medir(0), medir(2), 1, 1, 1);
+    relatar("agir", ciclo(0), ciclo(2), 0, 1, 1);
+    relatar("desfazer", inversa(ciclo, ciclo(0)), inversa(ciclo, ciclo(2)), 1, 0, 1);
+    relatar("apagar_apos_agir", limpar_memoria(ciclo(0)), limpar_memoria(ciclo(2)), 0, 0, 0);
+    para s em intervalo(0, 4) {
+        afirmar(ciclo(s) == agir(medir(s)) && inversa(ciclo, ciclo(s)) == s, "composicao");
+        let y = limpar_memoria(s);
+        afirmar(recompor(limpar_memoria, y, residuo(limpar_memoria, s)) == s, "residuo");
+    }
+    // Referencia ideal de 1 bit equiprovavel em memoria simetrica sem
+    // informacao lateral. kB em zJ/K. Nao mede a energia do processador.
+    imprimir("referencia_300K_zJ", formatar_f64(0.01380649 * 300 * 0.69314718055994, 9));
+}

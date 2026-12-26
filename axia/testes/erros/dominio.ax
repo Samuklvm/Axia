@@ -1,0 +1,3 @@
+@reversivel(3)
+fn giro(x: Inteiro) -> Inteiro { retorne (x + 1) % 3; }
+fn principais() { imprimir(giro(3)); }
