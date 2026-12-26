@@ -1,0 +1,75 @@
+// Oraculo independente do seletor. Para cada ponto, verificar se esta
+// dentro da faixa ou se o indicador da faixa mudou contra o anterior.
+fn ativo(i: Inteiro, de: Inteiro, ate: Inteiro, diferenca: Booleano) -> Booleano {
+    let aqui = de<=i && i<ate;
+    se !diferenca { retorne aqui; }
+    let anterior = de<=i-1 && i-1<ate;
+    retorne aqui!=anterior;
+}
+fn contar(w: Inteiro, h: Inteiro, ops: Lista[Inteiro], modo: Inteiro) -> Inteiro {
+    let dx = modo%2==1;
+    let dy = modo>=2;
+    mut escritas = 0;
+    para y em intervalo(0,h) {
+        para x em intervalo(0,w) {
+            se dx && x>0 { escritas = escritas+2; }
+            se dy && y>0 { escritas = escritas+2; }
+            mut j = 0;
+            enquanto j<lista_tamanho(ops) {
+                se lista_obter(ops,j+4)!=0
+                    && ativo(x,lista_obter(ops,j),lista_obter(ops,j+2),dx)
+                    && ativo(y,lista_obter(ops,j+1),lista_obter(ops,j+3),dy) {
+                    escritas = escritas+1;
+                }
+                j = j+5;
+            }
+        }
+    }
+    retorne escritas;
+}
+
+fn lote(w: Inteiro, h: Inteiro, caso: Inteiro) -> Lista[Inteiro] {
+    let ops: Lista[Inteiro] = [];
+    para i em intervalo(0,caso%89) {
+        let x = (caso*3+i*11)%(w+1);
+        let y = (caso*7+i*13)%(h+1);
+        mut a = x+(caso+i*5)%(w-x+1);
+        mut b = y+(caso+i*3)%(h-y+1);
+        se caso%4==1 { a = w; }
+        se caso%4==2 { b = h; }
+        se caso%4==3 { a = w; b = h; }
+        lista_adicionar(ops,x);
+        lista_adicionar(ops,y);
+        lista_adicionar(ops,a);
+        lista_adicionar(ops,b);
+        lista_adicionar(ops,i%11-4);
+    }
+    retorne ops;
+}
+fn principais() {
+    mut vistos = 0;
+    para caso em intervalo(0,512) {
+        let w = 1+caso%13;
+        let h = 1+(caso/13)%11;
+        let ops = lote(w,h,caso);
+        let grade = intervalo(0,w*h);
+        let plano = retangulos_em(grade,w,ops);
+        mut esperado = 0;
+        mut minimo = contar(w,h,ops,0);
+        para p em intervalo(1,4) {
+            let custo = contar(w,h,ops,p);
+            se custo<minimo { minimo = custo; esperado = p; }
+        }
+        afirmar(plano==esperado,"plano subotimo ou desempate incorreto");
+        let ref = intervalo(0,w*h);
+        retangulos_via_em(ref,w,ops,0);
+        para i em intervalo(0,w*h) {
+            afirmar(lista_obter(ref,i)==lista_obter(grade,i),"lote misto");
+        }
+        mut bit = 1;
+        para j em intervalo(0,plano) { bit = bit*2; }
+        se vistos/bit%2==0 { vistos = vistos+bit; }
+    }
+    afirmar(vistos==15,"faltou exercitar um plano");
+    imprimir("AXIA-OK");
+}

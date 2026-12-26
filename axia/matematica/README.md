@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.5.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.6.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -25,6 +25,7 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 
 | Programa | Pergunta | Saída esperada |
 |---|---|---|
+| [incidencia.ax](incidencia.ax) | Como atualizar regiões, somar subconjuntos e restaurar os valores de uma grade? | [incidencia.txt](incidencia.txt) |
 | [eco.ax](eco.ax) | Quanto do estado persiste quando vemos apenas uma faixa? | [eco.txt](eco.txt) |
 | [memoria.ax](memoria.ax) | Qual registro guarda a informação depois de uma medição? | [memoria.txt](memoria.txt) |
 | [ciclos.ax](ciclos.ax) | Uma transformação de três bits consegue limpar o dado e devolver os dois auxiliares? | [ciclos.txt](ciclos.txt) |
@@ -35,6 +36,49 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 | [matrizes.ax](matrizes.ax) | Dá para multiplicar diretamente pelos pesos compactados? | [matrizes.txt](matrizes.txt) |
 
 Nos três primeiros exemplos novos, troque `flutuacoes` pelo nome do programa nos comandos acima. Para `matrizes`, use o repositório completo e passe ao executável o argumento `../experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz` a partir da pasta `axia`. O leitor verifica o arquivo de referência inteiro antes de ler as matrizes. O [EXP-084](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-084-matematica-nativa/README.md) detalha as contas.
+
+## Grades e subconjuntos
+
+Imagine uma loja com seis setores, três em cada linha. Para saber o total de vendas nas duas primeiras colunas, some os setores 1, 2, 4 e 5. Se forem muitas consultas, calcule os totais acumulados uma vez.
+
+```axia
+fn principais() {
+    let v = [1,2,3,4,5,6];
+    let forma = [3,2];
+    zeta_em(v,forma);
+    imprimir(lista_obter(v,4));
+    mobius_em(v,forma);
+    imprimir(lista_obter(v,4));
+    let ajustes = [0,0,3,2,10, 1,0,2,2,-3];
+    imprimir(retangulos_em(v,3,ajustes));
+    para valor em v { imprimir(valor); }
+}
+```
+
+A primeira linha imprime `12`. Depois da inversão, o mesmo setor volta a valer `5`. O seletor imprime `0` e a grade final contém `[11,9,13,14,12,16]`. Os ajustes somam 10 a todos os setores e descontam 3 da coluna central.
+
+### Somar e recuperar
+
+As duas transformadas recebem listas de inteiros distintas e não vazias. O primeiro eixo varia mais rápido. As dimensões devem ser positivas e seu produto precisa coincidir com o tamanho dos dados. O Core verifica a forma inteira antes de escrever.
+
+- `zeta_em(v,forma)` substitui cada valor pela soma dos pontos com coordenadas menores ou iguais às suas em todos os eixos. Para `[3,2]`, o índice é `x + 3*y`.
+- `mobius_em(v,forma)` calcula as diferenças que invertem a soma. As duas funções retornam `Unit`. Uma referência à mesma lista também enxerga a alteração.
+- Com `[2,2,2]`, cada índice é uma máscara de três bits. Por exemplo, a posição 5 acumula os índices 0, 1, 4 e 5. Confira [incidencia.ax](incidencia.ax). O número de elementos dobra a cada novo eixo binário.
+
+O cálculo é modular em 64 bits. A inversão restaura cada padrão de bits, inclusive quando uma soma intermediária ultrapassa a faixa com sinal. Para interpretar uma soma como quantidade física, assegure que o total caiba na faixa desejada.
+
+### Aplicar um lote de alterações
+
+Passe uma grade plana não vazia, a largura positiva que divide seu tamanho e outra lista com grupos de cinco inteiros `[x0,y0,x1,y1,delta]`. O canto inicial entra na região e o final fica de fora. Exige-se `0 <= x0 <= x1 <= largura` e o mesmo para a altura. Regiões vazias e deltas nulos não alteram a grade. Um lote vazio é válido. O Core valida o lote completo antes da primeira escrita.
+
+| Código | Método |
+|---|---|
+| 0 | Soma direta em cada célula coberta |
+| 1 | Diferenças no eixo X, por linha |
+| 2 | Diferenças no eixo Y, por coluna |
+| 3 | Diferenças nos dois eixos, até quatro cantos por região |
+
+`retangulos_em(v,largura,ops)` aplica o lote e retorna o código que minimiza as escritas previstas na grade. Em caso de empate, vence o menor código. `retangulos_via_em(v,largura,ops,codigo)` exige um código de 0 a 3, aplica a estratégia indicada e retorna `Unit`. Ambas entregam a grade materializada na própria lista. Para comparar os métodos, use cópias independentes da grade inicial. O [ensaio da bancada](bancada_grade.ax) mostra como medir o custo total, inclusive o da escolha automática.
 
 ## Derivar uma fórmula durante a compilação
 

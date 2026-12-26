@@ -34,7 +34,9 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O Core **0.5.0-dev** reconhece quando uma regra de movimento pode ser calculada por uma fórmula afim. Na bancada de 4.096 estados, o índice de saltos encolheu de 32.770 para 520 bytes. O [EXP-086](experimentos/EXP-086-saltos-afins/README.md) compara o mesmo programa compilado pelas duas versões e mostra como verificar um ciclo inteiro.
+O **Axia Core 0.6.0-dev** atualiza grades de inteiros em lote. Se muitas regiões se sobrepõem, ele pode alterar só as bordas de cada região e reconstruir a grade uma vez. Para pontos isolados, usa a soma direta. O [EXP-087](experimentos/EXP-087-incidencia/README.md) compara os quatro métodos e o seletor automático. Nos [quatro testes nativos](experimentos/EXP-087-incidencia/conclusao.md#medições-nativas-no-github), o seletor ficou entre 35,73× e 39,42× mais rápido que a soma direta para 1.024 blocos de 64 × 48. Para pontos isolados, os tempos ficaram próximos. O [exemplo em Axia](axia/matematica/incidencia.ax) mostra também como acumular valores por coordenadas ou subconjuntos e recuperar os originais.
+
+O Core reconhece quando uma regra de movimento pode ser calculada por uma fórmula afim. Na bancada de 4.096 estados, o índice de saltos encolheu de 32.770 para 520 bytes. O [EXP-086](experimentos/EXP-086-saltos-afins/README.md) compara o mesmo programa compilado pelas duas versões e mostra como verificar um ciclo inteiro.
 
 O [EXP-085](experimentos/EXP-085-portabilidade/README.md) detalha a validação cruzada e a bancada portátil. O Core gera código para calcular derivadas de segunda ordem de polinômios e descobre quantos estados são necessários para prever uma observação de um sistema finito. O [guia de programação](axia/matematica/README.md) traz exemplos em Axia. O [EXP-084](experimentos/EXP-084-matematica-nativa/README.md) mede o desempenho e testa a conservação de energia em uma simulação e a representação compacta de pesos reais do projeto. A base de informação e reversibilidade está no [EXP-083](experimentos/EXP-083-reversibilidade-finita/README.md).
 
@@ -156,6 +158,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-087`** | Core `0.6.0-dev` | Atualizações retangulares e inversão de Möbius | 2.703.360 valores conferidos por execução. O seletor compara escritas na grade e inclui o custo de reconstrução. | [Medições e limites](experimentos/EXP-087-incidencia/conclusao.md) |
 | **`EXP-082`** | `v0.7.5` | Índice L1 opcional para consultas repetidas em Q16 v5 e v6 | Tempo em lote 47,7% a 78,5% menor no índice de 2.600 linhas. Sem divergências nos 4 perfis. Com GCC e AVX2, o ganho no índice sem duplicatas ficou em 5,0% a 5,5%. | [Resultados e uso](experimentos/EXP-082-observacao-topk/indice_preparado.md) · [Primeiro filtro](experimentos/EXP-082-observacao-topk/conclusao.md) |
 | **`EXP-078..081`** | `v0.7.5` | `Mako Omni-Evolution G3.5`: 10 domínios cognitivos, `RLCR Brier+Log`, `CyberGym-E2E`, `ProRubric+ArenaRL`, Top-4 `0-MUL`, destilação `Share` e portão `EEVEE` | **4/4 PASS** · `10/10` domínios promovidos · rollback atômico OK · pico **`112,7 MiB`** | [`EXP-081`](experimentos/EXP-081-g35-omni-integration-eevee/resultados/run_01/resultado_exp081_run_01.json) |
 | **`EXP-074..077`** | `v0.7.5` | Codec Zero-Descarte `Axia-ZL0` (`0` MUL, `split1>=1`), auditoria honesta `bpw`, orçamento **`1.511 MiB`** (`207 MiB` KDA residente) + `Shannonic tANS` Vega 7 + 10 `.axed75` | **4/4 PASS** · `0` pesos descartados (`SHA-256` exato) · `R0` bruto `4,2981 bpw` / `R5` alinhado `0,3469 bpw` · `.axed75` `47,64 KiB` (`MDM-OC diff=0`) | [`EXP-074`](experimentos/EXP-074-axia-zl0-wreath-lifting/resultados/run_01/resultado_exp074_run_01.json) · [`EXP-076`](experimentos/EXP-076-kda-ram-shannonic-vega7/resultados/run_01/resultado_exp076_run_01.json) |
@@ -174,6 +177,7 @@ python scripts/run_all_tests.py
 
 | Diretório | Responsabilidade |
 | :--- | :--- |
+| [`axia/`](axia/README.md) | Compilador autônomo de console, biblioteca de execução, [matemática](axia/matematica/README.md) e bancada portátil para Linux e Windows em x64 e ARM64. |
 | [`axia_lang/`](axia_lang/) | Compilador `.ax` (`v0.8–v0.9.5`), [`ir_ssa.py`](axia_lang/ir_ssa.py) (`Axia-IR` SSA + `@no_mul`), verificador estático 2-passagens, [`polydelta_layout.py`](axia_lang/polydelta_layout.py), compilador `Portal DBSP`, runtime e CLI (`axia`). |
 | [`axia_native/`](axia_native/) | Emissor C99/AVX2 zero-leak (ARC+Arena+SSO), [`dll_loader.py`](axia_native/dll_loader.py) + [`native_dll_manifest.json`](axia_native/native_dll_manifest.json) (14 DLLs Zero-Zig), [`stdlib/win32_sys.c`](axia_native/stdlib/win32_sys.c) e Self-Hosting DDC. |
 | [`axia_forge/`](axia_forge/) | **Hyper-Forge & Codec `Axia-ZL0`:** [`axia_zl0_codec.c`](axia_forge/csrc/axia_zl0_codec.c) (`0-MUL` bijetivo), [`axia_zl0.py`](axia_forge/axia_zl0.py) (`.axed75` + Wreath MDL), [`hyper_forge.py`](axia_forge/hyper_forge.py), `Zero-Temp IORING` e `LocalForge` Split. |
@@ -181,7 +185,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-082`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-087`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

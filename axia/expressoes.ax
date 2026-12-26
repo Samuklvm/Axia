@@ -58,6 +58,22 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         rt(e, m, "__adicionar");
         retorne a;
     }
+    se nome == "zeta_em" || nome == "mobius_em" {
+        compativel(e, m, "II", args);
+        se nome == "zeta_em" { rt(e, m, "__zeta"); }
+        senao { rt(e, m, "__mobius"); }
+        retorne "u";
+    }
+    se nome == "retangulos_em" {
+        compativel(e, m, "IiI", args);
+        rt(e, m, "__retangulos_auto");
+        retorne "i";
+    }
+    se nome == "retangulos_via_em" {
+        compativel(e, m, "IiIi", args);
+        rt(e, m, "__retangulos_via");
+        retorne "u";
+    }
     se nome == "falhar" && args == "s" { rt(e, m, "__erro"); retorne "u"; }
     se nome == "sistema.ler_texto" && args == "s" { rt(e, m, "__ler"); retorne "s"; }
     se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }

@@ -29,7 +29,9 @@
 
 </div>
 
-## Axia Core · Linux / Windows x64 向けの独立したコンパイラ
+## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
+
+**Core 0.6.0-dev** ではゼータ変換とメビウス反転を同じ配列上で実行できます。複数の長方形に値を加算するときは、復元を含む書き込み回数を比較し、4 通りの方法から選びます。[4 環境での計測結果](experimentos/EXP-087-incidencia/conclusao.md) · [サンプル](axia/matematica/incidencia.ax)
 
 [Core の使い方](axia/README.md)では、Axia と OS だけでコンソールプログラムとコンパイラ自身をビルドできます。プレビューには起動用バイナリ、`.ax` ソース、[計測結果](axia/MEDIDAS.md)が含まれます。Mako Studio、UI、学習、センサーは引き続き従来のツールチェーンを使用します。
 

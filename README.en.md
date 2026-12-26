@@ -30,7 +30,9 @@
 
 </div>
 
-## Axia Core · standalone compiler for Linux and Windows x64
+## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
+
+**Core 0.6.0-dev** adds in-place zeta and Möbius transforms. For a batch of rectangle additions, the runtime selects one of four methods by counting grid writes, including reconstruction. [EXP-087](experimentos/EXP-087-incidencia/README.md) compares the methods. [Native results](experimentos/EXP-087-incidencia/conclusao.md) cover all four targets, from individual points to 64 × 48 blocks. [Try the example](axia/matematica/incidencia.ax).
 
 [Start with Core](axia/README.md) to compile console programs and rebuild the compiler itself using only Axia and the operating system. This preview includes native seeds, `.ax` sources and [benchmark data](axia/MEDIDAS.md). Mako Studio, the UI, training and sensors still use the compatibility toolchain below.
 
