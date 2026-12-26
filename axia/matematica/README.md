@@ -2,11 +2,11 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.3.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.4.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
-Execute a partir da pasta `axia`. Use nomes de saída novos.
+Execute a partir da pasta `axia`. Em ARM64, troque `windows-x64` por `windows-arm64` ou `linux-x64` por `linux-arm64`. Use nomes de saída novos.
 
 ```powershell
 $ax = ".\bin\windows-x64\axia.exe"
@@ -54,7 +54,7 @@ fn principais() {
 A chamada escalar `campo(2.0,3.0)` dá 51,5. A lista recebe, na ordem, valor, duas derivadas de primeira ordem e o triângulo superior da Hessiana por linha. O resultado é `[51.5, 55, 17, 60, 8, 3]`. O termo misto 8 aparece uma vez. A diagonal contém derivadas segundas sem divisão por dois.
 
 - Use de um a quatro argumentos `Real` com retorno `Real`, variáveis locais `let`, constantes decimais de até 15 algarismos, parênteses, soma, subtração, negação e produto. Dentro da fórmula, todos os números são reais. O corpo tem limite de 256 tokens e o grafo completo de 448 nós.
-- Para dimensão $d$, passe uma `Lista[Real]` com exatamente $1+d+d(d+1)/2$ elementos. São 3, 6, 10 ou 15 posições. Reutilize a mesma lista em um laço. Cada chamada sobrescreve o conteúdo. A rotina retorna `Unit`.
+- Para dimensão $d$, passe uma `Lista[Real]` com exatamente $1+d+d(d+1)/2$ elementos. São 3, 6, 10 ou 15 posições. Reutilize a mesma lista em um laço. Cada chamada sobrescreve o conteúdo. A rotina retorna `Unit`. A auditoria exibe separadamente os bytes de temporários de pilha para x64 e ARM64. Os nomes dos campos mudaram na versão 0.4.0-dev.
 - O compilador verifica o tipo. A rotina verifica o tamanho antes de escrever. O cálculo usa f64. Derivar o polinômio formal preserva o significado algébrico, com arredondamento ao avaliar. Use entradas e intermediários finitos.
 
 ## Prever uma observação sem atualizar todo o sistema
