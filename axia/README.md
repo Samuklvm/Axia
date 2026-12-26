@@ -1,10 +1,12 @@
-# Axia Core 0.4.0-dev
+# Axia Core 0.5.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 ## Matemática nativa
+
+Com `saltar(f,x,k)`, um programa pode avançar ou recuar em uma permutação sem visitar os passos intermediários. O Core agora testa a regra de movimento em cada estado e, quando possível, substitui o índice de ciclos por uma [composição de fórmulas afins](matematica/README.md#saltos-afins). O código do programa permanece igual.
 
 Com `@jato`, o compilador gera uma rotina de valor, gradiente e Hessiana para uma fórmula polinomial. Com `@previsao`, ele encontra o menor conjunto de estados suficiente para reproduzir todas as observações futuras de uma permutação finita. Rode `audit matematica/previsao.ax` para conferir um caso com redução e um controle sem redução. O [guia](matematica/README.md) cobre também a inversa, a informação descartada, a simulação de energia e os pesos ternários. A [prévia 0.1.0](https://github.com/Samuklvm/Axia/releases/tag/axia-core-v0.1.0) permanece disponível separadamente.
 
@@ -27,8 +29,8 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 
 - As oito primeiras linhas mantêm as colunas de 0.3.0-dev, com uma rodada curta de aquecimento fora das seis medições. Confira as somas `410628160` e `295104279.222656` em todas as rodadas.
 - `[resumo]` mostra mínimo, mediana e máximo em microssegundos, tempo por consulta e vazão. Fator acima de 1 indica vantagem do segundo método. Redução negativa indica que ele demorou mais. `n/d` indica tempo insuficiente para calcular a razão.
-- `[passos_fixos]` testa nove distâncias. Compare o laço, o índice de ciclos e uma fórmula especializada para um lote de distância fixa. O primeiro valor com cinco vitórias em seis é um dado daquela execução. Não há ajuste automático do compilador.
-- `[validacao] OK` confirma a grade de derivadas, os saltos em todos os estados e as voltas longas. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
+- `[passos_fixos]` testa nove distâncias. Compare o laço, `saltar` com um parâmetro e uma fórmula com coeficientes preparados antes de cada lote. O primeiro valor com cinco vitórias em seis é um dado daquela execução. Não há ajuste automático do compilador.
+- `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
 
@@ -133,6 +135,7 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [reais.ax](reais.ax) e [alvo.ax](alvo.ax) | Instruções dos alvos, chamadas e operações escalares |
 | [finito.ax](finito.ax) | Verificação exaustiva, classes de preimagem e inversão |
 | [orbitas.ax](orbitas.ax) | Refinamento de classes, verificação de quocientes e índice de ciclos |
+| [saltos.ax](saltos.ax) | Verificação da regra afim, índice de coeficientes e código nativo para saltos fixos e variáveis |
 | [jatos.ax](jatos.ax) | Grafo de expressões, diferenciação formal e emissão nativa x64 e ARM64 |
 | [arm64.ax](arm64.ax) | AArch64, referências a literais, desvios, pilha, registradores e interface do Windows |
 | [formato.ax](formato.ax) | Imagens ELF64 e PE32+ |
