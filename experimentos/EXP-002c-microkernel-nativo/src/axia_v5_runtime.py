@@ -27,6 +27,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from build_native_v5 import build_v5
+from axia_topk import PreparedTopK, packaged_kernel
 
 ONE = 1 << 16
 D = 32
@@ -50,7 +51,7 @@ def f2q(x: np.ndarray) -> np.ndarray:
 def ensure_v5_built() -> Dict[str, Any]:
     # Uma DLL já existente pode ser anterior à correção do cache.
     outputs = (BUILD / "axia_q16_v5.dll", BUILD / "kernel_axia_q16_v5.s")
-    sources = (SRC_DIR / "kernel_axia_q16_v5.c",)
+    sources = (SRC_DIR / "axia_topk_index.h", SRC_DIR / "kernel_axia_q16_v5.c",)
     newest = max((p.stat().st_mtime_ns for p in sources if p.is_file()), default=0)
     if any(not p.is_file() or p.stat().st_mtime_ns < newest for p in outputs):
         return build_v5()
@@ -68,9 +69,10 @@ class AxiaQ16V5:
         self, params_path: Optional[Path] = None, dll_path: Optional[Path] = None,
         auto_build: bool = True,
     ) -> None:
-        if auto_build:
+        packaged = packaged_kernel(EXP_DIR, "v5")
+        if auto_build and packaged is None:
             ensure_v5_built()
-        self.dll_path = Path(dll_path) if dll_path else (BUILD / "axia_q16_v5.dll")
+        self.dll_path = Path(dll_path) if dll_path else (packaged or BUILD / "axia_q16_v5.dll")
         self.params_path = Path(params_path) if params_path else PARAMS_V4
         if not self.dll_path.exists():
             raise FileNotFoundError(f"DLL v5 ausente: {self.dll_path}")
@@ -161,6 +163,10 @@ class AxiaQ16V5:
         return Y, steps, total, int(rf[0]), int(re[0])
 
     # -- busca exata top-k L1 ------------------------------------------------
+    def prepare_topk(self, index_q: np.ndarray) -> PreparedTopK:
+        """Prepara uma cópia do índice para consultas repetidas com desempate por ID."""
+        return PreparedTopK(self.dll, index_q)
+
     def topk_l1(
         self, query_q: np.ndarray, index_q: np.ndarray, top_k: int = 10,
     ) -> Tuple[np.ndarray, np.ndarray]:

@@ -83,24 +83,14 @@ Copy-AppDir -Name "scripts" -ExcludeDirs @("__pycache__")
 Copy-AppDir -Name "experimentos\EXP-003-memoria-verbatim-delta\src" -ExcludeDirs @("__pycache__")
 Copy-AppDir -Name "experimentos\EXP-005-axia-lm-linguagem-natural\src" -ExcludeDirs @("__pycache__")
 Copy-AppDir -Name "experimentos\EXP-002c-microkernel-nativo\src" -ExcludeDirs @("__pycache__")
-# Parametros e DLLs AVX2 pre-compiladas do cortex Q16 v6 (o app nao exige ziglang na maquina do usuario)
+# Parametros e DLLs x64 e AVX2 pre-compiladas do cortex Q16 v5 e v6 (o app nao exige ziglang na maquina do usuario)
 $exp2c = Join-Path $Root "experimentos\EXP-002c-microkernel-nativo"
 $dst2c = Join-Path $Payload "app\experimentos\EXP-002c-microkernel-nativo"
 New-Item -ItemType Directory -Force -Path (Join-Path $dst2c "resultados\run_04") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $dst2c "build") | Out-Null
 Copy-Item -Force (Join-Path $exp2c "resultados\run_04\model_params_v4.npz") (Join-Path $dst2c "resultados\run_04\model_params_v4.npz")
-foreach ($bf in @("axia_q16_v6.dll", "kernel_axia_q16_v6.s", "euc_fp32.dll")) {
-    $srcB = Join-Path $exp2c ("build\" + $bf)
-    if (-not (Test-Path $srcB)) {
-        if ($bf -eq "axia_q16_v6.dll" -or $bf -eq "kernel_axia_q16_v6.s") {
-            & $Py (Join-Path $exp2c "src\build_native_v6.py") | Out-Null
-        } elseif ($bf -eq "euc_fp32.dll") {
-            & $Py (Join-Path $exp2c "src\build_native.py") | Out-Null
-        }
-    }
-    if (Test-Path $srcB) { Copy-Item -Force $srcB (Join-Path $dst2c ("build\" + $bf)) }
-    else { throw ("build nativo ausente: " + $srcB) }
-}
+& $Py (Join-Path $Root "scripts\build_q16_release.py") $dst2c
+if ($LASTEXITCODE -ne 0) { throw "falha ao compilar os perfis Q16 do instalador" }
 foreach ($f in @("README.md", "README.en.md", "README.zh-CN.md", "README.ja.md", "pyproject.toml", "requirements.txt")) {
     Copy-Item -Force (Join-Path $Root $f) (Join-Path $Payload ("app\" + $f))
 }
@@ -122,6 +112,9 @@ Write-Host "[5/7] Validando Python embutido + axia_lang/mako/conectores antes de
 $EmbPy = Join-Path $Payload "python\python.exe"
 & $EmbPy -c "import sys, axia_lang, mako, axia_research, axia_connectors, axia_engine, axia_forge, axia_mesh, numpy, psutil, requests, blake3, cryptography, webview; from axia_connectors.secret_vault import SecretVault; print('OK', sys.version.split()[0], 'Axia', axia_lang.__version__, 'Mako', mako.__version__, 'cofre', SecretVault().backend)"
 if ($LASTEXITCODE -ne 0) { throw "Python embutido nao importou axia_lang/mako/deps" }
+
+& $EmbPy (Join-Path $Payload "app\scripts\build_q16_release.py") $dst2c --verify
+if ($LASTEXITCODE -ne 0) { throw "falha no teste dos perfis Q16 com o Python embutido" }
 
 Write-Host "[6/7] Empacotando payload.zip e gerando SFX IExpress..."
 Copy-Item -Force (Join-Path $Root "scripts\installer_install.ps1") (Join-Path $Stage "install.ps1")

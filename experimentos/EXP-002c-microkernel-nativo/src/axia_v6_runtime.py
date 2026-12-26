@@ -27,6 +27,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from build_native_v6 import build_v6
+from axia_topk import PreparedTopK, packaged_kernel
 
 ONE = 1 << 16
 D = 32
@@ -50,7 +51,7 @@ def f2q(x: np.ndarray) -> np.ndarray:
 def ensure_v6_built() -> Dict[str, Any]:
     # Uma DLL já existente pode ser anterior à correção do cache.
     outputs = (BUILD / "axia_q16_v6.dll", BUILD / "kernel_axia_q16_v6.s")
-    sources = (SRC_DIR / "kernel_axia_q16_v5.c", SRC_DIR / "make_v6_source.py",
+    sources = (SRC_DIR / "axia_topk_index.h", SRC_DIR / "kernel_axia_q16_v5.c", SRC_DIR / "make_v6_source.py",
                SRC_DIR / "kernel_axia_q16_v6.c")
     newest = max((p.stat().st_mtime_ns for p in sources if p.is_file()), default=0)
     if any(not p.is_file() or p.stat().st_mtime_ns < newest for p in outputs):
@@ -67,9 +68,10 @@ class AxiaQ16V6:
 
     def __init__(self, params_path: Optional[Path] = None, dll_path: Optional[Path] = None,
                  auto_build: bool = True) -> None:
-        if auto_build:
+        packaged = packaged_kernel(EXP_DIR, "v6")
+        if auto_build and packaged is None:
             ensure_v6_built()
-        self.dll_path = Path(dll_path) if dll_path else (BUILD / "axia_q16_v6.dll")
+        self.dll_path = Path(dll_path) if dll_path else (packaged or BUILD / "axia_q16_v6.dll")
         self.params_path = Path(params_path) if params_path else PARAMS_V4
         if not self.dll_path.exists():
             raise FileNotFoundError(f"DLL v6 ausente: {self.dll_path}")
@@ -160,6 +162,10 @@ class AxiaQ16V6:
         return Y, steps, total, int(rf[0]), int(re[0])
 
     # -- top-k L1 ------------------------------------------------------------
+    def prepare_topk(self, index_q: np.ndarray) -> PreparedTopK:
+        """Prepara uma cópia do índice para consultas repetidas com desempate por ID."""
+        return PreparedTopK(self.dll, index_q)
+
     def topk_l1(self, query_q: np.ndarray, index_q: np.ndarray, top_k: int = 10) -> Tuple[np.ndarray, np.ndarray]:
         q = np.ascontiguousarray(query_q, dtype=np.int32).reshape(-1)
         if q.size != D:
