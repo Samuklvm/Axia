@@ -32,6 +32,10 @@
 
 </div>
 
+## Axia Core · compilador autônomo para Linux e Windows x64
+
+[Comece pelo Core](axia/README.md) para compilar programas de console e recompilar o compilador usando só Axia e o sistema operacional. A prévia inclui os executáveis de partida, os fontes `.ax` e [medições reproduzíveis](axia/MEDIDAS.md). O Mako Studio, a UI, o treinamento e os sensores continuam no caminho de compatibilidade descrito abaixo.
+
 ---
 
 ## ✦ O Ecossistema

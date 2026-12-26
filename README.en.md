@@ -30,6 +30,10 @@
 
 </div>
 
+## Axia Core · standalone compiler for Linux and Windows x64
+
+[Start with Core](axia/README.md) to compile console programs and rebuild the compiler itself using only Axia and the operating system. This preview includes native seeds, `.ax` sources and [benchmark data](axia/MEDIDAS.md). Mako Studio, the UI, training and sensors still use the compatibility toolchain below.
+
 ---
 
 ## 🚀 Spotlight — v0.7.5: 29/29 UI Audit Resolved, Axia `v0.8–v0.9.5`, `Axia-ZL0` & `Mako Omni-Evolution G3.5`

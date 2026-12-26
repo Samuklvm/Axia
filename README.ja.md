@@ -29,6 +29,10 @@
 
 </div>
 
+## Axia Core · Linux / Windows x64 向けの独立したコンパイラ
+
+[Core の使い方](axia/README.md)では、Axia と OS だけでコンソールプログラムとコンパイラ自身をビルドできます。プレビューには起動用バイナリ、`.ax` ソース、[計測結果](axia/MEDIDAS.md)が含まれます。Mako Studio、UI、学習、センサーは引き続き従来のツールチェーンを使用します。
+
 ---
 
 ## 🚀 v0.7.5 ハイライト — UI 監査 29/29 完治・Axia `v0.8–v0.9.5`・`Axia-ZL0` & `Mako Omni-Evolution G3.5`

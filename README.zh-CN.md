@@ -29,6 +29,10 @@
 
 </div>
 
+## Axia Core · 适用于 Linux 和 Windows x64 的独立编译器
+
+按照 [Core 使用指南](axia/README.md)，只需 Axia 和操作系统即可编译控制台程序并重新构建编译器本身。预览版包含初始可执行文件、`.ax` 源码和[性能测试数据](axia/MEDIDAS.md)。Mako Studio、界面、训练和传感器仍使用下文的兼容工具链。
+
 ---
 
 ## 🚀 v0.7.5 核心亮点 — 29/29 审计清零、Axia `v0.8–v0.9.5`、`Axia-ZL0` 与 `Mako Omni-Evolution G3.5`
