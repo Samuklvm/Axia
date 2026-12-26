@@ -143,13 +143,13 @@ Consulte as [medições históricas da versão 0.1.0](MEDIDAS.md) e os [testes d
 
 ### Regressões entre caminhos de execução
 
-O workflow Core também roda em pull requests para `main`, antes da integração.
+O workflow Core roda em todos os pushes e pull requests para `main`, antes da integração.
 A matriz nativa continua validando os quatro alvos sem dependências externas.
 Uma tarefa adicional em Windows e Linux x64 compara cinco caminhos de execução
 (`axia_lang run`, Core recompilado, Stage0 Python, Stage0 C99 e Stage2) com um
 oráculo independente, em vez de apenas comparar os compiladores entre si.
 
-A bateria verifica 289 pares de inteiros (incluindo negativos e zero), recursão,
+A bateria verifica 4.225 pares de inteiros (incluindo negativos e zero), casos acima de 32 e 53 bits, recursão,
 listas, texto UTF-8, divisão exata e as fronteiras de divisão inteira, resto e
 tamanho de texto, incluindo divisão por zero. Divergências já conhecidas do legado
 são registradas como tais e não contam como paridade. Uma divergência inédita ou
@@ -166,6 +166,19 @@ python scripts/check_execution_parity.py
 As divergências de referência são explícitas no script: a divisão inteira,
 o resto negativo e o comprimento UTF-8 diferem no interpretador legado; a divisão
 por zero retorna zero nos compiladores C99 legados, em vez de falhar como no Core.
-O teste aceita a correção dessas divergências sem exigir que o código antigo
-permaneça incorreto. Isso não prova equivalência de toda a linguagem, nem mede
+Cada divergência conhecida tem um ID explícito em `KNOWN_GAPS`. Ao corrigir
+uma delas, retire o ID na mesma mudança; o teste falha se a lista não coincidir
+com os resultados. Assim, uma correção confirmada não pode reintroduzir o erro
+antigo sem falhar. Não adicione novas tolerâncias para contornar a proteção. Isso não prova equivalência de toda a linguagem, nem mede
 desempenho.
+
+
+O job final `Axia Regression Gate` exige sucesso da matriz Core, da paridade
+e do empacotamento, inclusive se algum job falhar ou for cancelado. Configure
+esse check como obrigatório na proteção de `main` e impeça pushes diretos para
+que a barreira também seja imposta pelo GitHub. A prévia de distribuição só é
+publicada depois da barreira. Os relatórios de bancada de cada plataforma ficam
+nos artefatos de cada execução para comparar resultados e tendências. Tempos de
+runners hospedados variam; uma oscilação abaixo da resolução de medição
+não constitui prova de perda de capacidade. Nenhum teste finito garante zero
+regressões em todos os programas possíveis.

@@ -30,17 +30,24 @@ fn principais() -> Unit {
     imprimir("fib", total);
     imprimir("text", "ação" + "!", tamanho_texto("abc"));
     imprimir("list", lista_tamanho(xs), lista_obter(xs, 3));
-    para a em intervalo(-8, 9) {
-        para b em intervalo(-8, 9) {
-            imprimir("grid", a, b, a + b, a - b, a * b, (a + 8) % (b + 9));
+    para a em intervalo(-32, 33) {
+        para b em intervalo(-32, 33) {
+            imprimir("grid", a, b, a + b, a - b, a * b, (a + 32) % (b + 33));
             se b != 0 { se (a * b) / b != a { imprimir("DIV-FAIL"); } }
         }
     }
+    let grandes: Lista[Inteiro] = [-4294967296, -2147483649, -2147483648,
+        2147483647, 2147483648, 4294967296, 9007199254740993];
+    para n em grandes { imprimir("large", n, n + 1, n - 1, n * 3); }
 }
 '''
 EXPECTED = ["fib 666", "text ação! 3", "list 4 610"] + [
-    f"grid {a} {b} {a+b} {a-b} {a*b} {(a+8)%(b+9)}"
-    for a in range(-8, 9) for b in range(-8, 9)
+    f"grid {a} {b} {a+b} {a-b} {a*b} {(a+32)%(b+33)}"
+    for a in range(-32, 33) for b in range(-32, 33)
+] + [
+    f"large {n} {n+1} {n-1} {n*3}"
+    for n in (-4294967296, -2147483649, -2147483648, 2147483647, 2147483648,
+              4294967296, 9007199254740993)
 ]
 BOUNDARIES = r'''
 fn principais() -> Unit {
@@ -59,6 +66,12 @@ fn principais() -> Unit {
 }
 '''
 STAGES = ("py", "c99", "stage2")
+# Ratchet: remove the corresponding allowance when the backend is fixed.
+# A fixed gap must not silently become allowable again.
+KNOWN_GAPS = {
+    "interpreter:div", "interpreter:rem", "interpreter:utf8",
+    "py:zero", "c99:zero", "stage2:zero",
+}
 
 
 def run(*args: object, cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -92,20 +105,20 @@ def check_lines(actual: list[str], expected: list[str], label: str) -> None:
         raise RuntimeError(f"{label}: line count {len(actual)} != {len(expected)}")
 
 
-def check_boundary(actual: list[str], backend: str) -> int:
+def check_boundary(actual: list[str], backend: str) -> set[str]:
     if backend != "interpreter":
         check_lines(actual, BOUND_EXPECTED, f"{backend}: boundaries")
-        return 0
+        return set()
     if len(actual) != len(BOUND_EXPECTED):
         raise RuntimeError(f"{backend}: unexpected boundary output: {actual!r}")
-    gaps = 0
+    gaps: set[str] = set()
     for got, expected, known in zip(actual, BOUND_EXPECTED, INTERPRETER_KNOWN):
         if got == expected:
             continue
         if got != known:
             raise RuntimeError(f"{backend}: unknown divergence {got!r}, expected {expected!r}")
         print(f"KNOWN LEGACY GAP: {backend}: {got!r} vs Core {expected!r}")
-        gaps += 1
+        gaps.add(f"{backend}:{expected.split()[0]}")
     return gaps
 
 
@@ -132,7 +145,7 @@ def main() -> None:
         raise RuntimeError(f"Unsupported parity host: {system}/{machine}")
     suffix = ".exe" if system == "windows" else ""
     seed = ROOT / "axia" / "bin" / f"{system}-{arch}" / f"axia{suffix}"
-    gaps = 0
+    gaps: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="axia-parity-") as tmp:
         folder = Path(tmp)
         core = folder / f"core{suffix}"
@@ -146,7 +159,7 @@ def main() -> None:
             print(f"PASS {backend}: {len(EXPECTED)} oracle lines, exact integer division assertions")
         for backend, result in run_case(BOUNDARIES, folder, core, "boundaries"):
             require_success(result, backend)
-            gaps += check_boundary(output(result, backend), backend)
+            gaps.update(check_boundary(output(result, backend), backend))
         for backend, result in run_case(ZERO, folder, core, "zero"):
             # A real error must be exit 1, not a crash or an unrelated
             # failure. Old C99 backends currently return zero instead.
@@ -157,11 +170,15 @@ def main() -> None:
                 continue
             if backend in STAGES and result.returncode == 0 and output(result, backend) == ["zero 0"]:
                 print(f"KNOWN LEGACY GAP: {backend}: division by zero returns 0")
-                gaps += 1
+                gaps.add(f"{backend}:zero")
                 continue
             raise RuntimeError(f"{backend}: unexpected zero division: {result.returncode}, "
                                f"{result.stdout!r}, {result.stderr!r}")
-    print(f"PASS: shared subset and boundary checks; {gaps} known legacy gap(s).")
+    if gaps != KNOWN_GAPS:
+        raise RuntimeError(f"Legacy gap ledger changed: new={sorted(gaps - KNOWN_GAPS)}, "
+                           f"fixed={sorted(KNOWN_GAPS - gaps)}. "
+                           "Remove allowances for fixed gaps in the same PR; never add new ones.")
+    print(f"PASS: shared subset and boundary checks; {len(gaps)} known legacy gap(s).")
 
 
 if __name__ == "__main__":
