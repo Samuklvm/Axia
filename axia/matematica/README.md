@@ -65,7 +65,7 @@ A saída é `384 57368`. A função `atrator.abrir` seleciona o único perfil di
 
 ### Escolher e calibrar a busca
 
-O índice começa no plano 0 quando há linhas repetidas e no plano 1 se todas forem distintas. O plano 0 calcula uma distância por grupo e depois percorre os IDs. O plano 1 calcula a distância ao visitar cada ID. Em ambos, as consultas percorrem a ordem original. Uma distância igual à pior já selecionada não elimina um ID anterior. Cada uma das 32 diferenças usa i64, inclusive nos extremos i32. A soma máxima é 137.438.953.440.
+O índice começa no plano 0 quando há linhas repetidas e no plano 1 se todas forem distintas. O plano 0 calcula uma distância por grupo e depois percorre os IDs. O plano 1 calcula a distância ao visitar cada ID. Em ambos, as consultas percorrem a ordem original. Uma distância igual à pior já selecionada não elimina um ID anterior. Cada uma das 32 distâncias por coordenada cabe em u32, inclusive nos extremos i32. No índice preparado o Core usa a ordem dos operandos com sinal antes da subtração modular em SSE2 ou a diferença absoluta com sinal em Advanced SIMD. As magnitudes são alargadas sem sinal para somar em 64 bits. A soma máxima é 137.438.953.440.
 
 Use `plano_l1(p)` para ler a escolha e `topk_l1_via(q,p,k,plano)` para testar um caminho sem alterar o índice. A consulta usual `c.topk_l1_preparado(q,p,k)` segue o plano atual. Para cargas repetidas, pode valer a pena medir os dois caminhos.
 

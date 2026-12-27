@@ -149,19 +149,21 @@ fn emitir_plano_linhas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit
 }
 
 // Consulta em 32 i64 validados como i32 e representante em 32 i32.
-// Oito grupos de quatro. SSE2 em x64, Advanced SIMD em ARM64.
-// XMM0..5 ou V0..5 sao temporarios. 32*(2^32-1) cabe em i64.
+// Quatro voltas de oito coordenadas. 32*(2^32-1) cabe em i64.
+// Referencias em EXP-092-medicoes/src/distancia-*.s.
 fn emitir_distancia32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
-    // Dois ponteiros, oito iteracoes e acumulador zerado.
-    instr(e,m,"5a59b808000000660fefed","e10741f8e00741f8020180d205e4006f");
-    // Estender os quatro inteiros com sinal antes de subtrair.
-    instr(e,m,"f30f6f02660f6fc8660f72e11f660f6fd0660f62c1660f6ad1f30f6f19f30f6f6110","2004c13c0310c1ac01a4200f02a4204f");
-    // Modulo da diferenca em i64. No SSE2 repetir o sinal das metades altas.
-    instr(e,m,"660ffbc3660ffbd4660f70c8f5660f70daf5660f72e11f660f72e31f660fefc1660fefd3660ffbc1660ffbd3","2184e36e4284e46e21b8e04e42b8e04e");
-    // Acumular e avancar 16 bytes nos dados, 32 na consulta.
-    instr(e,m,"660fd4c2660fd4e84883c2104883c120ffc8759e","2184e24ea584e14e420400f1a1feff54");
-    // Reduzir as duas pistas ao resultado escalar.
-    instr(e,m,"660f6fc5660f73d808660fd4c566480f7ec0","a0b8f15e0000669e");
+    instr(e,m,"5a59b804000000660fefe4660fefed","e10741f8e00741f8820080d205e4006f");
+    para bloco em intervalo(0,2) {
+        // Intercalar as metades baixas da consulta sem conversao de ponto flutuante.
+        instr(e,m,"f30f6f02f30f6f09f30f6f51100fc6ca88","2004c13c0310c1ac6118844e");
+        // SSE2 compara os originais com sinal antes de subtrair. Se q>x,
+        // inverter os bits de x-q e somar um. SABD produz o mesmo modulo u32.
+        instr(e,m,"660f6fd9660f66d8660ffac1660fefc3660ffac3","0274a14e");
+        // Alargar sem sinal antes de somar, inclusive para a distancia 0xffffffff.
+        instr(e,m,"660f6fd0660f62c4660f6ad4660fd4c2660fd4e84883c2104883c120","4568a06e");
+    }
+    // Repetir os dois blocos e reduzir as duas pistas em i64.
+    instr(e,m,"ffc80f8576ffffff660f6fc5660f73d808660fd4c566480f7ec0","420400f1a1feff54a0b8f15e0000669e");
 }
 
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.

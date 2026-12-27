@@ -25,3 +25,7 @@ Em ARM64 troque o nome da pasta da plataforma. Para repetir a afinidade do ensai
 ## Seleção de faixas
 
 As referências em [x64](src/faixas-x64.s) e [ARM64](src/faixas-arm64.s) documentam a sequência de instruções emitida por [alvo.ax](../../axia/alvo.ax). Os executáveis distribuídos são gerados pelo Core. O montador externo só é útil para conferir essas sequências. O seletor passa ao [caminho geral](../../axia/rt/incidencia.ax) qualquer lote que não satisfaça o contrato das faixas.
+
+## Distância L1 exata
+
+A primeira candidata deixou inalterada a rotina de distâncias da 0.9. Em dois ensaios locais, pelo menos uma busca excedeu o limite de variação. Na revisão seguinte a distância passou a tratar quatro coordenadas por vetor de 128 bits. A consulta em i64 já está validada no intervalo i32. O código reúne os 32 bits baixos de cada valor. Em [x64](src/distancia-x64.s), a comparação com sinal antecede a subtração modular. Quando x é menor que q, inverter os bits da diferença e somar um produz q − x em u32. Em [ARM64](src/distancia-arm64.s), SABD calcula a magnitude. Os dois caminhos acumulam as magnitudes sem sinal em 64 bits. Isso preserva 4.294.967.295 no caso extremo entre o menor e o maior i32. A soma das 32 magnitudes cabe em i64.

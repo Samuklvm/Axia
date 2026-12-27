@@ -20,19 +20,19 @@ VERSOES = {'A':'0.9.0-dev', 'B':'0.10.0-dev'}
 HASHES = {
     "linux-arm64": [
         "70932590172c46210ab7bb141718c13a4ed7aa6ec426b1d021d65af17fe00bc1",
-        "f65a3374df04f2a78f680dcb491e2ed0c82e510756e4c3e5db34edb206784db1"
+        "758fab4e2cdf2710dfd2afb5833b40e652edc96ee438b1de6c8beeb53859a32f"
     ],
     "linux-x64": [
         "a5fddd3a0ee209d025c6db0fe4a1d96f3cfae2537ffe81ccb17a91bcc4bec519",
-        "925db132b3eac2caa0a592e8ad79d5328ef80892149696ac4157187e918bc64d"
+        "e24d79b41ad384538c3d3338cdd08442de9dd98d77c7cd7c57738e1726a45c38"
     ],
     "windows-arm64": [
         "96ae2e4541c9c55627064080ef0e935f2b1ce6de7baa930c9388d74bda16e102",
-        "2a9df2da0c9f2a1e3ee75fd53f10e1fc09a4a6de9f3d3ac8de080751c63eea8b"
+        "ac62ca095d8bcce43eddc907e2a471dde9ce5d2be2dd90a557e6c58554162002"
     ],
     "windows-x64": [
         "c6ee27a5f2e7e0e8b231cc0b039db734ce0d53f6ae991ae05c5e6cfe9626fcd7",
-        "4bbbc591126ebf623e2d3ccbd3031bd1b0a95762b3837fe55659482993d44632"
+        "d381fae8ef3d78157531e83b074dbb47d2777724952cdbd39b992b7ef50d1d23"
     ]
 }
 PASTA = Path(__file__).resolve().parent
