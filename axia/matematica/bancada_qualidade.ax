@@ -1,0 +1,150 @@
+// O posto e definido pelo numero de tempos menores. Empates ocupam
+// posicoes consecutivas, inclusive os dois centros de uma amostra par.
+fn selecionar(v: Lista[Inteiro], k: Inteiro) -> Inteiro {
+    afirmar(k>=0 && k<lista_tamanho(v),"posto fora da amostra");
+    para x em v {
+        mut abaixo = 0;
+        mut iguais = 0;
+        para y em v {
+            se y<x { abaixo = abaixo+1; }
+            se y==x { iguais = iguais+1; }
+        }
+        se abaixo<=k && k<abaixo+iguais { retorne x; }
+    }
+    falhar("amostra inconsistente");
+    retorne 0;
+}
+fn mediana(v: Lista[Inteiro]) -> Real {
+    let n = lista_tamanho(v);
+    retorne (f64(selecionar(v,(n-1)/2))+selecionar(v,n/2))*0.5;
+}
+fn f3(x: Real) -> Texto { retorne formatar_f64(x,3); }
+
+// Uma tentativa contem 6 ou 10 rodadas balanceadas. Decidir pela serie
+// completa e repetir todos os metodos do grupo no maximo uma vez.
+fn colunas(n: Inteiro) -> Lista[Lista[Inteiro]] {
+    let t: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,n) {
+        let v: Lista[Inteiro] = [];
+        lista_adicionar(t,v);
+    }
+    retorne t;
+}
+
+fn dobro_mediana(v: Lista[Inteiro]) -> Inteiro {
+    let n = lista_tamanho(v);
+    retorne selecionar(v,(n-1)/2)+selecionar(v,n/2);
+}
+fn modulo_tempo(x: Inteiro) -> Inteiro {
+    se x<0 { retorne -x; }
+    retorne x;
+}
+// Diferenca e referencia estao em unidades de 1/escala microssegundos.
+// Ignorar oscilacoes de ate 2 us mesmo quando a duracao e pequena.
+fn excede(d: Inteiro, ref: Inteiro, pct: Inteiro, escala: Inteiro) -> Booleano {
+    retorne d>2*escala && d*100>ref*pct;
+}
+
+// [2*mediana, 4*MAD, picos, 2*distancia entre metades, motivo].
+// Usar inteiros ate a formatacao para preservar os limiares exatos.
+fn diagnostico(v: Lista[Inteiro]) -> Lista[Inteiro] {
+    let n = lista_tamanho(v);
+    afirmar(n==6 || n==10,"tamanho da tentativa");
+    mut zero = falso;
+    para x em v {
+        afirmar(x>=0 && x<=1000000000000,"duracao fora da faixa");
+        se x==0 { zero = verdadeiro; }
+    }
+    let m = dobro_mediana(v);
+    let desvios: Lista[Inteiro] = [];
+    let a: Lista[Inteiro] = [];
+    let b: Lista[Inteiro] = [];
+    mut picos = 0;
+    para i em intervalo(0,n) {
+        let x = lista_obter(v,i);
+        se i<n/2 { lista_adicionar(a,x); } senao { lista_adicionar(b,x); }
+        let d = modulo_tempo(2*x-m);
+        lista_adicionar(desvios,d);
+        se excede(d,m,40,2) { picos = picos+1; }
+    }
+    let mad = dobro_mediana(desvios);
+    let deriva = modulo_tempo(dobro_mediana(a)-dobro_mediana(b));
+    mut motivo = 0;
+    se zero { motivo = 1; }
+    senao se picos>0 { motivo = 2; }
+    senao se excede(mad,2*m,8,4) { motivo = 3; }
+    senao se excede(deriva,m,15,2) { motivo = 4; }
+    retorne [m,mad,picos,deriva,motivo];
+}
+fn repetir_grupo(t: Lista[Lista[Inteiro]], forcar: Booleano) -> Booleano {
+    se forcar { retorne verdadeiro; }
+    para v em t {
+        se lista_obter(diagnostico(v),4)!=0 { retorne verdadeiro; }
+    }
+    retorne falso;
+}
+fn resultado_serie(a: Lista[Inteiro], b: Lista[Inteiro]) -> Texto {
+    se lista_tamanho(b)==0 {
+        afirmar(lista_obter(a,4)==0,"faltou repeticao");
+        retorne "estavel";
+    }
+    let m = lista_obter(a,0);
+    let delta = modulo_tempo(lista_obter(b,0)-m);
+    se lista_obter(a,4)==1 || lista_obter(b,4)!=0 || excede(delta,m,10,2) {
+        retorne "inconclusiva";
+    }
+    retorne "confirmada";
+}
+fn descrever_serie(chave: Texto, tentativa: Inteiro, v: Lista[Inteiro], d: Lista[Inteiro]) -> Texto {
+    let motivos = ["ok","resolucao","pico","dispersao","deriva"];
+    mut linha = "amostra_us "+chave+" "+texto(tentativa);
+    para x em v { linha = linha+" "+texto(x); }
+    retorne linha+"\nvariacao "+chave+" "+texto(tentativa)
+        +" "+f3(0.5*lista_obter(d,0))+" "+f3(0.25*lista_obter(d,1))
+        +" "+texto(lista_obter(d,2))+" "+f3(0.5*lista_obter(d,3))
+        +" "+lista_obter(motivos,lista_obter(d,4))+"\n";
+}
+
+// Registro: linhas do relatorio, nomes dos grupos repetidos, pendencias.
+fn registrar_grupo(reg: Lista[Lista[Texto]], nome: Texto, metodos: Lista[Texto],
+                   t: Lista[Lista[Inteiro]], extra: Lista[Lista[Inteiro]]) -> Unit {
+    afirmar(lista_tamanho(t)==lista_tamanho(metodos) && lista_tamanho(t)==lista_tamanho(extra),"colunas da bancada");
+    let repetido = lista_tamanho(lista_obter(extra,0))>0;
+    se repetido { lista_adicionar(lista_obter(reg,1),nome); }
+    para i em intervalo(0,lista_tamanho(t)) {
+        let chave = nome+" "+lista_obter(metodos,i);
+        let v = lista_obter(t,i);
+        let w = lista_obter(extra,i);
+        let a = diagnostico(v);
+        mut b: Lista[Inteiro] = [];
+        mut linha = descrever_serie(chave,1,v,a);
+        se repetido {
+            afirmar(lista_tamanho(w)==lista_tamanho(v),"tentativa incompleta");
+            b = diagnostico(w);
+            linha = linha+descrever_serie(chave,2,w,b);
+        } senao { afirmar(lista_tamanho(w)==0,"repeticao parcial"); }
+        let estado = resultado_serie(a,b);
+        se estado=="inconclusiva" { lista_adicionar(lista_obter(reg,2),chave); }
+        let todas = v+w;
+        lista_adicionar(lista_obter(reg,0),linha+"qualidade "+chave+" "+texto(lista_tamanho(todas))
+            +" "+f3(mediana(todas))+" "+estado+"\n");
+    }
+}
+fn relatorio_qualidade(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
+    let linhas = lista_obter(reg,0);
+    let repetidos = lista_obter(reg,1);
+    let pendentes = lista_obter(reg,2);
+    afirmar(lista_tamanho(linhas)==69 && lista_tamanho(repetidos)<=20,"series de tempo");
+    mut modo = "automatico";
+    se forcar { modo = "confirmar"; }
+    mut rel = "\n[qualidade] "+modo+" | variacao de tempo, causa desconhecida\n"
+        +"series=69 grupos=20 repetidos="+texto(lista_tamanho(repetidos))+" inconclusivas="+texto(lista_tamanho(pendentes))+"\n"
+        +"Medianas originais acima. Abaixo, todas as tentativas, sem excluir picos.\n";
+    para nome em repetidos { rel = rel+"repetido "+nome+"\n"; }
+    para chave em pendentes { rel = rel+"rever "+chave+"\n"; }
+    rel = rel+"amostra_us grupo metodo tentativa tempos...\n"
+        +"variacao grupo metodo tentativa mediana_us mad_us picos deriva_us motivo\n"
+        +"qualidade grupo metodo n mediana_total_us estado\n";
+    para linha em linhas { rel = rel+linha; }
+    retorne rel;
+}

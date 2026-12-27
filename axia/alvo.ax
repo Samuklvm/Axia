@@ -130,6 +130,24 @@ fn emitir_bordas_x(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"4883c2284c39c272a8","42a000915f0003eb43fcff54");
 }
 
+// Fonte das instrucoes em EXP-092-medicoes/src/faixas-*.s.
+fn emitir_plano_linhas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // w,h,ops na pilha. Cursor e fim em R8,R9 ou X2,X3.
+    instr(e,m,"41585a594d8b084d8b40104f8d0cc8","e20741f8e10741f8e00741f8430040f9420840f9430c038b");
+    // Saldo inicial de transformar e recompor todas as linhas. Aceitar lote vazio.
+    instr(e,m,"488d41ff480fafc24801c04d39c87342","040400d1847c019b8400048b5f0003ebe2020054");
+    // 0 <= x <= a <= w e 0 <= y < h por comparacoes sem sinal. Exigir b == y+1.
+    instr(e,m,"4d8b50104d8b58084939ca773b4d391077364939d3733149ffc34d3958187528","451840a9472041a9ff0000eba8020054bf0007eb68020054df0001eb22020054c6040091df0008ebc1010054");
+    // Ignorar delta nulo e largura zero apenas depois de validar os limites.
+    instr(e,m,"498378200074124d89d34d2b18740a","491040f9e90000b4e90005eba0000054");
+    // Acumular 1 + (a<w) - (a-x). O saldo cabe em i64 com o limite de 1 GiB.
+    instr(e,m,"4c29d84939ca4883d001","840009cb84040091ff0000eb8424849a");
+    // Avancar cinco inteiros. Nenhuma escrita em ops nem na grade.
+    instr(e,m,"4983c0284d39c872be","42a000915f0003eb63fdff54");
+    // Bit de sinal indica se X ganha. Devolver -1 para a validacao geral.
+    instr(e,m,"48c1e83feb0748c7c0ffffffff","80fc7fd30200001400008092");
+}
+
 // Consulta em 32 i64 validados como i32 e representante em 32 i32.
 // Oito grupos de quatro. SSE2 em x64, Advanced SIMD em ARM64.
 // XMM0..5 ou V0..5 sao temporarios. 32*(2^32-1) cabe em i64.
@@ -172,6 +190,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__prefixos_i64" && args == "iii" { emitir_prefixos(e,m); }
     senao se nome == "__diferencas_i64" && args == "iii" { emitir_diferencas(e,m); }
     senao se nome == "__somar_faixa_i64" && args == "iii" { emitir_faixa(e,m); }
+    senao se nome == "__plano_faixas" && args == "iii" { emitir_plano_linhas(e,m); }
     senao se nome == "__bordas_x_i64" && args == "iii" { emitir_bordas_x(e,m); }
     senao se nome == "__copy" && n == 3 { instr(e, m, "595e5ff3a4", "e20741f8e10741f8e00741f8a20000b42914403809140038420400f1a1ffff54"); }
     senao se nome == "__same" && n == 3 { instr(e, m, "595e5f4885c9f3a60f94c0480fb6c0", "e20741f8e10741f8e00741f85f0000f1e0000054291440380a1440383f010a6b61000054420400f161ffff54e0179f9a"); }

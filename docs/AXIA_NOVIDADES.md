@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.10.0-dev
+
+A [bancada](../axia/README.md#qualidade-das-medições) verifica os tempos das trajetórias, derivadas, saltos, grades, leituras e buscas. Repete no máximo uma vez cada grupo suspeito e marca resultados inconclusivos. `--confirmar` repete todos os grupos. O modo comum continua gerando um único arquivo local.
+
+O [EXP-092](../experimentos/EXP-092-medicoes/README.md) compara a seleção nativa de faixas horizontais à versão anterior nas mesmas entradas. Recompile programas que usam `retangulos_em` ou `projetar_em` para usar essa mudança.
+
 ## Axia Core 0.9.0-dev
 
 A distância L1 no índice preparado usa SSE2 em x64 e Advanced SIMD em ARM64. O [guia](../axia/matematica/README.md#escolher-e-calibrar-a-busca) cobre o seletor, a calibração por índice e o desempate por ID. O Core também transforma listas inteiras em coeficientes e recupera os valores na ordem original.

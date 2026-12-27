@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.9.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.10.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.9.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.10.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -194,11 +194,65 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or $value -cne $expected) { throw "Resultado errado em $name" }
           }
 
+      - name: Recalcular os diagnósticos e conferir a repetição integral
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = if ($IsWindows) { 'windows-' } else { 'linux-' }
+          $target += [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $py = if ($IsWindows) { 'python' } else { 'python3' }
+          $dir = Join-Path $env:RUNNER_TEMP 'Axia teste ação'
+          $report = @(Get-ChildItem -Path $dir -Filter 'Axia-bancada-*.txt')
+          if ($report.Count -ne 1) { throw 'Relatório automático ausente' }
+          $bench = (Resolve-Path "axia/bin/$target/bancada$suffix").Path
+          $confirm = Join-Path $dir 'confirmar'
+          New-Item -ItemType Directory -Path $confirm | Out-Null
+          Push-Location $confirm
+          try {
+            & $bench --confirmar | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'Falha no modo confirmar' }
+            $second = @(Get-ChildItem -Filter 'Axia-bancada-*.txt')
+            if ($second.Count -ne 1) { throw 'Relatório de confirmação ausente' }
+          } finally { Pop-Location }
+          & $py -B experimentos/EXP-092-medicoes/src/conferir.py "axia/bin/$target/axia$suffix" $report[0].FullName $second[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnóstico de tempo divergente' }
+
       - name: Preservar relatórios da bancada por plataforma
         uses: actions/upload-artifact@v4
         with:
           name: axia-bancada-${{ matrix.os }}
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
+          if-no-files-found: error
+
+      - name: Obter o Core anterior para o EXP-092
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
+        uses: actions/checkout@v4
+        with:
+          ref: 130af41eb48131e22b74a1c39364603cb6e507a2
+          persist-credentials: false
+          path: referencia-09
+          sparse-checkout: axia/bin
+      - name: Comparar tempos no mesmo executor
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $py = if ($IsWindows) { 'python' } else { 'python3' }
+          $osName = if ($IsWindows) { 'windows' } else { 'linux' }
+          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $bin = "axia/bin/$osName-$cpu/bancada$suffix"
+          & $py -B experimentos/EXP-092-medicoes/src/comparar.py "referencia-09/$bin" $bin medicao-092
+      - name: Registrar dados do EXP-092
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EXP-092-${{ matrix.os }}
+          path: medicao-092
           if-no-files-found: error
 
   paridade:

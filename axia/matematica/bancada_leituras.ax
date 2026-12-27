@@ -51,13 +51,13 @@ fn manual_leituras(v: Lista[Inteiro], ops: Lista[Inteiro], pesos: Lista[Inteiro]
     retangulos_em(v,128,ops);
 }
 
-fn ensaio_leituras(ops: Lista[Inteiro], pesos: Lista[Inteiro], k: Inteiro, controle: Inteiro) -> Texto {
-    let grupos = agrupar_leituras(ops,k);
+fn medir_leituras(ops: Lista[Inteiro], pesos: Lista[Inteiro], k: Inteiro, controle: Inteiro,
+                  grupos: Lista[Lista[Inteiro]], t: Lista[Lista[Inteiro]]) -> Texto {
     let serie = intervalo(0,1025);
     let mapa = intervalo(0,12288);
-    let a: Lista[Inteiro] = [];
-    let b: Lista[Inteiro] = [];
-    let c: Lista[Inteiro] = [];
+    let a = lista_obter(t,0);
+    let c = lista_obter(t,1);
+    let b = lista_obter(t,2);
     let ordem = [0,1,2,2,1,0,1,2,0,0,2,1,2,0,1,1,0,2];
     mut rel = "";
     para rodada em intervalo(0,7) {
@@ -109,22 +109,36 @@ fn ensaio_leituras(ops: Lista[Inteiro], pesos: Lista[Inteiro], k: Inteiro, contr
             rel = rel+"leitura_us "+texto(k)+" "+texto(rodada)+" "+texto(tempo_a)+" "+texto(tempo_c)+" "+texto(tempo_b)+"\n";
         }
     }
+    retorne rel;
+}
+fn ensaio_leituras(ops: Lista[Inteiro], pesos: Lista[Inteiro], k: Inteiro, controle: Inteiro, reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
+    let grupos = agrupar_leituras(ops,k);
+    let t = colunas(3);
+    let extra = colunas(3);
+    let rel = medir_leituras(ops,pesos,k,controle,grupos,t);
+    se repetir_grupo(t,forcar) {
+        medir_leituras(ops,pesos,k,controle,grupos,extra);
+    }
+    registrar_grupo(reg,"leitura_"+texto(k),["reler","manual","projetar"],t,extra);
+    let a = lista_obter(t,0);
+    let c = lista_obter(t,1);
+    let b = lista_obter(t,2);
     let ma = mediana(a);
     let mb = mediana(b);
     let mc = mediana(c);
     retorne rel+"leitura_resumo "+texto(k)+" "+texto(1+1024/k)+" "+f3(ma)+" "+f3(mc)+" "+f3(mb)
         +" "+razao(ma,mb)+" "+razao(mc,mb)+" "+texto(controle)+"\n";
 }
-fn comparar_leituras() -> Texto {
+fn comparar_leituras(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
     let ops = operacoes_grade(64,48);
     let pesos = pesos_leituras();
     retorne "\n[leituras] 1024 retangulos 64x48 | peso fixo por celula | uma leitura inicial\n"
         +"leitura_us intervalo rodada reler manual projetar\n"
         +"leitura_resumo intervalo leituras_pedidas reler_us manual_us projetar_us fator_reler fator_manual soma_controle\n"
-        +ensaio_leituras(ops,pesos,1,12802851)
-        +ensaio_leituras(ops,pesos,8,1610818)
-        +ensaio_leituras(ops,pesos,64,210967)
-        +ensaio_leituras(ops,pesos,1024,24802)
+        +ensaio_leituras(ops,pesos,1,12802851,reg,forcar)
+        +ensaio_leituras(ops,pesos,8,1610818,reg,forcar)
+        +ensaio_leituras(ops,pesos,64,210967,reg,forcar)
+        +ensaio_leituras(ops,pesos,1024,24802,reg,forcar)
         +"projecoes_por_lote=1025 releituras=8211 manuais=28700 celulas_por_metodo=344064\n"
         +"Releitura calcula apenas os instantes pedidos. Projecao calcula a serie inteira e entrega a mesma grade final.\n";
 }

@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.9.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.10.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -154,6 +154,12 @@ As duas transformadas recebem listas de inteiros distintas e não vazias. O prim
 - Com `[2,2,2]`, cada índice é uma máscara de três bits. Por exemplo, a posição 5 acumula os índices 0, 1, 4 e 5. Confira [incidencia.ax](incidencia.ax). O número de elementos dobra a cada novo eixo binário.
 
 O cálculo é modular em 64 bits. A inversão restaura cada padrão de bits, inclusive quando uma soma intermediária ultrapassa a faixa com sinal. Para interpretar uma soma como quantidade física, assegure que o total caiba na faixa desejada.
+
+### Faixas horizontais de uma linha
+
+A partir da 0.10, a seleção automática usa uma rotina nativa para validar faixas e acumular o saldo de escritas. A entrada é uma grade de largura `w` e altura `h`. O custo inicial de diferenciar e recompor as linhas é `2 × (w − 1) × h`. Para cada faixa ativa, subtraia a largura e some 1 se terminar na borda direita ou 2 se terminar antes dela. Um saldo negativo escolhe X. Empates preservam o plano direto. Lotes de pontos mantêm o caminho especializado.
+
+A rotina valida inclusive registros vazios e de delta zero. Se encontrar outra altura ou uma coordenada suspeita, devolve o lote inteiro à validação geral antes da primeira escrita. O [relatório de estabilidade](../README.md#qualidade-das-medições) registra esses tempos em `grade_64x1 auto`.
 
 ### Aplicar um lote de alterações
 

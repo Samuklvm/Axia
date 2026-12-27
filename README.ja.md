@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.10.0-dev** では横方向の帯に対する処理方式の選択が高速になりました。ベンチマークは 69 系列の測定値を確認し、ばらつきが大きいグループを一度だけ再測定します。すべての測定値を保存します。`--confirmar` で全 20 グループを再測定できます。[測定方法と結果](experimentos/EXP-092-medicoes/README.md)
+
 **Core 0.9.0-dev** は L1 検索の方式を選択し、必要に応じて実機で調整できます。Windows と Linux の x64 版と ARM64 版で 2 種類のデータを使って測定したところ、索引作成後の 64 回の検索にかかる時間の中央値は、0.8.1 と比べて 78.16～87.67% 短縮されました。可逆な整数変換と外部の積算エネルギー計の読み取りにも対応しました。[測定結果と適用範囲](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 ベンチマーク](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.1-dev** では、X 方向の差分を選んだ場合に長方形の境界をまとめて処理します。Linux x64 で 64 × 1 の領域を 4 バッチ更新したとき、手法の選択と復元を含む時間の中央値が 73 µs から 47 µs に短縮されました。直接加算は 79 µs でした。CI の Windows x64 では自動選択の中央値が 114 µs から 66 µs に短縮され、新バージョンでは 40 回すべてで直接加算を上回りました。[測定結果と比較条件](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 ベンチマーク](axia/bin/windows-x64/bancada.exe)

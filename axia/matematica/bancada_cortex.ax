@@ -9,11 +9,11 @@ fn executar_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], p: IndiceL1, qs: Lista
     retorne lotes;
 }
 
-fn medir_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, u: Inteiro, controle: Inteiro) -> Texto {
+fn tentativa_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, u: Inteiro, controle: Inteiro, t: Lista[Lista[Inteiro]]) -> Texto {
     let n = lista_tamanho(base);
-    let diretos: Lista[Inteiro] = [];
-    let preparados: Lista[Inteiro] = [];
-    let custos: Lista[Inteiro] = [];
+    let custos = lista_obter(t,0);
+    let diretos = lista_obter(t,1);
+    let preparados = lista_obter(t,2);
     mut rel = "";
     mut bytes = 0;
     mut soma = 0;
@@ -55,7 +55,18 @@ fn medir_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]]
     retorne rel+"l1_resumo "+nome+" "+texto(n)+" "+texto(u)+" "+texto(bytes)+" "+f3(mediana(custos))+" "+f3(direto)+" "+f3(preparado)+" "+razao(direto,preparado)+" "+texto(soma)+"\n";
 }
 
-fn comparar_cortex() -> Texto {
+fn medir_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, u: Inteiro, controle: Inteiro, reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
+    let t = colunas(3);
+    let extra = colunas(3);
+    let rel = tentativa_l1(c,base,qs,nome,u,controle,t);
+    se repetir_grupo(t,forcar) {
+        tentativa_l1(c,base,qs,nome,u,controle,extra);
+    }
+    registrar_grupo(reg,"l1_"+nome,["preparo","direto","preparado"],t,extra);
+    retorne rel;
+}
+
+fn comparar_cortex(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
     let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
     let x = carregar_features("exemplo_l1",n=512);
     let base = c.codificar_static(x);
@@ -69,8 +80,8 @@ fn comparar_cortex() -> Texto {
     retorne "\n[cortex_l1] Q16 R8 | 64 consultas por lote | k=10 | dados i32=65536 bytes i64=131072 bytes\n"
         +"l1_us base rodada preparo direto preparado\n"
         +"l1_resumo base linhas distintas bytes_indice preparo_us direto_us preparado_us fator_busca soma_ids\n"
-        +medir_l1(c,base,qs,"exemplo",384,907981)
-        +medir_l1(c,unicos,qs,"distintas",512,918603)
+        +medir_l1(c,base,qs,"exemplo",384,907981,reg,forcar)
+        +medir_l1(c,unicos,qs,"distintas",512,918603,reg,forcar)
         +"l1_validacao OK | 14 reconstrucoes | 896 consultas conferidas | 8960 IDs\n"
         +"\n[adaptativo_l1] 0=grupos 1=linhas | -1=sem resolucao\n"
         +"l1_plano base inicial escolhido grupos_2xmediana_us linhas_2xmediana_us calibrar_us busca64_us soma_ids\n"

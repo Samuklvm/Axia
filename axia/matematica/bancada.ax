@@ -1,5 +1,6 @@
 // Bancada local, sem rede. Uma rodada curta aquece os dois caminhos.
 // As rodadas seguintes alternam a ordem e usam exatamente as mesmas entradas.
+importar bancada_qualidade;
 importar bancada_grade;
 importar bancada_leituras;
 importar bancada_cortex;
@@ -44,27 +45,6 @@ fn derivadas(n: Inteiro, gerado: Booleano) -> Real {
     }
     retorne soma;
 }
-// O posto e definido pelo numero de tempos menores. Empates ocupam
-// posicoes consecutivas, inclusive os dois centros de uma amostra par.
-fn selecionar(v: Lista[Inteiro], k: Inteiro) -> Inteiro {
-    afirmar(k>=0 && k<lista_tamanho(v),"posto fora da amostra");
-    para x em v {
-        mut abaixo = 0;
-        mut iguais = 0;
-        para y em v {
-            se y<x { abaixo = abaixo+1; }
-            se y==x { iguais = iguais+1; }
-        }
-        se abaixo<=k && k<abaixo+iguais { retorne x; }
-    }
-    falhar("amostra inconsistente");
-    retorne 0;
-}
-fn mediana(v: Lista[Inteiro]) -> Real {
-    let n = lista_tamanho(v);
-    retorne (f64(selecionar(v,(n-1)/2))+selecionar(v,n/2))*0.5;
-}
-fn f3(x: Real) -> Texto { retorne formatar_f64(x,3); }
 fn razao(ref: Real, novo: Real) -> Texto {
     se ref<=0 || novo<=0 { retorne "n/d"; }
     retorne f3(ref/novo);
@@ -104,10 +84,26 @@ fn lote(k: Inteiro, metodo: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
     }
     retorne soma;
 }
-fn comparar_lotes() -> Texto {
+fn medir_lote(k: Inteiro, a: Inteiro, b: Inteiro, amostras: Lista[Lista[Inteiro]]) -> Inteiro {
+    let ordem = [0,1,2,2,1,0,1,2,0,0,2,1,2,0,1,1,0,2];
+    mut soma = -1;
+    para i em intervalo(0,6) {
+        para j em intervalo(0,3) {
+            let metodo = lista_obter(ordem,3*i+j);
+            let ini = sistema.microssegundos();
+            let valor = lote(k,metodo,a,b);
+            let fim = sistema.microssegundos();
+            afirmar(ini>=0 && fim>=ini,"relogio indisponivel");
+            se soma<0 { soma = valor; }
+            afirmar(valor==soma,"metodos com resultados diferentes");
+            lista_adicionar(lista_obter(amostras,metodo),fim-ini);
+        }
+    }
+    retorne soma;
+}
+fn comparar_lotes(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
     mut rel = "\n[passos_fixos] 100000 consultas por lote | 6 ordens | medianas em us\n"
         +"k passos_us salto_us afim_us fator_salto fator_afim vitorias_salto_vs_passos soma\n";
-    let ordem = [0,1,2,2,1,0,1,2,0,0,2,1,2,0,1,1,0,2];
     let distancias = [1,2,4,8,16,32,64,128,256];
     mut primeira = 0;
     para k em distancias {
@@ -122,19 +118,14 @@ fn comparar_lotes() -> Texto {
         let s: Lista[Inteiro] = [];
         let f: Lista[Inteiro] = [];
         let amostras = [p,s,f];
-        mut soma = -1;
+        let soma = medir_lote(k,a,b,amostras);
+        let extra = colunas(3);
+        se repetir_grupo(amostras,forcar) {
+            afirmar(medir_lote(k,a,b,extra)==soma,"soma diferente na repeticao");
+        }
+        registrar_grupo(reg,"lote_"+texto(k),["passos","salto","afim"],amostras,extra);
         mut vitorias = 0;
         para i em intervalo(0,6) {
-            para j em intervalo(0,3) {
-                let metodo = lista_obter(ordem,3*i+j);
-                let ini = sistema.microssegundos();
-                let valor = lote(k,metodo,a,b);
-                let fim = sistema.microssegundos();
-                afirmar(ini>=0 && fim>=ini,"relogio indisponivel");
-                se soma<0 { soma = valor; }
-                afirmar(valor==soma,"metodos com resultados diferentes");
-                lista_adicionar(lista_obter(amostras,metodo),fim-ini);
-            }
             se lista_obter(s,i)<lista_obter(p,i) { vitorias = vitorias+1; }
         }
         let mp = mediana(p);
@@ -210,7 +201,8 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> T
 }
 fn principais() -> Unit {
     let opcoes = argumentos();
-    se lista_tamanho(opcoes)>0 {
+    let forcar = lista_tamanho(opcoes)==1 && lista_obter(opcoes,0)=="--confirmar";
+    se lista_tamanho(opcoes)>0 && !forcar {
         se lista_obter(opcoes,0)=="--energia" {
             let resultado = ler_energia(opcoes);
             let arq = "Axia-energia-"+texto(sistema.pid())+".txt";
@@ -220,12 +212,15 @@ fn principais() -> Unit {
         } senao { carga_cortex(opcoes); }
         retorne;
     }
-    let titulo = "Axia-Core-0.9.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.10.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);
-    let dados: Lista[Lista[Inteiro]] = [];
-    para i em intervalo(0,4) { let v: Lista[Inteiro] = []; lista_adicionar(dados,v); }
+    let linhas: Lista[Texto] = [];
+    let repetidos: Lista[Texto] = [];
+    let pendentes: Lista[Texto] = [];
+    let reg = [linhas,repetidos,pendentes];
+    let dados = colunas(4);
     rodada(0,5000,20000,dados);
     mut rel = titulo+"\n"+cab+"\n";
     para i em intervalo(1,7) {
@@ -233,21 +228,28 @@ fn principais() -> Unit {
         imprimir(linha);
         rel = rel+linha+"\n";
     }
+    let extra = colunas(4);
+    se repetir_grupo(dados,forcar) {
+        para i em intervalo(1,7) { rodada(i,200000,2000000,extra); }
+    }
+    registrar_grupo(reg,"base",["passos","salto","manual","jato"],dados,extra);
     let resumo = resumo_tempos(dados);
     imprimir(resumo);
-    let lotes = comparar_lotes();
+    let lotes = comparar_lotes(reg,forcar);
     imprimir(lotes);
-    let grades = comparar_grades();
+    let grades = comparar_grades(reg,forcar);
     imprimir(grades);
-    let leituras = comparar_leituras();
+    let leituras = comparar_leituras(reg,forcar);
     imprimir(leituras);
-    let cortex = comparar_cortex();
+    let cortex = comparar_cortex(reg,forcar);
     imprimir(cortex);
     let pares = comparar_pares()+"\n[energia] n/d | para medir use --energia arquivo_uj lotes\n";
     imprimir(pares);
+    let qualidade = relatorio_qualidade(reg,forcar);
+    imprimir(qualidade);
     let testes = validar_resultados();
     imprimir(testes);
-    rel = rel+resumo+lotes+grades+leituras+cortex+pares+testes;
+    rel = rel+resumo+lotes+grades+leituras+cortex+pares+qualidade+testes;
     let nome = "Axia-bancada-"+texto(sistema.pid())+".txt";
     afirmar(sistema.criar_dados(nome,rel),"use uma pasta gravavel sem arquivo de mesmo nome");
     imprimir("AXIA-OK",nome);

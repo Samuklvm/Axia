@@ -1,0 +1,8 @@
+# EXP-092 · Critérios antes do ensaio
+
+Comparar A, [Core 0.9.0-dev](https://github.com/Samuklvm/Axia/commit/130af41eb48131e22b74a1c39364603cb6e507a2), com B, 0.10.0-dev, na mesma máquina. Alternar oito processos em ABBA BAAB. O comparativo usa apenas as primeiras rodadas, mesmo se o diagnóstico mandar repetir. Evitar selecionar a melhor tentativa.
+
+1. Manter todos os controles de resultados, validação de coordenadas e desempate. Conferir a escolha do plano de faixas contra a contagem geral de escritas. Testar bordas, dimensões extremas, lotes mistos e inválidos.
+2. Reduzir a mediana das faixas automáticas 64 × 1 em Linux x64. Verificar nas quatro plataformas se a mediana das faixas, dos blocos 64 × 48 ou de uma das duas buscas L1 com índice pronto piora mais de 10%. Se isso ocorrer, investigar e repetir o comparativo completo antes de integrar. Registrar também os demais controles.
+3. Numa série de 6 ou 10 durações, marcar resolução insuficiente se houver zero. Repetir o grupo se o desvio absoluto mediano (MAD) superar 8% da mediana, algum desvio superar 40%, ou a diferença entre as medianas das metades superar 15%. Para cada limite percentual, exigir também diferença superior a 2 µs. A repetição mantém a permutação das alternativas e as mesmas entradas. Limitar a duas tentativas totais por grupo.
+4. Se a segunda amostra continuar irregular, faltar resolução na primeira ou a mediana mudar mais de 10% da inicial e mais de 2 µs, deixar a série inconclusiva. Manter todos os tempos. Verificar o diagnóstico com séries sintéticas e recomputar as decisões a partir dos relatórios por uma implementação independente. A dispersão não identifica qual aplicativo, componente ou evento causou uma pausa.
