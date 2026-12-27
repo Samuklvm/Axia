@@ -210,7 +210,7 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> T
 fn principais() -> Unit {
     let opcoes = argumentos();
     se lista_tamanho(opcoes)>0 { carga_cortex(opcoes); retorne; }
-    let titulo = "Axia-Core-0.8.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.8.1-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);

@@ -1,0 +1,46 @@
+// Verificacao por soma direta sobre cada celula. Nao usa diferencas
+// nem o plano direto como referencia. Repetir sobre grade nao zerada.
+fn conferir(w: Inteiro, h: Inteiro, ops: Lista[Inteiro], exigir_x: Booleano) -> Unit {
+    let copia = ops + [0];
+    let manual = intervalo(0,w*h);
+    let auto = intervalo(0,w*h);
+    para r em intervalo(1,3) {
+        retangulos_via_em(manual,w,ops,1);
+        let plano = retangulos_em(auto,w,ops);
+        se exigir_x { afirmar(plano==1,"esperado plano X"); }
+        para y em intervalo(0,h) {
+            para x em intervalo(0,w) {
+                let k = y*w+x;
+                mut esperado = k;
+                mut i = 0;
+                enquanto i < lista_tamanho(ops) {
+                    se x>=lista_obter(ops,i) && x<lista_obter(ops,i+2)
+                        && y>=lista_obter(ops,i+1) && y<lista_obter(ops,i+3) {
+                        esperado = esperado + r*lista_obter(ops,i+4);
+                    }
+                    i = i+5;
+                }
+                afirmar(lista_obter(manual,k)==esperado,"borda X");
+                afirmar(lista_obter(auto,k)==esperado,"plano automatico");
+            }
+        }
+    }
+    afirmar(ops+[0]==copia,"operacoes alteradas");
+}
+fn principais() {
+    conferir(1,1,[],falso);
+    conferir(1,3,[0,0,1,3,9, 0,2,1,3,-8, 1,3,1,3,7],falso);
+    conferir(7,4,[0,0,6,3,-9223372036854775808, 1,1,7,4,9223372036854775807,
+                    0,4,7,4,5, 7,0,7,4,3, 4,1,6,4,0],falso);
+    // Alternar borda direita e fim interno, com sobreposicao e linhas vazias.
+    para w em [5,7,8,13,32,63,64,65,127,128,129] {
+        let ops: Lista[Inteiro] = [];
+        para i em intervalo(0,84) {
+            let y = i%7;
+            let a = w-i%2;
+            para n em [i%2,y,a,y+1,i%13-5] { lista_adicionar(ops,n); }
+        }
+        conferir(w,7,ops,verdadeiro);
+    }
+    imprimir("AXIA-OK");
+}

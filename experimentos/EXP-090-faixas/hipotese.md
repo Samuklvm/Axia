@@ -1,0 +1,8 @@
+# EXP-090 · Faixas horizontais
+
+Na [bancada Windows x64 da 0.8.0](https://github.com/Samuklvm/Axia/actions/runs/52042243126/job/160913436586), a mediana de quatro lotes de faixas 64 × 1 foi de 125 µs com escrita direta, 136 µs com diferenças em X e 142 µs com seleção automática. Há trabalho a reduzir tanto na execução em X quanto na seleção. A contagem de escritas sozinha não mede esse custo.
+
+1. Manter a escolha do plano de menor número de escritas, o desempate e a validação do lote inteiro antes de qualquer escrita. Exigir zero divergências nas células, nas somas de controle e nos testes de entradas inválidas, inclusive nas bordas e com i64 modular.
+2. Comparar as bancadas 0.8.0-dev (A) e 0.8.1-dev (B) no mesmo computador em ordem ABBA BAAB. São 40 tempos por versão e forma após os aquecimentos. A carga de interesse consiste em quatro lotes de 1.024 retângulos 64 × 1 sobre uma grade 128 × 96. A meta é reduzir a mediana automática de A em pelo menos 15% e superar o direto de B. Verificar separadamente Linux x64 e Windows x64 quando disponível.
+3. Acompanhar pontos, colunas e blocos, além dos métodos diretos. Investigar pioras acima de 10% na mediana automática de outra forma. Relatar também resultados adversos e distinguir medições em máquinas diferentes. Preservar os controles anteriores de leituras, córtex, ciclos e paridade. Os tempos em máquinas compartilhadas não são critérios automáticos de aprovação da CI.
+4. Os tempos são do trabalho inteiro na grade, com seleção, conversão e reconstrução. O teste é discreto, sem treino ou relaxação. Não converter tempo em energia.

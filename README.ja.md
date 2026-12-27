@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.8.1-dev** では、X 方向の差分を選んだ場合に長方形の境界をまとめて処理します。Linux x64 で 64 × 1 の領域を 4 バッチ更新したとき、手法の選択と復元を含む時間の中央値が 73 µs から 47 µs に短縮されました。直接加算は 79 µs でした。CI の Windows x64 では自動選択の中央値が 114 µs から 66 µs に短縮され、新バージョンでは 40 回すべてで直接加算を上回りました。[測定結果と比較条件](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 ベンチマーク](axia/bin/windows-x64/bancada.exe)
+
 **Core 0.8.0-dev** は[従来の L1 検索サンプル](axia_lang/examples/cortex_indice_l1.ax)を変更せずに実行できます。符号化した行は元の順序で復元できます。512 行のうち異なるベクトルが 384 個のとき、索引は 57,368 バイトでした。重複のない場合は連続した i32 行列よりも大きくなります。[測定と適用範囲](experimentos/EXP-089-cortex/conclusao.md) · [Q16 ガイド](axia/matematica/README.md#córtex-q16-e-busca-l1)
 
 **Core 0.7.0-dev** では、長方形の領域を更新するたびに重み付き和を求め、最後のグリッドも同時に取得できます。Linux x64 で 1,025 回分の値を求めたときの所要時間の中央値は、新しい関数で 70.5 µs、同じ式を手書きした場合は 107 µs でした。最初と最後の 2 回だけなら、グリッドを読み直す方法とほぼ同じ速さでした。[サンプル](axia/matematica/projecoes.ax) · [実験結果と適用範囲](experimentos/EXP-088-projecoes/conclusao.md) · [4 環境での実測値](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)

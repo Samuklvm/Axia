@@ -1,4 +1,4 @@
-# Axia Core 0.8.0-dev
+# Axia Core 0.8.1-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
@@ -30,6 +30,8 @@ Cada compilador abaixo gera os quatro alvos. Para conferir qual versão está em
 No Windows, confira o tipo de sistema em Configurações → Sistema → Sobre. No Linux, `uname -m` normalmente mostra `x86_64` para x64 e `aarch64` para ARM64. Use a variante correspondente em todos os caminhos dos exemplos. No Linux, restaure a permissão de execução com `chmod +x` se o descompactador a tiver removido. A compilação cruzada produz um arquivo para executar na plataforma de destino.
 
 ### Bancada portátil
+
+Na 0.8.1, o plano X valida o lote e aplica as bordas em uma única passagem pelos registros já validados. Para conferir a mudança, procure `grade_resumo 64 1` no TXT. Depois das dimensões vêm a quantidade de lotes, o plano, os tempos direto e automático em µs, a razão direto/automático e a soma de controle. Uma razão acima de 1 indica vantagem do automático. A soma esperada é 75759104. [Método e resultados do EXP-090](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-090-faixas).
 
 Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondente ao seu sistema. Ela usa uma thread e não solicita privilégios administrativos. Ao final, procure `Axia-bancada-<PID>.txt` na pasta de trabalho. Não há envio automático. O relatório não identifica o modelo de CPU, a conta nem o nome do computador.
 

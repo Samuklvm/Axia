@@ -1,0 +1,44 @@
+{
+  "git_commit": "6184054f3e4a07d150f8a6432342de03b96fc397",
+  "referencia": "Commit da bancada A. Os hashes identificam A e B.",
+  "timestamp": "2026-12-27T02:16:58+00:00",
+  "tempo_execucao_segundos": 42.14326,
+  "seeds": [],
+  "hardware": {
+    "cpu": "linux-x64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura",
+    "afinidade": [
+      0
+    ]
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.16",
+    "core": {
+      "A": "0.8.0-dev",
+      "B": "0.8.1-dev"
+    }
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "grade": [
+      128,
+      96
+    ],
+    "retangulos": 1024,
+    "aquecimentos": 1,
+    "rodadas": 10,
+    "lotes_por_forma": {
+      "1x1": 16,
+      "64x1": 4,
+      "1x48": 4,
+      "64x48": 1
+    }
+  },
+  "sha256": {
+    "A": "cb15972b43166c3ece9c2bd11d6ce75d70120374834c003dcc7ef639f208dbaa",
+    "B": "4b33be43acb6b103fad7ac5bf03e9fe7a9c19ca1eeeea441402b3cfb6735b80e"
+  },
+  "energia_j": null
+}

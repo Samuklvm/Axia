@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.8.1-dev
+
+O plano X do [Core](../axia/README.md) processa as bordas dos retângulos em lote nas duas arquiteturas. A mudança beneficia o plano forçado e a seleção automática, inclusive na grade final das projeções. Os contratos de validação, desempate e aritmética modular continuam iguais. Para usar a mudança em seus programas, recompile os fontes com o novo Core.
+
+O [EXP-090](../experimentos/EXP-090-faixas/conclusao.md) compara a versão anterior e a nova com a mesma carga. Os [testes](../axia/testes/faixas.ax) verificam cada célula com cálculo independente.
+
 ## Axia Core 0.8.0-dev
 
 O [programa original de busca](../axia_lang/examples/cortex_indice_l1.ax) passou a rodar diretamente no Core. O perfil inclui a codificação Q16 com os pesos do modelo v4 em oito passos, uma busca direta e um índice que agrupa linhas repetidas mantendo suas posições. A linguagem aceita `@ cpu` após a assinatura, rótulos nas chamadas desse perfil e igualdade por conteúdo entre listas de inteiros.
