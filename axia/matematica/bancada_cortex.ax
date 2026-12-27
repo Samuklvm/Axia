@@ -87,7 +87,8 @@ fn comparar_cortex(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
         +"l1_plano base inicial escolhido grupos_2xmediana_us linhas_2xmediana_us calibrar_us busca64_us soma_ids\n"
         +adaptar(c,base,qs,"exemplo")+adaptar(c,unicos,qs,"distintas")
         +"adaptativo_validacao OK | 128 consultas | 1280 IDs por estrategia\n"
-        +comparar_lotes_l1(c,base,unicos,forcar);
+        +comparar_lotes_l1(c,base,unicos,forcar)
+        +comparar_poda(c,base,unicos);
 }
 
 // Duas cargas de trabalho completas e isoladas para medicao externa.

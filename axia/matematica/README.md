@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.11.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.12.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -62,6 +62,27 @@ A saída é `384 57368`. A função `atrator.abrir` seleciona o único perfil di
 - `preparar_indice_l1` cria uma cópia independente de até 1.048.576 vetores de 32 inteiros i32. `restaurar_indice_l1(p)` recupera as linhas codificadas com todas as repetições. `unicos_indice_l1` conta grupos e `bytes_indice_l1` conta o armazenamento do índice, incluindo as tabelas. As consultas ao mesmo índice devem ser sequenciais.
 - Ambas as buscas usam IDs a partir de zero, distância em i64 e ordem crescente do ID em caso de empate. `k` deve estar entre 1 e o número de vetores. `==` e `!=` comparam os valores de duas listas de inteiros.
 - `relatorio("pasta/saida.json",consultas=n)` grava um campo inteiro com o nome indicado, cria no máximo um nível de diretório e substitui o arquivo de saída. O Core omite os metadados do interpretador.
+
+### Poda exata
+
+Após preencher as `k` posições, o Core compara a soma das primeiras 16 diferenças absolutas com a distância do último vizinho da lista ordenada. O restante só pode aumentar essa soma. Em caso de igualdade, o candidato perde porque seu ID é maior. Um limite parcial descartado continua suficiente para descartar cópias posteriores do mesmo vetor. O limite para entrar na lista nunca aumenta.
+
+O caminho especializado é automático em índices com pelo menos 16 linhas quando todas as coordenadas da base e da consulta estão entre −67.108.864 e 67.108.863, inclusive. A maior soma nessa faixa é 4.294.967.264, que cabe em um inteiro **sem sinal** de 32 bits. Os demais casos continuam aceitando toda a faixa i32 e usam 64 bits para a soma. O índice mantém seu tamanho original. O plano continua sendo 0 ou 1.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,16) { lista_adicionar(base,intervalo(i,i+32)); }
+    let p = c.preparar_indice_l1(base);
+    let v = perfil_l1(lista_obter(base,0),p,1,plano_l1(p));
+    afirmar(v==[16,15,272,0],"perfil L1");
+}
+```
+
+`perfil_l1(q,p,k,plano)` devolve uma lista de `k+3` inteiros. Nas três primeiras posições ficam o número de vetores avaliados, o número de cortes e o número de diferenças calculadas. As demais posições trazem os mesmos IDs de `topk_l1_via`. Um vetor recuperado pelo plano de grupos conta apenas na primeira avaliação. Para medir o lote, continue usando `topk_l1_lote_em` com a área de trabalho já preparada.
+
+Veja os [casos de fronteira](../testes/poda.ax) e a [contagem na bancada](bancada_poda.ax).
 
 ### Consultas em lote
 

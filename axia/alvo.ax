@@ -89,7 +89,9 @@ fn emitir_prefixos(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     // Pilha: inicio, fim exclusivo, salto em bytes. Ao menos um i64 valido.
     instr(e,m,"5a5958","e20741f8e10741f8e00741f8");
     // Se o vizinho e imediato, guardar a soma parcial em R8 ou X3.
-    instr(e,m,"4883fa0875154c8b40f84c03004c89004883c0084839c872f1eb33","5f2000f10101005403805ff8040040f96300048b038400f81f0001eb83ffff540f000014");
+    // Em x64 processar quatro valores por volta enquanto cursor+24 < fim.
+    // Fonte de referencia em EXP-094-poda/src/prefixos-x64.s.
+    instr(e,m,"4883fa08754a4c8b40f84c8d49e84c39c873274c03004c89004c0340084c8940084c0340104c8940104c0340184c8940184883c0204c39c872d94839c873444c03004c89004883c0084839c872f1eb33","5f2000f10101005403805ff8040040f96300048b038400f81f0001eb83ffff540f000014");
     // Salto >= 16. Carregar dois vizinhos ja prontos e somar duas pistas.
     instr(e,m,"4989c04929d0f30f6f00f3410f6f08660fd4c1f30f7f004883c0104983c0104c8d48084939c972de","030002cb0000c03d6104c13c0084e14e0004813c042000919f0001eb43ffff54");
     // A cauda so existe quando o numero de elementos e impar.
@@ -153,9 +155,10 @@ fn emitir_plano_linhas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit
 fn emitir_validar32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"59ba08000000486301483b01752d48634108483b4108752348634110483b4110751948634118483b4118750f4883c120ffca75d2b801000000eb0231c0","e10741f8020180d22310c1a82518c1a87fc023eb610100549fc024eb21010054bfc025ebe1000054dfc026eba1000054420400f1a1feff54200080d202000014000080d2");
 }
-// Apenas depois da validacao, copiar as 32 metades baixas para 128 bytes.
+// EXP-094. Compactar e sinalizar se os bits 26 a 31 de algum valor diferem.
+// Na faixa de 27 bits com sinal, os cinco bits altos de x XOR (x << 1) sao zero.
 fn emitir_compactar32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
-    instr(e,m,"5a59b808000000f30f6f01f30f6f49100fc6c188f30f7f024883c1204883c210ffc875e3","e10741f8e00741f8020180d20004c1ac0218814e2204813c420400f181ffff54");
+    instr(e,m,"5a59660fefdbb808000000f30f6f01f30f6f49100fc6c188f30f7f02660f6fd0660f72f201660fefd0660febda4883c1204883c210ffc875d2660f72d31b660fefc0660f76c30f50c083f00f","e10741f8e00741f803e4006f020180d20004c1ac0218814e2204813c4054214f001c226e631ca04e420400f121ffff546304256f63a8b06e6000261e");
 }
 // Dois vetores compactos i32. Duas voltas de 16 coordenadas.
 // A comparacao com sinal precede a subtracao modular. Alargar os modulos
@@ -166,6 +169,22 @@ fn emitir_distancia32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit 
         instr(e,m,"f30f6f02f30f6f09660f6fd9660f66d8660ffac1660fefc3660ffac3660f6fd0660f62c4660f6ad4660fd4c2660fd4e84883c2104883c110","2004c13c0104c13c0274a14e4568a06e");
     }
     instr(e,m,"ffc80f8518ffffff660f6fc5660f73d808660fd4c566480f7ec0","420400f1e1fdff54a0b8f15e0000669e");
+}
+
+// Busca com corte exato. Fontes em EXP-094-poda/src/poda-*.s.
+fn emitir_poda_l1(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // Argumentos e indice
+    instr(e,m,"5a41585841595e5f5341544155415641574c8b1e4c8b761031db4531d24531ed4531ff49bce1ffffff1f0000004c395e08740f85c075054a8d5cde184883c618eb0231f6","e20741f8e30741f8e00741f8e40741f8e60741f8e10741f8c91440a9cc0840f9070080d2080080d20b0080d20d0080d20a0480d24a7d60d34a7d00d1bf0009eba0000054c6600091800000b5c70c098b02000014060080d2");
+    // ID e grupo
+    instr(e,m,"4489d14885f67415428b0c964885db740c4c39e90f827601000049ffc5","ee0308aac60000b4ce7868b8870000b4df010beb430400546b050091");
+    // Duas metades com limite intermediario
+    instr(e,m,"4889c848c1e0074c01f0660fefedf30f6f07f30f6f08660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4710f30f6f4810660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4720f30f6f4820660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4730f30f6f4830660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8660f70c54e660ffec5660f70c8b1660ffec166480f6ec8660f7ec04c39e00f83a900000066480f7ec8f30f6f4740f30f6f4840660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4750f30f6f4850660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4760f30f6f4860660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4770f30f6f4870660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8660f70c54e660ffec5660f70c8b1660ffec1660f7ec0eb03","8f1d0e8b04e4006f05e4006f200440ade20d40ad047ca24e257ca34e200441ade20d41ad047ca24e257ca34e8084a54e00b8b14e0000261e1f000aeba2010054200442ade20d42ad047ca24e257ca34e200443ade20d43ad047ca24e257ca34e8084a54e00b8b14e0000261e02000014");
+    // Corte e memoria de grupos
+    instr(e,m,"49ffc74885db740a488904cbeb04488b04cb","ad050091870000b4e0782ef802000014e0786ef8");
+    // Insercao estavel
+    instr(e,m,"4c39e0734b4c89d14c39c97204498d49ff4885c97424483b44caf8731df30f7e44caf8f3410f7e4cc8f8660fd604ca66410fd60cc848ffc9ebd7488904ca4d8914c8498d4a014c39c972054e8b64caf8","1f000aeb82020054850400d11f0104eb0531859a450100b4ae0400d14f786ef81f000febc200005470786ef84f7825f8707825f8e5030eaaf7ffff17407825f8687825f8850400d11f0105eb430000544a7865f8");
+    // Proximo ID e retorno
+    instr(e,m,"49ffc24d39da0f8210feffff4c89f8415f415e415d415c5b","080500911f0109eb23f8ff54e0030daa");
 }
 
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
@@ -181,6 +200,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
     senao se nome == "__cabe_i32x32" && args == "i" { emitir_validar32(e,m); }
     senao se nome == "__compactar_i32x32" && args == "ii" { emitir_compactar32(e,m); }
+    senao se nome == "__poda32" && args == "iiiiii" { emitir_poda_l1(e,m); }
     senao se nome == "__distancia32" && args == "ii" { emitir_distancia32(e,m); }
     senao se nome == "__abs_dif" && args == "i" { instr(e,m,"584889c148f7d8480f48c1","e00741f81f0000f1005480da"); }
     senao se nome == "__s32" && args == "i" { instr(e,m,"58486300","e00741f8000080b9"); }

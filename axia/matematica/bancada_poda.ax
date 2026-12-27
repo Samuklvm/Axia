@@ -1,0 +1,37 @@
+// Essa contagem ocorre fora das janelas de tempo. Repetir a carga
+// de 64 perguntas diferentes de bancada_lotes, sem reutilizar respostas.
+fn contar_poda(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]], nome: Texto, n: Inteiro, k: Inteiro) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let plano = plano_l1(p);
+    mut candidatos = 0;
+    mut cortes = 0;
+    mut lidas = 0;
+    mut controle = 0;
+    para i em intervalo(0,n) {
+        let q = lista_obter(unicos,i);
+        let v = perfil_l1(q,p,k,plano);
+        let ref = referencia_l1_bruta(q,base,k);
+        afirmar(lista_tamanho(v)==k+3,"perfil de busca");
+        candidatos = candidatos+lista_obter(v,0);
+        cortes = cortes+lista_obter(v,1);
+        lidas = lidas+lista_obter(v,2);
+        para j em intervalo(0,k) {
+            let id = lista_obter(v,3+j);
+            afirmar(id==lista_obter(ref,j),"ID no perfil");
+            controle = controle+(j+1)*id;
+        }
+    }
+    afirmar(candidatos*32-lidas==cortes*16,"coordenadas omitidas");
+    se k==lista_tamanho(base) { afirmar(cortes==0,"corte antes de preencher k"); }
+    retorne "poda_l1 "+nome+" "+texto(n)+" "+texto(k)+" "+texto(plano)+" "+texto(candidatos)
+        +" "+texto(cortes)+" "+texto(lidas)+" "+texto(cortes*16)+" "+texto(controle)+"\n";
+}
+
+fn comparar_poda(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]]) -> Texto {
+    retorne "\n[poda_l1] contagem fora do cronometro | 32 coordenadas por vetor\n"
+        +"poda_l1 base consultas k plano vetores cortes coordenadas_calculadas coordenadas_omitidas soma_ids\n"
+        +contar_poda(c,base,unicos,"exemplo",64,10)
+        +contar_poda(c,unicos,unicos,"distintas",64,10)
+        +contar_poda(c,unicos,unicos,"completa",1,512)
+        +"poda_validacao OK | 1792 IDs conferidos\n";
+}
