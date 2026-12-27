@@ -27,6 +27,10 @@ O relatório de trabalho usa as primeiras 64 consultas distintas da bancada da 0
 
 A execução cronometrada mantém os dois perfis da 0.11 com 64 ou 8 consultas distintas em 64. O comparador alterna oito processos na ordem A B B A B A A B. Usa as primeiras tentativas com todos os picos, mantendo em `lotes.csv` as repetições e os alertas das duas versões. A comparação de lotes entre versões usa a coluna `lote_us`. No TXT de uma única versão, o fator de `lote_l1_resumo` compara as chamadas individuais com o lote daquela mesma versão.
 
+## Controle das grades
+
+A primeira revisão melhorou a busca e aumentou o tempo da grade 64 × 1 em Linux x64. A rotina de grade tinha as mesmas instruções em outro deslocamento. Isso motivou um ensaio específico, sem assumir a causa da diferença. A segunda revisão agrupa quatro adições consecutivas na [recomposição dos prefixos x64](src/prefixos-x64.s). A soma continua seguindo a ordem original. A verificação de fim precede cada bloco e uma cauda escalar trata de zero a três elementos. Para saltos maiores, o percurso de duas pistas permanece idêntico. O teste [faixas.ax](../../axia/testes/faixas.ax) inclui todas as larguras de 1 a 18 e confere cada célula.
+
 ## Reprodução
 
 Na raiz, use Python 3.9 ou posterior para a conferência. A referência NumPy do modelo reaproveita o EXP-089. O comparador confere os hashes dos executáveis e exige uma pasta nova. Baixe a [bancada 0.11](https://github.com/Samuklvm/Axia/tree/9d60e424efa5e52a5ebf9a8d191557347b6ae7d2/axia/bin) para a mesma plataforma.

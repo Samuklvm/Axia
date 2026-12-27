@@ -19,6 +19,8 @@ As buscas preparadas passaram a testar um limite inferior para eliminar candidat
 
 A nova operação [`perfil_l1`](../axia/matematica/README.md#poda-exata) retorna os contadores seguidos dos IDs. A [bancada](../experimentos/EXP-094-poda/README.md) separa a contagem do tempo medido e inclui um controle em que todos os vizinhos precisam ser retornados.
 
+A recomposição de prefixos contíguos em x64 passa a tratar quatro entradas por iteração. Os testes verificam as sobras de uma, duas e três entradas e a inversão completa das grades.
+
 ## Axia Core 0.11.0-dev
 
 O índice L1 valida as 32 coordenadas antes de compactá-las. A busca compacta cada consulta uma vez e preserva a distância em 64 bits, os IDs originais e a ordem dos empates. Recompile o programa para usar essas mudanças.

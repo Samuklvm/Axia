@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.12.0-dev** pode encerrar uma distância L1 após 16 das 32 coordenadas, inclusive quando todas as consultas são diferentes. A bancada registra o trabalho evitado e verifica cada ID. [Como usar](axia/matematica/README.md#poda-exata) · [EXP-094](experimentos/EXP-094-poda/README.md)
+O **Axia Core 0.12.0-dev** pode encerrar uma distância L1 após 16 das 32 coordenadas, inclusive quando todas as consultas são diferentes. A bancada registra o trabalho evitado e verifica cada ID. A recomposição de grades em x64 agora trata quatro valores por iteração. [Como usar](axia/matematica/README.md#poda-exata) · [EXP-094](experimentos/EXP-094-poda/README.md)
 
 O **Axia Core 0.11.0-dev** prepara o índice L1 com vetores compactos e permite consultar em lote com memória reutilizável. A nova seção `[lotes_l1]` compara 64 consultas distintas com 8 repetidas em ciclos e confere todos os IDs. Na CI, o preparo do índice levou de 50,70% a 69,92% menos tempo que na 0.10. Com 8 consultas distintas em 64, o lote levou de 84,93% a 86,10% menos tempo que as chamadas individuais da própria 0.11. Sem repetições, a diferença ficou abaixo de 1% nos quatro executores. [Como usar](axia/matematica/README.md#consultas-em-lote) · [EXP-093](experimentos/EXP-093-lotes/conclusao.md)
 

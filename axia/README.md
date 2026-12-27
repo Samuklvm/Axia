@@ -6,7 +6,7 @@ Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
 
-A 0.12 permite [interromper distâncias L1](matematica/README.md#poda-exata) quando a soma parcial já exclui o candidato. O teste independe da repetição de consultas. O bloco `[poda_l1]` do TXT registra os cortes fora das medições de tempo.
+A 0.12 permite [interromper distâncias L1](matematica/README.md#poda-exata) quando a soma parcial já exclui o candidato. O teste independe da repetição de consultas. O bloco `[poda_l1]` do TXT registra os cortes fora das medições de tempo. Em x64, o Core também recompõe quatro prefixos contíguos por volta de laço nas grades.
 
 Na 0.11, a consulta ao índice L1 é compactada uma vez. Para consultar vários vetores, use [`topk_l1_lote_em`](matematica/README.md#consultas-em-lote) com uma saída e uma área de trabalho reutilizáveis. A [bancada de lotes](matematica/bancada_lotes.ax) compara cada ID com a busca direta. [Resultados do EXP-093](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-093-lotes).
 

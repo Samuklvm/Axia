@@ -26,7 +26,7 @@ HASHES = {
     ],
     "linux-x64": [
         "5d5acef0cfa2e812b3aa2b4bb53c9e8ab4c65fd9b834a999d6ab16258c610e19",
-        "bebd56c81fe9ea70a6ccc20954380dda2fb60bc5be9b5c4728351175fdad88e5"
+        "acd89abab1275fc61a7a67aaf7a64c5abe421dbc5272aef7d2ee6ff8514123ec"
     ],
     "windows-arm64": [
         "cb61c739466f9c433f5f8b15dfa6799619577d5f4c0000265650108a4dffa139",
@@ -34,7 +34,7 @@ HASHES = {
     ],
     "windows-x64": [
         "f030487682bad4b0be217e1d3ca11934b66b17cfdd5c4af82ea3c597947c3b3a",
-        "fabdbae774d119e11a525111d395b92622b7295fdb8a79da30c9ec688c1a20b5"
+        "4cb95e59f12f65331b6e1336cfba40f715cae0c8e8b53809d9c02f8318bea803"
     ]
 }
 PASTA = Path(__file__).resolve().parent

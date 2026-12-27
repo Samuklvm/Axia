@@ -89,7 +89,9 @@ fn emitir_prefixos(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     // Pilha: inicio, fim exclusivo, salto em bytes. Ao menos um i64 valido.
     instr(e,m,"5a5958","e20741f8e10741f8e00741f8");
     // Se o vizinho e imediato, guardar a soma parcial em R8 ou X3.
-    instr(e,m,"4883fa0875154c8b40f84c03004c89004883c0084839c872f1eb33","5f2000f10101005403805ff8040040f96300048b038400f81f0001eb83ffff540f000014");
+    // Em x64 processar quatro valores por volta enquanto cursor+24 < fim.
+    // Fonte de referencia em EXP-094-poda/src/prefixos-x64.s.
+    instr(e,m,"4883fa08754a4c8b40f84c8d49e84c39c873274c03004c89004c0340084c8940084c0340104c8940104c0340184c8940184883c0204c39c872d94839c873444c03004c89004883c0084839c872f1eb33","5f2000f10101005403805ff8040040f96300048b038400f81f0001eb83ffff540f000014");
     // Salto >= 16. Carregar dois vizinhos ja prontos e somar duas pistas.
     instr(e,m,"4989c04929d0f30f6f00f3410f6f08660fd4c1f30f7f004883c0104983c0104c8d48084939c972de","030002cb0000c03d6104c13c0084e14e0004813c042000919f0001eb43ffff54");
     // A cauda so existe quando o numero de elementos e impar.
