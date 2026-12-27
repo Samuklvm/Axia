@@ -201,6 +201,33 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
+      - name: Obter referência ARM64 do EXP-091
+        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
+        uses: actions/checkout@v4
+        with:
+          ref: dd82a5a6907ea3ad9d1d51ff1581e2c5b32061dc
+          persist-credentials: false
+          path: referencia-081
+          sparse-checkout: |
+            axia/bin/linux-arm64
+            axia/bin/windows-arm64
+      - name: Medir busca L1 e grades nativas no ARM64
+        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $py = if ($IsWindows) { 'python' } else { 'python3' }
+          $bin = if ($IsWindows) { 'axia/bin/windows-arm64/bancada.exe' } else { 'axia/bin/linux-arm64/bancada' }
+          & $py -B experimentos/EXP-091-adaptativo/src/comparar.py "referencia-081/$bin" "$bin" medicao-091
+      - name: Guardar medições ARM64 do EXP-091
+        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EXP-091-${{ matrix.os }}
+          path: medicao-091
+          if-no-files-found: error
+
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:
@@ -221,24 +248,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Obter referência do EXP-091
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        uses: actions/checkout@v4
-        with:
-          ref: dd82a5a6907ea3ad9d1d51ff1581e2c5b32061dc
-          persist-credentials: false
-          path: referencia-081
-          sparse-checkout: axia/bin/windows-x64
-      - name: Medir busca L1 e grades no Windows x64
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        run: python -B experimentos/EXP-091-adaptativo/src/comparar.py referencia-081/axia/bin/windows-x64/bancada.exe axia/bin/windows-x64/bancada.exe medicao-091
-      - name: Guardar medições do EXP-091
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-091-windows-x64
-          path: medicao-091
-          if-no-files-found: error
       - name: Dependências apenas da validação legada
         run: python -m pip install numpy==2.3.5 ziglang==0.17.1
       - name: Comparar resultados com oráculo independente

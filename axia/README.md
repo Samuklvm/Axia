@@ -49,8 +49,6 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
 
-### Cargas para medição externa
-
 ### Medir energia
 
 O teste comum deixa a energia como `n/d`. Para registrar energia é necessário um **contador acumulado em microjoules** em um arquivo legível. No Linux, um caminho de zona pode terminar em `energy_uj`. No Windows, use um medidor externo que atualize o arquivo durante a execução. Confira a unidade e a zona medida. Uma potência em watts ou um valor fixo não serve.
@@ -66,6 +64,8 @@ O teste comum deixa a energia como `n/d`. Para registrar energia é necessário 
 Substitua o caminho pelo do medidor. O contador deve fornecer de 1 a 19 dígitos ASCII, entre zero e o máximo de i64, com LF ou CRLF opcional. `sistema.contador_uj(caminho)` devolve −1 se a leitura falhar. As oito janelas alternam busca direta e indexada. Cada janela inclui 1 a 2.048 lotes de 64 consultas, com a construção do índice uma vez na opção indexada. A codificação e o aquecimento ficam fora. O TXT `Axia-energia-<PID>.txt` registra contagens iniciais e finais, duração, trabalho, variação em µJ e consultas por joule. Uma leitura ausente, inválida, parada ou em queda produz `n/d`.
 
 Use janelas longas em relação à frequência de atualização do sensor e curtas em relação ao período de volta do contador. Duas leituras não detectam todas as voltas. A zona inclui outros consumidores. Controle o trabalho em segundo plano e compare apenas a mesma zona e carga. [Método e dados](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-091-adaptativo).
+
+### Cargas para medição externa
 
 Sem argumentos, a bancada continua produzindo o TXT habitual. Para medir a tarefa inteira com instrumentação externa, rode a mesma quantidade de lotes em cada método. Por exemplo, no Windows x64, a partir da pasta `axia`, execute `.\bin\windows-x64\bancada.exe --carga direta 128` e depois `.\bin\windows-x64\bancada.exe --carga indice 128`. Use de 1 a 2.048 lotes. Cada comando imprime `carga_l1`, método, lotes, consultas, soma de controle e microssegundos internos. O programa prepara as entradas e verifica os resultados. O modo `indice` constrói o índice uma vez. Estes comandos não criam TXT nem leem sensores.
 
