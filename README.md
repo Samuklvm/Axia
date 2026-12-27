@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.8.1-dev** aplica em lote as bordas dos retângulos quando o seletor escolhe diferenças em X. Em Linux x64, a mediana para quatro lotes de faixas 64 × 1 caiu de 73 para 47 µs. A soma direta levou 79 µs. A escolha do plano e a reconstrução da grade entram no tempo. [Resultados e controles do EXP-090](experimentos/EXP-090-faixas/conclusao.md) · [Bancada para Windows x64](axia/bin/windows-x64/bancada.exe)
+O **Axia Core 0.8.1-dev** aplica em lote as bordas dos retângulos quando o seletor escolhe diferenças em X. Em Linux x64, a mediana para quatro lotes de faixas 64 × 1 caiu de 73 para 47 µs. A soma direta levou 79 µs. No Windows x64 da CI, o automático passou de 114 para 66 µs e venceu o direto em todas as 40 rodadas da nova versão. A escolha do plano e a reconstrução da grade entram no tempo. [Resultados e controles do EXP-090](experimentos/EXP-090-faixas/conclusao.md) · [Bancada para Windows x64](axia/bin/windows-x64/bancada.exe)
 
 O **Axia Core 0.8.0-dev** já executa o [exemplo original de busca L1](axia_lang/examples/cortex_indice_l1.ax) sem alterar o fonte. O índice conserva os IDs e permite recuperar todas as linhas codificadas, na ordem original. Com 384 vetores distintos em 512 linhas, ocupou 57.368 bytes. Sem repetições, ocupou mais que uma matriz i32. O [EXP-089](experimentos/EXP-089-cortex/conclusao.md) registra as duas situações e separa tempo de busca, preparo e energia por tarefa. [Guia do perfil Q16](axia/matematica/README.md#córtex-q16-e-busca-l1).
 
@@ -164,7 +164,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
-| **`EXP-090`** | Core `0.8.1-dev` | Faixas horizontais | Quatro lotes de 64 × 1 em 47 µs contra 73 µs na 0.8.0 em Linux x64. | [Ensaio alternado](experimentos/EXP-090-faixas/conclusao.md) |
+| **`EXP-090`** | Core `0.8.1-dev` | Faixas horizontais | Tempo de faixas 64 × 1 caiu 42,1% no Windows x64 e 35,6% no Linux x64. | [Ensaio alternado](experimentos/EXP-090-faixas/conclusao.md) |
 | **`EXP-089`** | Core `0.8.0-dev` | Córtex Q16 e índice L1 | 16.384 coordenadas restauradas e 1.920 IDs conferidos. O programa original roda sem carregar a DLL. | [Controles e limites](experimentos/EXP-089-cortex/conclusao.md) |
 | **`EXP-088`** | Core `0.7.0-dev` | Leituras ponderadas e operações vetoriais | Com o mesmo programa de blocos de 64 × 48, a mediana do plano automático caiu de 94 para 28 µs em Linux x64. | [Medições e limites](experimentos/EXP-088-projecoes/conclusao.md) |
 | **`EXP-087`** | Core `0.6.0-dev` | Atualizações retangulares e inversão de Möbius | 2.703.360 valores conferidos por execução. O seletor compara escritas na grade e inclui o custo de reconstrução. | [Medições e limites](experimentos/EXP-087-incidencia/conclusao.md) |

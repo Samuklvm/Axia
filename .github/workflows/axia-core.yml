@@ -136,8 +136,8 @@ jobs:
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
           foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas') {
-            Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
-            $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
+            Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
+            $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
           foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao', 'incidencia', 'projecoes') {
@@ -211,24 +211,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Obter a referência imutável do EXP-090
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
-        uses: actions/checkout@v4
-        with:
-          ref: 6184054f3e4a07d150f8a6432342de03b96fc397
-          persist-credentials: false
-          path: referencia-080
-          sparse-checkout: axia/bin/windows-x64
-      - name: Medir A e B no mesmo Windows x64
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
-        run: python -B experimentos/EXP-090-faixas/src/comparar.py referencia-080/axia/bin/windows-x64/bancada.exe axia/bin/windows-x64/bancada.exe medicao-090
-      - name: Guardar medições do EXP-090
-        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-090-windows-x64
-          path: medicao-090
-          if-no-files-found: error
       - name: Dependências apenas da validação legada
         run: python -m pip install numpy==2.3.5 ziglang==0.17.1
       - name: Comparar resultados com oráculo independente
