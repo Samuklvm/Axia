@@ -1,10 +1,12 @@
-# Axia Core 0.8.1-dev
+# Axia Core 0.9.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+O [guia da 0.9](matematica/README.md#escolher-e-calibrar-a-busca) mostra como comparar os planos L1 no computador que vai executar o programa. A seleção inicial usa as repetições da base. A calibração é opcional e tem custo próprio. Recompile o programa para aproveitar a nova busca.
 
 ## Matemática nativa
 
@@ -41,11 +43,29 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 - `[grades]` compara pontos, faixas horizontais, faixas verticais e blocos em uma grade de 128 × 96. Em `grade_us`, as cinco colunas de tempo são direto, X, Y, XY e automático. Em `grade_resumo`, o fator é a mediana direta dividida pela automática na mesma forma. O número de lotes varia entre formas. O controle soma a grade automática após o aquecimento. A bancada confere todas as 12.288 células depois de cada uma das 220 execuções, antes de gravar o relatório.
 - `[leituras]` compara três formas de acompanhar uma soma ponderada. Em `leitura_resumo`, o intervalo é o número de alterações por leitura. Com intervalo 1, os três métodos entregam 1.025 valores. Com intervalo 1.024, a releitura calcula só o início e o fim. Os dois outros métodos calculam a série inteira. `fator_reler` e `fator_manual` dividem a mediana de cada controle pela mediana de `projetar_em`. A [bancada](matematica/bancada_leituras.ax) confere as leituras e as grades finais.
 - `[cortex_l1]` confere 896 buscas e 14 reconstruções. As colunas de `l1_resumo` são base, linhas, linhas distintas, bytes do índice, mediana do preparo, mediana direta, mediana preparada, razão direta/preparada e soma de controle. Os tempos estão em µs por lote de 64 consultas. O controle `distintas` remove repetições da base.
+- `[adaptativo_l1]` registra planos inicial e escolhido, o dobro da mediana em µs para grupos e linhas, a duração da calibração, o tempo de 64 consultas após a escolha e a soma de controle. O plano 0 reutiliza distâncias por grupo. O 1 visita as linhas. O bloco `[cortex_l1]` anterior mede a seleção inicial, sem cobrar a calibração.
+- `[pares_reversiveis]` transforma e restaura uma lista ímpar de 4.097 inteiros. [Fórmula e limites](matematica/README.md#pares-reversíveis).
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
 
 ### Cargas para medição externa
+
+### Medir energia
+
+O teste comum deixa a energia como `n/d`. Para registrar energia é necessário um **contador acumulado em microjoules** em um arquivo legível. No Linux, um caminho de zona pode terminar em `energy_uj`. No Windows, use um medidor externo que atualize o arquivo durante a execução. Confira a unidade e a zona medida. Uma potência em watts ou um valor fixo não serve.
+
+```powershell
+.\bin\windows-x64\bancada.exe --energia "C:\medidor\energy_uj" 128
+```
+
+```sh
+./bin/linux-x64/bancada --energia /caminho/da/zona/energy_uj 128
+```
+
+Substitua o caminho pelo do medidor. O contador deve fornecer de 1 a 19 dígitos ASCII, entre zero e o máximo de i64, com LF ou CRLF opcional. `sistema.contador_uj(caminho)` devolve −1 se a leitura falhar. As oito janelas alternam busca direta e indexada. Cada janela inclui 1 a 2.048 lotes de 64 consultas, com a construção do índice uma vez na opção indexada. A codificação e o aquecimento ficam fora. O TXT `Axia-energia-<PID>.txt` registra contagens iniciais e finais, duração, trabalho, variação em µJ e consultas por joule. Uma leitura ausente, inválida, parada ou em queda produz `n/d`.
+
+Use janelas longas em relação à frequência de atualização do sensor e curtas em relação ao período de volta do contador. Duas leituras não detectam todas as voltas. A zona inclui outros consumidores. Controle o trabalho em segundo plano e compare apenas a mesma zona e carga. [Método e dados](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-091-adaptativo).
 
 Sem argumentos, a bancada continua produzindo o TXT habitual. Para medir a tarefa inteira com instrumentação externa, rode a mesma quantidade de lotes em cada método. Por exemplo, no Windows x64, a partir da pasta `axia`, execute `.\bin\windows-x64\bancada.exe --carga direta 128` e depois `.\bin\windows-x64\bancada.exe --carga indice 128`. Use de 1 a 2.048 lotes. Cada comando imprime `carga_l1`, método, lotes, consultas, soma de controle e microssegundos internos. O programa prepara as entradas e verifica os resultados. O modo `indice` constrói o índice uma vez. Estes comandos não criam TXT nem leem sensores.
 
@@ -152,6 +172,7 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [rt/cortex.ax](rt/cortex.ax) · [rt/modelo_v4.ax](rt/modelo_v4.ax) | Codificação Q16 R8 e constantes do perfil |
 | [rt/amostras.ax](rt/amostras.ax) · [rt/indice_l1.ax](rt/indice_l1.ax) | Entradas sintéticas, consultas, reconstrução e vizinhos L1 |
 | [rt/projecoes.ax](rt/projecoes.ax) | Produto interno e histórico de leituras ponderadas |
+| [rt/pares.ax](rt/pares.ax) | Levantamento reversível sobre pares de inteiros e reconstrução |
 | [rt/incidencia.ax](rt/incidencia.ax) | Transformadas inteiras e seleção de planos para lotes de retângulos |
 | [orbitas.ax](orbitas.ax) | Refinamento de classes, verificação de quocientes e índice de ciclos |
 | [saltos.ax](saltos.ax) | Verificação da regra afim, índice de coeficientes e código nativo para saltos fixos e variáveis |

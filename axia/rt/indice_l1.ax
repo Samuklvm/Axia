@@ -44,6 +44,10 @@ fn __preparar_l1(modelo: Inteiro, base: Inteiro) -> Inteiro {
         let x = __ld(__ld(__ld(base+16)+__u32(rep+i*4)*8)+16);
         para j em intervalo(0,32) { __w32(dados+i*128+j*4,__ld(x+j*8)); }
     }
+    // O primeiro balde fica livre depois da construcao (n >= 1).
+    // Quando nao ha duplicatas a ordem dos grupos ja e a ordem dos IDs.
+    __w32(balde,0);
+    se n==u { __w32(balde,1); }
     retorne p;
 }
 fn __bytes_l1(p: Inteiro) -> Inteiro { retorne 24+16*__ld(p)+128*__ld(p+8); }
@@ -77,33 +81,124 @@ fn __inserir_l1(ids: Inteiro, d: Inteiro, k: Inteiro, i: Inteiro, valor: Inteiro
     __st(d+j*8,valor);
     __st(ids+j*8,i);
 }
-fn __distancia_l1(q: Inteiro, x: Inteiro) -> Inteiro {
-    mut total = 0;
-    para j em intervalo(0,32) {
-        let dif = __ld(q+j*8)-__s32(x+j*4);
-        total = total+__abs_dif(dif);
-    }
-    retorne total;
-}
-fn __top_l1(modelo: Inteiro, consulta: Inteiro, p: Inteiro, k: Inteiro) -> Inteiro {
+fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p)); }
+
+// A lista ordenada e reconstruida a cada consulta. Ate preencher k,
+// inserir mesmo em empate. Depois disso, o ID corrente perde os empates.
+fn __buscar_l1(q: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Unit {
     let n = __ld(p);
-    __validar_k(k,n);
-    let q = __vetor32(consulta,-2147483648,2147483647);
     let u = __ld(p+8);
     let dados = __ld(p+16);
-    // As duas ultimas tabelas da construcao agora reservam espaco para
-    // n distancias i64. Consultas ao mesmo indice sao sequenciais.
-    let t = p+24+n*8;
-    para i em intervalo(0,u) {
-        __st(t+i*8,__distancia_l1(q,dados+i*128));
+    let ultima = dist+(k-1)*8;
+    // Acima da maior distancia possivel. Nao ler vagas ainda nao preenchidas.
+    mut corte = 137438953441;
+    se plano==0 {
+        // As duas ultimas tabelas da construcao comportam n distancias.
+        // Consultas ao mesmo indice sao sequenciais.
+        let t = p+24+n*8;
+        para i em intervalo(0,u) {
+            __st(t+i*8,__distancia32(q,dados+i*128));
+        }
+        para i em intervalo(0,n) {
+            let d = __ld(t+__u32(p+24+i*4)*8);
+            se d<corte {
+                __inserir_l1(ids,dist,k,i,d);
+                se i>=k-1 { corte = __ld(ultima); }
+            }
+        }
+    } senao {
+        para i em intervalo(0,n) {
+            mut j = i;
+            se u!=n { j = __u32(p+24+i*4); }
+            let d = __distancia32(q,dados+j*128);
+            se d<corte {
+                __inserir_l1(ids,dist,k,i,d);
+                se i>=k-1 { corte = __ld(ultima); }
+            }
+        }
     }
+}
+fn __via_l1(consulta: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro) -> Inteiro {
+    __validar_k(k,__ld(p));
+    se plano<0 || plano>1 { __erro(__ptr("plano L1 fora de 0 a 1")); }
+    let q = __vetor32(consulta,-2147483648,2147483647);
     let resp = __faixa(0,k);
-    let ids = __ld(resp+16);
-    let dist = __alocar(k*8);
-    para i em intervalo(0,n) {
-        __inserir_l1(ids,dist,k,i,__ld(t+__u32(p+24+i*4)*8));
-    }
+    __buscar_l1(q,p,k,plano,__ld(resp+16),__alocar(k*8));
     retorne resp;
+}
+fn __top_l1(modelo: Inteiro, consulta: Inteiro, p: Inteiro, k: Inteiro) -> Inteiro {
+    retorne __via_l1(consulta,p,k,__plano_l1(p));
+}
+
+// Somar apenas os dois tempos centrais das quatro repeticoes.
+// Guardar o dobro da mediana permite comparar sem perder meio us.
+fn __centro_l1(t: Inteiro) -> Inteiro {
+    mut menor = __ld(t);
+    mut maior = menor;
+    mut total = menor;
+    para i em intervalo(1,4) {
+        let v = __ld(t+8*i);
+        se v<menor { menor = v; }
+        se v>maior { maior = v; }
+        total = total+v;
+    }
+    retorne total-menor-maior;
+}
+
+// Amostrar ate oito consultas distribuidas pelo lote. Os dois planos usam
+// as mesmas entradas e o mesmo espaco de trabalho. ABBA BAAB apos aquecer.
+fn __calibrar_l1(p: Inteiro, qs: Inteiro, k: Inteiro) -> Inteiro {
+    __validar_k(k,__ld(p));
+    let n = __ld(qs);
+    se n==0 { __erro(__ptr("calibracao sem consultas")); }
+    mut m = n;
+    se m>8 { m = 8; }
+    let amostra = __alocar(m*8);
+    mut j = 0;
+    mut proxima = 0;
+    para i em intervalo(0,n) {
+        let v = __ld(__ld(qs+16)+i*8);
+        let q = __vetor32(v,-2147483648,2147483647);
+        se i==proxima {
+            __st(amostra+j*8,q);
+            j = j+1;
+            se m>1 { proxima = j*(n-1)/(m-1); }
+        }
+    }
+    let ids = __alocar(k*8);
+    let dist = __alocar(k*8);
+    let tempos = __alocar(64);
+    mut g = 0;
+    mut l = 0;
+    mut ok = verdadeiro;
+    para rodada em intervalo(0,10) {
+        mut via = 0;
+        se rodada==1 || rodada==3 || rodada==4 || rodada==6 || rodada==9 { via = 1; }
+        let a = __micros();
+        para i em intervalo(0,m) {
+            __buscar_l1(__ld(amostra+i*8),p,k,via,ids,dist);
+        }
+        let b = __micros();
+        se rodada>=2 {
+            se a<0 || b<=a || b-a>1000000000000 { ok = falso; }
+            senao se via==0 { __st(tempos+8*g,b-a); g = g+1; }
+            senao { __st(tempos+32+8*l,b-a); l = l+1; }
+        }
+    }
+    // Margem de 5% evita trocar por ruido. Sem resolucao, conservar o plano.
+    mut grupos = -1;
+    mut linhas = -1;
+    se ok && g==4 && l==4 {
+        grupos = __centro_l1(tempos);
+        linhas = __centro_l1(tempos+32);
+        se grupos*100<linhas*95 { __w32(p+24+4*__ld(p),0); }
+        senao se linhas*100<grupos*95 { __w32(p+24+4*__ld(p),1); }
+    }
+    let resultado = __lista();
+    __adicionar(resultado,__plano_l1(p));
+    __adicionar(resultado,grupos);
+    __adicionar(resultado,linhas);
+    retorne resultado;
 }
 fn __bruta_l1(consulta: Inteiro, base: Inteiro, k: Inteiro) -> Inteiro {
     let n = __ld(base);

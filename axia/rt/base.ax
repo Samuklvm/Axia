@@ -289,3 +289,24 @@ fn __obj(k: Inteiro, v: Inteiro) -> Inteiro {
     let valor: Inteiro = __cat(__json(v), __ptr("}"));
     retorne __cat(__cat(nome, __ptr(":")), valor);
 }
+
+// Contador cumulativo em microjoules. Aceitar ate 19 digitos com LF
+// ou CRLF opcional. Falhas de leitura e valores invalidos retornam -1.
+fn __contador_uj(path: Inteiro) -> Inteiro {
+    let buf = __alocar(24);
+    mut n = __ler_contador(path,buf);
+    se n<1 || n>21 { retorne -1; }
+    se __byte(buf+n-1)==10 {
+        n = n-1;
+        se n>0 { se __byte(buf+n-1)==13 { n = n-1; } }
+    }
+    se n<1 || n>19 { retorne -1; }
+    mut valor = 0;
+    para i em intervalo(0,n) {
+        let dig = __byte(buf+i)-48;
+        se dig<0 || dig>9 || valor>922337203685477580
+            || (valor==922337203685477580 && dig>7) { retorne -1; }
+        valor = valor*10+dig;
+    }
+    retorne valor;
+}

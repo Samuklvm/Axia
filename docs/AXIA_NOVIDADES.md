@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.9.0-dev
+
+A distância L1 no índice preparado usa SSE2 em x64 e Advanced SIMD em ARM64. O [guia](../axia/matematica/README.md#escolher-e-calibrar-a-busca) cobre o seletor, a calibração por índice e o desempate por ID. O Core também transforma listas inteiras em coeficientes e as recompõe em ordem inversa.
+
+A [bancada](../axia/README.md#medir-energia) inclui um modo opcional para ler energia acumulada em µJ. O [EXP-091](../experimentos/EXP-091-adaptativo/conclusao.md) compara as versões e identifica quais medições ainda precisam de equipamento externo.
+
 ## Axia Core 0.8.1-dev
 
 O plano X do [Core](../axia/README.md) processa as bordas dos retângulos em lote nas duas arquiteturas. A mudança beneficia o plano forçado e a seleção automática, inclusive na grade final das projeções. Os contratos de validação, desempate e aritmética modular continuam iguais. Para usar a mudança em seus programas, recompile os fontes com o novo Core.

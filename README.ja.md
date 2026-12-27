@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.9.0-dev** は L1 検索の方式を選択し、必要に応じて実機で調整できます。重複のあるデータを Linux x64 で索引作成後に 64 回検索したとき、所要時間の中央値は 0.8.1 の 1,965 µs から 414.5 µs に短縮されました。可逆な整数変換と外部の積算エネルギー計の読み取りにも対応しました。[測定結果と適用範囲](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 ベンチマーク](axia/bin/windows-x64/bancada.exe)
+
 **Core 0.8.1-dev** では、X 方向の差分を選んだ場合に長方形の境界をまとめて処理します。Linux x64 で 64 × 1 の領域を 4 バッチ更新したとき、手法の選択と復元を含む時間の中央値が 73 µs から 47 µs に短縮されました。直接加算は 79 µs でした。CI の Windows x64 では自動選択の中央値が 114 µs から 66 µs に短縮され、新バージョンでは 40 回すべてで直接加算を上回りました。[測定結果と比較条件](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 ベンチマーク](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.0-dev** は[従来の L1 検索サンプル](axia_lang/examples/cortex_indice_l1.ax)を変更せずに実行できます。符号化した行は元の順序で復元できます。512 行のうち異なるベクトルが 384 個のとき、索引は 57,368 バイトでした。重複のない場合は連続した i32 行列よりも大きくなります。[測定と適用範囲](experimentos/EXP-089-cortex/conclusao.md) · [Q16 ガイド](axia/matematica/README.md#córtex-q16-e-busca-l1)

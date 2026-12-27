@@ -1,0 +1,107 @@
+// Medir os dois planos na maquina local e conferir a escolha sobre o
+// lote completo, inclusive as consultas que nao participaram da amostra.
+fn adaptar(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let inicial = plano_l1(p);
+    let ini = sistema.microssegundos();
+    let tempos = calibrar_l1(p,qs,k=10);
+    let fim = sistema.microssegundos();
+    let escolhido = plano_l1(p);
+    afirmar(escolhido==lista_obter(tempos,0) && ini>=0 && fim>=ini,"calibracao invalida");
+    let inicio = sistema.microssegundos();
+    let lote = executar_l1(c,base,p,qs,verdadeiro);
+    let ate = sistema.microssegundos();
+    afirmar(ate>=inicio && inicio>=0,"relogio da busca adaptativa");
+    mut soma = 0;
+    para i em intervalo(0,lista_tamanho(qs)) {
+        let q = lista_obter(qs,i);
+        let ref = referencia_l1_bruta(q,base,k=10);
+        afirmar(topk_l1_via(q,p,10,0)==ref && topk_l1_via(q,p,10,1)==ref,"plano L1");
+        afirmar(lista_obter(lote,i)==ref,"plano calibrado");
+        soma = soma+controle_l1(ref);
+    }
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,lista_tamanho(base)) {
+        afirmar(lista_obter(rec,i)==lista_obter(base,i),"calibracao alterou o indice");
+    }
+    retorne "l1_plano "+nome+" "+texto(inicial)+" "+texto(escolhido)+" "+texto(lista_obter(tempos,1))
+        +" "+texto(lista_obter(tempos,2))+" "+texto(fim-ini)+" "+texto(ate-inicio)+" "+texto(soma)+"\n";
+}
+
+fn comparar_pares() -> Texto {
+    let v: Lista[Inteiro] = [];
+    para i em intervalo(0,4097) {
+        lista_adicionar(v,(i*7919-31)*9223372036854775807);
+    }
+    let vazio: Lista[Inteiro] = [];
+    let original = v+vazio;
+    let a = sistema.microssegundos();
+    levantar_em(v);
+    let b = sistema.microssegundos();
+    afirmar(v!=original,"transformacao sem efeito");
+    let volta = sistema.microssegundos();
+    recompor_em(v);
+    let c = sistema.microssegundos();
+    afirmar(v==original && a>=0 && b>=a && volta>=b && c>=volta,"falha na recomposicao");
+    retorne "\n[pares_reversiveis] i64 modular | 4097 inteiros | ida_us volta_us\n"
+        +"pares_us "+texto(b-a)+" "+texto(c-volta)+"\npares_validacao OK | 4097 inteiros restaurados\n";
+}
+
+// Medir uma tarefa com entradas e consultas comuns ja codificadas.
+// A construcao do indice entra na janela de cada execucao com indice.
+fn tarefa_energia(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], n: Inteiro, indice: Booleano) -> Inteiro {
+    mut controle = 0;
+    se indice {
+        let p = c.preparar_indice_l1(base);
+        para i em intervalo(0,n) {
+            para q em qs { controle = controle+controle_l1(c.topk_l1_preparado(q,p,k=10)); }
+        }
+    } senao {
+        para i em intervalo(0,n) {
+            para q em qs { controle = controle+controle_l1(referencia_l1_bruta(q,base,k=10)); }
+        }
+    }
+    retorne controle;
+}
+fn eficiencia_energia(e0: Inteiro, e1: Inteiro, n: Inteiro) -> Texto {
+    se e0<0 || e1<0 { retorne "n/d n/d ausente_ou_invalido"; }
+    se e1==e0 { retorne "n/d n/d estacionario"; }
+    se e1<e0 { retorne "n/d n/d queda"; }
+    retorne texto(e1-e0)+" "+f3(64000000.0*n/f64(e1-e0))+" ok";
+}
+fn ler_energia(args: Lista[Texto]) -> Texto {
+    // Controles aritmeticos separados das leituras do medidor.
+    afirmar(eficiencia_energia(91,2000091,3)=="2000000 96.000 ok","escala uJ");
+    afirmar(eficiencia_energia(9,8,1)=="n/d n/d queda","queda do contador");
+    afirmar(eficiencia_energia(3,3,1)=="n/d n/d estacionario","contador parado");
+    afirmar(eficiencia_energia(-1,8,1)=="n/d n/d ausente_ou_invalido","leitura ausente");
+    afirmar(lista_tamanho(args)==3,"uso: bancada --energia arquivo_uj lotes");
+    let path = lista_obter(args,1);
+    let n = inteiro(lista_obter(args,2));
+    afirmar(n>=1 && n<=2048 && texto(n)==lista_obter(args,2),"use 1 a 2048 lotes");
+    let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
+    let x = carregar_features("exemplo_l1",n=512);
+    let base = c.codificar_static(x);
+    let qs = c.codificar_static(gerar_consultas(n=64,seed=2026,base=x));
+    afirmar(tarefa_energia(c,base,qs,1,falso)==907981,"aquecimento direto");
+    afirmar(tarefa_energia(c,base,qs,1,verdadeiro)==907981,"aquecimento indice");
+    mut rel = "[energia] contador externo em uJ | ABBA BAAB | A=direta B=indice\n"
+        +"energia_amostra rodada metodo consultas controle tempo_us inicio_uj fim_uj delta_uj consultas_por_j estado\n";
+    mut validas = 0;
+    para r em intervalo(1,9) {
+        let via = r==2 || r==3 || r==5 || r==8;
+        mut metodo = "direta";
+        se via { metodo = "indice"; }
+        let e0 = sistema.contador_uj(path);
+        let t0 = sistema.microssegundos();
+        let controle = tarefa_energia(c,base,qs,n,via);
+        let t1 = sistema.microssegundos();
+        let e1 = sistema.contador_uj(path);
+        afirmar(controle==907981*n && t0>=0 && t1>=t0,"controle de energia");
+        let resultado = eficiencia_energia(e0,e1,n);
+        se e0>=0 && e1>e0 { validas = validas+1; }
+        rel = rel+"energia_amostra "+texto(r)+" "+metodo+" "+texto(64*n)+" "+texto(controle)
+             +" "+texto(t1-t0)+" "+texto(e0)+" "+texto(e1)+" "+resultado+"\n";
+    }
+    retorne rel+"energia_validas "+texto(validas)+" de 8\n";
+}

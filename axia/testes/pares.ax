@@ -1,0 +1,31 @@
+fn reverter(v: Lista[Inteiro]) -> Unit {
+    let z: Lista[Inteiro] = [];
+    let copia = v+z;
+    levantar_em(v);
+    recompor_em(v);
+    afirmar(copia==v,"ida e volta");
+    recompor_em(v);
+    levantar_em(v);
+    afirmar(copia==v,"volta e ida");
+}
+fn principais() {
+    let vazia: Lista[Inteiro] = [];
+    reverter(vazia);
+    reverter([0]);
+    reverter([-9223372036854775808,0,9223372036854775807,1,-1]);
+    para x em intervalo(-128,128) {
+        para y em intervalo(-128,128) {
+            let v = [x,y];
+            levantar_em(v);
+            afirmar(lista_obter(v,1)==y-x && lista_obter(v,0)==x+(y-x)/2,"coeficientes");
+            recompor_em(v);
+            afirmar(lista_obter(v,0)==x && lista_obter(v,1)==y,"par");
+        }
+    }
+    para n em intervalo(0,258) {
+        let v: Lista[Inteiro] = [];
+        para i em intervalo(0,n) { lista_adicionar(v,(i*i-n*37)*123456789123456789); }
+        reverter(v);
+    }
+    imprimir("AXIA-OK");
+}

@@ -71,7 +71,11 @@ fn comparar_cortex() -> Texto {
         +"l1_resumo base linhas distintas bytes_indice preparo_us direto_us preparado_us fator_busca soma_ids\n"
         +medir_l1(c,base,qs,"exemplo",384,907981)
         +medir_l1(c,unicos,qs,"distintas",512,918603)
-        +"l1_validacao OK | 14 reconstrucoes | 896 consultas conferidas | 8960 IDs\n";
+        +"l1_validacao OK | 14 reconstrucoes | 896 consultas conferidas | 8960 IDs\n"
+        +"\n[adaptativo_l1] 0=grupos 1=linhas | -1=sem resolucao\n"
+        +"l1_plano base inicial escolhido grupos_2xmediana_us linhas_2xmediana_us calibrar_us busca64_us soma_ids\n"
+        +adaptar(c,base,qs,"exemplo")+adaptar(c,unicos,qs,"distintas")
+        +"adaptativo_validacao OK | 128 consultas | 1280 IDs por estrategia\n";
 }
 
 // Duas cargas de trabalho completas e isoladas para medicao externa.
@@ -87,17 +91,7 @@ fn carga_cortex(args: Lista[Texto]) -> Unit {
     let entradas = carregar_features("exemplo_l1",n=512);
     let dados = c.codificar_static(entradas);
     let qs = c.codificar_static(gerar_consultas(n=64,seed=2026,base=entradas));
-    mut controle = 0;
-    se metodo=="indice" {
-        let p = c.preparar_indice_l1(dados);
-        para i em intervalo(0,n) {
-            para q em qs { controle = controle+controle_l1(c.topk_l1_preparado(q,p,k=10)); }
-        }
-    } senao {
-        para i em intervalo(0,n) {
-            para q em qs { controle = controle+controle_l1(referencia_l1_bruta(q,dados,k=10)); }
-        }
-    }
+    let controle = tarefa_energia(c,dados,qs,n,metodo=="indice");
     let fim = sistema.microssegundos();
     afirmar(inicio>=0 && fim>=inicio && controle==907981*n,"controle de carga");
     imprimir("carga_l1",metodo,n,n*64,controle,fim-inicio);

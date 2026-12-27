@@ -70,3 +70,20 @@ fn __micros() -> Inteiro {
     se __relogio(ts) != 0 { retorne -1; }
     retorne __ld(ts) * 1000000 + __ld(ts + 8) / 1000;
 }
+
+// Atributos powercap podem declarar uma pagina inteira como tamanho.
+// Ler ate o fim do valor, sem seek e sem aceitar um prefixo truncado.
+fn __ler_contador(path: Inteiro, buf: Inteiro) -> Inteiro {
+    let fd = __abrir_fd(path+8,2048,0);
+    se fd<0 { retorne -1; }
+    mut n = 0;
+    mut fim = falso;
+    enquanto n<22 && !fim {
+        let r = __ler_fd(fd,buf+n,22-n);
+        se r>0 { n = n+r; }
+        senao se r==0 { fim = verdadeiro; }
+        senao se r!= -4 { fim = verdadeiro; n = -1; }
+    }
+    __fechar_fd(fd);
+    retorne n;
+}

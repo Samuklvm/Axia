@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.9.0-dev** 可以选择 L1 搜索策略，并支持在本机校准。在 Linux x64 上，对有重复行的数据进行 64 次查询，索引已就绪时的耗时中位数从 0.8.1 的 1,965 µs 降至 414.5 µs。新版本还支持可逆整数变换和读取外部累计能耗计数器。[测量结果和适用范围](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)
+
 **Core 0.8.1-dev** 在选择 X 方向差分时批量处理矩形边界。在 Linux x64 上，更新四批 64 × 1 的水平条带所需时间的中位数从 73 µs 降至 47 µs，包含方案选择和网格重建。直接累加耗时 79 µs。在 CI 的 Windows x64 上，自动方案的中位数从 114 µs 降至 66 µs，新版在全部 40 轮中都快于直接累加。[测量结果和对照条件](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.0-dev** 可直接运行[原有的 L1 搜索示例](axia_lang/examples/cortex_indice_l1.ax)，并按原顺序还原所有编码后的行。在 512 行中有 384 个不同向量时，索引占用 57,368 字节。没有重复行时，索引比连续存放的 i32 矩阵更大。[实测结果与限制](experimentos/EXP-089-cortex/conclusao.md) · [Q16 指南](axia/matematica/README.md#córtex-q16-e-busca-l1)

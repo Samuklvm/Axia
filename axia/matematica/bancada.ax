@@ -3,6 +3,7 @@
 importar bancada_grade;
 importar bancada_leituras;
 importar bancada_cortex;
+importar bancada_adaptativa;
 
 @reversivel(4096) @orbita
 fn mover(x: Inteiro) -> Inteiro { retorne (5*x+1)%4096; }
@@ -209,8 +210,17 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> T
 }
 fn principais() -> Unit {
     let opcoes = argumentos();
-    se lista_tamanho(opcoes)>0 { carga_cortex(opcoes); retorne; }
-    let titulo = "Axia-Core-0.8.1-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    se lista_tamanho(opcoes)>0 {
+        se lista_obter(opcoes,0)=="--energia" {
+            let resultado = ler_energia(opcoes);
+            let arq = "Axia-energia-"+texto(sistema.pid())+".txt";
+            imprimir(resultado);
+            afirmar(sistema.criar_dados(arq,resultado),"use uma pasta gravavel com nome disponivel");
+            imprimir("AXIA-OK",arq);
+        } senao { carga_cortex(opcoes); }
+        retorne;
+    }
+    let titulo = "Axia-Core-0.9.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);
@@ -233,9 +243,11 @@ fn principais() -> Unit {
     imprimir(leituras);
     let cortex = comparar_cortex();
     imprimir(cortex);
+    let pares = comparar_pares()+"\n[energia] n/d | para medir use --energia arquivo_uj lotes\n";
+    imprimir(pares);
     let testes = validar_resultados();
     imprimir(testes);
-    rel = rel+resumo+lotes+grades+leituras+cortex+testes;
+    rel = rel+resumo+lotes+grades+leituras+cortex+pares+testes;
     let nome = "Axia-bancada-"+texto(sistema.pid())+".txt";
     afirmar(sistema.criar_dados(nome,rel),"use uma pasta gravavel sem arquivo de mesmo nome");
     imprimir("AXIA-OK",nome);
