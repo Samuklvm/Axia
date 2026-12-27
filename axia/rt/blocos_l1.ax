@@ -1,0 +1,164 @@
+// Diretorio opcional [indice, blocos ativos, (centro, raio, limite, origem)...].
+// Os vetores pertencem ao indice. Limites e origens sao temporarios por consulta.
+fn __bytes_blocos_l1(b: Inteiro) -> Inteiro {
+    retorne 16+32*((__ld(__ld(b))+31)/32);
+}
+
+// Se d(ci,cj) <= ri+rj para todo par, nenhum limite inferior pode
+// superar o superior de outro bloco. Limitar o custo desse teste opcional.
+fn __separa_l1(dir: Inteiro, m: Inteiro) -> Booleano {
+    se m>64 { retorne verdadeiro; }
+    para i em intervalo(1,m) {
+        let a = dir+i*32;
+        para j em intervalo(0,i) {
+            let z = dir+j*32;
+            se __distancia32(__ld(a),__ld(z))>__ld(a+8)+__ld(z+8) { retorne verdadeiro; }
+        }
+    }
+    retorne falso;
+}
+
+// Modo 0 = padrao, 1 = IDs consecutivos, 2 = colunas intercaladas.
+fn __modo_blocos_l1(b: Inteiro) -> Inteiro {
+    se __ld(b+8)<0 { retorne 2; }
+    se __ld(b+8)>0 { retorne 1; }
+    retorne 0;
+}
+fn __medir_raios_l1(p: Inteiro, dir: Inteiro, m: Inteiro, passo: Inteiro) -> Booleano {
+    let n = __ld(p);
+    let dados = __ld(p+16);
+    para j em intervalo(0,m) {
+        mut inicio = j*32;
+        se passo>1 { inicio = j; }
+        let centro = dados+128*__u32(p+24+inicio*4);
+        mut fim = inicio+32*passo;
+        se fim>n { fim = n; }
+        mut raio = 0;
+        mut i = inicio+passo;
+        enquanto i<fim {
+            let d = __distancia32(centro,dados+128*__u32(p+24+i*4));
+            se d>raio { raio = d; }
+            i = i+passo;
+        }
+        __st(dir+32*j,centro);
+        __st(dir+8+32*j,raio);
+    }
+    retorne __separa_l1(dir,m);
+}
+
+fn __preparar_blocos_l1(p: Inteiro) -> Inteiro {
+    let n = __ld(p);
+    let m = (n+31)/32;
+    let b = __alocar(16+32*m);
+    __st(b,p);
+    __st(b+8,0);
+    se n<64 { retorne b; }
+    se __medir_raios_l1(p,b+16,m,1) { __st(b+8,m); }
+    senao se n%32==0 && __medir_raios_l1(p,b+16,m,m) { __st(b+8,-m); }
+    retorne b;
+}
+
+// O menor limite superior de um bloco com pelo menos k IDs garante k
+// candidatos. A igualdade nunca autoriza excluir um bloco. Todas as somas
+// cabem em i64, inclusive com coordenadas nos dois extremos de i32.
+fn __buscar_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
+    let p = __ld(b);
+    let n = __ld(p);
+    let colunas = __ld(b+8)<0;
+    let m = __abs_dif(__ld(b+8));
+    se m==0 || k>32 {
+        __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
+        retorne 0;
+    }
+    let dir = b+16;
+    let q = dist+8*k;
+    __compactar_i32x32(original,q);
+    mut teto = 274877906881;
+    mut maior = 0;
+    para j em intervalo(0,m) {
+        let a = dir+32*j;
+        let d = __distancia32(q,__ld(a));
+        let r = __ld(a+8);
+        se d+r<teto && j*32+k<=n { teto = d+r; }
+        __st(a+16,d-r);
+        se d-r>maior { maior = d-r; }
+    }
+    se maior<=teto {
+        __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
+        retorne 0;
+    }
+
+    // Visao temporaria nas tabelas de trabalho do indice. A partir de
+    // p+24+8*n-32 ha 8*n+32 bytes livres, sem tocar nos IDs nem no modo.
+    // O plano por linha usa ate 24+8*n bytes. u=0 forca o mapa de IDs.
+    let t = p+24+8*n-32;
+    mut linhas = 0;
+    mut largura = 0;
+    para j em intervalo(0,m) {
+        se __ld(dir+32*j+16)<=teto {
+            se colunas {
+                __st(dir+32*largura+24,j);
+                largura = largura+1;
+            } senao {
+                mut tam = 32;
+                se j*32+tam>n { tam = n-j*32; }
+                __copy(t+24+4*linhas,p+24+128*j,4*tam);
+                __st(dir+32*(linhas/32)+24,32*j);
+                linhas = linhas+tam;
+            }
+        }
+    }
+    se colunas {
+        // Apenas matrizes completas. Percorrer as linhas da matriz primeiro
+        // garante IDs crescentes mesmo com mais de uma coluna sobrevivente.
+        para i em intervalo(0,32) {
+            para j em intervalo(0,largura) {
+                let id = i*m+__ld(dir+32*j+24);
+                __w32(t+24+4*linhas,__u32(p+24+4*id));
+                linhas = linhas+1;
+            }
+        }
+    }
+    __st(t,linhas);
+    __st(t+8,0);
+    __st(t+16,__ld(p+16));
+    __w32(t+24+4*linhas,__u32(p+24+4*n));
+    __buscar_l1(original,t,k,1,ids,dist);
+    // So o ultimo bloco pode ser curto. A ordem de visita e a de ID original.
+    para i em intervalo(0,k) {
+        let local = __ld(ids+8*i);
+        se colunas { __st(ids+8*i,(local/largura)*m+__ld(dir+32*(local%largura)+24)); }
+        senao { __st(ids+8*i,__ld(dir+32*(local/32)+24)+local%32); }
+    }
+    retorne n-linhas;
+}
+
+fn __resultado_blocos_l1(consulta: Inteiro, b: Inteiro, k: Inteiro, extra: Inteiro) -> Inteiro {
+    let n = __ld(__ld(b));
+    __validar_k(k,n);
+    let original = __linha_i32(consulta);
+    let tam = k+extra;
+    let resp = __alocar(24+8*(tam+k+16));
+    __st(resp,tam);
+    __st(resp+8,tam);
+    __st(resp+16,resp+24);
+    let puladas = __buscar_blocos_l1(original,b,k,resp+24+8*extra,resp+24+8*tam);
+    se extra!=0 {
+        mut centros = __abs_dif(__ld(b+8));
+        se k>32 { centros = 0; }
+        __st(resp+24,centros);
+        __st(resp+32,(puladas+31)/32);
+        __st(resp+40,puladas);
+    }
+    retorne resp;
+}
+fn __top_blocos_l1(q: Inteiro, b: Inteiro, k: Inteiro) -> Inteiro {
+    retorne __resultado_blocos_l1(q,b,k,0);
+}
+fn __perfil_blocos_l1(q: Inteiro, b: Inteiro, k: Inteiro) -> Inteiro {
+    retorne __resultado_blocos_l1(q,b,k,3);
+}
+fn __lote_blocos_l1(qs: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    se __ld(b+8)==0 || k>32 { retorne __lote_l1(qs,__ld(b),k,ids,area); }
+    retorne __lote_indice_l1(qs,__ld(b),k,ids,area,b);
+}

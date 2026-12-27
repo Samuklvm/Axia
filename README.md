@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.13.0-dev** pode excluir blocos de 32 vetores antes de classificar os vizinhos. A busca preserva a ordem dos IDs nos empates. Nas cargas sintéticas de 2.048 linhas, a Axia dispensou 98,44% das linhas da classificação tanto com grupos contíguos quanto com fontes intercaladas. No controle Q16, manteve a busca padrão. Na CI, a busca foi de 3,86× a 8,73× mais rápida com dados agrupados e de 2,62× a 5,66× com dados intercalados, após o preparo. [Exemplo em Axia](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
+
 O **Axia Core 0.12.0-dev** pode encerrar uma distância L1 após 16 das 32 coordenadas, inclusive quando todas as consultas são diferentes. A bancada registra o trabalho evitado e verifica cada ID. A recomposição de grades em x64 agora trata quatro valores por iteração. Na CI, o lote de 64 consultas distintas levou de 54,34% a 70,44% menos tempo que na 0.11 nos quatro executores. [Como usar](axia/matematica/README.md#poda-exata) · [EXP-094](experimentos/EXP-094-poda/conclusao.md)
 
 O **Axia Core 0.11.0-dev** prepara o índice L1 com vetores compactos e permite consultar em lote com memória reutilizável. A nova seção `[lotes_l1]` compara 64 consultas distintas com 8 repetidas em ciclos e confere todos os IDs. Na CI, o preparo do índice levou de 50,70% a 69,92% menos tempo que na 0.10. Com 8 consultas distintas em 64, o lote levou de 84,93% a 86,10% menos tempo que as chamadas individuais da própria 0.11. Sem repetições, a diferença ficou abaixo de 1% nos quatro executores. [Como usar](axia/matematica/README.md#consultas-em-lote) · [EXP-093](experimentos/EXP-093-lotes/conclusao.md)
@@ -172,6 +174,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-095`** | Core `0.13.0-dev` | Busca L1 por blocos | Grupos contíguos e intercalados, com controle Q16 e desempate por ID. | [Método](experimentos/EXP-095-blocos/README.md) |
 | **`EXP-094`** | Core `0.12.0-dev` | Poda exata de distâncias L1 | Corte após 16 coordenadas, com preservação da ordem e dos empates. | [Método](experimentos/EXP-094-poda/README.md) |
 | **`EXP-093`** | Core `0.11.0-dev` | Lotes de consultas L1 | Validação, compactação e reutilização dos resultados exatos. | [Método](experimentos/EXP-093-lotes/README.md) |
 | **`EXP-092`** | Core `0.10.0-dev` | Estabilidade e faixas horizontais | Repetição limitada por grupo, medianas e dispersão. | [Método](experimentos/EXP-092-medicoes/conclusao.md) |
@@ -206,7 +209,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-094`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-095`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

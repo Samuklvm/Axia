@@ -1,0 +1,60 @@
+fn plano_constante(x: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) { lista_adicionar(v,x); }
+    retorne v;
+}
+fn conferir_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]]) {
+    let p = c.preparar_indice_l1(base);
+    let b: BlocosL1 = preparar_blocos_l1(p);
+    let n = lista_tamanho(base);
+    afirmar(bytes_blocos_l1(b)==16+32*((n+31)/32),"tamanho dos blocos");
+    para k em [1,10,31,32,33,n] {
+        let ids = intervalo(0,k*lista_tamanho(qs));
+        let area = intervalo(0,trabalho_l1(k));
+        calibrar_l1(p,qs,k);
+        topk_l1_lote_em(qs,b,k,ids,area);
+        mut i = 0;
+        para q em qs {
+            let ref = referencia_l1_bruta(q,base,k);
+            afirmar(topk_l1_blocos(q,b,k)==ref,"consulta por blocos");
+            afirmar(c.topk_l1_preparado(q,p,k)==ref,"indice compartilhado");
+            para j em intervalo(0,k) { afirmar(lista_obter(ids,i*k+j)==lista_obter(ref,j),"lote por blocos"); }
+            i = i+1;
+        }
+        let outros = intervalo(0,k*lista_tamanho(qs));
+        topk_l1_lote_em(qs,p,k,outros,area);
+        afirmar(ids==outros,"reuso da area");
+    }
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,n) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"reconstrucao"); }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = plano_constante(-1);
+    let z = plano_constante(0);
+    let b = plano_constante(1);
+    let alto = plano_constante(2147483647);
+    let baixo = plano_constante(-2147483648);
+    let base: Lista[Lista[Inteiro]] = [];
+    para v em [a,b,a] { para i em intervalo(0,32) { lista_adicionar(base,v); } }
+    let p = preparar_blocos_l1(c.preparar_indice_l1(base));
+    let empate = perfil_blocos_l1(z,p,k=1);
+    afirmar(empate==[3,0,0,0],"empate entre blocos");
+    afirmar(perfil_blocos_l1(b,p,1)==[3,2,64,32],"ID do meio");
+    afirmar(topk_l1_blocos(a,p,k=32)==intervalo(0,32),"empate de duplicatas");
+    conferir_blocos(c,base,[b,a,b,z,alto,baixo]);
+    lista_adicionar(base,alto);
+    let d = preparar_blocos_l1(c.preparar_indice_l1(base));
+    afirmar(perfil_blocos_l1(alto,d,1)==[4,3,96,96],"cauda unitária");
+    afirmar(perfil_blocos_l1(b,d,1)==[4,3,65,32],"excluir cauda unitária");
+    conferir_blocos(c,base,[alto,b,baixo,z,alto]);
+    let canais: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) {
+        para v em [a,alto,b,baixo] { lista_adicionar(canais,v); }
+    }
+    let colunas = preparar_blocos_l1(c.preparar_indice_l1(canais));
+    afirmar(modo_blocos_l1(colunas)==2,"colunas");
+    afirmar(perfil_blocos_l1(z,colunas,5)==[4,2,64,0,2,4,6,8],"empate entre colunas");
+    conferir_blocos(c,canais,[z,a,alto,baixo,b,z]);
+    imprimir("AXIA-OK");
+}

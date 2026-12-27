@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.12.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.13.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -83,6 +83,45 @@ fn principais() {
 `perfil_l1(q,p,k,plano)` devolve uma lista de `k+3` inteiros. Nas três primeiras posições ficam o número de vetores avaliados, o número de cortes e o número de diferenças calculadas. As demais posições trazem os mesmos IDs de `topk_l1_via`. Um vetor recuperado pelo plano de grupos conta apenas na primeira avaliação. Para medir o lote, continue usando `topk_l1_lote_em` com a área de trabalho já preparada.
 
 Veja os [casos de fronteira](../testes/poda.ax) e a [contagem na bancada](bancada_poda.ax).
+
+### Busca por blocos
+
+Para bases com regiões compactas, crie uma vez o diretório `BlocosL1` e reutilize-o. O exemplo mantém três grupos com valores repetidos. A consulta mais próxima do grupo central retorna os dois primeiros IDs desse grupo.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para x em [0,100,200] {
+        para i em intervalo(0,32) { lista_adicionar(base,intervalo(x,x+32)); }
+    }
+    let p = c.preparar_indice_l1(base);
+    let b = preparar_blocos_l1(p);
+    let q = intervalo(100,132);
+    afirmar(modo_blocos_l1(b)==1 && bytes_blocos_l1(b)==112,"diretorio");
+    afirmar(perfil_blocos_l1(q,b,k=2)==[3,2,64,32,33],"perfil");
+    afirmar(topk_l1_blocos(q,b,k=2)==[32,33],"desempate");
+    let ids = intervalo(0,4);
+    let area = intervalo(0,trabalho_l1(2));
+    afirmar(topk_l1_lote_em([q,q],b,2,ids,area)==1,"reuso");
+    afirmar(ids==[32,33,32,33],"ordem");
+}
+```
+
+| Operação | Resultado |
+|---|---|
+| `preparar_blocos_l1(p)` | Diretório sobre o índice existente. As consultas que compartilham esse índice devem ser sequenciais. |
+| `modo_blocos_l1(b)` | 0 para o plano padrão, 1 para blocos consecutivos, 2 para colunas. |
+| `bytes_blocos_l1(b)` | Bytes adicionais, inclusive se o modo for 0. Some a `bytes_indice_l1(p)` para o total. |
+| `perfil_blocos_l1(q,b,k)` | Centros consultados, blocos excluídos, linhas excluídas e os k IDs em ordem. |
+| `topk_l1_blocos(q,b,k)` | Os mesmos IDs da referência exaustiva. |
+| `topk_l1_lote_em(qs,b,k,ids,area)` | Sobrecarga do lote padrão. O retorno continua contando buscas efetivas. |
+
+Cada bloco usa a primeira linha como centro e guarda a maior distância ao centro. Para uma consulta a distância `d` do centro e raio `r`, todas as distâncias do bloco pertencem ao intervalo de `max(0,d−r)` a `d+r`. O menor extremo superior entre blocos com pelo menos k linhas garante k candidatos. Um bloco só sai se o seu limite inferior **superar** esse valor. Empates seguem para a classificação.
+
+Com menos de 64 linhas ou k acima de 32, a consulta usa o índice padrão. Até 64 blocos, o preparo compara os centros aos pares. Se nenhum par permitir exclusão e o total de linhas for múltiplo de 32, tenta as colunas de uma matriz de 32 linhas. Se também não houver separação, escolhe o modo 0. Acima de 64 blocos, usa blocos consecutivos sem o teste quadrático. Mesmo com modo 1 ou 2, uma consulta pode manter todos os candidatos. Para cargas dispersas, compare com o índice padrão antes de pagar o preparo adicional.
+
+Confira os [testes de empates e extremos](../testes/blocos.ax) e a [bancada](bancada_blocos.ax).
 
 ### Consultas em lote
 

@@ -1,10 +1,12 @@
-# Axia Core 0.12.0-dev
+# Axia Core 0.13.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+A 0.13 oferece [busca L1 por blocos](matematica/README.md#busca-por-blocos). Um diretório opcional resume grupos de 32 linhas e conserva os IDs originais. Ele também testa colunas quando detecta que os blocos consecutivos não podem eliminar candidatos em uma matriz completa de até 2.048 linhas. O índice padrão continua disponível. [Método e medições do EXP-095](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-095-blocos).
 
 A 0.12 permite [interromper distâncias L1](matematica/README.md#poda-exata) quando a soma parcial já exclui o candidato. O teste independe da repetição de consultas. O bloco `[poda_l1]` do TXT registra os cortes fora das medições de tempo. Em x64, o Core também recompõe quatro prefixos contíguos por volta de laço nas grades. [Resultados do EXP-094](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-094-poda).
 
@@ -53,6 +55,9 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 - `[lotes_l1]` mede uma sequência de 64 consultas individuais e uma chamada em lote com as mesmas entradas. A primeira série tem 64 consultas distintas e a segunda tem 8. Em `lote_l1_us`, confira as buscas efetivas e a soma de controle. Em `lote_l1_resumo`, confira a quantidade de entradas distintas, o total de rodadas, as duas medianas em µs, o fator individual/lote e os dois estados de estabilidade. Um fator acima de 1 favorece o lote.
 
 - `[poda_l1]` informa base, quantidade de consultas, k, plano, vetores avaliados, cortes, coordenadas calculadas e omitidas e soma dos IDs ponderados. Cada corte dispensa 16 diferenças. O controle `completa` deve mostrar zero cortes. Os números medem o trabalho da busca, sem estimar o consumo de energia.
+
+- `[blocos_l1]` compara três bases em lotes de 64 consultas distintas. Em `bloco_perfil`, o modo 0 usa a busca padrão, 1 agrupa linhas consecutivas e 2 examina colunas. Confira bytes adicionais, centros avaliados, blocos e linhas excluídos, total de linhas e soma ponderada dos IDs. O custo dos centros entra no tempo de busca.
+- Em `bloco_resumo`, leia número de rodadas, preparo adicional do diretório, lote padrão e lote com diretório em µs. O fator divide o tempo padrão pelo tempo com diretório. Em seguida vêm as três classificações de estabilidade. Como em `[lotes_l1]`, essas séries têm repetição própria, fora das 69 séries históricas. `--confirmar` força a segunda tentativa também aqui.
 
 - `[pares_reversiveis]` transforma e restaura uma lista ímpar de 4.097 inteiros. [Fórmula e limites](matematica/README.md#pares-reversíveis).
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
