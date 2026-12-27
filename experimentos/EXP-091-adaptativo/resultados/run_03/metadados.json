@@ -1,0 +1,43 @@
+{
+  "git_commit": "dd82a5a6907ea3ad9d1d51ff1581e2c5b32061dc",
+  "referencia": "Commit A. Os hashes identificam ambos os binários.",
+  "timestamp": "2026-12-27T13:21:46+00:00",
+  "tempo_execucao_segundos": 40.1844,
+  "seeds": [
+    75,
+    2026
+  ],
+  "hardware": {
+    "cpu": "linux-arm64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura",
+    "afinidade": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.3",
+    "core": {
+      "A": "0.8.1-dev",
+      "B": "0.9.0-dev"
+    }
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "vetores": 512,
+    "k": 10,
+    "consultas": 64,
+    "rodadas_l1": 6,
+    "rodadas_grade": 10,
+    "aquecimentos": 1
+  },
+  "sha256": {
+    "A": "7ec4b14973c6ca4eac4ef2d23aa39e9b84b4ae5153e7e275ffa661a35a32f257",
+    "B": "70932590172c46210ab7bb141718c13a4ed7aa6ec426b1d021d65af17fe00bc1"
+  },
+  "energia_j": null
+}

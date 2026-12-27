@@ -201,33 +201,6 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter referência ARM64 do EXP-091
-        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        uses: actions/checkout@v4
-        with:
-          ref: dd82a5a6907ea3ad9d1d51ff1581e2c5b32061dc
-          persist-credentials: false
-          path: referencia-081
-          sparse-checkout: |
-            axia/bin/linux-arm64
-            axia/bin/windows-arm64
-      - name: Medir busca L1 e grades nativas no ARM64
-        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: |
-          $py = if ($IsWindows) { 'python' } else { 'python3' }
-          $bin = if ($IsWindows) { 'axia/bin/windows-arm64/bancada.exe' } else { 'axia/bin/linux-arm64/bancada' }
-          & $py -B experimentos/EXP-091-adaptativo/src/comparar.py "referencia-081/$bin" "$bin" medicao-091
-      - name: Guardar medições ARM64 do EXP-091
-        if: runner.arch == 'ARM64' && github.event_name == 'push' && github.ref == 'refs/heads/core/adaptativo-0-9'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-091-${{ matrix.os }}
-          path: medicao-091
-          if-no-files-found: error
-
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:

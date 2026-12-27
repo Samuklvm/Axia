@@ -15,9 +15,9 @@
 
 ## Axia Core 0.9.0-dev
 
-A distância L1 no índice preparado usa SSE2 em x64 e Advanced SIMD em ARM64. O [guia](../axia/matematica/README.md#escolher-e-calibrar-a-busca) cobre o seletor, a calibração por índice e o desempate por ID. O Core também transforma listas inteiras em coeficientes e as recompõe em ordem inversa.
+A distância L1 no índice preparado usa SSE2 em x64 e Advanced SIMD em ARM64. O [guia](../axia/matematica/README.md#escolher-e-calibrar-a-busca) cobre o seletor, a calibração por índice e o desempate por ID. O Core também transforma listas inteiras em coeficientes e recupera os valores na ordem original.
 
-A [bancada](../axia/README.md#medir-energia) inclui um modo opcional para ler energia acumulada em µJ. O [EXP-091](../experimentos/EXP-091-adaptativo/conclusao.md) compara as versões e identifica quais medições ainda precisam de equipamento externo.
+A [bancada](../axia/README.md#medir-energia) inclui um modo opcional para ler energia acumulada em µJ. O [EXP-091](../experimentos/EXP-091-adaptativo/conclusao.md) compara a 0.8.1 e a 0.9.0 nas quatro plataformas. No Windows x64, o tempo de 64 buscas com índice pronto caiu de 1.545,5 para 337,5 µs na base com repetições. A busca direta levou 5,36% a mais nessa mesma base.
 
 ## Axia Core 0.8.1-dev
 

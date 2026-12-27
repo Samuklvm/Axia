@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.9.0-dev** escolhe como pesquisar vetores e permite calibrar a escolha na própria máquina. Em Linux x64, 64 buscas L1 com o índice pronto levaram 414,5 µs na mediana, contra 1.965 µs na 0.8.1 na base com repetições. O Core também ganhou [pares reversíveis](axia/matematica/README.md#pares-reversíveis) e a [bancada](axia/README.md#medir-energia) aceita um contador de energia externo. [Medições e limites](experimentos/EXP-091-adaptativo/conclusao.md) · [Bancada Windows x64](axia/bin/windows-x64/bancada.exe)
+O **Axia Core 0.9.0-dev** escolhe como pesquisar vetores e permite calibrar a escolha na própria máquina. No teste de 64 consultas L1 com o índice pronto, o tempo mediano caiu de 78,16% a 87,67% frente à 0.8.1 em Windows e Linux, nas arquiteturas x64 e ARM64. O Core também ganhou [pares reversíveis](axia/matematica/README.md#pares-reversíveis) e a [bancada](axia/README.md#medir-energia) aceita um contador de energia externo. [Medições e limites](experimentos/EXP-091-adaptativo/conclusao.md) · [Bancada Windows x64](axia/bin/windows-x64/bancada.exe)
 
 O **Axia Core 0.8.1-dev** aplica em lote as bordas dos retângulos quando o seletor escolhe diferenças em X. Em Linux x64, a mediana para quatro lotes de faixas 64 × 1 caiu de 73 para 47 µs. A soma direta levou 79 µs. No Windows x64 da CI, o automático passou de 114 para 66 µs e venceu o direto em todas as 40 rodadas da nova versão. A escolha do plano e a reconstrução da grade entram no tempo. [Resultados e controles do EXP-090](experimentos/EXP-090-faixas/conclusao.md) · [Bancada para Windows x64](axia/bin/windows-x64/bancada.exe)
 

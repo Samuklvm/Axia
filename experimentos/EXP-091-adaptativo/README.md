@@ -23,6 +23,8 @@ No Windows x64, a partir da raiz, ajuste o caminho de A.
 python -B experimentos/EXP-091-adaptativo/src/comparar.py .\anterior\bancada.exe .\axia\bin\windows-x64\bancada.exe .\medicao-091
 ```
 
+Para ARM64, escolha a bancada de cada versão na pasta da arquitetura correspondente e troque os caminhos dos comandos. No Linux, ajuste a afinidade conforme as CPUs disponíveis ou remova o prefixo `taskset -c 0`. O ensaio Linux ARM64 usou afinidade livre.
+
 O [comparador](src/comparar.py) confere o hash de A, a versão e os controles. São oito processos em ordem ABBA BAAB, com quatro de cada versão. Na busca com índice pronto, cada processo tem um aquecimento e seis rodadas alternando a ordem das buscas. Os dois conjuntos têm 512 linhas e consultas de 32 coordenadas. O exemplo tem 384 linhas distintas. No controle, o primeiro campo de cada linha recebe seu ID. A soma ponderada dos IDs é 907981 no exemplo e 918603 no controle. A referência escalar também verifica todos os IDs de cada consulta. O preparo, a consulta e a calibração têm colunas separadas.
 
 Cada processo B faz ainda uma calibração por base e uma busca de 64 consultas após a escolha. O campo de tempo de cada plano na amostra é a soma dos dois tempos centrais de quatro repetições de oito consultas. A calibração completa inclui validação, aquecimentos e as repetições dos dois planos. As durações de busca da tabela principal precedem essa etapa.

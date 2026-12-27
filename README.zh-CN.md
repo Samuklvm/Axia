@@ -31,7 +31,7 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
-**Core 0.9.0-dev** 可以选择 L1 搜索策略，并支持在本机校准。在 Linux x64 上，对有重复行的数据进行 64 次查询，索引已就绪时的耗时中位数从 0.8.1 的 1,965 µs 降至 414.5 µs。新版本还支持可逆整数变换和读取外部累计能耗计数器。[测量结果和适用范围](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)
+**Core 0.9.0-dev** 可以选择 L1 搜索策略，并支持在本机校准。在 Windows 和 Linux 的 x64 和 ARM64 平台上，使用两组数据测试时，索引就绪后执行 64 次查询的耗时中位数比 0.8.1 降低了 78.16% 至 87.67%。新版本还支持可逆整数变换和读取外部累计能耗计数器。[测量结果和适用范围](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.1-dev** 在选择 X 方向差分时批量处理矩形边界。在 Linux x64 上，更新四批 64 × 1 的水平条带所需时间的中位数从 73 µs 降至 47 µs，包含方案选择和网格重建。直接累加耗时 79 µs。在 CI 的 Windows x64 上，自动方案的中位数从 114 µs 降至 66 µs，新版在全部 40 轮中都快于直接累加。[测量结果和对照条件](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)
 
