@@ -1,0 +1,493 @@
+sessao,versao,grupo,metodo,tentativa,mediana_us,mad_us,picos,deriva_us,motivo,estado,tempos_us
+2,B,base,passos,1,254334.0,7730.5,0,15461,ok,confirmada,236547 245423 250832 257836 260884 285321
+2,B,base,passos,2,252761.5,2153.5,0,2518,ok,confirmada,278326 251337 249879 258414 253855 251668
+2,B,base,salto,1,864.0,66.5,0,34,ok,inconclusiva,707 847 883 881 978 707
+2,B,base,salto,2,721.0,4.0,0,4,ok,inconclusiva,704 723 725 719 904 717
+2,B,base,manual,1,172129.0,12691.5,0,63724,deriva,confirmada,158900 159975 165726 233594 178532 223699
+2,B,base,manual,2,173106.5,4636.5,0,6015,ok,confirmada,190457 166233 178434 173794 169161 172419
+2,B,base,jato,1,105303.0,3488.0,0,6976,ok,confirmada,101704 99477 106527 137702 108680 104079
+2,B,base,jato,2,106301.0,1610.5,0,3811,ok,confirmada,106431 104684 104697 118286 106171 108508
+2,B,lote_1,passos,1,384.5,39.5,1,43,pico,confirmada,585 343 406 363 347 434
+2,B,lote_1,passos,2,365.0,13.0,0,14,ok,confirmada,448 368 362 398 350 354
+2,B,lote_1,salto,1,255.0,11.5,0,4,ok,inconclusiva,201 257 259 232 274 253
+2,B,lote_1,salto,2,212.5,7.5,1,13,pico,inconclusiva,211 204 214 315 224 206
+2,B,lote_1,afim,1,437.5,71.0,0,21,dispersao,inconclusiva,427 590 339 575 448 394
+2,B,lote_1,afim,2,370.5,15.0,0,23,ok,inconclusiva,359 437 348 382 387 357
+2,B,lote_2,passos,1,564.0,40.5,1,85,pico,confirmada,520 527 565 846 563 612
+2,B,lote_2,passos,2,541.0,10.0,0,14,ok,confirmada,548 561 534 520 534 554
+2,B,lote_2,salto,1,226.5,21.0,1,38,pico,inconclusiva,206 390 205 244 209 311
+2,B,lote_2,salto,2,204.5,3.5,1,23,pico,inconclusiva,226 335 201 206 201 203
+2,B,lote_2,afim,1,393.5,47.0,0,129,dispersao,inconclusiva,422 339 354 365 526 483
+2,B,lote_2,afim,2,349.0,9.5,0,20,ok,inconclusiva,360 411 343 355 339 340
+2,B,lote_4,passos,1,948.5,30.5,0,61,ok,confirmada,967 1065 937 960 905 906
+2,B,lote_4,passos,2,892.0,14.5,0,12,ok,confirmada,1041 886 884 871 898 1217
+2,B,lote_4,salto,1,210.0,6.0,1,5,pico,confirmada,205 355 201 210 210 217
+2,B,lote_4,salto,2,216.5,10.0,0,9,ok,confirmada,209 212 291 221 297 204
+2,B,lote_4,afim,1,402.0,48.0,0,96,dispersao,confirmada,459 436 449 368 353 341
+2,B,lote_4,afim,2,374.0,19.5,0,26,ok,confirmada,358 361 427 387 351 418
+2,B,lote_8,passos,1,1812.5,87.5,0,33,ok,confirmada,1678 2036 1829 1772 2110 1796
+2,B,lote_8,passos,2,1793.0,59.0,0,52,ok,confirmada,1840 1920 1722 1699 1788 1798
+2,B,lote_8,salto,1,206.0,3.5,0,28,ok,inconclusiva,268 231 202 209 203 203
+2,B,lote_8,salto,2,223.0,18.5,1,4,pico,inconclusiva,221 317 203 206 225 270
+2,B,lote_8,afim,1,390.0,32.5,0,36,dispersao,inconclusiva,521 362 408 353 372 453
+2,B,lote_8,afim,2,346.0,4.0,0,6,ok,inconclusiva,470 349 342 342 444 343
+2,B,lote_16,passos,1,3861.5,163.0,0,61,ok,inconclusiva,4115 3563 3831 3892 3567 3934
+2,B,lote_16,passos,2,4268.5,612.0,0,1224,dispersao,inconclusiva,4032 3667 3350 4891 5193 4505
+2,B,lote_16,salto,1,218.5,14.5,0,44,deriva,confirmada,230 203 207 251 205 273
+2,B,lote_16,salto,2,205.5,1.5,0,1,ok,confirmada,202 252 205 203 206 206
+2,B,lote_16,afim,1,364.5,11.5,0,23,ok,confirmada,364 365 359 428 347 387
+2,B,lote_16,afim,2,361.0,11.0,0,22,ok,confirmada,433 369 368 344 347 354
+2,B,lote_32,passos,1,11275.0,977.0,0,717,dispersao,confirmada,11254 11296 10017 14070 11971 9870
+2,B,lote_32,passos,2,10982.0,341.0,0,160,ok,confirmada,10575 10902 11257 12034 11062 10428
+2,B,lote_32,salto,1,226.5,21.5,0,38,dispersao,inconclusiva,283 205 204 248 243 210
+2,B,lote_32,salto,2,219.5,15.0,1,29,pico,inconclusiva,203 216 223 325 245 206
+2,B,lote_32,afim,1,372.5,28.5,0,23,ok,inconclusiva,344 515 361 409 384 344
+2,B,lote_32,afim,2,369.5,23.0,1,119,pico,inconclusiva,342 364 375 686 351 483
+2,B,lote_64,passos,1,24582.0,197.5,0,14,ok,confirmada,24247 24575 26673 24589 25229 24522
+2,B,lote_64,passos,2,26376.5,859.0,0,2130,ok,confirmada,27792 32035 26728 26025 25373 25662
+2,B,lote_64,salto,1,212.0,7.0,1,4,pico,confirmada,214 341 205 244 205 210
+2,B,lote_64,salto,2,215.0,4.5,0,14,ok,confirmada,225 213 233 217 210 211
+2,B,lote_64,afim,1,354.5,9.0,0,44,ok,confirmada,410 392 354 348 355 343
+2,B,lote_64,afim,2,375.5,27.5,0,35,ok,confirmada,420 358 357 421 393 339
+2,B,lote_128,passos,1,49292.5,298.0,0,311,ok,estavel,49448 48753 62642 49115 49137 49711
+2,B,lote_128,salto,1,218.5,4.0,0,8,ok,estavel,207 217 219 225 246 218
+2,B,lote_128,afim,1,360.0,11.5,0,6,ok,estavel,421 340 363 357 467 357
+2,B,lote_256,passos,1,102757.5,2332.5,0,4174,ok,confirmada,101023 100532 104492 98029 105197 109915
+2,B,lote_256,passos,2,101161.5,2161.0,0,2055,ok,confirmada,103276 102189 98681 100134 98954 107301
+2,B,lote_256,salto,1,218.5,13.5,1,11,pico,inconclusiva,224 327 203 213 239 207
+2,B,lote_256,salto,2,226.5,21.0,1,21,pico,inconclusiva,202 4889 209 230 223 293
+2,B,lote_256,afim,1,367.0,15.0,1,30,pico,confirmada,358 371 363 393 346 626
+2,B,lote_256,afim,2,371.0,24.5,0,20,ok,confirmada,400 361 341 381 347 396
+2,B,grade_1x1,direto,1,117.0,3.0,0,0,ok,inconclusiva,120 120 117 113 117 109 117 138 117 111
+2,B,grade_1x1,direto,2,116.0,4.0,1,0,pico,inconclusiva,136 117 116 113 111 153 199 116 116 111
+2,B,grade_1x1,x,1,189.0,15.5,1,10,pico,inconclusiva,182 352 174 258 194 169 247 184 173 195
+2,B,grade_1x1,x,2,182.0,11.5,2,45,pico,inconclusiva,178 183 181 175 169 223 300 194 288 171
+2,B,grade_1x1,y,1,321.0,45.0,2,45,pico,inconclusiva,354 321 291 321 486 441 276 454 272 276
+2,B,grade_1x1,y,2,283.0,10.0,0,17,ok,inconclusiva,327 279 297 291 287 272 272 346 274 274
+2,B,grade_1x1,xy,1,556.0,70.0,0,140,dispersao,inconclusiva,618 756 569 543 684 478 585 420 531 444
+2,B,grade_1x1,xy,2,477.5,58.0,1,21,pico,inconclusiva,1194 553 497 398 441 637 479 476 419 420
+2,B,grade_1x1,auto,1,124.5,10.0,2,5,pico,inconclusiva,122 196 115 135 111 115 134 180 111 127
+2,B,grade_1x1,auto,2,129.0,12.0,3,9,pico,inconclusiva,140 122 251 112 116 118 131 189 350 127
+2,B,grade_64x1,direto,1,83.5,3.0,2,25,pico,confirmada,107 80 83 136 125 82 84 81 98 82
+2,B,grade_64x1,direto,2,83.5,2.5,0,4,ok,confirmada,86 82 81 98 85 81 103 81 81 98
+2,B,grade_64x1,x,1,42.5,0.5,1,1,pico,confirmada,140 49 41 43 42 42 43 43 41 42
+2,B,grade_64x1,x,2,41.0,0.0,0,0,ok,confirmada,46 46 41 41 41 41 43 41 41 45
+2,B,grade_64x1,y,1,136.5,3.0,1,3,pico,confirmada,582 137 136 132 135 139 139 147 131 133
+2,B,grade_64x1,y,2,136.5,3.5,0,3,ok,confirmada,133 133 138 143 135 190 132 138 135 155
+2,B,grade_64x1,xy,1,107.5,6.5,1,7,pico,inconclusiva,109 108 101 107 172 121 101 132 99 101
+2,B,grade_64x1,xy,2,106.5,7.5,1,16,pico,inconclusiva,179 116 109 99 121 98 104 99 114 100
+2,B,grade_64x1,auto,1,31.0,2.0,2,2,pico,confirmada,201 29 29 32 33 86 32 29 29 30
+2,B,grade_64x1,auto,2,29.5,0.5,0,1,ok,confirmada,33 29 29 29 30 29 32 29 32 30
+2,B,grade_1x48,direto,1,774.5,94.0,1,166,pico,inconclusiva,741 680 833 808 677 681 689 1145 907 1055
+2,B,grade_1x48,direto,2,734.0,44.0,2,78,pico,inconclusiva,1042 689 691 723 662 769 679 770 1183 745
+2,B,grade_1x48,x,1,144.0,3.0,0,5,ok,inconclusiva,140 151 149 168 144 142 144 142 144 150
+2,B,grade_1x48,x,2,157.5,13.5,1,13,pico,inconclusiva,145 151 184 165 139 325 199 164 143 149
+2,B,grade_1x48,y,1,71.0,1.5,0,1,ok,confirmada,89 71 80 71 70 69 69 71 70 75
+2,B,grade_1x48,y,2,71.5,0.5,0,1,ok,confirmada,72 71 72 72 70 71 68 70 76 72
+2,B,grade_1x48,xy,1,105.5,2.0,0,1,ok,inconclusiva,105 106 103 115 107 105 105 103 113 118
+2,B,grade_1x48,xy,2,111.0,6.0,3,206,pico,inconclusiva,109 113 107 113 104 315 106 103 342 564
+2,B,grade_1x48,auto,1,85.0,1.0,0,1,ok,inconclusiva,84 86 84 105 92 85 85 85 83 87
+2,B,grade_1x48,auto,2,85.5,0.5,1,1,pico,inconclusiva,86 85 84 113 86 85 129 85 83 86
+2,B,grade_64x48,direto,1,542.0,32.0,0,36,ok,inconclusiva,515 640 505 560 524 594 516 725 560 494
+2,B,grade_64x48,direto,2,552.5,38.5,1,76,pico,inconclusiva,595 808 519 673 587 505 495 532 573 519
+2,B,grade_64x48,x,1,58.5,2.0,0,3,ok,inconclusiva,56 63 57 59 57 60 62 56 62 58
+2,B,grade_64x48,x,2,59.0,2.5,1,10,pico,inconclusiva,501 68 60 67 61 56 56 57 57 58
+2,B,grade_64x48,y,1,35.0,1.5,0,0,ok,confirmada,34 48 40 35 33 38 35 33 34 36
+2,B,grade_64x48,y,2,34.5,1.0,0,2,ok,confirmada,36 35 37 35 36 34 33 33 34 34
+2,B,grade_64x48,xy,1,26.5,2.0,1,2,pico,confirmada,30 24 57 28 24 32 25 25 27 26
+2,B,grade_64x48,xy,2,29.0,2.0,0,3,ok,confirmada,33 31 31 31 28 25 25 28 29 29
+2,B,grade_64x48,auto,1,33.0,4.0,1,5,pico,inconclusiva,38 29 39 29 109 33 30 34 29 33
+2,B,grade_64x48,auto,2,33.0,3.5,0,0,dispersao,inconclusiva,35 33 33 28 38 45 28 33 28 33
+2,B,leitura_1,reler,1,20811.5,262.0,0,2049,ok,confirmada,20580 20958 20665 20519 28284 22714
+2,B,leitura_1,reler,2,20156.0,622.5,0,238,ok,confirmada,20967 20037 19722 19119 20275 23111
+2,B,leitura_1,manual,1,137.0,27.0,2,38,pico,inconclusiva,156 239 112 118 108 215
+2,B,leitura_1,manual,2,133.5,22.0,2,7,pico,inconclusiva,137 107 449 116 130 377
+2,B,leitura_1,projetar,1,69.0,3.0,0,2,ok,inconclusiva,65 68 72 66 70 72
+2,B,leitura_1,projetar,2,69.5,1.0,1,1,pico,inconclusiva,69 68 72 69 70 417
+2,B,leitura_8,reler,1,3048.0,272.0,2,500,pico,confirmada,4814 2780 2772 4611 3280 2816
+2,B,leitura_8,reler,2,2906.0,77.5,0,104,ok,confirmada,3000 2958 2781 2854 2972 2817
+2,B,leitura_8,manual,1,141.0,13.5,0,27,dispersao,inconclusiva,148 177 134 119 121 148
+2,B,leitura_8,manual,2,442.0,71.0,2,388,pico,inconclusiva,103 401 107 495 483 531
+2,B,leitura_8,projetar,1,70.0,3.0,0,2,ok,confirmada,67 69 73 96 71 66
+2,B,leitura_8,projetar,2,69.0,2.0,0,2,ok,confirmada,65 68 71 67 71 70
+2,B,leitura_64,reler,1,437.0,5.5,0,16,ok,inconclusiva,433 439 430 435 449 472
+2,B,leitura_64,reler,2,476.5,30.5,0,138,deriva,inconclusiva,471 584 590 482 446 446
+2,B,leitura_64,manual,1,425.5,18.5,1,21,pico,inconclusiva,515 408 415 436 101 445
+2,B,leitura_64,manual,2,444.0,42.5,0,123,dispersao,inconclusiva,408 568 525 402 401 480
+2,B,leitura_64,projetar,1,66.0,1.5,0,2,ok,inconclusiva,67 69 64 72 65 65
+2,B,leitura_64,projetar,2,75.5,5.5,1,12,pico,inconclusiva,73 137 83 69 78 71
+2,B,leitura_1024,reler,1,66.5,2.0,0,2,ok,confirmada,67 66 85 64 69 65
+2,B,leitura_1024,reler,2,67.0,2.0,0,7,ok,confirmada,75 72 68 65 66 65
+2,B,leitura_1024,manual,1,418.0,20.5,0,41,ok,inconclusiva,480 445 406 430 376 404
+2,B,leitura_1024,manual,2,412.0,21.0,1,14,pico,inconclusiva,390 623 419 485 392 405
+2,B,leitura_1024,projetar,1,67.0,2.5,1,2,pico,confirmada,90 67 67 103 64 65
+2,B,leitura_1024,projetar,2,68.0,3.5,0,7,ok,confirmada,68 74 72 68 64 65
+2,B,l1_exemplo,preparo,1,251.0,8.0,1,8,pico,inconclusiva,255 241 257 247 236 400
+2,B,l1_exemplo,preparo,2,271.5,19.5,1,3,pico,inconclusiva,369 273 270 270 234 582
+2,B,l1_exemplo,direto,1,4271.5,69.0,0,279,ok,confirmada,4348 4276 4333 4033 4054 4267
+2,B,l1_exemplo,direto,2,4121.0,147.5,0,295,ok,confirmada,4241 4785 4130 3946 4112 3890
+2,B,l1_exemplo,preparado,1,488.5,32.0,0,57,ok,confirmada,524 457 521 436 513 464
+2,B,l1_exemplo,preparado,2,488.0,10.0,0,17,ok,confirmada,507 479 477 480 496 584
+2,B,l1_distintas,preparo,1,324.5,43.5,0,128,dispersao,inconclusiva,280 301 282 410 348 429
+2,B,l1_distintas,preparo,2,282.0,18.5,0,32,ok,inconclusiva,296 320 268 264 263 302
+2,B,l1_distintas,direto,1,4134.5,68.5,0,110,ok,confirmada,4064 4419 4201 3916 4091 4178
+2,B,l1_distintas,direto,2,4074.0,104.5,0,134,ok,confirmada,4007 3890 4460 3969 4141 4178
+2,B,l1_distintas,preparado,1,537.5,66.5,0,74,dispersao,inconclusiva,470 472 631 750 546 529
+2,B,l1_distintas,preparado,2,576.5,55.5,0,59,dispersao,inconclusiva,547 521 724 521 606 681
+3,B,base,passos,1,258732.0,6892.0,0,3798,ok,estavel,247481 257467 259997 261265 231677 273674
+3,B,base,salto,1,733.0,26.0,0,14,ok,estavel,816 722 740 953 692 726
+3,B,base,manual,1,165062.0,6913.5,0,15485,ok,estavel,179387 159812 174938 170312 159453 156844
+3,B,base,jato,1,100628.0,2782.5,0,10647,ok,estavel,109129 101176 110636 97209 98482 100080
+3,B,lote_1,passos,1,357.0,10.0,0,19,ok,estavel,349 365 373 366 346 346
+3,B,lote_1,salto,1,203.5,1.0,0,1,ok,estavel,203 212 204 203 202 215
+3,B,lote_1,afim,1,345.5,4.5,0,8,ok,estavel,369 349 342 341 358 341
+3,B,lote_2,passos,1,541.5,14.5,0,47,ok,estavel,534 592 580 521 549 533
+3,B,lote_2,salto,1,203.5,1.0,0,1,ok,estavel,201 205 203 204 203 207
+3,B,lote_2,afim,1,347.5,7.5,0,1,ok,estavel,443 348 341 359 339 347
+3,B,lote_4,passos,1,915.5,29.5,0,79,ok,estavel,967 895 1151 936 884 888
+3,B,lote_4,salto,1,203.5,2.0,0,2,ok,estavel,202 210 201 203 207 204
+3,B,lote_4,afim,1,352.5,12.0,0,13,ok,estavel,408 339 359 342 376 346
+3,B,lote_8,passos,1,1657.5,21.0,0,9,ok,estavel,1713 1636 1662 1678 1653 1606
+3,B,lote_8,salto,1,204.0,1.5,0,2,ok,estavel,202 205 205 203 220 201
+3,B,lote_8,afim,1,363.0,12.5,0,9,ok,estavel,363 347 363 346 385 372
+3,B,lote_16,passos,1,3487.0,149.0,0,306,ok,estavel,3669 3879 3336 3611 3363 3340
+3,B,lote_16,salto,1,223.0,5.0,0,26,ok,estavel,247 247 217 219 225 221
+3,B,lote_16,afim,1,360.5,10.0,0,20,ok,estavel,361 341 344 364 377 360
+3,B,lote_32,passos,1,11519.5,533.0,0,999,ok,estavel,12049 11020 10246 12056 12019 9505
+3,B,lote_32,salto,1,202.5,1.5,0,1,ok,estavel,202 201 205 201 227 203
+3,B,lote_32,afim,1,375.5,9.0,0,1,ok,estavel,377 375 359 512 376 344
+3,B,lote_64,passos,1,23292.0,132.5,0,440,ok,estavel,23283 22870 21659 23310 23301 23539
+3,B,lote_64,salto,1,226.0,3.5,0,5,ok,estavel,222 228 224 273 208 229
+3,B,lote_64,afim,1,344.5,5.0,0,23,ok,estavel,343 336 345 384 344 366
+3,B,lote_128,passos,1,50546.5,825.0,0,99,ok,confirmada,49470 50497 52756 50596 51120 48289
+3,B,lote_128,passos,2,51495.5,3134.0,0,6268,ok,confirmada,58961 55059 49113 53878 47637 48791
+3,B,lote_128,salto,1,228.0,19.5,1,16,pico,confirmada,258 236 202 220 215 366
+3,B,lote_128,salto,2,207.5,6.5,0,22,ok,confirmada,201 203 201 256 223 212
+3,B,lote_128,afim,1,354.5,13.0,0,20,ok,confirmada,353 344 356 432 373 339
+3,B,lote_128,afim,2,350.5,10.0,0,7,ok,confirmada,371 337 354 342 362 347
+3,B,lote_256,passos,1,110933.5,11517.0,0,10225,dispersao,inconclusiva,97150 116046 124335 123585 100551 105821
+3,B,lote_256,passos,2,98349.5,2596.0,0,9974,ok,inconclusiva,117751 107804 94855 96652 98869 97830
+3,B,lote_256,salto,1,215.5,7.0,1,23,pico,confirmada,382 232 217 214 209 208
+3,B,lote_256,salto,2,208.0,4.0,0,8,ok,confirmada,205 205 211 203 213 216
+3,B,lote_256,afim,1,352.0,11.0,0,45,ok,inconclusiva,348 340 356 393 417 342
+3,B,lote_256,afim,2,405.5,50.5,0,80,dispersao,inconclusiva,363 347 469 443 468 368
+3,B,grade_1x1,direto,1,116.0,2.5,1,4,pico,inconclusiva,118 209 116 125 112 113 116 114 114 140
+3,B,grade_1x1,direto,2,114.0,3.0,1,12,pico,inconclusiva,127 111 125 381 114 114 120 112 113 111
+3,B,grade_1x1,x,1,170.5,1.0,0,1,ok,confirmada,177 238 170 169 169 170 171 192 171 170
+3,B,grade_1x1,x,2,177.0,3.0,0,3,ok,confirmada,173 177 182 180 178 174 175 233 177 173
+3,B,grade_1x1,y,1,292.0,6.5,1,0,pico,inconclusiva,292 582 359 288 284 289 299 286 292 386
+3,B,grade_1x1,y,2,291.0,20.0,1,21,pico,inconclusiva,272 275 336 311 361 292 271 290 454 271
+3,B,grade_1x1,xy,1,434.0,23.0,0,22,ok,confirmada,425 405 401 443 484 417 527 447 448 403
+3,B,grade_1x1,xy,2,412.5,4.5,0,1,ok,confirmada,412 412 408 500 417 413 408 399 476 447
+3,B,grade_1x1,auto,1,116.0,3.0,0,6,ok,inconclusiva,114 119 119 126 116 112 113 117 111 116
+3,B,grade_1x1,auto,2,113.5,1.5,1,1,pico,inconclusiva,112 113 112 125 124 112 159 114 112 117
+3,B,grade_64x1,direto,1,81.0,1.0,1,2,pico,inconclusiva,83 134 80 81 82 80 81 80 83 79
+3,B,grade_64x1,direto,2,81.0,1.0,2,1,pico,inconclusiva,121 81 80 80 81 82 149 80 83 79
+3,B,grade_64x1,x,1,42.5,1.5,0,1,ok,inconclusiva,44 46 42 41 42 40 43 49 55 41
+3,B,grade_64x1,x,2,43.5,2.0,1,2,pico,inconclusiva,46 44 41 43 42 42 41 45 54 68
+3,B,grade_64x1,y,1,138.0,3.0,0,5,ok,confirmada,192 141 141 141 135 136 135 138 135 138
+3,B,grade_64x1,y,2,136.0,4.5,0,8,ok,confirmada,145 159 131 143 135 135 132 133 160 137
+3,B,grade_64x1,xy,1,99.0,2.0,0,0,ok,confirmada,98 102 103 99 98 106 120 98 99 96
+3,B,grade_64x1,xy,2,104.5,6.0,0,9,ok,confirmada,110 135 96 99 111 98 101 108 98 108
+3,B,grade_64x1,auto,1,32.0,1.5,0,3,ok,inconclusiva,32 33 35 29 33 32 29 33 30 29
+3,B,grade_64x1,auto,2,33.0,3.5,1,2,pico,inconclusiva,34 36 31 44 29 29 31 32 52 39
+3,B,grade_1x48,direto,1,688.5,23.0,0,14,ok,inconclusiva,655 658 678 700 736 739 793 673 692 685
+3,B,grade_1x48,direto,2,717.0,43.0,2,46,pico,inconclusiva,740 692 755 1458 654 694 1043 876 680 669
+3,B,grade_1x48,x,1,139.5,1.0,0,4,ok,inconclusiva,139 154 143 139 174 138 140 140 139 138
+3,B,grade_1x48,x,2,155.0,6.5,2,8,pico,inconclusiva,160 160 159 151 146 151 606 146 347 147
+3,B,grade_1x48,y,1,71.0,2.0,0,0,ok,confirmada,68 71 75 69 88 77 69 72 70 71
+3,B,grade_1x48,y,2,74.5,0.5,0,1,ok,confirmada,72 75 76 75 74 76 71 75 74 74
+3,B,grade_1x48,xy,1,110.0,5.0,1,4,pico,inconclusiva,102 113 155 108 139 104 111 123 109 106
+3,B,grade_1x48,xy,2,106.0,7.5,4,4,pico,inconclusiva,100 104 102 220 238 838 108 97 257 103
+3,B,grade_1x48,auto,1,86.0,2.0,0,4,ok,inconclusiva,103 103 88 87 85 84 85 83 83 87
+3,B,grade_1x48,auto,2,89.0,2.0,2,2,pico,inconclusiva,87 90 88 117 376 87 91 88 163 88
+3,B,grade_64x48,direto,1,507.0,20.0,0,19,ok,confirmada,514 581 483 512 599 495 502 483 489 529
+3,B,grade_64x48,direto,2,513.5,20.0,0,10,ok,confirmada,507 505 483 655 523 510 574 634 517 483
+3,B,grade_64x48,x,1,58.0,1.0,0,0,ok,confirmada,58 61 57 56 61 58 58 56 57 59
+3,B,grade_64x48,x,2,60.0,1.5,0,2,ok,confirmada,61 59 58 61 57 56 68 61 61 58
+3,B,grade_64x48,y,1,34.5,0.5,0,3,ok,confirmada,34 47 37 40 35 34 34 34 34 35
+3,B,grade_64x48,y,2,35.5,1.5,0,4,ok,confirmada,42 34 35 36 34 39 39 40 35 35
+3,B,grade_64x48,xy,1,26.0,1.0,1,4,pico,confirmada,25 26 29 37 29 25 26 25 26 25
+3,B,grade_64x48,xy,2,27.5,2.0,0,4,ok,confirmada,29 25 25 30 25 29 29 25 29 26
+3,B,grade_64x48,auto,1,29.0,1.0,0,1,ok,inconclusiva,30 29 33 29 37 28 29 29 28 30
+3,B,grade_64x48,auto,2,32.0,2.5,0,2,ok,inconclusiva,29 31 30 41 35 30 42 38 30 33
+3,B,leitura_1,reler,1,21082.5,1367.0,0,1013,ok,estavel,22578 20576 19844 21589 26194 19586
+3,B,leitura_1,manual,1,114.0,4.5,0,9,ok,estavel,102 109 128 118 110 118
+3,B,leitura_1,projetar,1,70.5,3.0,0,1,ok,estavel,66 90 70 68 74 71
+3,B,leitura_8,reler,1,3092.5,189.5,0,475,deriva,confirmada,3696 3241 3399 2944 2882 2924
+3,B,leitura_8,reler,2,2857.5,26.0,0,13,ok,confirmada,2864 2814 2866 2851 2901 2783
+3,B,leitura_8,manual,1,110.5,6.5,0,7,ok,confirmada,104 119 114 120 104 107
+3,B,leitura_8,manual,2,105.5,3.0,0,7,ok,confirmada,101 101 106 105 108 109
+3,B,leitura_8,projetar,1,65.5,1.5,2,29,pico,confirmada,65 239 94 63 66 65
+3,B,leitura_8,projetar,2,67.0,0.5,0,2,ok,confirmada,67 68 67 64 67 65
+3,B,leitura_64,reler,1,455.0,11.0,0,69,deriva,confirmada,443 445 449 461 537 514
+3,B,leitura_64,reler,2,463.0,18.0,0,32,ok,confirmada,479 528 444 447 434 480
+3,B,leitura_64,manual,1,103.5,0.5,0,1,ok,inconclusiva,103 104 104 100 103 107
+3,B,leitura_64,manual,2,101.5,1.5,2,151,pico,inconclusiva,100 100 101 251 408 102
+3,B,leitura_64,projetar,1,65.0,1.0,1,0,pico,confirmada,65 69 64 65 124 64
+3,B,leitura_64,projetar,2,64.0,1.0,0,2,ok,confirmada,64 62 61 64 66 64
+3,B,leitura_1024,reler,1,64.0,1.0,0,1,ok,confirmada,63 67 63 64 65 64
+3,B,leitura_1024,reler,2,66.5,2.0,0,2,ok,confirmada,66 92 67 64 80 65
+3,B,leitura_1024,manual,1,395.0,13.0,2,290,pico,inconclusiva,111 105 414 401 389 402
+3,B,leitura_1024,manual,2,127.0,24.5,2,118,pico,inconclusiva,103 150 104 102 222 398
+3,B,leitura_1024,projetar,1,65.0,1.0,0,2,ok,confirmada,65 62 63 69 65 65
+3,B,leitura_1024,projetar,2,65.5,1.5,0,1,ok,confirmada,66 69 61 63 66 65
+3,B,l1_exemplo,preparo,1,95.5,3.5,0,3,ok,estavel,100 96 95 93 91 100
+3,B,l1_exemplo,direto,1,4110.5,124.0,0,197,ok,estavel,4127 3929 4094 4291 4474 4043
+3,B,l1_exemplo,preparado,1,477.0,34.5,0,20,ok,estavel,467 496 427 413 534 487
+3,B,l1_distintas,preparo,1,297.0,4.5,1,19,pico,inconclusiva,313 462 298 296 291 294
+3,B,l1_distintas,preparo,2,288.0,17.0,1,10,pico,inconclusiva,407 284 292 260 342 282
+3,B,l1_distintas,direto,1,4132.5,203.0,0,361,ok,confirmada,4416 3950 3909 3954 4311 4710
+3,B,l1_distintas,direto,2,4334.5,123.5,0,163,ok,confirmada,4416 4837 4174 4253 4248 4614
+3,B,l1_distintas,preparado,1,630.0,26.5,0,50,ok,inconclusiva,669 616 716 516 619 641
+3,B,l1_distintas,preparado,2,616.0,32.5,0,105,deriva,inconclusiva,648 599 649 543 633 523
+5,B,base,passos,1,259737.5,13717.5,0,29194,ok,estavel,262185 287435 275974 245260 257290 246780
+5,B,base,salto,1,711.0,5.0,0,23,ok,estavel,709 703 712 810 732 710
+5,B,base,manual,1,171172.0,7174.5,0,5892,ok,estavel,179070 174118 164721 168226 198628 161220
+5,B,base,jato,1,108145.0,7182.5,0,12092,ok,estavel,100494 121435 102099 101431 118484 114191
+5,B,lote_1,passos,1,391.0,29.5,0,41,ok,estavel,426 502 362 397 361 385
+5,B,lote_1,salto,1,232.5,18.0,0,9,ok,estavel,228 217 267 253 204 237
+5,B,lote_1,afim,1,361.5,18.0,0,19,ok,estavel,359 364 394 393 345 342
+5,B,lote_2,passos,1,530.5,11.5,0,21,ok,confirmada,519 519 608 521 664 540
+5,B,lote_2,passos,2,540.5,12.5,0,12,ok,confirmada,520 555 530 539 542 559
+5,B,lote_2,salto,1,219.0,12.0,0,29,ok,inconclusiva,241 252 222 216 212 202
+5,B,lote_2,salto,2,224.0,10.5,1,2,pico,inconclusiva,243 222 225 223 628 203
+5,B,lote_2,afim,1,354.0,8.5,1,17,pico,confirmada,364 510 361 347 342 347
+5,B,lote_2,afim,2,353.5,7.5,0,35,ok,confirmada,387 344 433 355 352 348
+5,B,lote_4,passos,1,887.5,3.0,0,4,ok,estavel,889 884 886 923 878 890
+5,B,lote_4,salto,1,208.0,4.5,0,8,ok,estavel,209 203 207 204 277 215
+5,B,lote_4,afim,1,356.0,12.5,0,4,ok,estavel,354 346 371 420 358 339
+5,B,lote_8,passos,1,1688.5,31.5,0,5,ok,estavel,1686 1640 1737 1674 2133 1691
+5,B,lote_8,salto,1,204.5,2.5,0,1,ok,estavel,208 204 200 203 205 253
+5,B,lote_8,afim,1,363.5,17.0,0,19,ok,estavel,339 366 361 394 380 346
+5,B,lote_16,passos,1,3678.0,174.0,0,407,ok,confirmada,3748 3860 3844 3437 3608 3329
+5,B,lote_16,passos,2,3469.5,198.0,0,204,ok,confirmada,3246 3464 3475 3668 3272 3794
+5,B,lote_16,salto,1,208.5,3.0,0,6,ok,confirmada,204 201 209 210 208 234
+5,B,lote_16,salto,2,204.0,2.5,0,5,ok,confirmada,201 202 200 206 207 206
+5,B,lote_16,afim,1,354.5,12.5,1,9,pico,inconclusiva,374 346 350 359 752 338
+5,B,lote_16,afim,2,375.5,26.5,1,11,pico,inconclusiva,381 343 418 355 655 370
+5,B,lote_32,passos,1,10564.0,480.5,0,961,ok,confirmada,12031 11220 10813 10259 10315 9415
+5,B,lote_32,passos,2,10581.0,414.5,0,448,ok,confirmada,10468 9812 10694 11075 10916 9477
+5,B,lote_32,salto,1,218.0,13.5,0,27,ok,confirmada,215 202 205 266 221 232
+5,B,lote_32,salto,2,213.5,7.5,0,15,ok,confirmada,202 218 204 219 209 231
+5,B,lote_32,afim,1,377.5,32.0,0,29,dispersao,confirmada,339 363 405 392 428 341
+5,B,lote_32,afim,2,351.0,11.5,0,22,ok,confirmada,340 362 363 372 340 337
+5,B,lote_64,passos,1,24229.0,860.5,0,1721,ok,estavel,23296 23284 24037 24421 25017 30651
+5,B,lote_64,salto,1,212.0,5.5,0,5,ok,estavel,204 216 240 213 211 205
+5,B,lote_64,afim,1,359.0,13.0,0,26,ok,estavel,369 367 378 351 343 339
+5,B,lote_128,passos,1,50516.5,785.5,0,406,ok,estavel,53358 50838 49267 50601 50432 48819
+5,B,lote_128,salto,1,204.5,4.0,0,8,ok,estavel,203 213 209 200 201 206
+5,B,lote_128,afim,1,371.5,23.0,0,25,ok,estavel,368 375 347 393 337 398
+5,B,lote_256,passos,1,106333.0,6470.0,0,12940,ok,confirmada,100870 101331 98805 111335 120359 113810
+5,B,lote_256,passos,2,104457.5,3939.5,0,7516,ok,confirmada,107780 101498 107417 99901 112073 97079
+5,B,lote_256,salto,1,243.0,23.5,0,26,dispersao,inconclusiva,216 256 322 201 263 230
+5,B,lote_256,salto,2,237.0,17.5,1,12,pico,inconclusiva,1079 231 207 220 243 255
+5,B,lote_256,afim,1,377.5,23.5,2,24,pico,inconclusiva,1551 388 367 344 3228 364
+5,B,lote_256,afim,2,364.0,10.5,1,4,pico,inconclusiva,555 340 362 366 348 369
+5,B,grade_1x1,direto,1,116.0,1.5,0,0,ok,inconclusiva,134 116 115 115 158 116 116 114 135 130
+5,B,grade_1x1,direto,2,126.0,13.0,0,14,dispersao,inconclusiva,119 118 171 113 155 137 133 113 163 113
+5,B,grade_1x1,x,1,224.5,51.0,1,67,pico,inconclusiva,173 277 278 331 170 268 210 207 174 239
+5,B,grade_1x1,x,2,174.0,1.0,0,1,ok,inconclusiva,174 233 174 175 225 170 174 173 175 174
+5,B,grade_1x1,y,1,315.0,27.5,0,67,dispersao,inconclusiva,299 292 432 425 357 289 351 331 286 290
+5,B,grade_1x1,y,2,362.5,70.5,1,70,pico,inconclusiva,442 362 288 291 308 378 463 293 532 363
+5,B,grade_1x1,xy,1,476.5,58.0,2,89,pico,inconclusiva,409 435 439 428 1001 514 524 402 549 671
+5,B,grade_1x1,xy,2,428.5,24.5,0,44,ok,inconclusiva,419 481 435 422 399 477 466 418 500 409
+5,B,grade_1x1,auto,1,117.0,4.0,3,2,pico,inconclusiva,111 197 116 115 120 170 118 115 112 164
+5,B,grade_1x1,auto,2,146.5,31.5,2,55,pico,inconclusiva,194 175 142 219 116 120 114 151 111 245
+5,B,grade_64x1,direto,1,84.5,3.5,1,5,pico,confirmada,86 81 81 79 174 83 86 88 79 97
+5,B,grade_64x1,direto,2,81.0,1.0,0,0,ok,confirmada,90 81 82 79 80 82 81 81 80 79
+5,B,grade_64x1,x,1,44.5,3.5,2,3,pico,inconclusiva,42 71 41 42 78 41 51 56 44 45
+5,B,grade_64x1,x,2,46.5,4.0,2,2,pico,inconclusiva,55 144 42 45 42 47 46 66 47 43
+5,B,grade_64x1,y,1,143.0,10.0,3,0,pico,inconclusiva,495 133 134 1685 143 257 143 180 133 138
+5,B,grade_64x1,y,2,137.5,2.0,1,2,pico,inconclusiva,145 138 135 139 137 276 136 141 136 135
+5,B,grade_64x1,xy,1,101.5,1.5,1,8,pico,inconclusiva,114 101 100 114 109 101 1855 100 102 101
+5,B,grade_64x1,xy,2,101.5,2.5,2,2,pico,inconclusiva,106 102 101 101 174 99 158 104 100 98
+5,B,grade_64x1,auto,1,31.0,2.5,1,3,pico,inconclusiva,45 29 29 29 42 28 40 40 32 30
+5,B,grade_64x1,auto,2,32.0,2.5,2,4,pico,inconclusiva,94 31 34 29 34 28 33 87 28 30
+5,B,grade_1x48,direto,1,777.0,65.5,0,8,dispersao,inconclusiva,1002 708 681 773 857 810 781 715 683 819
+5,B,grade_1x48,direto,2,747.0,38.5,1,12,pico,inconclusiva,757 741 671 700 777 671 1248 753 754 662
+5,B,grade_1x48,x,1,147.5,6.0,3,6,pico,inconclusiva,148 151 147 257 147 141 233 390 141 142
+5,B,grade_1x48,x,2,148.5,3.0,2,5,pico,inconclusiva,257 151 148 324 143 146 142 150 145 149
+5,B,grade_1x48,y,1,71.5,1.5,1,2,pico,inconclusiva,72 72 78 71 71 70 159 70 73 70
+5,B,grade_1x48,y,2,74.5,1.5,1,1,pico,inconclusiva,73 73 75 79 78 74 72 74 75 130
+5,B,grade_1x48,xy,1,109.5,5.5,3,5,pico,inconclusiva,103 114 107 178 172 109 167 103 110 108
+5,B,grade_1x48,xy,2,108.0,6.0,1,2,pico,inconclusiva,103 169 102 109 107 102 109 100 124 121
+5,B,grade_1x48,auto,1,93.5,9.5,3,15,pico,inconclusiva,83 95 150 85 92 85 549 85 107 140
+5,B,grade_1x48,auto,2,88.5,1.5,2,34,pico,inconclusiva,88 122 334 195 88 87 90 88 87 89
+5,B,grade_64x48,direto,1,561.0,26.0,1,28,pico,inconclusiva,532 518 604 538 575 556 566 792 566 498
+5,B,grade_64x48,direto,2,531.5,41.0,1,104,pico,inconclusiva,604 637 1491 541 517 536 476 500 481 527
+5,B,grade_64x48,x,1,57.0,1.0,1,0,pico,confirmada,60 114 57 57 56 57 56 57 62 59
+5,B,grade_64x48,x,2,59.5,2.0,0,3,ok,confirmada,55 67 69 62 56 61 60 59 58 59
+5,B,grade_64x48,y,1,35.5,1.0,1,2,pico,inconclusiva,65 34 37 35 38 39 35 36 35 35
+5,B,grade_64x48,y,2,36.0,2.0,1,3,pico,inconclusiva,33 36 37 38 39 36 34 136 33 34
+5,B,grade_64x48,xy,1,27.5,1.5,0,2,ok,confirmada,27 26 29 31 29 26 27 25 29 28
+5,B,grade_64x48,xy,2,29.0,2.0,0,4,ok,confirmada,25 33 29 39 32 29 29 25 28 28
+5,B,grade_64x48,auto,1,32.0,2.0,2,5,pico,inconclusiva,36 50 30 72 32 31 30 34 28 32
+5,B,grade_64x48,auto,2,32.5,2.5,0,5,deriva,inconclusiva,29 37 34 38 35 29 30 31 30 34
+5,B,leitura_1,reler,1,21067.0,533.5,0,1027,ok,confirmada,21616 19942 20549 21938 21576 20558
+5,B,leitura_1,reler,2,21434.0,292.0,0,134,ok,confirmada,21414 21454 20543 19824 21548 21904
+5,B,leitura_1,manual,1,119.0,12.5,2,63,pico,inconclusiva,105 108 116 182 171 122
+5,B,leitura_1,manual,2,113.0,5.0,2,0,pico,inconclusiva,104 439 113 112 422 113
+5,B,leitura_1,projetar,1,65.5,0.5,0,1,ok,inconclusiva,65 65 71 65 70 66
+5,B,leitura_1,projetar,2,71.5,5.0,2,3,pico,inconclusiva,64 70 112 141 73 69
+5,B,leitura_8,reler,1,3267.5,114.0,0,228,ok,inconclusiva,3487 3192 3404 3343 3176 2935
+5,B,leitura_8,reler,2,3215.0,137.0,1,1103,pico,inconclusiva,3323 5573 4189 3070 3107 3086
+5,B,leitura_8,manual,1,106.0,2.0,0,0,ok,inconclusiva,106 103 116 107 101 106
+5,B,leitura_8,manual,2,172.5,67.0,3,87,pico,inconclusiva,340 149 196 109 102 346
+5,B,leitura_8,projetar,1,103.0,36.0,1,70,pico,inconclusiva,165 67 68 138 67 140
+5,B,leitura_8,projetar,2,77.0,10.5,2,12,pico,inconclusiva,64 131 71 69 116 83
+5,B,leitura_64,reler,1,444.5,11.0,2,222,pico,inconclusiva,451 436 438 664 660 431
+5,B,leitura_64,reler,2,500.5,54.5,0,107,dispersao,inconclusiva,433 456 545 633 454 563
+5,B,leitura_64,manual,1,418.0,32.5,2,48,pico,inconclusiva,102 417 419 465 678 400
+5,B,leitura_64,manual,2,506.5,55.5,0,35,dispersao,inconclusiva,440 559 489 411 524 565
+5,B,leitura_64,projetar,1,67.5,0.5,0,2,ok,inconclusiva,66 66 68 68 68 67
+5,B,leitura_64,projetar,2,72.0,4.0,1,0,pico,inconclusiva,72 91 68 145 68 72
+5,B,leitura_1024,reler,1,67.5,2.0,0,1,ok,inconclusiva,66 67 83 68 71 65
+5,B,leitura_1024,reler,2,71.0,6.0,2,48,pico,inconclusiva,75 67 65 174 115 65
+5,B,leitura_1024,manual,1,494.0,106.0,0,40,dispersao,inconclusiva,398 514 633 669 378 474
+5,B,leitura_1024,manual,2,471.5,53.5,1,107,pico,inconclusiva,540 443 883 433 394 500
+5,B,leitura_1024,projetar,1,67.0,0.5,0,0,ok,inconclusiva,86 67 66 67 70 67
+5,B,leitura_1024,projetar,2,70.0,4.0,1,24,pico,inconclusiva,68 65 67 72 134 91
+5,B,l1_exemplo,preparo,1,320.5,39.5,1,23,pico,inconclusiva,332 236 350 271 750 309
+5,B,l1_exemplo,preparo,2,242.0,4.5,0,4,ok,inconclusiva,282 238 244 250 237 240
+5,B,l1_exemplo,direto,1,4488.0,116.5,0,60,ok,confirmada,4407 5585 4518 3985 4640 4458
+5,B,l1_exemplo,direto,2,4292.0,201.5,0,140,ok,confirmada,4629 4222 3969 4105 4508 4362
+5,B,l1_exemplo,preparado,1,528.5,65.5,0,97,dispersao,inconclusiva,577 462 617 463 594 480
+5,B,l1_exemplo,preparado,2,526.5,44.0,0,69,dispersao,inconclusiva,576 565 467 557 475 496
+5,B,l1_distintas,preparo,1,322.5,40.5,0,67,dispersao,inconclusiva,430 282 356 282 289 431
+5,B,l1_distintas,preparo,2,372.0,36.5,1,73,pico,inconclusiva,383 605 431 361 288 358
+5,B,l1_distintas,direto,1,4301.0,135.0,0,72,ok,confirmada,4337 4555 4182 4265 4452 4060
+5,B,l1_distintas,direto,2,4258.0,193.5,0,393,ok,confirmada,4479 4283 4233 3890 3868 4424
+5,B,l1_distintas,preparado,1,541.0,9.0,0,6,ok,inconclusiva,629 544 537 527 538 566
+5,B,l1_distintas,preparado,2,606.5,70.5,0,114,dispersao,inconclusiva,680 560 653 525 539 743
+8,B,base,passos,1,251796.0,6628.5,0,7534,ok,estavel,252702 250890 242327 245167 269258 258424
+8,B,base,salto,1,814.5,35.0,0,70,ok,estavel,774 823 720 806 855 844
+8,B,base,manual,1,174325.0,3620.5,0,4394,ok,estavel,176522 179826 163444 172128 172111 179352
+8,B,base,jato,1,106054.0,3334.0,0,5957,ok,estavel,107518 100850 100745 130552 105301 106807
+8,B,lote_1,passos,1,349.0,2.5,0,61,deriva,confirmada,347 350 346 348 459 408
+8,B,lote_1,passos,2,346.0,0.0,0,0,ok,confirmada,449 346 346 346 346 402
+8,B,lote_1,salto,1,210.0,8.0,1,53,pico,inconclusiva,206 255 336 214 202 202
+8,B,lote_1,salto,2,209.5,6.0,0,65,deriva,inconclusiva,269 291 206 204 203 213
+8,B,lote_1,afim,1,397.0,37.0,0,81,dispersao,inconclusiva,379 516 476 399 395 341
+8,B,lote_1,afim,2,408.5,53.0,1,151,pico,inconclusiva,354 381 357 508 436 736
+8,B,lote_2,passos,1,747.0,55.5,1,93,pico,inconclusiva,715 779 1895 797 522 686
+8,B,lote_2,passos,2,647.0,52.5,0,22,dispersao,inconclusiva,592 636 697 903 552 658
+8,B,lote_2,salto,1,217.5,12.5,1,11,pico,inconclusiva,223 205 230 204 212 444
+8,B,lote_2,salto,2,241.5,33.0,1,63,pico,inconclusiva,209 208 370 211 310 272
+8,B,lote_2,afim,1,399.0,55.5,0,30,dispersao,inconclusiva,384 342 498 414 481 345
+8,B,lote_2,afim,2,526.5,81.0,1,119,pico,inconclusiva,425 587 350 741 509 544
+8,B,lote_4,passos,1,1184.0,184.5,1,223,pico,inconclusiva,1100 1268 893 2149 954 1323
+8,B,lote_4,passos,2,1094.0,154.0,1,124,pico,inconclusiva,994 1156 1943 1502 1032 886
+8,B,lote_4,salto,1,294.0,45.5,1,74,pico,inconclusiva,331 340 220 959 249 257
+8,B,lote_4,salto,2,224.0,18.0,0,4,dispersao,inconclusiva,210 255 226 261 202 222
+8,B,lote_4,afim,1,522.0,110.5,0,239,dispersao,inconclusiva,588 456 600 349 339 665
+8,B,lote_4,afim,2,411.0,27.5,1,52,pico,inconclusiva,398 427 424 625 372 349
+8,B,lote_8,passos,1,2203.5,381.5,0,763,dispersao,inconclusiva,1830 1786 1825 2588 2577 2710
+8,B,lote_8,passos,2,2034.0,141.5,1,283,pico,inconclusiva,3098 2243 2068 1960 1812 2000
+8,B,lote_8,salto,1,281.0,41.5,0,100,dispersao,confirmada,219 276 205 326 319 286
+8,B,lote_8,salto,2,292.5,14.0,0,17,ok,confirmada,203 327 277 291 294 305
+8,B,lote_8,afim,1,380.5,27.5,1,56,pico,inconclusiva,369 348 358 392 414 636
+8,B,lote_8,afim,2,401.0,43.5,0,86,dispersao,inconclusiva,440 353 343 363 453 439
+8,B,lote_16,passos,1,4141.5,316.0,1,69,pico,inconclusiva,4929 4029 4176 3622 4107 6604
+8,B,lote_16,passos,2,4106.5,309.5,1,846,pico,inconclusiva,3723 4225 3988 4834 7592 3871
+8,B,lote_16,salto,1,303.5,23.0,0,5,ok,inconclusiva,343 301 204 310 229 306
+8,B,lote_16,salto,2,207.0,5.0,0,15,ok,inconclusiva,264 202 218 203 202 211
+8,B,lote_16,afim,1,398.0,20.5,0,34,ok,confirmada,459 380 421 387 409 349
+8,B,lote_16,afim,2,364.0,5.5,0,0,ok,confirmada,343 367 364 364 356 399
+8,B,lote_32,passos,1,12068.0,215.5,0,272,ok,inconclusiva,12287 11587 11932 12204 14183 11856
+8,B,lote_32,passos,2,10827.0,368.0,0,686,ok,inconclusiva,10516 11252 11504 11088 9961 10566
+8,B,lote_32,salto,1,227.5,18.0,1,5,pico,inconclusiva,264 201 225 218 503 230
+8,B,lote_32,salto,2,245.0,28.0,0,44,dispersao,inconclusiva,256 338 234 268 210 212
+8,B,lote_32,afim,1,455.5,44.0,0,13,dispersao,inconclusiva,513 449 371 486 462 394
+8,B,lote_32,afim,2,439.5,61.0,0,70,dispersao,inconclusiva,483 605 361 361 466 413
+8,B,lote_64,passos,1,24821.0,967.5,0,870,ok,estavel,24386 23469 27841 24238 28701 25256
+8,B,lote_64,salto,1,215.5,11.0,0,22,ok,estavel,212 260 225 219 203 202
+8,B,lote_64,afim,1,363.0,16.5,0,15,ok,estavel,340 361 365 343 421 376
+8,B,lote_128,passos,1,50440.0,369.0,0,210,ok,confirmada,51047 50309 50335 49411 54000 50545
+8,B,lote_128,passos,2,52136.0,714.0,0,694,ok,confirmada,53019 52285 51987 56724 50564 51591
+8,B,lote_128,salto,1,224.0,15.5,1,16,pico,inconclusiva,203 216 234 202 232 436
+8,B,lote_128,salto,2,216.0,7.5,2,7,pico,inconclusiva,306 208 209 216 382 216
+8,B,lote_128,afim,1,353.5,1.5,0,3,ok,confirmada,353 362 355 352 341 354
+8,B,lote_128,afim,2,368.5,22.0,0,47,ok,confirmada,394 383 414 346 354 347
+8,B,lote_256,passos,1,105143.0,1895.5,0,4446,ok,confirmada,104155 107087 106990 102544 102185 106131
+8,B,lote_256,passos,2,107328.0,2473.5,0,6095,ok,confirmada,105645 104064 108857 117177 105799 111740
+8,B,lote_256,salto,1,227.5,25.0,0,7,dispersao,inconclusiva,307 224 204 257 201 231
+8,B,lote_256,salto,2,208.0,4.0,0,59,deriva,inconclusiva,264 206 268 205 210 203
+8,B,lote_256,afim,1,344.5,5.5,1,5,pico,inconclusiva,338 517 347 340 475 342
+8,B,lote_256,afim,2,364.5,24.5,1,41,pico,inconclusiva,385 537 340 340 403 344
+8,B,grade_1x1,direto,1,118.5,4.5,2,1,pico,inconclusiva,118 176 114 128 115 123 115 228 119 111
+8,B,grade_1x1,direto,2,112.5,1.5,2,5,pico,inconclusiva,117 113 112 187 161 116 112 112 111 111
+8,B,grade_1x1,x,1,178.0,5.5,2,44,pico,confirmada,253 178 170 178 177 178 175 374 222 236
+8,B,grade_1x1,x,2,174.5,4.5,0,1,ok,confirmada,168 178 169 183 175 173 174 203 173 203
+8,B,grade_1x1,y,1,324.0,38.0,0,20,dispersao,inconclusiva,427 328 320 427 286 290 308 365 396 286
+8,B,grade_1x1,y,2,319.0,31.5,1,126,pico,inconclusiva,332 425 512 417 286 291 307 286 289 331
+8,B,grade_1x1,xy,1,455.0,55.0,1,12,pico,inconclusiva,421 512 395 670 449 401 581 461 511 435
+8,B,grade_1x1,xy,2,420.5,14.5,1,20,pico,inconclusiva,406 419 426 426 691 397 422 403 450 406
+8,B,grade_1x1,auto,1,119.5,5.0,1,5,pico,inconclusiva,122 122 114 113 124 136 115 117 514 114
+8,B,grade_1x1,auto,2,121.0,7.0,2,3,pico,inconclusiva,341 115 121 194 121 169 113 116 118 142
+8,B,grade_64x1,direto,1,80.5,0.5,1,1,pico,inconclusiva,118 80 80 80 81 87 84 79 81 80
+8,B,grade_64x1,direto,2,82.0,2.5,1,1,pico,inconclusiva,92 81 79 80 161 87 82 84 82 79
+8,B,grade_64x1,x,1,43.0,2.0,0,2,ok,inconclusiva,41 51 41 45 42 41 46 41 45 44
+8,B,grade_64x1,x,2,43.0,1.0,2,0,pico,inconclusiva,47 44 42 43 43 79 43 112 42 42
+8,B,grade_64x1,y,1,134.0,1.5,1,2,pico,inconclusiva,354 134 133 134 133 148 131 133 136 138
+8,B,grade_64x1,y,2,138.5,4.0,1,1,pico,inconclusiva,135 157 179 138 137 229 134 137 164 139
+8,B,grade_64x1,xy,1,104.0,2.5,0,3,ok,inconclusiva,106 111 101 104 138 103 100 104 102 128
+8,B,grade_64x1,xy,2,101.5,1.0,1,1,pico,inconclusiva,101 100 98 101 165 133 101 120 102 102
+8,B,grade_64x1,auto,1,30.0,1.5,1,4,pico,inconclusiva,33 31 28 56 37 30 29 29 30 28
+8,B,grade_64x1,auto,2,30.0,0.5,1,0,pico,inconclusiva,30 32 28 30 125 30 32 30 29 30
+8,B,grade_1x48,direto,1,783.5,63.5,1,83,pico,inconclusiva,1044 942 770 751 817 1104 706 797 734 665
+8,B,grade_1x48,direto,2,769.5,68.5,2,63,pico,inconclusiva,1662 677 784 681 755 741 741 818 1314 950
+8,B,grade_1x48,x,1,150.0,10.5,3,4,pico,inconclusiva,142 152 247 170 141 138 343 404 148 142
+8,B,grade_1x48,x,2,175.5,29.0,1,49,pico,inconclusiva,164 153 149 208 144 187 143 269 202 245
+8,B,grade_1x48,y,1,72.0,2.0,2,12,pico,inconclusiva,72 637 71 72 71 597 69 84 93 72
+8,B,grade_1x48,y,2,78.0,5.5,3,24,pico,inconclusiva,99 75 248 73 127 75 72 160 81 75
+8,B,grade_1x48,xy,1,116.0,9.0,2,7,pico,inconclusiva,133 134 119 112 113 198 111 103 112 168
+8,B,grade_1x48,xy,2,108.5,4.0,1,1,pico,inconclusiva,377 114 104 109 107 108 103 100 109 112
+8,B,grade_1x48,auto,1,86.5,3.0,2,1,pico,inconclusiva,84 86 87 104 130 85 86 188 83 90
+8,B,grade_1x48,auto,2,90.0,2.0,1,2,pico,inconclusiva,274 88 88 88 90 108 90 91 86 90
+8,B,grade_64x48,direto,1,532.0,19.0,0,23,ok,inconclusiva,531 581 521 504 533 524 554 634 580 516
+8,B,grade_64x48,direto,2,512.0,9.0,1,16,pico,inconclusiva,1543 498 529 506 527 517 511 505 513 501
+8,B,grade_64x48,x,1,57.0,1.0,1,1,pico,inconclusiva,56 64 56 57 57 55 58 57 80 64
+8,B,grade_64x48,x,2,59.0,3.0,1,0,pico,inconclusiva,59 69 73 58 55 59 57 59 162 55
+8,B,grade_64x48,y,1,34.5,1.5,1,1,pico,confirmada,33 37 37 33 34 35 33 34 50 37
+8,B,grade_64x48,y,2,34.0,1.0,0,3,ok,confirmada,37 37 38 34 33 33 34 33 34 35
+8,B,grade_64x48,xy,1,26.0,1.0,1,2,pico,inconclusiva,25 25 31 28 25 25 27 25 51 34
+8,B,grade_64x48,xy,2,27.5,2.5,1,3,pico,inconclusiva,25 71 29 34 25 25 26 25 35 34
+8,B,grade_64x48,auto,1,33.5,4.0,1,8,pico,inconclusiva,33 29 36 29 30 34 30 52 40 38
+8,B,grade_64x48,auto,2,32.5,4.0,1,8,pico,inconclusiva,29 42 29 35 30 28 52 29 38 38
+8,B,leitura_1,reler,1,19253.5,580.5,0,804,ok,inconclusiva,20984 18595 18751 19555 18952 22814
+8,B,leitura_1,reler,2,21583.5,384.5,0,525,ok,inconclusiva,21031 21776 21391 22368 21147 21916
+8,B,leitura_1,manual,1,199.0,58.0,1,50,pico,inconclusiva,224 152 268 174 588 126
+8,B,leitura_1,manual,2,151.5,41.5,2,67,pico,inconclusiva,104 527 118 185 324 116
+8,B,leitura_1,projetar,1,72.0,3.5,2,2,pico,confirmada,207 66 71 71 73 124
+8,B,leitura_1,projetar,2,72.0,1.5,0,0,ok,confirmada,70 72 76 71 78 72
+8,B,leitura_8,reler,1,3295.0,327.0,0,728,dispersao,inconclusiva,3936 3697 3493 3097 2969 2967
+8,B,leitura_8,reler,2,3664.5,337.5,0,489,dispersao,inconclusiva,4317 3400 3254 3440 3889 4568
+8,B,leitura_8,manual,1,114.0,5.5,1,16,pico,inconclusiva,108 127 171 117 111 109
+8,B,leitura_8,manual,2,165.0,47.5,1,91,pico,inconclusiva,112 211 116 207 524 123
+8,B,leitura_8,projetar,1,68.5,0.5,1,1,pico,inconclusiva,78 68 69 68 109 68
+8,B,leitura_8,projetar,2,75.5,7.0,2,1,pico,inconclusiva,442 69 75 182 76 68
+8,B,leitura_64,reler,1,539.0,77.5,0,138,dispersao,inconclusiva,469 470 645 454 608 732
+8,B,leitura_64,reler,2,605.5,69.5,0,13,dispersao,inconclusiva,697 599 501 707 558 612
+8,B,leitura_64,manual,1,506.5,46.0,2,259,pico,inconclusiva,545 462 468 459 741 727
+8,B,leitura_64,manual,2,642.0,97.0,0,18,dispersao,inconclusiva,480 633 812 610 830 651
+8,B,leitura_64,projetar,1,81.0,14.5,1,42,pico,inconclusiva,90 146 109 72 67 66
+8,B,leitura_64,projetar,2,68.5,1.5,0,3,ok,inconclusiva,68 85 70 69 64 67
+8,B,leitura_1024,reler,1,75.0,6.0,2,5,pico,inconclusiva,120 66 72 73 130 77
+8,B,leitura_1024,reler,2,68.0,1.0,1,2,pico,inconclusiva,67 69 71 67 137 67
+8,B,leitura_1024,manual,1,524.5,84.5,2,7,pico,confirmada,867 521 465 528 848 415
+8,B,leitura_1024,manual,2,483.5,31.5,0,48,ok,confirmada,447 502 465 513 450 542
+8,B,leitura_1024,projetar,1,69.5,3.5,0,5,ok,inconclusiva,92 66 72 74 67 66
+8,B,leitura_1024,projetar,2,67.0,2.0,1,5,pico,inconclusiva,68 65 66 110 65 71
+8,B,l1_exemplo,preparo,1,274.0,26.5,2,32,pico,inconclusiva,281 530 267 249 432 246
+8,B,l1_exemplo,preparo,2,412.5,117.0,2,445,pico,inconclusiva,789 472 762 353 317 274
+8,B,l1_exemplo,direto,1,4926.5,358.0,0,619,ok,confirmada,5236 4282 6007 4617 4593 5309
+8,B,l1_exemplo,direto,2,4910.0,251.5,0,416,ok,confirmada,4626 5277 5249 4691 4833 4987
+8,B,l1_exemplo,preparado,1,694.5,57.5,0,50,dispersao,inconclusiva,743 528 761 696 693 551
+8,B,l1_exemplo,preparado,2,577.0,78.0,2,26,pico,inconclusiva,441 590 1225 557 834 564
+8,B,l1_distintas,preparo,1,315.0,37.5,1,75,pico,inconclusiva,342 363 447 288 266 288
+8,B,l1_distintas,preparo,2,307.0,28.5,1,19,pico,inconclusiva,301 313 375 263 294 434
+8,B,l1_distintas,direto,1,4476.5,95.0,0,344,ok,confirmada,4531 6159 4737 4422 4370 4393
+8,B,l1_distintas,direto,2,4755.0,205.0,0,60,ok,confirmada,4785 5044 4521 4725 4931 4186
+8,B,l1_distintas,preparado,1,629.0,79.5,0,136,dispersao,confirmada,759 540 697 538 699 561
+8,B,l1_distintas,preparado,2,620.0,40.5,0,60,ok,confirmada,649 591 570 651 722 560

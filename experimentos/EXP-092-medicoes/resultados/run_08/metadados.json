@@ -1,0 +1,39 @@
+{
+  "git_commit": "130af41eb48131e22b74a1c39364603cb6e507a2",
+  "referencia": "Commit A. Os hashes identificam os dois executáveis.",
+  "timestamp": "2026-12-27T13:51:06+00:00",
+  "tempo_execucao_segundos": 59.828,
+  "seeds": [
+    75,
+    2026
+  ],
+  "hardware": {
+    "cpu": "windows-x64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura",
+    "afinidade": null
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.10",
+    "core": {
+      "A": "0.9.0-dev",
+      "B": "0.10.0-dev"
+    }
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "vetores": 512,
+    "k": 10,
+    "consultas": 64,
+    "rodadas_l1": 6,
+    "rodadas_grade": 10,
+    "comparacao": "primeira tentativa",
+    "max_tentativas": 2
+  },
+  "sha256": {
+    "A": "c6ee27a5f2e7e0e8b231cc0b039db734ce0d53f6ae991ae05c5e6cfe9626fcd7",
+    "B": "4bbbc591126ebf623e2d3ccbd3031bd1b0a95762b3837fe55659482993d44632"
+  },
+  "energia_j": null
+}

@@ -6,6 +6,8 @@ Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
 
+Na 0.10, a [bancada](#qualidade-das-medições) detecta oscilações e o Core acelera a seleção de faixas de uma linha e a distância L1. [Medições nas quatro plataformas](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-092-medicoes).
+
 O [guia da 0.9](matematica/README.md#escolher-e-calibrar-a-busca) mostra como comparar os planos L1 no computador que vai executar o programa. A seleção inicial usa as repetições da base. A calibração é opcional e tem custo próprio. Recompile o programa para aproveitar a nova busca.
 
 ## Matemática nativa

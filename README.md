@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.10.0-dev** acelera a escolha do plano para faixas horizontais. A bancada verifica 69 séries de tempo, repete uma vez os grupos com oscilações e mantém todas as rodadas no TXT. Use `--confirmar` para repetir os 20 grupos. [Como ler o relatório](axia/README.md#qualidade-das-medições) · [EXP-092](experimentos/EXP-092-medicoes/README.md)
+O **Axia Core 0.10.0-dev** acelera a escolha do plano para faixas horizontais. A bancada verifica 69 séries de tempo, repete uma vez os grupos com oscilações e mantém todas as rodadas no TXT. Use `--confirmar` para repetir os 20 grupos. Nos quatro testes nativos da CI, o tempo mediano das faixas automáticas 64 × 1 caiu de 37,10% a 42,55% e o das buscas L1 com índice pronto caiu de 14,73% a 24,31% frente à 0.9. [Como ler o relatório](axia/README.md#qualidade-das-medições) · [EXP-092](experimentos/EXP-092-medicoes/conclusao.md)
 
 O **Axia Core 0.9.0-dev** escolhe como pesquisar vetores e permite calibrar a escolha na própria máquina. No teste de 64 consultas L1 com o índice pronto, o tempo mediano caiu de 78,16% a 87,67% frente à 0.8.1 em Windows e Linux, nas arquiteturas x64 e ARM64. O Core também ganhou [pares reversíveis](axia/matematica/README.md#pares-reversíveis) e a [bancada](axia/README.md#medir-energia) aceita um contador de energia externo. [Medições e limites](experimentos/EXP-091-adaptativo/conclusao.md) · [Bancada Windows x64](axia/bin/windows-x64/bancada.exe)
 
@@ -168,7 +168,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
-| **`EXP-092`** | Core `0.10.0-dev` | Estabilidade e faixas horizontais | Repetição limitada por grupo, medianas e dispersão. | [Método](experimentos/EXP-092-medicoes/README.md) |
+| **`EXP-092`** | Core `0.10.0-dev` | Estabilidade e faixas horizontais | Repetição limitada por grupo, medianas e dispersão. | [Método](experimentos/EXP-092-medicoes/conclusao.md) |
 | **`EXP-091`** | Core `0.9.0-dev` | Busca adaptativa e pares reversíveis | Medição separada de construção, busca e calibração. Energia depende de um contador externo. | [Resultados](experimentos/EXP-091-adaptativo/conclusao.md) |
 | **`EXP-090`** | Core `0.8.1-dev` | Faixas horizontais | Tempo de faixas 64 × 1 caiu 42,1% no Windows x64 e 35,6% no Linux x64. | [Ensaio alternado](experimentos/EXP-090-faixas/conclusao.md) |
 | **`EXP-089`** | Core `0.8.0-dev` | Córtex Q16 e índice L1 | 16.384 coordenadas restauradas e 1.920 IDs conferidos. O programa original roda sem carregar a DLL. | [Controles e limites](experimentos/EXP-089-cortex/conclusao.md) |

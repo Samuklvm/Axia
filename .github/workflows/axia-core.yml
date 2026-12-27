@@ -227,34 +227,6 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter o Core anterior para o EXP-092
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
-        uses: actions/checkout@v4
-        with:
-          ref: 130af41eb48131e22b74a1c39364603cb6e507a2
-          persist-credentials: false
-          path: referencia-09
-          sparse-checkout: axia/bin
-      - name: Comparar tempos no mesmo executor
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: |
-          $py = if ($IsWindows) { 'python' } else { 'python3' }
-          $osName = if ($IsWindows) { 'windows' } else { 'linux' }
-          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
-          $suffix = if ($IsWindows) { '.exe' } else { '' }
-          $bin = "axia/bin/$osName-$cpu/bancada$suffix"
-          & $py -B experimentos/EXP-092-medicoes/src/comparar.py "referencia-09/$bin" $bin medicao-092
-      - name: Registrar dados do EXP-092
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/medicoes-0-10'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-092-${{ matrix.os }}
-          path: medicao-092
-          if-no-files-found: error
-
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:

@@ -1,6 +1,6 @@
 # EXP-092 · A bancada deve repetir uma medição?
 
-[Critérios](hipotese.md) · [Diagnóstico em Axia](../../axia/matematica/bancada_qualidade.ax) · [Interpretação do TXT](../../axia/README.md#qualidade-das-medições)
+[Resultados](conclusao.md) · [Critérios](hipotese.md) · [Diagnóstico em Axia](../../axia/matematica/bancada_qualidade.ax) · [Interpretação do TXT](../../axia/README.md#qualidade-das-medições)
 
 O teste comum compara os mesmos métodos da versão anterior. A verificação usa 4 séries de base, 27 de saltos, 20 de grades, 12 de leituras e 6 de busca. Cada alerta repete o grupo inteiro, mesmo quando só um método disparou o alerta. Todas as rodadas permanecem disponíveis. A estabilidade de um processo não demonstra que duas versões tenham o mesmo desempenho.
 
