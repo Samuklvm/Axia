@@ -1,10 +1,12 @@
-# Axia Core 0.6.0-dev
+# Axia Core 0.7.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 ## Matemática nativa
+
+O [exemplo de leituras ponderadas](matematica/projecoes.ax) acompanha a diferença entre as vendas de duas colunas de uma loja. Com `projetar_em`, o programa recebe essa diferença após cada ajuste e a grade final. Se basta uma leitura da grade atual, use `produto_interno`. Consulte os [formatos e limites](matematica/README.md#leituras-ponderadas).
 
 Para somar valores por região, use `retangulos_em(grade, largura, operacoes)`. O Core compara a soma direta com três maneiras de registrar diferenças nas bordas. Ele escolhe a que escreve menos elementos da grade, contando a conversão e a reconstrução. As funções `zeta_em` e `mobius_em` também funcionam em mais de duas dimensões. Veja o [guia com exemplos](matematica/README.md#grades-e-subconjuntos).
 
@@ -33,6 +35,7 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 - `[resumo]` mostra mínimo, mediana e máximo em microssegundos, tempo por consulta e vazão. Fator acima de 1 indica vantagem do segundo método. Redução negativa indica que ele demorou mais. `n/d` indica tempo insuficiente para calcular a razão.
 - `[passos_fixos]` testa nove distâncias. Compare o laço, `saltar` com um parâmetro e uma fórmula com coeficientes preparados antes de cada lote. O primeiro valor com cinco vitórias em seis é um dado daquela execução. Não há ajuste automático do compilador.
 - `[grades]` compara pontos, faixas horizontais, faixas verticais e blocos em uma grade de 128 × 96. Em `grade_us`, as cinco colunas de tempo são direto, X, Y, XY e automático. Em `grade_resumo`, o fator é a mediana direta dividida pela automática na mesma forma. O número de lotes varia entre formas. O controle soma a grade automática após o aquecimento. A bancada confere todas as 12.288 células depois de cada uma das 220 execuções, antes de gravar o relatório.
+- `[leituras]` compara três formas de acompanhar uma soma ponderada. Em `leitura_resumo`, o intervalo é o número de alterações por leitura. Com intervalo 1, os três métodos entregam 1.025 valores. Com intervalo 1.024, a releitura calcula só o início e o fim. Os dois outros métodos calculam a série inteira. `fator_reler` e `fator_manual` dividem a mediana de cada controle pela mediana de `projetar_em`. A [bancada](matematica/bancada_leituras.ax) confere as leituras e as grades finais.
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
@@ -137,6 +140,7 @@ O Linux usa chamadas do kernel e um ELF estático. O Windows usa apenas `KERNEL3
 | [comandos.ax](comandos.ax) e [expressoes.ax](expressoes.ax) | Checagem e emissão de comandos e expressões |
 | [reais.ax](reais.ax) e [alvo.ax](alvo.ax) | Instruções dos alvos, chamadas e operações escalares |
 | [finito.ax](finito.ax) | Verificação exaustiva, classes de preimagem e inversão |
+| [rt/projecoes.ax](rt/projecoes.ax) | Produto interno e histórico de leituras ponderadas |
 | [rt/incidencia.ax](rt/incidencia.ax) | Transformadas inteiras e seleção de planos para lotes de retângulos |
 | [orbitas.ax](orbitas.ax) | Refinamento de classes, verificação de quocientes e índice de ciclos |
 | [saltos.ax](saltos.ax) | Verificação da regra afim, índice de coeficientes e código nativo para saltos fixos e variáveis |

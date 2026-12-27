@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.7.0-dev** computes a weighted sum after each rectangle update and returns the final grid in the same call. For 1,025 readings on Linux x64, the median was 70.5 µs with the new function and 107 µs with the same formula written by hand. For just the initial and final readings, rescanning was competitive. [Example](axia/matematica/projecoes.ax) · [Experiment and limitations](experimentos/EXP-088-projecoes/conclusao.md)
+
 **Core 0.6.0-dev** adds in-place zeta and Möbius transforms. For a batch of rectangle additions, the runtime selects one of four methods by counting grid writes, including reconstruction. [EXP-087](experimentos/EXP-087-incidencia/README.md) compares the methods. [Native results](experimentos/EXP-087-incidencia/conclusao.md) cover all four targets, from individual points to 64 × 48 blocks. [Try the example](axia/matematica/incidencia.ax).
 
 [Start with Core](axia/README.md) to compile console programs and rebuild the compiler itself using only Axia and the operating system. This preview includes native seeds, `.ax` sources and [benchmark data](axia/MEDIDAS.md). Mako Studio, the UI, training and sensors still use the compatibility toolchain below.

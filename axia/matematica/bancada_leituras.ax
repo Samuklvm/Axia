@@ -1,0 +1,130 @@
+// Entrada comum aos dois caminhos. Os grupos sao preparados uma vez,
+// antes das medicoes, sem cobrar da referencia a divisao do lote.
+fn agrupar_leituras(ops: Lista[Inteiro], k: Inteiro) -> Lista[Lista[Inteiro]] {
+    let grupos: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,1024/k) {
+        let grupo: Lista[Inteiro] = [];
+        para j em intervalo(g*k*5,(g+1)*k*5) {
+            lista_adicionar(grupo,lista_obter(ops,j));
+        }
+        lista_adicionar(grupos,grupo);
+    }
+    retorne grupos;
+}
+fn pesos_leituras() -> Lista[Inteiro] {
+    let pesos: Lista[Inteiro] = [];
+    para i em intervalo(0,12288) { lista_adicionar(pesos,(i*13+7)%31-15); }
+    retorne pesos;
+}
+fn reler_grade(v: Lista[Inteiro], grupos: Lista[Lista[Inteiro]], pesos: Lista[Inteiro], leituras: Lista[Inteiro]) -> Unit {
+    lista_adicionar(leituras,produto_interno(v,pesos));
+    para grupo em grupos {
+        retangulos_em(v,128,grupo);
+        lista_adicionar(leituras,produto_interno(v,pesos));
+    }
+}
+
+// Segundo controle. A mesma identidade da projecao escrita com as operacoes
+// disponiveis no Core 0.6. A copia dos pesos e a tabela entram na medicao.
+fn prefixo_leituras(mapa: Lista[Inteiro], x: Inteiro, y: Inteiro) -> Inteiro {
+    se x==0 || y==0 { retorne 0; }
+    retorne lista_obter(mapa,(y-1)*128+x-1);
+}
+fn manual_leituras(v: Lista[Inteiro], ops: Lista[Inteiro], pesos: Lista[Inteiro], serie: Lista[Inteiro]) -> Unit {
+    let vazia: Lista[Inteiro] = [];
+    let mapa = pesos+vazia;
+    zeta_em(mapa,[128,96]);
+    mut s = 0;
+    para i em intervalo(0,12288) { s = s+lista_obter(v,i)*lista_obter(pesos,i); }
+    lista_adicionar(serie,s);
+    para i em intervalo(0,1024) {
+        let j = 5*i;
+        let x = lista_obter(ops,j);
+        let y = lista_obter(ops,j+1);
+        let a = lista_obter(ops,j+2);
+        let b = lista_obter(ops,j+3);
+        let peso = prefixo_leituras(mapa,a,b)-prefixo_leituras(mapa,x,b)
+            -prefixo_leituras(mapa,a,y)+prefixo_leituras(mapa,x,y);
+        s = s+lista_obter(ops,j+4)*peso;
+        lista_adicionar(serie,s);
+    }
+    retangulos_em(v,128,ops);
+}
+
+fn ensaio_leituras(ops: Lista[Inteiro], pesos: Lista[Inteiro], k: Inteiro, controle: Inteiro) -> Texto {
+    let grupos = agrupar_leituras(ops,k);
+    let serie = intervalo(0,1025);
+    let mapa = intervalo(0,12288);
+    let a: Lista[Inteiro] = [];
+    let b: Lista[Inteiro] = [];
+    let c: Lista[Inteiro] = [];
+    let ordem = [0,1,2,2,1,0,1,2,0,0,2,1,2,0,1,1,0,2];
+    mut rel = "";
+    para rodada em intervalo(0,7) {
+        let u = intervalo(1,12289);
+        let v = intervalo(1,12289);
+        let z = intervalo(1,12289);
+        let leituras: Lista[Inteiro] = [];
+        let manual: Lista[Inteiro] = [];
+        mut tempo_a = 0;
+        mut tempo_b = 0;
+        mut tempo_c = 0;
+        para pos em intervalo(0,3) {
+            let metodo = lista_obter(ordem,(rodada%6)*3+pos);
+            let t = sistema.microssegundos();
+            se metodo==0 { reler_grade(u,grupos,pesos,leituras); }
+            senao se metodo==1 { manual_leituras(z,ops,pesos,manual); }
+            senao { projetar_em(v,128,ops,pesos,serie,mapa); }
+            let fim = sistema.microssegundos();
+            afirmar(t>=0 && fim>=t,"relogio das leituras");
+            se metodo==0 { tempo_a = fim-t; }
+            senao se metodo==1 { tempo_c = fim-t; }
+            senao { tempo_b = fim-t; }
+        }
+        mut soma = 0;
+        afirmar(lista_tamanho(leituras)==1+1024/k,"numero de leituras");
+        para i em intervalo(0,lista_tamanho(leituras)) {
+            let valor = lista_obter(leituras,i);
+            afirmar(valor==lista_obter(serie,i*k),"historico divergente");
+            soma = soma+valor;
+        }
+        afirmar(soma==controle,"controle das leituras");
+        mut assinatura = 0;
+        afirmar(lista_tamanho(manual)==1025,"tamanho do controle manual");
+        para i em intervalo(0,1025) {
+            afirmar(lista_obter(manual,i)==lista_obter(serie,i),"projecao manual");
+            assinatura = assinatura+(i+1)*lista_obter(serie,i);
+        }
+        afirmar(assinatura==6674425993,"assinatura das leituras");
+        mut total = 0;
+        para i em intervalo(0,12288) {
+            afirmar(lista_obter(u,i)==lista_obter(v,i) && lista_obter(v,i)==lista_obter(z,i),"grade apos leituras");
+            total = total+lista_obter(v,i);
+        }
+        afirmar(total==78569472,"controle final das leituras");
+        se rodada>0 {
+            lista_adicionar(a,tempo_a);
+            lista_adicionar(b,tempo_b);
+            lista_adicionar(c,tempo_c);
+            rel = rel+"leitura_us "+texto(k)+" "+texto(rodada)+" "+texto(tempo_a)+" "+texto(tempo_c)+" "+texto(tempo_b)+"\n";
+        }
+    }
+    let ma = mediana(a);
+    let mb = mediana(b);
+    let mc = mediana(c);
+    retorne rel+"leitura_resumo "+texto(k)+" "+texto(1+1024/k)+" "+f3(ma)+" "+f3(mc)+" "+f3(mb)
+        +" "+razao(ma,mb)+" "+razao(mc,mb)+" "+texto(controle)+"\n";
+}
+fn comparar_leituras() -> Texto {
+    let ops = operacoes_grade(64,48);
+    let pesos = pesos_leituras();
+    retorne "\n[leituras] 1024 retangulos 64x48 | peso fixo por celula | uma leitura inicial\n"
+        +"leitura_us intervalo rodada reler manual projetar\n"
+        +"leitura_resumo intervalo leituras_pedidas reler_us manual_us projetar_us fator_reler fator_manual soma_controle\n"
+        +ensaio_leituras(ops,pesos,1,12802851)
+        +ensaio_leituras(ops,pesos,8,1610818)
+        +ensaio_leituras(ops,pesos,64,210967)
+        +ensaio_leituras(ops,pesos,1024,24802)
+        +"projecoes_por_lote=1025 releituras=8211 manuais=28700 celulas_por_metodo=344064\n"
+        +"Releitura calcula apenas os instantes pedidos. Projecao calcula a serie inteira e entrega a mesma grade final.\n";
+}

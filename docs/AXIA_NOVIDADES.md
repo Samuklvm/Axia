@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.7.0-dev
+
+O [Core](../axia/README.md) ganhou `produto_interno` para uma leitura ponderada e `projetar_em` para a sequência completa de leituras após adições retangulares. O [exemplo](../axia/matematica/projecoes.ax) acompanha a diferença de vendas entre colunas. A seção `[leituras]` da bancada compara a releitura da grade, uma implementação manual da fórmula e a nova função.
+
+A soma por faixas e as transformadas agora usam instruções vetoriais em x64 e ARM64. Com o mesmo programa da versão 0.6, a mediana do plano automático para blocos de 64 × 48 caiu de 94 para 28 µs no ensaio local Linux x64. O [EXP-088](../experimentos/EXP-088-projecoes/conclusao.md) registra também o custo de memória e os casos em que há pouca vantagem.
+
 ## Axia Core 0.6.0-dev
 
 A biblioteca do [Core autônomo](../axia/README.md) ganhou quatro funções para trabalhar com grades de inteiros. `zeta_em` calcula somas acumuladas e `mobius_em` recupera os valores de entrada. `retangulos_em` escolhe como aplicar um lote de alterações. `retangulos_via_em` permite repetir a operação com um método específico.

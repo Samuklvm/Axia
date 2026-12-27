@@ -1,0 +1,12 @@
+// Seis setores. A leitura e a diferenca entre as colunas externas.
+fn principais() {
+    let setores = [1,2,3,4,5,6];
+    let pesos = [-1,0,1,-1,0,1];
+    let ops = [0,0,3,2,10, 0,0,1,2,3, 2,1,3,2,7];
+    let serie = [0,0,0,0];
+    let mapa = [0,0,0,0,0,0];
+    let plano = projetar_em(setores,3,ops,pesos,serie,mapa);
+    imprimir("Plano",plano);
+    para valor em serie { imprimir(valor); }
+    imprimir("Conferencia",produto_interno(setores,pesos));
+}

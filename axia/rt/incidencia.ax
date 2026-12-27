@@ -10,19 +10,9 @@ fn __eixo(dados: Inteiro, n: Inteiro, passo: Inteiro, lado: Inteiro, inversa: Bo
     enquanto base < fim {
         let inicio = base + salto;
         let limite = base + bloco;
-        se inversa {
-            mut p = limite;
-            enquanto p > inicio {
-                p = p - 8;
-                __st(p, __ld(p) - __ld(p - salto));
-            }
-        } senao {
-            mut p = inicio;
-            enquanto p < limite {
-                __st(p, __ld(p) + __ld(p - salto));
-                p = p + 8;
-            }
-        }
+        // lado >= 2 garante pelo menos "passo" elementos no intervalo.
+        se inversa { __diferencas_i64(inicio, limite, salto); }
+        senao { __prefixos_i64(inicio, limite, salto); }
         base = limite;
     }
 }
@@ -51,29 +41,6 @@ fn __incidencia(v: Inteiro, forma: Inteiro, inversa: Booleano) -> Unit {
 fn __zeta(v: Inteiro, forma: Inteiro) -> Unit { __incidencia(v, forma, falso); }
 fn __mobius(v: Inteiro, forma: Inteiro) -> Unit { __incidencia(v, forma, verdadeiro); }
 
-// Uma entrada por retangulo: x0, y0, x1 exclusivo, y1 exclusivo, delta.
-// Se todas as operacoes sao pontos, nenhuma transformacao economiza
-// escritas. Detectar o caso ao validar, sem uma passagem de planejamento.
-fn __so_pontos(ops: Inteiro, w: Inteiro, h: Inteiro) -> Booleano {
-    let n = __ld(ops);
-    se n % 5 != 0 { __erro(__ptr("esperados cinco inteiros por retangulo")); }
-    mut pontos = verdadeiro;
-    mut p = __ld(ops + 16);
-    let fim = p + n * 8;
-    enquanto p < fim {
-        let x = __ld(p);
-        let y = __ld(p + 8);
-        let a = __ld(p + 16);
-        let b = __ld(p + 24);
-        se x < 0 || y < 0 || x > a || y > b || a > w || b > h {
-            __erro(__ptr("retangulo fora da grade"));
-        }
-        se a - x != 1 || b - y != 1 { pontos = falso; }
-        p = p + 40;
-    }
-    retorne pontos;
-}
-
 fn __pontos(dados: Inteiro, w: Inteiro, ops: Inteiro) -> Unit {
     mut p = __ld(ops + 16);
     let fim = p + __ld(ops) * 8;
@@ -89,7 +56,7 @@ fn __pontos(dados: Inteiro, w: Inteiro, ops: Inteiro) -> Unit {
 
 // Incluir nas contas tanto as diferencas quanto a reconstrucao.
 // O limite de uma alocacao do Core (1 GiB) mantem todos os custos em i64.
-fn __plano(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
+fn __plano_geral(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
     let n = __ld(ops);
     mut direto = 0;
     mut horizontal = 2 * (w - 1) * h;
@@ -102,6 +69,9 @@ fn __plano(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
         let y = __ld(p + 8);
         let a = __ld(p + 16);
         let b = __ld(p + 24);
+        se x < 0 || y < 0 || x > a || y > b || a > w || b > h {
+            __erro(__ptr("retangulo fora da grade"));
+        }
         se x < a && y < b && __ld(p + 32) != 0 {
             mut nx = 1;
             mut ny = 1;
@@ -122,36 +92,85 @@ fn __plano(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
     retorne melhor;
 }
 
-// Sem diferencas em X, somar a faixa contigua. Com diferencas, escrever
-// somente o inicio e, se ainda estiver na linha, o fim exclusivo.
-fn __faixa_x(linha: Inteiro, w: Inteiro, x: Inteiro, a: Inteiro, delta: Inteiro, dx: Booleano) -> Unit {
-    mut p = linha + x * 8;
-    let fim = linha + a * 8;
-    se dx {
-        __st(p, __ld(p) + delta);
-        se a < w { __st(fim, __ld(fim) - delta); }
-    } senao {
-        enquanto p < fim {
-            __st(p, __ld(p) + delta);
-            p = p + 8;
+// Uma faixa de altura 1 ja ocupa uma linha. Diferenciar em Y nunca
+// diminui as escritas. Se a premissa falhar, validar o lote geral inteiro.
+fn __plano_linhas(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
+    mut saldo = 2 * (w - 1) * h;
+    mut p = __ld(ops + 16);
+    let fim = p + __ld(ops) * 8;
+    enquanto p < fim {
+        let x = __ld(p);
+        let y = __ld(p + 8);
+        let a = __ld(p + 16);
+        se x < 0 || x > a || a > w || y < 0 || y >= h || __ld(p + 24) != y + 1 {
+            retorne __plano_geral(ops, w, h);
         }
+        se x < a && __ld(p + 32) != 0 {
+            saldo = saldo + 2 - (a - x);
+            se a == w { saldo = saldo - 1; }
+        }
+        p = p + 40;
     }
+    se saldo < 0 { retorne 1; }
+    retorne 0;
 }
 
-fn __retangulos(v: Inteiro, w: Inteiro, ops: Inteiro, pedido: Inteiro) -> Inteiro {
+// -1 interno indica o plano direto especializado em pontos. O modo
+// forcado sempre valida o lote inteiro antes de escrever na grade.
+fn __planejar_grade(v: Inteiro, w: Inteiro, ops: Inteiro, pedido: Inteiro) -> Inteiro {
     let n = __ld(v);
     se v == ops || n == 0 || w <= 0 || n % w != 0 {
         __erro(__ptr("grade invalida ou compartilhada com as operacoes"));
     }
     let h = n / w;
-    let pontos = __so_pontos(ops, w, h);
+    let k = __ld(ops);
+    se k % 5 != 0 { __erro(__ptr("esperados cinco inteiros por retangulo")); }
+    mut pontos = verdadeiro;
+    mut p = __ld(ops + 16);
+    let fim = p + k * 8;
+    enquanto p < fim {
+        let x = __ld(p);
+        let y = __ld(p + 8);
+        let a = __ld(p + 16);
+        let b = __ld(p + 24);
+        se x < 0 || y < 0 || x > a || y > b || a > w || b > h {
+            __erro(__ptr("retangulo fora da grade"));
+        }
+        se a - x != 1 || b - y != 1 {
+            se pedido < 0 {
+                se b - y == 1 { retorne __plano_linhas(ops,w,h); }
+                retorne __plano_geral(ops,w,h);
+            }
+            pontos = falso;
+        }
+        p = p + 40;
+    }
+    se pontos && pedido <= 0 { retorne -1; }
+    retorne pedido;
+}
+
+// Sem diferencas em X, somar a faixa contigua. Com diferencas, escrever
+// somente o inicio e, se ainda estiver na linha, o fim exclusivo.
+fn __faixa_x(linha: Inteiro, w: Inteiro, x: Inteiro, a: Inteiro, delta: Inteiro, dx: Booleano) -> Unit {
+    let p = linha + x * 8;
+    let fim = linha + a * 8;
+    se dx {
+        __st(p, __ld(p) + delta);
+        se a < w { __st(fim, __ld(fim) - delta); }
+    } senao {
+        // O contrato interno exige x < a, inclusive nos planos verticais.
+        __somar_faixa_i64(p, fim, delta);
+    }
+}
+
+fn __aplicar_grade(v: Inteiro, w: Inteiro, ops: Inteiro, plano: Inteiro) -> Inteiro {
+    let n = __ld(v);
+    let h = n / w;
     let dados = __ld(v + 16);
-    se pontos && pedido <= 0 {
+    se plano < 0 {
         __pontos(dados, w, ops);
         retorne 0;
     }
-    mut plano = pedido;
-    se plano < 0 { plano = __plano(ops, w, h); }
     let dx = plano == 1 || plano == 3;
     let dy = plano >= 2;
     se dx { __eixo(dados, n, 1, w, verdadeiro); }
@@ -179,9 +198,9 @@ fn __retangulos(v: Inteiro, w: Inteiro, ops: Inteiro, pedido: Inteiro) -> Inteir
     retorne plano;
 }
 fn __retangulos_auto(v: Inteiro, w: Inteiro, ops: Inteiro) -> Inteiro {
-    retorne __retangulos(v, w, ops, -1);
+    retorne __aplicar_grade(v, w, ops, __planejar_grade(v, w, ops, -1));
 }
 fn __retangulos_via(v: Inteiro, w: Inteiro, ops: Inteiro, plano: Inteiro) -> Unit {
     se plano < 0 || plano > 3 { __erro(__ptr("plano de retangulos fora de 0 a 3")); }
-    __retangulos(v, w, ops, plano);
+    __aplicar_grade(v, w, ops, __planejar_grade(v, w, ops, plano));
 }

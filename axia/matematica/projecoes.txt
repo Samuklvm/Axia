@@ -1,0 +1,9 @@
+Contratos finitos | X uniforme | entropias em bits
+Sem contratos finitos.
+status: OK
+Plano 0
+4
+4
+-2
+5
+Conferencia 5
