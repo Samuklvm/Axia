@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.13.0-dev
+
+O tipo [`BlocosL1`](../axia/matematica/README.md#busca-por-blocos) permite excluir grupos de candidatos com a desigualdade triangular. O diretório compartilha o índice existente e os lotes usam as mesmas listas de saída e trabalho. O modo por colunas mantém os IDs originais mesmo quando várias colunas empatam.
+
+A bancada compara grupos contíguos, as mesmas fontes intercaladas e o exemplo Q16. O [EXP-095](../experimentos/EXP-095-blocos/conclusao.md) separa o tempo de preparo do tempo de consulta e contabiliza os centros avaliados. A CI compara 242.400 IDs com uma ordenação independente e repete os controles da 0.12.
+
 ## Axia Core 0.12.0-dev
 
 As buscas preparadas passaram a testar um limite inferior para eliminar candidatos depois de metade das coordenadas. O caminho rápido usa a faixa de inteiros com sinal de 27 bits e preserva o desempate por ID. Os demais casos mantêm o cálculo completo em 64 bits. Recompile os programas para aproveitar a mudança.

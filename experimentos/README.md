@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-095 · Busca exata em blocos contíguos e intercalados](EXP-095-blocos/README.md)
+
 [EXP-094 · Poda exata de distâncias L1 em consultas distintas](EXP-094-poda/README.md)
 
 [EXP-093 · Consultas L1 em lote e memória reutilizável](EXP-093-lotes/README.md)
