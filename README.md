@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.11.0-dev** prepara o índice L1 com vetores compactos e permite consultar em lote com memória reutilizável. A nova seção `[lotes_l1]` compara 64 consultas distintas com 8 repetidas em ciclos e confere todos os IDs. Na CI, o preparo do índice levou de 50,70% a 69,92% menos tempo que na 0.10. Com 8 consultas distintas em 64, o lote levou de 84,93% a 86,10% menos tempo que as chamadas individuais da própria 0.11. Sem repetições, a diferença ficou abaixo de 1% nos quatro executores. [Como usar](axia/matematica/README.md#consultas-em-lote) · [EXP-093](experimentos/EXP-093-lotes/conclusao.md)
+
 O **Axia Core 0.10.0-dev** acelera a escolha do plano para faixas horizontais. A bancada verifica 69 séries de tempo, repete uma vez os grupos com oscilações e mantém todas as rodadas no TXT. Use `--confirmar` para repetir os 20 grupos. Nos quatro testes nativos da CI, o tempo mediano das faixas automáticas 64 × 1 caiu de 37,10% a 42,55% e o das buscas L1 com índice pronto caiu de 14,73% a 24,31% frente à 0.9. [Como ler o relatório](axia/README.md#qualidade-das-medições) · [EXP-092](experimentos/EXP-092-medicoes/conclusao.md)
 
 O **Axia Core 0.9.0-dev** escolhe como pesquisar vetores e permite calibrar a escolha na própria máquina. No teste de 64 consultas L1 com o índice pronto, o tempo mediano caiu de 78,16% a 87,67% frente à 0.8.1 em Windows e Linux, nas arquiteturas x64 e ARM64. O Core também ganhou [pares reversíveis](axia/matematica/README.md#pares-reversíveis) e a [bancada](axia/README.md#medir-energia) aceita um contador de energia externo. [Medições e limites](experimentos/EXP-091-adaptativo/conclusao.md) · [Bancada Windows x64](axia/bin/windows-x64/bancada.exe)
@@ -168,6 +170,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-093`** | Core `0.11.0-dev` | Lotes de consultas L1 | Validação, compactação e reutilização dos resultados exatos. | [Método](experimentos/EXP-093-lotes/README.md) |
 | **`EXP-092`** | Core `0.10.0-dev` | Estabilidade e faixas horizontais | Repetição limitada por grupo, medianas e dispersão. | [Método](experimentos/EXP-092-medicoes/conclusao.md) |
 | **`EXP-091`** | Core `0.9.0-dev` | Busca adaptativa e pares reversíveis | Medição separada de construção, busca e calibração. Energia depende de um contador externo. | [Resultados](experimentos/EXP-091-adaptativo/conclusao.md) |
 | **`EXP-090`** | Core `0.8.1-dev` | Faixas horizontais | Tempo de faixas 64 × 1 caiu 42,1% no Windows x64 e 35,6% no Linux x64. | [Ensaio alternado](experimentos/EXP-090-faixas/conclusao.md) |
@@ -200,7 +203,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-092`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-093`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

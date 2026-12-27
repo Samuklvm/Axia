@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-093 · Consultas L1 em lote e memória reutilizável](EXP-093-lotes/README.md)
+
 [EXP-092 · Estabilidade das medições e custo da escolha do plano X](EXP-092-medicoes/README.md)
 
 [EXP-091 · Escolha de estratégia, pares reversíveis e contador de energia](EXP-091-adaptativo/README.md)

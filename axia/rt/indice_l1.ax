@@ -5,6 +5,13 @@ fn __mesmos_inteiros(a: Inteiro, b: Inteiro) -> Booleano {
     retorne __same(__ld(a+16),__ld(b+16),__ld(a)*8)!=0;
 }
 
+fn __linha_i32(v: Inteiro) -> Inteiro {
+    se __ld(v)!=32 { __erro(__ptr("esperado vetor de 32 coordenadas")); }
+    let x = __ld(v+16);
+    se __cabe_i32x32(x)==0 { __erro(__ptr("coordenada fora do intervalo")); }
+    retorne x;
+}
+
 // Cabecalho [n, unicas, dados]. Seguem quatro tabelas de n inteiros u32:
 // grupo por ID original, baldes, encadeamento e representantes da construcao.
 // Todos os bytes das tabelas entram no custo, inclusive apos o preparo.
@@ -20,7 +27,7 @@ fn __preparar_l1(modelo: Inteiro, base: Inteiro) -> Inteiro {
     para i em intervalo(0,n) { __w32(balde+i*4,0); }
     mut u = 0;
     para i em intervalo(0,n) {
-        let x = __vetor32(__ld(__ld(base+16)+i*8),-2147483648,2147483647);
+        let x = __linha_i32(__ld(__ld(base+16)+i*8));
         let soma = __ld(x)+__ld(x+56)+__ld(x+248);
         let slot = balde+((soma%n+n)%n)*4;
         mut j = __u32(slot)-1;
@@ -42,7 +49,7 @@ fn __preparar_l1(modelo: Inteiro, base: Inteiro) -> Inteiro {
     __st(p+16,dados);
     para i em intervalo(0,u) {
         let x = __ld(__ld(__ld(base+16)+__u32(rep+i*4)*8)+16);
-        para j em intervalo(0,32) { __w32(dados+i*128+j*4,__ld(x+j*8)); }
+        __compactar_i32x32(x,dados+i*128);
     }
     // O primeiro balde fica livre depois da construcao (n >= 1).
     // Quando nao ha duplicatas a ordem dos grupos ja e a ordem dos IDs.
@@ -85,10 +92,16 @@ fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p)); }
 
 // A lista ordenada e reconstruida a cada consulta. Ate preencher k,
 // inserir mesmo em empate. Depois disso, o ID corrente perde os empates.
-fn __buscar_l1(q: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Unit {
+fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Unit {
     let n = __ld(p);
     let u = __ld(p+8);
     let dados = __ld(p+16);
+    // Apos a construcao, os n baldes de quatro bytes guardam apenas o
+    // plano no primeiro. Nos demais, cabem 128 bytes quando n >= 33.
+    // As distancias do plano 0 comecam exatamente no fim desses baldes.
+    mut q = dist+k*8;
+    se n>=33 { q = p+24+n*8-128; }
+    __compactar_i32x32(original,q);
     let ultima = dist+(k-1)*8;
     // Acima da maior distancia possivel. Nao ler vagas ainda nao preenchidas.
     mut corte = 137438953441;
@@ -118,12 +131,21 @@ fn __buscar_l1(q: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro,
         }
     }
 }
+fn __area_l1(p: Inteiro, k: Inteiro) -> Inteiro {
+    se __ld(p)<33 { retorne 8*k+128; }
+    retorne 8*k;
+}
+
 fn __via_l1(consulta: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro) -> Inteiro {
     __validar_k(k,__ld(p));
     se plano<0 || plano>1 { __erro(__ptr("plano L1 fora de 0 a 1")); }
-    let q = __vetor32(consulta,-2147483648,2147483647);
-    let resp = __faixa(0,k);
-    __buscar_l1(q,p,k,plano,__ld(resp+16),__alocar(k*8));
+    let q = __linha_i32(consulta);
+    // Reserva exata. A busca preenche todos os k IDs antes de retornar.
+    let resp = __alocar(24+8*k+__area_l1(p,k));
+    __st(resp,k);
+    __st(resp+8,k);
+    __st(resp+16,resp+24);
+    __buscar_l1(q,p,k,plano,resp+24,resp+24+k*8);
     retorne resp;
 }
 fn __top_l1(modelo: Inteiro, consulta: Inteiro, p: Inteiro, k: Inteiro) -> Inteiro {
@@ -158,7 +180,7 @@ fn __calibrar_l1(p: Inteiro, qs: Inteiro, k: Inteiro) -> Inteiro {
     mut proxima = 0;
     para i em intervalo(0,n) {
         let v = __ld(__ld(qs+16)+i*8);
-        let q = __vetor32(v,-2147483648,2147483647);
+        let q = __linha_i32(v);
         se i==proxima {
             __st(amostra+j*8,q);
             j = j+1;
@@ -166,7 +188,7 @@ fn __calibrar_l1(p: Inteiro, qs: Inteiro, k: Inteiro) -> Inteiro {
         }
     }
     let ids = __alocar(k*8);
-    let dist = __alocar(k*8);
+    let dist = __alocar(__area_l1(p,k));
     let tempos = __alocar(64);
     mut g = 0;
     mut l = 0;
@@ -217,4 +239,67 @@ fn __bruta_l1(consulta: Inteiro, base: Inteiro, k: Inteiro) -> Inteiro {
         __inserir_l1(ids,dist,k,i,total);
     }
     retorne resp;
+}
+
+// Area fornecida pelo chamador. k distancias, 16 inteiros para a consulta
+// em indices pequenos e 64 posicoes da tabela local de reaproveitamento.
+fn __trabalho_l1(k: Inteiro) -> Inteiro {
+    __validar_k(k,1048576);
+    retorne k+80;
+}
+
+// Devolve o numero de buscas executadas. A tabela dura apenas uma chamada.
+// Nenhuma alocacao e nenhuma escrita nos dados das consultas.
+fn __lote_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let marca = __cursor();
+    __validar_k(k,__ld(p));
+    let n = __ld(qs);
+    se ids==area || __ld(ids)!=n*k || __ld(area)!=__trabalho_l1(k) {
+        __erro(__ptr("saida ou area de trabalho L1 invalida"));
+    }
+    let perguntas = __ld(qs+16);
+    // Validar todo o lote antes da primeira escrita, inclusive as repeticoes.
+    para i em intervalo(0,n) {
+        let v = __ld(perguntas+i*8);
+        se v==ids || v==area { __erro(__ptr("consulta L1 compartilhada com a saida ou area")); }
+        __linha_i32(v);
+    }
+    se n==0 { retorne 0; }
+    let dest = __ld(ids+16);
+    let dist = __ld(area+16);
+    let tabela = dist+8*(k+16);
+    para i em intervalo(0,64) { __st(tabela+8*i,0); }
+    let plano = __plano_l1(p);
+    let passo = k*8;
+    mut buscas = 0;
+    para i em intervalo(0,n) {
+        let q = __ld(__ld(perguntas+8*i)+16);
+        let linha = dest+i*passo;
+        // Quatro tentativas limitam o custo inclusive sob colisoes.
+        let chave = (__ld(q)+3*__ld(q+56)+5*__ld(q+248)+21474836480)%64;
+        mut posicao = chave;
+        mut salvo = -1;
+        mut vez = 0;
+        enquanto vez<4 {
+            let slot = (chave+vez)%64;
+            let anterior = __ld(tabela+slot*8)-1;
+            se anterior<0 {
+                posicao = slot;
+                vez = 4;
+            } senao {
+                let origem = __ld(__ld(perguntas+anterior*8)+16);
+                se __same(origem,q,256)!=0 { salvo = anterior; vez = 4; }
+                senao { vez = vez+1; }
+            }
+        }
+        se salvo>=0 {
+            __copy(linha,dest+salvo*passo,passo);
+        } senao {
+            __buscar_l1(q,p,k,plano,linha,dist);
+            __st(tabela+posicao*8,i+1);
+            buscas = buscas+1;
+        }
+    }
+    se __cursor()!=marca { __erro(__ptr("alocacao inesperada no lote L1")); }
+    retorne buscas;
 }

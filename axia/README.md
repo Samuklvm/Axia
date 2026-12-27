@@ -1,10 +1,12 @@
-# Axia Core 0.10.0-dev
+# Axia Core 0.11.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+Na 0.11, a consulta ao índice L1 é compactada uma vez. Para consultar vários vetores, use [`topk_l1_lote_em`](matematica/README.md#consultas-em-lote) com uma saída e uma área de trabalho reutilizáveis. A [bancada de lotes](matematica/bancada_lotes.ax) compara cada ID com a busca direta. [Resultados do EXP-093](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-093-lotes).
 
 Na 0.10, a [bancada](#qualidade-das-medições) detecta oscilações e o Core acelera a seleção de faixas de uma linha e a distância L1. [Medições nas quatro plataformas](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-092-medicoes).
 
@@ -46,6 +48,8 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 - `[leituras]` compara três formas de acompanhar uma soma ponderada. Em `leitura_resumo`, o intervalo é o número de alterações por leitura. Com intervalo 1, os três métodos entregam 1.025 valores. Com intervalo 1.024, a releitura calcula só o início e o fim. Os dois outros métodos calculam a série inteira. `fator_reler` e `fator_manual` dividem a mediana de cada controle pela mediana de `projetar_em`. A [bancada](matematica/bancada_leituras.ax) confere as leituras e as grades finais.
 - `[cortex_l1]` confere 896 buscas e 14 reconstruções. As colunas de `l1_resumo` são base, linhas, linhas distintas, bytes do índice, mediana do preparo, mediana direta, mediana preparada, razão direta/preparada e soma de controle. Os tempos estão em µs por lote de 64 consultas. O controle `distintas` remove repetições da base.
 - `[adaptativo_l1]` registra planos inicial e escolhido, o dobro da mediana em µs para grupos e linhas, a duração da calibração, o tempo de 64 consultas após a escolha e a soma de controle. O plano 0 reutiliza distâncias por grupo. O 1 visita as linhas. O bloco `[cortex_l1]` anterior mede a seleção inicial, sem cobrar a calibração.
+- `[lotes_l1]` mede uma sequência de 64 consultas individuais e uma chamada em lote com as mesmas entradas. A primeira série tem 64 consultas distintas e a segunda tem 8. Em `lote_l1_us`, confira as buscas efetivas e a soma de controle. Em `lote_l1_resumo`, confira a quantidade de entradas distintas, o total de rodadas, as duas medianas em µs, o fator individual/lote e os dois estados de estabilidade. Um fator acima de 1 favorece o lote.
+
 - `[pares_reversiveis]` transforma e restaura uma lista ímpar de 4.097 inteiros. [Fórmula e limites](matematica/README.md#pares-reversíveis).
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
@@ -54,6 +58,8 @@ Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia 
 ### Qualidade das medições
 
 O duplo clique ativa a verificação automática. Para obter duas tentativas de todos os grupos, use `./bin/linux-x64/bancada --confirmar` ou, no PowerShell, `.\bin\windows-x64\bancada.exe --confirmar`. Escolha apenas um modo por execução. A bancada não inspeciona outros processos.
+
+Os dois grupos de `[lotes_l1]` têm quatro séries próprias. Eles seguem os mesmos critérios de repetição e aparecem na sua seção, separados das 69 séries históricas. Use as duas classificações ao avaliar o fator.
 
 Procure a seção `[qualidade]` no TXT. A primeira linha conta 69 séries em 20 grupos. Cada grupo inclui os métodos comparados na mesma carga. `repetido` identifica um grupo executado novamente e `rever` indica qual série ficou inconclusiva.
 
