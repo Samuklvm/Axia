@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.10.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.11.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -62,6 +62,31 @@ A saída é `384 57368`. A função `atrator.abrir` seleciona o único perfil di
 - `preparar_indice_l1` cria uma cópia independente de até 1.048.576 vetores de 32 inteiros i32. `restaurar_indice_l1(p)` recupera as linhas codificadas com todas as repetições. `unicos_indice_l1` conta grupos e `bytes_indice_l1` conta o armazenamento do índice, incluindo as tabelas. As consultas ao mesmo índice devem ser sequenciais.
 - Ambas as buscas usam IDs a partir de zero, distância em i64 e ordem crescente do ID em caso de empate. `k` deve estar entre 1 e o número de vetores. `==` e `!=` comparam os valores de duas listas de inteiros.
 - `relatorio("pasta/saida.json",consultas=n)` grava um campo inteiro com o nome indicado, cria no máximo um nível de diretório e substitui o arquivo de saída. O Core omite os metadados do interpretador.
+
+### Consultas em lote
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = intervalo(0,32);
+    let b = intervalo(1,33);
+    let p = c.preparar_indice_l1([a,b,a]);
+    let qs = [a,b,intervalo(0,32)];
+    let k = 2;
+    let ids = intervalo(0,lista_tamanho(qs)*k);
+    let area = intervalo(0,trabalho_l1(k));
+    let buscas = topk_l1_lote_em(qs,p,k,ids,area);
+    afirmar(buscas==2 && ids==[0,2,1,0,0,2],"busca em lote");
+    imprimir(buscas);
+}
+```
+
+Para cada consulta `i`, leia `k` IDs a partir de `i*k`. O retorno conta buscas efetivas. Em um lote vazio, use uma lista de saída vazia e uma área válida. O retorno será zero.
+
+- Use `1 <= k <= n` e duas listas de inteiros independentes, com exatamente `lista_tamanho(qs)*k` e `trabalho_l1(k)` elementos. Não passe uma consulta como saída ou área. O Core valida todo o lote antes de escrever.
+- A área usa `k+80` inteiros de 64 bits. São `k` distâncias, 16 posições reservadas para a consulta compacta e 64 para localizar resultados dentro da chamada. O conteúdo da área após o uso é interno.
+- A tabela tenta até quatro posições. A reutilização exige igualdade dos 32 valores, inclusive em consultas guardadas em listas diferentes. Colisões podem causar novas buscas. A tabela é reiniciada a cada chamada. A saída pode ser sobrescrita pela próxima chamada.
+- As chamadas ao mesmo índice continuam sequenciais. O lote segue o plano atual. O custo de preparar as listas pode pesar em uma chamada isolada. Veja [testes](../testes/lotes.ax) e [medições](bancada_lotes.ax).
 
 ### Escolher e calibrar a busca
 

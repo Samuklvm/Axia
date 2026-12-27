@@ -1,0 +1,51 @@
+fn colisao(i: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut x = -2147483648;
+        se j==30 { x = 2147483647-i; }
+        lista_adicionar(v,x);
+    }
+    retorne v;
+}
+
+fn conferir_lote(qs: Lista[Lista[Inteiro]], base: Lista[Lista[Inteiro]], p: IndiceL1, k: Inteiro, ids: Lista[Inteiro], area: Lista[Inteiro]) {
+    // As cinco chaves coincidem. A quinta substitui a primeira.
+    afirmar(topk_l1_lote_em(qs,p,k,ids,area)==6,"provas de igualdade e substituicao");
+    para i em intervalo(0,lista_tamanho(qs)) {
+        let ref = referencia_l1_bruta(lista_obter(qs,i),base,k);
+        para j em intervalo(0,k) {
+            afirmar(lista_obter(ids,i*k+j)==lista_obter(ref,j),"ordem e desempate");
+        }
+    }
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let vazio: Lista[Lista[Inteiro]] = [];
+    let sem_ids: Lista[Inteiro] = [];
+    let a = colisao(0);
+    let b = colisao(1);
+    let qs = [a,b,colisao(0),colisao(2),colisao(3),colisao(4),a,b];
+    para n em [1,2,31,32,33,34,65] {
+        let base: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,n) { lista_adicionar(base,colisao(i%35)); }
+        let p = c.preparar_indice_l1(base);
+        let inicial = plano_l1(p);
+        para k em [1,n] {
+            let ids = intervalo(0,8*k);
+            let area = intervalo(0,trabalho_l1(k));
+            afirmar(lista_tamanho(area)==k+80,"tamanho de trabalho");
+            afirmar(topk_l1_lote_em(vazio,p,k,sem_ids,area)==0,"vazio");
+            conferir_lote(qs,base,p,k,ids,area);
+            conferir_lote([b,a,colisao(1),colisao(2),colisao(3),colisao(4),b,a],base,p,k,ids,area);
+            afirmar(plano_l1(p)==inicial,"plano preservado");
+            let v = c.topk_l1_preparado(a,p,k);
+            lista_adicionar(v,999);
+            afirmar(lista_obter(v,k)==999 && lista_obter(v,0)==0,"lista extensivel");
+        }
+        let rec = restaurar_indice_l1(p);
+        para i em intervalo(0,n) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"indice preservado"); }
+    }
+    afirmar(a==colisao(0) && b==colisao(1),"entradas preservadas");
+    imprimir("AXIA-OK");
+}

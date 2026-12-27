@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.11.0-dev
+
+O índice L1 valida as 32 coordenadas antes de compactá-las. A busca compacta cada consulta uma vez e preserva a distância em 64 bits, os IDs originais e a ordem dos empates. Recompile o programa para usar essas mudanças.
+
+Com [`topk_l1_lote_em`](../axia/matematica/README.md#consultas-em-lote), a aplicação pode manter a saída e a área de trabalho entre chamadas. A bancada compara dois perfis de repetição e inclui os custos de validação e cópia. O [EXP-093](../experimentos/EXP-093-lotes/README.md) separa essa comparação da mudança entre versões.
+
 ## Axia Core 0.10.0-dev
 
 A [bancada](../axia/README.md#qualidade-das-medições) verifica os tempos das trajetórias, derivadas, saltos, grades, leituras e buscas. Repete no máximo uma vez cada grupo suspeito e marca resultados inconclusivos. `--confirmar` repete todos os grupos. O modo comum continua gerando um único arquivo local.

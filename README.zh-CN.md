@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.11.0-dev** 在每次 L1 搜索中只压缩一次查询向量，批量查询可复用工作区。基准测试分别计量无重复查询和重复查询的耗时，并逐个对照标量搜索返回的 ID。[EXP-093](experimentos/EXP-093-lotes/README.md)
+
 **Core 0.10.0-dev** 加快了水平条带处理策略的选择。基准测试会检查 69 个计时序列，对波动较大的组重复测量一次，并保留全部样本。使用 `--confirmar` 可复测全部 20 组。在四个原生 CI 环境中，与 0.9 相比，64 × 1 水平条带自动处理的耗时中位数降低了 37.10% 至 42.55%，索引就绪后的 L1 查询耗时中位数降低了 14.73% 至 24.31%。 [方法和结果](experimentos/EXP-092-medicoes/conclusao.md)
 
 **Core 0.9.0-dev** 可以选择 L1 搜索策略，并支持在本机校准。在 Windows 和 Linux 的 x64 和 ARM64 平台上，使用两组数据测试时，索引就绪后执行 64 次查询的耗时中位数比 0.8.1 降低了 78.16% 至 87.67%。新版本还支持可逆整数变换和读取外部累计能耗计数器。[测量结果和适用范围](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 基准测试](axia/bin/windows-x64/bancada.exe)

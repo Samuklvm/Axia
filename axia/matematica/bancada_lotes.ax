@@ -1,0 +1,75 @@
+// Usar as mesmas 64 perguntas nos dois caminhos. Validar cada ID contra
+// a referencia escalar depois dos cronometros, inclusive no aquecimento.
+fn tentativa_lote_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], p: IndiceL1, qs: Lista[Lista[Inteiro]], ref: Lista[Lista[Inteiro]], ids: Lista[Inteiro], area: Lista[Inteiro], distintas: Inteiro, vez: Inteiro, t: Lista[Lista[Inteiro]]) -> Texto {
+    mut rel = "";
+    para r em intervalo(0,7) {
+        mut x: Lista[Lista[Inteiro]] = [];
+        mut buscas = 0;
+        let par = r%2==0;
+        let a = sistema.microssegundos();
+        se par { x = executar_l1(c,base,p,qs,verdadeiro); }
+        senao { buscas = topk_l1_lote_em(qs,p,10,ids,area); }
+        let b = sistema.microssegundos();
+        se par { buscas = topk_l1_lote_em(qs,p,10,ids,area); }
+        senao { x = executar_l1(c,base,p,qs,verdadeiro); }
+        let fim = sistema.microssegundos();
+        afirmar(a>=0 && a<=b && b<=fim,"relogio do lote");
+        afirmar(lista_tamanho(x)==64 && buscas>=distintas && buscas<=64,"buscas do lote");
+        mut soma = 0;
+        para i em intervalo(0,64) {
+            let v = lista_obter(ref,i);
+            afirmar(lista_tamanho(v)==10 && v==lista_obter(x,i),"validacao individual");
+            para j em intervalo(0,10) {
+                let id = lista_obter(ids,i*10+j);
+                afirmar(id==lista_obter(v,j),"validacao do lote");
+                soma = soma+(j+1)*id;
+            }
+        }
+        se r>0 {
+            mut ind = b-a;
+            mut lote = fim-b;
+            se !par { ind = fim-b; lote = b-a; }
+            lista_adicionar(lista_obter(t,0),ind);
+            lista_adicionar(lista_obter(t,1),lote);
+            rel = rel+"lote_l1_us "+texto(distintas)+" "+texto(vez)+" "+texto(r)
+                +" "+texto(ind)+" "+texto(lote)+" "+texto(buscas)+" "+texto(soma)+"\n";
+        }
+    }
+    retorne rel;
+}
+
+fn estado_lote_l1(v: Lista[Inteiro], w: Lista[Inteiro]) -> Texto {
+    mut b: Lista[Inteiro] = [];
+    se lista_tamanho(w)>0 { b = diagnostico(w); }
+    retorne resultado_serie(diagnostico(v),b);
+}
+
+fn medir_lote_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], p: IndiceL1, unicos: Lista[Lista[Inteiro]], distintas: Inteiro, forcar: Booleano) -> Texto {
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) { lista_adicionar(qs,lista_obter(unicos,i%distintas)); }
+    let ref = executar_l1(c,base,p,qs,falso);
+    let ids = intervalo(0,640);
+    let area = intervalo(0,trabalho_l1(10));
+    let t = colunas(2);
+    let extra = colunas(2);
+    mut rel = tentativa_lote_l1(c,base,p,qs,ref,ids,area,distintas,1,t);
+    se repetir_grupo(t,forcar) {
+        rel = rel+tentativa_lote_l1(c,base,p,qs,ref,ids,area,distintas,2,extra);
+    }
+    let ind = mediana(lista_obter(t,0)+lista_obter(extra,0));
+    let lote = mediana(lista_obter(t,1)+lista_obter(extra,1));
+    retorne rel+"lote_l1_resumo "+texto(distintas)+" "+texto(6+lista_tamanho(lista_obter(extra,0)))
+        +" "+f3(ind)+" "+f3(lote)+" "+razao(ind,lote)
+        +" "+estado_lote_l1(lista_obter(t,0),lista_obter(extra,0))
+        +" "+estado_lote_l1(lista_obter(t,1),lista_obter(extra,1))+"\n";
+}
+
+fn comparar_lotes_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]], forcar: Booleano) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    retorne "\n[lotes_l1] 64 consultas | k=10 | dados reutilizaveis em bytes, saida=5120 trabalho="+texto(8*trabalho_l1(10))+"\n"
+        +"lote_l1_us distintas tentativa rodada individual lote buscas soma_ids\n"
+        +"lote_l1_resumo distintas n individual_us lote_us fator estado_individual estado_lote\n"
+        +medir_lote_l1(c,base,p,unicos,64,forcar)
+        +medir_lote_l1(c,base,p,unicos,8,forcar)
+        +"lote_l1_validacao OK | 640 IDs por metodo e rodada | alocacao interna do lote=0 bytes\n";
+}

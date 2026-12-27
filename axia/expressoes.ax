@@ -99,6 +99,8 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     }
     se nome == "CortexQ16.preparar_indice_l1" && args == "CN" { rt(e,m,"__preparar_l1"); retorne "P"; }
     se nome == "CortexQ16.topk_l1_preparado" && args == "CIPi" { rt(e,m,"__top_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NPiII" { rt(e,m,"__lote_l1"); retorne "i"; }
+    se nome == "trabalho_l1" && args == "i" { rt(e,m,"__trabalho_l1"); retorne "i"; }
     se nome == "plano_l1" && args == "P" { rt(e,m,"__plano_l1"); retorne "i"; }
     se nome == "calibrar_l1" && args == "PNi" { rt(e,m,"__calibrar_l1"); retorne "I"; }
     se nome == "topk_l1_via" && args == "IPii" { rt(e,m,"__via_l1"); retorne "I"; }
@@ -151,7 +153,7 @@ fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
         se j==1 { retorne "seed"; }
         se j==2 { retorne "base"; }
     }
-    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado" || nome=="calibrar_l1" || nome=="topk_l1_via") && j==2 { retorne "k"; }
+    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado" || nome=="calibrar_l1" || nome=="topk_l1_via" || nome=="topk_l1_lote_em") && j==2 { retorne "k"; }
     retorne "";
 }
 

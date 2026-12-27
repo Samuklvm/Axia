@@ -1,0 +1,8 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let v = intervalo(0,32);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) { lista_adicionar(base,v); }
+    let p = c.preparar_indice_l1(base);
+    topk_l1_lote_em([v,v],p,1,[0],intervalo(0,81));
+}

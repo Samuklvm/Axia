@@ -1,0 +1,8 @@
+# EXP-093 · Reduzir trabalho repetido nas consultas L1
+
+A referência A é o [Core 0.10.0-dev](https://github.com/Samuklvm/Axia/commit/537b84080913e8cde4454e53b792a6ba507ba12e). A candidata B é a 0.11.0-dev. Critérios definidos antes de medir.
+
+1. Preservar o índice, sua restauração, os tamanhos em bytes, o desempate por ID e os resultados da busca direta. Verificar os planos, os extremos de i32, entradas inválidas, repetições, colisões e mudanças entre lotes. Reutilizar um resultado apenas após igualdade das 32 coordenadas. Os vetores de saída e trabalho têm tamanho fixo e não podem ser entradas.
+2. Na bancada da candidata, comparar 64 consultas individuais com um lote das mesmas consultas. Controles com 64 e 8 consultas distintas, ordem alternada, mesmas entradas e conferência de cada ID. Com 8 distintas, reduzir a mediana em pelo menos 40% contra o laço individual em Linux x64. Com 64 distintas, investigar qualquer piora superior a 10%. Incluir os custos de validação e de cópia, manter preparação do índice e das áreas reutilizáveis fora da janela e publicar seus tamanhos.
+3. Entre versões, alternar oito processos A B B A B A A B no mesmo executor. Medir mediana da primeira tentativa, sem excluir alertas. Reduzir em pelo menos 15% o tempo de preparação nas duas bases em Linux x64. Conferir buscas preparadas e grades automáticas de 64 × 1 e 64 × 48. Investigar qualquer piora acima de 10% com nova comparação completa antes de integrar. Tempos em máquinas compartilhadas não são garantias para outra máquina.
+4. Medir o uso de memória da operação em lote com as listas já dimensionadas. Distinguir capacidade lógica das listas, memória solicitada ao alocador do Core e memória do processo. Sem contador físico, não inferir energia ou temperatura.

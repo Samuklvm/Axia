@@ -148,22 +148,24 @@ fn emitir_plano_linhas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit
     instr(e,m,"48c1e83feb0748c7c0ffffffff","80fc7fd30200001400008092");
 }
 
-// Consulta em 32 i64 validados como i32 e representante em 32 i32.
-// Quatro voltas de oito coordenadas. 32*(2^32-1) cabe em i64.
-// Referencias em EXP-092-medicoes/src/distancia-*.s.
+// Fontes de referencia em EXP-093-lotes/src/nucleo-*.s.
+// Comparar cada i64 com o resultado de estender seus 32 bits baixos com sinal.
+fn emitir_validar32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    instr(e,m,"59ba08000000486301483b01752d48634108483b4108752348634110483b4110751948634118483b4118750f4883c120ffca75d2b801000000eb0231c0","e10741f8020180d22310c1a82518c1a87fc023eb610100549fc024eb21010054bfc025ebe1000054dfc026eba1000054420400f1a1feff54200080d202000014000080d2");
+}
+// Apenas depois da validacao, copiar as 32 metades baixas para 128 bytes.
+fn emitir_compactar32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    instr(e,m,"5a59b808000000f30f6f01f30f6f49100fc6c188f30f7f024883c1204883c210ffc875e3","e10741f8e00741f8020180d20004c1ac0218814e2204813c420400f181ffff54");
+}
+// Dois vetores compactos i32. Duas voltas de 16 coordenadas.
+// A comparacao com sinal precede a subtracao modular. Alargar os modulos
+// como u32 antes de somar em i64, inclusive no extremo 0xffffffff.
 fn emitir_distancia32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
-    instr(e,m,"5a59b804000000660fefe4660fefed","e10741f8e00741f8820080d205e4006f");
-    para bloco em intervalo(0,2) {
-        // Intercalar as metades baixas da consulta sem conversao de ponto flutuante.
-        instr(e,m,"f30f6f02f30f6f09f30f6f51100fc6ca88","2004c13c0310c1ac6118844e");
-        // SSE2 compara os originais com sinal antes de subtrair. Se q>x,
-        // inverter os bits de x-q e somar um. SABD produz o mesmo modulo u32.
-        instr(e,m,"660f6fd9660f66d8660ffac1660fefc3660ffac3","0274a14e");
-        // Alargar sem sinal antes de somar, inclusive para a distancia 0xffffffff.
-        instr(e,m,"660f6fd0660f62c4660f6ad4660fd4c2660fd4e84883c2104883c120","4568a06e");
+    instr(e,m,"5a59660fefe4660fefedb802000000","e10741f8e00741f805e4006f420080d2");
+    para bloco em intervalo(0,4) {
+        instr(e,m,"f30f6f02f30f6f09660f6fd9660f66d8660ffac1660fefc3660ffac3660f6fd0660f62c4660f6ad4660fd4c2660fd4e84883c2104883c110","2004c13c0104c13c0274a14e4568a06e");
     }
-    // Repetir os dois blocos e reduzir as duas pistas em i64.
-    instr(e,m,"ffc80f8576ffffff660f6fc5660f73d808660fd4c566480f7ec0","420400f1a1feff54a0b8f15e0000669e");
+    instr(e,m,"ffc80f8518ffffff660f6fc5660f73d808660fd4c566480f7ec0","420400f1e1fdff54a0b8f15e0000669e");
 }
 
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
@@ -177,7 +179,8 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__truncar" && args == "r" { instr(e, m, "5866480f6ec0f2480f2cc0", "e00741f80000679e0000789e"); }
     senao se nome == "__bits" && args == "r" { instr(e, m, "58", "e00741f8"); }
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
-    // Diferenca de dois valores i32 em i64. O modulo cabe em 33 bits com sinal.
+    senao se nome == "__cabe_i32x32" && args == "i" { emitir_validar32(e,m); }
+    senao se nome == "__compactar_i32x32" && args == "ii" { emitir_compactar32(e,m); }
     senao se nome == "__distancia32" && args == "ii" { emitir_distancia32(e,m); }
     senao se nome == "__abs_dif" && args == "i" { instr(e,m,"584889c148f7d8480f48c1","e00741f81f0000f1005480da"); }
     senao se nome == "__s32" && args == "i" { instr(e,m,"58486300","e00741f8000080b9"); }
