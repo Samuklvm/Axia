@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.8.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.8.1-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.8.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.8.1-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -135,7 +135,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -211,6 +211,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Obter a referência imutável do EXP-090
+        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
+        uses: actions/checkout@v4
+        with:
+          ref: 6184054f3e4a07d150f8a6432342de03b96fc397
+          persist-credentials: false
+          path: referencia-080
+          sparse-checkout: axia/bin/windows-x64
+      - name: Medir A e B no mesmo Windows x64
+        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
+        run: python -B experimentos/EXP-090-faixas/src/comparar.py referencia-080/axia/bin/windows-x64/bancada.exe axia/bin/windows-x64/bancada.exe medicao-090
+      - name: Guardar medições do EXP-090
+        if: matrix.os == 'windows-latest' && github.event_name == 'push' && github.ref == 'refs/heads/core/faixas-0-8-1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EXP-090-windows-x64
+          path: medicao-090
+          if-no-files-found: error
       - name: Dependências apenas da validação legada
         run: python -m pip install numpy==2.3.5 ziglang==0.17.1
       - name: Comparar resultados com oráculo independente

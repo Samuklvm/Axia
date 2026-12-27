@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.8.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.8.1-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -130,6 +130,8 @@ Passe uma grade plana não vazia, a largura positiva que divide seu tamanho e ou
 | 1 | Diferenças no eixo X, por linha |
 | 2 | Diferenças no eixo Y, por coluna |
 | 3 | Diferenças nos dois eixos, até quatro cantos por região |
+
+No plano X (código 1), a implementação 0.8.1 usa a largura do retângulo para localizar a segunda borda e avança pela largura da grade para passar à próxima linha. Quando o fim coincide com a borda direita, ela só soma no início. Retângulos vazios e deltas nulos não geram escritas. O lote inteiro é validado primeiro. A seleção ainda minimiza escritas previstas, o que pode divergir da melhor escolha por tempo.
 
 `retangulos_em(v,largura,ops)` aplica o lote e retorna o código que minimiza as escritas previstas na grade. Em caso de empate, vence o menor código. `retangulos_via_em(v,largura,ops,codigo)` exige um código de 0 a 3, aplica a estratégia indicada e retorna `Unit`. Ambas entregam a grade materializada na própria lista. Para comparar os métodos, use cópias independentes da grade inicial. O [ensaio da bancada](bancada_grade.ax) mostra como medir o custo total, inclusive o da escolha automática.
 

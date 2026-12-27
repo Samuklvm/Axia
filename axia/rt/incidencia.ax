@@ -171,7 +171,15 @@ fn __aplicar_grade(v: Inteiro, w: Inteiro, ops: Inteiro, plano: Inteiro) -> Inte
         __pontos(dados, w, ops);
         retorne 0;
     }
-    let dx = plano == 1 || plano == 3;
+    // No plano X, o lote validado inteiro pode ser aplicado sem criar um
+    // intervalo por retangulo nem recalcular os dois cantos por linha.
+    se plano == 1 {
+        __eixo(dados, n, 1, w, verdadeiro);
+        __bordas_x_i64(dados, w, ops);
+        __eixo(dados, n, 1, w, falso);
+        retorne 1;
+    }
+    let dx = plano == 3;
     let dy = plano >= 2;
     se dx { __eixo(dados, n, 1, w, verdadeiro); }
     se dy { __eixo(dados, n, w, h, verdadeiro); }

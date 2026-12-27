@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.8.1-dev** aplica em lote as bordas dos retângulos quando o seletor escolhe diferenças em X. Em Linux x64, a mediana para quatro lotes de faixas 64 × 1 caiu de 73 para 47 µs. A soma direta levou 79 µs. A escolha do plano e a reconstrução da grade entram no tempo. [Resultados e controles do EXP-090](experimentos/EXP-090-faixas/conclusao.md) · [Bancada para Windows x64](axia/bin/windows-x64/bancada.exe)
+
 O **Axia Core 0.8.0-dev** já executa o [exemplo original de busca L1](axia_lang/examples/cortex_indice_l1.ax) sem alterar o fonte. O índice conserva os IDs e permite recuperar todas as linhas codificadas, na ordem original. Com 384 vetores distintos em 512 linhas, ocupou 57.368 bytes. Sem repetições, ocupou mais que uma matriz i32. O [EXP-089](experimentos/EXP-089-cortex/conclusao.md) registra as duas situações e separa tempo de busca, preparo e energia por tarefa. [Guia do perfil Q16](axia/matematica/README.md#córtex-q16-e-busca-l1).
 
 O **Axia Core 0.7.0-dev** acompanha uma soma ponderada após cada alteração de uma grade. O [exemplo de seis setores](axia/matematica/projecoes.ax) mostra como obter o histórico e a grade final em uma chamada. No [EXP-088](experimentos/EXP-088-projecoes/README.md), obter 1.025 leituras levou 70,5 µs em Linux x64, contra 107 µs com a mesma fórmula escrita à mão e 19.450,5 µs relendo a grade a cada ajuste. Com apenas duas leituras, houve empate técnico. Veja os [controles, custos e limites](experimentos/EXP-088-projecoes/conclusao.md). · [Medições nas quatro plataformas](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)
@@ -162,6 +164,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-090`** | Core `0.8.1-dev` | Faixas horizontais | Quatro lotes de 64 × 1 em 47 µs contra 73 µs na 0.8.0 em Linux x64. | [Ensaio alternado](experimentos/EXP-090-faixas/conclusao.md) |
 | **`EXP-089`** | Core `0.8.0-dev` | Córtex Q16 e índice L1 | 16.384 coordenadas restauradas e 1.920 IDs conferidos. O programa original roda sem carregar a DLL. | [Controles e limites](experimentos/EXP-089-cortex/conclusao.md) |
 | **`EXP-088`** | Core `0.7.0-dev` | Leituras ponderadas e operações vetoriais | Com o mesmo programa de blocos de 64 × 48, a mediana do plano automático caiu de 94 para 28 µs em Linux x64. | [Medições e limites](experimentos/EXP-088-projecoes/conclusao.md) |
 | **`EXP-087`** | Core `0.6.0-dev` | Atualizações retangulares e inversão de Möbius | 2.703.360 valores conferidos por execução. O seletor compara escritas na grade e inclui o custo de reconstrução. | [Medições e limites](experimentos/EXP-087-incidencia/conclusao.md) |
@@ -191,7 +194,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-089`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-090`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

@@ -112,6 +112,24 @@ fn emitir_faixa(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"f30f6f00660fd4c1f30f7f004883c0104839c872eb7703480110","0000c03d0084e14e0004813c1f0001eb83ffff5488000054030040f96300028b030000f9");
 }
 
+// Pilha: dados da grade, largura, lista de operacoes ja validada.
+// RAX/RCX/RDX/R8 = dados, largura, cursor, fim. R9..R11 = delta, dx, dy.
+// RSI aponta para a primeira coluna. Em ARM64, X0..X11 sao temporarios.
+fn emitir_bordas_x(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // O tamanho da lista conta inteiros. Saltar o lote vazio.
+    instr(e,m,"5a59584c8b02488b52104e8d04c24c39c27358","e20741f8e10741f8e00741f8430040f9420840f9430c038b5f0003eb02040054");
+    // Ignorar delta zero, largura zero ou altura zero.
+    instr(e,m,"4c8b4a204d85c974464c8b52104c2b12743d4c8b5a184c2b5a087433","441040f9640300b4451840a9472041a9e90005ebe0020054080106eba0020054");
+    // Calcular dados + 8*(y*w+x) e comparar o fim exclusivo com w.
+    instr(e,m,"488b7208480faff1480332488d34f048394a107412","c514019b050c058bff0001eb60010054");
+    // Interior. Somar em x e subtrair em x+dx a cada linha.
+    instr(e,m,"4c010e4e290cd6488d34ce49ffcb75f0eb0c","aa0040f9ab7869f84a01048b6b0104cbaa0000f9ab7829f8a50c018b080500f101ffff5407000014");
+    // Borda direita. Somar em x sem escrever na linha seguinte.
+    instr(e,m,"4c010e488d34ce49ffcb75f4","aa0040f94a01048baa0000f9a50c018b080500f161ffff54");
+    // Proximo registro de cinco inteiros.
+    instr(e,m,"4883c2284c39c272a8","42a000915f0003eb43fcff54");
+}
+
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
 fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     let n: Inteiro = tamanho_texto(args);
@@ -137,6 +155,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__prefixos_i64" && args == "iii" { emitir_prefixos(e,m); }
     senao se nome == "__diferencas_i64" && args == "iii" { emitir_diferencas(e,m); }
     senao se nome == "__somar_faixa_i64" && args == "iii" { emitir_faixa(e,m); }
+    senao se nome == "__bordas_x_i64" && args == "iii" { emitir_bordas_x(e,m); }
     senao se nome == "__copy" && n == 3 { instr(e, m, "595e5ff3a4", "e20741f8e10741f8e00741f8a20000b42914403809140038420400f1a1ffff54"); }
     senao se nome == "__same" && n == 3 { instr(e, m, "595e5f4885c9f3a60f94c0480fb6c0", "e20741f8e10741f8e00741f85f0000f1e0000054291440380a1440383f010a6b61000054420400f161ffff54e0179f9a"); }
     senao se nome == "__cursor" && n == 0 { instr(e, m, "4c89f0", "e00314aa"); }

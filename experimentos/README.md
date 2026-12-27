@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-090 · Custo das faixas horizontais no Core 0.8.1-dev](EXP-090-faixas/README.md) · [EXP-089 · Córtex Q16 e índice L1](EXP-089-cortex/README.md)
+
 ## Checklist Obrigatório de Todo Experimento
 
 1. **Hipótese pré-registrada:** critérios numéricos de sucesso e falha definidos em `hipotese.md` antes da execução.
