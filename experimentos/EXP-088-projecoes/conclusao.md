@@ -41,3 +41,22 @@ Na verificação local de 57 programas antigos para quatro alvos, os 41 sem depe
 Os ensaios A/B e de leituras ocorreram separadamente. Os números descrevem lotes conhecidos e uma soma linear de pesos fixos. Eles não estimam o desempenho de programas arbitrários, medições físicas de energia ou decisões interativas sobre grades intermediárias. Um teste futuro pode separar o custo das alocações oferecendo também ao controle manual duas listas reutilizáveis.
 
 [Como reproduzir](README.md#como-reproduzir) · [Tempos de grade](resultados/run_01/grades.csv) · [Tempos das leituras](resultados/run_01/leituras.csv) · [Metadados](resultados/run_01/metadados.json)
+
+## Medições nativas no GitHub
+
+Os dois eventos da [mesma revisão](https://github.com/Samuklvm/Axia/commit/45b9aeaa1bc8f2fba5a8c6da91f15f4aeb1ddd20) rodaram a bancada em quatro plataformas. Cada linha traz as medianas de seis rodadas em µs. As quatro primeiras colunas de resultados cobrem a série completa. As duas últimas comparam o custo quando só se pede o início e o fim.
+
+| Sistema e evento | Reler · 1.025 | Manual · 1.025 | Função · 1.025 | Manual / função | Reler · 2 | Função · 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| [Linux ARM64 · PR](https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501483) | 44074 | 238,5 | 177,5 | 1,344× | 152 | 176,5 |
+| [Linux x64 · PR](https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501730) | 35353,5 | 193 | 119,5 | 1,615× | 119 | 115,5 |
+| [Windows ARM64 · PR](https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886502025) | 44854,5 | 196 | 159,5 | 1,229× | 141 | 158 |
+| [Windows x64 · PR](https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501686) | 17362 | 111 | 62 | 1,79× | 60,5 | 59,5 |
+| [Linux ARM64 · push](https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476042) | 44577 | 245,5 | 180 | 1,364× | 151 | 176 |
+| [Linux x64 · push](https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476005) | 22141,5 | 143 | 81,5 | 1,755× | 77 | 76,5 |
+| [Windows ARM64 · push](https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476014) | 44607,5 | 237 | 178,5 | 1,328× | 150,5 | 175,5 |
+| [Windows x64 · push](https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886475872) | 36870 | 235 | 135 | 1,741× | 118 | 114 |
+
+Com 1.025 leituras, a função superou a versão manual nas oito comparações de medianas. Com duas leituras, a releitura foi mais rápida nas quatro execuções ARM64. Nos executores x64, os tempos das duas alternativas ficaram próximos. Os executores podem mudar entre eventos. Compare os métodos dentro de cada linha.
+
+[192 rodadas de leituras](resultados/run_02/leituras.csv) · [320 rodadas de grades](resultados/run_02/grades.csv) · [Metadados e registros da CI](resultados/run_02/metadados.json)
