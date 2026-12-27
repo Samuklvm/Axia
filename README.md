@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.11.0-dev** prepara o índice L1 com vetores compactos e permite consultar em lote com memória reutilizável. A nova seção `[lotes_l1]` compara 64 consultas distintas com 8 repetidas em ciclos e confere todos os IDs. [Como usar](axia/matematica/README.md#consultas-em-lote) · [EXP-093](experimentos/EXP-093-lotes/README.md)
+O **Axia Core 0.11.0-dev** prepara o índice L1 com vetores compactos e permite consultar em lote com memória reutilizável. A nova seção `[lotes_l1]` compara 64 consultas distintas com 8 repetidas em ciclos e confere todos os IDs. Na CI, o preparo do índice levou de 50,70% a 69,92% menos tempo que na 0.10. Com 8 consultas distintas em 64, o lote levou de 84,93% a 86,10% menos tempo que as chamadas individuais da própria 0.11. Sem repetições, a diferença ficou abaixo de 1% nos quatro executores. [Como usar](axia/matematica/README.md#consultas-em-lote) · [EXP-093](experimentos/EXP-093-lotes/conclusao.md)
 
 O **Axia Core 0.10.0-dev** acelera a escolha do plano para faixas horizontais. A bancada verifica 69 séries de tempo, repete uma vez os grupos com oscilações e mantém todas as rodadas no TXT. Use `--confirmar` para repetir os 20 grupos. Nos quatro testes nativos da CI, o tempo mediano das faixas automáticas 64 × 1 caiu de 37,10% a 42,55% e o das buscas L1 com índice pronto caiu de 14,73% a 24,31% frente à 0.9. [Como ler o relatório](axia/README.md#qualidade-das-medições) · [EXP-092](experimentos/EXP-092-medicoes/conclusao.md)
 

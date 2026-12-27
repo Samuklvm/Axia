@@ -229,34 +229,6 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter o Core anterior para o EXP-093
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/lotes-0-11'
-        uses: actions/checkout@v4
-        with:
-          ref: 537b84080913e8cde4454e53b792a6ba507ba12e
-          persist-credentials: false
-          path: referencia-10
-          sparse-checkout: axia/bin
-      - name: Comparar tempos no mesmo executor
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/lotes-0-11'
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: |
-          $py = if ($IsWindows) { 'python' } else { 'python3' }
-          $osName = if ($IsWindows) { 'windows' } else { 'linux' }
-          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
-          $suffix = if ($IsWindows) { '.exe' } else { '' }
-          $bin = "axia/bin/$osName-$cpu/bancada$suffix"
-          & $py -B experimentos/EXP-093-lotes/src/comparar.py "referencia-10/$bin" $bin medicao-093
-      - name: Registrar dados do EXP-093
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/lotes-0-11'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-093-${{ matrix.os }}
-          path: medicao-093
-          if-no-files-found: error
-
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:
@@ -296,6 +268,9 @@ jobs:
         run: |
           $target = if ($IsWindows) { 'windows-x64/axia.exe' } else { 'linux-x64/axia' }
           python -B experimentos/EXP-091-adaptativo/src/conferir.py "axia/bin/$target"
+
+      - name: Conferir registros de desempenho do EXP-093
+        run: python -B experimentos/EXP-093-lotes/src/resumir.py
 
   pacotes:
     needs: core

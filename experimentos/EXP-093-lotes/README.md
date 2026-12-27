@@ -1,6 +1,6 @@
 # EXP-093 · Busca L1 em lote
 
-[Hipótese e critérios](hipotese.md) · [Uso no Core](../../axia/matematica/README.md#consultas-em-lote) · [Medição](../../axia/matematica/bancada_lotes.ax)
+[Resultados nas quatro plataformas](conclusao.md) · [Hipótese e critérios](hipotese.md) · [Uso no Core](../../axia/matematica/README.md#consultas-em-lote) · [Medição](../../axia/matematica/bancada_lotes.ax)
 
 ## O que medimos
 

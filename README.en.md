@@ -32,7 +32,7 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
-**Core 0.11.0-dev** packs L1 queries once per search and adds reusable batch buffers. The benchmark checks every ID against a scalar search and measures both unique and repeated queries. [EXP-093](experimentos/EXP-093-lotes/README.md)
+**Core 0.11.0-dev** packs L1 queries once per search and adds reusable batch buffers. The benchmark checks every ID against a scalar search and measures both unique and repeated queries. Across four CI runners, index preparation took 50.70–69.92% less time than in 0.10. With eight distinct queries in a batch of 64, elapsed time fell by 84.93–86.10% compared with individual calls in 0.11. With no repeats, the difference stayed below 1%. [EXP-093](experimentos/EXP-093-lotes/conclusao.md)
 
 **Core 0.10.0-dev** speeds up plan selection for horizontal strips. The benchmark checks 69 timing series, repeats noisy groups once and keeps every sample. Use `--confirmar` to repeat all 20 groups. Across four native CI platforms, median time fell by 37.10–42.55% for automatic 64 × 1 strips and 14.73–24.31% for indexed L1 queries compared with 0.9. [Method and results](experimentos/EXP-092-medicoes/conclusao.md)
 

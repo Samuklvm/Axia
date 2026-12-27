@@ -6,7 +6,7 @@ Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
 
-Na 0.11, a consulta ao índice L1 é compactada uma vez. Para consultar vários vetores, use [`topk_l1_lote_em`](matematica/README.md#consultas-em-lote) com uma saída e uma área de trabalho reutilizáveis. A [bancada de lotes](matematica/bancada_lotes.ax) compara cada ID com a busca direta.
+Na 0.11, a consulta ao índice L1 é compactada uma vez. Para consultar vários vetores, use [`topk_l1_lote_em`](matematica/README.md#consultas-em-lote) com uma saída e uma área de trabalho reutilizáveis. A [bancada de lotes](matematica/bancada_lotes.ax) compara cada ID com a busca direta. [Resultados do EXP-093](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-093-lotes).
 
 Na 0.10, a [bancada](#qualidade-das-medições) detecta oscilações e o Core acelera a seleção de faixas de uma linha e a distância L1. [Medições nas quatro plataformas](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-092-medicoes).
 
