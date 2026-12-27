@@ -1,0 +1,1 @@
+fn main() { CortexQ16.codificar_static([0]); }

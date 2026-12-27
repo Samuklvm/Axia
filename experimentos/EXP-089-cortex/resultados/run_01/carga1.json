@@ -1,0 +1,101 @@
+{
+  "zona": null,
+  "ensaios": [
+    {
+      "metodo": "direta",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 28471,
+      "processo_s": 0.030145185,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 25532,
+      "processo_s": 0.026284757,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 27094,
+      "processo_s": 0.027930461,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 29216,
+      "processo_s": 0.030652311,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 20305,
+      "processo_s": 0.02090863,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 27356,
+      "processo_s": 0.028099463,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 22485,
+      "processo_s": 0.023449408,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 1,
+      "consultas": 64,
+      "controle": 907981,
+      "interno_us": 25570,
+      "processo_s": 0.026537003,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    }
+  ]
+}

@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.7.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.8.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.7.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.8.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -95,6 +95,18 @@ jobs:
                 if ($times[6*$i+$j-1] -cnotmatch "^leitura_us $($intervals[$i]) $j( [0-9]+){3}$") { throw 'Ordem das leituras incorreta' }
               }
             }
+            if ($rows -cnotcontains 'l1_validacao OK | 14 reconstrucoes | 896 consultas conferidas | 8960 IDs') { throw 'Falha nas verificações L1' }
+            $l1 = @($rows -cmatch '^l1_resumo (exemplo|distintas) ')
+            $raw = @($rows -cmatch '^l1_us (exemplo|distintas) ')
+            if ($l1.Count -ne 2 -or $raw.Count -ne 12) { throw 'Medições L1 incompletas' }
+            if ($l1[0] -cnotlike 'l1_resumo exemplo 512 384 57368 * 907981' -or $l1[1] -cnotlike 'l1_resumo distintas 512 512 73752 * 918603') { throw 'Controles L1 divergentes' }
+            for ($j=1; $j -le 6; $j++) {
+              if ($raw[$j-1] -cnotmatch "^l1_us exemplo $j( [0-9]+){3}$" -or $raw[$j+5] -cnotmatch "^l1_us distintas $j( [0-9]+){3}$") { throw 'Amostra L1 inválida' }
+            }
+            foreach ($mode in 'direta', 'indice') {
+              $load = & $bench --carga $mode 2
+              if ($LASTEXITCODE -ne 0 -or $load -cnotmatch "^carga_l1 $mode 2 128 1815962 [0-9]+$") { throw 'Carga L1 inválida' }
+            }
             $sweep = @($rows -match ' [0-6]/6 [0-9]+$')
             if ($sweep.Count -ne 9) { throw 'Faltam distâncias' }
             $sums = 204724528,204747920,204769744,204746320,204611408,204751184,204744016,204750160,204746064
@@ -106,6 +118,14 @@ jobs:
               if ($row -notmatch '^[1-6] (\d+ ){4}410628160 295104279\.222656$') { throw "Soma incorreta em $row" }
             }
           } finally { Pop-Location }
+          Build-Axia $ax axia_lang/examples/cortex_indice_l1.ax "$out/legado-q16.exe"
+          Push-Location $out
+          try {
+            & "$out/legado-q16.exe"
+            if ($LASTEXITCODE -ne 0) { throw 'Programa Q16 do legado falhou' }
+            $json = Get-Content -Raw -ErrorAction Stop 'axia_lang_out/indice_l1.json' | ConvertFrom-Json
+            if ($json.consultas -ne 64) { throw 'Consultas Q16 incompletas' }
+          } finally { Pop-Location }
           Build-Axia $ax experimentos/EXP-087-incidencia/src/conferir_planos.ax "$out/planos.exe"
           $plans = & "$out/planos.exe"
           if ($LASTEXITCODE -ne 0 -or $plans -cne 'AXIA-OK') { throw 'Seleção de planos incorreta' }
@@ -115,7 +135,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/$name.exe"
             $result = & "$out/$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -198,6 +218,12 @@ jobs:
           ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/axia-zig-global
           ZIG_LOCAL_CACHE_DIR: ${{ runner.temp }}/axia-zig-local
         run: python scripts/check_execution_parity.py
+
+      - name: Conferir entradas, R8 e vizinhos com referência independente
+        shell: pwsh
+        run: |
+          $target = if ($IsWindows) { 'windows-x64/axia.exe' } else { 'linux-x64/axia' }
+          python -B experimentos/EXP-089-cortex/src/conferir.py "axia/bin/$target"
 
   pacotes:
     needs: core

@@ -84,6 +84,19 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         rt(e, m, "__retangulos_via");
         retorne "u";
     }
+    se nome == "atrator.abrir" && args == "ssi" { rt(e,m,"__abrir_q16"); retorne "C"; }
+    se nome == "carregar_features" && args == "si" { rt(e,m,"__features"); retorne "N"; }
+    se nome == "gerar_consultas" && args == "iiN" { rt(e,m,"__consultas"); retorne "N"; }
+    se nome == "CortexQ16.codificar_static" {
+        se args == "CI" { rt(e,m,"__codificar_vetor"); retorne "I"; }
+        se args == "CN" { rt(e,m,"__codificar_lote"); retorne "N"; }
+    }
+    se nome == "CortexQ16.preparar_indice_l1" && args == "CN" { rt(e,m,"__preparar_l1"); retorne "P"; }
+    se nome == "CortexQ16.topk_l1_preparado" && args == "CIPi" { rt(e,m,"__top_l1"); retorne "I"; }
+    se nome == "referencia_l1_bruta" && args == "INi" { rt(e,m,"__bruta_l1"); retorne "I"; }
+    se nome == "restaurar_indice_l1" && args == "P" { rt(e,m,"__restaurar_l1"); retorne "N"; }
+    se nome == "bytes_indice_l1" && args == "P" { rt(e,m,"__bytes_l1"); retorne "i"; }
+    se nome == "unicos_indice_l1" && args == "P" { rt(e,m,"__unicas_l1"); retorne "i"; }
     se nome == "falhar" && args == "s" { rt(e, m, "__erro"); retorne "u"; }
     se nome == "sistema.ler_texto" && args == "s" { rt(e, m, "__ler"); retorne "s"; }
     se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }
@@ -114,6 +127,24 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     retorne "u";
 }
 
+// Nos perfis nativos os rotulos seguem a ordem da assinatura. Rejeitar
+// rotulos trocados, desconhecidos e posicionais apos um argumento nomeado.
+fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
+    se nome=="atrator.abrir" {
+        se j==0 { retorne "dll"; }
+        se j==1 { retorne "parametros"; }
+        se j==2 { retorne "mul"; }
+    }
+    se nome=="carregar_features" && j==1 { retorne "n"; }
+    se nome=="gerar_consultas" {
+        se j==0 { retorne "n"; }
+        se j==1 { retorne "seed"; }
+        se j==2 { retorne "base"; }
+    }
+    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado") && j==2 { retorne "k"; }
+    retorne "";
+}
+
 fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto], nome: Texto) -> Texto {
     exigir(e, m, "(");
     let imp: Booleano = nome == "imprimir" || nome == "print";
@@ -136,9 +167,19 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
         retorne "s";
     }
     mut args: Texto = "";
+    mut chave = "";
+    mut nomeado = falso;
     se tok(e, m) != ")" {
         mut mais: Booleano = verdadeiro;
         enquanto mais {
+            se pos(m)+1<lista_tamanho(ts(e,0)) && txt(e,0,pos(m)+1)=="=" {
+                se buscar(ts(e,1),nome)>=0 { erro(e,m,"rotulo nao previsto"); }
+                let campo = ident(e,m);
+                exigir(e,m,"=");
+                se nome=="relatorio" && args=="s" { chave = campo; }
+                senao se campo!=rotulo_q16(nome,tamanho_texto(args)) { erro(e,m,"argumento nomeado invalido "+campo); }
+                nomeado = verdadeiro;
+            } senao se nomeado { erro(e,m,"esperado argumento nomeado"); }
             let t: Texto = expr(e, m, vars, 1);
             // A segunda expressao deve ser um unico literal. Nao absorver
             // prefixos de somas, indices negativos ou funcoes do usuario.
@@ -168,6 +209,13 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
         }
     }
     exigir(e, m, ")");
+    se nome=="relatorio" && chave!="" {
+        compativel(e,m,"si",args);
+        literal(e,m,chave);
+        instr(e,m,"50","e00f1ff8");
+        rt(e,m,"__relatorio_inteiro");
+        retorne "u";
+    }
     se imp { rt(e, m, "__fim"); retorne "u"; }
     let i: Inteiro = buscar(ts(e, 1), nome);
     se i >= 0 {
@@ -176,6 +224,7 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
         retorne txt(e, 2, i);
     }
     se interno(nome) { retorne primitiva(e, m, nome, args); }
+    se comeca_com(nome,"CortexQ16.") { args = "C"+args; }
     retorne builtin(e, m, nome, args);
 }
 
@@ -229,7 +278,17 @@ fn primaria(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]
     }
     se letra(c) {
         mut nome: Texto = t;
-        se aceitar(e, m, ".") { nome = t + "." + ident(e, m); }
+        se aceitar(e, m, ".") {
+            let metodo = ident(e,m);
+            let obj = procurar(vars,t);
+            se obj>=0 && lista_obter(vars,obj+1)=="C" {
+                ler_slot(e,m,obj/3+1);
+                instr(e,m,"50","e00f1ff8");
+                retorne chamada(e,m,vars,"CortexQ16."+metodo);
+            }
+            se t=="CortexQ16" { erro(e,m,"metodo requer uma instancia de CortexQ16"); }
+            nome = t + "." + metodo;
+        }
         se tok(e, m) == "(" { retorne chamada(e, m, vars, nome); }
         let i: Inteiro = procurar(vars, nome);
         se i < 0 { erro(e, m, "variavel desconhecida " + nome); }
@@ -260,6 +319,12 @@ fn binario(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], t: Texto, a: Texto,
             retorne "b";
         }
         erro(e, m, "operador de texto invalido");
+    }
+    se a=="I" && (t=="==" || t=="!=") {
+        instr(e,m,"50","e00f1ff8");
+        rt(e,m,"__mesmos_inteiros");
+        se t=="!=" { instr(e,m,"4883f001","000040d2"); }
+        retorne "b";
     }
     se t == "+" && a != "i" {
         elemento(a);

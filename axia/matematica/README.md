@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.7.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.8.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -37,6 +37,31 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 | [matrizes.ax](matrizes.ax) | Dá para multiplicar diretamente pelos pesos compactados? | [matrizes.txt](matrizes.txt) |
 
 Para escolher outro exemplo, troque `flutuacoes` pelo nome do programa nos comandos acima. Para `matrizes`, use o repositório completo e passe ao executável o argumento `../experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz` a partir da pasta `axia`. O leitor verifica o arquivo de referência inteiro antes de ler as matrizes. O [EXP-084](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-084-matematica-nativa/README.md) detalha as contas.
+
+## Córtex Q16 e busca L1
+
+O Core aceita o seguinte recorte do programa de índice L1. A [bancada](bancada_cortex.ax) e os [testes](../testes/cortex.ax) trazem exemplos mais completos.
+
+```axia
+fn principais() -> Unit @ cpu {
+    let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
+    let x = carregar_features("exemplo_l1",n=512);
+    let y = c.codificar_static(x);
+    let p = c.preparar_indice_l1(y);
+    let q = lista_obter(y,0);
+    let ids = c.topk_l1_preparado(q,p,k=10);
+    afirmar(ids==referencia_l1_bruta(q,y,k=10),"ordem incorreta");
+    imprimir(unicos_indice_l1(p),bytes_indice_l1(p));
+}
+```
+
+A saída é `384 57368`. A função `atrator.abrir` seleciona o único perfil disponível pelo nome da DLL, nome dos parâmetros e valor de `mul`. O Core usa constantes incorporadas, sem carregar a DLL nem buscar arquivos. As matrizes ternárias operam por soma e subtração. O programa completo também usa multiplicações, por exemplo na indexação. O sufixo `@ cpu` identifica o alvo de execução. O compilador rejeita rótulos de parâmetros desconhecidos ou trocados nas chamadas acima.
+
+- `carregar_features` gera de 1 a 512 linhas sintéticas em Q16. A conversão de float32 para Q16 ocorre na entrada. `gerar_consultas(n=64,seed=2026,base=x)` também aceita sementes 42 e 75. O estado de cada fluxo já está inicializado. A saída contém cópias das linhas sorteadas, com reposição.
+- `CortexQ16.codificar_static` recebe um vetor ou uma lista de vetores de 32 inteiros entre −32.768 e 32.768, representando valores de −0,5 a 0,5. Devolve o mesmo formato após oito passos do modelo. Use uma instância, como `c` acima.
+- `preparar_indice_l1` cria uma cópia independente de até 1.048.576 vetores de 32 inteiros i32. `restaurar_indice_l1(p)` recupera as linhas codificadas com todas as repetições. `unicos_indice_l1` conta grupos e `bytes_indice_l1` conta o armazenamento do índice, incluindo as tabelas. As consultas ao mesmo índice devem ser sequenciais.
+- Ambas as buscas usam IDs a partir de zero, distância em i64 e ordem crescente do ID em caso de empate. `k` deve estar entre 1 e o número de vetores. `==` e `!=` comparam os valores de duas listas de inteiros.
+- `relatorio("pasta/saida.json",consultas=n)` grava um campo inteiro com o nome indicado, cria no máximo um nível de diretório e substitui o arquivo de saída. O Core omite os metadados do interpretador.
 
 ## Leituras ponderadas
 
