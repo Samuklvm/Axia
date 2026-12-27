@@ -56,13 +56,13 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 
 - `[poda_l1]` informa base, quantidade de consultas, k, plano, vetores avaliados, cortes, coordenadas calculadas e omitidas e soma dos IDs ponderados. Cada corte dispensa 16 diferenças. O controle `completa` deve mostrar zero cortes. Os números medem o trabalho da busca, sem estimar o consumo de energia.
 
+- `[blocos_l1]` compara três bases em lotes de 64 consultas distintas. Em `bloco_perfil`, o modo 0 usa a busca padrão, 1 agrupa linhas consecutivas e 2 examina colunas. Confira bytes adicionais, centros avaliados, blocos e linhas excluídos, total de linhas e soma ponderada dos IDs. O custo dos centros entra no tempo de busca.
+- Em `bloco_resumo`, leia número de rodadas, preparo adicional do diretório, lote padrão e lote com diretório em µs. O fator divide o tempo padrão pelo tempo com diretório. Em seguida vêm as três classificações de estabilidade. Como em `[lotes_l1]`, essas séries têm repetição própria, fora das 69 séries históricas. `--confirmar` força a segunda tentativa também aqui.
+
 - `[pares_reversiveis]` transforma e restaura uma lista ímpar de 4.097 inteiros. [Fórmula e limites](matematica/README.md#pares-reversíveis).
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
-
-- `[blocos_l1]` compara três bases em lotes de 64 consultas distintas. Em `bloco_perfil`, o modo 0 usa a busca padrão, 1 agrupa linhas consecutivas e 2 examina colunas. Confira bytes adicionais, centros avaliados, blocos e linhas excluídos, total de linhas e soma ponderada dos IDs. O custo dos centros entra no tempo de busca.
-- Em `bloco_resumo`, leia número de rodadas, preparo adicional do diretório, lote padrão e lote com diretório em µs. O fator divide o tempo padrão pelo tempo com diretório. Em seguida vêm as três classificações de estabilidade. Como em `[lotes_l1]`, essas séries têm repetição própria, fora das 69 séries históricas. `--confirmar` força a segunda tentativa também aqui.
 
 ### Qualidade das medições
 

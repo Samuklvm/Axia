@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.13.0-dev** pode excluir blocos de 32 vetores antes de classificar os vizinhos. A busca preserva a ordem dos IDs nos empates. Nas cargas sintéticas de 2.048 linhas, a Axia dispensou 98,44% das linhas da classificação tanto com grupos contíguos quanto com fontes intercaladas. No controle Q16, manteve a busca padrão. [Exemplo em Axia](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
+O **Axia Core 0.13.0-dev** pode excluir blocos de 32 vetores antes de classificar os vizinhos. A busca preserva a ordem dos IDs nos empates. Nas cargas sintéticas de 2.048 linhas, a Axia dispensou 98,44% das linhas da classificação tanto com grupos contíguos quanto com fontes intercaladas. No controle Q16, manteve a busca padrão. Na CI, a busca foi de 3,86× a 8,73× mais rápida com dados agrupados e de 2,62× a 5,66× com dados intercalados, após o preparo. [Exemplo em Axia](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
 
 O **Axia Core 0.12.0-dev** pode encerrar uma distância L1 após 16 das 32 coordenadas, inclusive quando todas as consultas são diferentes. A bancada registra o trabalho evitado e verifica cada ID. A recomposição de grades em x64 agora trata quatro valores por iteração. Na CI, o lote de 64 consultas distintas levou de 54,34% a 70,44% menos tempo que na 0.11 nos quatro executores. [Como usar](axia/matematica/README.md#poda-exata) · [EXP-094](experimentos/EXP-094-poda/conclusao.md)
 

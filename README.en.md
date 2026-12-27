@@ -32,7 +32,7 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
-**Core 0.13.0-dev** can exclude entire blocks of 32 vectors before ranking neighbors. Ties preserve the original ID order. On two synthetic workloads with 2,048 rows, the filter excluded 98.44% of rows from ranking in both contiguous and interleaved layouts. The Q16 control kept the standard search. [Axia example](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
+**Core 0.13.0-dev** can exclude entire blocks of 32 vectors before ranking neighbors. Ties preserve the original ID order. On two synthetic workloads with 2,048 rows, the filter excluded 98.44% of rows from ranking in both contiguous and interleaved layouts. The Q16 control kept the standard search. With the directory prepared, CI measured 3.86–8.73× speedups for grouped rows and 2.62–5.66× for interleaved rows. [Axia example](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
 
 **Core 0.12.0-dev** can stop evaluating an L1 distance after 16 of 32 coordinates, even for unique queries. The benchmark counts skipped coordinates and checks every ID. Across four CI runners, the 64-query batch without repeats took 54.34–70.44% less time than in 0.11. The x64 grid code now processes four consecutive prefix sums per iteration. [EXP-094](experimentos/EXP-094-poda/conclusao.md)
 

@@ -37,3 +37,24 @@ Medianas em µs da 0.12 → 0.13, com o índice padrão e sem ativar blocos. Cad
 | 3 | 129 → 129 | 20 → 20 | 195 → 194 | 264 → 245,5 | 124 → 99,5 | 200 → 193,5 | 25,5 → 27 | 27 → 29 |
 
 A [referência independente](src/referencia.py) verificou 5.976 perfis com 242.400 IDs. A [bancada](../../axia/matematica/bancada_blocos.ax) verifica ainda 1.920 IDs por método em cada rodada. Veja [como reproduzir](README.md#como-repetir) e gerar seus próprios relatórios locais.
+
+## Execução nativa nas quatro plataformas
+
+Os testes da [revisão 070ad2b](https://github.com/Samuklvm/Axia/actions/runs/52190092004) rodaram em máquinas do GitHub. Cada linha agrega 24 rodadas por caminho na primeira tentativa dos quatro processos da 0.13. Os tempos em µs incluem as distâncias aos centros. A construção do diretório aparece separadamente, na mesma ordem das bases.
+
+| Executor | Agrupada, padrão → blocos | Intercalada, padrão → blocos | Q16, padrão → diretório | Preparos extras |
+|---|---:|---:|---:|---:|
+| [Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52190092004/job/161387512232) | 467 → 54 (8,65×) | 351 → 62 (5,66×) | 105,5 → 108 | 12 / 34,5 / 7 |
+| [Linux x64](https://github.com/Samuklvm/Axia/actions/runs/52190092004/job/161387512066) | 471,5 → 54 (8,73×) | 348,5 → 62 (5,62×) | 105 → 106 | 13 / 35 / 8 |
+| [Windows ARM64](https://github.com/Samuklvm/Axia/actions/runs/52190092004/job/161387512129) | 610,5 → 127 (4,81×) | 385 → 147 (2,62×) | 151 → 151 | 25 / 76 / 15 |
+| [Linux ARM64](https://github.com/Samuklvm/Axia/actions/runs/52190092004/job/161387512272) | 415 → 107,5 (3,86×) | 331 → 114,5 (2,89×) | 92,5 → 93 | 19 / 61 / 12 |
+
+As duas cargas estruturadas passaram das metas de 90% de exclusão e 20% de redução do tempo de busca nos quatro executores. O ganho é específico a essas cargas. Com uma consulta avulsa, o preparo pode superar a economia. No exemplo Q16, mantenha o índice convencional.
+
+### Oscilações nos controles
+
+Em um [ensaio de Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52190082717/job/161387481984), a mediana da grade horizontal 64 × 1 passou de 36 para 40 µs (+11,11%). Na execução independente do PR com os mesmos executáveis passou de 27 para 26 µs. O maior aumento entre os oito controles por plataforma na execução do PR foi de 6,46% na busca de linhas distintas em Linux x64. Os executores podem variar entre sessões.
+
+Um teste local adicional do comparador em outra CPU lógica mostrou preparo do exemplo de 33,5 para 156,5 µs e busca de linhas distintas de 229,5 para 258,5 µs. Os três ensaios principais não repetiram essas altas. Repetimos o [controle isolado de preparo](../EXP-094-poda/src/preparo.py) três vezes nessa CPU lógica, com 192 blocos de 16 construções por versão e base. A mediana por construção passou de 31,13 para 31,06 µs no exemplo e de 33,63 para 33,69 µs na base distinta.
+
+Os compiladores 0.12 e 0.13 produziram executáveis idênticos byte a byte nos quatro alvos para os programas isolados de incidência, faixas, planos, conferência de faixas, preparo, poda e córtex. Isso delimita a investigação. O programa completo da bancada mudou e a causa das oscilações não foi identificada.
