@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.10.0-dev** speeds up plan selection for horizontal strips. The benchmark checks 69 timing series, repeats noisy groups once and keeps every sample. Use `--confirmar` to repeat all 20 groups. Across four native CI platforms, median time fell by 37.10–42.55% for automatic 64 × 1 strips and 14.73–24.31% for indexed L1 queries compared with 0.9. [Method and results](experimentos/EXP-092-medicoes/conclusao.md)
+
 **Core 0.9.0-dev** selects an L1 search strategy and offers optional calibration on the local machine. Across the two datasets on Windows and Linux (x64 and ARM64), median time for 64 queries with the index ready fell by 78.16% to 87.67% compared with 0.8.1. The Core adds reversible integer transforms and accepts an external energy counter. [Measurements and limits](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 benchmark](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.1-dev** processes rectangle boundaries in a single pass when the grid planner selects X differences. On Linux x64, four batches of 64 × 1 strips took a median of 47 µs, down from 73 µs, including plan selection and reconstruction. Direct updates took 79 µs. On Windows x64 in CI, the automatic method went from 114 to 66 µs and beat direct updates in all 40 rounds of the new version. [Measurements and controls](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 benchmark](axia/bin/windows-x64/bancada.exe)

@@ -1,10 +1,12 @@
-# Axia Core 0.9.0-dev
+# Axia Core 0.10.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+Na 0.10, a [bancada](#qualidade-das-medições) detecta oscilações e o Core acelera a seleção de faixas de uma linha e a distância L1. [Medições nas quatro plataformas](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-092-medicoes).
 
 O [guia da 0.9](matematica/README.md#escolher-e-calibrar-a-busca) mostra como comparar os planos L1 no computador que vai executar o programa. A seleção inicial usa as repetições da base. A calibração é opcional e tem custo próprio. Recompile o programa para aproveitar a nova busca.
 
@@ -48,6 +50,20 @@ Em uma pasta gravável, execute a [bancada](matematica/bancada.ax) correspondent
 - `[validacao] OK` confirma a grade de derivadas, as voltas longas e todo o ciclo de 4.096 estados. A linha `pares_ciclo=16777216 retornos_ciclo=16777216` registra as comparações diretas e as voltas, fora da medição. Se o arquivo não aparecer, rode a bancada num terminal para ler o diagnóstico. A criação exclusiva preserva um relatório anterior com o mesmo nome.
 
 Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia semelhantes. Compare resultados da mesma versão no mesmo equipamento antes de atribuir uma mudança ao compilador.
+
+### Qualidade das medições
+
+O duplo clique ativa a verificação automática. Para obter duas tentativas de todos os grupos, use `./bin/linux-x64/bancada --confirmar` ou, no PowerShell, `.\bin\windows-x64\bancada.exe --confirmar`. Escolha apenas um modo por execução. A bancada não inspeciona outros processos.
+
+Procure a seção `[qualidade]` no TXT. A primeira linha conta 69 séries em 20 grupos. Cada grupo inclui os métodos comparados na mesma carga. `repetido` identifica um grupo executado novamente e `rever` indica qual série ficou inconclusiva.
+
+- `amostra_us` conserva as durações individuais de cada tentativa em ordem de execução.
+- `variacao` registra mediana, desvio absoluto mediano (MAD), quantidade de picos, distância entre as medianas da primeira e da segunda metade e motivo principal da decisão.
+- `qualidade` mostra o número total de medições, a mediana conjunta e o estado. `estavel` indica uma tentativa sem alerta. `confirmada` exige uma segunda série regular com mediana próxima da primeira e sem leituras de resolução insuficiente. `inconclusiva` pede outra execução antes de atribuir uma diferença à versão.
+
+O grupo se repete se algum tempo for zero, se houver desvio acima de 40% da mediana, MAD acima de 8% ou diferença entre metades acima de 15%. Os três critérios percentuais também exigem mais de 2 µs. Uma mudança de mediana entre tentativas superior a 10% da inicial e a 2 µs deixa o resultado inconclusivo. Esses limites são heurísticos. Uma carga externa constante pode passar sem alerta.
+
+As tabelas anteriores e os contadores de verificações nas respectivas seções se referem à primeira tentativa. A segunda faz as mesmas verificações e entra na seção de qualidade. A calibração opcional do índice, os pares reversíveis e o medidor externo têm protocolos próprios.
 
 ### Medir energia
 

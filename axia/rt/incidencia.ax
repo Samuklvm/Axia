@@ -95,24 +95,9 @@ fn __plano_geral(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
 // Uma faixa de altura 1 ja ocupa uma linha. Diferenciar em Y nunca
 // diminui as escritas. Se a premissa falhar, validar o lote geral inteiro.
 fn __plano_linhas(ops: Inteiro, w: Inteiro, h: Inteiro) -> Inteiro {
-    mut saldo = 2 * (w - 1) * h;
-    mut p = __ld(ops + 16);
-    let fim = p + __ld(ops) * 8;
-    enquanto p < fim {
-        let x = __ld(p);
-        let y = __ld(p + 8);
-        let a = __ld(p + 16);
-        se x < 0 || x > a || a > w || y < 0 || y >= h || __ld(p + 24) != y + 1 {
-            retorne __plano_geral(ops, w, h);
-        }
-        se x < a && __ld(p + 32) != 0 {
-            saldo = saldo + 2 - (a - x);
-            se a == w { saldo = saldo - 1; }
-        }
-        p = p + 40;
-    }
-    se saldo < 0 { retorne 1; }
-    retorne 0;
+    let plano = __plano_faixas(w,h,ops);
+    se plano<0 { retorne __plano_geral(ops, w, h); }
+    retorne plano;
 }
 
 // -1 interno indica o plano direto especializado em pontos. O modo

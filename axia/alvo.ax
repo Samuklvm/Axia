@@ -130,20 +130,40 @@ fn emitir_bordas_x(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"4883c2284c39c272a8","42a000915f0003eb43fcff54");
 }
 
+// Fonte das instrucoes em EXP-092-medicoes/src/faixas-*.s.
+fn emitir_plano_linhas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // w,h,ops na pilha. Cursor e fim em R8,R9 ou X2,X3.
+    instr(e,m,"41585a594d8b084d8b40104f8d0cc8","e20741f8e10741f8e00741f8430040f9420840f9430c038b");
+    // Saldo inicial de transformar e recompor todas as linhas. Aceitar lote vazio.
+    instr(e,m,"488d41ff480fafc24801c04d39c87342","040400d1847c019b8400048b5f0003ebe2020054");
+    // 0 <= x <= a <= w e 0 <= y < h por comparacoes sem sinal. Exigir b == y+1.
+    instr(e,m,"4d8b50104d8b58084939ca773b4d391077364939d3733149ffc34d3958187528","451840a9472041a9ff0000eba8020054bf0007eb68020054df0001eb22020054c6040091df0008ebc1010054");
+    // Ignorar delta nulo e largura zero apenas depois de validar os limites.
+    instr(e,m,"498378200074124d89d34d2b18740a","491040f9e90000b4e90005eba0000054");
+    // Acumular 1 + (a<w) - (a-x). O saldo cabe em i64 com o limite de 1 GiB.
+    instr(e,m,"4c29d84939ca4883d001","840009cb84040091ff0000eb8424849a");
+    // Avancar cinco inteiros. Nenhuma escrita em ops nem na grade.
+    instr(e,m,"4983c0284d39c872be","42a000915f0003eb63fdff54");
+    // Bit de sinal indica se X ganha. Devolver -1 para a validacao geral.
+    instr(e,m,"48c1e83feb0748c7c0ffffffff","80fc7fd30200001400008092");
+}
+
 // Consulta em 32 i64 validados como i32 e representante em 32 i32.
-// Oito grupos de quatro. SSE2 em x64, Advanced SIMD em ARM64.
-// XMM0..5 ou V0..5 sao temporarios. 32*(2^32-1) cabe em i64.
+// Quatro voltas de oito coordenadas. 32*(2^32-1) cabe em i64.
+// Referencias em EXP-092-medicoes/src/distancia-*.s.
 fn emitir_distancia32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
-    // Dois ponteiros, oito iteracoes e acumulador zerado.
-    instr(e,m,"5a59b808000000660fefed","e10741f8e00741f8020180d205e4006f");
-    // Estender os quatro inteiros com sinal antes de subtrair.
-    instr(e,m,"f30f6f02660f6fc8660f72e11f660f6fd0660f62c1660f6ad1f30f6f19f30f6f6110","2004c13c0310c1ac01a4200f02a4204f");
-    // Modulo da diferenca em i64. No SSE2 repetir o sinal das metades altas.
-    instr(e,m,"660ffbc3660ffbd4660f70c8f5660f70daf5660f72e11f660f72e31f660fefc1660fefd3660ffbc1660ffbd3","2184e36e4284e46e21b8e04e42b8e04e");
-    // Acumular e avancar 16 bytes nos dados, 32 na consulta.
-    instr(e,m,"660fd4c2660fd4e84883c2104883c120ffc8759e","2184e24ea584e14e420400f1a1feff54");
-    // Reduzir as duas pistas ao resultado escalar.
-    instr(e,m,"660f6fc5660f73d808660fd4c566480f7ec0","a0b8f15e0000669e");
+    instr(e,m,"5a59b804000000660fefe4660fefed","e10741f8e00741f8820080d205e4006f");
+    para bloco em intervalo(0,2) {
+        // Intercalar as metades baixas da consulta sem conversao de ponto flutuante.
+        instr(e,m,"f30f6f02f30f6f09f30f6f51100fc6ca88","2004c13c0310c1ac6118844e");
+        // SSE2 compara os originais com sinal antes de subtrair. Se q>x,
+        // inverter os bits de x-q e somar um. SABD produz o mesmo modulo u32.
+        instr(e,m,"660f6fd9660f66d8660ffac1660fefc3660ffac3","0274a14e");
+        // Alargar sem sinal antes de somar, inclusive para a distancia 0xffffffff.
+        instr(e,m,"660f6fd0660f62c4660f6ad4660fd4c2660fd4e84883c2104883c120","4568a06e");
+    }
+    // Repetir os dois blocos e reduzir as duas pistas em i64.
+    instr(e,m,"ffc80f8576ffffff660f6fc5660f73d808660fd4c566480f7ec0","420400f1a1feff54a0b8f15e0000669e");
 }
 
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
@@ -172,6 +192,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__prefixos_i64" && args == "iii" { emitir_prefixos(e,m); }
     senao se nome == "__diferencas_i64" && args == "iii" { emitir_diferencas(e,m); }
     senao se nome == "__somar_faixa_i64" && args == "iii" { emitir_faixa(e,m); }
+    senao se nome == "__plano_faixas" && args == "iii" { emitir_plano_linhas(e,m); }
     senao se nome == "__bordas_x_i64" && args == "iii" { emitir_bordas_x(e,m); }
     senao se nome == "__copy" && n == 3 { instr(e, m, "595e5ff3a4", "e20741f8e10741f8e00741f8a20000b42914403809140038420400f1a1ffff54"); }
     senao se nome == "__same" && n == 3 { instr(e, m, "595e5f4885c9f3a60f94c0480fb6c0", "e20741f8e10741f8e00741f85f0000f1e0000054291440380a1440383f010a6b61000054420400f161ffff54e0179f9a"); }
