@@ -74,7 +74,7 @@ fn medir_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Intei
     let preparo = mediana(lista_obter(t,0)+lista_obter(extra,0));
     let padrao = mediana(lista_obter(t,1)+lista_obter(extra,1));
     let blocos = mediana(lista_obter(t,2)+lista_obter(extra,2));
-    rel = rel+"bloco_perfil "+nome+" "+texto(bytes_blocos_l1(dir))+" "+texto(centros)
+    rel = rel+"bloco_perfil "+nome+" "+texto(modo_blocos_l1(dir))+" "+texto(bytes_blocos_l1(dir))+" "+texto(centros)
         +" "+texto(pulados)+" "+texto(linhas)+" "+texto(64*lista_tamanho(base))+" "+texto(soma)+"\n";
     mut estados = "";
     para j em intervalo(0,3) {
@@ -97,9 +97,9 @@ fn comparar_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[List
     para i em intervalo(0,32) {
         para g em intervalo(0,64) { lista_adicionar(mista,lista_obter(ordem,g*32+i)); }
     }
-    retorne "\n[blocos_l1] 64 consultas distintas | k=10 | centros medidos a parte\n"
+    retorne "\n[blocos_l1] 64 consultas distintas | k=10 | centros incluidos no tempo de busca\n"
         +"bloco_us base tentativa rodada preparo_extra padrao blocos\n"
-        +"bloco_perfil base bytes_extras centros blocos_omitidos linhas_omitidas linhas_totais soma_ids\n"
+        +"bloco_perfil base modo bytes_extras centros blocos_omitidos linhas_omitidas linhas_totais soma_ids\n"
         +"bloco_resumo base n preparo_extra_us padrao_us blocos_us fator estado_preparo estado_padrao estado_blocos\n"
         +medir_blocos(c,ordem,qs,"agrupada",forcar)
         +medir_blocos(c,mista,qs,"intercalada",forcar)

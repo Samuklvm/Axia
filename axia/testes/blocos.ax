@@ -48,5 +48,13 @@ fn principais() {
     afirmar(perfil_blocos_l1(alto,d,1)==[4,3,96,96],"cauda unitária");
     afirmar(perfil_blocos_l1(b,d,1)==[4,3,65,32],"excluir cauda unitária");
     conferir_blocos(c,base,[alto,b,baixo,z,alto]);
+    let canais: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) {
+        para v em [a,alto,b,baixo] { lista_adicionar(canais,v); }
+    }
+    let colunas = preparar_blocos_l1(c.preparar_indice_l1(canais));
+    afirmar(modo_blocos_l1(colunas)==2,"colunas");
+    afirmar(perfil_blocos_l1(z,colunas,5)==[4,2,64,0,2,4,6,8],"empate entre colunas");
+    conferir_blocos(c,canais,[z,a,alto,baixo,b,z]);
     imprimir("AXIA-OK");
 }

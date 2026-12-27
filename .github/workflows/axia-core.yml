@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.12.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.13.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.12.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.13.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -145,7 +145,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -223,6 +223,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Lotes ou tempos L1 divergentes' }
           & $py -B experimentos/EXP-094-poda/src/poda.py "axia/bin/$target/axia$suffix" $report[0].FullName $second[0].FullName
           if ($LASTEXITCODE -ne 0) { throw 'Cortes ou IDs divergentes no perfil L1' }
+          & $py -B experimentos/EXP-095-blocos/src/referencia.py "axia/bin/$target/axia$suffix"
+          if ($LASTEXITCODE -ne 0) { throw 'IDs ou limites de blocos incorretos' }
+          & $py -B experimentos/EXP-095-blocos/src/blocos.py $report[0].FullName $second[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Relatório de blocos inválido' }
 
       - name: Preservar relatórios da bancada por plataforma
         uses: actions/upload-artifact@v4
@@ -230,6 +234,26 @@ jobs:
           name: axia-bancada-${{ matrix.os }}
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
+
+      - name: Obter a referência 0.12 do experimento
+        uses: actions/checkout@v4
+        with:
+          ref: 4f905d096de860243d853d51dfce4e940d922c80
+          path: referencia-012
+          sparse-checkout: axia/bin
+          persist-credentials: false
+      - name: Comparar lotes e grades com a versão anterior
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $target = if ($IsWindows) { 'windows-' } else { 'linux-' }
+          $target += [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $py = if ($IsWindows) { 'python' } else { 'python3' }
+          $bench = "axia/bin/$target/bancada$suffix"
+          & $py -B experimentos/EXP-095-blocos/src/comparar.py "referencia-012/$bench" $bench "$env:RUNNER_TEMP/exp095"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-095' }
 
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})

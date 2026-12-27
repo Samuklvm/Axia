@@ -102,6 +102,7 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "topk_l1_lote_em" && args == "NPiII" { rt(e,m,"__lote_l1"); retorne "i"; }
     se nome == "trabalho_l1" && args == "i" { rt(e,m,"__trabalho_l1"); retorne "i"; }
     se nome == "preparar_blocos_l1" && args == "P" { rt(e,m,"__preparar_blocos_l1"); retorne "D"; }
+    se nome == "modo_blocos_l1" && args == "D" { rt(e,m,"__modo_blocos_l1"); retorne "i"; }
     se nome == "bytes_blocos_l1" && args == "D" { rt(e,m,"__bytes_blocos_l1"); retorne "i"; }
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
