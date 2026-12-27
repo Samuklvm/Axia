@@ -121,6 +121,7 @@ fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     se t == "f64" || t == "Real" { retorne "r"; }
     se t == "Texto" { retorne "s"; }
     se t == "CortexQ16" { retorne "C"; }
+    se t == "BlocosL1" { retorne "D"; }
     se t == "IndiceL1" { retorne "P"; }
     se t == "Unit" { retorne "u"; }
     se t == "Booleano" { retorne "b"; }

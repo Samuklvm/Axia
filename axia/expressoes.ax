@@ -101,6 +101,11 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "CortexQ16.topk_l1_preparado" && args == "CIPi" { rt(e,m,"__top_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NPiII" { rt(e,m,"__lote_l1"); retorne "i"; }
     se nome == "trabalho_l1" && args == "i" { rt(e,m,"__trabalho_l1"); retorne "i"; }
+    se nome == "preparar_blocos_l1" && args == "P" { rt(e,m,"__preparar_blocos_l1"); retorne "D"; }
+    se nome == "bytes_blocos_l1" && args == "D" { rt(e,m,"__bytes_blocos_l1"); retorne "i"; }
+    se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
+    se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
     se nome == "plano_l1" && args == "P" { rt(e,m,"__plano_l1"); retorne "i"; }
     se nome == "calibrar_l1" && args == "PNi" { rt(e,m,"__calibrar_l1"); retorne "I"; }
     se nome == "perfil_l1" && args == "IPii" { rt(e,m,"__perfil_l1"); retorne "I"; }
@@ -154,7 +159,7 @@ fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
         se j==1 { retorne "seed"; }
         se j==2 { retorne "base"; }
     }
-    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado" || nome=="calibrar_l1" || nome=="perfil_l1" || nome=="topk_l1_via" || nome=="topk_l1_lote_em") && j==2 { retorne "k"; }
+    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado" || nome=="calibrar_l1" || nome=="perfil_blocos_l1" || nome=="topk_l1_blocos" || nome=="perfil_l1" || nome=="topk_l1_via" || nome=="topk_l1_lote_em") && j==2 { retorne "k"; }
     retorne "";
 }
 

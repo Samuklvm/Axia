@@ -1,0 +1,108 @@
+// O mesmo conjunto de 64 x 32 vetores nas duas ordens. A consulta de
+// cada grupo tem deslocamento proprio e nao e uma copia de uma linha.
+fn vetor_bloco(g: Inteiro, i: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        lista_adicionar(v,(g-32)*4096+(37*i+13*j+g*j*i)%251);
+    }
+    retorne v;
+}
+
+fn tentativa_blocos(nome: Texto, p: IndiceL1, qs: Lista[Lista[Inteiro]], ref: Lista[Lista[Inteiro]], t: Lista[Lista[Inteiro]], vez: Inteiro) -> Texto {
+    let a = intervalo(0,640);
+    let b = intervalo(0,640);
+    let area = intervalo(0,trabalho_l1(10));
+    mut rel = "";
+    para r em intervalo(0,7) {
+        let par = r%2==0;
+        mut na = 0;
+        mut nb = 0;
+        let ini = sistema.microssegundos();
+        let dir = preparar_blocos_l1(p);
+        let x = sistema.microssegundos();
+        se par { na = topk_l1_lote_em(qs,p,10,a,area); }
+        senao { nb = topk_l1_lote_em(qs,dir,10,b,area); }
+        let y = sistema.microssegundos();
+        se par { nb = topk_l1_lote_em(qs,dir,10,b,area); }
+        senao { na = topk_l1_lote_em(qs,p,10,a,area); }
+        let z = sistema.microssegundos();
+        afirmar(ini>=0 && ini<=x && x<=y && y<=z,"relogio de blocos");
+        afirmar(na==64 && nb==64 && a==b,"lotes de blocos");
+        para i em intervalo(0,64) {
+            let v = lista_obter(ref,i);
+            para j em intervalo(0,10) {
+                afirmar(lista_obter(b,i*10+j)==lista_obter(v,j),"ID por bloco");
+            }
+        }
+        se r>0 {
+            mut padrao = y-x;
+            mut blocos = z-y;
+            se !par { padrao = z-y; blocos = y-x; }
+            lista_adicionar(lista_obter(t,0),x-ini);
+            lista_adicionar(lista_obter(t,1),padrao);
+            lista_adicionar(lista_obter(t,2),blocos);
+            rel = rel+"bloco_us "+nome+" "+texto(vez)+" "+texto(r)
+                +" "+texto(x-ini)+" "+texto(padrao)+" "+texto(blocos)+"\n";
+        }
+    }
+    retorne rel;
+}
+
+fn medir_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, forcar: Booleano) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let dir = preparar_blocos_l1(p);
+    let ref = executar_l1(c,base,p,qs,falso);
+    mut centros = 0;
+    mut pulados = 0;
+    mut linhas = 0;
+    mut soma = 0;
+    para i em intervalo(0,64) {
+        let perfil = perfil_blocos_l1(lista_obter(qs,i),dir,k=10);
+        centros = centros+lista_obter(perfil,0);
+        pulados = pulados+lista_obter(perfil,1);
+        linhas = linhas+lista_obter(perfil,2);
+        para j em intervalo(0,10) {
+            let id = lista_obter(perfil,j+3);
+            afirmar(id==lista_obter(lista_obter(ref,i),j),"ID do perfil por bloco");
+            soma = soma+(j+1)*id;
+        }
+    }
+    let t = colunas(3);
+    let extra = colunas(3);
+    mut rel = tentativa_blocos(nome,p,qs,ref,t,1);
+    se repetir_grupo(t,forcar) { rel = rel+tentativa_blocos(nome,p,qs,ref,extra,2); }
+    let preparo = mediana(lista_obter(t,0)+lista_obter(extra,0));
+    let padrao = mediana(lista_obter(t,1)+lista_obter(extra,1));
+    let blocos = mediana(lista_obter(t,2)+lista_obter(extra,2));
+    rel = rel+"bloco_perfil "+nome+" "+texto(bytes_blocos_l1(dir))+" "+texto(centros)
+        +" "+texto(pulados)+" "+texto(linhas)+" "+texto(64*lista_tamanho(base))+" "+texto(soma)+"\n";
+    mut estados = "";
+    para j em intervalo(0,3) {
+        estados = estados+" "+estado_lote_l1(lista_obter(t,j),lista_obter(extra,j));
+    }
+    retorne rel+"bloco_resumo "+nome+" "+texto(6+lista_tamanho(lista_obter(extra,0)))
+        +" "+f3(preparo)+" "+f3(padrao)+" "+f3(blocos)+" "+razao(padrao,blocos)+estados+"\n";
+}
+
+fn comparar_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]], forcar: Booleano) -> Texto {
+    let ordem: Lista[Lista[Inteiro]] = [];
+    let mista: Lista[Lista[Inteiro]] = [];
+    let qs: Lista[Lista[Inteiro]] = [];
+    let exemplo: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,64) {
+        para i em intervalo(0,32) { lista_adicionar(ordem,vetor_bloco(g,i)); }
+        lista_adicionar(qs,vetor_bloco(g,32));
+        lista_adicionar(exemplo,lista_obter(unicos,g));
+    }
+    para i em intervalo(0,32) {
+        para g em intervalo(0,64) { lista_adicionar(mista,lista_obter(ordem,g*32+i)); }
+    }
+    retorne "\n[blocos_l1] 64 consultas distintas | k=10 | centros medidos a parte\n"
+        +"bloco_us base tentativa rodada preparo_extra padrao blocos\n"
+        +"bloco_perfil base bytes_extras centros blocos_omitidos linhas_omitidas linhas_totais soma_ids\n"
+        +"bloco_resumo base n preparo_extra_us padrao_us blocos_us fator estado_preparo estado_padrao estado_blocos\n"
+        +medir_blocos(c,ordem,qs,"agrupada",forcar)
+        +medir_blocos(c,mista,qs,"intercalada",forcar)
+        +medir_blocos(c,base,exemplo,"q16",forcar)
+        +"blocos_validacao OK | 1920 IDs por metodo e rodada\n";
+}
