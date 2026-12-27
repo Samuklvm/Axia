@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.7.0-dev** では、長方形の領域を更新するたびに重み付き和を求め、最後のグリッドも同時に取得できます。Linux x64 で 1,025 回分の値を求めたときの所要時間の中央値は、新しい関数で 70.5 µs、同じ式を手書きした場合は 107 µs でした。最初と最後の 2 回だけなら、グリッドを読み直す方法とほぼ同じ速さでした。[サンプル](axia/matematica/projecoes.ax) · [実験結果と適用範囲](experimentos/EXP-088-projecoes/conclusao.md) · [4 環境での実測値](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)
+
 **Core 0.6.0-dev** ではゼータ変換とメビウス反転を同じ配列上で実行できます。複数の長方形に値を加算するときは、復元を含む書き込み回数を比較し、4 通りの方法から選びます。[4 環境での計測結果](experimentos/EXP-087-incidencia/conclusao.md) · [サンプル](axia/matematica/incidencia.ax)
 
 [Core の使い方](axia/README.md)では、Axia と OS だけでコンソールプログラムとコンパイラ自身をビルドできます。プレビューには起動用バイナリ、`.ax` ソース、[計測結果](axia/MEDIDAS.md)が含まれます。Mako Studio、UI、学習、センサーは引き続き従来のツールチェーンを使用します。

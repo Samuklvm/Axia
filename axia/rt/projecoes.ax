@@ -1,0 +1,64 @@
+// Produto interno em i64 modular. Cada par contribui uma vez, sem mudar as listas.
+fn __produto_interno(v: Inteiro, pesos: Inteiro) -> Inteiro {
+    let n = __ld(v);
+    se n != __ld(pesos) { __erro(__ptr("vetores com tamanhos diferentes")); }
+    mut p = __ld(v + 16);
+    mut q = __ld(pesos + 16);
+    let fim = p + n * 8;
+    mut soma = 0;
+    enquanto p < fim {
+        soma = soma + __ld(p) * __ld(q);
+        p = p + 8;
+        q = q + 8;
+    }
+    retorne soma;
+}
+
+// O mapa armazena somas inclusivas. Cada consulta usa os limites exclusivos
+// do retangulo. As duas bordas de coordenada zero ficam implicitas.
+fn __peso_regiao(mapa: Inteiro, w: Inteiro, x: Inteiro, y: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro {
+    se x == a || y == b { retorne 0; }
+    let ultima = mapa + (b - 1) * w * 8;
+    mut peso = __ld(ultima + (a - 1) * 8);
+    se x > 0 { peso = peso - __ld(ultima + (x - 1) * 8); }
+    se y > 0 {
+        let anterior = mapa + (y - 1) * w * 8;
+        peso = peso - __ld(anterior + (a - 1) * 8);
+        se x > 0 { peso = peso + __ld(anterior + (x - 1) * 8); }
+    }
+    retorne peso;
+}
+
+// As entradas e os tres destinos devem ser disjuntos. O planejamento valida
+// todo o lote antes de alterar qualquer elemento. Nao se aloca por chamada.
+fn __projetar(v: Inteiro, w: Inteiro, ops: Inteiro, pesos: Inteiro, serie: Inteiro, mapa: Inteiro) -> Inteiro {
+    let plano = __planejar_grade(v, w, ops, -1);
+    let n = __ld(v);
+    se __ld(pesos) != n || __ld(mapa) != n || __ld(serie) != 1 + __ld(ops) / 5 {
+        __erro(__ptr("tamanho invalido em projetar_em"));
+    }
+    se v == pesos || v == serie || v == mapa || ops == serie || ops == mapa
+        || pesos == serie || pesos == mapa || serie == mapa || ops == pesos {
+        __erro(__ptr("listas compartilhadas em projetar_em"));
+    }
+    let z = __ld(mapa + 16);
+    __copy(z, __ld(pesos + 16), n * 8);
+    __eixo(z, n, 1, w, falso);
+    __eixo(z, n, w, n / w, falso);
+    mut valor = __produto_interno(v, pesos);
+    mut q = __ld(serie + 16);
+    __st(q, valor);
+    mut p = __ld(ops + 16);
+    let fim = p + __ld(ops) * 8;
+    enquanto p < fim {
+        let delta = __ld(p + 32);
+        se delta != 0 {
+            let soma = __peso_regiao(z, w, __ld(p), __ld(p + 8), __ld(p + 16), __ld(p + 24));
+            valor = valor + delta * soma;
+        }
+        q = q + 8;
+        __st(q, valor);
+        p = p + 40;
+    }
+    retorne __aplicar_grade(v, w, ops, plano);
+}

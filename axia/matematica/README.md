@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.6.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.7.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -25,6 +25,7 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 
 | Programa | Pergunta | Saída esperada |
 |---|---|---|
+| [projecoes.ax](projecoes.ax) | Como acompanhar uma diferença entre colunas após cada alteração? | [projecoes.txt](projecoes.txt) |
 | [incidencia.ax](incidencia.ax) | Como atualizar regiões, somar subconjuntos e restaurar os valores de uma grade? | [incidencia.txt](incidencia.txt) |
 | [eco.ax](eco.ax) | Quanto do estado persiste quando vemos apenas uma faixa? | [eco.txt](eco.txt) |
 | [memoria.ax](memoria.ax) | Qual registro guarda a informação depois de uma medição? | [memoria.txt](memoria.txt) |
@@ -35,7 +36,34 @@ O comando `audit` compila em memória e mostra os contratos sem rodar a função
 | [energia.ax](energia.ax) | O saldo entre energia, trabalho e dissipação fecha a cada passo? | [energia.txt](energia.txt) |
 | [matrizes.ax](matrizes.ax) | Dá para multiplicar diretamente pelos pesos compactados? | [matrizes.txt](matrizes.txt) |
 
-Nos três primeiros exemplos novos, troque `flutuacoes` pelo nome do programa nos comandos acima. Para `matrizes`, use o repositório completo e passe ao executável o argumento `../experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz` a partir da pasta `axia`. O leitor verifica o arquivo de referência inteiro antes de ler as matrizes. O [EXP-084](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-084-matematica-nativa/README.md) detalha as contas.
+Para escolher outro exemplo, troque `flutuacoes` pelo nome do programa nos comandos acima. Para `matrizes`, use o repositório completo e passe ao executável o argumento `../experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz` a partir da pasta `axia`. O leitor verifica o arquivo de referência inteiro antes de ler as matrizes. O [EXP-084](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-084-matematica-nativa/README.md) detalha as contas.
+
+## Leituras ponderadas
+
+Em uma loja de seis setores, queremos acompanhar quanto a terceira coluna vendeu a mais que a primeira. Em cada linha, atribuímos peso −1 à esquerda, 0 ao centro e +1 à direita. Um acréscimo igual nas três colunas mantém a diferença.
+
+```axia
+fn principais() {
+    let setores = [1,2,3,4,5,6];
+    let pesos = [-1,0,1,-1,0,1];
+    let ops = [0,0,3,2,10, 0,0,1,2,3, 2,1,3,2,7];
+    let serie = [0,0,0,0];
+    let mapa = [0,0,0,0,0,0];
+    let plano = projetar_em(setores,3,ops,pesos,serie,mapa);
+    imprimir("Plano",plano);
+    para valor em serie { imprimir(valor); }
+    imprimir("Conferencia",produto_interno(setores,pesos));
+}
+```
+
+A diferença inicial é (3 + 6) − (1 + 4) = 4. Somar 10 a tudo mantém 4. Somar 3 aos dois setores da esquerda reduz a diferença para −2. O último ajuste acrescenta 7 à direita. Assim, a série é `[4,4,-2,5]`. O plano retornado é 0 e o produto interno da grade final vale 5.
+
+- `produto_interno(v,pesos)` soma os produtos dos elementos correspondentes de duas listas inteiras de mesmo tamanho. Duas listas vazias dão 0.
+- `projetar_em(grade,largura,ops,pesos,serie,mapa)` recebe cinco listas distintas de inteiros. A grade tem n > 0 elementos em ordem de linhas e a largura é um divisor positivo de n. Cada uma das m operações ocupa cinco posições consecutivas de `ops` na ordem `x0,y0,x1,y1,delta`, com coordenadas a partir de zero e fins exclusivos. As mesmas regras de [atualização em lote](#grades-e-subconjuntos) se aplicam.
+- Reserve exatamente n elementos para os pesos fixos, n para o mapa e m + 1 para a série. A função valida o lote e os tamanhos antes de escrever. Ela preserva os pesos e as operações, preenche o mapa com os prefixos inclusivos dos pesos, escreve a leitura inicial e as m leituras seguintes e atualiza a própria grade. Retorna o mesmo código de plano de `retangulos_em`.
+- Todos os cálculos usam inteiros de 64 bits com aritmética modular. O mapa e a série podem ser reutilizados. A função os preenche novamente a cada chamada, sem alocação interna de listas.
+
+A cada operação, a soma varia pelo produto de `delta` com a soma dos pesos na região. Até quatro consultas ao mapa dão essa soma. Para acompanhar um máximo, uma mediana ou uma decisão que depende da grade intermediária, é preciso outro procedimento. Veja os [três métodos da bancada](bancada_leituras.ax).
 
 ## Grades e subconjuntos
 

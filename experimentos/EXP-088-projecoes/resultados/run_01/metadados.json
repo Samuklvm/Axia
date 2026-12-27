@@ -1,0 +1,98 @@
+{
+  "git_commit": "38dd767fcc241cb86d41da59de3a01ffea3da183",
+  "referencia": "O commit identifica a base A. B e a série usam o Core 0.7.0-dev deste experimento. Os SHA-256 abaixo identificam os executáveis medidos.",
+  "timestamp": {
+    "grades": {
+      "A1": "2026-12-26T20:13:38Z",
+      "B1": "2026-12-26T20:13:42Z",
+      "B2": "2026-12-26T20:13:47Z",
+      "A2": "2026-12-26T20:13:51Z"
+    },
+    "leituras": [
+      "2026-12-27T00:40:45+00:00",
+      "2026-12-27T00:40:51+00:00",
+      "2026-12-27T00:40:56+00:00"
+    ]
+  },
+  "tempo_execucao_segundos": {
+    "grades": {
+      "A1": 4.392,
+      "B1": 4.189,
+      "B2": 4.086,
+      "A2": 4.471
+    },
+    "leituras": [
+      5.4025,
+      5.0558,
+      5.1927
+    ]
+  },
+  "escopo_tempo": "Processo completo por sessão, incluindo as demais seções da bancada. Os CSV medem apenas os métodos em microssegundos.",
+  "seeds": [],
+  "gerador": "Determinístico, sem sorteio. operacoes_grade(dx,dy), pesos_leituras().",
+  "hardware": {
+    "cpu": "Linux x64 virtualizado, 1 thread. Séries de grades e leituras em sessões separadas, sem garantia do mesmo host físico.",
+    "gpu": "não utilizada",
+    "ram": "capacidade não registrada na medição"
+  },
+  "versoes_bibliotecas": {
+    "A": "Axia Core 0.6.0-dev",
+    "B": "Axia Core 0.7.0-dev",
+    "leituras": "Axia Core 0.7.0-dev",
+    "externas": []
+  },
+  "sha256": {
+    "compilador_A": "ada03893414c555035d8522fe007d3e0b7db57bc6a13353eb953aa68ab8b56f8",
+    "compilador_B": "dcb1fe1b6f76f89d55cd58e5d86d448d560f0ad52ac885c7b23af954ae410a76",
+    "bancada_06_A": "e2e7e84857eef5140abea8cfeae1051bbcc3b5caa66bd95fc06cb1e8b1fa0c7f",
+    "bancada_06_B": "77a16f7b08052f2aef9a20b1ae1652039737ad792387f7985a1255dcc71daa05",
+    "bancada_07": "940d492f091874349476bed5c705cec954d5eeddde579ad74721e9e5d37610a9"
+  },
+  "hiperparametros": {
+    "grade": [
+      128,
+      96
+    ],
+    "retangulos_por_lote": 1024,
+    "aquecimentos": 1,
+    "grades": {
+      "ordem": [
+        "A1",
+        "B1",
+        "B2",
+        "A2"
+      ],
+      "rodadas": 10,
+      "lotes_por_forma": {
+        "1x1": 16,
+        "64x1": 4,
+        "1x48": 4,
+        "64x48": 1
+      }
+    },
+    "leituras": {
+      "sessoes": 3,
+      "rodadas": 6,
+      "intervalos": [
+        1,
+        8,
+        64,
+        1024
+      ],
+      "retangulo": [
+        64,
+        48
+      ],
+      "pesos": "(13*i + 7) % 31 - 15",
+      "somas": [
+        12802851,
+        1610818,
+        210967,
+        24802
+      ],
+      "assinatura": 6674425993,
+      "soma_grade_final": 78569472
+    }
+  },
+  "pilotos": "Arquivos piloto_* fora das medianas. O piloto de grades antecede o ajuste do seletor de linhas. O piloto de leituras é a primeira execução com três métodos. Tempo total dos pilotos sem registro."
+}

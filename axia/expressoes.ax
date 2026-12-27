@@ -64,6 +64,16 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         senao { rt(e, m, "__mobius"); }
         retorne "u";
     }
+    se nome == "produto_interno" {
+        compativel(e, m, "II", args);
+        rt(e, m, "__produto_interno");
+        retorne "i";
+    }
+    se nome == "projetar_em" {
+        compativel(e, m, "IiIIII", args);
+        rt(e, m, "__projetar");
+        retorne "i";
+    }
     se nome == "retangulos_em" {
         compativel(e, m, "IiI", args);
         rt(e, m, "__retangulos_auto");

@@ -34,7 +34,9 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.6.0-dev** atualiza grades de inteiros em lote. Se muitas regiões se sobrepõem, ele pode alterar só as bordas de cada região e reconstruir a grade uma vez. Para pontos isolados, usa a soma direta. O [EXP-087](experimentos/EXP-087-incidencia/README.md) compara os quatro métodos e o seletor automático. Nos [quatro testes nativos](experimentos/EXP-087-incidencia/conclusao.md#medições-nativas-no-github), o seletor ficou entre 35,73× e 39,42× mais rápido que a soma direta para 1.024 blocos de 64 × 48. Para pontos isolados, os tempos ficaram próximos. O [exemplo em Axia](axia/matematica/incidencia.ax) mostra também como acumular valores por coordenadas ou subconjuntos e recuperar os originais.
+O **Axia Core 0.7.0-dev** acompanha uma soma ponderada após cada alteração de uma grade. O [exemplo de seis setores](axia/matematica/projecoes.ax) mostra como obter o histórico e a grade final em uma chamada. No [EXP-088](experimentos/EXP-088-projecoes/README.md), obter 1.025 leituras levou 70,5 µs em Linux x64, contra 107 µs com a mesma fórmula escrita à mão e 19.450,5 µs relendo a grade a cada ajuste. Com apenas duas leituras, houve empate técnico. Veja os [controles, custos e limites](experimentos/EXP-088-projecoes/conclusao.md). · [Medições nas quatro plataformas](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)
+
+A versão **0.6.0-dev** introduziu atualizações de grades de inteiros em lote. Se muitas regiões se sobrepõem, ele pode alterar só as bordas de cada região e reconstruir a grade uma vez. Para pontos isolados, usa a soma direta. O [EXP-087](experimentos/EXP-087-incidencia/README.md) compara os quatro métodos e o seletor automático. Nos [quatro testes nativos](experimentos/EXP-087-incidencia/conclusao.md#medições-nativas-no-github), o seletor ficou entre 35,73× e 39,42× mais rápido que a soma direta para 1.024 blocos de 64 × 48. Para pontos isolados, os tempos ficaram próximos. O [exemplo em Axia](axia/matematica/incidencia.ax) mostra também como acumular valores por coordenadas ou subconjuntos e recuperar os originais.
 
 O Core reconhece quando uma regra de movimento pode ser calculada por uma fórmula afim. Na bancada de 4.096 estados, o índice de saltos encolheu de 32.770 para 520 bytes. O [EXP-086](experimentos/EXP-086-saltos-afins/README.md) compara o mesmo programa compilado pelas duas versões e mostra como verificar um ciclo inteiro.
 
@@ -158,6 +160,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-088`** | Core `0.7.0-dev` | Leituras ponderadas e operações vetoriais | Com o mesmo programa de blocos de 64 × 48, a mediana do plano automático caiu de 94 para 28 µs em Linux x64. | [Medições e limites](experimentos/EXP-088-projecoes/conclusao.md) |
 | **`EXP-087`** | Core `0.6.0-dev` | Atualizações retangulares e inversão de Möbius | 2.703.360 valores conferidos por execução. O seletor compara escritas na grade e inclui o custo de reconstrução. | [Medições e limites](experimentos/EXP-087-incidencia/conclusao.md) |
 | **`EXP-082`** | `v0.7.5` | Índice L1 opcional para consultas repetidas em Q16 v5 e v6 | Tempo em lote 47,7% a 78,5% menor no índice de 2.600 linhas. Sem divergências nos 4 perfis. Com GCC e AVX2, o ganho no índice sem duplicatas ficou em 5,0% a 5,5%. | [Resultados e uso](experimentos/EXP-082-observacao-topk/indice_preparado.md) · [Primeiro filtro](experimentos/EXP-082-observacao-topk/conclusao.md) |
 | **`EXP-078..081`** | `v0.7.5` | `Mako Omni-Evolution G3.5`: 10 domínios cognitivos, `RLCR Brier+Log`, `CyberGym-E2E`, `ProRubric+ArenaRL`, Top-4 `0-MUL`, destilação `Share` e portão `EEVEE` | **4/4 PASS** · `10/10` domínios promovidos · rollback atômico OK · pico **`112,7 MiB`** | [`EXP-081`](experimentos/EXP-081-g35-omni-integration-eevee/resultados/run_01/resultado_exp081_run_01.json) |
@@ -185,7 +188,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-087`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-088`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

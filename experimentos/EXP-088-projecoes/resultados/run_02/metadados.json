@@ -1,0 +1,125 @@
+{
+  "git_commit": "45b9aeaa1bc8f2fba5a8c6da91f15f4aeb1ddd20",
+  "timestamp": {
+    "160886501483": "2026-12-27T00:49:30.1525394Z",
+    "160886501730": "2026-12-27T00:49:33.6141538Z",
+    "160886502025": "2026-12-27T00:49:31.2379368Z",
+    "160886501686": "2026-12-27T00:49:28.5659730Z",
+    "160886476042": "2026-12-27T00:49:27.3161624Z",
+    "160886476005": "2026-12-27T00:49:26.7345109Z",
+    "160886476014": "2026-12-27T00:49:27.5771382Z",
+    "160886475872": "2026-12-27T00:49:26.9663014Z"
+  },
+  "tempo_execucao_segundos": {
+    "160886501483": 4.7667,
+    "160886501730": 4.4026,
+    "160886502025": 4.9431,
+    "160886501686": 4.0939,
+    "160886476042": 4.7863,
+    "160886476005": 5.0055,
+    "160886476014": 4.7768,
+    "160886475872": 4.5518
+  },
+  "escopo_tempo": "Intervalo aproximado entre o cabeçalho e a última linha da bancada no log do GitHub, incluindo comunicação com o executor. As medições internas em microssegundos estão nos CSV.",
+  "seeds": [],
+  "hardware": {
+    "cpu": "Executores do GitHub Actions em x64 e ARM64, 1 thread por bancada",
+    "gpu": "sem uso",
+    "ram": "não registrada"
+  },
+  "versoes_bibliotecas": {
+    "core": "0.7.0-dev",
+    "externas": []
+  },
+  "hiperparametros": {
+    "grade": [
+      128,
+      96
+    ],
+    "retangulos_por_lote": 1024,
+    "aquecimentos": 1,
+    "grades": {
+      "rodadas": 10,
+      "lotes_por_forma": {
+        "1x1": 16,
+        "64x1": 4,
+        "1x48": 4,
+        "64x48": 1
+      }
+    },
+    "leituras": {
+      "sessoes": 1,
+      "rodadas": 6,
+      "intervalos": [
+        1,
+        8,
+        64,
+        1024
+      ],
+      "retangulo": [
+        64,
+        48
+      ],
+      "pesos": "(13*i + 7) % 31 - 15",
+      "somas": [
+        12802851,
+        1610818,
+        210967,
+        24802
+      ],
+      "assinatura": 6674425993,
+      "soma_grade_final": 78569472
+    },
+    "sessoes_por_plataforma": "1 por evento, 2 no total"
+  },
+  "execucoes": [
+    {
+      "evento": "PR",
+      "plataforma": "linux-arm64",
+      "job_id": 160886501483,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501483"
+    },
+    {
+      "evento": "PR",
+      "plataforma": "linux-x64",
+      "job_id": 160886501730,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501730"
+    },
+    {
+      "evento": "PR",
+      "plataforma": "windows-arm64",
+      "job_id": 160886502025,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886502025"
+    },
+    {
+      "evento": "PR",
+      "plataforma": "windows-x64",
+      "job_id": 160886501686,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033862268/job/160886501686"
+    },
+    {
+      "evento": "push",
+      "plataforma": "linux-arm64",
+      "job_id": 160886476042,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476042"
+    },
+    {
+      "evento": "push",
+      "plataforma": "linux-x64",
+      "job_id": 160886476005,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476005"
+    },
+    {
+      "evento": "push",
+      "plataforma": "windows-arm64",
+      "job_id": 160886476014,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886476014"
+    },
+    {
+      "evento": "push",
+      "plataforma": "windows-x64",
+      "job_id": 160886475872,
+      "log": "https://github.com/Samuklvm/Axia/actions/runs/52033854750/job/160886475872"
+    }
+  ]
+}

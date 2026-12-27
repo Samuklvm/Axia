@@ -1,0 +1,81 @@
+// Controle por celula. Cada leitura reconstroi o prefixo de operacoes
+// sem chamar as transformadas nem as rotinas de atualizacao da grade.
+fn valor(v: Lista[Inteiro], w: Inteiro, ops: Lista[Inteiro], t: Inteiro, i: Inteiro) -> Inteiro {
+    let x = i%w;
+    let y = i/w;
+    mut a = lista_obter(v,i);
+    para k em intervalo(0,t) {
+        let j = 5*k;
+        se x>=lista_obter(ops,j) && x<lista_obter(ops,j+2)
+            && y>=lista_obter(ops,j+1) && y<lista_obter(ops,j+3) {
+            a = a+lista_obter(ops,j+4);
+        }
+    }
+    retorne a;
+}
+fn conferir(v: Lista[Inteiro], w: Inteiro, ops: Lista[Inteiro], pesos: Lista[Inteiro]) -> Unit {
+    let n = lista_tamanho(v);
+    let m = lista_tamanho(ops)/5;
+    let vazia: Lista[Inteiro] = [];
+    let grade = v+vazia;
+    let entradas = ops+vazia;
+    let mascara = pesos+vazia;
+    let serie = intervalo(17,18+m);
+    let mapa = intervalo(23,23+n);
+    let direta = v+vazia;
+    para r em intervalo(0,2) {
+        let antes = grade+vazia;
+        let plano = projetar_em(grade,w,ops,pesos,serie,mapa);
+        afirmar(plano==retangulos_em(direta,w,ops),"plano divergente");
+        para t em intervalo(0,m+1) {
+            mut soma = 0;
+            para i em intervalo(0,n) {
+                let celula = valor(antes,w,entradas,t,i);
+                soma = soma+celula*lista_obter(mascara,i);
+                se t==m {
+                    afirmar(celula==lista_obter(grade,i) && celula==lista_obter(direta,i),"grade final");
+                }
+            }
+            afirmar(lista_obter(serie,t)==soma,"leitura intermediaria");
+        }
+        afirmar(produto_interno(grade,pesos)==lista_obter(serie,m),"produto final");
+        para i em intervalo(0,n) {
+            mut s = 0;
+            para j em intervalo(0,n) {
+                se j%w<=i%w && j/w<=i/w { s = s+lista_obter(mascara,j); }
+            }
+            afirmar(s==lista_obter(mapa,i),"mapa de pesos");
+            afirmar(lista_obter(pesos,i)==lista_obter(mascara,i),"pesos alterados");
+        }
+        para i em intervalo(0,5*m) {
+            afirmar(lista_obter(entradas,i)==lista_obter(ops,i),"operacoes alteradas");
+        }
+    }
+}
+fn principais() {
+    afirmar(produto_interno([],[])==0,"produto vazio");
+    afirmar(produto_interno([2,-3],[4,5])==-7,"sinais");
+    conferir([17],1,[],[8]);
+    conferir([9223372036854775807],1,[0,0,1,1,1,0,0,1,1,-9223372036854775808],[-1]);
+    conferir([1,2,3,4,5,6],3,[0,0,3,2,10,0,0,1,2,3,2,1,3,2,7],[-1,0,1,-1,0,1]);
+    para w em intervalo(1,10) {
+        para h em intervalo(1,8) {
+            let v: Lista[Inteiro] = [];
+            let pesos: Lista[Inteiro] = [];
+            para i em intervalo(0,w*h) {
+                lista_adicionar(v,i*9223372036854775807);
+                lista_adicionar(pesos,(i*31)%17-8);
+            }
+            let ops = [0,0,w,h,2, w,h,w,h,7, 0,0,0,h,9, 0,0,w,0,-3];
+            para i em intervalo(0,17) {
+                let x = i%w;
+                let y = (i*3)%h;
+                let a = x+1+(i*7)%(w-x);
+                let b = y+1+(i*5)%(h-y);
+                para t em [x,y,a,b,(i-8)*9223372036854775807] { lista_adicionar(ops,t); }
+            }
+            conferir(v,w,ops,pesos);
+        }
+    }
+    imprimir("AXIA-OK");
+}

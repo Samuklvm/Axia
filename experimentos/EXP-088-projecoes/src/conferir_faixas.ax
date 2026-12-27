@@ -1,0 +1,38 @@
+// Controle escalar de blocos curtos, inicios desalinhados e caudas impares.
+// Cada celula (x,y) comeca em (x+1)*(y+1). Seu prefixo tem forma fechada.
+fn triangular(i: Inteiro) -> Inteiro { retorne i*(i+1)/2; }
+
+fn conferir_faixas(w: Inteiro, h: Inteiro) -> Unit {
+    let dados: Lista[Inteiro] = [];
+    let fator = 9223372036854775807;
+    para y em intervalo(1,h+1) {
+        para x em intervalo(1,w+1) { lista_adicionar(dados,x*y*fator); }
+    }
+    let forma = [w,h];
+    zeta_em(dados,forma);
+    para y em intervalo(1,h+1) {
+        para x em intervalo(1,w+1) {
+            afirmar(lista_obter(dados,(y-1)*w+x-1)==triangular(x)*triangular(y)*fator,"prefixo");
+        }
+    }
+    mobius_em(dados,forma);
+    let ops = [0,0,w,h,7, 1,0,w,h,-4, 0,1,w-1,h,-9223372036854775808, 0,0,1,1,17];
+    retangulos_via_em(dados,w,ops,0);
+    para y em intervalo(0,h) {
+        para x em intervalo(0,w) {
+            mut v = (x+1)*(y+1)*fator+7;
+            se x>=1 { v = v-4; }
+            se y>=1 && x<w-1 { v = v-9223372036854775807-1; }
+            se x==0 && y==0 { v = v+17; }
+            afirmar(lista_obter(dados,y*w+x)==v,"diferenca ou faixa");
+        }
+    }
+}
+fn principais() {
+    para w em intervalo(1,258) {
+        conferir_faixas(w,1);
+        conferir_faixas(w,2);
+        conferir_faixas(w,5);
+    }
+    imprimir("AXIA-OK");
+}

@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.7.0-dev** 可在每次更新矩形区域后计算加权和，并在一次调用中返回完整的读数序列和最终网格。在 Linux x64 上计算 1,025 个读数时，新函数的耗时中位数为 70.5 微秒，手写相同公式则为 107 微秒。如果只需要初始值和最终值，重新扫描网格的耗时与新函数接近。[示例程序](axia/matematica/projecoes.ax) · [实验结果与适用范围](experimentos/EXP-088-projecoes/conclusao.md) · [四个平台的实测数据](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)
+
 **Core 0.6.0-dev** 支持原地进行泽塔变换与莫比乌斯反演。批量更新矩形区域时，运行库会计算包括还原网格在内的写入次数，从四种方法中选择一种。[四个平台的实测结果](experimentos/EXP-087-incidencia/conclusao.md) · [示例程序](axia/matematica/incidencia.ax)
 
 按照 [Core 使用指南](axia/README.md)，只需 Axia 和操作系统即可编译控制台程序并重新构建编译器本身。预览版包含初始可执行文件、`.ax` 源码和[性能测试数据](axia/MEDIDAS.md)。Mako Studio、界面、训练和传感器仍使用下文的兼容工具链。
