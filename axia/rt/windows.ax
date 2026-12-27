@@ -91,3 +91,19 @@ fn __micros() -> Inteiro {
     // Separar os segundos antes de multiplicar o resto.
     retorne (ticks / hz) * 1000000 + (ticks % hz) * 1000000 / hz;
 }
+
+// Arquivo atualizado por medidor externo. Exigir uma leitura completa.
+fn __ler_contador(path: Inteiro, buf: Inteiro) -> Inteiro {
+    let fd = __win_CreateFileW(__utf16(path),2147483648,7,0,3,128,0);
+    se fd == -1 { retorne -1; }
+    let total = __alocar(8);
+    __st(total,0);
+    let n = __win_GetFileSize(fd,total);
+    mut lido = -1;
+    se __ld(total)==0 && n>0 && n<=21 {
+        __st(total,0);
+        se __win_ReadFile(fd,buf,22,total,0)!=0 && __ld(total)==n { lido = n; }
+    }
+    __win_CloseHandle(fd);
+    retorne lido;
+}

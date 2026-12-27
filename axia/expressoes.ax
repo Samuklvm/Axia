@@ -64,6 +64,12 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         senao { rt(e, m, "__mobius"); }
         retorne "u";
     }
+    se nome == "levantar_em" || nome == "recompor_em" {
+        compativel(e,m,"I",args);
+        se nome == "levantar_em" { rt(e,m,"__levantar"); }
+        senao { rt(e,m,"__recompor_pares"); }
+        retorne "u";
+    }
     se nome == "produto_interno" {
         compativel(e, m, "II", args);
         rt(e, m, "__produto_interno");
@@ -93,6 +99,9 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     }
     se nome == "CortexQ16.preparar_indice_l1" && args == "CN" { rt(e,m,"__preparar_l1"); retorne "P"; }
     se nome == "CortexQ16.topk_l1_preparado" && args == "CIPi" { rt(e,m,"__top_l1"); retorne "I"; }
+    se nome == "plano_l1" && args == "P" { rt(e,m,"__plano_l1"); retorne "i"; }
+    se nome == "calibrar_l1" && args == "PNi" { rt(e,m,"__calibrar_l1"); retorne "I"; }
+    se nome == "topk_l1_via" && args == "IPii" { rt(e,m,"__via_l1"); retorne "I"; }
     se nome == "referencia_l1_bruta" && args == "INi" { rt(e,m,"__bruta_l1"); retorne "I"; }
     se nome == "restaurar_indice_l1" && args == "P" { rt(e,m,"__restaurar_l1"); retorne "N"; }
     se nome == "bytes_indice_l1" && args == "P" { rt(e,m,"__bytes_l1"); retorne "i"; }
@@ -102,6 +111,7 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }
     se nome == "sistema.arquivo_existe" && args == "s" { rt(e, m, "__existe"); retorne "b"; }
     se nome == "salvar_executavel" && args == "ss" { rt(e, m, "__executavel"); retorne "b"; }
+    se nome == "sistema.contador_uj" && args == "s" { rt(e,m,"__contador_uj"); retorne "i"; }
     se nome == "sistema.pid" && args == "" { rt(e, m, "__pid"); retorne "i"; }
     se nome == "sistema.milisegundos" && args == "" { rt(e, m, "__milis"); retorne "i"; }
     se nome == "sistema.microssegundos" && args == "" { rt(e, m, "__micros"); retorne "i"; }
@@ -141,7 +151,7 @@ fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
         se j==1 { retorne "seed"; }
         se j==2 { retorne "base"; }
     }
-    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado") && j==2 { retorne "k"; }
+    se (nome=="referencia_l1_bruta" || nome=="CortexQ16.topk_l1_preparado" || nome=="calibrar_l1" || nome=="topk_l1_via") && j==2 { retorne "k"; }
     retorne "";
 }
 

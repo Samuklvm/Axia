@@ -1,0 +1,38 @@
+// Levantamento inteiro em potencias de dois. No par (a,b), armazenar
+// (a+trunc((b-a)/2), b-a). O detalhe modular basta para a inversa.
+// Uma ponta sem par continua disponivel para o proximo nivel.
+fn __nivel_pares(v: Inteiro, passo: Inteiro, inversa: Booleano) -> Unit {
+    let dados = __ld(v+16);
+    let n = __ld(v);
+    mut i = 0;
+    enquanto i+passo<n {
+        let x = dados+i*8;
+        let y = x+passo*8;
+        se inversa {
+            let d = __ld(y);
+            let a = __ld(x)-d/2;
+            __st(x,a);
+            __st(y,a+d);
+        } senao {
+            let d = __ld(y)-__ld(x);
+            __st(x,__ld(x)+d/2);
+            __st(y,d);
+        }
+        i = i+passo*2;
+    }
+}
+fn __levantar(v: Inteiro) -> Unit {
+    mut passo = 1;
+    enquanto passo<__ld(v) {
+        __nivel_pares(v,passo,falso);
+        passo = passo*2;
+    }
+}
+fn __recompor_pares(v: Inteiro) -> Unit {
+    mut passo = 1;
+    enquanto passo<__ld(v) { passo = passo*2; }
+    enquanto passo>1 {
+        passo = passo/2;
+        __nivel_pares(v,passo,verdadeiro);
+    }
+}

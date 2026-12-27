@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.8.1-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.9.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.8.1-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.9.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -107,6 +107,16 @@ jobs:
               $load = & $bench --carga $mode 2
               if ($LASTEXITCODE -ne 0 -or $load -cnotmatch "^carga_l1 $mode 2 128 1815962 [0-9]+$") { throw 'Carga L1 inválida' }
             }
+            if ($rows -cnotcontains 'adaptativo_validacao OK | 128 consultas | 1280 IDs por estrategia' -or
+                $rows -cnotcontains 'pares_validacao OK | 4097 inteiros restaurados') { throw 'Calibração ou pares incompletos' }
+            $plansL1 = @($rows -cmatch '^l1_plano (exemplo|distintas) ')
+            if ($plansL1.Count -ne 2 -or $plansL1[0] -cnotmatch '^l1_plano exemplo 0 [01] (-1|[0-9]+) (-1|[0-9]+) [0-9]+ [0-9]+ 907981$' -or
+                $plansL1[1] -cnotmatch '^l1_plano distintas 1 [01] (-1|[0-9]+) (-1|[0-9]+) [0-9]+ [0-9]+ 918603$') { throw 'Planos L1 inválidos' }
+            $meter = Join-Path $out 'leitura de controle.txt'
+            [IO.File]::WriteAllText($meter, "1234567", [Text.Encoding]::ASCII)
+            $stationary = @(& $bench --energia $meter 1)
+            if ($LASTEXITCODE -ne 0 -or @($stationary -cmatch ' 1234567 1234567 n/d n/d estacionario$').Count -ne 8 -or
+                $stationary -cnotcontains 'energia_validas 0 de 8') { throw 'Contador parado aceito como energia' }
             $sweep = @($rows -match ' [0-6]/6 [0-9]+$')
             if ($sweep.Count -ne 9) { throw 'Faltam distâncias' }
             $sums = 204724528,204747920,204769744,204746320,204611408,204751184,204744016,204750160,204746064
@@ -135,7 +145,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -224,6 +234,12 @@ jobs:
         run: |
           $target = if ($IsWindows) { 'windows-x64/axia.exe' } else { 'linux-x64/axia' }
           python -B experimentos/EXP-089-cortex/src/conferir.py "axia/bin/$target"
+
+      - name: Conferir levantamento e contador com referências independentes
+        shell: pwsh
+        run: |
+          $target = if ($IsWindows) { 'windows-x64/axia.exe' } else { 'linux-x64/axia' }
+          python -B experimentos/EXP-091-adaptativo/src/conferir.py "axia/bin/$target"
 
   pacotes:
     needs: core

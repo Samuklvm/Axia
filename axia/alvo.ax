@@ -130,6 +130,22 @@ fn emitir_bordas_x(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"4883c2284c39c272a8","42a000915f0003eb43fcff54");
 }
 
+// Consulta em 32 i64 validados como i32 e representante em 32 i32.
+// Oito grupos de quatro. SSE2 em x64, Advanced SIMD em ARM64.
+// XMM0..5 ou V0..5 sao temporarios. 32*(2^32-1) cabe em i64.
+fn emitir_distancia32(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // Dois ponteiros, oito iteracoes e acumulador zerado.
+    instr(e,m,"5a59b808000000660fefed","e10741f8e00741f8020180d205e4006f");
+    // Estender os quatro inteiros com sinal antes de subtrair.
+    instr(e,m,"f30f6f02660f6fc8660f72e11f660f6fd0660f62c1660f6ad1f30f6f19f30f6f6110","2004c13c0310c1ac01a4200f02a4204f");
+    // Modulo da diferenca em i64. No SSE2 repetir o sinal das metades altas.
+    instr(e,m,"660ffbc3660ffbd4660f70c8f5660f70daf5660f72e11f660f72e31f660fefc1660fefd3660ffbc1660ffbd3","2184e36e4284e46e21b8e04e42b8e04e");
+    // Acumular e avancar 16 bytes nos dados, 32 na consulta.
+    instr(e,m,"660fd4c2660fd4e84883c2104883c120ffc8759e","2184e24ea584e14e420400f1a1feff54");
+    // Reduzir as duas pistas ao resultado escalar.
+    instr(e,m,"660f6fc5660f73d808660fd4c566480f7ec0","a0b8f15e0000669e");
+}
+
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
 fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     let n: Inteiro = tamanho_texto(args);
@@ -142,6 +158,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__bits" && args == "r" { instr(e, m, "58", "e00741f8"); }
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
     // Diferenca de dois valores i32 em i64. O modulo cabe em 33 bits com sinal.
+    senao se nome == "__distancia32" && args == "ii" { emitir_distancia32(e,m); }
     senao se nome == "__abs_dif" && args == "i" { instr(e,m,"584889c148f7d8480f48c1","e00741f81f0000f1005480da"); }
     senao se nome == "__s32" && args == "i" { instr(e,m,"58486300","e00741f8000080b9"); }
     senao se nome == "__u32" && n == 1 { instr(e, m, "588b00", "e00741f8000040b9"); }

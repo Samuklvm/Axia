@@ -1,0 +1,51 @@
+fn vetor_extremo(i: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut valor = -2147483648;
+        se i==1 { valor = 2147483647; }
+        se i>1 { valor = ((j+1)*i*7919)%2001-1000; }
+        lista_adicionar(v,valor);
+    }
+    retorne v;
+}
+fn controle(c: CortexQ16, base: Lista[Lista[Inteiro]], inicial: Inteiro) -> Unit {
+    let p = c.preparar_indice_l1(base);
+    afirmar(plano_l1(p)==inicial,"seletor inicial");
+    let n = lista_tamanho(base);
+    para k em [1,2,n] {
+        let tempos = calibrar_l1(p,base,k);
+        let a = lista_obter(tempos,1);
+        let b = lista_obter(tempos,2);
+        afirmar(lista_obter(tempos,0)==plano_l1(p),"plano persistente");
+        se a>0 && b>0 {
+            se 100*a<95*b { afirmar(plano_l1(p)==0,"grupos"); }
+            se 100*b<95*a { afirmar(plano_l1(p)==1,"linhas"); }
+        } senao { afirmar(a== -1 && b== -1,"sem resolucao"); }
+        para q em base {
+            let ref = referencia_l1_bruta(q,base,k);
+            afirmar(ref==topk_l1_via(q,p,k,0),"por grupos");
+            afirmar(ref==topk_l1_via(q,p,k,1),"por linhas");
+            afirmar(ref==c.topk_l1_preparado(q,p,k),"calibrado");
+        }
+    }
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,n) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"restauracao"); }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let unicos: Lista[Lista[Inteiro]] = [];
+    let mistos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,33) {
+        lista_adicionar(unicos,vetor_extremo(i));
+        lista_adicionar(mistos,vetor_extremo((i*7)%11));
+    }
+    controle(c,unicos,1);
+    controle(c,mistos,0);
+    let lo = vetor_extremo(0);
+    let hi = vetor_extremo(1);
+    controle(c,[lo,hi,lo,hi],0);
+    controle(c,[lo,lo,lo,lo],0);
+    let p = c.preparar_indice_l1([hi,lo]);
+    afirmar(topk_l1_via(lo,p,2,0)==[1,0] && topk_l1_via(lo,p,2,1)==[1,0],"distancia maxima");
+    imprimir("AXIA-OK");
+}

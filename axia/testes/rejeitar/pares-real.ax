@@ -1,0 +1,1 @@
+fn main() { levantar_em([1.0,2.0]); }

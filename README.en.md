@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.9.0-dev** selects an L1 search strategy and offers optional calibration on the local machine. Across the two datasets on Windows and Linux (x64 and ARM64), median time for 64 queries with the index ready fell by 78.16% to 87.67% compared with 0.8.1. The Core adds reversible integer transforms and accepts an external energy counter. [Measurements and limits](experimentos/EXP-091-adaptativo/conclusao.md) · [Windows x64 benchmark](axia/bin/windows-x64/bancada.exe)
+
 **Core 0.8.1-dev** processes rectangle boundaries in a single pass when the grid planner selects X differences. On Linux x64, four batches of 64 × 1 strips took a median of 47 µs, down from 73 µs, including plan selection and reconstruction. Direct updates took 79 µs. On Windows x64 in CI, the automatic method went from 114 to 66 µs and beat direct updates in all 40 rounds of the new version. [Measurements and controls](experimentos/EXP-090-faixas/conclusao.md) · [Windows x64 benchmark](axia/bin/windows-x64/bancada.exe)
 
 **Core 0.8.0-dev** runs the [original L1 search example](axia_lang/examples/cortex_indice_l1.ax) unchanged. Its index reconstructs every encoded row in order. It took 57,368 bytes for 512 rows with 384 distinct vectors. Without duplicates it used more space than a contiguous i32 matrix. [Measurements and limits](experimentos/EXP-089-cortex/conclusao.md) · [Q16 guide](axia/matematica/README.md#córtex-q16-e-busca-l1)

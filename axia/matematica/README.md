@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.8.1-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.9.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -62,6 +62,41 @@ A saída é `384 57368`. A função `atrator.abrir` seleciona o único perfil di
 - `preparar_indice_l1` cria uma cópia independente de até 1.048.576 vetores de 32 inteiros i32. `restaurar_indice_l1(p)` recupera as linhas codificadas com todas as repetições. `unicos_indice_l1` conta grupos e `bytes_indice_l1` conta o armazenamento do índice, incluindo as tabelas. As consultas ao mesmo índice devem ser sequenciais.
 - Ambas as buscas usam IDs a partir de zero, distância em i64 e ordem crescente do ID em caso de empate. `k` deve estar entre 1 e o número de vetores. `==` e `!=` comparam os valores de duas listas de inteiros.
 - `relatorio("pasta/saida.json",consultas=n)` grava um campo inteiro com o nome indicado, cria no máximo um nível de diretório e substitui o arquivo de saída. O Core omite os metadados do interpretador.
+
+### Escolher e calibrar a busca
+
+O índice começa no plano 0 quando há linhas repetidas e no plano 1 se todas forem distintas. O plano 0 calcula uma distância por grupo e depois percorre os IDs. O plano 1 calcula a distância ao visitar cada ID. Em ambos, as consultas percorrem a ordem original. Uma distância igual à pior já selecionada não elimina um ID anterior. Cada uma das 32 diferenças usa i64, inclusive nos extremos i32. A soma máxima é 137.438.953.440.
+
+Use `plano_l1(p)` para ler a escolha e `topk_l1_via(q,p,k,plano)` para testar um caminho sem alterar o índice. A consulta usual `c.topk_l1_preparado(q,p,k)` segue o plano atual. Para cargas repetidas, pode valer a pena medir os dois caminhos.
+
+```axia
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let x = carregar_features("exemplo_l1",512);
+    let p = c.preparar_indice_l1(c.codificar_static(x));
+    let qs = c.codificar_static(gerar_consultas(64,2026,x));
+    let escolha = calibrar_l1(p,qs,k=10);
+    imprimir(plano_l1(p),lista_obter(escolha,1),lista_obter(escolha,2));
+    let q = lista_obter(qs,0);
+    afirmar(c.topk_l1_preparado(q,p,10)==topk_l1_via(q,p,10,0),"IDs");
+}
+```
+
+A calibração valida as consultas, amostra até oito delas e usa os mesmos buffers nos dois planos. Após o aquecimento, a ordem é 0, 1, 1, 0, 1, 0, 0, 1. O retorno contém o plano e o dobro das medianas em µs dos planos 0 e 1. A soma dos dois tempos centrais retém meios microssegundos. O índice troca apenas quando o plano concorrente demora menos de 95% do outro. Com resolução insuficiente, conserva a escolha e retorna −1 nos dois tempos. A escolha fica no próprio índice até nova calibração. Se a carga ou o k mudar, repita a medição quando o custo se justificar.
+
+## Pares reversíveis
+
+```axia
+fn principais() {
+    let v = [3,7,9];
+    levantar_em(v);
+    afirmar(v==[7,4,4],"coeficientes");
+    recompor_em(v);
+    afirmar(v==[3,7,9],"inversa");
+}
+```
+
+Cada par `(a,b)` produz o detalhe `d = b − a` e a aproximação `s = a + trunc(d/2)`. A divisão trunca em direção a zero. Os resultados ficam nas mesmas posições, em i64 modular. Os próximos níveis tratam as posições de passo 2, 4, 8 e assim por diante. A última posição sem par permanece disponível. Para voltar, percorra os níveis em sentido inverso, recupere `a = s − trunc(d/2)` e então `b = a + d`. Descartar os detalhes perde informação. O número de palavras permanece o mesmo.
 
 ## Leituras ponderadas
 

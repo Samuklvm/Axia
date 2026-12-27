@@ -1,0 +1,9 @@
+sessao,versao,base,inicial,escolhido,grupos_2xmediana_us,linhas_2xmediana_us,calibrar_us,busca64_us,soma_ids
+2,B,exemplo,0,0,95,111,551,537,907981
+2,B,distintas,1,0,119,133,735,650,918603
+3,B,exemplo,0,0,96,114,587,476,907981
+3,B,distintas,1,1,142,114,687,549,918603
+5,B,exemplo,0,0,96,110,551,496,907981
+5,B,distintas,1,1,99,90,520,552,918603
+8,B,exemplo,0,0,95,111,547,492,907981
+8,B,distintas,1,1,116,110,588,554,918603

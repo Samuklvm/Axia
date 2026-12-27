@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-091 · Escolha de estratégia, pares reversíveis e contador de energia](EXP-091-adaptativo/README.md)
+
 [EXP-090 · Custo das faixas horizontais no Core 0.8.1-dev](EXP-090-faixas/README.md) · [EXP-089 · Córtex Q16 e índice L1](EXP-089-cortex/README.md)
 
 ## Checklist Obrigatório de Todo Experimento
