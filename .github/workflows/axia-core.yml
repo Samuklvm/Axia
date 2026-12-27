@@ -231,34 +231,6 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter o Core anterior para o EXP-094
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
-        uses: actions/checkout@v4
-        with:
-          ref: 9d60e424efa5e52a5ebf9a8d191557347b6ae7d2
-          persist-credentials: false
-          path: referencia-11
-          sparse-checkout: axia/bin
-      - name: Comparar tempos no mesmo executor
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: |
-          $py = if ($IsWindows) { 'python' } else { 'python3' }
-          $osName = if ($IsWindows) { 'windows' } else { 'linux' }
-          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
-          $suffix = if ($IsWindows) { '.exe' } else { '' }
-          $bin = "axia/bin/$osName-$cpu/bancada$suffix"
-          & $py -B experimentos/EXP-094-poda/src/comparar.py "referencia-11/$bin" $bin medicao-094
-      - name: Registrar dados do EXP-094
-        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
-        uses: actions/upload-artifact@v4
-        with:
-          name: EXP-094-${{ matrix.os }}
-          path: medicao-094
-          if-no-files-found: error
-
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:
@@ -304,6 +276,9 @@ jobs:
 
       - name: Recalcular a contagem de cortes com o modelo independente
         run: python -B experimentos/EXP-094-poda/src/referencia_modelo.py
+
+      - name: Conferir registros de desempenho do EXP-094
+        run: python -B experimentos/EXP-094-poda/src/resumir.py
 
   pacotes:
     needs: core

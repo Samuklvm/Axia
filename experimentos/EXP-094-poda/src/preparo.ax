@@ -1,0 +1,27 @@
+// Controle complementar. Cronometrar somente a construcao, dezesseis
+// indices por intervalo. O indice e alocado a cada chamada.
+fn medir(c: CortexQ16, base: Lista[Lista[Inteiro]], nome: Texto, bytes: Inteiro) {
+    para r em intervalo(0,17) {
+        mut total = 0;
+        let a = sistema.microssegundos();
+        para i em intervalo(0,16) {
+            let p = c.preparar_indice_l1(base);
+            total = total+bytes_indice_l1(p);
+        }
+        let b = sistema.microssegundos();
+        afirmar(a>=0 && b>a && total==bytes*16,"controle de preparo");
+        se r>0 { imprimir(nome,r,b-a,total); }
+    }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base = c.codificar_static(carregar_features("exemplo_l1",512));
+    let unicos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,512) {
+        let v = [i];
+        para j em intervalo(1,32) { lista_adicionar(v,lista_obter(lista_obter(base,i),j)); }
+        lista_adicionar(unicos,v);
+    }
+    medir(c,base,"exemplo",57368);
+    medir(c,unicos,"distintas",73752);
+}

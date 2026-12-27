@@ -21,6 +21,8 @@ A nova operação [`perfil_l1`](../axia/matematica/README.md#poda-exata) retorna
 
 A recomposição de prefixos contíguos em x64 passa a tratar quatro entradas por iteração. Os testes verificam as sobras de uma, duas e três entradas e a inversão completa das grades.
 
+Nos [quatro executores da revisão final](../experimentos/EXP-094-poda/conclusao.md), o lote com 64 consultas distintas levou de 54,34% a 70,44% menos tempo que na 0.11. A seção de preparo registra a oscilação local e os resultados do controle isolado.
+
 ## Axia Core 0.11.0-dev
 
 O índice L1 valida as 32 coordenadas antes de compactá-las. A busca compacta cada consulta uma vez e preserva a distância em 64 bits, os IDs originais e a ordem dos empates. Recompile o programa para usar essas mudanças.

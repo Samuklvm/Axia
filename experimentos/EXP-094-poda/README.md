@@ -1,6 +1,6 @@
 # EXP-094 · Poda exata na busca de vizinhos
 
-[Hipótese](hipotese.md) · [Exemplo de uso](../../axia/matematica/README.md#poda-exata) · [Perfil na bancada](../../axia/matematica/bancada_poda.ax)
+[Resultados nas quatro plataformas](conclusao.md) · [Hipótese](hipotese.md) · [Exemplo de uso](../../axia/matematica/README.md#poda-exata) · [Perfil na bancada](../../axia/matematica/bancada_poda.ax)
 
 ## Por que o corte preserva o resultado
 
