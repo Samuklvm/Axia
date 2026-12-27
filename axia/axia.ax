@@ -30,6 +30,10 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/finito.ax", embutir_ax("rt/finito.ax"));
     lex(e, m, "rt/incidencia.ax", embutir_ax("rt/incidencia.ax"));
     lex(e, m, "rt/projecoes.ax", embutir_ax("rt/projecoes.ax"));
+    lex(e, m, "rt/modelo_v4.ax", embutir_ax("rt/modelo_v4.ax"));
+    lex(e, m, "rt/amostras.ax", embutir_ax("rt/amostras.ax"));
+    lex(e, m, "rt/cortex.ax", embutir_ax("rt/cortex.ax"));
+    lex(e, m, "rt/indice_l1.ax", embutir_ax("rt/indice_l1.ax"));
     lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
     se alvo == "windows-x64" || alvo == "windows-arm64" {
@@ -90,7 +94,7 @@ fn principais() -> Unit {
     let cmd: Texto = lista_obter(args, 0);
     se cmd == "help" || cmd == "--help" { uso(); retorne; }
     se cmd == "version" || cmd == "--version" {
-        imprimir("Axia Core 0.7.0-dev", plataforma_ax());
+        imprimir("Axia Core 0.8.0-dev", plataforma_ax());
         retorne;
     }
     se cmd != "check" && cmd != "audit" && cmd != "build" { falhar("comando invalido, use axia help"); }

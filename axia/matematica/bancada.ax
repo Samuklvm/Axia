@@ -2,6 +2,7 @@
 // As rodadas seguintes alternam a ordem e usam exatamente as mesmas entradas.
 importar bancada_grade;
 importar bancada_leituras;
+importar bancada_cortex;
 
 @reversivel(4096) @orbita
 fn mover(x: Inteiro) -> Inteiro { retorne (5*x+1)%4096; }
@@ -207,7 +208,9 @@ fn rodada(i: Inteiro, n: Inteiro, m: Inteiro, dados: Lista[Lista[Inteiro]]) -> T
     retorne texto(i)+" "+tempo+" "+texto(r)+" "+formatar_f64(u,6);
 }
 fn principais() -> Unit {
-    let titulo = "Axia-Core-0.7.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let opcoes = argumentos();
+    se lista_tamanho(opcoes)>0 { carga_cortex(opcoes); retorne; }
+    let titulo = "Axia-Core-0.8.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);
@@ -228,9 +231,11 @@ fn principais() -> Unit {
     imprimir(grades);
     let leituras = comparar_leituras();
     imprimir(leituras);
+    let cortex = comparar_cortex();
+    imprimir(cortex);
     let testes = validar_resultados();
     imprimir(testes);
-    rel = rel+resumo+lotes+grades+leituras+testes;
+    rel = rel+resumo+lotes+grades+leituras+cortex+testes;
     let nome = "Axia-bancada-"+texto(sistema.pid())+".txt";
     afirmar(sistema.criar_dados(nome,rel),"use uma pasta gravavel sem arquivo de mesmo nome");
     imprimir("AXIA-OK",nome);

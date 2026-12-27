@@ -120,6 +120,8 @@ fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     se t == "Inteiro" || t == "i64" || t == "Natural" { retorne "i"; }
     se t == "f64" || t == "Real" { retorne "r"; }
     se t == "Texto" { retorne "s"; }
+    se t == "CortexQ16" { retorne "C"; }
+    se t == "IndiceL1" { retorne "P"; }
     se t == "Unit" { retorne "u"; }
     se t == "Booleano" { retorne "b"; }
     se t == "Lista" {
@@ -230,6 +232,7 @@ fn catalogar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
             exigir(e, m, ")");
             mut ret: Texto = "u";
             se aceitar(e, m, "->") { ret = tipo_ax(e, m); }
+            se aceitar(e,m,"@") { exigir(e,m,"cpu"); }
             at(e, 2, ret);
             at(e, 3, args);
             an(m, 4, pos(m));

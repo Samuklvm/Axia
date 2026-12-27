@@ -115,7 +115,7 @@ fn emitir_faixa(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
 fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     let n: Inteiro = tamanho_texto(args);
-    se nome == "__ptr" && args == "s" { instr(e, m, "58", "e00741f8"); }
+    se nome == "__ptr" && (args == "s" || args == "I") { instr(e, m, "58", "e00741f8"); }
     senao se nome == "__linux" && n == 7 && !win(m) { instr(e, m, "41594158415a5a5e5f580f05", "e50741f8e40741f8e30741f8e20741f8e10741f8e00741f8e80741f8010000d4"); }
     senao se subtexto(nome, 0, 6) == "__win_" {
         chamar_win(e, m, subtexto(nome, 6, tamanho_texto(nome)), n);
@@ -123,6 +123,9 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__truncar" && args == "r" { instr(e, m, "5866480f6ec0f2480f2cc0", "e00741f80000679e0000789e"); }
     senao se nome == "__bits" && args == "r" { instr(e, m, "58", "e00741f8"); }
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
+    // Diferenca de dois valores i32 em i64. O modulo cabe em 33 bits com sinal.
+    senao se nome == "__abs_dif" && args == "i" { instr(e,m,"584889c148f7d8480f48c1","e00741f81f0000f1005480da"); }
+    senao se nome == "__s32" && args == "i" { instr(e,m,"58486300","e00741f8000080b9"); }
     senao se nome == "__u32" && n == 1 { instr(e, m, "588b00", "e00741f8000040b9"); }
     senao se nome == "__w32" && n == 2 { instr(e, m, "58598901", "e00741f8e10741f8200000b9"); }
     senao se nome == "__xor32" && n == 2 { instr(e, m, "595831c8", "e10741f8e00741f80000014a"); }

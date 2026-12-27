@@ -1,0 +1,101 @@
+{
+  "zona": null,
+  "ensaios": [
+    {
+      "metodo": "direta",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 579204,
+      "processo_s": 0.580004367,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 321111,
+      "processo_s": 0.322282151,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 321100,
+      "processo_s": 0.321756172,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 549692,
+      "processo_s": 0.550605275,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 257988,
+      "processo_s": 0.259523105,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 570355,
+      "processo_s": 0.574215459,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "direta",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 572224,
+      "processo_s": 0.583173834,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    },
+    {
+      "metodo": "indice",
+      "lotes": 128,
+      "consultas": 8192,
+      "controle": 116221568,
+      "interno_us": 261648,
+      "processo_s": 0.262830348,
+      "inicio_uj": null,
+      "fim_uj": null,
+      "zona_j": null,
+      "zona_j_por_consulta": null
+    }
+  ]
+}

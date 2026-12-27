@@ -1,0 +1,57 @@
+fn modelo_teste() -> CortexQ16 {
+    retorne atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
+}
+fn linha_teste(a: Inteiro) -> Lista[Inteiro] {
+    let fila: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut v = 0;
+        se j==22 { v = a; }
+        lista_adicionar(fila,v);
+    }
+    retorne fila;
+}
+fn conferir_indice(c: CortexQ16, p: IndiceL1, base: Lista[Lista[Inteiro]]) -> Unit @ cpu {
+    let restaurado = restaurar_indice_l1(p);
+    let n = lista_tamanho(base);
+    afirmar(lista_tamanho(restaurado)==n,"linhas");
+    para i em intervalo(0,n) {
+        let x = lista_obter(base,i);
+        afirmar(x==lista_obter(restaurado,i),"restauracao com colisoes");
+        para k em intervalo(1,n+1) {
+            afirmar(c.topk_l1_preparado(x,p,k=k)==referencia_l1_bruta(x,base,k=k),"k ou empate");
+        }
+    }
+}
+fn principais() -> Unit @ cpu {
+    let c = modelo_teste();
+    let a = linha_teste(-1);
+    let b = linha_teste(1);
+    let zero = linha_teste(0);
+    let lo = linha_teste(-2147483648);
+    let hi = linha_teste(2147483647);
+    let v = [a,b,a,lo,b,hi,zero];
+    let p = c.preparar_indice_l1(v);
+    afirmar(unicos_indice_l1(p)==5 && bytes_indice_l1(p)==776,"metadados");
+    conferir_indice(c,p,v);
+    afirmar(c.topk_l1_preparado(zero,p,k=7)==[6,0,1,2,4,5,3],"ordem empatada");
+    let uma = [hi];
+    conferir_indice(c,c.preparar_indice_l1(uma),uma);
+    let repetidas = [b,b,b,b,b];
+    conferir_indice(c,c.preparar_indice_l1(repetidas),repetidas);
+    let saida = restaurar_indice_l1(p);
+    lista_adicionar(lista_obter(saida,0),40);
+    lista_adicionar(a,90);
+    lista_adicionar(v,b);
+    afirmar(lista_obter(restaurar_indice_l1(p),0)==linha_teste(-1),"copia independente");
+    afirmar(c.topk_l1_preparado(zero,p,k=7)==[6,0,1,2,4,5,3],"indice alterado");
+    let z: Lista[Inteiro] = [];
+    afirmar(z==[] && z!=[1] && [1,2]!=[2,1],"igualdade de listas");
+    let base = carregar_features("exemplo_l1",n=7);
+    afirmar(lista_obter(base,0)==lista_obter(base,1),"repeticao");
+    let qs = gerar_consultas(n=9,seed=42,base=base);
+    let lote = c.codificar_static(qs);
+    para i em intervalo(0,9) {
+        afirmar(lista_obter(lote,i)==c.codificar_static(lista_obter(qs,i)),"codificacao");
+    }
+    imprimir("AXIA-OK");
+}

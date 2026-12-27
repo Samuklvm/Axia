@@ -1,0 +1,26 @@
+// Exportar cada componente para uma comparacao externa, sem somas de controle.
+fn mostrar(v: Lista[Inteiro]) -> Unit {
+    mut s = "";
+    para i em v { s = s+texto(i)+" "; }
+    imprimir(s);
+}
+fn principais() -> Unit @ cpu {
+    let c = atrator.abrir(dll="axia_q16_v5.dll", parametros="run_04/model_params_v4.npz", mul=0);
+    let base = carregar_features("exemplo_l1",n=512);
+    let y = c.codificar_static(base);
+    let p = c.preparar_indice_l1(y);
+    imprimir(unicos_indice_l1(p),bytes_indice_l1(p));
+    para v em base { mostrar(v); }
+    para v em y { mostrar(v); }
+    para v em restaurar_indice_l1(p) { mostrar(v); }
+    para seed em [2026,42,75] {
+        para q em gerar_consultas(n=64,seed=seed,base=base) {
+            let z = c.codificar_static(q);
+            mostrar(q);
+            mostrar(z);
+            let ids = c.topk_l1_preparado(z,p,k=10);
+            afirmar(ids==referencia_l1_bruta(z,y,k=10),"divergencia interna");
+            mostrar(ids);
+        }
+    }
+}

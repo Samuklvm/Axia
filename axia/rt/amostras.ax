@@ -1,0 +1,86 @@
+// Entradas sinteticas de exemplo_l1. PCG64 com aritmetica de 128 bits
+// em oito digitos de 16 bits. So os estados iniciais ficam no compilador.
+fn __fluxo(seed: Inteiro) -> Inteiro {
+    let estado = __fluxo_inicial(seed);
+    let fator = [63045,40908,57188,17285,23972,8134,60677,9056];
+    let g = __alocar(264);
+    __copy(g,__ld(__ptr(estado)+16),128);
+    __copy(g+128,__ld(__ptr(fator)+16),64);
+    retorne g;
+}
+fn __amostra(g: Inteiro) -> Unit {
+    mut resto = 0;
+    para j em intervalo(0,8) {
+        mut v = resto+__ld(g+64+j*8);
+        para k em intervalo(0,j+1) {
+            v = v+__ld(g+k*8)*__ld(g+128+(j-k)*8);
+        }
+        __st(g+192+j*8,v%65536);
+        resto = v/65536;
+    }
+    __copy(g,g+192,64);
+    let baixo = __xor32(__ld(g)+__ld(g+8)*65536,__ld(g+32)+__ld(g+40)*65536);
+    let alto = __xor32(__ld(g+16)+__ld(g+24)*65536,__ld(g+48)+__ld(g+56)*65536);
+    let r = __ld(g+56)/1024;
+    mut d = 1;
+    para j em intervalo(0,r%32) { d = d+d; }
+    let lo = baixo/d+alto%d*(4294967296/d);
+    let hi = alto/d+baixo%d*(4294967296/d);
+    se r<32 { __w32(g+256,lo); __w32(g+260,hi); }
+    senao { __w32(g+256,hi); __w32(g+260,lo); }
+}
+fn __par_mais_proximo(x: Inteiro, d: Inteiro) -> Inteiro {
+    let q = x/d;
+    let r = (x%d)*2;
+    se r>d || (r==d && q%2==1) { retorne q+1; }
+    retorne q;
+}
+// Uniforme em [-1/2,1/2). Primeiro arredondar aos 24 bits significativos
+// de float32, depois a Q16. Os dois arredondamentos desempatam pelo par.
+fn __entrada_q(g: Inteiro) -> Inteiro {
+    __amostra(g);
+    let v = __u32(g+260)*2097152+__u32(g+256)/2048-4503599627370496;
+    mut x = v;
+    se x<0 { x = -x; }
+    mut d = 1;
+    enquanto x>=16777216*d { d = d+d; }
+    let q = __par_mais_proximo(__par_mais_proximo(x,d)*d,137438953472);
+    se v<0 { retorne -q; }
+    retorne q;
+}
+fn __features(fonte: Inteiro, n: Inteiro) -> Inteiro {
+    se __igual(fonte,__ptr("exemplo_l1"))==0 || n<1 || n>512 {
+        __erro(__ptr("esperado exemplo_l1 com 1 a 512 linhas"));
+    }
+    let g = __fluxo(75);
+    let a = __lista();
+    para i em intervalo(0,n) {
+        let v = __lista();
+        para j em intervalo(0,32) { __adicionar(v,__entrada_q(g)); }
+        se i%4==1 {
+            let ant = __ld(__ld(a+16)+(i-1)*8);
+            __copy(__ld(v+16),__ld(ant+16),256);
+        }
+        __adicionar(a,v);
+    }
+    retorne a;
+}
+// Amostragem uniforme com rejeicao. Consumir primeiro a metade baixa.
+fn __consultas(n: Inteiro, seed: Inteiro, base: Inteiro) -> Inteiro {
+    let b = __ld(base);
+    se b<1 || b>1048576 || n<0 || n>1048576 { __erro(__ptr("tamanho de consultas ou base invalido")); }
+    let g = __fluxo(seed);
+    let a = __lista();
+    let minimo = 4294967296%b;
+    mut offset = 0;
+    enquanto __ld(a)<n {
+        se offset==0 { __amostra(g); }
+        let m = __u32(g+256+offset)*b;
+        offset = 4-offset;
+        se m%4294967296>=minimo {
+            let v = __ld(__ld(base+16)+(m/4294967296)*8);
+            __adicionar(a,__listas(v,__lista()));
+        }
+    }
+    retorne a;
+}

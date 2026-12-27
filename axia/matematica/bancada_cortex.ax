@@ -1,0 +1,109 @@
+// Mesma base do exemplo de compatibilidade e um controle sem duplicatas.
+// A codificacao das consultas fica fora das duas buscas cronometradas.
+fn executar_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], p: IndiceL1, qs: Lista[Lista[Inteiro]], preparado: Booleano) -> Lista[Lista[Inteiro]] {
+    let lotes: Lista[Lista[Inteiro]] = [];
+    para q em qs {
+        se preparado { lista_adicionar(lotes,c.topk_l1_preparado(q,p,k=10)); }
+        senao { lista_adicionar(lotes,referencia_l1_bruta(q,base,k=10)); }
+    }
+    retorne lotes;
+}
+
+fn medir_l1(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, u: Inteiro, controle: Inteiro) -> Texto {
+    let n = lista_tamanho(base);
+    let diretos: Lista[Inteiro] = [];
+    let preparados: Lista[Inteiro] = [];
+    let custos: Lista[Inteiro] = [];
+    mut rel = "";
+    mut bytes = 0;
+    mut soma = 0;
+    para r em intervalo(0,7) {
+        let par = r%2==0;
+        let ini = sistema.microssegundos();
+        let p = c.preparar_indice_l1(base);
+        let a = sistema.microssegundos();
+        let x = executar_l1(c,base,p,qs,par);
+        let b = sistema.microssegundos();
+        let y = executar_l1(c,base,p,qs,!par);
+        let fim = sistema.microssegundos();
+        afirmar(ini>=0 && ini<=a && a<=b && b<=fim,"relogio do cortex");
+        afirmar(unicos_indice_l1(p)==u,"quantidade de grupos L1");
+        bytes = bytes_indice_l1(p);
+        let rec = restaurar_indice_l1(p);
+        afirmar(lista_tamanho(rec)==n,"tamanho restaurado");
+        para i em intervalo(0,n) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"reconstrucao L1"); }
+        soma = 0;
+        afirmar(lista_tamanho(x)==64 && lista_tamanho(y)==64,"numero de consultas");
+        para i em intervalo(0,64) {
+            let ids = lista_obter(x,i);
+            afirmar(lista_tamanho(ids)==10 && ids==lista_obter(y,i),"vizinhos divergentes");
+            para j em intervalo(0,10) { soma = soma+(j+1)*lista_obter(ids,j); }
+        }
+        afirmar(soma==controle,"controle dos vizinhos");
+        se r>0 {
+            mut bruto = b-a;
+            mut com = fim-b;
+            se par { bruto = fim-b; com = b-a; }
+            lista_adicionar(custos,a-ini);
+            lista_adicionar(diretos,bruto);
+            lista_adicionar(preparados,com);
+            rel = rel+"l1_us "+nome+" "+texto(r)+" "+texto(a-ini)+" "+texto(bruto)+" "+texto(com)+"\n";
+        }
+    }
+    let direto = mediana(diretos);
+    let preparado = mediana(preparados);
+    retorne rel+"l1_resumo "+nome+" "+texto(n)+" "+texto(u)+" "+texto(bytes)+" "+f3(mediana(custos))+" "+f3(direto)+" "+f3(preparado)+" "+razao(direto,preparado)+" "+texto(soma)+"\n";
+}
+
+fn comparar_cortex() -> Texto {
+    let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
+    let x = carregar_features("exemplo_l1",n=512);
+    let base = c.codificar_static(x);
+    let qs = c.codificar_static(gerar_consultas(n=64,seed=2026,base=x));
+    let unicos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,512) {
+        let v: Lista[Inteiro] = [i];
+        para j em intervalo(1,32) { lista_adicionar(v,lista_obter(lista_obter(base,i),j)); }
+        lista_adicionar(unicos,v);
+    }
+    retorne "\n[cortex_l1] Q16 R8 | 64 consultas por lote | k=10 | dados i32=65536 bytes i64=131072 bytes\n"
+        +"l1_us base rodada preparo direto preparado\n"
+        +"l1_resumo base linhas distintas bytes_indice preparo_us direto_us preparado_us fator_busca soma_ids\n"
+        +medir_l1(c,base,qs,"exemplo",384,907981)
+        +medir_l1(c,unicos,qs,"distintas",512,918603)
+        +"l1_validacao OK | 14 reconstrucoes | 896 consultas conferidas | 8960 IDs\n";
+}
+
+// Duas cargas de trabalho completas e isoladas para medicao externa.
+// A mesma soma ponderada verifica os 640 IDs de cada lote.
+fn carga_cortex(args: Lista[Texto]) -> Unit {
+    afirmar(lista_tamanho(args)==3 && lista_obter(args,0)=="--carga","uso: bancada --carga direta|indice lotes");
+    let metodo = lista_obter(args,1);
+    let n = inteiro(lista_obter(args,2));
+    afirmar(metodo=="direta" || metodo=="indice","metodo de carga invalido");
+    afirmar(n>=1 && n<=2048 && texto(n)==lista_obter(args,2),"use 1 a 2048 lotes");
+    let inicio = sistema.microssegundos();
+    let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0);
+    let entradas = carregar_features("exemplo_l1",n=512);
+    let dados = c.codificar_static(entradas);
+    let qs = c.codificar_static(gerar_consultas(n=64,seed=2026,base=entradas));
+    mut controle = 0;
+    se metodo=="indice" {
+        let p = c.preparar_indice_l1(dados);
+        para i em intervalo(0,n) {
+            para q em qs { controle = controle+controle_l1(c.topk_l1_preparado(q,p,k=10)); }
+        }
+    } senao {
+        para i em intervalo(0,n) {
+            para q em qs { controle = controle+controle_l1(referencia_l1_bruta(q,dados,k=10)); }
+        }
+    }
+    let fim = sistema.microssegundos();
+    afirmar(inicio>=0 && fim>=inicio && controle==907981*n,"controle de carga");
+    imprimir("carga_l1",metodo,n,n*64,controle,fim-inicio);
+}
+fn controle_l1(ids: Lista[Inteiro]) -> Inteiro {
+    mut s = 0;
+    para j em intervalo(0,10) { s = s+(j+1)*lista_obter(ids,j); }
+    retorne s;
+}

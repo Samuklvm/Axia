@@ -1,0 +1,1 @@
+fn main() { let c = atrator.abrir(dll="axia_q16_v5.dll",parametros="run_04/model_params_v4.npz",mul=0); c.preparar_indice_l1([[1]]); }

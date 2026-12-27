@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.8.0-dev
+
+O [programa original de busca](../axia_lang/examples/cortex_indice_l1.ax) passou a rodar diretamente no Core. O perfil inclui a codificação Q16 com os pesos do modelo v4 em oito passos, uma busca direta e um índice que agrupa linhas repetidas mantendo suas posições. A linguagem aceita `@ cpu` após a assinatura, rótulos nas chamadas desse perfil e igualdade por conteúdo entre listas de inteiros.
+
+A bancada acrescenta `[cortex_l1]` e dois modos de carga isolada para um medidor externo. O [EXP-089](../experimentos/EXP-089-cortex/README.md) descreve as entradas, os controles externos, o custo de memória com e sem repetição e os limites das medições. A compatibilidade do exemplo é parcial em relação à linguagem completa. Os outros quatro exemplos de `axia_lang/examples` ainda exigem o caminho anterior.
+
 ## Axia Core 0.7.0-dev
 
 O [Core](../axia/README.md) ganhou `produto_interno` para uma leitura ponderada e `projetar_em` para a sequência completa de leituras após adições retangulares. O [exemplo](../axia/matematica/projecoes.ax) acompanha a diferença de vendas entre colunas. A seção `[leituras]` da bancada compara a releitura da grade, uma implementação manual da fórmula e a nova função.

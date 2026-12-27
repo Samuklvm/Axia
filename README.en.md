@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.8.0-dev** runs the [original L1 search example](axia_lang/examples/cortex_indice_l1.ax) unchanged. Its index reconstructs every encoded row in order. It took 57,368 bytes for 512 rows with 384 distinct vectors. Without duplicates it used more space than a contiguous i32 matrix. [Measurements and limits](experimentos/EXP-089-cortex/conclusao.md) · [Q16 guide](axia/matematica/README.md#córtex-q16-e-busca-l1)
+
 **Core 0.7.0-dev** computes a weighted sum after each rectangle update and returns the final grid in the same call. For 1,025 readings on Linux x64, the median was 70.5 µs with the new function and 107 µs with the same formula written by hand. For just the initial and final readings, rescanning was competitive. [Example](axia/matematica/projecoes.ax) · [Experiment and limitations](experimentos/EXP-088-projecoes/conclusao.md) · [Measurements on all four platforms](experimentos/EXP-088-projecoes/conclusao.md#medições-nativas-no-github)
 
 **Core 0.6.0-dev** adds in-place zeta and Möbius transforms. For a batch of rectangle additions, the runtime selects one of four methods by counting grid writes, including reconstruction. [EXP-087](experimentos/EXP-087-incidencia/README.md) compares the methods. [Native results](experimentos/EXP-087-incidencia/conclusao.md) cover all four targets, from individual points to 64 × 48 blocks. [Try the example](axia/matematica/incidencia.ax).

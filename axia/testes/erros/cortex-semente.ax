@@ -1,0 +1,1 @@
+fn main() { gerar_consultas(n=1,seed=55,base=[[1]]); }

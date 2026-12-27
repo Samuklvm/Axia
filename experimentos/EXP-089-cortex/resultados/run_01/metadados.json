@@ -1,0 +1,51 @@
+{
+  "git_commit": "da94f521509a44189eadf87917af1942b5847dd8",
+  "versao": "0.8.0-dev",
+  "referencia": "O commit é a base 0.7 com o exemplo original. Os hashes identificam os binários da candidata local.",
+  "timestamp": [
+    "2026-12-27T01:54:11+00:00",
+    "2026-12-27T01:54:16+00:00",
+    "2026-12-27T01:54:22+00:00"
+  ],
+  "tempo_execucao_segundos": [
+    5.26362,
+    5.32367,
+    5.17894
+  ],
+  "escopo_tempo": "Bancada inteira nas 3 sessões finais, sem misturar os pilotos. Tempos internos por lote nos CSV.",
+  "seeds": [
+    75,
+    2026,
+    42
+  ],
+  "hardware": {
+    "cpu": "Linux x64 virtualizado",
+    "threads": 1,
+    "ram_visivel_kib": 10206448,
+    "gpu": "sem uso"
+  },
+  "versoes_bibliotecas": {
+    "execucao": "Core sem bibliotecas de terceiros",
+    "controle_numpy": "2.3.5",
+    "python": "3.12.16"
+  },
+  "hiperparametros": {
+    "linhas": 512,
+    "coordenadas": 32,
+    "k": 10,
+    "passos": 8,
+    "consultas": 64,
+    "rodadas": 6,
+    "aquecimentos": 1,
+    "semente_bancada": 2026
+  },
+  "sha256": {
+    "axia/bin/linux-x64/axia": "3e1a9049ca681d007fd3528b43b82c7c3c941ee21af93dde81d9d4fb121faa43",
+    "axia/bin/linux-x64/bancada": "cb15972b43166c3ece9c2bd11d6ce75d70120374834c003dcc7ef639f208dbaa",
+    "axia_lang/examples/cortex_indice_l1.ax": "cb160e665c0c85a2f45aa0a50832281ec5b7e9fecb60f49efca7d4d76052d626",
+    "experimentos/EXP-002c-microkernel-nativo/resultados/run_04/model_params_v4.npz": "4cf9ae821cdd6cd35dfa1f72552530852b7cc46f48384fd2e1a087df26c1d30a"
+  },
+  "energia_j": null,
+  "motivo": "Sem contador de energia disponibilizado no ambiente de teste.",
+  "pilotos": "Inicial antes das tabelas de 32 bits e do módulo sem desvio. Compacto 1 a 3 antes do suporte da linha de comandos para cargas isoladas."
+}

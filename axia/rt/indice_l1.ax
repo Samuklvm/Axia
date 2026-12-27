@@ -1,0 +1,125 @@
+// Igualdade por valor para duas listas de inteiros, inclusive vazias.
+fn __mesmos_inteiros(a: Inteiro, b: Inteiro) -> Booleano {
+    se __ld(a)!=__ld(b) { retorne falso; }
+    se __ld(a)==0 { retorne verdadeiro; }
+    retorne __same(__ld(a+16),__ld(b+16),__ld(a)*8)!=0;
+}
+
+// Cabecalho [n, unicas, dados]. Seguem quatro tabelas de n inteiros u32:
+// grupo por ID original, baldes, encadeamento e representantes da construcao.
+// Todos os bytes das tabelas entram no custo, inclusive apos o preparo.
+fn __preparar_l1(modelo: Inteiro, base: Inteiro) -> Inteiro {
+    let n = __ld(base);
+    se n<1 || n>1048576 { __erro(__ptr("quantidade de vetores invalida")); }
+    let p = __alocar(24+16*n);
+    __st(p,n);
+    let ids = p+24;
+    let balde = ids+4*n;
+    let anterior = balde+4*n;
+    let rep = anterior+4*n;
+    para i em intervalo(0,n) { __w32(balde+i*4,0); }
+    mut u = 0;
+    para i em intervalo(0,n) {
+        let x = __vetor32(__ld(__ld(base+16)+i*8),-2147483648,2147483647);
+        let soma = __ld(x)+__ld(x+56)+__ld(x+248);
+        let slot = balde+((soma%n+n)%n)*4;
+        mut j = __u32(slot)-1;
+        // Uma colisao de balde nunca basta para declarar igualdade.
+        enquanto j>=0 && __same(x,__ld(__ld(__ld(base+16)+__u32(rep+j*4)*8)+16),256)==0 {
+            j = __u32(anterior+j*4)-1;
+        }
+        se j<0 {
+            j = u;
+            __w32(anterior+j*4,__u32(slot));
+            __w32(slot,j+1);
+            __w32(rep+j*4,i);
+            u = u+1;
+        }
+        __w32(ids+i*4,j);
+    }
+    let dados = __alocar(u*128);
+    __st(p+8,u);
+    __st(p+16,dados);
+    para i em intervalo(0,u) {
+        let x = __ld(__ld(__ld(base+16)+__u32(rep+i*4)*8)+16);
+        para j em intervalo(0,32) { __w32(dados+i*128+j*4,__ld(x+j*8)); }
+    }
+    retorne p;
+}
+fn __bytes_l1(p: Inteiro) -> Inteiro { retorne 24+16*__ld(p)+128*__ld(p+8); }
+fn __unicas_l1(p: Inteiro) -> Inteiro { retorne __ld(p+8); }
+fn __restaurar_l1(p: Inteiro) -> Inteiro {
+    let saida = __lista();
+    para i em intervalo(0,__ld(p)) {
+        let v = __lista();
+        let x = __ld(p+16)+__u32(p+24+i*4)*128;
+        para j em intervalo(0,32) { __adicionar(v,__s32(x+4*j)); }
+        __adicionar(saida,v);
+    }
+    retorne saida;
+}
+fn __validar_k(k: Inteiro, n: Inteiro) -> Unit {
+    se k<=0 || k>n { __erro(__ptr("k fora do indice")); }
+}
+// Insercao estavel. Os IDs sao visitados em ordem crescente, inclusive os
+// de linhas intercaladas que compartilham o mesmo vetor e a mesma distancia.
+fn __inserir_l1(ids: Inteiro, d: Inteiro, k: Inteiro, i: Inteiro, valor: Inteiro) -> Unit {
+    mut j = i;
+    se j>=k {
+        j = k-1;
+        se valor>=__ld(d+j*8) { retorne; }
+    }
+    enquanto j>0 && valor<__ld(d+j*8-8) {
+        __st(d+j*8,__ld(d+j*8-8));
+        __st(ids+j*8,__ld(ids+j*8-8));
+        j = j-1;
+    }
+    __st(d+j*8,valor);
+    __st(ids+j*8,i);
+}
+fn __distancia_l1(q: Inteiro, x: Inteiro) -> Inteiro {
+    mut total = 0;
+    para j em intervalo(0,32) {
+        let dif = __ld(q+j*8)-__s32(x+j*4);
+        total = total+__abs_dif(dif);
+    }
+    retorne total;
+}
+fn __top_l1(modelo: Inteiro, consulta: Inteiro, p: Inteiro, k: Inteiro) -> Inteiro {
+    let n = __ld(p);
+    __validar_k(k,n);
+    let q = __vetor32(consulta,-2147483648,2147483647);
+    let u = __ld(p+8);
+    let dados = __ld(p+16);
+    // As duas ultimas tabelas da construcao agora reservam espaco para
+    // n distancias i64. Consultas ao mesmo indice sao sequenciais.
+    let t = p+24+n*8;
+    para i em intervalo(0,u) {
+        __st(t+i*8,__distancia_l1(q,dados+i*128));
+    }
+    let resp = __faixa(0,k);
+    let ids = __ld(resp+16);
+    let dist = __alocar(k*8);
+    para i em intervalo(0,n) {
+        __inserir_l1(ids,dist,k,i,__ld(t+__u32(p+24+i*4)*8));
+    }
+    retorne resp;
+}
+fn __bruta_l1(consulta: Inteiro, base: Inteiro, k: Inteiro) -> Inteiro {
+    let n = __ld(base);
+    __validar_k(k,n);
+    let q = __vetor32(consulta,-2147483648,2147483647);
+    let resp = __faixa(0,k);
+    let ids = __ld(resp+16);
+    let dist = __alocar(k*8);
+    para i em intervalo(0,n) {
+        let x = __vetor32(__ld(__ld(base+16)+i*8),-2147483648,2147483647);
+        mut total = 0;
+        para j em intervalo(0,32) {
+            let dif = __ld(x+j*8)-__ld(q+j*8);
+            total = total+__abs_dif(dif);
+        }
+        __inserir_l1(ids,dist,k,i,total);
+    }
+    retorne resp;
+}

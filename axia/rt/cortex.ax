@@ -1,0 +1,105 @@
+// Implementacao escalar do modelo ternario v4 e da trajetoria R8 de v5.
+// O identificador da DLL seleciona o perfil, sem carregar codigo externo.
+fn __abrir_q16(dll: Inteiro, parametros: Inteiro, mul: Inteiro) -> Inteiro {
+    se __igual(dll,__ptr("axia_q16_v5.dll"))==0 || mul!=0
+        || __igual(parametros,__ptr("run_04/model_params_v4.npz"))==0 {
+        __erro(__ptr("perfil Q16 desconhecido"));
+    }
+    retorne __modelo_v4();
+}
+fn __piso(v: Inteiro, d: Inteiro) -> Inteiro {
+    se v<0 { retorne (v-d+1)/d; }
+    retorne v/d;
+}
+fn __escala_q(v: Inteiro, k: Inteiro) -> Inteiro {
+    mut a = v;
+    se k<0 {
+        mut d = 1;
+        para i em intervalo(0,-k) { d = d+d; }
+        retorne __piso(v,d);
+    }
+    para i em intervalo(0,k) { a = a+a; }
+    retorne a;
+}
+fn __ativar_q(v: Inteiro) -> Inteiro {
+    se v>65536 { retorne 65536+__piso(v-65536,4); }
+    se v< -65536 { retorne -65536+__piso(v+65536,4); }
+    retorne v;
+}
+fn __clip_q(v: Inteiro) -> Inteiro {
+    se v>262144 { retorne 262144; }
+    se v< -262144 { retorne -262144; }
+    retorne v;
+}
+fn __ternaria_q(p: Inteiro, x: Inteiro) -> Inteiro {
+    mut soma = 0;
+    para j em intervalo(0,32) {
+        let sinal = __byte(p+j);
+        se sinal==43 { soma = soma+__ld(x+j*8); }
+        senao se sinal==45 { soma = soma-__ld(x+j*8); }
+    }
+    retorne soma;
+}
+fn __dois_termos(v: Inteiro, p: Inteiro) -> Inteiro {
+    let a = __escala_q(v,__ld(p));
+    let s = __ld(p+16);
+    se s==0 { retorne a; }
+    let b = __escala_q(v,__ld(p+8));
+    se s<0 { retorne a-b; }
+    retorne a+b;
+}
+fn __vetor32(v: Inteiro, minimo: Inteiro, maximo: Inteiro) -> Inteiro {
+    se __ld(v)!=32 { __erro(__ptr("esperado vetor de 32 coordenadas")); }
+    let x = __ld(v+16);
+    para i em intervalo(0,32) {
+        let a = __ld(x+i*8);
+        se a<minimo || a>maximo { __erro(__ptr("coordenada fora do intervalo")); }
+    }
+    retorne x;
+}
+fn __codificar_um(modelo: Inteiro, entrada: Inteiro, tmp: Inteiro) -> Inteiro {
+    let x = __vetor32(entrada,-32768,32768);
+    let xt = tmp;
+    let h = tmp+256;
+    let z = tmp+512;
+    para i em intervalo(0,32) {
+        let p = modelo+i*152;
+        let a = __ativar_q(__escala_q(__ternaria_q(p,x),__ld(p+64))+__ld(p+72));
+        __st(xt+i*8,a);
+        __st(h+i*8,__clip_q(a));
+    }
+    para etapa em intervalo(0,8) {
+        para i em intervalo(0,32) { __st(z+i*8,__ativar_q(__ld(h+i*8))); }
+        para i em intervalo(0,32) {
+            let p = modelo+i*152;
+            mut phi = 0;
+            se __ld(p+112)!=0 { phi = __dois_termos(__ternaria_q(p+32,z),p+88); }
+            let u = __clip_q(phi+__ld(xt+i*8)+__ld(p+80));
+            let antes = __ld(h+i*8);
+            __st(h+i*8,antes+__escala_q(u-antes,-__ld(p+120)));
+        }
+    }
+    let y = __lista();
+    para i em intervalo(0,32) {
+        __adicionar(y,__dois_termos(__ld(h+i*8),modelo+i*152+128));
+    }
+    retorne y;
+}
+fn __codificar_vetor(modelo: Inteiro, v: Inteiro) -> Inteiro {
+    retorne __codificar_um(modelo,v,__alocar(768));
+}
+fn __codificar_lote(modelo: Inteiro, a: Inteiro) -> Inteiro {
+    let tmp = __alocar(768);
+    let b = __lista();
+    para i em intervalo(0,__ld(a)) {
+        __adicionar(b,__codificar_um(modelo,__ld(__ld(a+16)+i*8),tmp));
+    }
+    retorne b;
+}
+fn __relatorio_inteiro(path: Inteiro, n: Inteiro, chave: Inteiro) -> Unit {
+    mut i = __ld(path);
+    enquanto i>0 && __byte(path+7+i)!=47 && __byte(path+7+i)!=92 { i = i-1; }
+    se i>1 && !__mkdir(__corte(path,0,i-1)) { __erro(__ptr("diretorio de relatorio indisponivel")); }
+    let dados = __cat(__cat(__ptr("{"),__json(chave)),__cat(__ptr(":"),__cat(__decimal(n),__ptr("}"))));
+    se !__dados(path,dados) { __erro(__ptr("falha ao salvar relatorio")); }
+}

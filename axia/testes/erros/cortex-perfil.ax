@@ -1,0 +1,1 @@
+fn main() { let c = atrator.abrir(dll="axia_q16_v6.dll",parametros="run_04/model_params_v4.npz",mul=0);  }
