@@ -47,14 +47,16 @@ fn __preparar_l1(modelo: Inteiro, base: Inteiro) -> Inteiro {
     let dados = __alocar(u*128);
     __st(p+8,u);
     __st(p+16,dados);
+    mut largo = 0;
     para i em intervalo(0,u) {
         let x = __ld(__ld(__ld(base+16)+__u32(rep+i*4)*8)+16);
-        __compactar_i32x32(x,dados+i*128);
+        se __compactar_i32x32(x,dados+i*128)!=0 { largo = 2; }
     }
     // O primeiro balde fica livre depois da construcao (n >= 1).
     // Quando nao ha duplicatas a ordem dos grupos ja e a ordem dos IDs.
-    __w32(balde,0);
-    se n==u { __w32(balde,1); }
+    // Bit baixo = plano. Segundo bit = pelo menos uma coordenada fora de i27.
+    __w32(balde,largo);
+    se n==u { __w32(balde,largo+1); }
     retorne p;
 }
 fn __bytes_l1(p: Inteiro) -> Inteiro { retorne 24+16*__ld(p)+128*__ld(p+8); }
@@ -88,11 +90,11 @@ fn __inserir_l1(ids: Inteiro, d: Inteiro, k: Inteiro, i: Inteiro, valor: Inteiro
     __st(d+j*8,valor);
     __st(ids+j*8,i);
 }
-fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p)); }
+fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p))%2; }
 
 // A lista ordenada e reconstruida a cada consulta. Ate preencher k,
 // inserir mesmo em empate. Depois disso, o ID corrente perde os empates.
-fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Unit {
+fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
     let n = __ld(p);
     let u = __ld(p+8);
     let dados = __ld(p+16);
@@ -101,7 +103,12 @@ fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: I
     // As distancias do plano 0 comecam exatamente no fim desses baldes.
     mut q = dist+k*8;
     se n>=33 { q = p+24+n*8-128; }
-    __compactar_i32x32(original,q);
+    let fora = __compactar_i32x32(original,q);
+    // A primeira ocorrencia dos grupos segue a ordem de criacao.
+    // Um limite parcial que ja perde continua perdendo nas repeticoes,
+    // pois o corte nunca aumenta e todos os IDs posteriores sao maiores.
+    // Em i27, 32*(2^27-1) = 4294967264. Fora do dominio usar i64.
+    se n>=16 && fora==0 && __u32(p+24+4*n)<2 { retorne __poda32(q,p,k,plano,ids,dist); }
     let ultima = dist+(k-1)*8;
     // Acima da maior distancia possivel. Nao ler vagas ainda nao preenchidas.
     mut corte = 137438953441;
@@ -130,6 +137,7 @@ fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: I
             }
         }
     }
+    retorne 0;
 }
 fn __area_l1(p: Inteiro, k: Inteiro) -> Inteiro {
     se __ld(p)<33 { retorne 8*k+128; }
@@ -137,15 +145,29 @@ fn __area_l1(p: Inteiro, k: Inteiro) -> Inteiro {
 }
 
 fn __via_l1(consulta: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro) -> Inteiro {
+    retorne __resultado_l1(consulta,p,k,plano,0);
+}
+fn __perfil_l1(consulta: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro) -> Inteiro {
+    retorne __resultado_l1(consulta,p,k,plano,3);
+}
+fn __resultado_l1(consulta: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, extra: Inteiro) -> Inteiro {
     __validar_k(k,__ld(p));
     se plano<0 || plano>1 { __erro(__ptr("plano L1 fora de 0 a 1")); }
     let q = __linha_i32(consulta);
     // Reserva exata. A busca preenche todos os k IDs antes de retornar.
-    let resp = __alocar(24+8*k+__area_l1(p,k));
-    __st(resp,k);
-    __st(resp+8,k);
+    let tam = k+extra;
+    let resp = __alocar(24+8*tam+__area_l1(p,k));
+    __st(resp,tam);
+    __st(resp+8,tam);
     __st(resp+16,resp+24);
-    __buscar_l1(q,p,k,plano,resp+24,resp+24+k*8);
+    let cortes = __buscar_l1(q,p,k,plano,resp+24+extra*8,resp+24+tam*8);
+    se extra!=0 {
+        mut vetores = __ld(p);
+        se plano==0 { vetores = __ld(p+8); }
+        __st(resp+24,vetores);
+        __st(resp+32,cortes);
+        __st(resp+40,vetores*32-cortes*16);
+    }
     retorne resp;
 }
 fn __top_l1(modelo: Inteiro, consulta: Inteiro, p: Inteiro, k: Inteiro) -> Inteiro {
@@ -213,8 +235,10 @@ fn __calibrar_l1(p: Inteiro, qs: Inteiro, k: Inteiro) -> Inteiro {
     se ok && g==4 && l==4 {
         grupos = __centro_l1(tempos);
         linhas = __centro_l1(tempos+32);
-        se grupos*100<linhas*95 { __w32(p+24+4*__ld(p),0); }
-        senao se linhas*100<grupos*95 { __w32(p+24+4*__ld(p),1); }
+        let modo = p+24+4*__ld(p);
+        let largo = (__u32(modo)/2)*2;
+        se grupos*100<linhas*95 { __w32(modo,largo); }
+        senao se linhas*100<grupos*95 { __w32(modo,largo+1); }
     }
     let resultado = __lista();
     __adicionar(resultado,__plano_l1(p));

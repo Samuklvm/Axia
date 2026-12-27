@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.11.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.12.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.11.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.12.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -145,7 +145,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -221,12 +221,42 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Diagnóstico de tempo divergente' }
           & $py -B experimentos/EXP-093-lotes/src/lotes.py "axia/bin/$target/axia$suffix" $report[0].FullName $second[0].FullName
           if ($LASTEXITCODE -ne 0) { throw 'Lotes ou tempos L1 divergentes' }
+          & $py -B experimentos/EXP-094-poda/src/poda.py "axia/bin/$target/axia$suffix" $report[0].FullName $second[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Cortes ou IDs divergentes no perfil L1' }
 
       - name: Preservar relatórios da bancada por plataforma
         uses: actions/upload-artifact@v4
         with:
           name: axia-bancada-${{ matrix.os }}
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
+          if-no-files-found: error
+
+      - name: Obter o Core anterior para o EXP-094
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
+        uses: actions/checkout@v4
+        with:
+          ref: 9d60e424efa5e52a5ebf9a8d191557347b6ae7d2
+          persist-credentials: false
+          path: referencia-11
+          sparse-checkout: axia/bin
+      - name: Comparar tempos no mesmo executor
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $py = if ($IsWindows) { 'python' } else { 'python3' }
+          $osName = if ($IsWindows) { 'windows' } else { 'linux' }
+          $cpu = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $bin = "axia/bin/$osName-$cpu/bancada$suffix"
+          & $py -B experimentos/EXP-094-poda/src/comparar.py "referencia-11/$bin" $bin medicao-094
+      - name: Registrar dados do EXP-094
+        if: github.event_name == 'push' && github.ref == 'refs/heads/core/poda-0-12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EXP-094-${{ matrix.os }}
+          path: medicao-094
           if-no-files-found: error
 
   paridade:
@@ -271,6 +301,9 @@ jobs:
 
       - name: Conferir registros de desempenho do EXP-093
         run: python -B experimentos/EXP-093-lotes/src/resumir.py
+
+      - name: Recalcular a contagem de cortes com o modelo independente
+        run: python -B experimentos/EXP-094-poda/src/referencia_modelo.py
 
   pacotes:
     needs: core

@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-094 · Poda exata de distâncias L1 em consultas distintas](EXP-094-poda/README.md)
+
 [EXP-093 · Consultas L1 em lote e memória reutilizável](EXP-093-lotes/README.md)
 
 [EXP-092 · Estabilidade das medições e custo da escolha do plano X](EXP-092-medicoes/README.md)

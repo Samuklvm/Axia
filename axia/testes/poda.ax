@@ -1,0 +1,49 @@
+fn constante_poda(x: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) { lista_adicionar(v,x); }
+    retorne v;
+}
+fn comparar_perfil(p: IndiceL1, base: Lista[Lista[Inteiro]], q: Lista[Inteiro], k: Inteiro, grupos: Inteiro, linhas: Inteiro) {
+    let ref = referencia_l1_bruta(q,base,k);
+    para modo em [0,1] {
+        let v = perfil_l1(q,p,k,modo);
+        mut vetores = lista_tamanho(base);
+        mut cortes = linhas;
+        se modo==0 { vetores = unicos_indice_l1(p); cortes = grupos; }
+        afirmar(lista_obter(v,0)==vetores && lista_obter(v,1)==cortes,"contagem da poda");
+        afirmar(lista_obter(v,2)==32*vetores-16*cortes,"coordenadas avaliadas");
+        para j em intervalo(0,k) { afirmar(lista_obter(v,j+3)==lista_obter(ref,j),"indices podados"); }
+        afirmar(topk_l1_via(q,p,k,modo)==ref,"ordem dos resultados");
+    }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = constante_poda(-67108864);
+    let b = constante_poda(67108863);
+    let x = constante_poda(0);
+    let z = constante_poda(-67108865);
+    let w = constante_poda(67108864);
+    let base = [a,b,x,a,b,x,a,b,x,a,b,x,a,b,x,b];
+    let p = c.preparar_indice_l1(base);
+    comparar_perfil(p,base,a,1,2,15);
+    comparar_perfil(p,base,a,16,0,0);
+    comparar_perfil(p,base,z,1,0,0);
+    comparar_perfil(p,base,w,1,0,0);
+    calibrar_l1(p,[a,b],1);
+    comparar_perfil(p,base,a,1,2,15);
+    let ampla = [a,b,x,a,b,x,a,b,x,a,b,x,a,b,x,w];
+    let r = c.preparar_indice_l1(ampla);
+    calibrar_l1(r,[a,b],1);
+    comparar_perfil(r,ampla,a,1,0,0);
+    let pequena = [a,b,x,a,b,x,a,b,x,a,b,x,a,b,x];
+    comparar_perfil(c.preparar_indice_l1(pequena),pequena,a,1,0,0);
+    // A primeira metade empata exatamente com o corte. O ID anterior vence.
+    let e = constante_poda(1);
+    let f: Lista[Inteiro] = [];
+    para i em intervalo(0,32) {
+        se i<16 { lista_adicionar(f,2); } senao { lista_adicionar(f,0); }
+    }
+    let empates = [e,f,e,f,e,f,e,f,e,f,e,f,e,f,e,f];
+    comparar_perfil(c.preparar_indice_l1(empates),empates,x,1,1,8);
+    imprimir("AXIA-OK");
+}
