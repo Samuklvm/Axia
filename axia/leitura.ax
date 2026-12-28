@@ -123,6 +123,7 @@ fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     se t == "CortexQ16" { retorne "C"; }
     se t == "BlocosL1" { retorne "D"; }
     se t == "FluxoL1" { retorne "W"; }
+    se t == "CacheL1" { retorne "H"; }
     se t == "RegioesL1" { retorne "G"; }
     se t == "PlanoL1" { retorne "J"; }
     se t == "FiltroL1" { retorne "F"; }

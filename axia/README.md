@@ -1,10 +1,12 @@
-# Axia Core 0.18.0-dev
+# Axia Core 0.19.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+A 0.19 inclui [seleção automática do cache L1](matematica/README.md#seleção-automática-do-cache-l1). Aplique `preparar_cache_l1` uma vez ao plano e passe o objeto aos lotes seguintes. A sondagem tem um custo e pode errar sobre o interior do lote. Os IDs continuam exatos. Confira as [medições e os contraexemplos](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-101-cache/conclusao.md).
 
 A 0.18 oferece [busca L1 por regiões](matematica/README.md#busca-l1-por-regiões). Para consultas diferentes que preservam a ordem dos vizinhos, `RegioesL1` pode servir quatro respostas entre lotes. Para escolher a política, confira o custo sem reaproveitamento e o caso de seis chaves em que a política de retorno faz uma busca por pedido no [EXP-100](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-100-regioes/conclusao.md).
 
@@ -79,6 +81,8 @@ Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia 
 
 - `[plano_l1]` testa sete casos. Em `plano_us`, as rodadas 1 a 6 estimam o tempo total com uma medição de lote por método. A rodada 7 prepara outro plano e executa todos os lotes. Cada lote de 64 consultas verifica os 640 IDs de cada método. A amostra de calibração é separada da avaliação.
 - Em `plano_resumo`, leia horizonte em lotes, preparo, tempos unitários padrão e com plano, total projetado e fator projetado. Os últimos três campos são o ciclo padrão medido, o ciclo medido com preparo e o fator real. Os tempos estão em µs. Um fator menor que 1 indica perda. Essa seção tem seis rodadas fixas mais o ciclo real e não faz parte das 69 séries de estabilidade.
+
+- Em `[regioes_l1]`, a quarta via usa `CacheL1`. Compare o primeiro número de `cache_resumo` ao primeiro de `regiao_resumo` para o mesmo caso. Ambos incluem o preparo do plano. Os dois números seguintes de `cache_resumo` contam buscas e lotes na via regional. Confira a escolha em `cache_us` e a validação de 107.520 IDs em `cache_validacao`.
 
 - `[regioes_l1]` testa sete perfis de 24 lotes. Os cinco números de `regiao_resumo` após o nome são os tempos totais em µs do plano, de LRU e da política de retorno, seguidos das buscas efetivas de cada cache. Os tempos incluem os preparos específicos. Os quatro resultados guardados podem permanecer entre lotes. Compare `retorno`, `parcial` e `interior`. O rodízio `cinco` ultrapassa a capacidade em uma chave.
 

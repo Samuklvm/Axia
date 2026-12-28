@@ -39,6 +39,7 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/plano_l1.ax", embutir_ax("rt/plano_l1.ax"));
     lex(e, m, "rt/fluxo_l1.ax", embutir_ax("rt/fluxo_l1.ax"));
     lex(e, m, "rt/regioes_l1.ax", embutir_ax("rt/regioes_l1.ax"));
+    lex(e, m, "rt/cache_l1.ax", embutir_ax("rt/cache_l1.ax"));
     lex(e, m, "rt/pares.ax", embutir_ax("rt/pares.ax"));
     lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
@@ -100,7 +101,7 @@ fn principais() -> Unit {
     let cmd: Texto = lista_obter(args, 0);
     se cmd == "help" || cmd == "--help" { uso(); retorne; }
     se cmd == "version" || cmd == "--version" {
-        imprimir("Axia Core 0.18.0-dev", plataforma_ax());
+        imprimir("Axia Core 0.19.0-dev", plataforma_ax());
         retorne;
     }
     se cmd != "check" && cmd != "audit" && cmd != "build" { falhar("comando invalido, use axia help"); }

@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.19.0-dev
+
+O novo [CacheL1](../axia/matematica/README.md#seleção-automática-do-cache-l1) pode escolher entre o plano direto e o cache de quatro regiões em cada lote. Em um índice grande, a preparação começa com oito vetores. O Core só usa uma resposta depois de confirmar a projeção com os limites de todo o índice. Um lote com menos de um acerto a cada oito consultas suspende a via regional por até três lotes.
+
+O [EXP-101](../experimentos/EXP-101-cache/conclusao.md) mede quatro opções com as mesmas consultas e testa dois casos que enganam a seleção. A bancada registra a escolha, a preparação, os acertos indiretos por diferença de buscas e a pausa. A comparação com a versão anterior inclui os controles históricos.
+
 ## Axia Core 0.18.0-dev
 
 O novo tipo [RegioesL1](../axia/matematica/README.md#busca-l1-por-regiões) guarda os IDs dos vizinhos quando várias consultas têm a mesma projeção na caixa do índice. Cada instância mantém quatro respostas e a chave da última expulsão. As duas opções de substituição usam a mesma quantidade de memória.

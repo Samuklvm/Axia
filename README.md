@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.19.0-dev** pode decidir a cada lote se vale a pena procurar respostas em cache. O novo `CacheL1` examina as bordas do lote e só prepara a caixa completa de índices grandes quando detecta repetições. Se as respostas saem antes de serem usadas, a Axia suspende as tentativas por até três lotes. [Exemplo em Axia](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md)
+
 O **Axia Core 0.18.0-dev** reconhece consultas L1 diferentes que preservam a mesma ordem de vizinhos. O cache opcional guarda quatro respostas entre lotes. Em um rodízio de cinco regiões, a mudança de política reduziu as buscas de 1.536 para 388. No teste de retorno em Windows e Linux x64, o cache com proteção reduziu o tempo de 59,85% a 63,18% frente ao plano fixo. Sem acertos, custou de 25,99% a 28,06% a mais nesses dois sistemas. Os relatórios dos oito processos de cada plataforma ficam disponíveis nos artefatos da CI. [Exemplo em Axia](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
 
 O **Axia Core 0.17.0-dev** conta quantas linhas os blocos podem descartar antes de classificar os vizinhos. Quando uma estratégia volta a funcionar, o fluxo pode confirmar a retomada em 16 buscas de teste. Se a evidência for insuficiente, ele faz a comparação completa. A bancada cobre agora 224 lotes e 143.360 IDs por método. [Como usar](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
@@ -184,6 +186,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-101`** | Core `0.19.0-dev` | Seleção automática do cache L1 | Preparação sob demanda, pausa por falta de acertos e ensaios com amostras enganosas. | [Método](experimentos/EXP-101-cache/README.md) |
 | **`EXP-100`** | Core `0.18.0-dev` | Reuso de vizinhos por região | Projeção exata, cache de quatro respostas e comparação com o ótimo em sequências finitas. | [Método](experimentos/EXP-100-regioes/README.md) |
 | **`EXP-099`** | Core `0.17.0-dev` | Retomada da busca por blocos | Sondagem sem ranking, comparação curta, retorno parcial e um limite de consultas em família finita. | [Método](experimentos/EXP-099-retomada/README.md) |
 | **`EXP-098`** | Core `0.16.0-dev` | Adaptação da busca L1 entre lotes | Mudança de perfil, retomada, custos de decisão e verificação de 168 lotes. | [Método](experimentos/EXP-098-fluxo/README.md) |

@@ -1,0 +1,47 @@
+// Mudar o tamanho do lote, a geometria e a ordem sem substituir o cache.
+fn entrada(i: Inteiro, fase: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut x = ((i+3)*(j+5)*127+i*11)%991-495;
+        se fase==1 || fase==2 || (fase==3 && i>=6 && i<58) {
+            x = 2147483647-i;
+            se fase==2 && j==i%5 { x = -2147483648+i; }
+        }
+        se fase==4 || (fase==5 && (i<6 || i>=58)) {
+            x = 2000+i;
+            se fase==5 && j==i%5 { x = -2000-i; }
+        }
+        se fase==6 { x = 0; }
+        lista_adicionar(v,x);
+    }
+    retorne v;
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    para n em [1,7,8,9,17,32,33,65,129] {
+        let base: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,n) { lista_adicionar(base,entrada(i-i%2,0)); }
+        let p = c.preparar_indice_l1(base);
+        para k em [1,(n+1)/2,n] {
+            let d = preparar_plano_l1(p,[lista_obter(base,0)],k,24);
+            let h = preparar_cache_l1(d);
+            let area = intervalo(0,trabalho_l1(k));
+            para fase em [0,1,2,3,4,5,6,1] {
+                para m em [1,11,12,13,64] {
+                    let qs: Lista[Lista[Inteiro]] = [];
+                    para i em intervalo(0,m) { lista_adicionar(qs,entrada(i,fase)); }
+                    let ids = intervalo(0,m*k);
+                    let buscas = topk_l1_lote_em(qs,h,k,ids,area);
+                    let perfil = perfil_cache_l1(h);
+                    imprimir(n,k,fase,m,lista_obter(perfil,2),buscas,lista_obter(perfil,6));
+                    para i em intervalo(0,m) {
+                        mut linha = "";
+                        para j em intervalo(0,k) { linha = linha+" "+texto(lista_obter(ids,i*k+j)); }
+                        imprimir(linha);
+                    }
+                }
+            }
+        }
+    }
+}

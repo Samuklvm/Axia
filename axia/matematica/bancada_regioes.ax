@@ -31,6 +31,7 @@ fn medir_regioes(p: IndiceL1, base: Lista[Lista[Inteiro]], nome: Texto, inversa:
     let x = intervalo(0,640);
     let y = intervalo(0,640);
     let z = intervalo(0,640);
+    let w = intervalo(0,640);
     let area = intervalo(0,trabalho_l1(10));
     let a = sistema.microssegundos();
     let d = preparar_plano_l1(p,cal,k=10,lotes=24);
@@ -39,7 +40,9 @@ fn medir_regioes(p: IndiceL1, base: Lista[Lista[Inteiro]], nome: Texto, inversa:
     let c = sistema.microssegundos();
     let segundo = preparar_regioes_l1(d,!inversa);
     let fim = sistema.microssegundos();
-    afirmar(a>=0 && b>=a && c>=b && fim>=c,"relogio das regioes");
+    let h = preparar_cache_l1(d);
+    let pronto = sistema.microssegundos();
+    afirmar(a>=0 && b>=a && c>=b && fim>=c && pronto>=fim,"relogio das regioes");
     mut lru = primeiro;
     mut eco = segundo;
     mut pl = c-b;
@@ -48,40 +51,56 @@ fn medir_regioes(p: IndiceL1, base: Lista[Lista[Inteiro]], nome: Texto, inversa:
     let pf = b-a;
     let inicial = perfil_plano_l1(d);
     mut rel = "regiao_inicio "+nome+" "+texto(lista_obter(inicial,0))+" "+texto(pf)+" "+texto(pl)+" "+texto(pe)+"\n";
+    rel = rel+"cache_inicio "+nome+" "+texto(pronto-fim)+"\n";
+    mut automatico = pf+(pronto-fim);
+    mut na = 0;
+    mut ativos = 0;
     mut fixo = pf;
     mut normal = pf+pl;
     mut novo = pf+pe;
     mut nl = 0;
     mut ne = 0;
-    let ordens = [0,1,2,1,0,2];
+    // Seis permutacoes dos tres restantes para cada uma das quatro vias iniciais.
+    let ordens = [0,1,2,3,0,2,3,1,0,3,1,2,0,3,2,1,0,2,1,3,0,1,3,2];
     para r em intervalo(1,25) {
         let qs = perguntas_regioes(base,nome,r);
-        let ordem = lista_obter(ordens,(r-1)%6);
-        mut passo = 1;
-        se (r-1)%6>=3 { passo = 2; }
+        let deslocamento = (r-1)%4;
+        let ordem = 4*((r-1)/4);
+        mut ta = 0;
+        mut ba = 0;
         mut tf = 0;
         mut tl = 0;
         mut te = 0;
         mut bl = 0;
         mut be = 0;
-        para i em intervalo(0,3) {
-            let op = (ordem+passo*i)%3;
+        para i em intervalo(0,4) {
+            let op = (deslocamento+lista_obter(ordens,ordem+i))%4;
             let t = sistema.microssegundos();
             mut n = 0;
             se op==0 { n = topk_l1_lote_em(qs,d,10,x,area); }
             senao se op==1 { n = topk_l1_lote_em(qs,lru,10,y,area); }
-            senao { n = topk_l1_lote_em(qs,eco,10,z,area); }
+            senao se op==2 { n = topk_l1_lote_em(qs,eco,10,z,area); }
+            senao { n = topk_l1_lote_em(qs,h,10,w,area); }
             let u = sistema.microssegundos();
             afirmar(t>=0 && u>=t,"tempo de regiao");
             se op==0 { tf = u-t; afirmar(n==64,"consulta repetida"); }
             senao se op==1 { tl = u-t; bl = n; }
-            senao { te = u-t; be = n; }
+            senao se op==2 { te = u-t; be = n; }
+            senao { ta = u-t; ba = n; }
         }
-        afirmar(x==y && x==z,"ordem regional");
+        afirmar(x==y && x==z && x==w,"ordem regional");
         para i em intervalo(0,64) {
             let ref = referencia_l1_bruta(lista_obter(qs,i),base,10);
             para j em intervalo(0,10) { afirmar(lista_obter(x,10*i+j)==lista_obter(ref,j),"ID regional"); }
         }
+        automatico = automatico+ta;
+        na = na+ba;
+        let vh = perfil_cache_l1(h);
+        afirmar(ba==lista_obter(vh,4),"buscas automaticas");
+        ativos = ativos+lista_obter(vh,2);
+        rel = rel+"cache_us "+nome+" "+texto(r)+" "+texto(ta);
+        para valor em vh { rel = rel+" "+texto(valor); }
+        rel = rel+"\n";
         fixo = fixo+tf;
         normal = normal+tl;
         novo = novo+te;
@@ -96,6 +115,7 @@ fn medir_regioes(p: IndiceL1, base: Lista[Lista[Inteiro]], nome: Texto, inversa:
         rel = rel+"\n";
     }
     afirmar(inicial==perfil_plano_l1(d),"alterou o plano");
+    rel = rel+"cache_resumo "+nome+" "+texto(automatico)+" "+texto(na)+" "+texto(ativos)+"\n";
     retorne rel+"regiao_resumo "+nome+" "+texto(fixo)+" "+texto(normal)+" "+texto(novo)+" "+texto(nl)+" "+texto(ne)+"\n";
 }
 fn comparar_regioes(c: CortexQ16) -> Texto {
@@ -105,6 +125,9 @@ fn comparar_regioes(c: CortexQ16) -> Texto {
     }
     let p = c.preparar_indice_l1(base);
     mut rel = "\n[regioes_l1] 24 lotes | 64 consultas | k=10 | 4 vagas | us\n"
+        +"cache_inicio base extra_automatico\n"
+        +"cache_us base lote tempo bytes completa via pontos buscas vagas pausa\n"
+        +"cache_resumo base total_us buscas lotes_cache\n"
         +"regiao_inicio base modo preparo_plano extra_lru extra_eco\n"
         +"regiao_us base lote fixo lru eco bytes_lru vagas_lru acertos_lru buscas_lru trocas_lru desvios_lru bytes_eco vagas_eco acertos_eco buscas_eco trocas_eco desvios_eco\n"
         +"regiao_resumo base fixo_total_us lru_total_us eco_total_us buscas_lru buscas_eco\n";
@@ -115,5 +138,5 @@ fn comparar_regioes(c: CortexQ16) -> Texto {
     }
     let rec = restaurar_indice_l1(p);
     para i em intervalo(0,2048) { afirmar(lista_obter(base,i)==lista_obter(rec,i),"indice das regioes"); }
-    retorne rel+"regiao_validacao OK | 107520 IDs por metodo | 168 lotes\n";
+    retorne rel+"cache_validacao OK | 107520 IDs | 168 lotes\nregiao_validacao OK | 107520 IDs por metodo | 168 lotes\n";
 }

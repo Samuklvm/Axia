@@ -1,0 +1,90 @@
+// Cache opcional. 0..87 plano privado, 88 regioes, 96 caixa completa,
+// 104 via, 112 repeticoes da sonda, 120 buscas. 128 pausa, 136 pontuacao da falha.
+// A partir de 144,
+// doze pares (indice da consulta, projecao). Nenhum ponteiro para o lote.
+fn __preparar_cache_l1(d: Inteiro) -> Inteiro {
+    let h = __alocar(1776);
+    __copy(h,d,80);
+    para j em intervalo(10,18) { __st(h+8*j,0); }
+    let r = __reservar_regioes_l1(d,verdadeiro);
+    __st(h+88,r);
+    let n = __ld(__ld(d)+8);
+    se n<=8 { __caixa_l1(r,n); __st(h+96,1); }
+    senao { __caixa_l1(r,8); }
+    retorne h;
+}
+
+// Para caixas A contida em B, projetar em B e depois em A equivale
+// a projetar em A. Diferencas na caixa interior eliminam candidatos.
+// Uma igualdade na amostra nunca permite ler uma resposta.
+fn __sondar_cache_l1(qs: Inteiro, h: Inteiro) -> Inteiro {
+    let n = __ld(qs);
+    se n<12 { retorne 0; }
+    let r = __ld(h+88);
+    let perguntas = __ld(qs+16);
+    let inicio = h+144;
+    mut pontos = 0;
+    para i em intervalo(0,12) {
+        mut pos = i;
+        se i>=6 { pos = n-12+i; }
+        let q = __ld(__ld(perguntas+8*pos)+16);
+        __projetar_regiao_l1(r,q);
+        let atual = inicio+136*i;
+        mut j = atual;
+        enquanto j>inicio {
+            j = j-136;
+            se __same(j+8,r+432,128)!=0 {
+                // O plano direto ja reaproveita consultas identicas.
+                let anterior = __ld(__ld(perguntas+8*__ld(j))+16);
+                se __same(q,anterior,256)==0 { pontos = pontos+1; }
+                j = inicio;
+            }
+        }
+        __st(atual,pos);
+        __copy(atual+8,r+432,128);
+    }
+    retorne pontos;
+}
+
+fn __lote_cache_l1(qs: Inteiro, h: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let marca = __cursor();
+    se k!=__ld(h+8) { __erro(__ptr("k diferente do plano L1")); }
+    __validar_lote_l1(qs,__ld(h),k,ids,area);
+    let r = __ld(h+88);
+    mut pontos = __sondar_cache_l1(qs,h);
+    se pontos>=4 && __ld(h+96)==0 {
+        // Completar uma unica vez. Repetir a sonda sem as falsas colisoes.
+        __caixa_l1(r,__ld(__ld(h)+8));
+        __st(h+96,1);
+        pontos = __sondar_cache_l1(qs,h);
+    }
+    __st(h+112,pontos);
+    mut buscas = 0;
+    let pausa = __ld(h+128);
+    se pontos>=4 && (pausa==0 || pontos>__ld(h+136)) {
+        __st(h+104,1);
+        buscas = __executar_regioes_l1(qs,r,k,ids,area);
+        __st(h+128,0);
+        // Uma projecao repetida pode ter sido expulsa antes de voltar.
+        se 8*(__ld(qs)-buscas)<__ld(qs) {
+            __st(h+128,3);
+            __st(h+136,pontos);
+        }
+    } senao {
+        se pausa>0 && __ld(qs)>0 { __st(h+128,pausa-1); }
+        __st(h+104,0);
+        buscas = __executar_plano_l1(qs,h,k,ids,area);
+    }
+    __st(h+120,buscas);
+    se __cursor()!=marca { __erro(__ptr("alocacao no lote de cache")); }
+    retorne buscas;
+}
+
+fn __perfil_cache_l1(h: Inteiro) -> Inteiro {
+    let v = __lista();
+    __adicionar(v,2976+32*__ld(h+8));
+    para j em intervalo(12,16) { __adicionar(v,__ld(h+8*j)); }
+    __adicionar(v,__ld(__ld(h+88)+120));
+    __adicionar(v,__ld(h+128));
+    retorne v;
+}

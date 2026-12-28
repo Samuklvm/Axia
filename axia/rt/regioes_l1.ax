@@ -4,6 +4,11 @@
 // Minimos 176, maximos 304, projecao 432, ultima chave expulsa 560 (sem IDs).
 // A partir de 688, cada entrada guarda 32 i32 e k IDs de 64 bits.
 fn __preparar_regioes_l1(d: Inteiro, retorno: Booleano) -> Inteiro {
+    let r = __reservar_regioes_l1(d,retorno);
+    __caixa_l1(r,__ld(__ld(d)+8));
+    retorne r;
+}
+fn __reservar_regioes_l1(d: Inteiro, retorno: Booleano) -> Inteiro {
     let passo = 128+8*__ld(d+8);
     let r = __alocar(688+4*passo);
     __copy(r,d,80);
@@ -11,13 +16,19 @@ fn __preparar_regioes_l1(d: Inteiro, retorno: Booleano) -> Inteiro {
     para j em intervalo(0,4) { __st(r+88+8*j,r+688+j*passo); }
     para i em intervalo(15,22) { __st(r+8*i,0); }
     se retorno { __st(r+128,1); }
-    let p = __ld(d);
+    retorne r;
+}
+// Com n vetores unicos, a caixa e exata. Com menos, serve apenas de sonda.
+fn __caixa_l1(r: Inteiro, n: Inteiro) {
+    let p = __ld(r);
+    let total = __ld(p+8);
     let dados = __ld(p+16);
     __copy(r+176,dados,128);
     __copy(r+304,dados,128);
-    // Os vetores unicos cobrem a mesma caixa de todas as linhas.
-    para i em intervalo(1,__ld(p+8)) {
-        let x = dados+128*i;
+    para i em intervalo(1,n) {
+        mut pos = i;
+        se n<total { pos = i*(total-1)/(n-1); }
+        let x = dados+128*pos;
         para j em intervalo(0,32) {
             let a = r+176+4*j;
             let v = __s32(x+4*j);
@@ -25,7 +36,6 @@ fn __preparar_regioes_l1(d: Inteiro, retorno: Booleano) -> Inteiro {
             senao se v>__s32(a+128) { __w32(a+128,v); }
         }
     }
-    retorne r;
 }
 
 fn __projetar_regiao_l1(r: Inteiro, q: Inteiro) {
@@ -75,10 +85,13 @@ fn __entrada_regiao_l1(r: Inteiro) -> Inteiro {
 }
 
 fn __lote_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
-    let marca = __cursor();
     se k!=__ld(r+8) { __erro(__ptr("k diferente do plano L1")); }
+    __validar_lote_l1(qs,__ld(r),k,ids,area);
+    retorne __executar_regioes_l1(qs,r,k,ids,area);
+}
+fn __executar_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let marca = __cursor();
     let p = __ld(r);
-    __validar_lote_l1(qs,p,k,ids,area);
     para j em intervalo(18,22) { __st(r+8*j,0); }
     let modo = __ld(r+24);
     let aux = __ld(r+16);

@@ -1,0 +1,2 @@
+fn ler(r: RegioesL1) -> Lista[Inteiro] { retorne perfil_cache_l1(r); }
+fn principais() {}

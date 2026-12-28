@@ -108,6 +108,9 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
+    se nome == "preparar_cache_l1" && args == "J" { rt(e,m,"__preparar_cache_l1"); retorne "H"; }
+    se nome == "perfil_cache_l1" && args == "H" { rt(e,m,"__perfil_cache_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NHiII" { rt(e,m,"__lote_cache_l1"); retorne "i"; }
     se nome == "preparar_regioes_l1" && args == "Jb" { rt(e,m,"__preparar_regioes_l1"); retorne "G"; }
     se nome == "perfil_regioes_l1" && args == "G" { rt(e,m,"__perfil_regioes_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NGiII" { rt(e,m,"__lote_regioes_l1"); retorne "i"; }
