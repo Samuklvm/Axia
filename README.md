@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.18.0-dev** reconhece consultas L1 diferentes que preservam a mesma ordem de vizinhos. O cache opcional guarda quatro respostas entre lotes. Em um rodízio de cinco regiões, a mudança de política reduziu as buscas de 1.536 para 388. Sem reaproveitamento, calcular e comparar as chaves tem custo. [Exemplo em Axia](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
+
 O **Axia Core 0.17.0-dev** conta quantas linhas os blocos podem descartar antes de classificar os vizinhos. Quando uma estratégia volta a funcionar, o fluxo pode confirmar a retomada em 16 buscas de teste. Se a evidência for insuficiente, ele faz a comparação completa. A bancada cobre agora 224 lotes e 143.360 IDs por método. [Como usar](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
 
 O **Axia Core 0.16.0-dev** aprende com os lotes de consultas já respondidos. Se o perfil muda, o novo `FluxoL1` pode suspender uma estratégia, testar outra e retomar a anterior. O plano original permanece disponível. O experimento compara os dois métodos em sete cenários, inclusive quando reaprender custa mais tempo do que manter o plano. [Exemplo em Axia](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
@@ -182,6 +184,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-100`** | Core `0.18.0-dev` | Reuso de vizinhos por região | Projeção exata, cache de quatro respostas e comparação com o ótimo em sequências finitas. | [Método](experimentos/EXP-100-regioes/README.md) |
 | **`EXP-099`** | Core `0.17.0-dev` | Retomada da busca por blocos | Sondagem sem ranking, comparação curta, retorno parcial e um limite de consultas em família finita. | [Método](experimentos/EXP-099-retomada/README.md) |
 | **`EXP-098`** | Core `0.16.0-dev` | Adaptação da busca L1 entre lotes | Mudança de perfil, retomada, custos de decisão e verificação de 168 lotes. | [Método](experimentos/EXP-098-fluxo/README.md) |
 | **`EXP-097`** | Core `0.15.0-dev` | Seleção local de busca L1 | Amostra separada, custo da decisão, ciclos completos e mudança do perfil de consultas. | [Método](experimentos/EXP-097-plano/README.md) |

@@ -1,0 +1,39 @@
+// O primeiro simbolo e 0. Cada simbolo novo recebe o menor numero livre.
+// Todas as sequencias de comprimento oito com no maximo cinco chaves,
+// a menos de renomeacao, passam pelas duas implementacoes reais.
+fn percorrer(d: PlanoL1, prefixo: Lista[Lista[Inteiro]], chaves: Lista[Lista[Inteiro]], usadas: Inteiro, codigo: Inteiro) {
+    se lista_tamanho(prefixo)==8 {
+        let l = preparar_regioes_l1(d,falso);
+        let e = preparar_regioes_l1(d,verdadeiro);
+        let ids = intervalo(0,8);
+        let alt = intervalo(0,8);
+        let area = intervalo(0,trabalho_l1(1));
+        let a = topk_l1_lote_em(prefixo,l,1,ids,area);
+        let b = topk_l1_lote_em(prefixo,e,1,alt,area);
+        afirmar(ids==alt,"politicas");
+        para j em intervalo(0,8) {
+            afirmar(lista_obter(ids,j)==lista_obter(lista_obter(prefixo,j),0),"vizinho");
+        }
+        imprimir(codigo,a,b);
+        retorne;
+    }
+    mut limite = usadas+1;
+    se limite>5 { limite = 5; }
+    para i em intervalo(0,limite) {
+        let nova: Lista[Lista[Inteiro]] = [];
+        para linha em prefixo { lista_adicionar(nova,linha); }
+        lista_adicionar(nova,lista_obter(chaves,i));
+        mut n = usadas;
+        se i==usadas { n = n+1; }
+        percorrer(d,nova,chaves,n,codigo*10+i);
+    }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,5) { lista_adicionar(base,intervalo(i,i+32)); }
+    let p = c.preparar_indice_l1(base);
+    let d = preparar_plano_l1(p,base,1,1);
+    let vazio: Lista[Lista[Inteiro]] = [];
+    percorrer(d,vazio,base,0,0);
+}

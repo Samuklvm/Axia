@@ -1,0 +1,116 @@
+// Quatro respostas privadas por plano, ordenadas da mais recente a mais antiga.
+// 0..79 copia do plano. 80 chaves distintas desde o ultimo desvio (ate 4). 88..119 ponteiros das entradas. 120 ocupacao,
+// 128 politica, 136 chave expulsa valida. 144..175 contadores do lote.
+// Minimos 176, maximos 304, projecao 432, ultima chave expulsa 560 (sem IDs).
+// A partir de 688, cada entrada guarda 32 i32 e k IDs de 64 bits.
+fn __preparar_regioes_l1(d: Inteiro, retorno: Booleano) -> Inteiro {
+    let passo = 128+8*__ld(d+8);
+    let r = __alocar(688+4*passo);
+    __copy(r,d,80);
+    __st(r+80,0);
+    para j em intervalo(0,4) { __st(r+88+8*j,r+688+j*passo); }
+    para i em intervalo(15,22) { __st(r+8*i,0); }
+    se retorno { __st(r+128,1); }
+    let p = __ld(d);
+    let dados = __ld(p+16);
+    __copy(r+176,dados,128);
+    __copy(r+304,dados,128);
+    // Os vetores unicos cobrem a mesma caixa de todas as linhas.
+    para i em intervalo(1,__ld(p+8)) {
+        let x = dados+128*i;
+        para j em intervalo(0,32) {
+            let a = r+176+4*j;
+            let v = __s32(x+4*j);
+            se v<__s32(a) { __w32(a,v); }
+            senao se v>__s32(a+128) { __w32(a+128,v); }
+        }
+    }
+    retorne r;
+}
+
+fn __projetar_regiao_l1(r: Inteiro, q: Inteiro) {
+    // d(q,x) = d(q,proj(q)) + d(proj(q),x) para cada x do indice.
+    para j em intervalo(0,32) {
+        let a = r+176+4*j;
+        mut v = __ld(q+8*j);
+        se v<__s32(a) { v = __s32(a); }
+        senao se v>__s32(a+128) { v = __s32(a+128); }
+        __w32(a+256,v);
+    }
+}
+
+fn __entrada_regiao_l1(r: Inteiro) -> Inteiro {
+    let fila = r+88;
+    let n = __ld(r+120);
+    mut j = 0;
+    enquanto j<n && __same(__ld(fila+8*j),r+432,128)==0 { j = j+1; }
+    // Ate quatro chaves distintas, elas ocupam o prefixo mais recente da fila.
+    // Repetir uma delas nao libera outro descarte da entrada mais recente.
+    let vistas = __ld(r+80);
+    se j>=vistas && vistas<4 { __st(r+80,vistas+1); }
+    let falta = j==n;
+    se falta {
+        __st(r+152,__ld(r+152)+1);
+        se n<4 { __st(r+120,n+1); }
+        senao {
+            j = 3;
+            se vistas==4 && __ld(r+128)!=0 && __ld(r+136)!=0 && __same(r+560,r+432,128)!=0 {
+                j = 0;
+                __st(r+80,1);
+                __st(r+168,__ld(r+168)+1);
+            }
+            __copy(r+560,__ld(fila+8*j),128);
+            __st(r+136,1);
+            __st(r+160,__ld(r+160)+1);
+        }
+    } senao { __st(r+144,__ld(r+144)+1); }
+    let e = __ld(fila+8*j);
+    enquanto j>0 {
+        __st(fila+8*j,__ld(fila+8*j-8));
+        j = j-1;
+    }
+    __st(fila,e);
+    se falta { __copy(e,r+432,128); }
+    retorne e+128;
+}
+
+fn __lote_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let marca = __cursor();
+    se k!=__ld(r+8) { __erro(__ptr("k diferente do plano L1")); }
+    let p = __ld(r);
+    __validar_lote_l1(qs,p,k,ids,area);
+    para j em intervalo(18,22) { __st(r+8*j,0); }
+    let modo = __ld(r+24);
+    let aux = __ld(r+16);
+    let via = __plano_l1(p);
+    let dist = __ld(area+16);
+    mut sem_corte = 0;
+    para i em intervalo(0,__ld(qs)) {
+        let q = __ld(__ld(__ld(qs+16)+8*i)+16);
+        let linha = __ld(ids+16)+i*k*8;
+        let antes = __ld(r+152);
+        __projetar_regiao_l1(r,q);
+        let saida = __entrada_regiao_l1(r);
+        se __ld(r+152)!=antes {
+            // Na falta, calcular na consulta original. O recuo conta so buscas.
+            se modo==0 || sem_corte>=3 { __buscar_l1(q,p,k,via,saida,dist); }
+            senao {
+                mut cortes = 0;
+                se modo==3 { cortes = __buscar_filtro_l1(q,aux,k,saida,dist); }
+                senao { cortes = __buscar_blocos_l1(q,aux,k,saida,dist); }
+                se cortes<=0 { sem_corte = sem_corte+1; }
+                senao { sem_corte = 0; }
+            }
+        }
+        __copy(linha,saida,k*8);
+    }
+    se __cursor()!=marca { __erro(__ptr("alocacao no lote por regioes")); }
+    retorne __ld(r+152);
+}
+fn __perfil_regioes_l1(r: Inteiro) -> Inteiro {
+    let v = __lista();
+    __adicionar(v,1200+32*__ld(r+8));
+    __adicionar(v,__ld(r+120));
+    para j em intervalo(18,22) { __adicionar(v,__ld(r+8*j)); }
+    retorne v;
+}

@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-100 · Reuso exato de classificações L1 e políticas de substituição](EXP-100-regioes/README.md)
+
 [EXP-099 · Custo de confirmar a retomada da busca L1](EXP-099-retomada/README.md)
 
 [EXP-098 · Adaptação da busca L1 entre lotes](EXP-098-fluxo/README.md)

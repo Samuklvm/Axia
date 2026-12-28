@@ -1,0 +1,27 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let v = intervalo(0,32);
+    let w = intervalo(10,42);
+    let base = [v,w,v,w];
+    let p = c.preparar_indice_l1(base);
+    let d = preparar_plano_l1(p,[v],k=3,lotes=1);
+    let r: RegioesL1 = preparar_regioes_l1(d,verdadeiro);
+    let outro = preparar_regioes_l1(d,falso);
+    let a = intervalo(-2147483648,-2147483616);
+    let b = intervalo(2147483616,2147483648);
+    let area = intervalo(0,trabalho_l1(3));
+    let ids = intervalo(0,15);
+    afirmar(topk_l1_lote_em([a,v,b,w,intervalo(5,37)],r,3,ids,area)==3,"faces e interior");
+    afirmar(ids==[0,2,1,0,2,1,1,3,0,1,3,0,0,1,2],"empates e extremos");
+    afirmar(perfil_regioes_l1(r)==[1296,3,2,3,0,0],"perfil");
+    afirmar(perfil_regioes_l1(outro)==[1296,0,0,0,0,0],"isolamento");
+    let vazio: Lista[Lista[Inteiro]] = [];
+    afirmar(topk_l1_lote_em(vazio,r,3,intervalo(0,0),area)==0,"vazio");
+    afirmar(perfil_regioes_l1(r)==[1296,3,0,0,0,0],"preservar entradas");
+    let novos = intervalo(0,6);
+    afirmar(topk_l1_lote_em([b,a],r,3,novos,area)==0 && novos==[1,3,0,0,2,1],"outro lote");
+    afirmar(topk_l1_lote_em([b,a],outro,3,novos,area)==2,"segundo cache");
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,4) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"indice"); }
+    imprimir("AXIA-OK");
+}

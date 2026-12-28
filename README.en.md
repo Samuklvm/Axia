@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.18.0-dev** can reuse an exact L1 ranking across distinct queries. An optional four-entry cache keeps answers across batches. Changing its eviction policy cut searches from 1,536 to 388 in a five-region cycle. Building and checking keys costs time when no answers can be reused. [Axia example](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
+
 **Core 0.17.0-dev** can count rows excluded by L1 blocks before ranking any neighbors. When a strategy becomes useful again, the stream can confirm it with 16 trial searches. Ambiguous results trigger the full comparison. The benchmark now checks 143,360 IDs per method across 224 batches. [Axia example](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
 
 **Core 0.16.0-dev** learns from completed query batches. When the workload changes, `FluxoL1` can suspend a search strategy, time an alternative and resume a previous strategy. The original plan stays available. Seven scenarios measure where adaptation helps and where the fixed plan wins. [Axia example](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
