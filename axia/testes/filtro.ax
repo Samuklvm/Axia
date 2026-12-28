@@ -1,0 +1,59 @@
+fn extremo_filtro(x: Inteiro) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para i em intervalo(0,32) { lista_adicionar(v,x); }
+    retorne v;
+}
+fn testar_filtro(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]]) {
+    let p = c.preparar_indice_l1(base);
+    let f: FiltroL1 = preparar_filtro_l1(p);
+    let b = preparar_blocos_l1(p);
+    let n = lista_tamanho(base);
+    para k em [1,10,32,n] {
+        let ids = intervalo(0,lista_tamanho(qs)*k);
+        let area = intervalo(0,trabalho_l1(k));
+        let total = topk_l1_lote_em(qs,f,k,ids,area);
+        mut i = 0;
+        para q em qs {
+            let ref = referencia_l1_bruta(q,base,k);
+            let v = perfil_filtro_l1(q,f,k);
+            afirmar(topk_l1_filtrado(q,f,k)==ref,"busca filtrada");
+            afirmar(topk_l1_blocos(q,b,k)==ref,"busca por blocos");
+            afirmar(c.topk_l1_preparado(q,p,k)==ref,"indice original");
+            para j em intervalo(0,k) {
+                afirmar(lista_obter(v,j+3)==lista_obter(ref,j),"perfil");
+                afirmar(lista_obter(ids,i*k+j)==lista_obter(ref,j),"lote");
+            }
+            i = i+1;
+        }
+        afirmar(topk_l1_lote_em(qs,p,k,ids,area)==total,"reuso de respostas");
+    }
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,n) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"restauracao"); }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = extremo_filtro(-67108864);
+    let z = extremo_filtro(0);
+    let b = extremo_filtro(67108863);
+    let h = extremo_filtro(2147483647);
+    let l = extremo_filtro(-2147483648);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) { lista_adicionar(base,a); lista_adicionar(base,b); }
+    let p = c.preparar_indice_l1(base);
+    let f = preparar_filtro_l1(p);
+    afirmar(bytes_filtro_l1(f)==2112,"tamanho dos codigos");
+    afirmar(perfil_filtro_l1(a,f,k=1)==[524288,64,32,0],"distancia maxima");
+    afirmar(perfil_filtro_l1(h,f,1)==[0,0,0,1],"consulta ampla");
+    testar_filtro(c,base,[a,b,z,h,l,b]);
+    lista_adicionar(base,h);
+    lista_adicionar(base,l);
+    let g = preparar_filtro_l1(c.preparar_indice_l1(base));
+    afirmar(bytes_filtro_l1(g)==32 && perfil_filtro_l1(z,g,1)==[0,0,0,1],"base ampla");
+    testar_filtro(c,base,[l,a,h,b,z,b]);
+    let iguais: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) { lista_adicionar(iguais,z); }
+    let r = preparar_filtro_l1(c.preparar_indice_l1(iguais));
+    afirmar(perfil_filtro_l1(z,r,2)==[1,32,30,0,1],"empates exatos");
+    afirmar(topk_l1_filtrado(z,r,k=32)==intervalo(0,32),"todos os IDs");
+    imprimir("AXIA-OK");
+}

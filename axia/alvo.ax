@@ -187,6 +187,20 @@ fn emitir_poda_l1(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     instr(e,m,"49ffc24d39da0f8210feffff4c89f8415f415e415d415c5b","080500911f0109eb23f8ff54e0030daa");
 }
 
+// EXP-096. Fontes em experimentos/EXP-096-filtro/src/filtro-*.s.
+fn emitir_filtro_l1(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // Argumentos, passo e dois vetores de bytes da consulta.
+    instr(e,m,"5a41584159585f534154415541564157488b30488b5808f30f6f5020f30f6f58304c8d68404c8b1e4c8b76104531d24531ff49bce1ffffff1f000000","e20741f8e30741f8e40741f8e70741f8e10741f8e62c40a9e61c41ade7000191c90040f9cc0840f9c6600091080080d20d0080d20a0480d24a7d60d34a7d00d1");
+    // Distancia dos codigos e limite inferior com sinal.
+    instr(e,m,"f3410f6f4500f3410f6f4d10660ff6c2660ff6cb660fd4c1660f70c84e660fd4c1660f7ec04883e820480fafc34883c0204c39e00f8d8e010000","e004c1ac0074266e2174276e0028206e2068206e0038706e0000261e008000d1007c0b9b008000911f000aebca050054");
+    // Distancia exata nos originais i27.
+    instr(e,m,"428b44961848c1e0074c01f0660fefedf30f6f07f30f6f08660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4710f30f6f4810660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4720f30f6f4820660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4730f30f6f4830660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4740f30f6f4840660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4750f30f6f4850660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4760f30f6f4860660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8f30f6f4770f30f6f4870660ffac1660f6fc8660f72e11f660fefc1660ffac1660ffee8660f70c54e660ffec5660f70c8b1660ffec1660f7ec0","ce7868b88f1d0e8b04e4006f05e4006f200440ade20d40ad047ca24e257ca34e200441ade20d41ad047ca24e257ca34e200442ade20d42ad047ca24e257ca34e200443ade20d43ad047ca24e257ca34e8084a54e00b8b14e0000261e");
+    // Insercao estavel e contagem dos descartes.
+    instr(e,m,"4c39e073504c89d14c39c97204498d49ff4885c97424483b44caf8731df30f7e44caf8f3410f7e4cc8f8660fd604ca66410fd60cc848ffc9ebd7488904ca4d8914c8498d4a014c39c9720a4e8b64caf8eb0349ffc7","1f000aebc2020054850400d11f0104eb0531859a450100b4ae0400d14f786ef81f000febc200005470786ef84f7825f8707825f8e5030eaaf7ffff17407825f8687825f8850400d11f0105eb830000544a7865f802000014ad050091");
+    // Proxima linha e retorno.
+    instr(e,m,"4983c52049ffc24d39da0f8225feffff4c89f8415f415e415d415c5b","080500911f0109eb83f8ff54e0030daa");
+}
+
 // Somente os modulos internos de rt/ podem usar as primitivas abaixo.
 fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     let n: Inteiro = tamanho_texto(args);
@@ -200,6 +214,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
     senao se nome == "__cabe_i32x32" && args == "i" { emitir_validar32(e,m); }
     senao se nome == "__compactar_i32x32" && args == "ii" { emitir_compactar32(e,m); }
+    senao se nome == "__filtro32" && args == "iiiii" { emitir_filtro_l1(e,m); }
     senao se nome == "__poda32" && args == "iiiiii" { emitir_poda_l1(e,m); }
     senao se nome == "__distancia32" && args == "ii" { emitir_distancia32(e,m); }
     senao se nome == "__abs_dif" && args == "i" { instr(e,m,"584889c148f7d8480f48c1","e00741f81f0000f1005480da"); }

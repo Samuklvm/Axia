@@ -1,0 +1,110 @@
+fn tentativa_filtro(nome: Texto, p: IndiceL1, qs: Lista[Lista[Inteiro]], ref: Lista[Lista[Inteiro]], t: Lista[Lista[Inteiro]], vez: Inteiro) -> Texto {
+    let a = intervalo(0,640);
+    let b = intervalo(0,640);
+    let area = intervalo(0,trabalho_l1(10));
+    mut rel = "";
+    para r em intervalo(0,7) {
+        let par = r%2==0;
+        mut na = 0;
+        mut nb = 0;
+        let ini = sistema.microssegundos();
+        let dir = preparar_filtro_l1(p);
+        let x = sistema.microssegundos();
+        se par { na = topk_l1_lote_em(qs,p,10,a,area); }
+        senao { nb = topk_l1_lote_em(qs,dir,10,b,area); }
+        let y = sistema.microssegundos();
+        se par { nb = topk_l1_lote_em(qs,dir,10,b,area); }
+        senao { na = topk_l1_lote_em(qs,p,10,a,area); }
+        let z = sistema.microssegundos();
+        afirmar(ini>=0 && ini<=x && x<=y && y<=z,"relogio de filtro");
+        afirmar(na==64 && nb==64 && a==b,"lotes de filtro");
+        para i em intervalo(0,64) {
+            let v = lista_obter(ref,i);
+            para j em intervalo(0,10) {
+                afirmar(lista_obter(b,i*10+j)==lista_obter(v,j),"ID por bloco");
+            }
+        }
+        se r>0 {
+            mut padrao = y-x;
+            mut filtro = z-y;
+            se !par { padrao = z-y; filtro = y-x; }
+            lista_adicionar(lista_obter(t,0),x-ini);
+            lista_adicionar(lista_obter(t,1),padrao);
+            lista_adicionar(lista_obter(t,2),filtro);
+            rel = rel+"filtro_us "+nome+" "+texto(vez)+" "+texto(r)
+                +" "+texto(x-ini)+" "+texto(padrao)+" "+texto(filtro)+"\n";
+        }
+    }
+    retorne rel;
+}
+
+fn medir_filtro(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], nome: Texto, forcar: Booleano) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let dir = preparar_filtro_l1(p);
+    let ref = executar_l1(c,base,p,qs,falso);
+    mut passo = 0;
+    mut codigos = 0;
+    mut linhas = 0;
+    mut soma = 0;
+    para i em intervalo(0,64) {
+        let perfil = perfil_filtro_l1(lista_obter(qs,i),dir,k=10);
+        se i==0 { passo = lista_obter(perfil,0); }
+        afirmar(passo==lista_obter(perfil,0),"passo divergente");
+        codigos = codigos+lista_obter(perfil,1);
+        linhas = linhas+lista_obter(perfil,2);
+        para j em intervalo(0,10) {
+            let id = lista_obter(perfil,j+3);
+            afirmar(id==lista_obter(lista_obter(ref,i),j),"ID do perfil do filtro");
+            soma = soma+(j+1)*id;
+        }
+    }
+    let t = colunas(3);
+    let extra = colunas(3);
+    mut rel = tentativa_filtro(nome,p,qs,ref,t,1);
+    se repetir_grupo(t,forcar) { rel = rel+tentativa_filtro(nome,p,qs,ref,extra,2); }
+    let preparo = mediana(lista_obter(t,0)+lista_obter(extra,0));
+    let padrao = mediana(lista_obter(t,1)+lista_obter(extra,1));
+    let filtro = mediana(lista_obter(t,2)+lista_obter(extra,2));
+    rel = rel+"filtro_perfil "+nome+" "+texto(bytes_filtro_l1(dir))+" "+texto(passo)
+        +" "+texto(codigos)+" "+texto(linhas)+" "+texto(codigos-linhas)+" "+texto(soma)+"\n";
+    mut estados = "";
+    para j em intervalo(0,3) {
+        estados = estados+" "+estado_lote_l1(lista_obter(t,j),lista_obter(extra,j));
+    }
+    retorne rel+"filtro_resumo "+nome+" "+texto(6+lista_tamanho(lista_obter(extra,0)))
+        +" "+f3(preparo)+" "+f3(padrao)+" "+f3(filtro)+" "+razao(padrao,filtro)+estados+"\n";
+}
+
+// O mesmo lote do controle Q16 do EXP-095. O terceiro caso perturba
+// as consultas. No quarto, um extremo alarga o passo e causa colisoes.
+fn comparar_filtros(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]], forcar: Booleano) -> Texto {
+    let qs: Lista[Lista[Inteiro]] = [];
+    let ruido: Lista[Lista[Inteiro]] = [];
+    let perto: Lista[Lista[Inteiro]] = [];
+    let iguais: Lista[Lista[Inteiro]] = [];
+    let varios: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) {
+        let q = lista_obter(unicos,i);
+        lista_adicionar(qs,q);
+        let v: Lista[Inteiro] = [];
+        para j em intervalo(0,32) {
+            lista_adicionar(v,lista_obter(q,j)+(i*127+j*379)%4097-2048);
+        }
+        lista_adicionar(ruido,v);
+        lista_adicionar(perto,intervalo(i,i+32));
+    }
+    para i em intervalo(0,511) { lista_adicionar(iguais,intervalo(i,i+32)); }
+    lista_adicionar(iguais,intervalo(60000000,60000032));
+    para i em intervalo(0,508) { lista_adicionar(varios,lista_obter(iguais,i)); }
+    para i em intervalo(0,4) { lista_adicionar(varios,intervalo(60000000+i,60000032+i)); }
+    retorne "\n[filtro_l1] 64 consultas distintas | k=10 | codigos de 32 bytes por ID\n"
+        +"filtro_us base tentativa rodada preparo_extra padrao filtro\n"
+        +"filtro_perfil base bytes_extras passo codigos descartes exatas soma_ids\n"
+        +"filtro_resumo base n preparo_extra_us padrao_us filtro_us fator estado_preparo estado_padrao estado_filtro\n"
+        +medir_filtro(c,base,qs,"q16",forcar)
+        +medir_filtro(c,unicos,qs,"distintas",forcar)
+        +medir_filtro(c,base,ruido,"ruido",forcar)
+        +medir_filtro(c,iguais,perto,"colisao",forcar)
+        +medir_filtro(c,varios,perto,"varios",forcar)
+        +"filtro_validacao OK | 3200 IDs por metodo e rodada\n";
+}

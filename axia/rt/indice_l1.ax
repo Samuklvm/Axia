@@ -275,9 +275,9 @@ fn __trabalho_l1(k: Inteiro) -> Inteiro {
 // Devolve o numero de buscas executadas. A tabela dura apenas uma chamada.
 // Nenhuma alocacao e nenhuma escrita nos dados das consultas.
 fn __lote_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
-    retorne __lote_indice_l1(qs,p,k,ids,area,0);
+    retorne __lote_indice_l1(qs,p,k,ids,area,0,0);
 }
-fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, blocos: Inteiro) -> Inteiro {
+fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, blocos: Inteiro, filtro: Inteiro) -> Inteiro {
     let marca = __cursor();
     __validar_k(k,__ld(p));
     let n = __ld(qs);
@@ -322,8 +322,9 @@ fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Int
         se salvo>=0 {
             __copy(linha,dest+salvo*passo,passo);
         } senao {
-            se blocos==0 { __buscar_l1(q,p,k,plano,linha,dist); }
-            senao { __buscar_blocos_l1(q,blocos,k,linha,dist); }
+            se blocos!=0 { __buscar_blocos_l1(q,blocos,k,linha,dist); }
+            senao se filtro!=0 { __buscar_filtro_l1(q,filtro,k,linha,dist); }
+            senao { __buscar_l1(q,p,k,plano,linha,dist); }
             __st(tabela+posicao*8,i+1);
             buscas = buscas+1;
         }
