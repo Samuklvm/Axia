@@ -1,0 +1,55 @@
+# EXP-099 · Confirmar a retomada sem repetir uma busca inteira
+
+[Critérios prévios](hipotese.md) · [Resultados](conclusao.md) · [API e exemplo](../../axia/matematica/README.md#retomada-da-busca-por-blocos)
+
+O [EXP-098](../EXP-098-fluxo/README.md) mostrou que a volta a uma estratégia conhecida ainda custava caro. A 0.17 mantém a seleção por evidência e reduz dois trabalhos repetidos. O [diretório](../../axia/rt/blocos_l1.ax) estima o conjunto que resta examinar sem ordenar vizinhos. O [fluxo](../../axia/rt/fluxo_l1.ax) distribui as oito perguntas da amostra entre quatro pares quando há condições para uma confirmação curta.
+
+## Contagem de descartes
+
+Para um bloco de centro c e raio r, todas as distâncias da consulta q estão entre d(q,c) − r e d(q,c) + r. O menor dos limites superiores entre blocos com pelo menos k linhas é um teto para a distância do k-ésimo vizinho. Somente um limite inferior **estritamente maior** que esse teto permite descartar um bloco. O empate preserva todos os candidatos. Na cauda, a soma usa o tamanho real do último bloco.
+
+A sondagem conta os IDs que essa regra elimina. Não calcula os IDs dos vizinhos. O ranking final continua usando as distâncias originais. Com m blocos ativos, a contagem calcula m distâncias a centros e faz no máximo outra passagem pelos m limites. A construção anterior do índice e dos raios tem custo próprio. Quando não há corte na primeira consulta, a última sozinha não consegue excluir n linhas. Sem outro auxiliar disponível, o fluxo pode dispensar a coleta da amostra nessa tentativa de retomada.
+
+## Confirmação
+
+A retomada provisória por blocos exige que a primeira consulta elimine pelo menos 75% das linhas. A via curta exige ainda dois apoios consecutivos da mesma estratégia provisória, com pelo menos 16 buscas efetivas em cada lote, oito consultas distintas na amostra e nenhum recuo. A guarda dos três insucessos consecutivos continua ativa. Um apoio parcial pode levar à prova completa.
+
+No segundo lote, o Core divide a amostra em quatro duplas. Cada dupla é executada nas duas vias. A ordem dos pares é AB, BA, BA, AB. A é o padrão e B é a alternativa. O Core exige pelo menos três vitórias estritas de B e mediana de B de no máximo 75% da de A. O total da prova curta é 16 buscas. Se a prova falhar, inclusive por resolução do relógio, a medição normal repete a amostra completa quatro vezes em cada via. Nesse caso podem ocorrer até 80 buscas de teste. A medição normal mantém a margem de 10% e as três vitórias. A via curta nunca promove uma escolha inicial ou um filtro de bytes.
+
+O estado ocupa 544 + 16k bytes, além dos auxiliares preparados para o fluxo. São 48 bytes adicionais por fluxo sobre a 0.16. A construção fica na arena do Core. A busca verifica o cursor do alocador e reutiliza a área interna. Consultar os perfis e chamar a função avulsa de contagem tem custo de alocação separado. O fluxo continua sequencial.
+
+## Medições e controles
+
+A [bancada](../../axia/matematica/bancada_fluxo.ax) preserva os sete perfis, o rodízio de seis ordens e os tempos do EXP-098. A soma do fluxo inclui os dois preparos e todas as sondagens e decisões. A soma fixa inclui o preparo do plano. A criação do índice comum, as perguntas, a conferência e o registro dos perfis ficam fora das três medições.
+
+- **Persistente** repete a entrada distante de `mudanca` do EXP-097 em 32 lotes. Quando o plano inicial usa blocos, o fluxo deve suspendê-los após dois lotes com 61 recuos cada. O terceiro já inicia no padrão.
+- **Parcial** segue a sequência de retorno. No lote 15, há 40 perguntas próximas e 24 distantes. Se o fluxo usa blocos, três perguntas distantes sem descartes deixam 21 recuos. A prova curta fica impedida no lote seguinte.
+
+A soma é de 224 lotes com 64 consultas e k igual a 10. Cada método confere 143.360 IDs. O [verificador](src/retomada.py) reproduz as decisões a partir do modo inicial, das fases conhecidas e dos tempos publicados. Ele confere os 17 campos anteriores, os seis novos e os totais. Os [controles sintéticos](src/controles.py) incluem margem exata, resultado fraco, relógio inválido e 25 alterações de registros que precisam ser rejeitadas. A [referência geométrica](src/contagem.py) usa o cálculo por conjuntos do EXP-095.
+
+## Quantas consultas são necessárias?
+
+O [programa adicional](src/consultas.ax) estuda uma família restrita em que o solucionador só recebe distâncias a linhas escolhidas. Este ensaio lógico é separado do cronômetro da bancada. Há m grupos, com m entre 2 e 32. A linha i do grupo g tem valor 1.000 + i no eixo g e zero nos demais, com i de 0 a 31. A consulta oculta tem uma coordenada +1.000 entre os m primeiros eixos e −1.000 nas outras 31. É preciso devolver os dez IDs mais próximos em ordem.
+
+Se o grupo consultado for o eixo positivo, a distância é 31.000 + i. Caso contrário é 33.000 + i. Perguntar por qualquer linha de um grupo só informa se esse é o grupo correto. Após respostas negativas em até m − 2 grupos distintos, ainda existem dois alvos compatíveis com toda a sequência e suas respostas corretas são diferentes. Logo, todo algoritmo determinístico que sempre acerta precisa de pelo menos m − 1 chamadas no pior caso. Testar um representante por grupo e deduzir o último por eliminação atinge esse limite. Os IDs são os dez primeiros do grupo encontrado.
+
+O teste passa a consulta como argumento opaco por convenção. Apenas a rotina de distância lê suas coordenadas durante a solução. A conferência exaustiva, o diretório e a preparação têm contagens separadas. O modelo com acesso direto às coordenadas permite descobrir o eixo positivo sem perguntar distâncias. O resultado não estabelece limite para bases arbitrárias.
+
+## Reprodução em Linux x64
+
+Use a [bancada anterior](https://github.com/Samuklvm/Axia/tree/3936f0decec28abc7bf2168f7da941dc341b8ce6/axia/bin) e destinos novos. Execute a partir da raiz.
+
+```sh
+s=experimentos/EXP-099-retomada/src
+ax=axia/bin/linux-x64/axia
+"$ax" build "$s/consultas.ax" -o /tmp/axia-consultas
+/tmp/axia-consultas
+python3 -B "$s/controles.py"
+python3 -B "$s/contagem.py" "$ax"
+python3 -B experimentos/EXP-098-fluxo/src/referencia.py "$ax"
+python3 -B "$s/comparar.py" ../referencia-016/axia/bin/linux-x64/bancada axia/bin/linux-x64/bancada medicao
+python3 -B "$s/comparar.py" medicao
+python3 -B "$s/retomada.py" medicao/*_B.txt
+```
+
+O [comparador](src/comparar.py) valida hashes, intercala processos na ordem A B B A B A A B e salva as amostras e os metadados. A é a 0.16 e B a 0.17. Os testes são discretos, inteiros e sem treinamento por gradiente. Python participa da auditoria externa. A bancada em Axia funciona sozinha.

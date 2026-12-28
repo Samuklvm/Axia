@@ -1,0 +1,5 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let p = c.preparar_indice_l1([intervalo(0,32)]);
+    let d = preparar_plano_l1(p,[intervalo(0,32)],1,8); perfil_retomada_l1(d);
+}

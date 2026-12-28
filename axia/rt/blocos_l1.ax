@@ -61,17 +61,12 @@ fn __preparar_blocos_l1(p: Inteiro) -> Inteiro {
 // O menor limite superior de um bloco com pelo menos k IDs garante k
 // candidatos. A igualdade nunca autoriza excluir um bloco. Todas as somas
 // cabem em i64, inclusive com coordenadas nos dois extremos de i32.
-fn __buscar_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
-    let p = __ld(b);
-    let n = __ld(p);
-    let colunas = __ld(b+8)<0;
-    let m = __abs_dif(__ld(b+8));
-    se m==0 || k>32 {
-        __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
-        retorne 0;
-    }
+// O diretorio guarda o limite inferior de cada bloco ate a proxima consulta.
+// Um teto negativo indica que nao ha descarte possivel.
+fn __limites_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, q: Inteiro) -> Inteiro {
+    let n = __ld(__ld(b));
     let dir = b+16;
-    let q = dist+8*k;
+    let m = __abs_dif(__ld(b+8));
     __compactar_i32x32(original,q);
     mut teto = 274877906881;
     mut maior = 0;
@@ -83,7 +78,45 @@ fn __buscar_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, d
         __st(a+16,d-r);
         se d-r>maior { maior = d-r; }
     }
-    se maior<=teto {
+    se maior<=teto { retorne -1; }
+    retorne teto;
+}
+
+// A sondagem le apenas centros e raios. Nao classifica os sobreviventes.
+fn __sonda_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, q: Inteiro) -> Inteiro {
+    let m = __abs_dif(__ld(b+8));
+    se m==0 || k>32 { retorne 0; }
+    let teto = __limites_blocos_l1(original,b,k,q);
+    se teto<0 { retorne 0; }
+    let n = __ld(__ld(b));
+    mut cortes = 0;
+    para j em intervalo(0,m) {
+        se __ld(b+32+32*j)>teto {
+            mut tam = 32;
+            se 32*j+32>n { tam = n-32*j; }
+            cortes = cortes+tam;
+        }
+    }
+    retorne cortes;
+}
+fn __contar_descartes_l1(consulta: Inteiro, b: Inteiro, k: Inteiro) -> Inteiro {
+    __validar_k(k,__ld(__ld(b)));
+    retorne __sonda_blocos_l1(__linha_i32(consulta),b,k,__alocar(128));
+}
+
+fn __buscar_blocos_l1(original: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
+    let p = __ld(b);
+    let n = __ld(p);
+    let colunas = __ld(b+8)<0;
+    let m = __abs_dif(__ld(b+8));
+    se m==0 || k>32 {
+        __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
+        retorne 0;
+    }
+    let dir = b+16;
+    let q = dist+8*k;
+    let teto = __limites_blocos_l1(original,b,k,q);
+    se teto<0 {
         __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
         retorne 0;
     }

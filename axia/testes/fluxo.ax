@@ -9,8 +9,9 @@ fn testar_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], amostra: Lista[Lista[
     let f: FluxoL1 = acompanhar_plano_l1(d);
     let outro = acompanhar_plano_l1(d);
     let inicial = perfil_fluxo_l1(outro);
+    afirmar(perfil_retomada_l1(f)==[0,0,0,0,0,0],"sem historico");
     afirmar(lista_tamanho(inicial)==17 && lista_obter(inicial,0)==modo,"inicio");
-    afirmar(lista_obter(inicial,11)>=496+16*k,"memoria");
+    afirmar(lista_obter(inicial,11)>=544+16*k,"memoria");
     let total = lista_tamanho(amostra);
     let n = lista_tamanho(qs);
     let ids = intervalo(0,total*k);
@@ -24,6 +25,7 @@ fn testar_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], amostra: Lista[Lista[
     let q = lista_obter(qs,0);
     afirmar(topk_l1_lote_em([q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q],f,k,intervalo(0,16*k),area)==1,"cache");
     let v2 = perfil_fluxo_l1(f);
+    afirmar(lista_obter(perfil_retomada_l1(f),0)==0,"cancelar apoio curto");
     afirmar(lista_obter(v2,2)==0 && lista_obter(v2,4)==0 && lista_obter(v2,14)==0,"limpar sinais");
     let vazio: Lista[Lista[Inteiro]] = [];
     afirmar(topk_l1_lote_em(vazio,f,k,intervalo(0,0),area)==0,"vazio");

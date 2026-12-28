@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.17.0-dev
+
+O [fluxo de busca](../axia/matematica/README.md#retomada-da-busca-por-blocos) agora calcula os descartes geométricos de uma sondagem sem resolver a busca inteira. A retomada por blocos pode usar 16 buscas de confirmação quando dois lotes provisórios não tiveram recuos. Se houver dúvida, o Core faz a comparação completa. A nova API `perfil_retomada_l1` expõe as decisões e os tempos curtos sem alterar a lista de 17 campos do perfil anterior.
+
+O [EXP-099](../experimentos/EXP-099-retomada/conclusao.md) acrescenta dois ciclos à bancada, mede a volta parcial e a mudança persistente e verifica quantas chamadas de distância bastam em uma família de consultas com um eixo oculto.
+
 ## Axia Core 0.16.0-dev
 
 O novo [FluxoL1](../axia/matematica/README.md#fluxo-de-busca-l1) permite rever a escolha do plano entre lotes, preservando o índice e o plano de origem. Duas observações sucessivas e uma comparação de tempos controlam a promoção de uma alternativa. Uma estratégia suspensa pode atender provisoriamente o lote atual. O relatório mostra quando isso aconteceu e quantas buscas voltaram ao padrão.

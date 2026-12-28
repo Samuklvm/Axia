@@ -16,6 +16,7 @@ fn conferir_blocos(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[In
         mut i = 0;
         para q em qs {
             let ref = referencia_l1_bruta(q,base,k);
+            afirmar(contar_descartes_l1(q,b,k=k)==lista_obter(perfil_blocos_l1(q,b,k),2),"sondagem exata");
             afirmar(topk_l1_blocos(q,b,k)==ref,"consulta por blocos");
             afirmar(c.topk_l1_preparado(q,p,k)==ref,"indice compartilhado");
             para j em intervalo(0,k) { afirmar(lista_obter(ids,i*k+j)==lista_obter(ref,j),"lote por blocos"); }

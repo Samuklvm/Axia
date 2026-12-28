@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-099 · Custo de confirmar a retomada da busca L1](EXP-099-retomada/README.md)
+
 [EXP-098 · Adaptação da busca L1 entre lotes](EXP-098-fluxo/README.md)
 
 [EXP-097 · Escolha local do plano de busca L1](EXP-097-plano/README.md)
