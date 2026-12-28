@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.18.0-dev** 可以在不同查询之间复用完全相同的 L1 近邻排序。可选缓存能跨批次保留四组结果。对于五个区域的循环访问，更换淘汰策略后，搜索次数从 1,536 次降至 388 次。 在 Windows 和 Linux 的 x64 环境中，查询恢复原有分布时，带保护机制的缓存比固定方案耗时减少了 59.85% 至 63.18%。缓存完全未命中时，耗时增加了 25.99% 至 28.06%。 每个平台的八份运行报告均保存在 CI 构建产物中。 [Axia 示例](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
+
 **Core 0.17.0-dev** 能在近邻排序前计算 L1 分块可排除的行数。旧策略再次有效时，系统可以用 16 次试查确认是否恢复。如果证据不足，就执行完整比较。基准测试涵盖 224 批查询，每种方法核对 143,360 个 ID。[Axia 示例](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
 
 **Core 0.16.0-dev** 的 `FluxoL1` 会根据已完成的查询批次调整搜索策略。查询分布改变时，它可以暂停当前策略、测量其他方案的耗时并重新启用以前的策略。原计划仍可独立使用。实验比较了七种场景，包括固定计划更快的情况。[Axia 示例](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)

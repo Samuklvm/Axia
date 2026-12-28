@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.18.0-dev
+
+O novo tipo [RegioesL1](../axia/matematica/README.md#busca-l1-por-regiões) guarda os IDs dos vizinhos quando várias consultas têm a mesma projeção na caixa do índice. Cada instância mantém quatro respostas e a chave da última expulsão. As duas opções de substituição usam a mesma quantidade de memória.
+
+O [EXP-100](../experimentos/EXP-100-regioes/conclusao.md) inclui sete ciclos com 107.520 IDs conferidos por método. A comparação com o menor número de faltas possível em 3.845 sequências inclui casos em que a troca de política piora o resultado. O [ensaio de seis chaves](../experimentos/EXP-100-regioes/src/limite.ax) verifica em Axia uma família que atinge no limite cinco vezes o número ótimo de faltas. A CI guarda os oito relatórios de comparação por plataforma e os metadados para repetir a análise. O fluxo da 0.17 permanece disponível. Os comparadores das duas versões compartilham a coleta das séries. O verificador individual de regiões lê o conteúdo pela entrada padrão.
+
 ## Axia Core 0.17.0-dev
 
 O [fluxo de busca](../axia/matematica/README.md#retomada-da-busca-por-blocos) agora calcula os descartes geométricos de uma sondagem sem resolver a busca inteira. A retomada por blocos pode usar 16 buscas de confirmação quando dois lotes provisórios não tiveram recuos. Se houver dúvida, o Core faz a comparação completa. A nova API `perfil_retomada_l1` expõe as decisões e os tempos curtos sem alterar a lista de 17 campos do perfil anterior.

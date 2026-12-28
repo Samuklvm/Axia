@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.18.0-dev** は、異なるクエリでも L1 距離の順位が同じなら、結果を再利用できます。任意のキャッシュはバッチをまたいで 4 件の結果を保持します。5 領域を巡回するテストでは、置換方式の変更で検索回数が 1,536 回から 388 回に減りました。 Windows と Linux の x64 環境では、元の分布に戻るテストで保護付きキャッシュを使うと、固定プランに比べて所要時間が 59.85～63.18% 短縮しました。ヒットがない場合は 25.99～28.06% 増加しました。 各環境での 8 回分のレポートは CI の成果物から取得できます。 [Axia の例](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
+
 **Core 0.17.0-dev** は、近傍の順位を計算する前に L1 ブロックで除外できる行数を求めます。以前の方式が再び有効になったときは、16 回の試行で復帰を確認できます。判定が曖昧なら通常の比較を行います。ベンチマークは 224 バッチで各方式の 143,360 件の ID を検証します。[Axia の例](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
 
 **Core 0.16.0-dev** の `FluxoL1` は、処理済みのクエリから検索方法を見直します。分布が変わると、現在の方式を一時停止し、別の方式を計測したり、以前の方式に戻したりできます。元のプランはそのまま使えます。固定プランの方が速い場合も含め、7 つの条件で比較しました。[Axia の例](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)

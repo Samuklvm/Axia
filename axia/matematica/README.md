@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.17.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.18.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -188,6 +188,45 @@ Quando o fluxo usa provisoriamente a mesma estratégia de blocos em dois lotes e
 `perfil_retomada_l1(f)` devolve seis inteiros. O primeiro é o modo de blocos com um apoio provisório sem recuo pendente, ou zero. Depois vêm os totais de testes curtos e de aprovações curtas. Os três últimos números são o dobro das medianas em µs por dupla nas vias padrão e alternativa e a contagem de vitórias da alternativa. Os três ficam zerados se o lote não produziu um teste curto válido. Consulte os contadores para diferenciar uma falha de relógio de uma medição dispensada.
 
 Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-099-retomada).
+
+### Busca L1 por regiões
+
+Quando várias consultas diferentes ultrapassam os mesmos limites do índice, pode ser útil guardar quatro classificações entre lotes. A projeção de cada coordenada no intervalo mínimo e máximo da base produz a chave completa. Se a chave coincide, a ordem de todos os IDs coincide, inclusive nos empates. A distância absoluta até cada vizinho pode mudar.
+
+```axia
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = intervalo(0,32);
+    let b = intervalo(50,82);
+    let p = c.preparar_indice_l1([a,b,a]);
+    let d = preparar_plano_l1(p,[a],k=2,lotes=1);
+    let r: RegioesL1 = preparar_regioes_l1(d,verdadeiro);
+    let qs = [intervalo(90,122),intervalo(120,152),a];
+    let ids = intervalo(0,6);
+    let area = intervalo(0,trabalho_l1(2));
+    afirmar(topk_l1_lote_em(qs,r,2,ids,area)==2,"duas buscas");
+    afirmar(ids==[1,0,1,0,0,2],"desempate por ID");
+    afirmar(perfil_regioes_l1(r)==[1264,2,1,2,0,0],"perfil");
+    imprimir("AXIA-OK");
+}
+```
+
+O segundo argumento de `preparar_regioes_l1` escolhe a política. Com `falso`, a entrada menos recentemente usada sai quando a tabela está cheia. Com `verdadeiro`, se a próxima falta pedir a última chave expulsa, a mais recente pode sair. Após esse desvio, a política exige quatro chaves distintas antes de permitir o próximo, contando a que acabou de entrar. A chave expulsa não guarda IDs. A consulta precisa ser resolvida de novo. Em ambos os casos, a primeira busca de uma chave ausente usa o plano copiado e a pergunta original.
+
+`topk_l1_lote_em` devolve o número de buscas efetivas no lote. Ele pode ser zero mesmo com consultas presentes. A saída e a área de trabalho seguem as regras de [consultas em lote](#consultas-em-lote). O cache pertence a uma instância com índice e k fixos. O plano, os fluxos e os caches que compartilham o índice são para uso sequencial.
+
+`perfil_regioes_l1` retorna seis inteiros, na ordem abaixo.
+
+| Campo | Significado |
+|---|---|
+| Bytes | 1.200 + 32k bytes adicionais, incluindo as quatro listas de IDs |
+| Ocupação | Quantidade de respostas presentes após o lote, de 0 a 4 |
+| Acertos | Respostas copiadas sem busca no último lote |
+| Buscas | Faltas que exigiram busca no último lote |
+| Trocas | Substituições com a tabela cheia no último lote |
+| Desvios | Trocas que removeram a entrada mais recente no último lote |
+
+Um lote vazio zera os quatro contadores e mantém a ocupação. O preparo percorre os vetores únicos uma vez. O cache acrescenta trabalho com chaves mesmo quando não há acertos. Para decidir entre este recurso, o plano direto e o fluxo adaptativo, meça um ciclo completo com a distribuição de interesse. Se não houver acertos no seu perfil, use o plano diretamente. Nas sequências de seis chaves do [teste de pior caso](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-100-regioes/src/limite.ax), LRU faz menos buscas que a política de retorno. Veja [método e controles](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-100-regioes).
 
 ### Filtro de bytes
 
