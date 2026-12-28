@@ -107,6 +107,9 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
+    se nome == "acompanhar_plano_l1" && args == "J" { rt(e,m,"__acompanhar_plano_l1"); retorne "W"; }
+    se nome == "perfil_fluxo_l1" && args == "W" { rt(e,m,"__perfil_fluxo_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NWiII" { rt(e,m,"__lote_fluxo_l1"); retorne "i"; }
     se nome == "preparar_plano_l1" && args == "PNii" { rt(e,m,"__preparar_plano_l1"); retorne "J"; }
     se nome == "recuos_plano_l1" && args == "J" { rt(e,m,"__recuos_plano_l1"); retorne "i"; }
     se nome == "perfil_plano_l1" && args == "J" { rt(e,m,"__perfil_plano_l1"); retorne "I"; }

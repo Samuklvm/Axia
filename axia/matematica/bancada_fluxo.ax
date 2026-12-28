@@ -1,0 +1,120 @@
+// Fases 0 dispersa, 1 proxima, 2 externa. Cada lote tem perguntas novas.
+// A fase e um rotulo do relatorio. O Core recebe somente os vetores.
+fn perguntas_fluxo(base: Lista[Lista[Inteiro]], fase: Inteiro, r: Inteiro, engano: Booleano) -> Lista[Lista[Inteiro]] {
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) {
+        let id = 64*r+i;
+        se fase==1 || (engano && i==0) { lista_adicionar(qs,vetor_bloco(i,33+r)); }
+        senao {
+            let v: Lista[Inteiro] = [];
+            se fase==2 {
+                para j em intervalo(0,32) {
+                    se j%2==0 { lista_adicionar(v,1000000+id); }
+                    senao { lista_adicionar(v,-1000000-id); }
+                }
+            } senao {
+                lista_adicionar(v,id);
+                let linha = lista_obter(base,id%512);
+                para j em intervalo(1,32) {
+                    lista_adicionar(v,lista_obter(linha,j)+(id*127+j*379)%4097-2048);
+                }
+            }
+            lista_adicionar(qs,v);
+        }
+    }
+    retorne qs;
+}
+fn medir_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], nome: Texto) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let inicial: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,64) {
+        se nome=="pulso" || nome=="retorno" || nome=="engano" { lista_adicionar(inicial,vetor_bloco(g,33)); }
+        senao { lista_adicionar(inicial,lista_obter(base,0)); }
+    }
+    let ids = intervalo(0,640);
+    let fixos = intervalo(0,640);
+    let novos = intervalo(0,640);
+    let area = intervalo(0,trabalho_l1(10));
+    let a = sistema.microssegundos();
+    let d = preparar_plano_l1(p,inicial,k=10,lotes=24);
+    let b = sistema.microssegundos();
+    let f = acompanhar_plano_l1(d);
+    let z = sistema.microssegundos();
+    afirmar(a>=0 && b>=a && z>=b,"relogio do fluxo");
+    let antes = perfil_plano_l1(d);
+    mut modo = lista_obter(antes,0);
+    let bytes = lista_obter(perfil_fluxo_l1(f),11);
+    mut rel = "fluxo_inicio "+nome+" "+texto(modo)+" "+texto(bytes)+" "+texto(b-a)+" "+texto(z-b)+"\n";
+    mut bruto = 0;
+    mut fixo = b-a;
+    mut novo = z-a;
+    let ordens = [0,1,2,1,0,2];
+    para r em intervalo(1,25) {
+        mut fase = 1;
+        se nome=="q16" { fase = 0; }
+        se (nome=="pulso" && r==7) || ((nome=="retorno" || nome=="engano") && r>=7 && r<=14) || (nome=="alternada" && r%2==1) { fase = 2; }
+        let qs = perguntas_fluxo(base,fase,r,nome=="engano" && r==11);
+        let ordem = lista_obter(ordens,(r-1)%6);
+        mut passo = 1;
+        se (r-1)%6>=3 { passo = 2; }
+        mut tp = 0;
+        mut td = 0;
+        mut tf = 0;
+        para i em intervalo(0,3) {
+            let op = (ordem+passo*i)%3;
+            let ini = sistema.microssegundos();
+            mut n = 0;
+            se op==0 { n = topk_l1_lote_em(qs,p,10,ids,area); }
+            senao se op==1 { n = topk_l1_lote_em(qs,d,10,fixos,area); }
+            senao { n = topk_l1_lote_em(qs,f,10,novos,area); }
+            let fim = sistema.microssegundos();
+            afirmar(n==64 && ini>=0 && fim>=ini,"relogio ou buscas");
+            se op==0 { tp = fim-ini; }
+            senao se op==1 { td = fim-ini; }
+            senao { tf = fim-ini; }
+        }
+        afirmar(ids==fixos && ids==novos,"fluxo divergente");
+        para i em intervalo(0,64) {
+            let ref = referencia_l1_bruta(lista_obter(qs,i),base,10);
+            para j em intervalo(0,10) {
+                afirmar(lista_obter(ids,10*i+j)==lista_obter(ref,j),"ID do fluxo");
+            }
+        }
+        bruto = bruto+tp;
+        fixo = fixo+td;
+        novo = novo+tf;
+        let perfil = perfil_fluxo_l1(f);
+        rel = rel+"fluxo_us "+nome+" "+texto(r)+" "+texto(fase)+" "+texto(modo);
+        para valor em perfil { rel = rel+" "+texto(valor); }
+        rel = rel+" "+texto(tp)+" "+texto(td)+" "+texto(tf)+"\n";
+        modo = lista_obter(perfil,0);
+    }
+    afirmar(antes==perfil_plano_l1(d),"plano original modificado");
+    let restaurado = restaurar_indice_l1(p);
+    para i em intervalo(0,lista_tamanho(base)) { afirmar(lista_obter(restaurado,i)==lista_obter(base,i),"indice do fluxo"); }
+    let v = perfil_fluxo_l1(f);
+    retorne rel+"fluxo_resumo "+nome+" "+texto(bruto)+" "+texto(fixo)+" "+texto(novo)
+        +" "+razao(f64(fixo),f64(novo))+" "+texto(lista_obter(v,6))+" "+texto(lista_obter(v,7))+" "+texto(modo)+"\n";
+}
+fn comparar_fluxos(c: CortexQ16, base: Lista[Lista[Inteiro]]) -> Texto {
+    let grupos: Lista[Lista[Inteiro]] = [];
+    let canais: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,64) {
+        para i em intervalo(0,32) { lista_adicionar(grupos,vetor_bloco(g,i)); }
+    }
+    para i em intervalo(0,32) {
+        para g em intervalo(0,64) { lista_adicionar(canais,lista_obter(grupos,g*32+i)); }
+    }
+    retorne "\n[fluxo_l1] 24 lotes diferentes | 64 consultas | k=10 | tempos em us\n"
+        +"fluxo_inicio base inicial bytes_extras preparo_plano preparo_fluxo\n"
+        +"fluxo_us base lote fase anterior proximo recuos perdas candidato apoios espera testes trocas padrao2 alternativa2 vitorias bytes sinal memoria bons usado sonda padrao fixo fluxo\n"
+        +"fluxo_resumo base padrao_us fixo_total_us fluxo_total_us fator testes trocas final\n"
+        +medir_fluxo(c,base,"q16")
+        +medir_fluxo(c,grupos,"agrupada")
+        +medir_fluxo(c,canais,"intercalada")
+        +medir_fluxo(c,grupos,"retorno")
+        +medir_fluxo(c,grupos,"pulso")
+        +medir_fluxo(c,grupos,"alternada")
+        +medir_fluxo(c,grupos,"engano")
+        +"fluxo_validacao OK | 107520 IDs por metodo | 168 lotes\n";
+}
