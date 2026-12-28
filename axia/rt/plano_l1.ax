@@ -1,0 +1,123 @@
+// Selecao local, sem alterar o modo do indice compartilhado.
+// [indice,k,auxiliar,modo,candidato,distintas,padrao2,alternativa2,tempo,bytes,recuos]
+// Modos 0 padrao, 1 blocos consecutivos, 2 colunas, 3 filtro de bytes.
+fn __sondar_l1(p: Inteiro, amostra: Inteiro, k: Inteiro, dados: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
+    let n = __ld(p);
+    se n>=64 && k<=32 {
+        let b = __preparar_blocos_l1(p);
+        __st(dados+72,__ld(dados+72)+__bytes_blocos_l1(b));
+        se __modo_blocos_l1(b)!=0 {
+            // Um diretorio ativo nao implica cortes para estas consultas.
+            let a = __buscar_blocos_l1(__ld(amostra),b,k,ids,dist);
+            let z = __buscar_blocos_l1(__ld(amostra+56),b,k,ids,dist);
+            se a+z>=n {
+                __st(dados+16,b);
+                retorne __modo_blocos_l1(b);
+            }
+        }
+    }
+    se __u32(p+24+4*n)<2 {
+        let f = __preparar_filtro_l1(p);
+        __st(dados+72,__ld(dados+72)+__bytes_filtro_l1(f));
+        se __ld(f+8)>0 { __st(dados+16,f); retorne 3; }
+    }
+    retorne 0;
+}
+
+// Quatro tempos por via, em ordem ABBA BAAB. O dobro da mediana
+// preserva meios microssegundos. Nenhum ID da amostra fica no plano.
+fn __comparar_plano_l1(d: Inteiro, amostra: Inteiro, ids: Inteiro, dist: Inteiro) -> Unit {
+    let p = __ld(d);
+    let k = __ld(d+8);
+    let modo = __ld(d+32);
+    let aux = __ld(d+16);
+    let via = __plano_l1(p);
+    let t = __alocar(64);
+    __st(d+72,__ld(d+72)+64+16*16);
+    mut ok = verdadeiro;
+    para r em intervalo(0,8) {
+        let alt = r==1 || r==2 || r==4 || r==7;
+        let ini = __micros();
+        para j em intervalo(0,8) {
+            let q = __ld(amostra+8*j);
+            se !alt { __buscar_l1(q,p,k,via,ids,dist); }
+            senao se modo==3 { __buscar_filtro_l1(q,aux,k,ids,dist); }
+            senao { __buscar_blocos_l1(q,aux,k,ids,dist); }
+        }
+        let fim = __micros();
+        se ini<0 || fim<=ini || fim-ini>1000000000 { ok = falso; }
+        mut pos = r/2;
+        se alt { pos = pos+4; }
+        __st(t+8*pos,fim-ini);
+    }
+    se ok {
+        __st(d+48,__centro_l1(t));
+        __st(d+56,__centro_l1(t+32));
+    }
+}
+
+fn __preparar_plano_l1(p: Inteiro, qs: Inteiro, k: Inteiro, lotes: Inteiro) -> Inteiro {
+    __validar_k(k,__ld(p));
+    let n = __ld(qs);
+    se n==0 || lotes<1 || lotes>1000000 { __erro(__ptr("amostra ou horizonte L1 invalido")); }
+    let ini = __micros();
+    let d = __alocar(88);
+    __st(d,p);
+    __st(d+8,k);
+    para i em intervalo(2,9) { __st(d+8*i,0); }
+    __st(d+72,120);
+    __st(d+80,0);
+    // Validar ate os vetores que nao entram na amostra de desempenho.
+    let perguntas = __ld(qs+16);
+    para i em intervalo(0,n) { __linha_i32(__ld(perguntas+8*i)); }
+    se lotes>=8 && n>=8 && __ld(p)>=16 && k<__ld(p) {
+        let a = __alocar(512);
+        __st(d+72,__ld(d+72)+512);
+        mut m = n;
+        se m>64 { m = 64; }
+        mut u = 0;
+        para i em intervalo(0,m) {
+            let pos = i*(n-1)/(m-1);
+            let q = __ld(__ld(perguntas+8*pos)+16);
+            mut j = 0;
+            enquanto j<u && __same(q,__ld(a+8*j),256)==0 { j = j+1; }
+            se j==u { __st(a+8*u,q); u = u+1; }
+        }
+        __st(d+40,u);
+        se u>=8 {
+            para i em intervalo(0,8) { __st(a+8*i,__ld(a+8*(i*(u-1)/7))); }
+            let ids = __alocar(k*8);
+            let dist = __alocar(8*(k+16));
+            __st(d+72,__ld(d+72)+16*k+128);
+            let cand = __sondar_l1(p,a,k,d,ids,dist);
+            __st(d+32,cand);
+            se cand!=0 { __comparar_plano_l1(d,a,ids,dist); }
+        }
+    }
+    let fim = __micros();
+    se ini<0 || fim<ini || fim-ini>1000000000 { __st(d+64,-1); retorne d; }
+    __st(d+64,fim-ini);
+    let normal = __ld(d+48);
+    let outro = __ld(d+56);
+    // Os tempos sao dobrados e cada medicao tem oito consultas.
+    // 2e9 * 64 * 1e6 cabe em i64. Exigir economia liquida e margem.
+    se outro>0 && 10*outro<=9*normal && (normal-outro)*__ld(d+40)*lotes>16*(fim-ini) {
+        __st(d+24,__ld(d+32));
+    }
+    retorne d;
+}
+
+fn __perfil_plano_l1(d: Inteiro) -> Inteiro {
+    let r = __lista();
+    para i em intervalo(3,10) { __adicionar(r,__ld(d+8*i)); }
+    retorne r;
+}
+fn __recuos_plano_l1(d: Inteiro) -> Inteiro { retorne __ld(d+80); }
+fn __lote_plano_l1(qs: Inteiro, d: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    se k!=__ld(d+8) { __erro(__ptr("k diferente do plano L1")); }
+    let modo = __ld(d+24);
+    __st(d+80,0);
+    se modo==3 { retorne __lote_indice_l1(qs,__ld(d),k,ids,area,0,__ld(d+16),d); }
+    se modo!=0 { retorne __lote_indice_l1(qs,__ld(d),k,ids,area,__ld(d+16),0,d); }
+    retorne __lote_l1(qs,__ld(d),k,ids,area);
+}

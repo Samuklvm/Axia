@@ -1,0 +1,46 @@
+fn testar_plano(c: CortexQ16, base: Lista[Lista[Inteiro]], amostra: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], k: Inteiro, lotes: Inteiro, cand: Inteiro) {
+    let p = c.preparar_indice_l1(base);
+    let original = plano_l1(p);
+    let d: PlanoL1 = preparar_plano_l1(p,amostra,k=k,lotes=lotes);
+    let v = perfil_plano_l1(d);
+    afirmar(lista_tamanho(v)==7 && lista_obter(v,1)==cand,"candidato");
+    let modo = lista_obter(v,0);
+    afirmar(modo==0 || modo==cand,"modo");
+    let n = lista_tamanho(qs);
+    let ids = intervalo(0,n*k);
+    let area = intervalo(0,trabalho_l1(k));
+    let a = topk_l1_lote_em(qs,d,k,ids,area);
+    let b = intervalo(0,n*k);
+    afirmar(topk_l1_lote_em(qs,p,k,b,area)==a && ids==b,"lote original");
+    para i em intervalo(0,n) {
+        let ref = referencia_l1_bruta(lista_obter(qs,i),base,k);
+        para j em intervalo(0,k) {
+            afirmar(lista_obter(ids,i*k+j)==lista_obter(ref,j),"ordem por distancia e ID");
+        }
+    }
+    afirmar(topk_l1_lote_em(qs,d,k,ids,area)==a && b==ids,"reuso");
+    afirmar(plano_l1(p)==original && perfil_plano_l1(d)==v,"plano estavel");
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,lista_tamanho(base)) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"restauracao"); }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    let mista: Lista[Lista[Inteiro]] = [];
+    let cal: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,128) {
+        lista_adicionar(base,intervalo(1000*(i/32),1000*(i/32)+32));
+        lista_adicionar(mista,intervalo(1000*(i%4),1000*(i%4)+32));
+        lista_adicionar(cal,intervalo(i,i+32));
+    }
+    let q = intervalo(0,32);
+    let qs = [q,intervalo(500,532),intervalo(-2147483648,-2147483616),intervalo(2147483616,2147483648),q];
+    testar_plano(c,base,cal,qs,10,32,1);
+    testar_plano(c,mista,cal,qs,32,32,2);
+    testar_plano(c,base,cal,qs,33,32,3);
+    testar_plano(c,cal,cal,qs,128,32,0);
+    testar_plano(c,mista,cal,qs,1,1,0);
+    testar_plano(c,base,[q,q,q,q,q,q,q,q],qs,1,1000000,0);
+    testar_plano(c,[q],cal,qs,1,32,0);
+    imprimir("AXIA-OK");
+}
