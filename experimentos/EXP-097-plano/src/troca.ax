@@ -1,0 +1,64 @@
+// O indice, o horizonte e as listas de avaliacao permanecem fixos.
+// Variar somente o conjunto usado para construir o plano.
+fn vizinhas(deslocamento: Inteiro) -> Lista[Lista[Inteiro]] {
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) {
+        let x = (i-32)*4096+deslocamento;
+        lista_adicionar(qs,intervalo(x,x+32));
+    }
+    retorne qs;
+}
+fn externas(deslocamento: Inteiro) -> Lista[Lista[Inteiro]] {
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) {
+        let v: Lista[Inteiro] = [];
+        para j em intervalo(0,32) {
+            let a = 1000000+deslocamento+i;
+            se j%2==0 { lista_adicionar(v,a); }
+            senao { lista_adicionar(v,-a); }
+        }
+        lista_adicionar(qs,v);
+    }
+    retorne qs;
+}
+fn cruzar(c: CortexQ16, base: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], a: PlanoL1, b: PlanoL1, nome: Texto) {
+    let x = intervalo(0,640);
+    let y = intervalo(0,640);
+    let t = intervalo(0,trabalho_l1(10));
+    let va = perfil_plano_l1(a);
+    let vb = perfil_plano_l1(b);
+    afirmar(topk_l1_lote_em(qs,a,10,x,t)==64,"buscas A");
+    afirmar(topk_l1_lote_em(qs,b,10,y,t)==64 && x==y,"planos divergentes");
+    para i em intervalo(0,64) {
+        let resp = referencia_l1_bruta(lista_obter(qs,i),base,10);
+        para j em intervalo(0,10) {
+            afirmar(lista_obter(x,i*10+j)==lista_obter(resp,j),"ranking independente");
+        }
+    }
+    afirmar(perfil_plano_l1(a)==va && perfil_plano_l1(b)==vb,"mudanca persistente");
+    se lista_obter(va,0)==1 {
+        se nome=="externas" { afirmar(recuos_plano_l1(a)==61,"recuo ausente"); }
+        senao { afirmar(recuos_plano_l1(a)==0,"recuo indevido"); }
+    }
+    imprimir(nome,lista_obter(va,0),lista_obter(vb,0),recuos_plano_l1(a),recuos_plano_l1(b));
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,64) {
+        para i em intervalo(0,32) {
+            let x = (g-32)*4096+i;
+            lista_adicionar(base,intervalo(x,x+32));
+        }
+    }
+    let p = c.preparar_indice_l1(base);
+    let a = preparar_plano_l1(p,vizinhas(32),10,32);
+    let b = preparar_plano_l1(p,externas(0),10,32);
+    afirmar(lista_obter(perfil_plano_l1(a),1)==1,"candidato local");
+    afirmar(lista_obter(perfil_plano_l1(b),1)==3,"candidato externo");
+    imprimir("avaliacao modo_A modo_B recuos_A recuos_B");
+    cruzar(c,base,vizinhas(33),a,b,"vizinhas");
+    cruzar(c,base,externas(64),a,b,"externas");
+    cruzar(c,base,vizinhas(34),a,b,"retorno");
+    imprimir("AXIA-OK");
+}

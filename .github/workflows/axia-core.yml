@@ -142,6 +142,9 @@ jobs:
           Build-Axia $ax experimentos/EXP-088-projecoes/src/conferir_faixas.ax "$out/faixas.exe"
           $ranges = & "$out/faixas.exe"
           if ($LASTEXITCODE -ne 0 -or $ranges -cne 'AXIA-OK') { throw 'Verificação de faixas incorreta' }
+          Build-Axia $ax experimentos/EXP-097-plano/src/troca.ax "$out/troca.exe"
+          & "$out/troca.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na mudança da distribuição de consultas' }
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }

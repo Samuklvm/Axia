@@ -84,6 +84,40 @@ fn principais() {
 
 Veja os [casos de fronteira](../testes/poda.ax) e a [contagem na bancada](bancada_poda.ax).
 
+### Plano de busca L1
+
+Passe uma amostra de consultas anteriores e o número previsto de lotes de tamanho semelhante. O Core escolhe uma estratégia local. O exemplo usa as primeiras 16 consultas para preparar o plano e depois busca os próximos conjuntos de vizinhos. A primeira linha vizinha coincide com a consulta. As duas adjacentes empatam e vence a de menor ID.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    let anteriores: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,128) { lista_adicionar(base,intervalo(i,i+32)); }
+    para i em intervalo(0,16) { lista_adicionar(anteriores,intervalo(i,i+32)); }
+    let p = c.preparar_indice_l1(base);
+    let d: PlanoL1 = preparar_plano_l1(p,anteriores,k=2,lotes=32);
+    let ids = intervalo(0,32);
+    let area = intervalo(0,trabalho_l1(2));
+    para lote em intervalo(0,32) {
+        let qs: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,16) {
+            let x = 16+lote+i;
+            lista_adicionar(qs,intervalo(x,x+32));
+        }
+        afirmar(topk_l1_lote_em(qs,d,2,ids,area)==16,"buscas");
+        afirmar(lista_obter(ids,0)==16+lote && lista_obter(ids,1)==15+lote,"IDs");
+    }
+    imprimir(lista_obter(perfil_plano_l1(d),0),recuos_plano_l1(d));
+}
+```
+
+`preparar_plano_l1(indice, amostra, k, lotes)` pede uma amostra não vazia, k válido para o índice e de 1 a 1.000.000 de lotes. A contagem é uma estimativa de uso e não limita as chamadas. O plano conserva o índice e o k. O lote continua aceitando outras quantidades de consultas com as listas de saída e trabalho correspondentes. Se a distribuição mudar de forma duradoura, prepare um novo plano com uma amostra atualizada. Use o índice diretamente quando não houver histórico.
+
+`perfil_plano_l1(d)` devolve sete inteiros. Os dois primeiros são a escolha e a alternativa sondada. O modo 0 indica padrão, 1 indica blocos contíguos, 2 indica colunas e 3 indica filtro de bytes. Seguem a quantidade de consultas distintas na amostra limitada, o dobro das medianas de oito buscas padrão e alternativas em µs, o tempo interno de preparação em µs e os bytes solicitados durante o preparo. Medianas zeradas indicam que não houve comparação válida. Um relógio inválido no preparo retorna tempo −1 e mantém o padrão.
+
+`recuos_plano_l1(d)` conta quantas buscas do último lote usaram o padrão depois de três buscas consecutivas sem descartes. As respostas reutilizadas não entram na contagem. O valor recomeça em zero a cada chamada. O plano e o índice compartilham áreas temporárias e devem ser usados em sequência. O [experimento](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-097-plano) descreve a regra de escolha e os custos.
+
 ### Filtro de bytes
 
 Quando as linhas estão dispersas, é possível examinar primeiro um código de 32 bytes de cada vetor. A busca mantém os valores originais no índice. Neste exemplo, depois dos dois primeiros IDs, nenhum dos trinta restantes pode melhorar a resposta.
