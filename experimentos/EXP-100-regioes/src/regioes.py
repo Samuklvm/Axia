@@ -81,16 +81,17 @@ def verificar_regioes(txt):
 
 
 if __name__=='__main__':
-    for path in sys.argv[1:]:
-        txt = Path(path).read_text(encoding='utf-8')
-        print(path,verificar_regioes(txt))
-        # Cada campo numérico da primeira amostra deve fazer diferença.
-        linha = next(s for s in txt.splitlines() if s.startswith('regiao_us retorno 1 '))
-        for i in range(2,len(linha.split())):
-            v = linha.split()
-            v[i] = str(int(v[i])+1)
-            try:
-                verificar_regioes(txt.replace(linha,' '.join(v),1))
-            except ValueError:
-                continue
-            raise AssertionError('Campo aceito após adulteração')
+    if len(sys.argv)!=1:
+        raise SystemExit("Uso: python regioes.py < relatorio.txt")
+    txt = sys.stdin.buffer.read().decode("utf-8")
+    print(verificar_regioes(txt))
+    # Cada campo numérico da primeira amostra deve fazer diferença.
+    linha = next(s for s in txt.splitlines() if s.startswith('regiao_us retorno 1 '))
+    for i in range(2,len(linha.split())):
+        v = linha.split()
+        v[i] = str(int(v[i])+1)
+        try:
+            verificar_regioes(txt.replace(linha,' '.join(v),1))
+        except ValueError:
+            continue
+        raise AssertionError('Campo aceito após adulteração')

@@ -253,8 +253,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Ordem ou perfil de regiões incorreto' }
           & $py -B experimentos/EXP-100-regioes/src/paginacao.py "axia/bin/$target/axia$suffix"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na enumeração das políticas de cache' }
-          & $py -B experimentos/EXP-100-regioes/src/regioes.py $report[0].FullName $second[0].FullName
-          if ($LASTEXITCODE -ne 0) { throw 'Relatório de regiões inválido' }
+          foreach ($file in @($report[0], $second[0])) {
+            Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8 -ErrorAction Stop |
+              & $py -B experimentos/EXP-100-regioes/src/regioes.py
+            if ($LASTEXITCODE -ne 0) { throw 'Relatório de regiões inválido' }
+          }
 
       - name: Preservar relatórios da bancada por plataforma
         uses: actions/upload-artifact@v4

@@ -67,6 +67,10 @@ Repetimos a comparação completa duas vezes após a primeira medição local. A
 
 Nos 35 controles entre versões houve 16, 11 e 5 aumentos acima de 10%, respectivamente. Nenhum controle ultrapassou esse limiar nas três séries. O lote 16 da volta parcial passou de +65,78% na primeira série para +1,23% e −23,37% nas repetições. O filtro com ruído merece mais atenção. Subiu 24,10%, 8,99% e 11,96% localmente e ultrapassou o limiar em dois dos quatro sistemas da CI. A comparação do mesmo subconjunto de código da 0.17 recompilado com ambos os compiladores, em oito processos de cada versão, marcou +5,68% nesse filtro. A variação entre sessões impede atribuir uma causa única.
 
+### Repetições da integração
+
+As duas verificações seguintes da mesma bancada ocorreram no [envio da revisão](https://github.com/Samuklvm/Axia/actions/runs/52365850902) e no [PR](https://github.com/Samuklvm/Axia/actions/runs/52365867159). Os cinco alertas anteriores ficaram abaixo de 10% em ambas. O filtro com ruído em Linux x64 marcou +7,26% e +6,91%. Surgiram outros dois alertas no PR em Windows x64. O preparo com linhas distintas subiu 15,66% e o lote 16 do retorno subiu 11,14%. Na outra repetição esses controles marcaram 0,00% e −2,39%. Nenhum dos 140 pares de controle e plataforma passou de +10% em duas das três execuções. A variação abaixo desse limiar ainda pode ter impacto dependendo do uso.
+
 ## Faltas em quatro vagas
 
 | Padrão de acesso | LRU | Política de retorno com proteção | Ótimo com acesso ao futuro |

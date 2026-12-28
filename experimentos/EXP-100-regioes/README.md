@@ -35,10 +35,14 @@ python3 -B "$src/paginacao.py" "$ax"
 git show 51c5443e794867bc38f3e5a676d87b68047766ff:axia/bin/linux-x64/bancada > "$d/anterior"
 chmod +x "$d/anterior"
 python3 -B "$src/comparar.py" "$d/anterior" axia/bin/linux-x64/bancada "$d/rodada"
-python3 -B "$src/regioes.py" "$d/rodada"/*_B.txt
+for relatorio in "$d/rodada"/*_B.txt; do
+    python3 -B "$src/regioes.py" < "$relatorio"
+done
 ```
 
 O [comparador](src/comparar.py) aceita só pares de binários conhecidos, alterna A B B A B A A B e grava oito relatórios e metadados locais em diretório novo. Use apenas o diretório como argumento para conferir de novo. A é a 0.17 e B é a 0.18. Os nove ciclos de fluxo são comuns às versões. Os sete ciclos seguintes comparam estratégias **dentro da 0.18**.
+
+A CI guarda as oito execuções por plataforma nos artefatos `exp100-*`. Extraia o arquivo de uma plataforma e passe a pasta com `metadados.json` e os oito TXT a `comparar.py`. A [coleta compartilhada](../EXP-099-retomada/src/medicao_fluxo.py) também é usada pelo comparador histórico do EXP-099. Cada versão tem seus próprios controles e pares de binários aceitos.
 
 A [bancada](../../axia/matematica/bancada_regioes.ax) usa um índice de 2.048 linhas agrupadas, 24 lotes de 64 consultas e k = 10. Os três caminhos compartilham o índice previamente construído e são cronometrados nas seis ordens. Cada total inclui a calibração do plano. Os dois caches pagam ainda a própria construção. A ordem de construção alterna entre perfis. Geração, saída e conferência exaustiva ficam fora do tempo de busca. Os casos são sintéticos, com uma thread e sem treinamento.
 
@@ -52,7 +56,7 @@ A [bancada](../../axia/matematica/bancada_regioes.ax) usa um índice de 2.048 li
 | dupla | Cinco regiões distintas e depois alternância entre a primeira e a quinta |
 | franja | 31 coordenadas externas e a última com quatro valores no interior da caixa |
 
-A [referência independente](src/referencia.py) classifica todos os IDs em Python, projeta as consultas e verifica cada contador em três lotes sucessivos por política. O [conferidor do TXT](src/regioes.py) simula a fila a partir dos perfis, recalcula os totais e testa adulterações. A [enumeração em Axia](src/paginacao.ax) visita todos os padrões de igualdade com oito pedidos e até cinco chaves. O [oráculo](src/paginacao.py) calcula o mínimo de faltas mantendo o menor custo por conjunto de chaves após cada pedido. Começa vazio, carrega somente na falta, sem antecipação, e, ao lotar, considera cada expulsão possível antes de inserir. Esse ótimo mede faltas, sem estimar tempo de CPU.
+A [referência independente](src/referencia.py) classifica todos os IDs em Python, projeta as consultas e verifica cada contador em três lotes sucessivos por política. O [conferidor do TXT](src/regioes.py) recebe um relatório por vez pela entrada padrão, simula a fila a partir dos perfis, recalcula os totais e testa adulterações. A [enumeração em Axia](src/paginacao.ax) visita todos os padrões de igualdade com oito pedidos e até cinco chaves. O [oráculo](src/paginacao.py) calcula o mínimo de faltas mantendo o menor custo por conjunto de chaves após cada pedido. Começa vazio, carrega somente na falta, sem antecipação, e, ao lotar, considera cada expulsão possível antes de inserir. Esse ótimo mede faltas, sem estimar tempo de CPU.
 
 ## Um teste que força uma falta a cada pedido
 

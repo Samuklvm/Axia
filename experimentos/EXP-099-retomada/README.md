@@ -53,3 +53,7 @@ python3 -B "$s/retomada.py" medicao/*_B.txt
 ```
 
 O [comparador](src/comparar.py) valida hashes, intercala processos na ordem A B B A B A A B e salva as amostras e os metadados. A é a 0.16 e B a 0.17. Os testes são discretos, inteiros e sem treinamento por gradiente. Python participa da auditoria externa. A bancada em Axia funciona sozinha.
+
+## Compatibilidade dos relatórios
+
+O [comparador](src/comparar.py) da 0.16 com a 0.17 compartilha a [coleta dos controles](src/medicao_fluxo.py) com o EXP-100. Cada experimento conserva seu par de binários, os perfis de cada versão e o formato de saída. Para reler uma execução histórica, passe o diretório que contém os oito TXT e o arquivo de metadados ao comparador correspondente.
