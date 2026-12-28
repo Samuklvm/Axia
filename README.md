@@ -34,6 +34,8 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
+O **Axia Core 0.16.0-dev** aprende com os lotes de consultas já respondidos. Se o perfil muda, o novo `FluxoL1` pode suspender uma estratégia, testar outra e retomar a anterior. O plano original permanece disponível. O experimento compara os dois métodos em sete cenários, inclusive quando reaprender custa mais tempo do que manter o plano. [Exemplo em Axia](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
+
 O **Axia Core 0.15.0-dev** escolhe como buscar vizinhos com base em uma amostra anterior, no tempo medido na máquina e no número previsto de lotes. O novo plano pode usar blocos, o filtro de bytes ou a busca padrão. Em 32 lotes Q16 no Linux x64 local, o tempo mediano do ciclo caiu de 4.508,5 para 2.290 µs, incluindo o preparo adicional. A escolha também tem custo e pode perder quando o perfil muda. [Exemplo em Axia](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)
 
 O **Axia Core 0.14.0-dev** ganhou uma segunda opção de busca L1 exata para vetores dispersos. Na base Q16 em que os blocos não eliminaram nenhuma linha, o filtro de bytes descartou 28.578 de 32.768 candidatos (87,21%) antes da distância completa. Todos os IDs e empates foram preservados. O filtro custa 16.448 bytes extras nessa base e seu preparo é medido separadamente. [Exemplo em Axia](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)
@@ -178,6 +180,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-098`** | Core `0.16.0-dev` | Adaptação da busca L1 entre lotes | Mudança de perfil, retomada, custos de decisão e verificação de 168 lotes. | [Método](experimentos/EXP-098-fluxo/README.md) |
 | **`EXP-097`** | Core `0.15.0-dev` | Seleção local de busca L1 | Amostra separada, custo da decisão, ciclos completos e mudança do perfil de consultas. | [Método](experimentos/EXP-097-plano/README.md) |
 | **`EXP-096`** | Core `0.14.0-dev` | Filtro de bytes em L1 | Limite inferior, valores extremos, custos de preparação e classificação exata. | [Método](experimentos/EXP-096-filtro/README.md) |
 | **`EXP-095`** | Core `0.13.0-dev` | Busca L1 por blocos | Grupos contíguos e intercalados, com controle Q16 e desempate por ID. | [Método](experimentos/EXP-095-blocos/README.md) |
@@ -215,7 +218,7 @@ python scripts/run_all_tests.py
 | [`mako_lab/`](mako_lab/) | **`Mako Omni-Evolution G3.5`:** [`omni_orchestrator_g35.py`](mako_lab/omni_orchestrator_g35.py) — 10 verificadores de domínio, `RLCR Brier+Log`, roteador Top-4 `0-MUL`, destilação `Share` e portão `EEVEE`. |
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
-| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-097`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
+| [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-098`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
 
 ---
 

@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.16.0-dev
+
+O novo [FluxoL1](../axia/matematica/README.md#fluxo-de-busca-l1) permite rever a escolha do plano entre lotes, preservando o índice e o plano de origem. Duas observações sucessivas e uma comparação de tempos controlam a promoção de uma alternativa. Uma estratégia suspensa pode atender provisoriamente o lote atual. O relatório mostra quando isso aconteceu e quantas buscas voltaram ao padrão.
+
+O [EXP-098](../experimentos/EXP-098-fluxo/conclusao.md) testa sete perfis com consultas novas em cada lote. A conferência externa reproduz as transições e compara os IDs com uma ordenação completa. Em x64, o gerador do Core também passou a processar oito diferenças de inteiros por iteração nas grades, com testes de cauda e sobreposição.
+
 ## Axia Core 0.15.0-dev
 
 `PlanoL1` escolhe a busca por lotes a partir de consultas anteriores, do custo de calibração e da quantidade esperada de lotes. Quando três buscas consecutivas não descartam candidatos, a Axia usa o índice padrão no restante do lote. O lote seguinte começa com a estratégia escolhida na preparação. As APIs anteriores continuam disponíveis.

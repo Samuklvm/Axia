@@ -6,6 +6,8 @@ Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
 
+A 0.16 oferece um [fluxo de busca L1](matematica/README.md#fluxo-de-busca-l1) para quem recebe lotes sucessivos sem saber se a amostra inicial continuará representativa. A Axia mede uma alternativa depois de dois sinais favoráveis, suspende escolhas que perderam utilidade e testa quando retomá-las. Para manter a escolha inicial, continue passando o plano diretamente. [Medições e limites do EXP-098](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-098-fluxo).
+
 A 0.15 inclui o [plano de busca L1](matematica/README.md#plano-de-busca-l1). Com uma amostra anterior e uma previsão de uso, o Core compara uma alternativa ao índice padrão. O plano só muda se a economia prevista cobrir o preparo e a busca alternativa for pelo menos 10% mais rápida na amostra. A escolha dura enquanto o objeto existir. [Resultados e limites do EXP-097](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-097-plano).
 
 A 0.14 permite [filtrar candidatos com 32 bytes por ID](matematica/README.md#filtro-de-bytes). O filtro calcula um limite inferior da distância L1. Somente distâncias originais entram no ranking. Para consultas repetidas sobre a mesma base, prepare o filtro uma vez e compare os custos com o plano padrão. [Método e medições do EXP-096](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-096-filtro).
@@ -73,6 +75,9 @@ Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia 
 
 - `[plano_l1]` testa sete casos. Em `plano_us`, as rodadas 1 a 6 estimam o tempo total com uma medição de lote por método. A rodada 7 prepara outro plano e executa todos os lotes. Cada lote de 64 consultas verifica os 640 IDs de cada método. A amostra de calibração é separada da avaliação.
 - Em `plano_resumo`, leia horizonte em lotes, preparo, tempos unitários padrão e com plano, total projetado e fator projetado. Os últimos três campos são o ciclo padrão medido, o ciclo medido com preparo e o fator real. Os tempos estão em µs. Um fator menor que 1 indica perda. Essa seção tem seis rodadas fixas mais o ciclo real e não faz parte das 69 séries de estabilidade.
+
+- `[fluxo_l1]` compara o índice, o plano fixo e o fluxo adaptativo em sete ciclos de 24 lotes diferentes. `fluxo_inicio` traz o modo inicial, os bytes adicionais e os dois preparos em µs. `fluxo_us` registra a decisão anterior, o perfil ao fim do lote e os três tempos.
+- Em `fluxo_resumo`, os três primeiros números são os totais do índice, do plano com preparo e do fluxo com ambos os preparos. Seguem a razão fixo/fluxo, as comparações, as trocas persistentes e o modo final. Acima de 1 o fluxo venceu. Cada caso tem uma medição de ciclo por processo, fora das 69 séries. `fluxo_validacao OK` exige 107.520 IDs corretos em cada método.
 
 ### Qualidade das medições
 

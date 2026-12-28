@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.16.0-dev** の `FluxoL1` は、処理済みのクエリから検索方法を見直します。分布が変わると、現在の方式を一時停止し、別の方式を計測したり、以前の方式に戻したりできます。元のプランはそのまま使えます。固定プランの方が速い場合も含め、7 つの条件で比較しました。[Axia の例](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
+
 **Core 0.15.0-dev** は、過去のクエリ、実測時間、予定バッチ数から、ブロック検索、バイトフィルター、標準検索を選択します。ローカルの Linux x64 では、Q16 の 32 バッチの実測時間の中央値が、追加の準備を含めて 4,508.5 µs から 2,290 µs に短縮されました。クエリの分布が変わると遅くなる場合もあります。[Axia の例](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)
 
 **Core 0.14.0-dev** では、分散したベクトルの厳密な L1 検索にバイトフィルターを選択できます。ブロック方式では候補を除外できなかった Q16 のテストで、32,768 件中 28,578 件（87.21%）の距離の完全な計算を省きました。ID と同距離の順位はすべて一致しました。追加メモリは 16,448 バイトで、準備時間は別に測定します。[Axia の例](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)
