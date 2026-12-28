@@ -142,13 +142,13 @@ export function Sidebar({
         className={`oc-sidebar ${open ? 'is-open' : 'is-collapsed'}`}
         aria-label="Navegação principal"
       >
-        <div className="sidebar-heading">
-          <button className="wordmark" onClick={onNewChat} aria-label="Início do Mako Studio">
+        <div className="sidebar-heading pywebview-drag-region">
+          <button className="wordmark no-drag" onClick={onNewChat} aria-label="Início do Mako Studio">
             <img src="/mako-icon.png" alt="Mako Studio" />
             <span>Mako Studio</span>
           </button>
           <button
-            className="icon-button"
+            className="icon-button no-drag"
             onClick={onToggle}
             aria-label={open ? 'Recolher barra lateral' : 'Expandir barra lateral'}
             title={open ? 'Recolher barra lateral (Ctrl+B)' : 'Expandir barra lateral (Ctrl+B)'}

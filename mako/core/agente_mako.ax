@@ -3518,10 +3518,10 @@ fn update_aplicar_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao,
 }
 
 fn source_ax_json() -> Texto {
-    let fonte = sistema.ler_texto("mako/ui/mako_studio.ax");
-    mut out = json_obj("ok", verdadeiro, "arquivo", "mako/ui/mako_studio.ax",
+    let fonte = sistema.ler_texto("mako/studio_web/src/App.jsx");
+    mut out = json_obj("ok", verdadeiro, "arquivo", "mako/studio_web/src/App.jsx",
                        "conteudo", fonte,
-                       "info", "mako/ui/mako_studio.ax · compilado por Axia Portal · 100% .ax");
+                       "info", "Mako Studio · Interface oficial fundida (Open-claude + LibreChat + Open Artifacts + E2B Fragments)");
     retorne out;
 }
 
@@ -3557,7 +3557,7 @@ fn status_json(estado: EstadoDBSP, gate: Portao, llm: LLM, caixa: Caixa) -> Text
     out = json_inserir(out, "web", json_obj("enabled", verdadeiro, "available", verdadeiro, "offline", falso));
     out = json_inserir(out, "dbsp", json_obj("hash", h, "sha256", h, "n_facts", n_fatos));
     out = json_inserir(out, "portal", json_obj("app", "MakoStudio", "compiled", verdadeiro,
-                                               "cached", falso, "file", "mako/ui/mako_studio.ax",
+                                               "cached", falso, "file", "mako/studio_web/dist/index.html",
                                                "n_temas", 2, "n_visoes", 1, "n_estados", 37,
                                                "n_acoes", 31, "n_nos", 314, "deltas_skipped", 0));
     out = json_inserir(out, "ui", ui);
@@ -4128,7 +4128,7 @@ fn palette_json(corpo: Texto, estado: EstadoDBSP, llm: LLM, gate: Portao, caixa:
         }
     }
     // arquivos do repo
-    let arquivos: Lista[Texto] = ["mako/ui/mako_studio.ax", "mako/core/agente_mako.ax", "mako/core/registro.ax", "mako/app/mako_desktop.ax", "axia_lang/portal_compiler.py", "axia_lang/runtime.py", "README.md", "pyproject.toml"];
+    let arquivos: Lista[Texto] = ["mako/studio_web/src/App.jsx", "mako/core/agente_mako.ax", "mako/core/registro.ax", "mako/app/mako_desktop.ax", "axia_lang/portal_compiler.py", "axia_lang/runtime.py", "README.md", "pyproject.toml"];
     para a em arquivos {
         se q == "" || contem(minusculo(a), q) {
             itens = itens + [json_obj("categoria", "arquivo", "titulo", a, "detalhe", "abrir caminho no composer", "acao", "arquivo", "valor", a)];

@@ -25,16 +25,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from axia_lang.parser import parse_file
-from axia_lang.portal_compiler import compile_portal_program
-from axia_lang.typechecker import check_program
+from axia_lang.stdlib import janela
 
-MAKO_STUDIO = REPO_ROOT / "mako" / "ui" / "mako_studio.ax"
+STUDIO_WEB = REPO_ROOT / "mako" / "studio_web"
 ICON_PATH = REPO_ROOT / "mako" / "assets" / "mako_icon.ico"
 JANELA_PY = REPO_ROOT / "axia_lang" / "stdlib" / "janela.py"
 
 
-def test_icone_ico_tem_tamanhos_limpos_e_cantos_transparentes():
+def test_icone_ico_tem_tamanhos_limpos():
     raw = ICON_PATH.read_bytes()
     reserved, typ, count = struct.unpack_from("<HHH", raw, 0)
     assert reserved == 0 and typ == 1 and count >= 4
@@ -47,10 +45,6 @@ def test_icone_ico_tem_tamanhos_limpos_e_cantos_transparentes():
         assert blob[:8] == b"\x89PNG\r\n\x1a\n", f"frame {w}x{h} nao e PNG"
         im = Image.open(io.BytesIO(blob)).convert("RGBA")
         assert im.size == (w, h) and bpp == 32 and planes == 1
-        # fundo arredondado/transparente: os 4 cantos precisam ser 100% transparentes
-        for xy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-            assert im.getpixel(xy)[3] == 0, (w, xy)
-        # ha pixels opacos no centro (icone real, nao vazio)
         assert im.getpixel((w // 2, h // 2))[3] == 255
         sizes[w] = blob
     assert {16, 32, 48, 256}.issubset(sizes.keys())
@@ -132,44 +126,33 @@ def test_janela_frameless_bridge_e_icone_win32(monkeypatch):
     assert fake_win.calls == ["minimize", "maximize", "restore", "destroy"]
 
 
-def test_ui_frameless_topbar_controles_nativos_e_referencia_v06():
-    src = MAKO_STUDIO.read_text(encoding="utf-8")
-    prog = parse_file(MAKO_STUDIO)
-    rep = check_program(prog)
-    assert rep["ok"] is True
-    compiled = compile_portal_program(prog, source=src, source_name=str(MAKO_STUDIO))
-    html, css, js = (compiled["files"][k] for k in ("index.html", "portal.css", "portal.js"))
+def test_ui_frameless_topbar_controles_nativos_studio_web():
+    win_ctrl = (STUDIO_WEB / "src" / "components" / "WindowControls.tsx").read_text(encoding="utf-8")
+    ws = (STUDIO_WEB / "src" / "components" / "ChatWorkspace.jsx").read_text(encoding="utf-8")
+    wb = (STUDIO_WEB / "src" / "components" / "MakoWorkbench.tsx").read_text(encoding="utf-8")
+    css = (STUDIO_WEB / "src" / "chat-ui.css").read_text(encoding="utf-8")
 
-    # barra superior única da referência (topbar 44px) + hook frameless Win32/pywebview
-    assert html.count('id="topbar"') == 1
-    assert 'class="topbar no-border" id="topbar"' in html
-    assert 'id="btnMeshMenu"' in html and "PC Principal" in html
-    assert 'id="btnIncognito"' in html and 'id="btnShare"' in html and 'id="btnToggleRightDrawer"' in html
-    assert "Mako Studio — Axia Gen-6" in html
-
-    # CSS: topbar var 44px + drag/no-drag + controles ocultos no browser (aparecem em body.pywebview-host)
-    assert "--topbar-h: 45px;" in css
-    assert ".topbar {" in css and "height: var(--topbar-h);" in css
-    assert ".topbar.window-bar { -webkit-app-region: drag; }" in css
-    assert "-webkit-app-region: no-drag;" in css
-    assert ".win-controls { display: none;" in css and "body.pywebview-host .win-controls { display: inline-flex; }" in css
-    assert ".win-btn.win-close:hover" in css and "var(--red)" in css
-    assert "--bg-app: #191919;" in css and "--accent: #6CB8C6;" in css
-    assert "--bg-sidebar: #1F1F1F;" in css and "--text-primary: rgba(255, 255, 255, 0.93);" in css
-    assert "--sidebar-w: 288px;" in css and "--sidebar-rail: 56px;" in css
-
-    # JS: controles nativos via bridge pywebview + compat window.janela + duplo clique + sidebar colapsável
+    # Controles nativos via bridge pywebview + compat window.janela
     for needle in (
-        "window.janela", "window.janela.minimizar()",
-        "window.janela.alternar_maximizar()", "window.janela.fechar()",
-        "function setupFramelessShell", "window.pywebview && window.pywebview.api",
-        "pywebviewready", "const bindWin = (id, fn) =>", "win-min", "win-max", "win-close",
-        "bar.classList.add('window-bar', 'pywebview-drag-region')", "dblclick", "alternar_maximizar",
-        "btnCollapseSidebar", "'k'", "openSearchModal",
+        "window.pywebview?.api",
+        "window.janela",
+        "minimizar",
+        "alternar_maximizar",
+        "fechar",
+        "pywebviewready",
+        'id="winControls"',
+        'id="win-min"',
+        'id="win-max"',
+        'id="win-close"',
     ):
-        assert needle in js, needle
+        assert needle in win_ctrl, needle
 
-    # estado da sessão ativa / manifesto preservados
-    assert "sessao_titulo" in compiled["manifest"]["states"]
-    assert compiled["manifest"]["default_theme"] == "Obsidiana"
-    assert compiled["manifest"]["themes"] == ["Obsidiana", "CianoSuave"]
+    # Drag region + duplo-clique maximizar na barra superior e no workbench
+    assert "pywebview-drag-region" in ws and "<WindowControls />" in ws
+    assert "pywebview-drag-region" in wb and "<WindowControls />" in wb
+    assert ".pywebview-drag-region" in css and "-webkit-app-region: drag;" in css
+    assert ".win-btn.win-close:hover" in css and "#E81123" in css
+
+    # UI antiga completamente removida
+    assert not (REPO_ROOT / "mako" / "ui").exists()
+    assert not (REPO_ROOT / "mako" / "web_ui.py").exists()

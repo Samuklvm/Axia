@@ -11,6 +11,7 @@ import { Preview as FragmentsPreview } from '@/fragments/components/Preview';
 import { ExecutionResult } from '@/fragments/lib/types';
 import { FragmentSchema } from '@/fragments/lib/schema';
 import { TemplateId } from '@/fragments/lib/templates';
+import { WindowControls, callWindowBridge } from './WindowControls';
 
 export interface MakoArtifactItem {
   id: string;
@@ -119,8 +120,14 @@ export function MakoWorkbench({
         style={fullscreen ? undefined : { width: `${width}px` }}
         aria-label="Mako Workbench"
       >
-        <div className="workbench-topbar">
-          <div className="workbench-mode-tabs" role="tablist" aria-label="Modo do Workbench">
+        <div
+          className="workbench-topbar window-bar pywebview-drag-region"
+          onDoubleClick={(e) => {
+            if ((e.target as HTMLElement)?.closest('button, select, input, .no-drag, .win-controls')) return;
+            callWindowBridge('alternar_maximizar');
+          }}
+        >
+          <div className="workbench-mode-tabs no-drag" role="tablist" aria-label="Modo do Workbench">
             <button
               type="button"
               role="tab"
@@ -149,7 +156,7 @@ export function MakoWorkbench({
             </button>
           </div>
 
-          <div className="flex items-center gap-1 min-w-0">
+          <div className="flex items-center gap-1 min-w-0 no-drag">
             {mode === 'artifacts' && artifacts.length > 1 && (
               <select
                 aria-label="Selecionar versão ou artefato"
@@ -199,6 +206,7 @@ export function MakoWorkbench({
             >
               <X size={16} />
             </button>
+            <WindowControls />
           </div>
         </div>
 

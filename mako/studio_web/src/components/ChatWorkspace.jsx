@@ -37,6 +37,7 @@ import { SettingsModal } from './SettingsModal';
 import { MakoWorkbench } from './MakoWorkbench';
 import { ChromeExploreView } from './ChromeExploreView';
 import { StudyModeView } from './StudyModeView';
+import { WindowControls, callWindowBridge } from './WindowControls';
 import { ParameterDrawer } from '@/librechat/ParameterDrawer';
 import { KeyboardShortcutsModal } from '@/librechat/KeyboardShortcutsModal';
 import { Dialog } from './Dialog';
@@ -351,8 +352,14 @@ export function ChatWorkspace(props) {
       />
 
       <main className={`oc-main ${!empty && view === 'chat' ? 'has-conversation' : ''}`}>
-        <header className="workspace-header">
-          <div className="header-left">
+        <header
+          className="workspace-header window-bar pywebview-drag-region"
+          onDoubleClick={(e) => {
+            if (e.target.closest('button, input, a, .no-drag, .win-controls')) return;
+            callWindowBridge('alternar_maximizar');
+          }}
+        >
+          <div className="header-left no-drag">
             <button
               className="mobile-menu icon-button"
               aria-label="Abrir navegação"
@@ -420,7 +427,7 @@ export function ChatWorkspace(props) {
             )}
           </div>
 
-          <div className="header-right">
+          <div className="header-right no-drag">
             <button
               type="button"
               className={`status-pill ${backendOnline ? 'is-online' : ''}`}
@@ -461,6 +468,7 @@ export function ChatWorkspace(props) {
             >
               <PanelRight size={18} />
             </button>
+            {!workbenchOpen && <WindowControls />}
           </div>
         </header>
 

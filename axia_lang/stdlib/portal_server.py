@@ -92,7 +92,10 @@ def _studio_web_dist_dir(portal: "ServidorPortalRuntime") -> Optional[Path]:
     ax_path = getattr(portal, "ax_path", None)
     if ax_path is not None:
         try:
-            candidates.append(Path(ax_path).resolve().parent.parent / "studio_web" / "dist")
+            p = Path(ax_path).resolve()
+            if p.is_dir():
+                candidates.append(p)
+            candidates.append(p.parent.parent / "studio_web" / "dist")
         except Exception:
             pass
     candidates.append(Path(__file__).resolve().parents[2] / "mako" / "studio_web" / "dist")
@@ -103,9 +106,7 @@ def _studio_web_dist_dir(portal: "ServidorPortalRuntime") -> Optional[Path]:
 
 
 def _use_merged_web_ui(portal: "ServidorPortalRuntime") -> bool:
-    if os.environ.get("MAKO_LEGACY_UI") == "1":
-        return False
-    if os.environ.get("MAKO_TEST_ISOLATED") == "1" and os.environ.get("MAKO_WEB_UI") != "1":
+    if portal.files.get("index.html") and getattr(portal, "_compiled_ax_portal", False):
         return False
     return _studio_web_dist_dir(portal) is not None
 
@@ -473,8 +474,6 @@ class _PortalHandler(BaseHTTPRequestHandler):
                         self._serve_disk_file(dist_dir / "index.html", cache_control="no-store")
                         return
                 self._serve_file(portal, "index.html")
-            elif path == "/legacy":
-                self._serve_file(portal, "index.html")
             elif path in _WEB_ROOT_FILES:
                 fname = _WEB_ROOT_FILES[path]
                 dist_dir = _studio_web_dist_dir(portal)
@@ -571,10 +570,17 @@ class ServidorPortalRuntime:
         self.ax_path = Path(ax_path)
         self.handler_name = str(handler_name or "")
         self.context = dict(context or {})
-        compiled = _compile_portal_memory(self.ax_path)
-        self.files: Dict[str, str] = dict(compiled["files"])
-        self.manifest = compiled.get("manifest", {})
-        self.stats = compiled.get("stats", {})
+        self._compiled_ax_portal = False
+        if self.ax_path.is_file() and self.ax_path.suffix.lower() == ".ax":
+            compiled = _compile_portal_memory(self.ax_path)
+            self.files: Dict[str, str] = dict(compiled["files"])
+            self.manifest = compiled.get("manifest", {})
+            self.stats = compiled.get("stats", {})
+            self._compiled_ax_portal = True
+        else:
+            self.files = {}
+            self.manifest = {"app": "MakoStudio", "mode": "studio_web"}
+            self.stats = {"mode": "studio_web"}
         self._httpd: Optional[_PortalHTTPServer] = None
         self._thread: Optional[threading.Thread] = None
         self._stopped = False

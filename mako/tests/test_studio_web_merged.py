@@ -117,7 +117,7 @@ def test_portal_server_serves_merged_ui_and_executes_fragments(monkeypatch, tmp_
 
     srv = ServidorPortalRuntime(
         rt,
-        REPO_ROOT / "mako" / "ui" / "mako_studio.ax",
+        REPO_ROOT / "mako" / "studio_web" / "dist",
         porta=0,
         handler_name="",
         context={},
@@ -127,13 +127,13 @@ def test_portal_server_serves_merged_ui_and_executes_fragments(monkeypatch, tmp_
         st, ctype, html = _http_get(base + "/")
         assert st == 200
         assert "text/html" in ctype
-        assert b"Mako Studio" in html and b"/mako-icon.png" in html or b"/favicon.ico" in html
+        assert b"Mako Studio" in html and (b"/mako-icon.png" in html or b"/favicon.ico" in html)
 
         st_icon, ct_icon, icon_bytes = _http_get(base + "/mako-icon.png")
         assert st_icon == 200 and "image/png" in ct_icon and len(icon_bytes) > 5000
 
-        st_leg, _, leg_html = _http_get(base + "/legacy")
-        assert st_leg == 200 and b"portal.css" in leg_html
+        assert not (REPO_ROOT / "mako" / "ui").exists()
+        assert not (REPO_ROOT / "mako" / "web_ui.py").exists()
 
         st_frag, frag_json = _http_post_json(
             base + "/api/fragments/execute",

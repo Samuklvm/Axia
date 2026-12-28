@@ -187,20 +187,7 @@ def cmd_build_portal(args: argparse.Namespace) -> int:
 
 
 def cmd_ui(args: argparse.Namespace) -> int:
-    """`axia ui`: servidor REAL do Portal (mako_desktop.ax); legado só com --legacy."""
-    if getattr(args, "legacy", False):
-        try:
-            from mako.web_ui import main as web_ui_main
-        except Exception as exc:
-            print(f"ui legado indisponivel: {exc}", file=sys.stderr)
-            return 1
-        argv: list = ["--port", str(args.port)]
-        if args.no_browser:
-            argv.append("--no-browser")
-        if args.no_llm:
-            argv.append("--no-llm")
-        argv.append("--web" if args.web else "--no-web")
-        return int(web_ui_main(argv) or 0)
+    """`axia ui`: abre o servidor oficial do Mako Studio (mako_desktop.ax)."""
     import os
     import subprocess
     repo_root = Path(__file__).resolve().parents[1]
@@ -609,13 +596,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--out", default=None)
     p.add_argument("--release", action="store_true", help="gera estampa .sha256 e atualiza manifesto de DLLs nativas")
     p.set_defaults(func=cmd_build)
-    p = sub.add_parser("ui", help="abre a Mako Studio (Portal-DBSP) no navegador")
+    p = sub.add_parser("ui", help="abre a Mako Studio oficial")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--no-llm", action="store_true")
     p.add_argument("--web", dest="web", action="store_true", default=True)
     p.add_argument("--no-web", dest="web", action="store_false")
-    p.add_argument("--legacy", action="store_true", help="usa o servidor legado mako/web_ui.py (15 rotas)")
     p.set_defaults(func=cmd_ui)
     return ap
 
