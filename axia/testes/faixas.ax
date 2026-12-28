@@ -28,8 +28,8 @@ fn conferir(w: Inteiro, h: Inteiro, ops: Lista[Inteiro], exigir_x: Booleano) -> 
     afirmar(ops+[0]==copia,"operacoes alteradas");
 }
 fn principais() {
-    // De zero a quatro blocos contiguos, incluindo cada cauda de 0 a 3.
-    para w em intervalo(1,19) {
+    // Prefixos de quatro e diferencas de oito, incluindo cada cauda.
+    para w em intervalo(1,36) {
         conferir(w,3,[0,0,w,3,8, w-1,1,w,2,-3, 0,2,1,3,4],falso);
     }
     conferir(1,1,[],falso);

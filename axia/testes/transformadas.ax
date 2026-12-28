@@ -85,6 +85,8 @@ fn repetir_retangulo(x: Inteiro, y: Inteiro, a: Inteiro, b: Inteiro) -> Inteiro 
 fn principais() {
     conferir_forma([1]);
     conferir_forma([13]);
+    // Vizinhos contiguos e separados. Cobrir os restos de 0 a 7.
+    para n em intervalo(1,34) { conferir_forma([n]); conferir_forma([n,2]); }
     conferir_forma([1,3,1,5,1]);
     conferir_forma([2,2,2,2,2,2,2]);
     para x em intervalo(1,6) {

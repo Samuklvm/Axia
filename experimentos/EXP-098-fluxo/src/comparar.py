@@ -21,7 +21,7 @@ HASHES = {
     },
     "linux-x64": {
         "A": "85463fd2108c8c44c4005fa3f7664667a68d004ea85e2606fea0c15e1a9c397b",
-        "B": "2360deef2fa7ab5072e42ce19f2e9cf4bbbbe6213930ce2b8b2a16c108d08f41"
+        "B": "fe5e75cb9c87034aaa59ce5aaaeaae008ef685a1d1433793ad759471aed0e540"
     },
     "windows-arm64": {
         "A": "17ead85718acafc16b7e7d570a70205921dcee56f4bed055bd1759ab1ad3a6a6",
@@ -29,7 +29,7 @@ HASHES = {
     },
     "windows-x64": {
         "A": "1a01d17a675b59ce01dad212d04e7372ee7e192df585512a61b37d76d3a01298",
-        "B": "169b448da8246cdaed51a17739dce57c92824bec86cb0113145cf4b625432940"
+        "B": "6d72a70ca6185677d875786a330eab8d620d305191056a16506fe2c3cbde5c4b"
     }
 }
 BASE = 'de5f13b166c1ace1b6b53ca3c6c6230f0a8cd89e'

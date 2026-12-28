@@ -113,13 +113,12 @@ fn emitir_prefixos(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
 }
 
 fn emitir_diferencas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    // EXP-098, diferencas-x64.s. Oito i64 por volta e cauda de zero a sete.
     alinhar_laco_x64(e,m,18);
-    // De tras para a frente. O segundo cursor aponta para o vizinho anterior.
-    instr(e,m,"5a59584989c84929d04883c0084839c17420","e20741f8e10741f8e00741f8230002cb002000913f0000eb00010054");
-    // As duas cargas precedem a escrita, inclusive se as faixas se sobrepoem.
-    instr(e,m,"4883e9104983e810f30f6f01f3410f6f08660ffbc1f30f7f014839c177e27208","200cdf3c610cdf3c0084e16e2000803d3f0000eb68ffff54a3000054");
-    // Um ultimo elemento, ou um unico desde o inicio.
-    instr(e,m,"4d8b48f84c2949f8","64805ff825805ff8a50004cb25801ff8");
+    instr(e,m,"5a59584989c84929d04c8d48404c39c9725a","e20741f8e10741f8e00741f8230002cb002000913f0000eb00010054");
+    // Processar do fim para o inicio. Cada par le os vizinhos antes de escrever.
+    instr(e,m,"4883e9404983e840f30f6f4130f3410f6f4830660ffbc1f30f7f4130f30f6f4120f3410f6f4820660ffbc1f30f7f4120f30f6f4110f3410f6f4810660ffbc1f30f7f4110f30f6f01f3410f6f08660ffbc1f30f7f014c39c973a6","200cdf3c610cdf3c0084e16e2000803d3f0000eb68ffff54a3000054");
+    instr(e,m,"4883c0084839c1761e4883e9104983e810f30f6f01f3410f6f08660ffbc1f30f7f014839c177e272084d8b48f84c2949f8","64805ff825805ff8a50004cb25801ff8");
 }
 
 fn emitir_faixa(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
