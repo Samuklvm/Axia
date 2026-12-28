@@ -1,0 +1,116 @@
+// Dois conjuntos separados. A calibracao so recebe "antes".
+// Os lotes com "depois" sao executados quando a decisao ja esta congelada.
+fn medir_plano(c: CortexQ16, nome: Texto, base: Lista[Lista[Inteiro]], antes: Lista[Lista[Inteiro]], depois: Lista[Lista[Inteiro]], lotes: Inteiro) -> Texto {
+    let p = c.preparar_indice_l1(base);
+    let ref = executar_l1(c,base,p,depois,falso);
+    let a = intervalo(0,640);
+    let b = intervalo(0,640);
+    let area = intervalo(0,trabalho_l1(10));
+    let custos: Lista[Inteiro] = [];
+    let padroes: Lista[Inteiro] = [];
+    let planos: Lista[Inteiro] = [];
+    let totais: Lista[Inteiro] = [];
+    mut rel = "";
+    para r em intervalo(0,8) {
+        let ini = sistema.microssegundos();
+        let d = preparar_plano_l1(p,antes,k=10,lotes=lotes);
+        let fim = sistema.microssegundos();
+        afirmar(ini>=0 && fim>=ini,"tempo de preparo");
+        let custo = fim-ini;
+        mut n = 1;
+        se r==7 { n = lotes; }
+        mut normal = 0;
+        mut plano = 0;
+        mut buscas = 0;
+        mut recuos = 0;
+        para i em intervalo(0,n) {
+            let par = (i+r)%2==0;
+            mut na = 0;
+            mut nb = 0;
+            let x = sistema.microssegundos();
+            se par { na = topk_l1_lote_em(depois,p,10,a,area); }
+            senao { nb = topk_l1_lote_em(depois,d,10,b,area); }
+            let y = sistema.microssegundos();
+            se par { nb = topk_l1_lote_em(depois,d,10,b,area); }
+            senao { na = topk_l1_lote_em(depois,p,10,a,area); }
+            let z = sistema.microssegundos();
+            afirmar(x>=0 && y>=x && z>=y && na==nb && a==b,"lotes do plano");
+            buscas = na;
+            recuos = recuos+recuos_plano_l1(d);
+            se par { normal = normal+(y-x); plano = plano+(z-y); }
+            senao { normal = normal+(z-y); plano = plano+(y-x); }
+            // Todos os IDs de todas as repeticoes, fora do cronometro.
+            para j em intervalo(0,64) {
+                let v = lista_obter(ref,j);
+                para h em intervalo(0,10) {
+                    afirmar(lista_obter(b,j*10+h)==lista_obter(v,h),"ID do plano");
+                }
+            }
+        }
+        se r>0 {
+            let perfil = perfil_plano_l1(d);
+            rel = rel+"plano_us "+nome+" "+texto(r)+" "+texto(lotes)+" "+texto(n)+" "+texto(buscas);
+            para valor em perfil { rel = rel+" "+texto(valor); }
+            rel = rel+" "+texto(custo)+" "+texto(normal)+" "+texto(plano)+" "+texto(recuos)+"\n";
+            se r<=6 {
+                lista_adicionar(custos,custo);
+                lista_adicionar(padroes,normal);
+                lista_adicionar(planos,plano);
+                lista_adicionar(totais,custo+lotes*plano);
+            } senao {
+                let direto = mediana(padroes);
+                let total = mediana(totais);
+                rel = rel+"plano_resumo "+nome+" "+texto(lotes)+" "+f3(mediana(custos))+" "+f3(direto)+" "+f3(mediana(planos))
+                    +" "+f3(total)+" "+razao(direto*lotes,total)+" "+texto(normal)+" "+texto(custo+plano)+" "+razao(f64(normal),f64(custo+plano))+"\n";
+            }
+        }
+    }
+    retorne rel;
+}
+
+fn comparar_planos(c: CortexQ16, base: Lista[Lista[Inteiro]], unicos: Lista[Lista[Inteiro]]) -> Texto {
+    let cal: Lista[Lista[Inteiro]] = [];
+    let q: Lista[Lista[Inteiro]] = [];
+    let grupos: Lista[Lista[Inteiro]] = [];
+    let canais: Lista[Lista[Inteiro]] = [];
+    let inicio: Lista[Lista[Inteiro]] = [];
+    let fim: Lista[Lista[Inteiro]] = [];
+    let longe: Lista[Lista[Inteiro]] = [];
+    let rep1: Lista[Lista[Inteiro]] = [];
+    let rep2: Lista[Lista[Inteiro]] = [];
+    let larga: Lista[Lista[Inteiro]] = [];
+    para g em intervalo(0,64) {
+        lista_adicionar(cal,lista_obter(unicos,g+64));
+        lista_adicionar(q,lista_obter(unicos,g));
+        lista_adicionar(rep1,lista_obter(unicos,64));
+        lista_adicionar(rep2,lista_obter(unicos,0));
+        lista_adicionar(inicio,vetor_bloco(g,33));
+        lista_adicionar(fim,vetor_bloco(g,32));
+        let v: Lista[Inteiro] = [];
+        para j em intervalo(0,32) {
+            se j%2==0 { lista_adicionar(v,1000000+g); }
+            senao { lista_adicionar(v,-1000000-g); }
+        }
+        lista_adicionar(longe,v);
+        para i em intervalo(0,32) { lista_adicionar(grupos,vetor_bloco(g,i)); }
+    }
+    para i em intervalo(0,32) {
+        para g em intervalo(0,64) { lista_adicionar(canais,lista_obter(grupos,32*g+i)); }
+    }
+    para i em intervalo(0,512) {
+        mut z = i;
+        se i%32==0 { z = z+60000000; }
+        lista_adicionar(larga,intervalo(z,z+32));
+    }
+    retorne "\n[plano_l1] calibracao separada | 64 consultas | k=10 | us | r=7 ciclo real\n"
+        +"plano_us base r horizonte executados buscas modo candidato distintas padrao2 alternativa2 decisao bytes preparo padrao plano recuos\n"
+        +"plano_resumo base horizonte preparo_us padrao_us plano_us total_projetado_us fator_projetado ciclo_padrao_us ciclo_com_preparo_us fator_real\n"
+        +medir_plano(c,"q16",base,cal,q,32)
+        +medir_plano(c,"agrupada",grupos,inicio,fim,32)
+        +medir_plano(c,"intercalada",canais,inicio,fim,32)
+        +medir_plano(c,"curta",base,cal,q,1)
+        +medir_plano(c,"repetida",base,rep1,rep2,32)
+        +medir_plano(c,"colapso",larga,cal,q,32)
+        +medir_plano(c,"mudanca",grupos,inicio,longe,32)
+        +"plano_validacao OK | 640 IDs por metodo e lote\n";
+}

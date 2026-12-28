@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.15.0-dev
+
+`PlanoL1` escolhe a busca por lotes a partir de consultas anteriores, do custo de calibração e da quantidade esperada de lotes. Quando três buscas consecutivas não descartam candidatos, a Axia usa o índice padrão no restante do lote. O lote seguinte começa com a estratégia escolhida na preparação. As APIs anteriores continuam disponíveis.
+
+A [bancada](../axia/README.md) agora separa projeções e ciclos medidos em sete situações. O [EXP-097](../experimentos/EXP-097-plano/conclusao.md) inclui os casos em que o preparo não se pagou. O teste cruzado usa um único índice para verificar a influência da amostra sobre a escolha, o recuo e a retomada.
+
 ## Axia Core 0.14.0-dev
 
 O [filtro de bytes](../axia/matematica/README.md#filtro-de-bytes) permite descartar candidatos antes de ler todas as coordenadas originais. Nos lotes Q16, evita 28.578 de 32.768 avaliações completas e preserva a ordem original em empates. Quando muitos códigos coincidem, a busca pode usar o plano anterior. As chamadas com `IndiceL1` e `BlocosL1` continuam disponíveis.

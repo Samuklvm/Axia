@@ -107,6 +107,10 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
+    se nome == "preparar_plano_l1" && args == "PNii" { rt(e,m,"__preparar_plano_l1"); retorne "J"; }
+    se nome == "recuos_plano_l1" && args == "J" { rt(e,m,"__recuos_plano_l1"); retorne "i"; }
+    se nome == "perfil_plano_l1" && args == "J" { rt(e,m,"__perfil_plano_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NJiII" { rt(e,m,"__lote_plano_l1"); retorne "i"; }
     se nome == "preparar_filtro_l1" && args == "P" { rt(e,m,"__preparar_filtro_l1"); retorne "F"; }
     se nome == "bytes_filtro_l1" && args == "F" { rt(e,m,"__bytes_filtro_l1"); retorne "i"; }
     se nome == "perfil_filtro_l1" && args == "IFi" { rt(e,m,"__perfil_filtro_l1"); retorne "I"; }
@@ -158,6 +162,10 @@ fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
         se j==0 { retorne "dll"; }
         se j==1 { retorne "parametros"; }
         se j==2 { retorne "mul"; }
+    }
+    se nome=="preparar_plano_l1" {
+        se j==2 { retorne "k"; }
+        se j==3 { retorne "lotes"; }
     }
     se nome=="carregar_features" && j==1 { retorne "n"; }
     se nome=="gerar_consultas" {

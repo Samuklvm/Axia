@@ -128,5 +128,5 @@ fn __perfil_filtro_l1(q: Inteiro, f: Inteiro, k: Inteiro) -> Inteiro {
 }
 fn __lote_filtro_l1(qs: Inteiro, f: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
     se __ld(f+8)==0 || k==__ld(__ld(f)) { retorne __lote_l1(qs,__ld(f),k,ids,area); }
-    retorne __lote_indice_l1(qs,__ld(f),k,ids,area,0,f);
+    retorne __lote_indice_l1(qs,__ld(f),k,ids,area,0,f,0);
 }

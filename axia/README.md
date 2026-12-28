@@ -1,10 +1,12 @@
-# Axia Core 0.14.0-dev
+# Axia Core 0.15.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+A 0.15 inclui o [plano de busca L1](matematica/README.md#plano-de-busca-l1). Com uma amostra anterior e uma previsão de uso, o Core compara uma alternativa ao índice padrão. O plano só muda se a economia prevista cobrir o preparo e a busca alternativa for pelo menos 10% mais rápida na amostra. A escolha dura enquanto o objeto existir. [Resultados e limites do EXP-097](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-097-plano).
 
 A 0.14 permite [filtrar candidatos com 32 bytes por ID](matematica/README.md#filtro-de-bytes). O filtro calcula um limite inferior da distância L1. Somente distâncias originais entram no ranking. Para consultas repetidas sobre a mesma base, prepare o filtro uma vez e compare os custos com o plano padrão. [Método e medições do EXP-096](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-096-filtro).
 
@@ -68,6 +70,9 @@ Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia 
 
 - `[filtro_l1]` compara o plano padrão com o filtro em cinco bases. Em `filtro_perfil` aparecem bytes adicionais, passo, códigos examinados, descartes, distâncias completas pelo filtro e soma ponderada de IDs. Passo zero indica que o plano padrão atendeu às consultas. Nesse caso os contadores de trabalho do filtro ficam zerados.
 - `filtro_resumo` mostra rodadas, preparo adicional, busca padrão e filtrada em µs, razão padrão/filtrada e três diagnósticos. Cada lote usa 64 consultas distintas com dez vizinhos. A verificação cobre 3.200 IDs por método e rodada. As séries são independentes das 69 históricas e aceitam `--confirmar`.
+
+- `[plano_l1]` testa sete casos. Em `plano_us`, as rodadas 1 a 6 estimam o tempo total com uma medição de lote por método. A rodada 7 prepara outro plano e executa todos os lotes. Cada lote de 64 consultas verifica os 640 IDs de cada método. A amostra de calibração é separada da avaliação.
+- Em `plano_resumo`, leia horizonte em lotes, preparo, tempos unitários padrão e com plano, total projetado e fator projetado. Os últimos três campos são o ciclo padrão medido, o ciclo medido com preparo e o fator real. Os tempos estão em µs. Um fator menor que 1 indica perda. Essa seção tem seis rodadas fixas mais o ciclo real e não faz parte das 69 séries de estabilidade.
 
 ### Qualidade das medições
 

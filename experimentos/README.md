@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-097 · Escolha local do plano de busca L1](EXP-097-plano/README.md)
+
 [EXP-096 · Filtro de bytes para busca L1 exata](EXP-096-filtro/README.md)
 
 [EXP-095 · Busca exata em blocos contíguos e intercalados](EXP-095-blocos/README.md)

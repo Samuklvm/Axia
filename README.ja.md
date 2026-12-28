@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.15.0-dev** は、過去のクエリ、実測時間、予定バッチ数から、ブロック検索、バイトフィルター、標準検索を選択します。ローカルの Linux x64 では、Q16 の 32 バッチの実測時間の中央値が、追加の準備を含めて 4,508.5 µs から 2,290 µs に短縮されました。クエリの分布が変わると遅くなる場合もあります。[Axia の例](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)
+
 **Core 0.14.0-dev** では、分散したベクトルの厳密な L1 検索にバイトフィルターを選択できます。ブロック方式では候補を除外できなかった Q16 のテストで、32,768 件中 28,578 件（87.21%）の距離の完全な計算を省きました。ID と同距離の順位はすべて一致しました。追加メモリは 16,448 バイトで、準備時間は別に測定します。[Axia の例](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)
 
 **Core 0.13.0-dev** は、近傍を順位付けする前に 32 ベクトル単位で候補を除外できます。同距離の場合は元の ID 順を保ちます。2,048 行の合成データでは、連続配置と交互配置のどちらでも 98.44% の行を順位付けから除外しました。Q16 の対照実験では従来の探索を使用しました。準備後の探索は、CI で連続配置の場合に 3.86～8.73 倍、交互配置の場合に 2.62～5.66 倍高速になりました。 [Axia の例](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)

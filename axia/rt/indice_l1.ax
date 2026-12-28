@@ -275,9 +275,9 @@ fn __trabalho_l1(k: Inteiro) -> Inteiro {
 // Devolve o numero de buscas executadas. A tabela dura apenas uma chamada.
 // Nenhuma alocacao e nenhuma escrita nos dados das consultas.
 fn __lote_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
-    retorne __lote_indice_l1(qs,p,k,ids,area,0,0);
+    retorne __lote_indice_l1(qs,p,k,ids,area,0,0,0);
 }
-fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, blocos: Inteiro, filtro: Inteiro) -> Inteiro {
+fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, blocos: Inteiro, filtro: Inteiro, adaptativo: Inteiro) -> Inteiro {
     let marca = __cursor();
     __validar_k(k,__ld(p));
     let n = __ld(qs);
@@ -299,6 +299,8 @@ fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Int
     let plano = __plano_l1(p);
     let passo = k*8;
     mut buscas = 0;
+    mut sem_corte = 0;
+    mut recuos = 0;
     para i em intervalo(0,n) {
         let q = __ld(__ld(perguntas+8*i)+16);
         let linha = dest+i*passo;
@@ -322,13 +324,23 @@ fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Int
         se salvo>=0 {
             __copy(linha,dest+salvo*passo,passo);
         } senao {
-            se blocos!=0 { __buscar_blocos_l1(q,blocos,k,linha,dist); }
-            senao se filtro!=0 { __buscar_filtro_l1(q,filtro,k,linha,dist); }
-            senao { __buscar_l1(q,p,k,plano,linha,dist); }
+            se sem_corte>=3 {
+                __buscar_l1(q,p,k,plano,linha,dist);
+                recuos = recuos+1;
+            } senao se blocos!=0 || filtro!=0 {
+                mut cortes = 0;
+                se blocos!=0 { cortes = __buscar_blocos_l1(q,blocos,k,linha,dist); }
+                senao { cortes = __buscar_filtro_l1(q,filtro,k,linha,dist); }
+                se adaptativo!=0 {
+                    se cortes<=0 { sem_corte = sem_corte+1; }
+                    senao { sem_corte = 0; }
+                }
+            } senao { __buscar_l1(q,p,k,plano,linha,dist); }
             __st(tabela+posicao*8,i+1);
             buscas = buscas+1;
         }
     }
+    se adaptativo!=0 { __st(adaptativo+80,recuos); }
     se __cursor()!=marca { __erro(__ptr("alocacao inesperada no lote L1")); }
     retorne buscas;
 }
