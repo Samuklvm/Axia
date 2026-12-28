@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.13.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.14.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -83,6 +83,33 @@ fn principais() {
 `perfil_l1(q,p,k,plano)` devolve uma lista de `k+3` inteiros. Nas três primeiras posições ficam o número de vetores avaliados, o número de cortes e o número de diferenças calculadas. As demais posições trazem os mesmos IDs de `topk_l1_via`. Um vetor recuperado pelo plano de grupos conta apenas na primeira avaliação. Para medir o lote, continue usando `topk_l1_lote_em` com a área de trabalho já preparada.
 
 Veja os [casos de fronteira](../testes/poda.ax) e a [contagem na bancada](bancada_poda.ax).
+
+### Filtro de bytes
+
+Quando as linhas estão dispersas, é possível examinar primeiro um código de 32 bytes de cada vetor. A busca mantém os valores originais no índice. Neste exemplo, depois dos dois primeiros IDs, nenhum dos trinta restantes pode melhorar a resposta.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) { lista_adicionar(base,intervalo(i,i+32)); }
+    let p = c.preparar_indice_l1(base);
+    let f: FiltroL1 = preparar_filtro_l1(p);
+    let q = intervalo(0,32);
+    afirmar(bytes_filtro_l1(f)==1088,"tamanho");
+    afirmar(perfil_filtro_l1(q,f,k=2)==[1,32,30,0,1],"perfil");
+    afirmar(topk_l1_filtrado(q,f,2)==[0,1],"vizinhos");
+    let ids = intervalo(0,4);
+    let area = intervalo(0,trabalho_l1(2));
+    afirmar(topk_l1_lote_em([q,q],f,2,ids,area)==1,"reuso");
+    afirmar(ids==[0,1,0,1],"ordem");
+    imprimir("AXIA-OK");
+}
+```
+
+`perfil_filtro_l1` devolve passo, quantidade de códigos visitados, descartes e os k IDs em ordem de distância e ID. Os três primeiros campos ficam em zero quando a busca usa o plano padrão. O filtro é opcional. O lote reutiliza a mesma área de `trabalho_l1(k)` e escreve os IDs na lista recebida. O filtro mantém espaço temporário para uma consulta. Use instâncias separadas para consultas simultâneas.
+
+A via rápida exige ao menos 16 linhas, k menor que o tamanho da base e coordenadas de base e consulta entre −67.108.864 e 67.108.863. Para bases pequenas ou largas demais, o objeto ocupa 32 bytes. Nos demais casos ocupa 64 + 32 × número de linhas, inclusive se o preparo detectar códigos concentrados e optar pela busca padrão. Conte o preparo ao comparar um único lote. Veja o [experimento](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-096-filtro) para as condições de saturação e os limites de uso.
 
 ### Busca por blocos
 

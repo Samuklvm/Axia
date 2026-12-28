@@ -160,5 +160,5 @@ fn __perfil_blocos_l1(q: Inteiro, b: Inteiro, k: Inteiro) -> Inteiro {
 }
 fn __lote_blocos_l1(qs: Inteiro, b: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
     se __ld(b+8)==0 || k>32 { retorne __lote_l1(qs,__ld(b),k,ids,area); }
-    retorne __lote_indice_l1(qs,__ld(b),k,ids,area,b);
+    retorne __lote_indice_l1(qs,__ld(b),k,ids,area,b,0);
 }

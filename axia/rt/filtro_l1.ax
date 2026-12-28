@@ -1,0 +1,132 @@
+// [indice, passo, minimo, bytes, consulta de 32 bytes, codigos por ID].
+// O passo cobre a faixa escolhida em 256 valores.
+// A consulta pode estar fora da faixa. A saturacao so aproxima os codigos.
+// Candidato majoritario por cancelamento de pares diferentes.
+// Mais de 3/4 iguais implica saldo maior que n/2. Conferir antes de desligar.
+fn __colapso_l1(codigos: Inteiro, n: Inteiro) -> Booleano {
+    mut eleito = codigos;
+    mut saldo = 0;
+    para i em intervalo(0,n) {
+        let atual = codigos+32*i;
+        se saldo==0 { eleito = atual; saldo = 1; }
+        senao se __same(atual,eleito,32)!=0 { saldo = saldo+1; }
+        senao { saldo = saldo-1; }
+    }
+    se 2*saldo<=n { retorne falso; }
+    mut iguais = 0;
+    para i em intervalo(0,n) {
+        se __same(codigos+32*i,eleito,32)!=0 { iguais = iguais+1; }
+    }
+    retorne 4*iguais>3*n;
+}
+fn __preparar_filtro_l1(p: Inteiro) -> Inteiro {
+    let n = __ld(p);
+    let dados = __ld(p+16);
+    se n<16 || __u32(p+24+4*n)>=2 {
+        let curto = __alocar(32);
+        __st(curto,p);
+        __st(curto+8,0);
+        __st(curto+24,32);
+        retorne curto;
+    }
+    // Extremos de linhas distintas. Um unico vetor excepcional nao
+    // precisa consumir quase toda a faixa de 256 niveis.
+    mut minimo = 67108864;
+    mut maximo = -67108865;
+    mut segundo = minimo;
+    mut penultimo = maximo;
+    para i em intervalo(0,__ld(p+8)) {
+        let v = dados+128*i;
+        mut lo = __s32(v);
+        mut hi = lo;
+        para j em intervalo(1,32) {
+            let x = __s32(v+4*j);
+            se x<lo { lo = x; }
+            se x>hi { hi = x; }
+        }
+        se lo<minimo { segundo = minimo; minimo = lo; }
+        senao se lo<segundo { segundo = lo; }
+        se hi>maximo { penultimo = maximo; maximo = hi; }
+        senao se hi>penultimo { penultimo = hi; }
+    }
+    let aparar = __ld(p+8)>=16 && maximo-minimo+1>4*(penultimo-segundo+1);
+    se aparar { minimo = segundo; maximo = penultimo; }
+    let passo = (maximo-minimo)/256+1;
+    let bytes = 64+32*n;
+    let f = __alocar(bytes);
+    __st(f,p);
+    __st(f+8,passo);
+    __st(f+16,minimo);
+    __st(f+24,bytes);
+    // Fluxo contiguo na ordem original inclusive com grupos repetidos.
+    para i em intervalo(0,n) {
+        let v = dados+128*__u32(p+24+4*i);
+        let dest = f+64+32*i;
+        se aparar {
+            para j em intervalo(0,32) {
+                mut c = (__s32(v+4*j)-minimo)/passo;
+                se c<0 { c = 0; }
+                se c>255 { c = 255; }
+                __put(dest+j,c);
+            }
+        } senao {
+            para j em intervalo(0,32) { __put(dest+j,(__s32(v+4*j)-minimo)/passo); }
+        }
+    }
+    se passo>1 && __colapso_l1(f+64,n) { __st(f+8,0); }
+    retorne f;
+}
+fn __bytes_filtro_l1(f: Inteiro) -> Inteiro { retorne __ld(f+24); }
+
+// Retorno negativo indica que o caminho padrao resolveu a consulta.
+// A area comum do lote reserva k distancias e a consulta compactada.
+fn __buscar_filtro_l1(original: Inteiro, f: Inteiro, k: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
+    let p = __ld(f);
+    let passo = __ld(f+8);
+    let q = dist+8*k;
+    se passo==0 || k==__ld(p) || __compactar_i32x32(original,q)!=0 {
+        __buscar_l1(original,p,k,__plano_l1(p),ids,dist);
+        retorne -1;
+    }
+    let minimo = __ld(f+16);
+    para j em intervalo(0,32) {
+        mut c = (__ld(original+8*j)-minimo)/passo;
+        se c<0 { c = 0; }
+        se c>255 { c = 255; }
+        __put(f+32+j,c);
+    }
+    retorne __filtro32(q,f,k,ids,dist);
+}
+fn __resultado_filtro_l1(consulta: Inteiro, f: Inteiro, k: Inteiro, extra: Inteiro) -> Inteiro {
+    let n = __ld(__ld(f));
+    __validar_k(k,n);
+    let original = __linha_i32(consulta);
+    let tam = k+extra;
+    let resp = __alocar(24+8*(tam+k+16));
+    __st(resp,tam);
+    __st(resp+8,tam);
+    __st(resp+16,resp+24);
+    let cortes = __buscar_filtro_l1(original,f,k,resp+24+8*extra,resp+24+8*tam);
+    se extra!=0 {
+        se cortes<0 {
+            __st(resp+24,0);
+            __st(resp+32,0);
+            __st(resp+40,0);
+        } senao {
+            __st(resp+24,__ld(f+8));
+            __st(resp+32,n);
+            __st(resp+40,cortes);
+        }
+    }
+    retorne resp;
+}
+fn __top_filtro_l1(q: Inteiro, f: Inteiro, k: Inteiro) -> Inteiro {
+    retorne __resultado_filtro_l1(q,f,k,0);
+}
+fn __perfil_filtro_l1(q: Inteiro, f: Inteiro, k: Inteiro) -> Inteiro {
+    retorne __resultado_filtro_l1(q,f,k,3);
+}
+fn __lote_filtro_l1(qs: Inteiro, f: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    se __ld(f+8)==0 || k==__ld(__ld(f)) { retorne __lote_l1(qs,__ld(f),k,ids,area); }
+    retorne __lote_indice_l1(qs,__ld(f),k,ids,area,0,f);
+}
