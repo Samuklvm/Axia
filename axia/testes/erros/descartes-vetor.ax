@@ -1,0 +1,6 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let v = intervalo(0,32);
+    let p = c.preparar_indice_l1([v]);
+    contar_descartes_l1(intervalo(0,31),preparar_blocos_l1(p),1);
+}

@@ -1,13 +1,13 @@
 // Fases 0 dispersa, 1 proxima, 2 externa. Cada lote tem perguntas novas.
 // A fase e um rotulo do relatorio. O Core recebe somente os vetores.
-fn perguntas_fluxo(base: Lista[Lista[Inteiro]], fase: Inteiro, r: Inteiro, engano: Booleano) -> Lista[Lista[Inteiro]] {
+fn perguntas_fluxo(base: Lista[Lista[Inteiro]], fase: Inteiro, r: Inteiro, engano: Booleano, parcial: Booleano) -> Lista[Lista[Inteiro]] {
     let qs: Lista[Lista[Inteiro]] = [];
     para i em intervalo(0,64) {
         let id = 64*r+i;
-        se fase==1 || (engano && i==0) { lista_adicionar(qs,vetor_bloco(i,33+r)); }
+        se (fase==1 && (!parcial || i<40)) || (engano && i==0) { lista_adicionar(qs,vetor_bloco(i,33+r)); }
         senao {
             let v: Lista[Inteiro] = [];
-            se fase==2 {
+            se fase==2 || parcial {
                 para j em intervalo(0,32) {
                     se j%2==0 { lista_adicionar(v,1000000+id); }
                     senao { lista_adicionar(v,-1000000-id); }
@@ -28,15 +28,17 @@ fn medir_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], nome: Texto) -> Texto 
     let p = c.preparar_indice_l1(base);
     let inicial: Lista[Lista[Inteiro]] = [];
     para g em intervalo(0,64) {
-        se nome=="pulso" || nome=="retorno" || nome=="engano" { lista_adicionar(inicial,vetor_bloco(g,33)); }
+        se nome=="pulso" || nome=="retorno" || nome=="engano" || nome=="persistente" || nome=="parcial" { lista_adicionar(inicial,vetor_bloco(g,33)); }
         senao { lista_adicionar(inicial,lista_obter(base,0)); }
     }
     let ids = intervalo(0,640);
     let fixos = intervalo(0,640);
     let novos = intervalo(0,640);
     let area = intervalo(0,trabalho_l1(10));
+    mut lotes = 24;
+    se nome=="persistente" { lotes = 32; }
     let a = sistema.microssegundos();
-    let d = preparar_plano_l1(p,inicial,k=10,lotes=24);
+    let d = preparar_plano_l1(p,inicial,k=10,lotes=lotes);
     let b = sistema.microssegundos();
     let f = acompanhar_plano_l1(d);
     let z = sistema.microssegundos();
@@ -49,11 +51,13 @@ fn medir_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], nome: Texto) -> Texto 
     mut fixo = b-a;
     mut novo = z-a;
     let ordens = [0,1,2,1,0,2];
-    para r em intervalo(1,25) {
+    para r em intervalo(1,lotes+1) {
         mut fase = 1;
         se nome=="q16" { fase = 0; }
-        se (nome=="pulso" && r==7) || ((nome=="retorno" || nome=="engano") && r>=7 && r<=14) || (nome=="alternada" && r%2==1) { fase = 2; }
-        let qs = perguntas_fluxo(base,fase,r,nome=="engano" && r==11);
+        se (nome=="pulso" && r==7) || ((nome=="retorno" || nome=="engano" || nome=="parcial") && r>=7 && r<=14) || (nome=="alternada" && r%2==1) { fase = 2; }
+        mut rodada = r;
+        se nome=="persistente" { rodada = 0; fase = 2; }
+        let qs = perguntas_fluxo(base,fase,rodada,nome=="engano" && r==11,nome=="parcial" && r==15);
         let ordem = lista_obter(ordens,(r-1)%6);
         mut passo = 1;
         se (r-1)%6>=3 { passo = 2; }
@@ -86,6 +90,7 @@ fn medir_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], nome: Texto) -> Texto 
         let perfil = perfil_fluxo_l1(f);
         rel = rel+"fluxo_us "+nome+" "+texto(r)+" "+texto(fase)+" "+texto(modo);
         para valor em perfil { rel = rel+" "+texto(valor); }
+        para valor em perfil_retomada_l1(f) { rel = rel+" "+texto(valor); }
         rel = rel+" "+texto(tp)+" "+texto(td)+" "+texto(tf)+"\n";
         modo = lista_obter(perfil,0);
     }
@@ -105,10 +110,10 @@ fn comparar_fluxos(c: CortexQ16, base: Lista[Lista[Inteiro]]) -> Texto {
     para i em intervalo(0,32) {
         para g em intervalo(0,64) { lista_adicionar(canais,lista_obter(grupos,g*32+i)); }
     }
-    retorne "\n[fluxo_l1] 24 lotes diferentes | 64 consultas | k=10 | tempos em us\n"
+    retorne "\n[fluxo_l1] 24 ou 32 lotes | 64 consultas | k=10 | tempos em us\n"
         +"fluxo_inicio base inicial bytes_extras preparo_plano preparo_fluxo\n"
-        +"fluxo_us base lote fase anterior proximo recuos perdas candidato apoios espera testes trocas padrao2 alternativa2 vitorias bytes sinal memoria bons usado sonda padrao fixo fluxo\n"
-        +"fluxo_resumo base padrao_us fixo_total_us fluxo_total_us fator testes trocas final\n"
+        +"fluxo_us base lote fase anterior proximo recuos perdas candidato apoios espera testes trocas padrao2 alternativa2 vitorias bytes sinal memoria bons usado sonda limpo curtos aceitos curto_padrao2 curto_alt2 curto_vitorias padrao fixo fluxo\n"
+        +"fluxo_resumo base padrao_us fixo_total_us fluxo_total_us fator completos trocas final\n"
         +medir_fluxo(c,base,"q16")
         +medir_fluxo(c,grupos,"agrupada")
         +medir_fluxo(c,canais,"intercalada")
@@ -116,5 +121,7 @@ fn comparar_fluxos(c: CortexQ16, base: Lista[Lista[Inteiro]]) -> Texto {
         +medir_fluxo(c,grupos,"pulso")
         +medir_fluxo(c,grupos,"alternada")
         +medir_fluxo(c,grupos,"engano")
-        +"fluxo_validacao OK | 107520 IDs por metodo | 168 lotes\n";
+        +medir_fluxo(c,grupos,"persistente")
+        +medir_fluxo(c,grupos,"parcial")
+        +"fluxo_validacao OK | 143360 IDs por metodo | 224 lotes\n";
 }
