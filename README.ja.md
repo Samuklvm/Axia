@@ -31,6 +31,8 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
+**Core 0.17.0-dev** は、近傍の順位を計算する前に L1 ブロックで除外できる行数を求めます。以前の方式が再び有効になったときは、16 回の試行で復帰を確認できます。判定が曖昧なら通常の比較を行います。ベンチマークは 224 バッチで各方式の 143,360 件の ID を検証します。[Axia の例](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
+
 **Core 0.16.0-dev** の `FluxoL1` は、処理済みのクエリから検索方法を見直します。分布が変わると、現在の方式を一時停止し、別の方式を計測したり、以前の方式に戻したりできます。元のプランはそのまま使えます。固定プランの方が速い場合も含め、7 つの条件で比較しました。[Axia の例](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
 
 **Core 0.15.0-dev** は、過去のクエリ、実測時間、予定バッチ数から、ブロック検索、バイトフィルター、標準検索を選択します。ローカルの Linux x64 では、Q16 の 32 バッチの実測時間の中央値が、追加の準備を含めて 4,508.5 µs から 2,290 µs に短縮されました。クエリの分布が変わると遅くなる場合もあります。[Axia の例](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)

@@ -1,0 +1,76 @@
+// Familia finita. A consulta tem um unico +1000 e as outras 31 coordenadas
+// valem -1000. Cada grupo ocupa um dos m primeiros eixos. O solucionador
+// trata a consulta como opaca. Somente o oraculo le suas coordenadas.
+fn distancia_oculta(q: Lista[Inteiro], base: Lista[Lista[Inteiro]], id: Inteiro) -> Inteiro {
+    let v = lista_obter(base,id);
+    mut d = 0;
+    para i em intervalo(0,32) {
+        let a = lista_obter(q,i)-lista_obter(v,i);
+        se a<0 { d = d-a; } senao { d = d+a; }
+    }
+    retorne d;
+}
+
+// Testar um representante de cada grupo. Se todos falharem, so resta o ultimo.
+// Mede chamadas a distancia_oculta, sem contar o trabalho de verificacao.
+fn resolver_familia(q: Lista[Inteiro], base: Lista[Lista[Inteiro]], m: Inteiro) -> Lista[Inteiro] {
+    mut chamadas = 0;
+    mut grupo = m-1;
+    para g em intervalo(0,m-1) {
+        se grupo==m-1 {
+            let d = distancia_oculta(q,base,32*g);
+            chamadas = chamadas+1;
+            se d==31000 { grupo = g; }
+        }
+    }
+    retorne [grupo,chamadas];
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    mut casos = 0;
+    mut total = 0;
+    para m em intervalo(2,33) {
+        let base: Lista[Lista[Inteiro]] = [];
+        para g em intervalo(0,m) {
+            para i em intervalo(0,32) {
+                let v: Lista[Inteiro] = [];
+                para j em intervalo(0,32) {
+                    se j==g { lista_adicionar(v,1000+i); }
+                    senao { lista_adicionar(v,0); }
+                }
+                lista_adicionar(base,v);
+            }
+        }
+        let b = preparar_blocos_l1(c.preparar_indice_l1(base));
+        afirmar(modo_blocos_l1(b)==1,"grupos");
+        mut pior = 0;
+        mut chamadas = 0;
+        para alvo em intervalo(0,m) {
+            let q: Lista[Inteiro] = [];
+            para i em intervalo(0,32) {
+                se i==alvo { lista_adicionar(q,1000); }
+                senao { lista_adicionar(q,-1000); }
+            }
+            let r = resolver_familia(q,base,m);
+            let usadas = lista_obter(r,1);
+            se usadas>pior { pior = usadas; }
+            chamadas = chamadas+usadas;
+            let inicio = 32*lista_obter(r,0);
+            let ref = referencia_l1_bruta(q,base,10);
+            afirmar(intervalo(inicio,inicio+10)==ref && topk_l1_blocos(q,b,10)==ref,"ordem");
+            afirmar(contar_descartes_l1(q,b,10)==32*(m-1),"cortes");
+            // Verificar tambem todos os IDs que o solucionador nao consultou.
+            para id em intervalo(0,m*32) {
+                mut esperado = 33000+id%32;
+                se id/32==alvo { esperado = esperado-2000; }
+                afirmar(distancia_oculta(q,base,id)==esperado,"transcricao");
+            }
+            casos = casos+1;
+        }
+        afirmar(pior==m-1 && 2*chamadas==(m-1)*(m+2),"custo");
+        total = total+chamadas;
+        se m==2 || m==4 || m==8 || m==16 || m==32 { imprimir(m,32*m,32*(m-1),pior,chamadas); }
+    }
+    imprimir("AXIA-OK",casos,total);
+}

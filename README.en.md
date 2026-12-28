@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.17.0-dev** can count rows excluded by L1 blocks before ranking any neighbors. When a strategy becomes useful again, the stream can confirm it with 16 trial searches. Ambiguous results trigger the full comparison. The benchmark now checks 143,360 IDs per method across 224 batches. [Axia example](axia/matematica/README.md#retomada-da-busca-por-blocos) · [EXP-099](experimentos/EXP-099-retomada/conclusao.md)
+
 **Core 0.16.0-dev** learns from completed query batches. When the workload changes, `FluxoL1` can suspend a search strategy, time an alternative and resume a previous strategy. The original plan stays available. Seven scenarios measure where adaptation helps and where the fixed plan wins. [Axia example](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
 
 **Core 0.15.0-dev** chooses an exact neighbor search using an earlier query sample, local timing and the expected batch count. It can select blocks, the byte filter or the standard search. Across 32 Q16 batches on local Linux x64, median cycle time fell from 4,508.5 to 2,290 µs including extra setup. A distribution shift can erase the gain. [Axia example](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)

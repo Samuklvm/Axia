@@ -155,12 +155,39 @@ O fluxo copia a decisão do plano e conserva o mesmo índice e k. Use os objetos
 |---|---|
 | 0 e 1 | Modo persistente seguinte e buscas redirecionadas ao padrão no último lote. |
 | 2 a 5 | Perdas, candidato pendente, número de apoios e lotes elegíveis restantes até poder comparar de novo. |
-| 6 e 7 | Comparações cronometradas e trocas persistentes acumuladas. |
+| 6 e 7 | Comparações completas cronometradas e trocas persistentes acumuladas. As comparações curtas têm contador próprio. |
 | 8 a 10 | Dobro das medianas em µs por oito buscas, padrão e alternativa, e vitórias da alternativa em quatro pares. Zeros quando não houve medição válida no lote. |
 | 11 e 12 | Bytes adicionais solicitados e sinal do lote. −1 indica perda do modo ativo, 0 ausência de indicação positiva. |
 | 13 a 16 | Estratégia lembrada, lotes favoráveis consecutivos até dois, modo usado no início e descartes na primeira sondagem de retomada. −2 significa que não houve essa sondagem e −1 indica filtro inaplicável. |
 
 O [EXP-098](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-098-fluxo) detalha os limiares e os custos. Em cargas estáveis com um bom plano, o trabalho adicional pode consumir mais tempo que a economia obtida.
+
+### Retomada da busca por blocos
+
+`contar_descartes_l1(consulta, blocos, k)` calcula o mesmo número da posição 2 de `perfil_blocos_l1`, sem ordenar os sobreviventes. O resultado vale para a regra do diretório atual. Zero é válido, inclusive se o diretório estiver inativo ou k for maior que 32. O exemplo monta três grupos. Os 32 IDs do meio coincidem com a consulta e os dois outros grupos ficam de fora.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para x em [0,100,200] {
+        para i em intervalo(0,32) { lista_adicionar(base,intervalo(x,x+32)); }
+    }
+    let b = preparar_blocos_l1(c.preparar_indice_l1(base));
+    let q = intervalo(100,132);
+    afirmar(contar_descartes_l1(q,b,k=10)==64,"cortes");
+    afirmar(topk_l1_blocos(q,b,k=10)==intervalo(32,42),"IDs");
+    imprimir("AXIA-OK");
+}
+```
+
+A chamada avulsa solicita 128 bytes temporários na arena. Dentro de `FluxoL1` a sondagem reaproveita a memória do fluxo. As chamadas compartilham o diretório e devem ser sequenciais.
+
+Quando o fluxo usa provisoriamente a mesma estratégia de blocos em dois lotes elegíveis consecutivos e nenhum deles recua, ele testa quatro duplas de consultas. São oito buscas por via. A alternativa precisa de três vitórias ou mais e mediana pelo menos 25% menor. Se houver empate na decisão, margem insuficiente ou duração inválida, a Axia repete a comparação completa. O filtro e uma alternativa nova usam a comparação completa desde o início.
+
+`perfil_retomada_l1(f)` devolve seis inteiros. O primeiro é o modo de blocos com um apoio provisório sem recuo pendente, ou zero. Depois vêm os totais de testes curtos e de aprovações curtas. Os três últimos números são o dobro das medianas em µs por dupla nas vias padrão e alternativa e a contagem de vitórias da alternativa. Os três ficam zerados se o lote não produziu um teste curto válido. Consulte os contadores para diferenciar uma falha de relógio de uma medição dispensada.
+
+Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-099-retomada).
 
 ### Filtro de bytes
 
