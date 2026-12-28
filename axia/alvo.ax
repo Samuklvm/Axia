@@ -82,10 +82,24 @@ fn chamar_win(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, n: I
     limpar(e, m, n);
 }
 
+// Isolar o posicionamento dos lacos de grade de mudancas em outras funcoes.
+// ELF e PE comecam o corpo em multiplo de 32. NOPs de ate oito bytes.
+fn alinhar_laco_x64(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], antes: Inteiro) -> Unit {
+    se arm(m) { retorne; }
+    let inicio = ult(m,1)+antes;
+    mut falta = alinhar(inicio,32)-inicio;
+    enquanto falta>=8 { op(e,m,"0f1f840000000000"); falta = falta-8; }
+    se falta>0 {
+        let nops = ["","90","6690","0f1f00","0f1f4000","0f1f440000","660f1f440000","0f1f8000000000"];
+        op(e,m,lista_obter(nops,falta));
+    }
+}
+
 // Operacoes i64 de rt/incidencia.ax. SSE2 em x64 e Advanced SIMD em ARM64.
 // O chamador ja validou o intervalo e o passo. Nao ha chamadas nos corpos.
 // Registradores temporarios: RAX, RCX, RDX, R8, R9, XMM0/1 ou X0..X5, V0/1.
 fn emitir_prefixos(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    alinhar_laco_x64(e,m,22);
     // Pilha: inicio, fim exclusivo, salto em bytes. Ao menos um i64 valido.
     instr(e,m,"5a5958","e20741f8e10741f8e00741f8");
     // Se o vizinho e imediato, guardar a soma parcial em R8 ou X3.
@@ -99,6 +113,7 @@ fn emitir_prefixos(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
 }
 
 fn emitir_diferencas(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
+    alinhar_laco_x64(e,m,18);
     // De tras para a frente. O segundo cursor aponta para o vizinho anterior.
     instr(e,m,"5a59584989c84929d04883c0084839c17420","e20741f8e10741f8e00741f8230002cb002000913f0000eb00010054");
     // As duas cargas precedem a escrita, inclusive se as faixas se sobrepoem.
