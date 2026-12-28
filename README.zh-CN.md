@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.14.0-dev** 为分散向量的精确 L1 搜索增加了可选的字节过滤器。在分块方法无法排除候选项的 Q16 测试中，过滤器在计算完整距离之前排除了 32,768 个候选项中的 28,578 个（87.21%）。所有 ID 和同距离排序均保持一致。该索引额外使用 16,448 字节，准备时间单独计量。[Axia 示例](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)
+
 **Core 0.13.0-dev** 可以在近邻排序前整块排除候选向量，每块包含 32 个向量。距离相同的结果仍按原始 ID 排列。在 2,048 行合成数据上，连续排列和交错排列都使 98.44% 的行无需参与排序。Q16 对照组沿用了标准搜索。目录建好后，CI 测得连续排列的查询速度为标准搜索的 3.86～8.73 倍，交错排列为 2.62～5.66 倍。 [Axia 示例](axia/matematica/README.md#busca-por-blocos) · [EXP-095](experimentos/EXP-095-blocos/conclusao.md)
 
 **Core 0.12.0-dev** 即使在查询互不重复时，也能在处理 32 个坐标中的前 16 个后提前结束部分 L1 距离计算。基准测试记录省去的坐标数，并逐个核对返回的 ID。在四个 CI 环境中，64 次不重复查询的批处理耗时比 0.11 减少了 54.34% 至 70.44%。在 x64 上，网格前缀和每次迭代处理四个连续元素。 [EXP-094](experimentos/EXP-094-poda/conclusao.md)

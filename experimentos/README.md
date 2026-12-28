@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-096 · Filtro de bytes para busca L1 exata](EXP-096-filtro/README.md)
+
 [EXP-095 · Busca exata em blocos contíguos e intercalados](EXP-095-blocos/README.md)
 
 [EXP-094 · Poda exata de distâncias L1 em consultas distintas](EXP-094-poda/README.md)

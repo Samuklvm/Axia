@@ -13,6 +13,12 @@
 
 ---
 
+## Axia Core 0.14.0-dev
+
+O [filtro de bytes](../axia/matematica/README.md#filtro-de-bytes) permite descartar candidatos antes de ler todas as coordenadas originais. Nos lotes Q16, evita 28.578 de 32.768 avaliações completas e preserva a ordem original em empates. Quando muitos códigos coincidem, a busca pode usar o plano anterior. As chamadas com `IndiceL1` e `BlocosL1` continuam disponíveis.
+
+A bancada inclui cinco cenários, tempos de preparo e um comparador com a 0.13. O compilador x64 também alinha os laços de prefixos e diferenças para reduzir a sensibilidade da grade à posição do código. O [EXP-096](../experimentos/EXP-096-filtro/conclusao.md) registra a perda observada antes do ajuste e os custos da versão final.
+
 ## Axia Core 0.13.0-dev
 
 O tipo [`BlocosL1`](../axia/matematica/README.md#busca-por-blocos) permite excluir grupos de candidatos com a desigualdade triangular. O diretório compartilha o índice existente e os lotes usam as mesmas listas de saída e trabalho. O modo por colunas mantém os IDs originais mesmo quando várias colunas empatam.
