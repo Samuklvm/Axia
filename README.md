@@ -34,7 +34,7 @@
 
 ## Axia Core · compilador autônomo para Linux e Windows em x64 e ARM64
 
-O **Axia Core 0.19.0-dev** pode decidir a cada lote se vale a pena procurar respostas em cache. O novo `CacheL1` examina as bordas do lote e só prepara a caixa completa de índices grandes quando detecta repetições. Se as respostas saem antes de serem usadas, a Axia suspende as tentativas por até três lotes. [Exemplo em Axia](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md)
+O **Axia Core 0.19.0-dev** pode decidir a cada lote se vale a pena procurar respostas em cache. O novo `CacheL1` examina as bordas do lote e só prepara a caixa completa de índices grandes quando detecta repetições. Se as respostas saem antes de serem usadas, a Axia suspende as tentativas por até três lotes. [Dois eixos ocultos](experimentos/EXP-099-retomada/README.md#dois-eixos-ocultos) · [Exemplo em Axia](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md)
 
 O **Axia Core 0.18.0-dev** reconhece consultas L1 diferentes que preservam a mesma ordem de vizinhos. O cache opcional guarda quatro respostas entre lotes. Em um rodízio de cinco regiões, a mudança de política reduziu as buscas de 1.536 para 388. No teste de retorno em Windows e Linux x64, o cache com proteção reduziu o tempo de 59,85% a 63,18% frente ao plano fixo. Sem acertos, custou de 25,99% a 28,06% a mais nesses dois sistemas. Os relatórios dos oito processos de cada plataforma ficam disponíveis nos artefatos da CI. [Exemplo em Axia](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
 

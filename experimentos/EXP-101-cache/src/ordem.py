@@ -1,9 +1,6 @@
 """Oráculo integral, com desempate pelo ID, inclusive na transição entre lotes."""
-from pathlib import Path
-import subprocess
 import sys
-from tempfile import TemporaryDirectory
-from cache_l1 import AQUI, exigir
+from cache_l1 import exigir
 
 
 def vetor(i,fase):
@@ -56,7 +53,4 @@ def validar(saida):
 
 
 if __name__=='__main__':
-    with TemporaryDirectory() as tmp:
-        exe = Path(tmp)/'admissao.exe'
-        subprocess.run([sys.argv[1],'build',AQUI/'admissao.ax','-o',exe],check=True,timeout=60)
-        validar(subprocess.check_output([exe],text=True,timeout=90))
+    validar(sys.stdin.buffer.read().decode('ascii'))

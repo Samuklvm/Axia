@@ -18,13 +18,14 @@ A partir da raiz do repositório, obtenha o executável A do [commit anterior](h
 
 ```sh
 src=experimentos/EXP-101-cache/src
-python3 -B "$src/ordem.py" axia/bin/linux-x64/axia
+axia/bin/linux-x64/axia build "$src/admissao.ax" -o admissao
+./admissao | python3 -B "$src/ordem.py"
 python3 -B "$src/comparar_cache.py" anterior/bancada axia/bin/linux-x64/bancada coleta
 python3 -B "$src/comparar_cache.py" coleta
 python3 -B "$src/cache_l1.py" < coleta/02_B.txt
 ```
 
-No Windows, substitua os caminhos pelos binários `.exe` correspondentes. Para a última linha, use `Get-Content -Raw -Encoding utf8 coleta/02_B.txt | python -B experimentos/EXP-101-cache/src/cache_l1.py`. A execução nativa normal de `bancada` dispensa Python.
+O verificador de ordem lê apenas a saída do programa pela entrada padrão. No Windows, use os binários `.exe` correspondentes e compile com `-o admissao.exe`. Para a última linha, use `Get-Content -Raw -Encoding utf8 coleta/02_B.txt | python -B experimentos/EXP-101-cache/src/cache_l1.py`. A execução nativa normal de `bancada` dispensa Python.
 
 O comparador identifica os binários por SHA-256 e alterna oito processos na ordem ABBABAAB. Confere as regiões nas duas versões e os controles comuns. Em B cada um dos sete perfis tem 24 lotes de 64 consultas com k = 10. A ordem das quatro vias percorre todas as 24 permutações. Os tempos incluem o mesmo preparo inicial do plano mais cada reserva específica e seus lotes. O índice de 2.048 vetores e a referência bruta são externos ao cronômetro. A preparação extra do automático vem por último, uma possível vantagem de aquecimento. A primeira construção integral, quando necessária, está no tempo do lote.
 

@@ -51,3 +51,7 @@ A conferência independente comparou 1.104 sondagens em 21 bases e 754.320 IDs e
 | 32 | 1.024 | 992 | 31 | 527 |
 
 A sondagem genérica lê os m centros e conta os descartes. O solucionador especializado explora a promessa de um único eixo positivo e atinge o limite de m − 1 chamadas no pior caso. A [demonstração](README.md#quantas-consultas-são-necessárias) depende dessa família e da interface de acesso por distâncias. Os dois testes medem operações diferentes. Não há fator de aceleração inferido da contagem.
+
+## Extensão a dois eixos positivos na 0.19
+
+A Axia identificou os 5.456 pares para m de 2 até 32, usando 92.225 perguntas no total. Conferiu ainda a ordem de 54.560 IDs contra a busca exaustiva, fora desse custo. Com m = 32, os 496 pares exigiram 10.880 perguntas e o máximo foi 31. A primeira resposta positiva deixa 31 possibilidades para o parceiro. Uma resposta negativa ao primeiro grupo deixa 465 pares. A [prova e a regra de parada](README.md#dois-eixos-ocultos) dependem do acesso exclusivo por distâncias e da quantidade de eixos positivos conhecida.

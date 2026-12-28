@@ -1,0 +1,74 @@
+// Extensao do ensaio de consultas ocultas. Dois grupos positivos.
+// Somente o oraculo abaixo pode inspecionar as coordenadas no solucionador.
+fn medir_grupo(q: Lista[Inteiro], base: Lista[Lista[Inteiro]], g: Inteiro) -> Inteiro {
+    let representante = lista_obter(base,32*g);
+    mut soma = 0;
+    para j em intervalo(0,32) {
+        let delta = lista_obter(q,j)-lista_obter(representante,j);
+        se delta>0 { soma = soma+delta; }
+        senao { soma = soma-delta; }
+    }
+    retorne soma;
+}
+
+fn identificar(q: Lista[Inteiro], base: Lista[Lista[Inteiro]], m: Inteiro) -> Lista[Inteiro] {
+    let pares: Lista[Inteiro] = [];
+    mut custo = 0;
+    para g em intervalo(0,m) {
+        se lista_tamanho(pares)<2 {
+            se g-lista_tamanho(pares)==m-2 { lista_adicionar(pares,g); }
+            senao {
+                custo = custo+1;
+                se medir_grupo(q,base,g)==31000 { lista_adicionar(pares,g); }
+            }
+        }
+    }
+    lista_adicionar(pares,custo);
+    retorne pares;
+}
+
+fn principais() {
+    mut total = 0;
+    mut casos = 0;
+    para m em intervalo(2,33) {
+        let base: Lista[Lista[Inteiro]] = [];
+        para g em intervalo(0,m) {
+            para i em intervalo(0,32) {
+                let v: Lista[Inteiro] = [];
+                para j em intervalo(0,32) {
+                    mut x = 0;
+                    se j==g { x = 1000+i; }
+                    lista_adicionar(v,x);
+                }
+                lista_adicionar(base,v);
+            }
+        }
+        mut pior = 0;
+        mut soma = 0;
+        para a em intervalo(0,m-1) {
+            para b em intervalo(a+1,m) {
+                let q: Lista[Inteiro] = [];
+                para j em intervalo(0,32) {
+                    se j==a || j==b { lista_adicionar(q,1000); }
+                    senao { lista_adicionar(q,-1000); }
+                }
+                let r = identificar(q,base,m);
+                afirmar(lista_obter(r,0)==a && lista_obter(r,1)==b,"par oculto");
+                let custo = lista_obter(r,2);
+                soma = soma+custo;
+                se custo>pior { pior = custo; }
+                let ref = referencia_l1_bruta(q,base,10);
+                para i em intervalo(0,10) {
+                    afirmar(lista_obter(ref,i)==32*lista_obter(r,i%2)+i/2,"empate de IDs");
+                }
+                casos = casos+1;
+            }
+        }
+        se m==2 { afirmar(pior==0,"par conhecido"); }
+        senao { afirmar(pior==m-1,"pior caso"); }
+        afirmar(3*soma==m*(m*m-4),"custo total");
+        total = total+soma;
+        se m==2 || m==4 || m==8 || m==16 || m==32 { imprimir(m,pior,soma); }
+    }
+    imprimir("AXIA-OK",casos,total);
+}
