@@ -53,3 +53,17 @@ A [bancada](../../axia/matematica/bancada_regioes.ax) usa um índice de 2.048 li
 | franja | 31 coordenadas externas e a última com quatro valores no interior da caixa |
 
 A [referência independente](src/referencia.py) classifica todos os IDs em Python, projeta as consultas e verifica cada contador em três lotes sucessivos por política. O [conferidor do TXT](src/regioes.py) simula a fila a partir dos perfis, recalcula os totais e testa adulterações. A [enumeração em Axia](src/paginacao.ax) visita todos os padrões de igualdade com oito pedidos e até cinco chaves. O [oráculo](src/paginacao.py) calcula o mínimo de faltas mantendo o menor custo por conjunto de chaves após cada pedido. Começa vazio, carrega somente na falta, sem antecipação, e, ao lotar, considera cada expulsão possível antes de inserir. Esse ótimo mede faltas, sem estimar tempo de CPU.
+
+## Um teste que força uma falta a cada pedido
+
+O programa [limite.ax](src/limite.ax) usa seis vetores distintos de 32 inteiros. Cada consulta é um desses vetores e tem um único vizinho de distância zero. Isso permite verificar a resposta pelo próprio ID, sem consultar a política de substituição. O programa mantém as duas instâncias entre os lotes, confere os IDs e os contadores a cada rodada e imprime os totais em onze pontos de controle. O comando para `paginacao.py` acima já executa o teste. O verificador usa um período explícito de 25 pedidos e calcula o mínimo por programação dinâmica, de forma independente da rotação do programa Axia.
+
+Para executar apenas o gerador, a partir da raiz do repositório, use
+
+```sh
+d=$(mktemp -d)
+axia/bin/linux-x64/axia build experimentos/EXP-100-regioes/src/limite.ax -o "$d/limite"
+"$d/limite"
+```
+
+A última linha deve ser `1024 4100 5124`. As colunas são rodadas, faltas LRU e faltas com retorno protegido. A [demonstração](conclusao.md#por-que-o-fator-cinco-é-exato) explica o resultado para qualquer número de rodadas.

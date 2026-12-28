@@ -6,7 +6,7 @@ Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
 
-A 0.18 oferece [busca L1 por regiões](matematica/README.md#busca-l1-por-regiões). Para consultas diferentes que preservam a ordem dos vizinhos, `RegioesL1` pode servir quatro respostas entre lotes. Confira o custo de preparar a caixa do índice e o caso sem reaproveitamento no [EXP-100](../experimentos/EXP-100-regioes/conclusao.md).
+A 0.18 oferece [busca L1 por regiões](matematica/README.md#busca-l1-por-regiões). Para consultas diferentes que preservam a ordem dos vizinhos, `RegioesL1` pode servir quatro respostas entre lotes. Para escolher a política, confira o custo sem reaproveitamento e o caso de seis chaves em que a política de retorno faz uma busca por pedido no [EXP-100](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-100-regioes/conclusao.md).
 
 A 0.17 [mede descartes sem classificar vizinhos](matematica/README.md#retomada-da-busca-por-blocos). O fluxo pode confirmar uma estratégia de blocos suspensa com quatro pares de duas buscas. Uma volta parcial ou uma medição inconclusiva preserva a comparação completa. [Resultados do EXP-099](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-099-retomada).
 

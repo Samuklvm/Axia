@@ -1,0 +1,46 @@
+// Seis chaves, quatro vagas. Cada rodada comeca com a fila [0,b,c,d]
+// da mais antiga para a mais recente. A chave w foi a ultima a sair
+// (na primeira rodada, ainda nao houve expulsao). O proximo x difere de w.
+fn principais() {
+    let motor = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,6) { lista_adicionar(base,intervalo(i,i+32)); }
+    let p = motor.preparar_indice_l1(base);
+    let plano = preparar_plano_l1(p,base,1,1025);
+    let lru = preparar_regioes_l1(plano,falso);
+    let eco = preparar_regioes_l1(plano,verdadeiro);
+    let area = intervalo(0,trabalho_l1(1));
+    mut b = 1;
+    mut c = 2;
+    mut d = 3;
+    mut x = 4;
+    mut w = 5;
+    mut nl = 0;
+    mut ne = 0;
+    mut marco = 1;
+    para rodada em intervalo(0,1025) {
+        mut chaves = [0,1,2,3];
+        se rodada>0 { chaves = [x,0,x,b,c]; }
+        let qs: Lista[Lista[Inteiro]] = [];
+        para chave em chaves { lista_adicionar(qs,lista_obter(base,chave)); }
+        let ids = intervalo(0,lista_tamanho(qs));
+        nl = nl+topk_l1_lote_em(qs,lru,1,ids,area);
+        afirmar(ids==chaves,"IDs LRU");
+        ne = ne+topk_l1_lote_em(qs,eco,1,ids,area);
+        afirmar(ids==chaves,"IDs retorno");
+        afirmar(nl==4+4*rodada && ne==4+5*rodada,"faltas acumuladas");
+        se rodada>0 {
+            afirmar(perfil_regioes_l1(eco)==[1232,4,0,5,5,1],"um desvio por rodada");
+            se rodada==marco {
+                imprimir(rodada,nl,ne);
+                marco = marco*2;
+            }
+            let anterior = d;
+            d = c;
+            c = b;
+            b = x;
+            x = w;
+            w = anterior;
+        }
+    }
+}

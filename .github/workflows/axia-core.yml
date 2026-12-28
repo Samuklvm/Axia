@@ -283,6 +283,15 @@ jobs:
           & $py -B experimentos/EXP-100-regioes/src/comparar.py "referencia-017/$bench" $bench "$env:RUNNER_TEMP/exp100"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-100' }
 
+      - name: Preservar oito execuções e metadados do EXP-100
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp100-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/exp100/??_?.txt
+            ${{ runner.temp }}/exp100/metadados.json
+          if-no-files-found: error
+
   paridade:
     name: Paridade interpretador e compiladores (${{ matrix.os }})
     strategy:

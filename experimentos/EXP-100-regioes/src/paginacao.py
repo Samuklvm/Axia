@@ -33,6 +33,24 @@ def simular(seq,eco):
     return total
 
 
+def conferir_limite(ax):
+    # O gerador Axia gira cinco variáveis. Aqui repetimos o período explícito
+    # e calculamos o melhor custo entre todas as escolhas legais de expulsão.
+    periodo = [4,0,4,1,2, 5,0,5,4,1, 3,0,3,5,4, 2,0,2,3,5, 1,0,1,2,3]
+    with TemporaryDirectory() as tmp:
+        exe = Path(tmp)/'limite.exe'
+        subprocess.run([ax,'build',Path(__file__).with_name('limite.ax'),'-o',exe],check=True,timeout=60)
+        linhas = subprocess.check_output([exe],text=True,timeout=60).splitlines()
+    exigir(len(linhas)==11,'Marcos do limite')
+    for i,linha in enumerate(linhas):
+        r = 1 << i
+        seq = [0,1,2,3]+(periodo*((r+4)//5))[:5*r]
+        a,b,opt = simular(seq,False),simular(seq,True),minimo(seq)
+        exigir(list(map(int,linha.split()))==[r,a,b],f'Lotes do limite em {r}')
+        exigir((a,b,opt)==(4+4*r,4+5*r,4+r),f'Custos do limite em {r}')
+    print('Seis chaves, 1024 rodadas. LRU, retorno, ótimo',a,b,opt)
+
+
 def conferir(ax):
     with TemporaryDirectory() as tmp:
         exe = Path(tmp)/'paginacao.exe'
@@ -60,10 +78,14 @@ def conferir(ax):
     print(len(vistos),dict(contagem),exemplos)
     dupla = [0,1,2,3,4]+[i%2*4 for i in range(1531)]
     exigir((simular(dupla,False),simular(dupla,True),minimo(dupla))==(6,7,5),'Alternância')
-    for n in [8,24,1536]:
+    for n,esperado in [(8,(8,6,5)),(24,(24,10,9)),(1536,(1536,388,387))]:
         seq = [i%5 for i in range(n)]
-        print(n,'ciclo de cinco. LRU, retorno, ótimo',simular(seq,False),simular(seq,True),minimo(seq))
+        obtido = simular(seq,False),simular(seq,True),minimo(seq)
+        exigir(obtido==esperado,f'Rodízio de cinco com {n} pedidos')
+        print(n,'ciclo de cinco. LRU, retorno, ótimo',*obtido)
 
 
 if __name__=='__main__':
-    conferir(Path(sys.argv[1]).resolve())
+    ax = Path(sys.argv[1]).resolve()
+    conferir(ax)
+    conferir_limite(ax)

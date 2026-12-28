@@ -226,7 +226,7 @@ O segundo argumento de `preparar_regioes_l1` escolhe a política. Com `falso`, a
 | Trocas | Substituições com a tabela cheia no último lote |
 | Desvios | Trocas que removeram a entrada mais recente no último lote |
 
-Um lote vazio zera os quatro contadores e mantém a ocupação. O preparo percorre os vetores únicos uma vez. O cache acrescenta trabalho com chaves mesmo quando não há acertos. Para decidir entre este recurso, o plano direto e o fluxo adaptativo, meça um ciclo completo com a distribuição de interesse. Veja [método e controles](../../experimentos/EXP-100-regioes/README.md).
+Um lote vazio zera os quatro contadores e mantém a ocupação. O preparo percorre os vetores únicos uma vez. O cache acrescenta trabalho com chaves mesmo quando não há acertos. Para decidir entre este recurso, o plano direto e o fluxo adaptativo, meça um ciclo completo com a distribuição de interesse. Se não houver acertos no seu perfil, use o plano diretamente. Nas sequências de seis chaves do [teste de pior caso](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-100-regioes/src/limite.ax), LRU faz menos buscas que a política de retorno. Veja [método e controles](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-100-regioes).
 
 ### Filtro de bytes
 
