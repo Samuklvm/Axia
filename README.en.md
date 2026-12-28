@@ -32,6 +32,8 @@
 
 ## Axia Core · standalone compiler for Linux and Windows on x64 and ARM64
 
+**Core 0.16.0-dev** learns from completed query batches. When the workload changes, `FluxoL1` can suspend a search strategy, time an alternative and resume a previous strategy. The original plan stays available. Seven scenarios measure where adaptation helps and where the fixed plan wins. [Axia example](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
+
 **Core 0.15.0-dev** chooses an exact neighbor search using an earlier query sample, local timing and the expected batch count. It can select blocks, the byte filter or the standard search. Across 32 Q16 batches on local Linux x64, median cycle time fell from 4,508.5 to 2,290 µs including extra setup. A distribution shift can erase the gain. [Axia example](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)
 
 **Core 0.14.0-dev** adds an optional byte filter for exact L1 search on scattered vectors. On the Q16 workload where blocks skipped no rows, it rejected 28,578 of 32,768 candidates (87.21%) before full distance evaluation. All IDs and ties were preserved. This index used 16,448 extra bytes. Preparation time is reported separately. [Axia example](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)

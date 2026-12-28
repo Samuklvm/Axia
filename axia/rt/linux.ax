@@ -65,8 +65,8 @@ fn __mkdir(path: Inteiro) -> Booleano {
     retorne verdadeiro;
 }
 fn __criar(path: Inteiro, s: Inteiro) -> Booleano { retorne __salvar(path, s, 193, 420); }
-fn __micros() -> Inteiro {
-    let ts = __alocar(16);
+fn __micros() -> Inteiro { retorne __micros_em(__alocar(16)); }
+fn __micros_em(ts: Inteiro) -> Inteiro {
     se __relogio(ts) != 0 { retorne -1; }
     retorne __ld(ts) * 1000000 + __ld(ts + 8) / 1000;
 }

@@ -31,6 +31,8 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
+**Core 0.16.0-dev** 的 `FluxoL1` 会根据已完成的查询批次调整搜索策略。查询分布改变时，它可以暂停当前策略、测量其他方案的耗时并重新启用以前的策略。原计划仍可独立使用。实验比较了七种场景，包括固定计划更快的情况。[Axia 示例](axia/matematica/README.md#fluxo-de-busca-l1) · [EXP-098](experimentos/EXP-098-fluxo/conclusao.md)
+
 **Core 0.15.0-dev** 根据历史查询样本、本机计时和预计批次数，在分块、字节过滤和标准搜索之间选择。在本地 Linux x64 上，32 批 Q16 查询的实测总耗时中位数从 4,508.5 微秒降至 2,290 微秒，已计入额外准备时间。查询分布变化时也可能变慢。[Axia 示例](axia/matematica/README.md#plano-de-busca-l1) · [EXP-097](experimentos/EXP-097-plano/conclusao.md)
 
 **Core 0.14.0-dev** 为分散向量的精确 L1 搜索增加了可选的字节过滤器。在分块方法无法排除候选项的 Q16 测试中，过滤器在计算完整距离之前排除了 32,768 个候选项中的 28,578 个（87.21%）。所有 ID 和同距离排序均保持一致。该索引额外使用 16,448 字节，准备时间单独计量。[Axia 示例](axia/matematica/README.md#filtro-de-bytes) · [EXP-096](experimentos/EXP-096-filtro/conclusao.md)

@@ -1,0 +1,62 @@
+fn testar_fluxo(c: CortexQ16, base: Lista[Lista[Inteiro]], amostra: Lista[Lista[Inteiro]], qs: Lista[Lista[Inteiro]], k: Inteiro, lotes: Inteiro, cand: Inteiro) {
+    let p = c.preparar_indice_l1(base);
+    let original = plano_l1(p);
+    let d: PlanoL1 = preparar_plano_l1(p,amostra,k=k,lotes=lotes);
+    let v = perfil_plano_l1(d);
+    afirmar(lista_tamanho(v)==7 && lista_obter(v,1)==cand,"candidato");
+    let modo = lista_obter(v,0);
+    afirmar(modo==0 || modo==cand,"modo");
+    let f: FluxoL1 = acompanhar_plano_l1(d);
+    let outro = acompanhar_plano_l1(d);
+    let inicial = perfil_fluxo_l1(outro);
+    afirmar(lista_tamanho(inicial)==17 && lista_obter(inicial,0)==modo,"inicio");
+    afirmar(lista_obter(inicial,11)>=496+16*k,"memoria");
+    let total = lista_tamanho(amostra);
+    let n = lista_tamanho(qs);
+    let ids = intervalo(0,total*k);
+    let area = intervalo(0,trabalho_l1(k));
+    let b = intervalo(0,total*k);
+    let a = topk_l1_lote_em(amostra,d,k,b,area);
+    para r em intervalo(0,5) {
+        afirmar(topk_l1_lote_em(amostra,f,k,ids,area)==a && b==ids,"reuso");
+    }
+    let curtos = intervalo(0,n*k);
+    let q = lista_obter(qs,0);
+    afirmar(topk_l1_lote_em([q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q],f,k,intervalo(0,16*k),area)==1,"cache");
+    let v2 = perfil_fluxo_l1(f);
+    afirmar(lista_obter(v2,2)==0 && lista_obter(v2,4)==0 && lista_obter(v2,14)==0,"limpar sinais");
+    let vazio: Lista[Lista[Inteiro]] = [];
+    afirmar(topk_l1_lote_em(vazio,f,k,intervalo(0,0),area)==0,"vazio");
+    topk_l1_lote_em(qs,f,k,curtos,area);
+    afirmar(perfil_fluxo_l1(outro)==inicial,"outro fluxo");
+    para i em intervalo(0,n) {
+        let ref = referencia_l1_bruta(lista_obter(qs,i),base,k);
+        para j em intervalo(0,k) {
+            afirmar(lista_obter(curtos,i*k+j)==lista_obter(ref,j),"ordem por distancia e ID");
+        }
+    }
+    afirmar(plano_l1(p)==original && perfil_plano_l1(d)==v,"plano estavel");
+    let rec = restaurar_indice_l1(p);
+    para i em intervalo(0,lista_tamanho(base)) { afirmar(lista_obter(rec,i)==lista_obter(base,i),"restauracao"); }
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    let mista: Lista[Lista[Inteiro]] = [];
+    let cal: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,128) {
+        lista_adicionar(base,intervalo(1000*(i/32),1000*(i/32)+32));
+        lista_adicionar(mista,intervalo(1000*(i%4),1000*(i%4)+32));
+        lista_adicionar(cal,intervalo(i,i+32));
+    }
+    let q = intervalo(0,32);
+    let qs = [q,intervalo(500,532),intervalo(-2147483648,-2147483616),intervalo(2147483616,2147483648),q];
+    testar_fluxo(c,base,cal,qs,10,32,1);
+    testar_fluxo(c,mista,cal,qs,32,32,2);
+    testar_fluxo(c,base,cal,qs,33,32,3);
+    testar_fluxo(c,cal,cal,qs,128,32,0);
+    testar_fluxo(c,mista,cal,qs,1,1,0);
+    testar_fluxo(c,base,[q,q,q,q,q,q,q,q],qs,1,1000000,0);
+    testar_fluxo(c,[q],cal,qs,1,32,0);
+    imprimir("AXIA-OK");
+}

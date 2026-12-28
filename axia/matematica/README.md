@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.15.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.16.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -112,11 +112,55 @@ fn principais() {
 }
 ```
 
-`preparar_plano_l1(indice, amostra, k, lotes)` pede uma amostra não vazia, k válido para o índice e de 1 a 1.000.000 de lotes. A contagem é uma estimativa de uso e não limita as chamadas. O plano conserva o índice e o k. O lote continua aceitando outras quantidades de consultas com as listas de saída e trabalho correspondentes. Se a distribuição mudar de forma duradoura, prepare um novo plano com uma amostra atualizada. Use o índice diretamente quando não houver histórico.
+`preparar_plano_l1(indice, amostra, k, lotes)` pede uma amostra não vazia, k válido para o índice e de 1 a 1.000.000 de lotes. A contagem é uma estimativa de uso e não limita as chamadas. O plano conserva o índice e o k. O lote continua aceitando outras quantidades de consultas com as listas de saída e trabalho correspondentes. Se a distribuição mudar, use o fluxo abaixo ou prepare outro plano com uma amostra atualizada. Use o índice diretamente quando não houver histórico.
 
 `perfil_plano_l1(d)` devolve sete inteiros. Os dois primeiros são a escolha e a alternativa sondada. O modo 0 indica padrão, 1 indica blocos contíguos, 2 indica colunas e 3 indica filtro de bytes. Seguem a quantidade de consultas distintas na amostra limitada, o dobro das medianas de oito buscas padrão e alternativas em µs, o tempo interno de preparação em µs e os bytes solicitados durante o preparo. Medianas zeradas indicam que não houve comparação válida. Um relógio inválido no preparo retorna tempo −1 e mantém o padrão.
 
 `recuos_plano_l1(d)` conta quantas buscas do último lote usaram o padrão depois de três buscas consecutivas sem descartes. As respostas reutilizadas não entram na contagem. O valor recomeça em zero a cada chamada. O plano e o índice compartilham áreas temporárias e devem ser usados em sequência. O [experimento](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-097-plano) descreve a regra de escolha e os custos.
+
+### Fluxo de busca L1
+
+Use `acompanhar_plano_l1(d)` quando a amostra inicial puder envelhecer. No exemplo, a amostra contém uma única consulta repetida. Depois chegam seis lotes de consultas distintas. Cada linha impressa mostra o lote, a estratégia usada no início, a decisão para o próximo lote e o total de comparações cronometradas. O relógio local influencia as decisões. Os IDs esperados são os mesmos em qualquer modo.
+
+```ax
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,512) {
+        let x = 10000*(i/32)+i%32;
+        lista_adicionar(base,intervalo(x,x+32));
+    }
+    let indice = c.preparar_indice_l1(base);
+    let q = lista_obter(base,0);
+    let d = preparar_plano_l1(indice,[q,q,q,q,q,q,q,q],k=1,lotes=6);
+    let f: FluxoL1 = acompanhar_plano_l1(d);
+    let ids = intervalo(0,16);
+    let area = intervalo(0,trabalho_l1(1));
+    para r em intervalo(1,7) {
+        let lote: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,16) { lista_adicionar(lote,lista_obter(base,32*i+r)); }
+        afirmar(topk_l1_lote_em(lote,f,1,ids,area)==16,"buscas");
+        para i em intervalo(0,16) { afirmar(lista_obter(ids,i)==32*i+r,"ID"); }
+        let v = perfil_fluxo_l1(f);
+        imprimir(r,lista_obter(v,15),lista_obter(v,0),lista_obter(v,6));
+    }
+}
+```
+
+O fluxo copia a decisão do plano e conserva o mesmo índice e k. Use os objetos em sequência, pois eles compartilham áreas temporárias. O fluxo pode preparar estruturas auxiliares mesmo quando o plano inicial ficou no padrão. A chamada de busca usa as listas exatas de saída e de trabalho da [API em lote](#consultas-em-lote) e confere que o cursor de alocação não mudou. Consultar o perfil aloca uma lista nova. O estado dura enquanto o processo estiver em execução.
+
+`perfil_fluxo_l1(f)` devolve 17 inteiros. Os modos são 0 para o padrão, 1 para blocos consecutivos, 2 para colunas e 3 para filtro.
+
+| Posição | Leitura |
+|---|---|
+| 0 e 1 | Modo persistente seguinte e buscas redirecionadas ao padrão no último lote. |
+| 2 a 5 | Perdas, candidato pendente, número de apoios e lotes elegíveis restantes até poder comparar de novo. |
+| 6 e 7 | Comparações cronometradas e trocas persistentes acumuladas. |
+| 8 a 10 | Dobro das medianas em µs por oito buscas, padrão e alternativa, e vitórias da alternativa em quatro pares. Zeros quando não houve medição válida no lote. |
+| 11 e 12 | Bytes adicionais solicitados e sinal do lote. −1 indica perda do modo ativo, 0 ausência de indicação positiva. |
+| 13 a 16 | Estratégia lembrada, lotes favoráveis consecutivos até dois, modo usado no início e descartes na primeira sondagem de retomada. −2 significa que não houve essa sondagem e −1 indica filtro inaplicável. |
+
+O [EXP-098](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-098-fluxo) detalha os limiares e os custos. Em cargas estáveis com um bom plano, o trabalho adicional pode consumir mais tempo que a economia obtida.
 
 ### Filtro de bytes
 

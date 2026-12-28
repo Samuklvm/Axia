@@ -1,0 +1,212 @@
+// FluxoL1 guarda uma copia do cabecalho PlanoL1 (0..87). A escolha
+// original permanece intacta. O indice e os auxiliares sao sequenciais.
+// 88 blocos, 96 filtro, 104 perdas, 112 candidato, 120 apoios, 128 espera,
+// 136 comparacoes, 144 trocas, 152 padrao2, 160 candidato2, 168 vitorias,
+// 176 bytes extras, 184 sinal. Relogio 192, tempos 208, amostra 272,
+// 336 estrategia anterior, 344 lotes favoraveis, 352 via usada, 360 cortes
+// da primeira consulta. IDs 368, distancias 368+8k e consulta compacta no final.
+fn __acompanhar_plano_l1(d: Inteiro) -> Inteiro {
+    let p = __ld(d);
+    let k = __ld(d+8);
+    let n = __ld(p);
+    let tam = 496+16*k;
+    let s = __alocar(tam);
+    __copy(s,d,88);
+    para i em intervalo(10,24) { __st(s+8*i,0); }
+    __st(s+176,tam);
+    __st(s+336,0);
+    __st(s+344,0);
+    __st(s+352,__ld(d+24));
+    __st(s+360,-2);
+    se n<16 || k==n { retorne s; }
+    let cand = __ld(d+32);
+    se cand==3 { __st(s+96,__ld(d+16)); }
+    se cand==1 || cand==2 { __st(s+88,__ld(d+16)); }
+    senao se n>=64 && k<=32 {
+        let b = __preparar_blocos_l1(p);
+        __st(s+176,__ld(s+176)+__bytes_blocos_l1(b));
+        se __modo_blocos_l1(b)!=0 { __st(s+88,b); }
+    }
+    // Um diretorio ativo tem prioridade. Um filtro ja pago tambem e reutilizado.
+    se __ld(s+88)==0 && __ld(s+96)==0 && __u32(p+24+4*n)<2 {
+        let f = __preparar_filtro_l1(p);
+        __st(s+176,__ld(s+176)+__bytes_filtro_l1(f));
+        se __ld(f+8)>0 { __st(s+96,f); }
+    }
+    retorne s;
+}
+
+// Usar apenas dados do lote ja validado. Oito consultas distintas por valor.
+// As posicoes sao distribuidas em toda a lista. As referencias sao temporarias.
+fn __amostrar_fluxo_l1(qs: Inteiro, a: Inteiro) -> Booleano {
+    let n = __ld(qs);
+    let perguntas = __ld(qs+16);
+    mut m = n;
+    se m>64 { m = 64; }
+    // Percorrer primeiro oito posicoes distantes. Se houver repeticoes,
+    // completar a amostra com as demais ate o limite de 64 posicoes.
+    mut u = 0;
+    para i em intervalo(0,m+8) {
+        mut pos = i-8;
+        se i<8 { pos = i*(m-1)/7; }
+        let q = __ld(__ld(perguntas+8*(pos*(n-1)/(m-1)))+16);
+        mut j = 0;
+        enquanto j<u && __same(q,__ld(a+8*j),256)==0 { j = j+1; }
+        se j==u {
+            __st(a+8*u,q);
+            u = u+1;
+            se u==8 { retorne verdadeiro; }
+        }
+    }
+    retorne falso;
+}
+
+fn __sondar_fluxo_l1(s: Inteiro) -> Inteiro {
+    let k = __ld(s+8);
+    let n = __ld(__ld(s));
+    let ids = s+368;
+    let dist = ids+k*8;
+    let b = __ld(s+88);
+    let f = __ld(s+96);
+    let x = __ld(s+272);
+    let y = __ld(s+328);
+    se b!=0 {
+        mut cortes = __ld(s+360);
+        se cortes== -2 || __ld(s+336)==3 { cortes = __buscar_blocos_l1(x,b,k,ids,dist); }
+        se cortes>0 && cortes+__buscar_blocos_l1(y,b,k,ids,dist)>=n { retorne __modo_blocos_l1(b); }
+    }
+    se f!=0 {
+        mut cortes = __ld(s+360);
+        se __ld(s+336)!=3 { cortes = __buscar_filtro_l1(x,f,k,ids,dist); }
+        se cortes>0 && cortes+__buscar_filtro_l1(y,f,k,ids,dist)>=n { retorne 3; }
+    }
+    retorne 0;
+}
+
+// Comparar as mesmas oito consultas, invertendo a ordem dos pares.
+// As quatro duracoes por via ficam agrupadas para calcular medianas.
+fn __desafio_l1(s: Inteiro, cand: Inteiro) -> Booleano {
+    let p = __ld(s);
+    let k = __ld(s+8);
+    let ids = s+368;
+    let dist = ids+8*k;
+    let via = __plano_l1(p);
+    let t = s+208;
+    __st(s+136,__ld(s+136)+1);
+    para r em intervalo(0,8) {
+        let alt = r==1 || r==2 || r==4 || r==7;
+        let ini = __micros_em(s+192);
+        para j em intervalo(0,8) {
+            let q = __ld(s+272+8*j);
+            se !alt { __buscar_l1(q,p,k,via,ids,dist); }
+            senao se cand==3 { __buscar_filtro_l1(q,__ld(s+96),k,ids,dist); }
+            senao { __buscar_blocos_l1(q,__ld(s+88),k,ids,dist); }
+        }
+        let fim = __micros_em(s+192);
+        se ini<0 || fim<=ini || fim-ini>1000000000 { retorne falso; }
+        mut pos = r/2;
+        se alt { pos = pos+4; }
+        __st(t+8*pos,fim-ini);
+    }
+    mut ganhou = 0;
+    para i em intervalo(0,4) {
+        se __ld(t+32+i*8)<__ld(t+i*8) { ganhou = ganhou+1; }
+    }
+    let normal = __centro_l1(t);
+    let outro = __centro_l1(t+32);
+    __st(s+152,normal);
+    __st(s+160,outro);
+    __st(s+168,ganhou);
+    retorne ganhou>=3 && 10*outro<=9*normal;
+}
+
+fn __aprender_fluxo_l1(s: Inteiro, qs: Inteiro, buscas: Inteiro) {
+    __st(s+152,0);
+    __st(s+160,0);
+    __st(s+168,0);
+    __st(s+184,0);
+    se buscas<16 {
+        __st(s+104,0);
+        __st(s+344,0);
+        __st(s+112,0);
+        __st(s+120,0);
+        retorne;
+    }
+    se __ld(s+24)!=0 {
+        se 2*__ld(s+80)<buscas {
+            __st(s+104,0);
+            se __ld(s+344)<2 { __st(s+344,__ld(s+344)+1); }
+            se __ld(s+344)==2 { __st(s+336,__ld(s+24)); }
+            retorne;
+        }
+        __st(s+344,0);
+        __st(s+184,-1);
+        se __ld(s+104)==0 { __st(s+104,1); retorne; }
+        __st(s+104,0);
+        __st(s+24,0);
+        __st(s+144,__ld(s+144)+1);
+        retorne;
+    }
+    se __ld(s+128)>0 { __st(s+128,__ld(s+128)-1); retorne; }
+    se __ld(s+88)==0 && __ld(s+96)==0 { retorne; }
+    mut cand = 0;
+    se __amostrar_fluxo_l1(qs,s+272) {
+        se __ld(s+352)!=0 {
+            // Uma primeira consulta favoravel nao basta se o lote recuou.
+            se 2*__ld(s+80)<buscas { cand = __ld(s+352); __st(s+104,0); }
+            senao se __ld(s+104)==0 { __st(s+104,1); }
+            senao { __st(s+336,0); __st(s+104,0); }
+        } senao { cand = __sondar_fluxo_l1(s); }
+    }
+    __st(s+184,cand);
+    se cand==0 || cand!=__ld(s+112) {
+        __st(s+112,cand);
+        __st(s+120,0);
+        se cand!=0 { __st(s+120,1); }
+    } senao {
+        __st(s+112,0);
+        __st(s+120,0);
+        __st(s+336,0);
+        __st(s+104,0);
+        se __desafio_l1(s,cand) {
+            __st(s+24,cand);
+            __st(s+16,__ld(s+88));
+            se cand==3 { __st(s+16,__ld(s+96)); }
+            __st(s+144,__ld(s+144)+1);
+        } senao { __st(s+128,6); }
+    }
+    para j em intervalo(0,8) { __st(s+272+8*j,0); }
+}
+
+fn __lote_fluxo_l1(qs: Inteiro, s: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let marca = __cursor();
+    let inicial = __ld(s+24);
+    let salvo = __ld(s+336);
+    __st(s+360,-2);
+    // Uma estrategia suspensa so pode atender provisoriamente o lote.
+    // O candidato gravado e o auxiliar que serviu aos lotes anteriores.
+    se inicial==0 && salvo!=0 && __ld(qs)>=16 && k==__ld(s+8) {
+        let q = __linha_i32(__ld(__ld(qs+16)));
+        let saida = s+368;
+        let dist = saida+8*k;
+        mut cortes = 0;
+        se salvo==3 { cortes = __buscar_filtro_l1(q,__ld(s+96),k,saida,dist); }
+        senao { cortes = __buscar_blocos_l1(q,__ld(s+88),k,saida,dist); }
+        __st(s+360,cortes);
+        se 4*cortes>=3*__ld(__ld(s)) { __st(s+24,salvo); }
+    }
+    __st(s+352,__ld(s+24));
+    let buscas = __lote_plano_l1(qs,s,k,ids,area);
+    __st(s+24,inicial);
+    __aprender_fluxo_l1(s,qs,buscas);
+    se __cursor()!=marca { __erro(__ptr("alocacao no fluxo L1")); }
+    retorne buscas;
+}
+fn __perfil_fluxo_l1(s: Inteiro) -> Inteiro {
+    let r = __lista();
+    __adicionar(r,__ld(s+24));
+    __adicionar(r,__ld(s+80));
+    para i em intervalo(13,24) { __adicionar(r,__ld(s+8*i)); }
+    para i em intervalo(42,46) { __adicionar(r,__ld(s+8*i)); }
+    retorne r;
+}
