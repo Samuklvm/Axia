@@ -31,7 +31,17 @@
 
 ## Axia Core · Linux / Windows の x64・ARM64 向け独立コンパイラ
 
-**Core 0.19.0-dev** は、L1 検索でキャッシュを使うかをバッチごとに判断できます。任意の `CacheL1` はバッチの先頭と末尾を調べ、大きな索引では射影の重複を検出してから全体の境界を計算します。ヒットが少ないときは最大 3 バッチまでキャッシュを休止します。 [Axia の例](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md)
+<div align="center">
+
+**Axia Core 0.20.0-dev · L1 検索の厳密なシグネチャ**
+
+[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-102-assinaturas/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+
+</div>
+
+構造を持つ 1,024 ベクトルの索引で、Axia は 32 次元を 16 次元に縮約しました。内部の異なる 1,024 件のクエリを 4 回の探索で処理し、1 件ずつ呼んでも上位 10 件の順序が一致しました。効果は列の構造とシグネチャの再利用率に依存します。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
+
+**Core 0.19.0-dev** は、L1 検索でキャッシュを使うかをバッチごとに判断できます。任意の `CacheL1` はバッチの先頭と末尾を調べ、大きな索引では射影の重複を検出してから全体の境界を計算します。ヒットが少ないときは最大 3 バッチまでキャッシュを休止します。 [Axia の例](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md#axia-ja)
 
 **Core 0.18.0-dev** は、異なるクエリでも L1 距離の順位が同じなら、結果を再利用できます。任意のキャッシュはバッチをまたいで 4 件の結果を保持します。5 領域を巡回するテストでは、置換方式の変更で検索回数が 1,536 回から 388 回に減りました。 Windows と Linux の x64 環境では、元の分布に戻るテストで保護付きキャッシュを使うと、固定プランに比べて所要時間が 59.85～63.18% 短縮しました。ヒットがない場合は 25.99～28.06% 増加しました。 各環境での 8 回分のレポートは CI の成果物から取得できます。 [Axia の例](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
 

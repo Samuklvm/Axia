@@ -1,0 +1,45 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let lo = -2147483648;
+    let hi = 2147483647;
+    let a = [lo,hi];
+    let b = [hi,lo];
+    let q = [0,1];
+    let z = [1,2];
+    para i em intervalo(2,32) {
+        lista_adicionar(a,lo);
+        lista_adicionar(b,hi);
+        lista_adicionar(q,hi);
+        lista_adicionar(z,hi);
+    }
+    let base = [a,b,b,a];
+    let p = c.preparar_indice_l1(base);
+    let plano = preparar_plano_l1(p,[a],4,2);
+    let h: AssinaturasL1 = preparar_assinaturas_l1(plano);
+    let ids = intervalo(0,4);
+    let area = intervalo(0,trabalho_l1(4));
+    afirmar(coordenadas_l1(a,h)==[0],"origem");
+    afirmar(coordenadas_l1(b,h)==[137438953440],"soma larga");
+    afirmar(coordenadas_l1(q,h)==coordenadas_l1(z,h),"orientacao");
+    afirmar(topk_l1_lote_em([q],h,4,ids,area)==1 && ids==[1,2,0,3],"primeira");
+    let vazio: Lista[Lista[Inteiro]] = [];
+    afirmar(topk_l1_lote_em(vazio,h,4,intervalo(0,0),area)==0,"lote vazio");
+    afirmar(topk_l1_lote_em([z],h,4,ids,area)==0 && ids==[1,2,0,3],"retomada");
+    afirmar(perfil_assinaturas_l1(h)==[1616,1,1,32,1,1,0,0,0],"perfil");
+    let isolado = preparar_assinaturas_l1(plano);
+    afirmar(topk_l1_lote_em([z],isolado,4,ids,area)==1,"isolamento");
+    let area2 = intervalo(0,trabalho_l1(2));
+    let constantes = preparar_assinaturas_l1(preparar_plano_l1(c.preparar_indice_l1([a,a]),[q],2,1));
+    afirmar(lista_tamanho(coordenadas_l1(q,constantes))==0,"constantes");
+    afirmar(topk_l1_lote_em([a,b],constantes,2,ids,area2)==1 && ids==[0,1,0,1],"empates");
+    // A ultima linha separa o primeiro eixo e introduz um terceiro valor no segundo.
+    let fim = [lo,0];
+    para i em intervalo(2,32) { lista_adicionar(fim,hi); }
+    let p2 = c.preparar_indice_l1([a,b,fim]);
+    let h2 = preparar_assinaturas_l1(preparar_plano_l1(p2,[a],2,1));
+    afirmar(coordenadas_l1(fim,h2)==[128849018850,lo,0],"classe refinada");
+    afirmar(topk_l1_lote_em([q,z],h2,2,ids,area2)==2,"sem falso acerto");
+    let restaurada = restaurar_indice_l1(p);
+    para i em intervalo(0,4) { afirmar(lista_obter(restaurada,i)==lista_obter(base,i),"base preservada"); }
+    imprimir("AXIA-OK");
+}

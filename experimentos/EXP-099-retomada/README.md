@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
 # EXP-099 · Confirmar a retomada sem repetir uma busca inteira
 
 [Critérios prévios](hipotese.md) · [Resultados](conclusao.md) · [API e exemplo](../../axia/matematica/README.md#retomada-da-busca-por-blocos)
@@ -67,3 +76,21 @@ Com p positivos já identificados e u grupos ainda sem resposta, restam todas as
 Para m ≥ 3, um adversário pode deixar entre os dois últimos grupos um positivo e um negativo. Basta responder um positivo e m − 3 negativos nas primeiras m − 2 perguntas a grupos distintos. Perguntar novamente pelo mesmo grupo não distingue mais pares. O pior caso exige m − 1 perguntas, e o procedimento atinge esse limite. Para m = 2, nenhuma pergunta é necessária.
 
 Para somar os custos na ordem fixa, considere os pares uniformemente. O procedimento economiza o trecho final de sinais iguais. Os dois positivos dividem os m − 2 negativos em três lacunas com o mesmo tamanho médio. A lacuna final tem média (m − 2)/3. Invertendo os sinais, a última lacuna de positivos tem média 2/(m − 1). Em cada sequência só uma das duas lacunas finais é não vazia. Subtraindo as duas médias de m e multiplicando pela quantidade de pares, a soma é m(m² − 4)/3. O programa confere a expressão em cada tamanho contra a contagem direta.
+
+<a id="axia-en"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+After two batches signal a return, four short timing pairs can confirm the switch. The two-positive-axis extension enumerated 5,456 pairs for 2 to 32 groups. It used 92,225 distance queries and checked 54,560 IDs by exhaustive search. With m ≥ 3, leaving one positive and one negative in the last two groups requires m − 1 queries in the worst case. Compile and run the linked Axia program with the 0.19 Core or later.
+
+<a id="axia-zh"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+连续两批出现恢复信号后，可用四组短计时确认切换。双正轴测试枚举 2 至 32 组中的 5,456 对，使用 92,225 次距离查询，穷举核对 54,560 个 ID。m ≥ 3 时，若最后两组一正一负，最坏情形需要 m − 1 次查询。使用 0.19 或更新版本编译并运行所链接的 Axia 程序。
+
+<a id="axia-ja"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+復帰の兆候が 2 バッチ続くと短い計測 4 対で切替を確認できます。正の軸が二つの拡張では 2 から 32 グループの 5,456 組を列挙し、距離を 92,225 回問い合わせ、全探索と 54,560 ID を照合しました。m ≥ 3 で最後の二つに正と負が一つずつ残ると、最悪時に m − 1 回が必要です。リンク先を Core 0.19 以降でコンパイルして実行してください。

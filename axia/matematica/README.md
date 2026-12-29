@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.19.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.20.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -188,6 +188,53 @@ Quando o fluxo usa provisoriamente a mesma estratégia de blocos em dois lotes e
 `perfil_retomada_l1(f)` devolve seis inteiros. O primeiro é o modo de blocos com um apoio provisório sem recuo pendente, ou zero. Depois vêm os totais de testes curtos e de aprovações curtas. Os três últimos números são o dobro das medianas em µs por dupla nas vias padrão e alternativa e a contagem de vitórias da alternativa. Os três ficam zerados se o lote não produziu um teste curto válido. Consulte os contadores para diferenciar uma falha de relógio de uma medição dispensada.
 
 Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-099-retomada).
+
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
+### Assinaturas exatas para buscas L1
+
+A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 + 32k bytes além do plano. O lote retorna o número de buscas. O perfil descreve, em ordem, bytes adicionais, dimensões, grupos, eixos agrupados, vagas ocupadas, acertos, buscas, trocas e desvios. As quatro últimas contagens valem para o lote mais recente. A chamada de coordenadas cria uma lista e mantém a fila. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
+
+[PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
+
+<a id="axia-en"></a>
+
+### Exact signatures for L1 search
+
+Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyond the plan. The batch call returns the search count. Profile fields are extra bytes, dimensions, groups, grouped axes, occupied slots, hits, searches, evictions and protected replacements. The last four counts cover the latest batch. Reading coordinates creates a list without changing the queue. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
+
+[PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-en)
+
+<a id="axia-zh"></a>
+
+### L1 检索的精确签名
+
+准备成本为 O(32u)，u 为不同的行数。除计划外需 1,488 + 32k 字节。 批处理返回搜索次数。状态字段依次为额外字节数、维数、组数、分组轴数、已用槽位、命中、搜索、替换及受保护替换。最后四项只统计最近一批。读取坐标创建新列表，队列保持不变。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
+
+[PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
+
+<a id="axia-ja"></a>
+
+### L1 検索の厳密なシグネチャ
+
+準備は異なる行数 u に対して O(32u) です。プラン以外に 1,488 + 32k バイトを使います。 バッチ関数は探索回数を返します。プロファイルは追加バイト数、次元、グループ数、まとめた軸数、使用枠、ヒット、探索、置換、保護による置換の順です。末尾 4 件は直近のバッチの値です。座標の取得は新しいリストを作り、キューを変更しません。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
+
+[PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-ja)
+
+| Axia PT | Axia EN |
+|---|---|
+| `AssinaturasL1` | `L1Signatures` |
+| `preparar_assinaturas_l1(plano)` | `prepare_l1_signatures(plan)` |
+| `coordenadas_l1(q,a)` | `l1_coordinates(q,a)` |
+| `topk_l1_lote_em(qs,a,k,ids,area)` | `l1_batch_topk_into(qs,a,k,ids,work)` |
+| `perfil_assinaturas_l1(a)` | `l1_signature_profile(a)` |
 
 ### Seleção automática do cache L1
 

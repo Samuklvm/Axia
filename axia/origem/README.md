@@ -1,8 +1,17 @@
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
 # Origem da primeira semente
 
 O caminho normal começa por um dos binários de [bin](../bin). Após a primeira geração, todo o ciclo de compilação e execução do Core usa Axia e o sistema operacional. A ponte desta pasta serve exclusivamente para repetir a transição histórica a partir do Stage0 da versão v0.7.5. Ela não é importada por `axia.ax`.
 
-A geração 0.19.0-dev foi construída com o [Core 0.18.0-dev](https://github.com/Samuklvm/Axia/tree/92496637f6a93745c7357724a2ea442cbb5bc50c/axia). Com o executável anterior, basta rodar `build axia.ax -o primeira` na nova árvore, recompilar com `primeira` e comparar o resultado com a semente atual.
+A geração 0.20.0-dev foi construída com o [Core 0.19.0-dev](https://github.com/Samuklvm/Axia/tree/7ba5f507d4c88b555ac196b6c7e984017bf20130/axia). Com o executável anterior, basta rodar `build axia.ax -o primeira` na nova árvore, recompilar com `primeira` e comparar o resultado com a semente atual.
 
 Para auditar a origem sem usar as sementes distribuídas, obtenha o [repositório completo](https://github.com/Samuklvm/Axia) na revisão da versão e entre em `axia/` no Linux x64. Essa reconstrução alternativa usa o Stage0 C99 e o GCC. Os arquivos de compatibilidade usados na transição vieram da [revisão bd79b39](https://github.com/Samuklvm/Axia/tree/bd79b3995273c2f6d885cb9175d266ff87ba5d1a/axia_native).
 
@@ -26,3 +35,21 @@ cmp "$d/winarm.exe" bin/windows-arm64/axia.exe
 ```
 
 A ponte adapta três operações de inicialização ao ambiente anterior. O programa transitório lê os fontes do novo compilador, executa o emissor Axia e escreve a primeira imagem ELF. A partir de `primeira`, a emissão de ambos os formatos é direta. Os quatro `cmp` devem terminar com código zero. Os arquivos intermediários ficam no diretório temporário indicado por `$d`.
+
+<a id="axia-en"></a>
+
+## Core 0.20
+
+Use the 0.19 seed in the 0.20 source tree. Run `build axia.ax -o primeira` and rebuild with that binary. Compare both outputs byte for byte.
+
+<a id="axia-zh"></a>
+
+## Core 0.20
+
+在 0.20 源码树中用 0.19 编译器执行 `build axia.ax -o primeira`，再用生成的编译器重新构建并逐字节比较。
+
+<a id="axia-ja"></a>
+
+## Core 0.20
+
+0.20 のソースで 0.19 のコンパイラから `build axia.ax -o primeira` を実行します。生成したバイナリで再ビルドし、バイト単位で比較します。

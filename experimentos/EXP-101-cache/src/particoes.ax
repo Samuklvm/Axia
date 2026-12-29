@@ -1,0 +1,50 @@
+// Uma base, 4096 consultas diferentes, as mesmas chaves em lotes de tamanhos distintos.
+fn principais() {
+    let motor = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,9) {
+        let v: Lista[Inteiro] = [i];
+        para j em intervalo(1,32) { lista_adicionar(v,j); }
+        lista_adicionar(base,v);
+    }
+    let p = motor.preparar_indice_l1(base);
+    let plano = preparar_plano_l1(p,base,9,64);
+    let area = intervalo(0,trabalho_l1(9));
+    let tudo: Lista[Lista[Inteiro]] = [];
+    let esperado: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,4096) {
+        mut chave = (i*13+i/7)%9;
+        se (i/256)%3==1 { chave = i%5; }
+        se (i/256)%3==2 { chave = i%2; }
+        let q: Lista[Inteiro] = [chave];
+        para j em intervalo(1,32) { lista_adicionar(q,1000+i+j); }
+        lista_adicionar(tudo,q);
+        lista_adicionar(esperado,referencia_l1_bruta(q,base,9));
+    }
+    para passo em [4096,1,7,11,12,13,31,64,127] {
+        let r = preparar_cache_l1(plano);
+        mut inicio = 0;
+        mut ativos = 0;
+        mut faltas = 0;
+        mut lotes = 0;
+        enquanto inicio<4096 {
+            mut fim = inicio+passo;
+            se fim>4096 { fim = 4096; }
+            let lote: Lista[Lista[Inteiro]] = [];
+            para i em intervalo(inicio,fim) { lista_adicionar(lote,lista_obter(tudo,i)); }
+            let ids = intervalo(0,9*(fim-inicio));
+            faltas = faltas+topk_l1_lote_em(lote,r,9,ids,area);
+            para i em intervalo(inicio,fim) {
+                para j em intervalo(0,9) {
+                    afirmar(lista_obter(ids,9*(i-inicio)+j)==lista_obter(lista_obter(esperado,i),j),"ID");
+                }
+            }
+            ativos = ativos+lista_obter(perfil_cache_l1(r),2);
+            let vazio: Lista[Lista[Inteiro]] = [];
+            afirmar(topk_l1_lote_em(vazio,r,9,intervalo(0,0),area)==0,"vazio");
+            lotes = lotes+1;
+            inicio = fim;
+        }
+        imprimir(passo,lotes,faltas,ativos);
+    }
+}

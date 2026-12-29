@@ -9,6 +9,28 @@ fn procurar(vars: Lista[Texto], nome: Texto) -> Inteiro {
     retorne -1;
 }
 
+// Resolver aliases depois das funcoes do programa. Mesma assinatura e mesmo runtime.
+fn nome_l1(nome: Texto) -> Texto {
+    se nome=="prepare_l1_signatures" { retorne "preparar_assinaturas_l1"; }
+    se nome=="l1_signature_profile" { retorne "perfil_assinaturas_l1"; }
+    se nome=="l1_coordinates" { retorne "coordenadas_l1"; }
+    se nome=="l1_batch_topk_into" { retorne "topk_l1_lote_em"; }
+    se nome=="l1_workspace_size" { retorne "trabalho_l1"; }
+    se nome=="prepare_l1_plan" { retorne "preparar_plano_l1"; }
+    se nome=="CortexQ16.prepare_l1_index" { retorne "CortexQ16.preparar_indice_l1"; }
+    se nome=="attractor.open" { retorne "atrator.abrir"; }
+    se nome=="range" { retorne "intervalo"; }
+    se nome=="list_get" { retorne "lista_obter"; }
+    se nome=="list_append" { retorne "lista_adicionar"; }
+    se nome=="assert" { retorne "afirmar"; }
+    se nome=="brute_l1_reference" { retorne "referencia_l1_bruta"; }
+    se nome=="prepare_l1_cache" { retorne "preparar_cache_l1"; }
+    se nome=="l1_cache_profile" { retorne "perfil_cache_l1"; }
+    se nome=="prepare_l1_regions" { retorne "preparar_regioes_l1"; }
+    se nome=="l1_region_profile" { retorne "perfil_regioes_l1"; }
+    retorne nome;
+}
+
 fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: Texto) -> Texto {
     se nome == "plataforma_ax" && args == "" {
         se win(m) && arm(m) { literal(e,m,"windows-arm64"); }
@@ -108,6 +130,10 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
+    se nome == "preparar_assinaturas_l1" && args == "J" { rt(e,m,"__preparar_assinaturas_l1"); retorne "K"; }
+    se nome == "perfil_assinaturas_l1" && args == "K" { rt(e,m,"__perfil_assinaturas_l1"); retorne "I"; }
+    se nome == "coordenadas_l1" && args == "IK" { rt(e,m,"__coordenadas_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NKiII" { rt(e,m,"__lote_assinaturas_l1"); retorne "i"; }
     se nome == "preparar_cache_l1" && args == "J" { rt(e,m,"__preparar_cache_l1"); retorne "H"; }
     se nome == "perfil_cache_l1" && args == "H" { rt(e,m,"__perfil_cache_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NHiII" { rt(e,m,"__lote_cache_l1"); retorne "i"; }
@@ -169,6 +195,16 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
 // Nos perfis nativos os rotulos seguem a ordem da assinatura. Rejeitar
 // rotulos trocados, desconhecidos e posicionais apos um argumento nomeado.
 fn rotulo_q16(nome: Texto, j: Inteiro) -> Texto {
+    se nome=="prepare_l1_plan" {
+        se j==2 { retorne "k"; }
+        se j==3 { retorne "batches"; }
+    }
+    se nome=="attractor.open" {
+        se j==0 { retorne "dll"; }
+        se j==1 { retorne "parameters"; }
+        se j==2 { retorne "mul"; }
+    }
+    se (nome=="l1_batch_topk_into" || nome=="brute_l1_reference") && j==2 { retorne "k"; }
     se nome=="atrator.abrir" {
         se j==0 { retorne "dll"; }
         se j==1 { retorne "parametros"; }
@@ -268,7 +304,7 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
     }
     se interno(nome) { retorne primitiva(e, m, nome, args); }
     se comeca_com(nome,"CortexQ16.") { args = "C"+args; }
-    retorne builtin(e, m, nome, args);
+    retorne builtin(e, m, nome_l1(nome), args);
 }
 
 fn primaria(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Texto {

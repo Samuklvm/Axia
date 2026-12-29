@@ -31,7 +31,17 @@
 
 ## Axia Core · 适用于 Linux 和 Windows 的独立编译器（x64 和 ARM64）
 
-**Core 0.19.0-dev** 可以逐批判断是否使用 L1 查询缓存。可选的 `CacheL1` 对每批的首尾进行采样。对于大型索引，只有发现重复投影后才计算完整边界。命中率过低时，最多暂停使用缓存三个批次。 [Axia 示例](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md)
+<div align="center">
+
+**Axia Core 0.20.0-dev · L1 检索的精确签名**
+
+[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-102-assinaturas/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+
+</div>
+
+在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
+
+**Core 0.19.0-dev** 可以逐批判断是否使用 L1 查询缓存。可选的 `CacheL1` 对每批的首尾进行采样。对于大型索引，只有发现重复投影后才计算完整边界。命中率过低时，最多暂停使用缓存三个批次。 [Axia 示例](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md#axia-zh)
 
 **Core 0.18.0-dev** 可以在不同查询之间复用完全相同的 L1 近邻排序。可选缓存能跨批次保留四组结果。对于五个区域的循环访问，更换淘汰策略后，搜索次数从 1,536 次降至 388 次。 在 Windows 和 Linux 的 x64 环境中，查询恢复原有分布时，带保护机制的缓存比固定方案耗时减少了 59.85% 至 63.18%。缓存完全未命中时，耗时增加了 25.99% 至 28.06%。 每个平台的八份运行报告均保存在 CI 构建产物中。 [Axia 示例](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)
 
