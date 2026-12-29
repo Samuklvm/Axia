@@ -1,0 +1,122 @@
+// Assinatura exata da distancia a todas as linhas, modulo uma constante.
+// a: regioes privadas, numero de grupos, dimensao, eixos agrupados, 32 destinos.
+// Na construcao, a projecao e a chave expulsa (ainda invalidas) dao 256 bytes.
+fn __preparar_assinaturas_l1(d: Inteiro) -> Inteiro {
+    let r = __preparar_regioes_l1(d,verdadeiro);
+    let a = __alocar(288);
+    __st(a,r);
+    let p = __ld(d);
+    let x = __ld(p+16);
+    let mapa = a+32;
+    let tabela = r+432;
+    para j em intervalo(0,32) {
+        mut classe = 1;
+        se __s32(r+176+4*j)==__s32(r+304+4*j) { classe = 0; }
+        __st(mapa+8*j,classe);
+    }
+    // Classe anterior + lado relativo a linha zero. Cada linha so separa
+    // classes. Um terceiro valor torna o eixo individual definitivamente.
+    mut classes = 1;
+    para i em intervalo(0,__ld(p+8)) {
+        para u em intervalo(0,classes) { __st(tabela+8*u,0); }
+        mut novas = 0;
+        para j em intervalo(0,32) {
+            let destino = mapa+8*j;
+            let c = __ld(destino);
+            se c>0 {
+                let v = __s32(x+128*i+4*j);
+                se v!=__s32(r+176+4*j) && v!=__s32(r+304+4*j) {
+                    __st(destino,-1);
+                } senao {
+                    mut b = tabela+8*(c-1);
+                    se v!=__s32(x+4*j) { b = b+4; }
+                    se __u32(b)==0 { novas = novas+1; __w32(b,novas); }
+                    __st(destino,__u32(b));
+                }
+            }
+        }
+        classes = novas;
+    }
+    para u em intervalo(0,classes) { __st(tabela+8*u,0); }
+    para j em intervalo(0,32) {
+        let c = __ld(mapa+8*j);
+        se c>0 {
+            let b = tabela+8*(c-1);
+            __st(b,__ld(b)+1);
+        }
+    }
+    mut grupos = 0;
+    mut eixos = 0;
+    para u em intervalo(0,classes) {
+        let b = tabela+8*u;
+        let n = __ld(b);
+        se n>1 {
+            eixos = eixos+n;
+            __st(b,8*grupos+1);
+            grupos = grupos+1;
+        } senao { __st(b,-1); }
+    }
+    // 0 constante, +(offset+1) soma u64, -(offset+1) coordenada i32.
+    // Um grupo ocupa oito bytes e substitui ao menos dois i32.
+    mut simples = 0;
+    para j em intervalo(0,32) {
+        let b = mapa+8*j;
+        mut c = __ld(b);
+        se c>0 { c = __ld(tabela+8*(c-1)); }
+        se c<0 { c = -1-8*grupos-4*simples; simples = simples+1; }
+        __st(b,c);
+    }
+    __st(a+8,grupos);
+    __st(a+16,grupos+simples);
+    __st(a+24,eixos);
+    retorne a;
+}
+
+fn __projetar_assinatura_l1(a: Inteiro, q: Inteiro) {
+    let r = __ld(a);
+    let origem = __ld(__ld(r)+16);
+    let chave = r+432;
+    para u em intervalo(0,16) { __st(chave+8*u,0); }
+    para j em intervalo(0,32) {
+        let pos = __ld(a+32+8*j);
+        se pos!=0 {
+            let b = r+176+4*j;
+            mut v = __ld(q+8*j);
+            se v<__s32(b) { v = __s32(b); }
+            senao se v>__s32(b+128) { v = __s32(b+128); }
+            se pos>0 {
+                let alvo = chave+pos-1;
+                __st(alvo,__ld(alvo)+__abs_dif(v-__s32(origem+4*j)));
+            } senao { __w32(chave-pos-1,v); }
+        }
+    }
+}
+
+fn __coordenadas_l1(q: Inteiro, a: Inteiro) -> Inteiro {
+    __projetar_assinatura_l1(a,__linha_i32(q));
+    let v = __lista();
+    let chave = __ld(a)+432;
+    let g = __ld(a+8);
+    para j em intervalo(0,g) { __adicionar(v,__ld(chave+8*j)); }
+    para j em intervalo(g,__ld(a+16)) { __adicionar(v,__s32(chave+4*(g+j))); }
+    retorne v;
+}
+
+fn __lote_assinaturas_l1(qs: Inteiro, a: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    let r = __ld(a);
+    se k!=__ld(r+8) { __erro(__ptr("k diferente do plano L1")); }
+    __validar_lote_l1(qs,__ld(r),k,ids,area);
+    retorne __executar_chaves_l1(qs,r,k,ids,area,a);
+}
+
+fn __perfil_assinaturas_l1(a: Inteiro) -> Inteiro {
+    let v = __lista();
+    let r = __ld(a);
+    __adicionar(v,1488+32*__ld(r+8));
+    __adicionar(v,__ld(a+16));
+    __adicionar(v,__ld(a+8));
+    __adicionar(v,__ld(a+24));
+    __adicionar(v,__ld(r+120));
+    para j em intervalo(18,22) { __adicionar(v,__ld(r+8*j)); }
+    retorne v;
+}

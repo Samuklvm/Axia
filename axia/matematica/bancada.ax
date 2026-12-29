@@ -12,6 +12,7 @@ importar bancada_filtro;
 importar bancada_plano;
 importar bancada_fluxo;
 importar bancada_regioes;
+importar bancada_assinaturas;
 
 @reversivel(4096) @orbita
 fn mover(x: Inteiro) -> Inteiro { retorne (5*x+1)%4096; }
@@ -219,7 +220,7 @@ fn principais() -> Unit {
         } senao { carga_cortex(opcoes); }
         retorne;
     }
-    let titulo = "Axia-Core-0.19.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
+    let titulo = "Axia-Core-0.20.0-dev "+plataforma_ax()+" trajetorias=200000 derivadas=2000000";
     let cab = "rodada passos_us salto_us manual_us jato_us soma_estados soma_derivadas";
     imprimir(titulo);
     imprimir(cab);

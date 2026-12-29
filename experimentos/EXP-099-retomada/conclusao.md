@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
 # EXP-099 · Custo da retomada
 
 [Método e limites](README.md) · [Hipótese](hipotese.md) · [Execução nas quatro plataformas](https://github.com/Samuklvm/Axia/actions/runs/52294263058)
@@ -55,3 +64,21 @@ A sondagem genérica lê os m centros e conta os descartes. O solucionador espec
 ## Extensão a dois eixos positivos na 0.19
 
 A Axia identificou os 5.456 pares para m de 2 até 32, usando 92.225 perguntas no total. Conferiu ainda a ordem de 54.560 IDs contra a busca exaustiva, fora desse custo. Com m = 32, os 496 pares exigiram 10.880 perguntas e o máximo foi 31. A primeira resposta positiva deixa 31 possibilidades para o parceiro. Uma resposta negativa ao primeiro grupo deixa 465 pares. A [prova e a regra de parada](README.md#dois-eixos-ocultos) dependem do acesso exclusivo por distâncias e da quantidade de eixos positivos conhecida.
+
+<a id="axia-en"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+After two batches signal a return, four short timing pairs can confirm the switch. The two-positive-axis extension enumerated 5,456 pairs for 2 to 32 groups. It used 92,225 distance queries and checked 54,560 IDs by exhaustive search. With m ≥ 3, leaving one positive and one negative in the last two groups requires m − 1 queries in the worst case. Compile and run the linked Axia program with the 0.19 Core or later.
+
+<a id="axia-zh"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+连续两批出现恢复信号后，可用四组短计时确认切换。双正轴测试枚举 2 至 32 组中的 5,456 对，使用 92,225 次距离查询，穷举核对 54,560 个 ID。m ≥ 3 时，若最后两组一正一负，最坏情形需要 m − 1 次查询。使用 0.19 或更新版本编译并运行所链接的 Axia 程序。
+
+<a id="axia-ja"></a>
+
+## [EXP-099](src/dois_eixos.ax) · 0.19
+
+復帰の兆候が 2 バッチ続くと短い計測 4 対で切替を確認できます。正の軸が二つの拡張では 2 から 32 グループの 5,456 組を列挙し、距離を 92,225 回問い合わせ、全探索と 54,560 ID を照合しました。m ≥ 3 で最後の二つに正と負が一つずつ残ると、最悪時に m − 1 回が必要です。リンク先を Core 0.19 以降でコンパイルして実行してください。

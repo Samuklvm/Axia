@@ -13,6 +13,37 @@
 
 ---
 
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
+**[EXP-102 · Core 0.20.0-dev · Assinaturas exatas para buscas L1](../experimentos/EXP-102-assinaturas/README.md#axia-pt)**
+
+Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
+
+<a id="axia-en"></a>
+
+**[EXP-102 · Core 0.20.0-dev · Exact signatures for L1 search](../experimentos/EXP-102-assinaturas/README.md#axia-en)**
+
+On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and answered 1,024 distinct interior queries with four searches. All ten neighbors stayed in order, even across single calls. The benefit depends on the columns and on repeated signatures. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
+
+<a id="axia-zh"></a>
+
+**[EXP-102 · Core 0.20.0-dev · L1 检索的精确签名](../experimentos/EXP-102-assinaturas/README.md#axia-zh)**
+
+在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
+
+<a id="axia-ja"></a>
+
+**[EXP-102 · Core 0.20.0-dev · L1 検索の厳密なシグネチャ](../experimentos/EXP-102-assinaturas/README.md#axia-ja)**
+
+構造を持つ 1,024 ベクトルの索引で、Axia は 32 次元を 16 次元に縮約しました。内部の異なる 1,024 件のクエリを 4 回の探索で処理し、1 件ずつ呼んでも上位 10 件の順序が一致しました。効果は列の構造とシグネチャの再利用率に依存します。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
+
 ## Axia Core 0.19.0-dev
 
 O novo [CacheL1](../axia/matematica/README.md#seleção-automática-do-cache-l1) pode escolher entre o plano direto e o cache de quatro regiões em cada lote. Em um índice grande, a preparação começa com oito vetores. O Core só usa uma resposta depois de confirmar a projeção com os limites de todo o índice. Um lote com menos de um acerto a cada oito consultas suspende a via regional por até três lotes.

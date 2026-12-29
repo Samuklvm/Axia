@@ -1,10 +1,41 @@
-# Axia Core 0.19.0-dev
+# Axia Core 0.20.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
 Esta é uma prévia para programas de console em **Linux e Windows, em x64 e ARM64**. O arquivo executável de partida de cada sistema fica em `bin`. Ele já contém a biblioteca de execução para os dois sistemas. Para compilar seus próprios programas, basta copiar o executável compatível com sua máquina.
 
 O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primeiro caminho nativo para um exemplo de `axia_lang/examples`. Ele inclui a codificação de oito passos e a recuperação exata das linhas do índice compactado. Os demais perfis de IA e o Mako completo continuam no caminho de compatibilidade.
+
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
+**[EXP-102 · Core 0.20.0-dev · Assinaturas exatas para buscas L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)**
+
+Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
+
+<a id="axia-en"></a>
+
+**[EXP-102 · Core 0.20.0-dev · Exact signatures for L1 search](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-en)**
+
+On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and answered 1,024 distinct interior queries with four searches. All ten neighbors stayed in order, even across single calls. The benefit depends on the columns and on repeated signatures. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
+
+<a id="axia-zh"></a>
+
+**[EXP-102 · Core 0.20.0-dev · L1 检索的精确签名](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)**
+
+在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
+
+<a id="axia-ja"></a>
+
+**[EXP-102 · Core 0.20.0-dev · L1 検索の厳密なシグネチャ](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-ja)**
+
+構造を持つ 1,024 ベクトルの索引で、Axia は 32 次元を 16 次元に縮約しました。内部の異なる 1,024 件のクエリを 4 回の探索で処理し、1 件ずつ呼んでも上位 10 件の順序が一致しました。効果は列の構造とシグネチャの再利用率に依存します。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
 
 A 0.19 inclui [seleção automática do cache L1](matematica/README.md#seleção-automática-do-cache-l1). Aplique `preparar_cache_l1` uma vez ao plano e passe o objeto aos lotes seguintes. A sondagem tem um custo e pode errar sobre o interior do lote. Os IDs continuam exatos. Confira as [medições e os contraexemplos](https://github.com/Samuklvm/Axia/blob/main/experimentos/EXP-101-cache/conclusao.md).
 
@@ -81,6 +112,8 @@ Para repetir um ensaio, mantenha a carga em segundo plano e o perfil de energia 
 
 - `[plano_l1]` testa sete casos. Em `plano_us`, as rodadas 1 a 6 estimam o tempo total com uma medição de lote por método. A rodada 7 prepara outro plano e executa todos os lotes. Cada lote de 64 consultas verifica os 640 IDs de cada método. A amostra de calibração é separada da avaliação.
 - Em `plano_resumo`, leia horizonte em lotes, preparo, tempos unitários padrão e com plano, total projetado e fator projetado. Os últimos três campos são o ciclo padrão medido, o ciclo medido com preparo e o fator real. Os tempos estão em µs. Um fator menor que 1 indica perda. Essa seção tem seis rodadas fixas mais o ciclo real e não faz parte das 69 séries de estabilidade.
+
+- Em `[assinaturas_l1]`, leia os quatro tempos totais depois do tamanho do lote. A ordem é plano, regiões, automático e assinaturas. Cada total já incorpora o preparo. As quatro colunas seguintes detalham esse custo. Em `pares`, as 1.024 consultas têm quatro chaves. Em `ineditas` e `livre`, cada consulta exige busca.
 
 - Em `[regioes_l1]`, a quarta via usa `CacheL1`. Compare o primeiro número de `cache_resumo` ao primeiro de `regiao_resumo` para o mesmo caso. Ambos incluem o preparo do plano. Os dois números seguintes de `cache_resumo` contam buscas e lotes na via regional. Confira a escolha em `cache_us` e a validação de 107.520 IDs em `cache_validacao`.
 

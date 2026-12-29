@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="#axia-pt"><img alt="Português" src="https://img.shields.io/badge/Portugu%C3%AAs-D97757?style=for-the-badge"></a>
+  <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-262624?style=for-the-badge"></a>
+  <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-262624?style=for-the-badge"></a>
+  <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-262624?style=for-the-badge"></a>
+</p>
+
+<a id="axia-pt"></a>
+
 # EXP-101 · Resultados
 
 [Protocolo e reprodução](README.md) · [Metas](hipotese.md)
@@ -83,3 +92,53 @@ As duas execuções do [primeiro commit](https://github.com/Samuklvm/Axia/commit
 | [Linux ARM64 · PR](https://github.com/Samuklvm/Axia/actions/runs/52375747774/job/162003177764) | −45,92% | −46,64% | +3,29% | −22,50% | `filtro_q16` +7,04%, `filtro_distintas` +9,50%, `filtro_ruido` +7,04%, `filtro_varios` +10,39% |
 
 Os oito conjuntos cumpriram as metas por plataforma. O custo em interior ficou entre +2,56% e +4,65%. O resultado local de +13,01% mostra que a meta não é garantida. A decisão usa repetições e acertos, sem conhecer antecipadamente os tempos do processador.
+
+## Integração na 0.19
+
+Nas quatro plataformas, a seleção reduziu o tempo de retorno de 50,62% a 70,74% frente ao plano fixo. No interior sem reaproveitamento, custou de 1,22% a 4,30% a mais. Foram verificadas 107.520 posições por via. O ensaio local adicional de +13,01% ultrapassou a meta de 10%. Abaixo de 12 consultas a sonda fica inativa. O [teste de partições](src/particoes.ax) encontrou 4.096 buscas em lotes de 1, 7 ou 11, 1.700 em lotes de 64 e 1.428 em lotes de 31. A ordem dos IDs permaneceu igual.
+
+| OS | retorno | parcial | interior | cinco |
+|---|---:|---:|---:|---:|
+| [Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160459) | −64,38% | −66,04% | +3,61% | −18,26% |
+| [Linux x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160659) | −70,74% | −71,21% | +1,22% | −31,80% |
+| [Windows ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160488) | −51,10% | −51,84% | +4,30% | −21,42% |
+| [Linux ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160535) | −50,62% | −51,64% | +4,12% | −20,28% |
+
+<a id="axia-en"></a>
+
+## EXP-101 · Automatic L1 cache
+
+On the four platforms, automatic selection cut return time by 50.62% to 70.74% against the fixed plan, with 1.22% to 4.30% overhead without reuse. All 107,520 positions per path matched. One local repeat reached +13.01%, above the 10% target. The [partition test](src/particoes.ax) needed 4,096 searches at sizes 1, 7 and 11, 1,700 at 64 and 1,428 at 31. Rankings stayed identical.
+
+| OS | retorno | parcial | interior | cinco |
+|---|---:|---:|---:|---:|
+| [Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160459) | −64,38% | −66,04% | +3,61% | −18,26% |
+| [Linux x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160659) | −70,74% | −71,21% | +1,22% | −31,80% |
+| [Windows ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160488) | −51,10% | −51,84% | +4,30% | −21,42% |
+| [Linux ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160535) | −50,62% | −51,64% | +4,12% | −20,28% |
+
+<a id="axia-zh"></a>
+
+## EXP-101 · 自动 L1 缓存
+
+四个平台的返回阶段相对固定计划耗时下降 50.62% 至 70.74%，无复用时增加 1.22% 至 4.30%。每种方式的 107,520 个位置均一致。本地一次重复测试增加 13.01%，超过 10% 目标。[分批测试](src/particoes.ax) 中，每批 1、7 或 11 个查询都需 4,096 次搜索，每批 64 个需 1,700 次，每批 31 个需 1,428 次。排序保持一致。
+
+| OS | retorno | parcial | interior | cinco |
+|---|---:|---:|---:|---:|
+| [Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160459) | −64,38% | −66,04% | +3,61% | −18,26% |
+| [Linux x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160659) | −70,74% | −71,21% | +1,22% | −31,80% |
+| [Windows ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160488) | −51,10% | −51,84% | +4,30% | −21,42% |
+| [Linux ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160535) | −50,62% | −51,64% | +4,12% | −20,28% |
+
+<a id="axia-ja"></a>
+
+## EXP-101 · 自動 L1 キャッシュ
+
+4 環境で復帰時の時間は固定プラン比 50.62% から 70.74% 短縮し、再利用なしでは 1.22% から 4.30% 増加しました。各方式で 107,520 件が一致しました。ローカル再試行では +13.01% となり、目標の 10% を超えました。[分割テスト](src/particoes.ax) で 1、7、11 件ずつの場合は 4,096 回、64 件で 1,700 回、31 件で 1,428 回の探索でした。順位は同じです。
+
+| OS | retorno | parcial | interior | cinco |
+|---|---:|---:|---:|---:|
+| [Windows x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160459) | −64,38% | −66,04% | +3,61% | −18,26% |
+| [Linux x64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160659) | −70,74% | −71,21% | +1,22% | −31,80% |
+| [Windows ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160488) | −51,10% | −51,84% | +4,30% | −21,42% |
+| [Linux ARM64](https://github.com/Samuklvm/Axia/actions/runs/52442326489/job/162228160535) | −50,62% | −51,64% | +4,12% | −20,28% |

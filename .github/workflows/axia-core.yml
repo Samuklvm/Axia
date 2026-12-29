@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.19.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.20.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.19.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.20.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -145,6 +145,7 @@ jobs:
           Build-Axia $ax experimentos/EXP-097-plano/src/troca.ax "$out/troca.exe"
           & "$out/troca.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na mudança da distribuição de consultas' }
+          Build-Axia $ax experimentos/EXP-102-assinaturas/src/geometria.ax "$out/geometria.exe"
           Build-Axia $ax experimentos/EXP-101-cache/src/admissao.ax "$out/admissao.exe"
           Build-Axia $ax experimentos/EXP-099-retomada/src/consultas.ax "$out/consultas.exe"
           $queries = @(& "$out/consultas.exe")
@@ -155,7 +156,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -257,6 +258,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Ordem ou perfil de regiões incorreto' }
           & $py -B experimentos/EXP-100-regioes/src/paginacao.py "axia/bin/$target/axia$suffix"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na enumeração das políticas de cache' }
+          & "$dir/geometria.exe" | & $py -B experimentos/EXP-102-assinaturas/src/geometria.py
+          if ($LASTEXITCODE -ne 0) { throw 'Distância ou ordem incorreta na assinatura L1' }
           & "$dir/admissao.exe" | & $py -B experimentos/EXP-101-cache/src/ordem.py
           if ($LASTEXITCODE -ne 0) { throw 'Ordem incorreta na seleção automática' }
           foreach ($file in @($report[0], $second[0])) {
@@ -266,6 +269,9 @@ jobs:
             Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8 -ErrorAction Stop |
               & $py -B experimentos/EXP-101-cache/src/cache_l1.py
             if ($LASTEXITCODE -ne 0) { throw 'Decisão de cache inválida' }
+            Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8 -ErrorAction Stop |
+              & $py -B experimentos/EXP-102-assinaturas/src/assinaturas.py
+            if ($LASTEXITCODE -ne 0) { throw 'Perfil de assinaturas inválido' }
           }
 
       - name: Preservar relatórios da bancada por plataforma
@@ -275,11 +281,11 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter a referência 0.18 do experimento
+      - name: Obter a referência 0.19 do experimento
         uses: actions/checkout@v4
         with:
-          ref: 92496637f6a93745c7357724a2ea442cbb5bc50c
-          path: referencia-018
+          ref: 7ba5f507d4c88b555ac196b6c7e984017bf20130
+          path: referencia-019
           sparse-checkout: axia/bin
           persist-credentials: false
       - name: Comparar lotes e grades com a versão anterior
@@ -292,16 +298,16 @@ jobs:
           $suffix = if ($IsWindows) { '.exe' } else { '' }
           $py = if ($IsWindows) { 'python' } else { 'python3' }
           $bench = "axia/bin/$target/bancada$suffix"
-          & $py -B experimentos/EXP-101-cache/src/comparar_cache.py "referencia-018/$bench" $bench "$env:RUNNER_TEMP/exp101"
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-101' }
+          & $py -B experimentos/EXP-102-assinaturas/src/comparar.py "referencia-019/$bench" $bench "$env:RUNNER_TEMP/exp102"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-102' }
 
-      - name: Preservar oito execuções e metadados do EXP-101
+      - name: Preservar oito execuções e metadados do EXP-102
         uses: actions/upload-artifact@v4
         with:
-          name: exp101-${{ matrix.os }}
+          name: exp102-${{ matrix.os }}
           path: |
-            ${{ runner.temp }}/exp101/??_?.txt
-            ${{ runner.temp }}/exp101/metadados.json
+            ${{ runner.temp }}/exp102/??_?.txt
+            ${{ runner.temp }}/exp102/metadados.json
           if-no-files-found: error
 
   paridade:

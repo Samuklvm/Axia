@@ -1,0 +1,64 @@
+// Um terceiro valor e uma quebra de orientacao podem surgir na ultima linha.
+fn ponto(i: Inteiro, caso: Inteiro, fim: Booleano) -> Lista[Inteiro] {
+    let v: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut x = j;
+        mut bit = (i/(j/2+1))%2;
+        se j%2==1 { bit = 1-bit; }
+        se caso==1 { x = -2147483648+4294967295*((i+j)%2); }
+        se caso==2 || caso==3 { x = bit*(j+19)-13; }
+        se caso==3 && fim && j==0 { x = 900; }
+        se caso==3 && fim && j==3 { x = (1-bit)*(j+19)-13; }
+        se caso==4 { x = (i*(j+3)+j)%31-15; }
+        se caso==5 && j<24 { x = bit*(j+19)-13; }
+        se caso==5 && j>=29 { x = i*(j+1); }
+        se caso==6 { x = i-j; }
+        se caso==7 { x = ((i/(j+1))%2)*(j+1); }
+        lista_adicionar(v,x);
+    }
+    retorne v;
+}
+
+fn emitir(v: Lista[Inteiro]) {
+    mut linha = texto(lista_tamanho(v));
+    para x em v { linha = linha+" "+texto(x); }
+    imprimir(linha);
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    para caso em intervalo(0,8) {
+        let base: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,65) { lista_adicionar(base,ponto(i,caso,i==64)); }
+        lista_adicionar(base,lista_obter(base,2));
+        let p = c.preparar_indice_l1(base);
+        let qs: Lista[Lista[Inteiro]] = [];
+        para i em intervalo(0,40) {
+            let q: Lista[Inteiro] = [];
+            para j em intervalo(0,32) {
+                mut valor = ((i+1)*(j+11)*13)%79-31;
+                se i%7==0 { valor = -2147483648+i; }
+                se i%7==1 { valor = 2147483647-i; }
+                lista_adicionar(q,valor);
+            }
+            lista_adicionar(qs,q);
+        }
+        para k em [1,10,32,66] {
+            let plano = preparar_plano_l1(p,qs,k,50);
+            let a = preparar_assinaturas_l1(plano);
+            se k==1 {
+                para v em base { emitir(v); emitir(coordenadas_l1(v,a)); }
+                para q em qs { emitir(q); emitir(coordenadas_l1(q,a)); }
+            }
+            let area = intervalo(0,trabalho_l1(k));
+            let ids = intervalo(0,40*k);
+            para rodada em intervalo(0,3) {
+                let buscas = topk_l1_lote_em(qs,a,k,ids,area);
+                let perfil = perfil_assinaturas_l1(a);
+                afirmar(lista_obter(perfil,6)==buscas,"buscas");
+                emitir(perfil);
+                emitir(ids);
+            }
+        }
+    }
+}

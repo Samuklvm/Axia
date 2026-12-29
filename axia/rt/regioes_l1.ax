@@ -90,6 +90,9 @@ fn __lote_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: In
     retorne __executar_regioes_l1(qs,r,k,ids,area);
 }
 fn __executar_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    retorne __executar_chaves_l1(qs,r,k,ids,area,0);
+}
+fn __executar_chaves_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, a: Inteiro) -> Inteiro {
     let marca = __cursor();
     let p = __ld(r);
     para j em intervalo(18,22) { __st(r+8*j,0); }
@@ -102,7 +105,8 @@ fn __executar_regioes_l1(qs: Inteiro, r: Inteiro, k: Inteiro, ids: Inteiro, area
         let q = __ld(__ld(__ld(qs+16)+8*i)+16);
         let linha = __ld(ids+16)+i*k*8;
         let antes = __ld(r+152);
-        __projetar_regiao_l1(r,q);
+        se a==0 { __projetar_regiao_l1(r,q); }
+        senao { __projetar_assinatura_l1(a,q); }
         let saida = __entrada_regiao_l1(r);
         se __ld(r+152)!=antes {
             // Na falta, calcular na consulta original. O recuo conta so buscas.

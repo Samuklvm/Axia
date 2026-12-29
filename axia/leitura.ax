@@ -123,14 +123,15 @@ fn tipo_ax(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     se t == "CortexQ16" { retorne "C"; }
     se t == "BlocosL1" { retorne "D"; }
     se t == "FluxoL1" { retorne "W"; }
+    se t == "AssinaturasL1" || t == "L1Signatures" { retorne "K"; }
     se t == "CacheL1" { retorne "H"; }
     se t == "RegioesL1" { retorne "G"; }
-    se t == "PlanoL1" { retorne "J"; }
+    se t == "PlanoL1" || t == "L1Plan" { retorne "J"; }
     se t == "FiltroL1" { retorne "F"; }
-    se t == "IndiceL1" { retorne "P"; }
+    se t == "IndiceL1" || t == "L1Index" { retorne "P"; }
     se t == "Unit" { retorne "u"; }
     se t == "Booleano" { retorne "b"; }
-    se t == "Lista" {
+    se t == "Lista" || t == "List" {
         exigir(e, m, "[");
         let filho: Texto = tipo_ax(e, m);
         exigir(e, m, "]");

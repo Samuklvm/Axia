@@ -1,0 +1,21 @@
+fn main() {
+    let engine = attractor.open("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: List[List[i64]] = [range(0,32),range(100,132)];
+    let index: L1Index = engine.prepare_l1_index(base);
+    let plan: L1Plan = prepare_l1_plan(index,base,k=2,batches=8);
+    let cache: L1Signatures = prepare_l1_signatures(plan);
+    let left = [10,41];
+    let right = [40,11];
+    for j in range(2,32) {
+        list_append(left,j);
+        list_append(right,j);
+    }
+    assert(l1_coordinates(left,cache)==[50],"first key");
+    assert(l1_coordinates(right,cache)==[50],"second key");
+    let ids = range(0,4);
+    let work = range(0,l1_workspace_size(2));
+    assert(l1_batch_topk_into([left,right],cache,2,ids,work)==1,"reuse");
+    assert(ids==[0,1,0,1] && list_get(l1_signature_profile(cache),1)==1,"rank");
+    assert(brute_l1_reference(right,base,k=2)==[0,1],"reference");
+    print("AXIA-OK");
+}
