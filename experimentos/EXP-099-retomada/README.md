@@ -57,3 +57,13 @@ O [comparador](src/comparar.py) valida hashes, intercala processos na ordem A B 
 ## Compatibilidade dos relatórios
 
 O [comparador](src/comparar.py) da 0.16 com a 0.17 compartilha a [coleta dos controles](src/medicao_fluxo.py) com o EXP-100. Cada experimento conserva seu par de binários, os perfis de cada versão e o formato de saída. Para reler uma execução histórica, passe o diretório que contém os oito TXT e o arquivo de metadados ao comparador correspondente.
+
+## Dois eixos ocultos
+
+O [ensaio adicional da 0.19](src/dois_eixos.ax) permite exatamente dois grupos positivos entre m, com 2 ≤ m ≤ 32. A base e as consultas continuam com 32 coordenadas. Para a linha i de um grupo positivo, a distância é 31.000 + i. Para um negativo é 33.000 + i. Uma consulta ao representante revela unicamente se o grupo é positivo.
+
+Com p positivos já identificados e u grupos ainda sem resposta, restam todas as combinações de 2 − p entre u. Se ainda falta identificar um positivo e um negativo, há ao menos duas respostas possíveis, com listas diferentes dos dez vizinhos. O solucionador para ao identificar ambos os positivos ou todos os m − 2 negativos. Os IDs dos dois grupos empatam a cada deslocamento e saem do menor grupo para o maior.
+
+Para m ≥ 3, um adversário pode deixar entre os dois últimos grupos um positivo e um negativo. Basta responder um positivo e m − 3 negativos nas primeiras m − 2 perguntas a grupos distintos. Perguntar novamente pelo mesmo grupo não distingue mais pares. O pior caso exige m − 1 perguntas, e o procedimento atinge esse limite. Para m = 2, nenhuma pergunta é necessária.
+
+Para somar os custos na ordem fixa, considere os pares uniformemente. O procedimento economiza o trecho final de sinais iguais. Os dois positivos dividem os m − 2 negativos em três lacunas com o mesmo tamanho médio. A lacuna final tem média (m − 2)/3. Invertendo os sinais, a última lacuna de positivos tem média 2/(m − 1). Em cada sequência só uma das duas lacunas finais é não vazia. Subtraindo as duas médias de m e multiplicando pela quantidade de pares, a soma é m(m² − 4)/3. O programa confere a expressão em cada tamanho contra a contagem direta.

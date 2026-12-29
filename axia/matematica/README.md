@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.18.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.19.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -188,6 +188,44 @@ Quando o fluxo usa provisoriamente a mesma estratégia de blocos em dois lotes e
 `perfil_retomada_l1(f)` devolve seis inteiros. O primeiro é o modo de blocos com um apoio provisório sem recuo pendente, ou zero. Depois vêm os totais de testes curtos e de aprovações curtas. Os três últimos números são o dobro das medianas em µs por dupla nas vias padrão e alternativa e a contagem de vitórias da alternativa. Os três ficam zerados se o lote não produziu um teste curto válido. Consulte os contadores para diferenciar uma falha de relógio de uma medição dispensada.
 
 Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-099-retomada).
+
+### Seleção automática do cache L1
+
+Use esta opção se os lotes alternam entre consultas internas e regiões externas repetidas. Para índices com até oito vetores distintos, a caixa já fica pronta na preparação. Nos demais, só oito vetores igualmente espaçados entram na primeira estimativa.
+
+```axia
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let a = intervalo(0,32);
+    let b = intervalo(10,42);
+    let p = c.preparar_indice_l1([a,b,a]);
+    let d = preparar_plano_l1(p,[a],k=2,lotes=24);
+    let h: CacheL1 = preparar_cache_l1(d);
+    let ids = intervalo(0,24);
+    let area = intervalo(0,trabalho_l1(2));
+    let lote: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,12) { lista_adicionar(lote,intervalo(100+i,132+i)); }
+    afirmar(topk_l1_lote_em(lote,h,2,ids,area)==1,"primeira busca");
+    afirmar(topk_l1_lote_em(lote,h,2,ids,area)==0,"resposta mantida");
+    afirmar(perfil_cache_l1(h)==[3040,1,1,11,0,1,0],"perfil");
+}
+```
+
+A lista devolvida por `perfil_cache_l1` descreve a instância e a última chamada.
+
+| Posição | Significado |
+|---:|---|
+| 0 | Bytes adicionais reservados, `2976 + 32*k`, sem contar índice, plano original, saída e área de trabalho. |
+| 1 | Caixa completa disponível (1) ou estimativa (0). |
+| 2 | Via regional (1) ou plano direto (0). |
+| 3 | Pontos da última sondagem, de 0 a 11. A contagem é refeita após completar a caixa. |
+| 4 | Buscas executadas. O plano direto também reaproveita consultas idênticas. |
+| 5 | Respostas guardadas, de 0 a 4. |
+| 6 | Lotes não vazios que ainda podem ser pulados. |
+
+Em lotes com menos de 12 consultas, o plano direto é usado. Nos outros, o Core examina as seis primeiras e as seis últimas consultas. Cada projeção que se repete vale um ponto quando a consulta difere da anterior com essa mesma projeção. Com pelo menos quatro pontos, completa a caixa se necessário, repete a sondagem nesse caso e exige o mesmo limiar para usar a fila com proteção de retorno.
+
+Menos de 1/8 de acertos na via regional inicia uma pausa de três lotes. Uma pontuação maior que a do lote que provocou a pausa pode encurtá-la. Um lote vazio mantém as entradas e a pausa. Cada instância mantém estado próprio. Use uma instância por fluxo e não a compartilhe entre chamadas simultâneas. A sondagem pode perder oportunidades no meio do lote. Ela não autoriza servir uma resposta com limites incompletos.
 
 ### Busca L1 por regiões
 

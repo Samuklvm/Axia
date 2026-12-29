@@ -1,0 +1,59 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,15) {
+        mut v = i;
+        se i==1 { v = 1000; }
+        lista_adicionar(base,intervalo(v,v+32));
+    }
+    let p = c.preparar_indice_l1(base);
+    let d = preparar_plano_l1(p,[lista_obter(base,0)],3,24);
+    let antes = perfil_plano_l1(d);
+    let h: CacheL1 = preparar_cache_l1(d);
+    let outro = preparar_cache_l1(d);
+    let area = intervalo(0,trabalho_l1(3));
+    let ids = intervalo(0,36);
+    let ref = intervalo(0,36);
+    let qs: Lista[Lista[Inteiro]] = [];
+    let iguais: Lista[Lista[Inteiro]] = [];
+    let fora: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,12) {
+        lista_adicionar(qs,intervalo(100*i/2+50,100*i/2+82));
+        lista_adicionar(iguais,intervalo(2000,2032));
+        lista_adicionar(fora,intervalo(2147483616-i,2147483648-i));
+    }
+    // O extremo 1000 nao esta nos oito representantes. A caixa parcial
+    // confunde todas as doze consultas e a caixa completa separa todas.
+    afirmar(topk_l1_lote_em(qs,h,3,ids,area)==12,"caixa parcial");
+    afirmar(topk_l1_lote_em(qs,d,3,ref,area)==12 && ids==ref,"falsas colisoes");
+    afirmar(perfil_cache_l1(h)==[3072,1,0,0,12,0,0],"segunda sonda");
+    afirmar(topk_l1_lote_em(iguais,outro,3,ids,area)==1,"literais");
+    afirmar(perfil_cache_l1(outro)==[3072,0,0,0,1,0,0],"sem preparo completo");
+    afirmar(topk_l1_lote_em(fora,h,3,ids,area)==1,"primeira regiao");
+    afirmar(topk_l1_lote_em(fora,d,3,ref,area)==12 && ids==ref,"IDs externos");
+    let vazio: Lista[Lista[Inteiro]] = [];
+    afirmar(topk_l1_lote_em(vazio,h,3,intervalo(0,0),area)==0,"vazio");
+    afirmar(perfil_cache_l1(h)==[3072,1,0,0,0,1,0],"preservou a fila");
+    afirmar(topk_l1_lote_em(fora,h,3,ids,area)==0 && ids==ref,"retomada");
+    // Seis regioes em quatro vagas. A sonda ve repeticoes, mas nao ha acertos.
+    let ciclo: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,12) {
+        let v: Lista[Inteiro] = [];
+        para j em intervalo(0,32) {
+            se j==i%6 { lista_adicionar(v,-2000-i); }
+            senao { lista_adicionar(v,2000+i); }
+        }
+        lista_adicionar(ciclo,v);
+    }
+    afirmar(topk_l1_lote_em(ciclo,d,3,ref,area)==12,"controle");
+    para pausa em [3,2,1,0,3] {
+        afirmar(topk_l1_lote_em(ciclo,outro,3,ids,area)==12 && ids==ref,"rodizio");
+        let perfil = perfil_cache_l1(outro);
+        afirmar(lista_obter(perfil,6)==pausa && (lista_obter(perfil,2)==1)==(pausa==3),"pausa");
+        afirmar(topk_l1_lote_em(vazio,outro,3,intervalo(0,0),area)==0,"intervalo");
+    }
+    afirmar(topk_l1_lote_em(fora,outro,3,ids,area)==1,"fim antecipado da pausa");
+    afirmar(perfil_cache_l1(outro)==[3072,1,1,11,1,4,0],"retorno forte");
+    afirmar(antes==perfil_plano_l1(d),"plano inicial");
+    imprimir("AXIA-OK");
+}

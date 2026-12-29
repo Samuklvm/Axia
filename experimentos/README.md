@@ -13,6 +13,8 @@ experimentos/
     └── conclusao.md         # Análise honesta dos resultados, comparação vs. baselines e próximos passos
 ```
 
+[EXP-101 · Escolha e suspensão do cache de regiões L1](EXP-101-cache/README.md)
+
 [EXP-100 · Reuso exato de classificações L1 e políticas de substituição](EXP-100-regioes/README.md) · [Resultados e pior caso com seis chaves](EXP-100-regioes/conclusao.md)
 
 [EXP-099 · Custo de confirmar a retomada da busca L1](EXP-099-retomada/README.md)

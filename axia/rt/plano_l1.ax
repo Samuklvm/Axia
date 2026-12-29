@@ -115,9 +115,13 @@ fn __perfil_plano_l1(d: Inteiro) -> Inteiro {
 fn __recuos_plano_l1(d: Inteiro) -> Inteiro { retorne __ld(d+80); }
 fn __lote_plano_l1(qs: Inteiro, d: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
     se k!=__ld(d+8) { __erro(__ptr("k diferente do plano L1")); }
+    __validar_lote_l1(qs,__ld(d),k,ids,area);
+    retorne __executar_plano_l1(qs,d,k,ids,area);
+}
+fn __executar_plano_l1(qs: Inteiro, d: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
     let modo = __ld(d+24);
     __st(d+80,0);
-    se modo==3 { retorne __lote_indice_l1(qs,__ld(d),k,ids,area,0,__ld(d+16),d); }
-    se modo!=0 { retorne __lote_indice_l1(qs,__ld(d),k,ids,area,__ld(d+16),0,d); }
-    retorne __lote_l1(qs,__ld(d),k,ids,area);
+    se modo==3 { retorne __executar_indice_l1(qs,__ld(d),k,ids,area,0,__ld(d+16),d); }
+    se modo!=0 { retorne __executar_indice_l1(qs,__ld(d),k,ids,area,__ld(d+16),0,d); }
+    retorne __executar_indice_l1(qs,__ld(d),k,ids,area,0,0,0);
 }
