@@ -262,7 +262,7 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
             let t: Texto = expr(e, m, vars, 1);
             // A segunda expressao deve ser um unico literal. Nao absorver
             // prefixos de somas, indices negativos ou funcoes do usuario.
-            se nome=="lista_obter" && args=="" && tok(e,m)=="," && pos(m)+2<lista_tamanho(ts(e,0)) {
+            se (nome=="lista_obter" || nome=="list_get") && args=="" && tok(e,m)=="," && pos(m)+2<lista_tamanho(ts(e,0)) {
                 let s = txt(e,0,pos(m)+1);
                 se digito(codigo_caractere(s,0)) && tamanho_texto(s)<=4 && txt(e,0,pos(m)+2)==")"
                     && buscar(ts(e,1),nome)<0 {

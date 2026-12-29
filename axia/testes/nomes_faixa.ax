@@ -1,0 +1,12 @@
+// Nomes de usuario continuam tendo prioridade sobre as formas inglesas.
+fn range(x: i64, y: i64) -> List[i64] { return [y,x]; }
+fn list_get(xs: List[i64], i: i64) -> i64 { return lista_obter(xs,i)+19; }
+fn main() {
+    var n = 0;
+    for v in range(2,3) { n = 10*n+v; }
+    assert(n==32 && list_get([7],0)==26,"calls");
+    let range = [8,9];
+    for v in range { n = n+v; }
+    assert(n==49,"variable");
+    print("AXIA-OK");
+}

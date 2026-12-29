@@ -1,0 +1,6 @@
+fn main() {
+    var total = 0;
+    for i in range(0,1000000) { total = total+i; }
+    assert(total==499999500000,"sum");
+    print(total);
+}

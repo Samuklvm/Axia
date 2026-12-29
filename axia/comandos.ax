@@ -24,6 +24,24 @@ fn decisao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto])
     retorne falso;
 }
 
+// Apenas o builtin range(a,b) seguido do corpo aceita um contador direto.
+// Preservar funcoes e variaveis do usuario, e expressoes como range(a,b)+[x].
+fn range_direto(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Booleano {
+    se tok(e,m)!="range" || buscar(ts(e,1),"range")>=0 { retorne falso; }
+    let n = lista_tamanho(ts(e,0));
+    mut i = pos(m)+1;
+    se i>=n || txt(e,0,i)!="(" { retorne falso; }
+    mut nivel = 1;
+    i = i+1;
+    enquanto i<n && nivel>0 {
+        let t = txt(e,0,i);
+        se t=="(" { nivel = nivel+1; }
+        se t==")" { nivel = nivel-1; }
+        i = i+1;
+    }
+    retorne i<n && txt(e,0,i)=="{";
+}
+
 fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) -> Unit {
     pegar(e, m);
     let nome: Texto = ident(e, m);
@@ -32,7 +50,7 @@ fn iterar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto]) 
     let item: Inteiro = lista_tamanho(vars) / 3 + 1;
     let limite: Inteiro = item + 1;
     let indice: Inteiro = item + 2;
-    let faixa: Booleano = aceitar(e, m, "intervalo");
+    let faixa: Booleano = aceitar(e,m,"intervalo") || (range_direto(e,m) && aceitar(e,m,"range"));
     mut tipo: Texto = "i";
     se faixa {
         exigir(e, m, "(");

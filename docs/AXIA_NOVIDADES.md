@@ -22,11 +22,15 @@
 
 <a id="axia-pt"></a>
 
+**Revisão 2 do compilador** · Os exemplos de assinaturas em português e inglês geram o mesmo binário em cada um dos quatro destinos. O laço direto com `range` dispensa a lista intermediária.
+
 **[EXP-102 · Core 0.20.0-dev · Assinaturas exatas para buscas L1](../experimentos/EXP-102-assinaturas/README.md#axia-pt)**
 
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list.
 
 **[EXP-102 · Core 0.20.0-dev · Exact signatures for L1 search](../experimentos/EXP-102-assinaturas/README.md#axia-en)**
 
@@ -34,11 +38,15 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。
+
 **[EXP-102 · Core 0.20.0-dev · L1 检索的精确签名](../experimentos/EXP-102-assinaturas/README.md#axia-zh)**
 
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。
 
 **[EXP-102 · Core 0.20.0-dev · L1 検索の厳密なシグネチャ](../experimentos/EXP-102-assinaturas/README.md#axia-ja)**
 

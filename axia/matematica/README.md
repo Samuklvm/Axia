@@ -200,6 +200,8 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 ### Assinaturas exatas para buscas L1
 
+**Revisão 2 do compilador** · Os exemplos de assinaturas em português e inglês geram o mesmo binário em cada um dos quatro destinos. O laço direto com `range` dispensa a lista intermediária. [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
+
 A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 + 32k bytes além do plano. O lote retorna o número de buscas. O perfil descreve, em ordem, bytes adicionais, dimensões, grupos, eixos agrupados, vagas ocupadas, acertos, buscas, trocas e desvios. As quatro últimas contagens valem para o lote mais recente. A chamada de coordenadas cria uma lista e mantém a fila. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
@@ -207,6 +209,8 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 <a id="axia-en"></a>
 
 ### Exact signatures for L1 search
+
+**Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list. [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
 
 Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyond the plan. The batch call returns the search count. Profile fields are extra bytes, dimensions, groups, grouped axes, occupied slots, hits, searches, evictions and protected replacements. The last four counts cover the latest batch. Reading coordinates creates a list without changing the queue. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
 
@@ -216,6 +220,8 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 ### L1 检索的精确签名
 
+**编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。 [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
+
 准备成本为 O(32u)，u 为不同的行数。除计划外需 1,488 + 32k 字节。 批处理返回搜索次数。状态字段依次为额外字节数、维数、组数、分组轴数、已用槽位、命中、搜索、替换及受保护替换。最后四项只统计最近一批。读取坐标创建新列表，队列保持不变。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
@@ -223,6 +229,8 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 <a id="axia-ja"></a>
 
 ### L1 検索の厳密なシグネチャ
+
+**コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。 [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
 
 準備は異なる行数 u に対して O(32u) です。プラン以外に 1,488 + 32k バイトを使います。 バッチ関数は探索回数を返します。プロファイルは追加バイト数、次元、グループ数、まとめた軸数、使用枠、ヒット、探索、置換、保護による置換の順です。末尾 4 件は直近のバッチの値です。座標の取得は新しいリストを作り、キューを変更しません。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
 

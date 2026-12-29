@@ -1,0 +1,6 @@
+fn principais() {
+    mut total = 0;
+    para i em intervalo(0,1000000) { total = total+i; }
+    afirmar(total==499999500000,"sum");
+    imprimir(total);
+}

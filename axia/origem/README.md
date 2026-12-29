@@ -9,6 +9,8 @@
 
 # Origem da primeira semente
 
+**Revisão 2 do compilador** · Os exemplos de assinaturas em português e inglês geram o mesmo binário em cada um dos quatro destinos. O laço direto com `range` dispensa a lista intermediária.
+
 O caminho normal começa por um dos binários de [bin](../bin). Após a primeira geração, todo o ciclo de compilação e execução do Core usa Axia e o sistema operacional. A ponte desta pasta serve exclusivamente para repetir a transição histórica a partir do Stage0 da versão v0.7.5. Ela não é importada por `axia.ax`.
 
 A geração 0.20.0-dev foi construída com o [Core 0.19.0-dev](https://github.com/Samuklvm/Axia/tree/7ba5f507d4c88b555ac196b6c7e984017bf20130/axia). Com o executável anterior, basta rodar `build axia.ax -o primeira` na nova árvore, recompilar com `primeira` e comparar o resultado com a semente atual.
@@ -40,16 +42,22 @@ A ponte adapta três operações de inicialização ao ambiente anterior. O prog
 
 ## Core 0.20
 
+**Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list.
+
 Use the 0.19 seed in the 0.20 source tree. Run `build axia.ax -o primeira` and rebuild with that binary. Compare both outputs byte for byte.
 
 <a id="axia-zh"></a>
 
 ## Core 0.20
 
+**编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。
+
 在 0.20 源码树中用 0.19 编译器执行 `build axia.ax -o primeira`，再用生成的编译器重新构建并逐字节比较。
 
 <a id="axia-ja"></a>
 
 ## Core 0.20
+
+**コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。
 
 0.20 のソースで 0.19 のコンパイラから `build axia.ax -o primeira` を実行します。生成したバイナリで再ビルドし、バイト単位で比較します。
