@@ -156,11 +156,19 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
+          Build-Axia $ax axia/testes/assinaturas_pt.ax "$out/teste-assinaturas_pt.exe"
+          Compare-Axia "$out/teste-assinaturas_pt.exe" "$out/teste-signatures.exe"
+          foreach ($lang in 'pt', 'en') {
+            Build-Axia $ax "experimentos/EXP-102-assinaturas/src/faixa_$lang.ax" "$out/faixa-$lang.exe"
+          }
+          Compare-Axia "$out/faixa-pt.exe" "$out/faixa-en.exe"
+          $sum = & "$out/faixa-en.exe"
+          if ($LASTEXITCODE -ne 0 -or $sum -cne '499999500000') { throw 'Soma da faixa incorreta' }
           foreach ($name in 'eco', 'ciclos', 'memoria', 'flutuacoes', 'rotas', 'energia', 'matrizes', 'previsao', 'incidencia', 'projecoes') {
             $source = "axia/matematica/$name.ax"
             $report = @(& $ax audit $source)

@@ -9,6 +9,12 @@
 
 ## EXP-102 · Assinaturas exatas para buscas L1
 
+**Revisão 2 do compilador** · Os exemplos de assinaturas em português e inglês geram o mesmo binário em cada um dos quatro destinos. O laço direto com `range` dispensa a lista intermediária.
+
+O compilador reconhece `for i in range(a,b)` como um laço de dois limites. A chamada `list_get` com índice literal elegível usa o mesmo acesso de `lista_obter`. A otimização preserva funções declaradas pelo usuário, variáveis com o nome range, concatenação de listas e limites aninhados. A primeira tentativa falhou em `range(0,3)+[9]`. O analisador agora verifica se o fechamento da chamada precede o corpo do laço. A CI compara os programas de assinaturas e executa os casos de regressão.
+
+[PT](../../axia/testes/assinaturas_pt.ax) · [EN](../../axia/testes/signatures.ax) · [range + list](../../axia/testes/expressao_faixa.ax) · [range / list_get](../../axia/testes/nomes_faixa.ax)
+
 [Hipótese](hipotese.md#axia-pt) · [Resultados](conclusao.md#axia-pt) · [Axia PT](../../axia/testes/assinaturas.ax) · [Axia EN](../../axia/testes/signatures.ax)
 
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
@@ -42,6 +48,12 @@ python3 -B "$s/comparar.py" "$d/run"
 
 ## EXP-102 · Exact signatures for L1 search
 
+**Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list.
+
+The compiler lowers `for i in range(a,b)` to a counted loop and optimizes eligible literal indices in `list_get`. User functions, variables named range, concatenation and nested bounds retain their semantics. The first attempt failed on `range(0,3)+[9]`. The parser now checks that the call ends immediately before the loop body. CI compares the signature binaries and runs regression cases.
+
+[PT](../../axia/testes/assinaturas_pt.ax) · [EN](../../axia/testes/signatures.ax) · [range + list](../../axia/testes/expressao_faixa.ax) · [range / list_get](../../axia/testes/nomes_faixa.ax)
+
 [Hypothesis](hipotese.md#axia-en) · [Results](conclusao.md#axia-en) · [Axia PT](../../axia/testes/assinaturas.ax) · [Axia EN](../../axia/testes/signatures.ax)
 
 On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and answered 1,024 distinct interior queries with four searches. All ten neighbors stayed in order, even across single calls. The benefit depends on the columns and on repeated signatures. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
@@ -73,6 +85,12 @@ python3 -B "$s/comparar.py" "$d/run"
 
 ## EXP-102 · L1 检索的精确签名
 
+**编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。
+
+编译器将 `for i in range(a,b)` 编译为计数循环，并优化 `list_get` 中符合条件的常量下标。用户函数、名为 range 的变量、拼接和嵌套边界保留原语义。首次尝试在 `range(0,3)+[9]` 上失败。现在解析器会检查调用结束后是否紧跟循环体。持续集成比较签名示例的二进制文件并执行回归测试。
+
+[PT](../../axia/testes/assinaturas_pt.ax) · [EN](../../axia/testes/signatures.ax) · [range + list](../../axia/testes/expressao_faixa.ax) · [range / list_get](../../axia/testes/nomes_faixa.ax)
+
 [假设](hipotese.md#axia-zh) · [结果](conclusao.md#axia-zh) · [Axia PT](../../axia/testes/assinaturas.ax) · [Axia EN](../../axia/testes/signatures.ax)
 
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
@@ -103,6 +121,12 @@ python3 -B "$s/comparar.py" "$d/run"
 <a id="axia-ja"></a>
 
 ## EXP-102 · L1 検索の厳密なシグネチャ
+
+**コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。
+
+コンパイラは `for i in range(a,b)` をカウンタによるループに変換し、`list_get` の対象となる定数添字も最適化します。ユーザー関数、range という変数、連結、入れ子の境界を保持します。最初の試行で `range(0,3)+[9]` が失敗したため、呼び出し直後にループ本体があることを確認します。CI で生成物の比較と回帰テストを行います。
+
+[PT](../../axia/testes/assinaturas_pt.ax) · [EN](../../axia/testes/signatures.ax) · [range + list](../../axia/testes/expressao_faixa.ax) · [range / list_get](../../axia/testes/nomes_faixa.ax)
 
 [仮説](hipotese.md#axia-ja) · [結果](conclusao.md#axia-ja) · [Axia PT](../../axia/testes/assinaturas.ax) · [Axia EN](../../axia/testes/signatures.ax)
 

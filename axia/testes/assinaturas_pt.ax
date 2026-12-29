@@ -1,0 +1,21 @@
+fn principais() {
+    let engine = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [intervalo(0,32),intervalo(100,132)];
+    let index: IndiceL1 = engine.preparar_indice_l1(base);
+    let plan: PlanoL1 = preparar_plano_l1(index,base,k=2,lotes=8);
+    let cache: AssinaturasL1 = preparar_assinaturas_l1(plan);
+    let left = [10,41];
+    let right = [40,11];
+    para j em intervalo(2,32) {
+        lista_adicionar(left,j);
+        lista_adicionar(right,j);
+    }
+    afirmar(coordenadas_l1(left,cache)==[50],"first key");
+    afirmar(coordenadas_l1(right,cache)==[50],"second key");
+    let ids = intervalo(0,4);
+    let work = intervalo(0,trabalho_l1(2));
+    afirmar(topk_l1_lote_em([left,right],cache,2,ids,work)==1,"reuse");
+    afirmar(ids==[0,1,0,1] && lista_obter(perfil_assinaturas_l1(cache),1)==1,"rank");
+    afirmar(referencia_l1_bruta(right,base,k=2)==[0,1],"reference");
+    imprimir("AXIA-OK");
+}

@@ -42,6 +42,8 @@
 
 On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and answered 1,024 distinct interior queries with four searches. All ten neighbors stayed in order, even across single calls. The benefit depends on the columns and on repeated signatures. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
 
+**Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list. [PT ↔ EN](experimentos/EXP-102-assinaturas/conclusao.md#axia-en)
+
 **Core 0.19.0-dev** can decide when to reuse L1 answers. The optional `CacheL1` samples both ends of each batch and defers scanning large indexes for exact bounds until it sees repeated projections. If too few answers survive until reuse, it skips the cache for up to three batches. [Axia example](axia/matematica/README.md#seleção-automática-do-cache-l1) · [EXP-101](experimentos/EXP-101-cache/conclusao.md#axia-en)
 
 **Core 0.18.0-dev** can reuse an exact L1 ranking across distinct queries. An optional four-entry cache keeps answers across batches. Changing its eviction policy cut searches from 1,536 to 388 in a five-region cycle. On Windows and Linux x64, the protected cache cut elapsed time by 59.85% to 63.18% against the fixed plan in the return scenario. With no hits, it added 25.99% to 28.06% on those two systems. CI artifacts include all eight process reports for each platform. [Axia example](axia/matematica/README.md#busca-l1-por-regiões) · [EXP-100](experimentos/EXP-100-regioes/conclusao.md)

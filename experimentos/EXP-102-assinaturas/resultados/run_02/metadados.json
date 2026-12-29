@@ -1,0 +1,38 @@
+{
+  "git_commit": "a8a4562ae7be94ef249d261d0df13b69a225a286",
+  "timestamp": "2026-12-29T03:57:14.988937+00:00",
+  "seeds": [],
+  "hardware": {
+    "cpu": "linux-x64",
+    "affinity": [
+      0
+    ],
+    "gpu": null,
+    "ram": null
+  },
+  "versoes_bibliotecas": {
+    "core": "0.20.0-dev",
+    "revisions": [
+      "A",
+      "B"
+    ],
+    "python": "3.12.16"
+  },
+  "hiperparametros": {
+    "order": "ABBABAABABBABAABABBABAABABBABAAB",
+    "n": 1000000,
+    "checksum": 499999500000,
+    "clock": "perf_counter_ns",
+    "scope": "subprocess.check_output",
+    "input": "src/faixa_en.ax"
+  },
+  "tempo_execucao_segundos": 0.18992195,
+  "compiler_sha256": {
+    "A": "5480bbe89ab5e0808ab6e298be87b41fea69ca346700c4fa3c5c3fc2f1267323",
+    "B": "1a4178794c25d0e2f62a062341c15a973c04189668cb9490932d39eaebf45d59"
+  },
+  "program_sha256": {
+    "A": "4c8252930a6f1006f3b2f4f07820386fdc831d53307c37b6a67bd1b06450a642",
+    "B": "38842c3ccb0cd0799666d983e57e2bc995e729b6bfc937f3bf87c8d8759d07d3"
+  }
+}
