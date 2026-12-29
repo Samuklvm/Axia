@@ -94,7 +94,8 @@ fn comparar_cortex(reg: Lista[Lista[Texto]], forcar: Booleano) -> Texto {
         +comparar_planos(c,base,unicos)
         +comparar_fluxos(c,base)
         +comparar_regioes(c)
-        +comparar_assinaturas(c);
+        +comparar_assinaturas(c)
+        +comparar_selecao(c);
 }
 
 // Duas cargas de trabalho completas e isoladas para medicao externa.

@@ -11,6 +11,8 @@ fn procurar(vars: Lista[Texto], nome: Texto) -> Inteiro {
 
 // Resolver aliases depois das funcoes do programa. Mesma assinatura e mesmo runtime.
 fn nome_l1(nome: Texto) -> Texto {
+    se nome=="prepare_l1_selector" { retorne "preparar_seletor_l1"; }
+    se nome=="l1_selector_profile" { retorne "perfil_seletor_l1"; }
     se nome=="prepare_l1_signatures" { retorne "preparar_assinaturas_l1"; }
     se nome=="l1_signature_profile" { retorne "perfil_assinaturas_l1"; }
     se nome=="l1_coordinates" { retorne "coordenadas_l1"; }
@@ -130,6 +132,9 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "perfil_blocos_l1" && args == "IDi" { rt(e,m,"__perfil_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_blocos" && args == "IDi" { rt(e,m,"__top_blocos_l1"); retorne "I"; }
     se nome == "topk_l1_lote_em" && args == "NDiII" { rt(e,m,"__lote_blocos_l1"); retorne "i"; }
+    se nome == "preparar_seletor_l1" && args == "J" { rt(e,m,"__preparar_seletor_l1"); retorne "Y"; }
+    se nome == "perfil_seletor_l1" && args == "Y" { rt(e,m,"__perfil_seletor_l1"); retorne "I"; }
+    se nome == "topk_l1_lote_em" && args == "NYiII" { rt(e,m,"__lote_seletor_l1"); retorne "i"; }
     se nome == "preparar_assinaturas_l1" && args == "J" { rt(e,m,"__preparar_assinaturas_l1"); retorne "K"; }
     se nome == "perfil_assinaturas_l1" && args == "K" { rt(e,m,"__perfil_assinaturas_l1"); retorne "I"; }
     se nome == "coordenadas_l1" && args == "IK" { rt(e,m,"__coordenadas_l1"); retorne "I"; }

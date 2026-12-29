@@ -5,7 +5,13 @@ fn __preparar_assinaturas_l1(d: Inteiro) -> Inteiro {
     let r = __preparar_regioes_l1(d,verdadeiro);
     let a = __alocar(288);
     __st(a,r);
-    let p = __ld(d);
+    __montar_assinaturas_l1(a);
+    retorne a;
+}
+
+fn __montar_assinaturas_l1(a: Inteiro) {
+    let r = __ld(a);
+    let p = __ld(r);
     let x = __ld(p+16);
     let mapa = a+32;
     let tabela = r+432;
@@ -69,7 +75,6 @@ fn __preparar_assinaturas_l1(d: Inteiro) -> Inteiro {
     __st(a+8,grupos);
     __st(a+16,grupos+simples);
     __st(a+24,eixos);
-    retorne a;
 }
 
 fn __projetar_assinatura_l1(a: Inteiro, q: Inteiro) {

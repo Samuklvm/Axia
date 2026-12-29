@@ -1,0 +1,50 @@
+// Uma unidade de economia por uso, B unidades para preparar a estrutura.
+// O fluxo pode terminar depois de qualquer uso. Todos os calculos sao i64.
+fn potencia_custo(base: Inteiro, expoente: Inteiro) -> Inteiro {
+    mut p = 1;
+    para i em intervalo(0,expoente) { p = p*base; }
+    retorne p;
+}
+fn custo_limiar(b: Inteiro, t: Inteiro, h: Inteiro) -> Inteiro {
+    se h<t { retorne h; }
+    retorne t-1+b;
+}
+fn principais() {
+    mut pares = 0;
+    mut misturas = 0;
+    para b em intervalo(2,13) {
+        let num = potencia_custo(b,b);
+        let den = num-potencia_custo(b-1,b);
+        let pesos: Lista[Inteiro] = [];
+        mut total = 0;
+        para t em intervalo(1,b+1) {
+            let peso = potencia_custo(b,t-1)*potencia_custo(b-1,b-t);
+            lista_adicionar(pesos,peso);
+            total = total+peso;
+        }
+        afirmar(total==den,"pesos");
+        // t=2B+1 tambem representa uma decisao de nunca comprar.
+        para t em intervalo(1,2*b+2) {
+            mut atinge = falso;
+            para h em intervalo(1,2*b+1) {
+                mut otimo = b;
+                se h<b { otimo = h; }
+                let custo = custo_limiar(b,t,h);
+                se custo*b>=(2*b-1)*otimo { atinge = verdadeiro; }
+                se t==b { afirmar(custo*b<=(2*b-1)*otimo,"limiar B"); }
+                pares = pares+1;
+                se t==1 {
+                    mut esperado = 0;
+                    para j em intervalo(1,b+1) {
+                        esperado = esperado+lista_obter(pesos,j-1)*custo_limiar(b,j,h);
+                    }
+                    afirmar(esperado==otimo*num,"custo esperado exato");
+                    misturas = misturas+1;
+                }
+            }
+            afirmar(atinge,"pior duracao");
+        }
+        imprimir(b,2*b-1,b,num,den);
+    }
+    imprimir("AXIA-OK",pares,misturas);
+}

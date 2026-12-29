@@ -34,11 +34,15 @@
 
 <div align="center">
 
-**Axia Core 0.20.0-dev · Exact signatures for L1 search**
+**Axia Core 0.21.0-dev · When to use L1 signatures**
 
-[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-102-assinaturas/conclusao.md#axia-en) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-103](experimentos/EXP-103-selecao/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-103-selecao/conclusao.md#axia-en) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+Two streams of 1,024 queries share their first 64 inputs. When reuse continues, the Axia selector performs 68 full searches. When it ends, the selector keeps the fixed plan and skips the map. This is opt-in. A bad forecast can cost time. The cache only returns IDs after checking the exact key.
+
+**Axia Core 0.20.0-dev · Exact signatures for L1 search** · [EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-en)
 
 On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and answered 1,024 distinct interior queries with four searches. All ten neighbors stayed in order, even across single calls. The benefit depends on the columns and on repeated signatures. This path is opt-in. Every new signature still needs a search. Scanning the distinct vectors during setup can cost more than reuse saves.
 

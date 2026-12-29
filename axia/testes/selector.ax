@@ -1,0 +1,28 @@
+fn main() {
+    let engine = attractor.open("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: List[List[i64]] = [range(0,32),range(100,132)];
+    let index: L1Index = engine.prepare_l1_index(base);
+    let plan: L1Plan = prepare_l1_plan(index,base,k=2,batches=8);
+    let h: L1Selector = prepare_l1_selector(plan);
+    let other = prepare_l1_selector(plan);
+    let qs: List[List[i64]] = [];
+    for i in range(0,8) {
+        let q = [i,51-i];
+        for j in range(2,32) { list_append(q,j); }
+        list_append(qs,q);
+    }
+    let ids = range(0,16);
+    let work = range(0,l1_workspace_size(2));
+    assert(l1_batch_topk_into(qs,h,2,ids,work)==8,"probe");
+    assert(l1_selector_profile(h)==[1792,0,1,0,8,0,1],"cold");
+    let empty: List[List[i64]] = [];
+    assert(l1_batch_topk_into(empty,h,2,range(0,0),work)==0,"empty");
+    assert(l1_batch_topk_into(qs,h,2,ids,work)==1,"build");
+    assert(l1_selector_profile(h)==[1792,1,2,1,1,0,1],"active");
+    assert(l1_batch_topk_into(qs,h,2,ids,work)==0,"hit");
+    assert(l1_batch_topk_into(qs,other,2,ids,work)==8,"independent");
+    for j in range(0,8) {
+        assert(list_get(ids,2*j)==0 && list_get(ids,2*j+1)==1,"rank");
+    }
+    print("AXIA-OK");
+}

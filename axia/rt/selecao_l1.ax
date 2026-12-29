@@ -1,0 +1,128 @@
+// 0..87 plano privado, 88 assinaturas reservadas, 96 prontas, 104 votos,
+// 112 via do lote, 120 buscas, 128 pausa, 136 tamanho da janela parcial,
+// 144..207 diferencas, 208 repeticoes, 216 consultas e 224 acertos em avaliacao.
+fn __preparar_seletor_l1(d: Inteiro) -> Inteiro {
+    let h = __alocar(240);
+    __copy(h,d,80);
+    para i em intervalo(10,29) { __st(h+8*i,0); }
+    __st(h+232,1); // terceira testemunha, entre a primeira e a ultima
+    let a = __alocar(288);
+    __st(a,__reservar_regioes_l1(d,verdadeiro));
+    __st(h+88,a);
+    retorne h;
+}
+
+// A mesma assinatura conserva as distancias a todas as linhas ate uma
+// constante aditiva. Duas diferencas eliminam a constante. A combinacao
+// cabe em i64 (modulo <= 32*32*(2^32-1)). Nunca devolvemos IDs pela sonda.
+fn __diferenca_l1(h: Inteiro, q: Inteiro) -> Inteiro {
+    let p = __ld(h);
+    let x = __ld(p+16);
+    let y = x+128*(__ld(p+8)-1);
+    // A projecao temporaria nao toca nas quatro entradas nem na chave expulsa.
+    let tmp = __ld(__ld(h+88))+432;
+    __compactar_i32x32(q,tmp);
+    let d = __distancia32(tmp,x);
+    mut par = d-__distancia32(tmp,y);
+    se __ld(p+8)>2 { par = par+31*(d-__distancia32(tmp,x+128*__ld(h+232))); }
+    retorne par;
+}
+
+// Uma janela de oito amostras, inclusive entre chamadas pequenas.
+// As unicas informacoes retidas sao valores, nunca enderecos de consultas.
+fn __votar_l1(h: Inteiro, qs: Inteiro, pos: Inteiro, n: Inteiro) {
+    mut usados = __ld(h+136);
+    mut pontos = __ld(h+208);
+    para i em intervalo(pos,pos+n) {
+        let q = __ld(__ld(__ld(qs+16)+8*i)+16);
+        let s = __diferenca_l1(h,q);
+        mut j = 0;
+        enquanto j<usados && __ld(h+144+8*j)!=s { j = j+1; }
+        se j<usados { pontos = pontos+1; }
+        __st(h+144+8*usados,s);
+        usados = usados+1;
+        se usados==8 {
+            mut votos = 0;
+            se pontos>=4 {
+                votos = __ld(h+104)+1;
+                se votos>2 { votos = 2; }
+            }
+            __st(h+104,votos);
+            usados = 0;
+            pontos = 0;
+        }
+    }
+    __st(h+136,usados);
+    __st(h+208,pontos);
+}
+
+fn __selecionar_l1(qs: Inteiro, h: Inteiro) -> Booleano {
+    let n = __ld(qs);
+    se __ld(h+128)>0 {
+        __st(h+128,__ld(h+128)-1);
+        retorne falso;
+    }
+    se n>=8 {
+        __st(h+136,0);
+        __st(h+208,0);
+        __votar_l1(h,qs,0,8);
+        se n>=128 { __votar_l1(h,qs,n-8,8); }
+    } senao se __ld(h+104)<2 { __votar_l1(h,qs,0,n); }
+    retorne __ld(h+104)==2;
+}
+
+fn __lote_seletor_l1(qs: Inteiro, h: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro) -> Inteiro {
+    se k!=__ld(h+8) { __erro(__ptr("k diferente do plano L1")); }
+    __validar_lote_l1(qs,__ld(h),k,ids,area);
+    let n = __ld(qs);
+    se n==0 { retorne 0; }
+    let marca = __cursor();
+    mut buscas = 0;
+    se __selecionar_l1(qs,h) {
+        let a = __ld(h+88);
+        let r = __ld(a);
+        se __ld(h+96)==0 {
+            __caixa_l1(r,__ld(__ld(h)+8));
+            __montar_assinaturas_l1(a);
+            __st(h+96,1);
+        }
+        __st(h+112,1);
+        buscas = __executar_chaves_l1(qs,r,k,ids,area,a);
+        let total = __ld(h+216)+n;
+        let acertos = __ld(h+224)+n-buscas;
+        se total>=8 {
+            se 4*acertos<total {
+                __st(h+104,0);
+                __st(h+128,3);
+                // Uma colisao sistematica pede outra testemunha. Percorrer
+                // o interior do indice, sem invalidar as respostas exatas.
+                mut proxima = __ld(h+232)+1;
+                se proxima>=__ld(__ld(h)+8)-1 { proxima = 1; }
+                __st(h+232,proxima);
+                __st(h+136,0);
+                __st(h+208,0);
+            }
+            __st(h+216,0);
+            __st(h+224,0);
+        } senao {
+            __st(h+216,total);
+            __st(h+224,acertos);
+        }
+    } senao {
+        __st(h+112,0);
+        __st(h+216,0);
+        __st(h+224,0);
+        buscas = __executar_plano_l1(qs,h,k,ids,area);
+    }
+    __st(h+120,buscas);
+    se __cursor()!=marca { __erro(__ptr("alocacao no seletor L1")); }
+    retorne buscas;
+}
+
+fn __perfil_seletor_l1(h: Inteiro) -> Inteiro {
+    let v = __lista();
+    __adicionar(v,1728+32*__ld(h+8));
+    para j em intervalo(12,17) { __adicionar(v,__ld(h+8*j)); }
+    __adicionar(v,__ld(h+232));
+    retorne v;
+}

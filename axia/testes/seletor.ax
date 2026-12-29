@@ -1,0 +1,28 @@
+fn principais() {
+    let engine = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base: Lista[Lista[Inteiro]] = [intervalo(0,32),intervalo(100,132)];
+    let index: IndiceL1 = engine.preparar_indice_l1(base);
+    let plan: PlanoL1 = preparar_plano_l1(index,base,k=2,lotes=8);
+    let h: SeletorL1 = preparar_seletor_l1(plan);
+    let other = preparar_seletor_l1(plan);
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,8) {
+        let q = [i,51-i];
+        para j em intervalo(2,32) { lista_adicionar(q,j); }
+        lista_adicionar(qs,q);
+    }
+    let ids = intervalo(0,16);
+    let work = intervalo(0,trabalho_l1(2));
+    afirmar(topk_l1_lote_em(qs,h,2,ids,work)==8,"probe");
+    afirmar(perfil_seletor_l1(h)==[1792,0,1,0,8,0,1],"cold");
+    let empty: Lista[Lista[Inteiro]] = [];
+    afirmar(topk_l1_lote_em(empty,h,2,intervalo(0,0),work)==0,"empty");
+    afirmar(topk_l1_lote_em(qs,h,2,ids,work)==1,"build");
+    afirmar(perfil_seletor_l1(h)==[1792,1,2,1,1,0,1],"active");
+    afirmar(topk_l1_lote_em(qs,h,2,ids,work)==0,"hit");
+    afirmar(topk_l1_lote_em(qs,other,2,ids,work)==8,"independent");
+    para j em intervalo(0,8) {
+        afirmar(lista_obter(ids,2*j)==0 && lista_obter(ids,2*j+1)==1,"rank");
+    }
+    imprimir("AXIA-OK");
+}

@@ -22,11 +22,19 @@ experimentos/
 
 <a id="axia-pt"></a>
 
+**[EXP-103 · Core 0.21.0-dev · Quando usar assinaturas L1](EXP-103-selecao/README.md#axia-pt)**
+
+Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
+
 **[EXP-102 · Core 0.20.0-dev · Assinaturas exatas para buscas L1](EXP-102-assinaturas/README.md#axia-pt)**
 
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**[EXP-103 · Core 0.21.0-dev · When to use L1 signatures](EXP-103-selecao/README.md#axia-en)**
+
+Two streams of 1,024 queries share their first 64 inputs. When reuse continues, the Axia selector performs 68 full searches. When it ends, the selector keeps the fixed plan and skips the map. This is opt-in. A bad forecast can cost time. The cache only returns IDs after checking the exact key.
 
 **[EXP-102 · Core 0.20.0-dev · Exact signatures for L1 search](EXP-102-assinaturas/README.md#axia-en)**
 
@@ -34,11 +42,19 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-103 · Core 0.21.0-dev · 何时使用 L1 签名](EXP-103-selecao/README.md#axia-zh)**
+
+两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
+
 **[EXP-102 · Core 0.20.0-dev · L1 检索的精确签名](EXP-102-assinaturas/README.md#axia-zh)**
 
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-103 · Core 0.21.0-dev · L1 シグネチャを使う条件](EXP-103-selecao/README.md#axia-ja)**
+
+各 1,024 件の二つの列で先頭 64 件は同じです。再利用が続く場合、Axia の選択器は 68 回の完全探索を行います。再利用が止まる場合は固定方式を保ち、写像を作りません。この機能は任意です。予測の誤りは時間を増やし得ますが、ID を返す前にキャッシュで完全なキーを照合します。
 
 **[EXP-102 · Core 0.20.0-dev · L1 検索の厳密なシグネチャ](EXP-102-assinaturas/README.md#axia-ja)**
 
