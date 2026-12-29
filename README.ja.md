@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.20.0-dev · L1 検索の厳密なシグネチャ**
+**Axia Core 0.21.0-dev · L1 シグネチャを使う条件**
 
-[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-102-assinaturas/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-103](experimentos/EXP-103-selecao/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-103-selecao/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+各 1,024 件の二つの列で先頭 64 件は同じです。再利用が続く場合、Axia の選択器は 68 回の完全探索を行います。再利用が止まる場合は固定方式を保ち、写像を作りません。この機能は任意です。予測の誤りは時間を増やし得ますが、ID を返す前にキャッシュで完全なキーを照合します。
+
+**Axia Core 0.20.0-dev · L1 検索の厳密なシグネチャ** · [EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-ja)
 
 構造を持つ 1,024 ベクトルの索引で、Axia は 32 次元を 16 次元に縮約しました。内部の異なる 1,024 件のクエリを 4 回の探索で処理し、1 件ずつ呼んでも上位 10 件の順序が一致しました。効果は列の構造とシグネチャの再利用率に依存します。 この方式は任意で選べます。新しいシグネチャごとに探索が必要です。準備時に異なるベクトルを走査するため、節約時間を上回る場合があります。
 

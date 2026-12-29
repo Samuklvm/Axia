@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.20.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.21.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,14 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-103 · Core 0.21.0-dev · Quando usar assinaturas L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-pt)**
+
+Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
+
+Conserve o seletor entre chamadas sequenciais ao mesmo plano. O retorno é o número de buscas. O perfil contém bytes extras, mapa pronto, votos, via do último lote não vazio (0 plano, 1 assinaturas), buscas nele, pausa restante e índice da testemunha interna (ignorado com até duas linhas distintas). Cada instância reserva 1.728 + 32k bytes, inclusive antes de montar o mapa. Lote vazio preserva o estado. O custo do primeiro mapeamento é O(32u) para u linhas distintas.
+
+`preparar_seletor_l1` / `prepare_l1_selector` · `perfil_seletor_l1` / `l1_selector_profile` · [PT](../testes/seletor.ax) · [EN](../testes/selector.ax)
+
 ### Assinaturas exatas para buscas L1
 
 **Revisão 2 do compilador** · Os exemplos de assinaturas em português e inglês geram o mesmo binário em cada um dos quatro destinos. O laço direto com `range` dispensa a lista intermediária. [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
@@ -207,6 +215,14 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-103 · Core 0.21.0-dev · When to use L1 signatures](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-en)**
+
+Two streams of 1,024 queries share their first 64 inputs. When reuse continues, the Axia selector performs 68 full searches. When it ends, the selector keeps the fixed plan and skips the map. This is opt-in. A bad forecast can cost time. The cache only returns IDs after checking the exact key.
+
+Keep the selector across sequential calls on one plan. The call returns search count. The profile lists extra bytes, map ready, votes, last nonempty path (0 plan, 1 signatures), its searches, remaining pause and interior witness index (ignored for at most two distinct rows). Each instance reserves 1,728 + 32k bytes up front. Empty batches preserve state. First map construction costs O(32u) for u distinct rows.
+
+`preparar_seletor_l1` / `prepare_l1_selector` · `perfil_seletor_l1` / `l1_selector_profile` · [PT](../testes/seletor.ax) · [EN](../testes/selector.ax)
 
 ### Exact signatures for L1 search
 
@@ -218,6 +234,14 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-103 · Core 0.21.0-dev · 何时使用 L1 签名](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-zh)**
+
+两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
+
+同一方案的连续调用应复用同一选择器。返回值为搜索次数。状态依次为额外字节、映射就绪标志、票数、最近非空批次路径（0 固定，1 签名）、搜索次数、剩余暂停批数、内部参考行下标（不同的行不超过两行时忽略）。每个实例预留 1,728 + 32k 字节。空批次保持状态。首次映射复杂度为 O(32u)，u 为不同的行数。
+
+`preparar_seletor_l1` / `prepare_l1_selector` · `perfil_seletor_l1` / `l1_selector_profile` · [PT](../testes/seletor.ax) · [EN](../testes/selector.ax)
+
 ### L1 检索的精确签名
 
 **编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。 [PT](../testes/assinaturas_pt.ax) · [EN](../testes/signatures.ax)
@@ -227,6 +251,14 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-103 · Core 0.21.0-dev · L1 シグネチャを使う条件](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-ja)**
+
+各 1,024 件の二つの列で先頭 64 件は同じです。再利用が続く場合、Axia の選択器は 68 回の完全探索を行います。再利用が止まる場合は固定方式を保ち、写像を作りません。この機能は任意です。予測の誤りは時間を増やし得ますが、ID を返す前にキャッシュで完全なキーを照合します。
+
+同じプランの逐次呼び出しでは選択器を保持します。戻り値は探索数です。プロファイルは追加バイト数、写像の準備状態、票数、直近の非空バッチの方式（0 固定、1 シグネチャ）、探索数、残り休止回数、内部参照行の添字（異なる行が 2 以下なら無視）です。最初に 1,728 + 32k バイトを確保します。空バッチは状態を保持します。異なる行数を u とすると最初の写像構築は O(32u) です。
+
+`preparar_seletor_l1` / `prepare_l1_selector` · `perfil_seletor_l1` / `l1_selector_profile` · [PT](../testes/seletor.ax) · [EN](../testes/selector.ax)
 
 ### L1 検索の厳密なシグネチャ
 

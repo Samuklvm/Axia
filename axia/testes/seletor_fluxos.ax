@@ -1,0 +1,36 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let baixo = intervalo(-2147483648,-2147483616);
+    let alto = intervalo(2147483616,2147483648);
+    let base = [baixo,alto,baixo,intervalo(0,32)];
+    let plano = preparar_plano_l1(c.preparar_indice_l1(base),base,4,32);
+    let h = preparar_seletor_l1(plano);
+    let area = intervalo(0,trabalho_l1(4));
+    mut inicio = 0;
+    para n em [1,2,5,7,1,0,8,15,128,3,64,8,7,1,16,129] {
+        let qs: Lista[Lista[Inteiro]] = [];
+        para j em intervalo(0,n) {
+            let i = inicio+j;
+            mut q = intervalo(i,i+32);
+            se i<24 || i>=180 && i<220 { q = lista_obter(base,i%4); }
+            lista_adicionar(qs,q);
+        }
+        let ids = intervalo(0,n*4);
+        topk_l1_lote_em(qs,h,4,ids,area);
+        para j em intervalo(0,n) {
+            let ref = referencia_l1_bruta(lista_obter(qs,j),base,k=4);
+            para z em intervalo(0,4) {
+                afirmar(lista_obter(ids,4*j+z)==lista_obter(ref,z),"extremos e empates");
+            }
+        }
+        inicio = inicio+n;
+    }
+    afirmar(lista_obter(perfil_seletor_l1(h),1)==1,"aquecimento");
+    let unico = preparar_seletor_l1(preparar_plano_l1(c.preparar_indice_l1([alto,alto]),[baixo],2,1));
+    let q: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,128) { lista_adicionar(q,intervalo(i,i+32)); }
+    let saida = intervalo(0,256);
+    afirmar(topk_l1_lote_em(q,unico,2,saida,intervalo(0,trabalho_l1(2)))==1,"constante");
+    para i em intervalo(0,256) { afirmar(lista_obter(saida,i)==i%2,"ordem"); }
+    imprimir("AXIA-OK");
+}

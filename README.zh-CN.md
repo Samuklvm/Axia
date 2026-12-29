@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.20.0-dev · L1 检索的精确签名**
+**Axia Core 0.21.0-dev · 何时使用 L1 签名**
 
-[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-102-assinaturas/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-103](experimentos/EXP-103-selecao/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-103-selecao/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
+
+**Axia Core 0.20.0-dev · L1 检索的精确签名** · [EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-zh)
 
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 

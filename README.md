@@ -36,11 +36,15 @@
 
 <div align="center">
 
-**Axia Core 0.20.0-dev · Assinaturas exatas para buscas L1**
+**Axia Core 0.21.0-dev · Quando usar assinaturas L1**
 
-[EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-102-assinaturas/conclusao.md#axia-pt) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-103](experimentos/EXP-103-selecao/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-103-selecao/conclusao.md#axia-pt) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
+
+**Axia Core 0.20.0-dev · Assinaturas exatas para buscas L1** · [EXP-102](experimentos/EXP-102-assinaturas/README.md#axia-pt)
 
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
@@ -198,8 +202,8 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-103`** | Core `0.21.0-dev` | Seleção de assinaturas L1 | 92.160 IDs por método e 154 expectativas exatas no modelo de custo. | [EXP-103](experimentos/EXP-103-selecao/README.md) |
 | **`EXP-102`** | Core `0.20.0-dev` | Assinaturas L1 | 17.160 pares, 21.120 distâncias de consulta e 104.640 IDs conferidos em oito bases. | [Método](experimentos/EXP-102-assinaturas/README.md) |
-
 | **`EXP-101`** | Core `0.19.0-dev` | Seleção automática do cache L1 | Preparação sob demanda, pausa por falta de acertos e ensaios com amostras enganosas. | [Método](experimentos/EXP-101-cache/README.md) |
 | **`EXP-100`** | Core `0.18.0-dev` | Reuso de vizinhos por região | Projeção exata, cache de quatro respostas e comparação com o ótimo em sequências finitas. | [Método](experimentos/EXP-100-regioes/README.md) |
 | **`EXP-099`** | Core `0.17.0-dev` | Retomada da busca por blocos | Sondagem sem ranking, comparação curta, retorno parcial e um limite de consultas em família finita. | [Método](experimentos/EXP-099-retomada/README.md) |

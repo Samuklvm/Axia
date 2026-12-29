@@ -1,0 +1,6 @@
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let q = intervalo(0,32);
+    let p = c.preparar_indice_l1([q,q]);
+    let d = preparar_plano_l1(p,[q],1,32); topk_l1_lote_em([q],preparar_seletor_l1(d),2,intervalo(0,2),intervalo(0,trabalho_l1(2)));
+}
