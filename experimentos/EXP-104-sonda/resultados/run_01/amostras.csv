@@ -1,0 +1,777 @@
+processo,versao,controle,amostras_us
+1,A,lote_64,167 165 204 152 180 151
+1,A,lote_8,23 24 24 23 24 24
+1,A,preparo_exemplo,205 296 191 187 183 188
+1,A,busca_exemplo,342 250 339 267 301 246
+1,A,preparo_distintas,309 230 324 270 246 225
+1,A,busca_distintas,348 322 346 304 374 307
+1,A,grade_64x1,36 36 35 36 37 36 36 36 35 35
+1,A,grade_64x48,44 41 41 41 42 57 42 42 53 44
+1,A,blocos_agrupada,106 101 84 112 87 96
+1,A,blocos_intercalada,102 100 94 94 128 96
+1,A,blocos_q16,151 149 151 149 165 148
+1,A,filtro_q16,106 113 87 110 84 87
+1,A,filtro_distintas,100 135 95 113 87 100
+1,A,filtro_ruido,107 117 91 111 242 106
+1,A,filtro_colisao,60 60 63 59 154 60
+1,A,filtro_varios,117 117 177 117 184 166
+1,A,plano_q16,2733
+1,A,plano_agrupada,3443
+1,A,plano_intercalada,3308
+1,A,plano_curta,200
+1,A,plano_repetida,225
+1,A,plano_colapso,8315
+1,A,plano_mudanca,26512
+1,A,ciclo_q16,4476
+1,A,ciclo_agrupada,4475
+1,A,ciclo_intercalada,4296
+1,A,ciclo_retorno,9076
+1,A,ciclo_pulso,3908
+1,A,ciclo_alternada,18470
+1,A,ciclo_engano,9096
+1,A,ciclo_persistente,27150
+1,A,ciclo_parcial,9740
+1,A,lote16_retorno,243
+1,A,lote16_engano,242
+1,A,lote16_parcial,505
+1,A,reg_plano_retorno,8805
+1,A,reg_lru_retorno,2944
+1,A,reg_eco_retorno,3012
+1,A,reg_auto_retorno,2706
+1,A,reg_plano_parcial,9065
+1,A,reg_lru_parcial,2793
+1,A,reg_eco_parcial,2845
+1,A,reg_auto_parcial,2724
+1,A,reg_plano_interior,2852
+1,A,reg_lru_interior,3594
+1,A,reg_eco_interior,3621
+1,A,reg_auto_interior,3323
+1,A,reg_plano_quatro,2505
+1,A,reg_lru_quatro,1389
+1,A,reg_eco_quatro,1382
+1,A,reg_auto_quatro,1405
+1,A,reg_plano_cinco,2787
+1,A,reg_lru_cinco,3407
+1,A,reg_eco_cinco,1916
+1,A,reg_auto_cinco,1954
+1,A,reg_plano_franja,2714
+1,A,reg_lru_franja,1470
+1,A,reg_eco_franja,1381
+1,A,reg_auto_franja,1681
+1,A,reg_plano_dupla,2616
+1,A,reg_lru_dupla,1360
+1,A,reg_eco_dupla,1287
+1,A,reg_auto_dupla,1346
+1,A,ass_pares_1_fixo,2732
+1,A,ass_pares_1_regioes,2852
+1,A,ass_pares_1_auto,2632
+1,A,ass_pares_1_assinaturas,1816
+1,A,ass_pares_64_fixo,2175
+1,A,ass_pares_64_regioes,2821
+1,A,ass_pares_64_auto,2396
+1,A,ass_pares_64_assinaturas,1649
+1,A,ass_ineditas_64_fixo,1953
+1,A,ass_ineditas_64_regioes,2405
+1,A,ass_ineditas_64_auto,2278
+1,A,ass_ineditas_64_assinaturas,2982
+1,A,ass_livre_64_fixo,1548
+1,A,ass_livre_64_regioes,2040
+1,A,ass_livre_64_auto,1615
+1,A,ass_livre_64_assinaturas,2162
+1,A,sonda_pares_64_plano,2510
+1,A,sonda_pares_64_seletor,1687
+1,A,sonda_ineditas_64_plano,2213
+1,A,sonda_ineditas_64_seletor,2187
+1,A,sonda_livre_64_plano,1589
+1,A,sonda_livre_64_seletor,1828
+1,A,sonda_fim_64_plano,2154
+1,A,sonda_fim_64_seletor,2139
+1,A,sonda_inicio_64_plano,2212
+1,A,sonda_inicio_64_seletor,1726
+1,A,sonda_volta_64_plano,2397
+1,A,sonda_volta_64_seletor,2175
+1,A,sonda_duas_64_plano,2134
+1,A,sonda_duas_64_seletor,2160
+1,A,sonda_colisao_64_plano,2414
+1,A,sonda_colisao_64_seletor,2577
+1,A,sonda_pares_1_plano,2878
+1,A,sonda_pares_1_seletor,1764
+2,B,lote_64,182 159 153 151 164 150
+2,B,lote_8,24 24 23 24 24 24
+2,B,preparo_exemplo,204 197 186 209 190 247
+2,B,busca_exemplo,270 233 229 212 212 213
+2,B,preparo_distintas,227 265 223 226 230 222
+2,B,busca_distintas,337 316 322 290 293 288
+2,B,grade_64x1,38 37 38 37 38 38 37 38 37 68
+2,B,grade_64x48,40 42 42 42 42 42 42 41 55 43
+2,B,blocos_agrupada,92 98 84 88 81 85
+2,B,blocos_intercalada,91 92 85 91 297 98
+2,B,blocos_q16,154 162 151 151 167 151
+2,B,filtro_q16,114 114 90 97 81 99
+2,B,filtro_distintas,121 109 101 117 160 97
+2,B,filtro_ruido,100 129 88 105 87 95
+2,B,filtro_colisao,60 62 60 59 74 59
+2,B,filtro_varios,118 138 117 120 133 117
+2,B,plano_q16,2680
+2,B,plano_agrupada,3253
+2,B,plano_intercalada,3342
+2,B,plano_curta,156
+2,B,plano_repetida,234
+2,B,plano_colapso,8257
+2,B,plano_mudanca,27905
+2,B,ciclo_q16,4445
+2,B,ciclo_agrupada,4455
+2,B,ciclo_intercalada,3977
+2,B,ciclo_retorno,9351
+2,B,ciclo_pulso,3907
+2,B,ciclo_alternada,19619
+2,B,ciclo_engano,9677
+2,B,ciclo_persistente,27585
+2,B,ciclo_parcial,9737
+2,B,lote16_retorno,231
+2,B,lote16_engano,312
+2,B,lote16_parcial,539
+2,B,reg_plano_retorno,8867
+2,B,reg_lru_retorno,2868
+2,B,reg_eco_retorno,2850
+2,B,reg_auto_retorno,2830
+2,B,reg_plano_parcial,9237
+2,B,reg_lru_parcial,2666
+2,B,reg_eco_parcial,2889
+2,B,reg_auto_parcial,2514
+2,B,reg_plano_interior,2979
+2,B,reg_lru_interior,3482
+2,B,reg_eco_interior,3551
+2,B,reg_auto_interior,2890
+2,B,reg_plano_quatro,2590
+2,B,reg_lru_quatro,1404
+2,B,reg_eco_quatro,1461
+2,B,reg_auto_quatro,1485
+2,B,reg_plano_cinco,2518
+2,B,reg_lru_cinco,3206
+2,B,reg_eco_cinco,1880
+2,B,reg_auto_cinco,2075
+2,B,reg_plano_franja,2574
+2,B,reg_lru_franja,1378
+2,B,reg_eco_franja,1418
+2,B,reg_auto_franja,1458
+2,B,reg_plano_dupla,2605
+2,B,reg_lru_dupla,1514
+2,B,reg_eco_dupla,1314
+2,B,reg_auto_dupla,1352
+2,B,ass_pares_1_fixo,2661
+2,B,ass_pares_1_regioes,2915
+2,B,ass_pares_1_auto,2588
+2,B,ass_pares_1_assinaturas,1914
+2,B,ass_pares_64_fixo,2404
+2,B,ass_pares_64_regioes,2796
+2,B,ass_pares_64_auto,2406
+2,B,ass_pares_64_assinaturas,1619
+2,B,ass_ineditas_64_fixo,2170
+2,B,ass_ineditas_64_regioes,2597
+2,B,ass_ineditas_64_auto,2249
+2,B,ass_ineditas_64_assinaturas,3100
+2,B,ass_livre_64_fixo,1619
+2,B,ass_livre_64_regioes,2019
+2,B,ass_livre_64_auto,1616
+2,B,ass_livre_64_assinaturas,2207
+2,B,sonda_pares_64_plano,2412
+2,B,sonda_pares_64_seletor,1784
+2,B,sonda_ineditas_64_plano,2104
+2,B,sonda_ineditas_64_seletor,2156
+2,B,sonda_livre_64_plano,1697
+2,B,sonda_livre_64_seletor,1885
+2,B,sonda_fim_64_plano,2053
+2,B,sonda_fim_64_seletor,2240
+2,B,sonda_inicio_64_plano,2291
+2,B,sonda_inicio_64_seletor,1705
+2,B,sonda_volta_64_plano,2337
+2,B,sonda_volta_64_seletor,2223
+2,B,sonda_duas_64_plano,2210
+2,B,sonda_duas_64_seletor,2117
+2,B,sonda_colisao_64_plano,2128
+2,B,sonda_colisao_64_seletor,2058
+2,B,sonda_pares_1_plano,3033
+2,B,sonda_pares_1_seletor,1893
+3,B,lote_64,140 126 135 125 124 123
+3,B,lote_8,20 20 20 20 20 20
+3,B,preparo_exemplo,206 211 206 192 191 194
+3,B,busca_exemplo,293 243 252 238 262 218
+3,B,preparo_distintas,306 233 232 235 320 339
+3,B,busca_distintas,394 291 393 324 381 433
+3,B,grade_64x1,38 35 35 35 36 35 51 49 34 36
+3,B,grade_64x48,93 43 41 40 42 40 42 43 54 41
+3,B,blocos_agrupada,144 133 107 111 110 97
+3,B,blocos_intercalada,94 92 91 91 109 91
+3,B,blocos_q16,155 152 151 152 163 152
+3,B,filtro_q16,108 117 96 112 90 93
+3,B,filtro_distintas,211 121 142 128 112 114
+3,B,filtro_ruido,110 124 100 111 89 111
+3,B,filtro_colisao,60 60 60 114 61 61
+3,B,filtro_varios,118 120 117 117 121 168
+3,B,plano_q16,2927
+3,B,plano_agrupada,2777
+3,B,plano_intercalada,3214
+3,B,plano_curta,151
+3,B,plano_repetida,229
+3,B,plano_colapso,8257
+3,B,plano_mudanca,27640
+3,B,ciclo_q16,4451
+3,B,ciclo_agrupada,4693
+3,B,ciclo_intercalada,4360
+3,B,ciclo_retorno,8825
+3,B,ciclo_pulso,4333
+3,B,ciclo_alternada,21555
+3,B,ciclo_engano,9396
+3,B,ciclo_persistente,26636
+3,B,ciclo_parcial,9705
+3,B,lote16_retorno,211
+3,B,lote16_engano,197
+3,B,lote16_parcial,494
+3,B,reg_plano_retorno,8903
+3,B,reg_lru_retorno,2938
+3,B,reg_eco_retorno,2817
+3,B,reg_auto_retorno,2534
+3,B,reg_plano_parcial,9436
+3,B,reg_lru_parcial,2746
+3,B,reg_eco_parcial,2791
+3,B,reg_auto_parcial,2635
+3,B,reg_plano_interior,2762
+3,B,reg_lru_interior,3578
+3,B,reg_eco_interior,3503
+3,B,reg_auto_interior,2894
+3,B,reg_plano_quatro,2429
+3,B,reg_lru_quatro,1335
+3,B,reg_eco_quatro,1343
+3,B,reg_auto_quatro,1431
+3,B,reg_plano_cinco,2541
+3,B,reg_lru_cinco,3212
+3,B,reg_eco_cinco,1842
+3,B,reg_auto_cinco,1940
+3,B,reg_plano_franja,2593
+3,B,reg_lru_franja,1333
+3,B,reg_eco_franja,1372
+3,B,reg_auto_franja,1471
+3,B,reg_plano_dupla,2426
+3,B,reg_lru_dupla,1258
+3,B,reg_eco_dupla,1263
+3,B,reg_auto_dupla,1329
+3,B,ass_pares_1_fixo,2581
+3,B,ass_pares_1_regioes,2816
+3,B,ass_pares_1_auto,2576
+3,B,ass_pares_1_assinaturas,1824
+3,B,ass_pares_64_fixo,2112
+3,B,ass_pares_64_regioes,2540
+3,B,ass_pares_64_auto,2203
+3,B,ass_pares_64_assinaturas,1529
+3,B,ass_ineditas_64_fixo,2000
+3,B,ass_ineditas_64_regioes,2413
+3,B,ass_ineditas_64_auto,2029
+3,B,ass_ineditas_64_assinaturas,3090
+3,B,ass_livre_64_fixo,1615
+3,B,ass_livre_64_regioes,2045
+3,B,ass_livre_64_auto,1635
+3,B,ass_livre_64_assinaturas,2172
+3,B,sonda_pares_64_plano,2177
+3,B,sonda_pares_64_seletor,1629
+3,B,sonda_ineditas_64_plano,1964
+3,B,sonda_ineditas_64_seletor,1990
+3,B,sonda_livre_64_plano,1581
+3,B,sonda_livre_64_seletor,1565
+3,B,sonda_fim_64_plano,2099
+3,B,sonda_fim_64_seletor,2061
+3,B,sonda_inicio_64_plano,2313
+3,B,sonda_inicio_64_seletor,1808
+3,B,sonda_volta_64_plano,2156
+3,B,sonda_volta_64_seletor,2181
+3,B,sonda_duas_64_plano,2093
+3,B,sonda_duas_64_seletor,2050
+3,B,sonda_colisao_64_plano,2067
+3,B,sonda_colisao_64_seletor,2108
+3,B,sonda_pares_1_plano,2819
+3,B,sonda_pares_1_seletor,1828
+4,A,lote_64,182 155 153 164 152 151
+4,A,lote_8,24 24 24 24 24 24
+4,A,preparo_exemplo,194 284 196 192 191 194
+4,A,busca_exemplo,299 317 243 202 249 235
+4,A,preparo_distintas,238 230 276 233 247 235
+4,A,busca_distintas,344 316 329 318 325 295
+4,A,grade_64x1,35 49 35 35 38 35 36 36 35 36
+4,A,grade_64x48,42 41 41 42 42 42 41 40 39 41
+4,A,blocos_agrupada,85 92 78 83 75 74
+4,A,blocos_intercalada,107 96 90 89 166 92
+4,A,blocos_q16,152 149 149 149 148 149
+4,A,filtro_q16,107 112 88 93 76 84
+4,A,filtro_distintas,97 110 93 105 85 106
+4,A,filtro_ruido,110 118 92 121 84 98
+4,A,filtro_colisao,60 60 59 60 61 60
+4,A,filtro_varios,120 120 117 118 122 117
+4,A,plano_q16,2858
+4,A,plano_agrupada,3200
+4,A,plano_intercalada,2973
+4,A,plano_curta,126
+4,A,plano_repetida,210
+4,A,plano_colapso,8266
+4,A,plano_mudanca,27368
+4,A,ciclo_q16,4506
+4,A,ciclo_agrupada,4362
+4,A,ciclo_intercalada,4446
+4,A,ciclo_retorno,9190
+4,A,ciclo_pulso,3768
+4,A,ciclo_alternada,18648
+4,A,ciclo_engano,8396
+4,A,ciclo_persistente,25973
+4,A,ciclo_parcial,9772
+4,A,lote16_retorno,218
+4,A,lote16_engano,201
+4,A,lote16_parcial,542
+4,A,reg_plano_retorno,8539
+4,A,reg_lru_retorno,2728
+4,A,reg_eco_retorno,2826
+4,A,reg_auto_retorno,2616
+4,A,reg_plano_parcial,8897
+4,A,reg_lru_parcial,2728
+4,A,reg_eco_parcial,2724
+4,A,reg_auto_parcial,2595
+4,A,reg_plano_interior,2843
+4,A,reg_lru_interior,3523
+4,A,reg_eco_interior,3577
+4,A,reg_auto_interior,2915
+4,A,reg_plano_quatro,2511
+4,A,reg_lru_quatro,1372
+4,A,reg_eco_quatro,1373
+4,A,reg_auto_quatro,1414
+4,A,reg_plano_cinco,2522
+4,A,reg_lru_cinco,3498
+4,A,reg_eco_cinco,1848
+4,A,reg_auto_cinco,2023
+4,A,reg_plano_franja,2685
+4,A,reg_lru_franja,1410
+4,A,reg_eco_franja,1393
+4,A,reg_auto_franja,1484
+4,A,reg_plano_dupla,2572
+4,A,reg_lru_dupla,1347
+4,A,reg_eco_dupla,1329
+4,A,reg_auto_dupla,1416
+4,A,ass_pares_1_fixo,2667
+4,A,ass_pares_1_regioes,3054
+4,A,ass_pares_1_auto,2753
+4,A,ass_pares_1_assinaturas,1952
+4,A,ass_pares_64_fixo,2207
+4,A,ass_pares_64_regioes,2611
+4,A,ass_pares_64_auto,2198
+4,A,ass_pares_64_assinaturas,1591
+4,A,ass_ineditas_64_fixo,2003
+4,A,ass_ineditas_64_regioes,2752
+4,A,ass_ineditas_64_auto,2116
+4,A,ass_ineditas_64_assinaturas,3250
+4,A,ass_livre_64_fixo,1684
+4,A,ass_livre_64_regioes,2199
+4,A,ass_livre_64_auto,1665
+4,A,ass_livre_64_assinaturas,2308
+4,A,sonda_pares_64_plano,2319
+4,A,sonda_pares_64_seletor,1902
+4,A,sonda_ineditas_64_plano,2068
+4,A,sonda_ineditas_64_seletor,2141
+4,A,sonda_livre_64_plano,1982
+4,A,sonda_livre_64_seletor,1927
+4,A,sonda_fim_64_plano,2059
+4,A,sonda_fim_64_seletor,2067
+4,A,sonda_inicio_64_plano,2138
+4,A,sonda_inicio_64_seletor,1654
+4,A,sonda_volta_64_plano,2083
+4,A,sonda_volta_64_seletor,1974
+4,A,sonda_duas_64_plano,2034
+4,A,sonda_duas_64_seletor,2079
+4,A,sonda_colisao_64_plano,2026
+4,A,sonda_colisao_64_seletor,2664
+4,A,sonda_pares_1_plano,2621
+4,A,sonda_pares_1_seletor,1788
+5,B,lote_64,167 168 191 150 151 252
+5,B,lote_8,24 24 24 24 24 24
+5,B,preparo_exemplo,222 193 199 193 187 208
+5,B,busca_exemplo,287 250 227 210 211 199
+5,B,preparo_distintas,210 311 216 208 294 234
+5,B,busca_distintas,365 301 351 304 395 333
+5,B,grade_64x1,35 41 38 35 37 35 37 36 35 36
+5,B,grade_64x48,40 39 39 40 42 41 40 40 38 40
+5,B,blocos_agrupada,96 91 84 85 81 85
+5,B,blocos_intercalada,94 91 88 137 116 94
+5,B,blocos_q16,169 150 150 161 150 149
+5,B,filtro_q16,117 113 103 108 90 95
+5,B,filtro_distintas,96 110 89 101 99 96
+5,B,filtro_ruido,187 121 96 136 91 98
+5,B,filtro_colisao,60 60 60 60 64 60
+5,B,filtro_varios,121 116 116 120 117 117
+5,B,plano_q16,2728
+5,B,plano_agrupada,3149
+5,B,plano_intercalada,3388
+5,B,plano_curta,152
+5,B,plano_repetida,496
+5,B,plano_colapso,8976
+5,B,plano_mudanca,27616
+5,B,ciclo_q16,4712
+5,B,ciclo_agrupada,4780
+5,B,ciclo_intercalada,4889
+5,B,ciclo_retorno,9544
+5,B,ciclo_pulso,3931
+5,B,ciclo_alternada,18581
+5,B,ciclo_engano,8891
+5,B,ciclo_persistente,30210
+5,B,ciclo_parcial,9614
+5,B,lote16_retorno,219
+5,B,lote16_engano,218
+5,B,lote16_parcial,624
+5,B,reg_plano_retorno,8592
+5,B,reg_lru_retorno,3223
+5,B,reg_eco_retorno,3069
+5,B,reg_auto_retorno,2711
+5,B,reg_plano_parcial,9010
+5,B,reg_lru_parcial,2970
+5,B,reg_eco_parcial,2912
+5,B,reg_auto_parcial,2730
+5,B,reg_plano_interior,2756
+5,B,reg_lru_interior,3491
+5,B,reg_eco_interior,3579
+5,B,reg_auto_interior,2910
+5,B,reg_plano_quatro,5351
+5,B,reg_lru_quatro,3663
+5,B,reg_eco_quatro,3495
+5,B,reg_auto_quatro,3504
+5,B,reg_plano_cinco,2670
+5,B,reg_lru_cinco,3672
+5,B,reg_eco_cinco,2044
+5,B,reg_auto_cinco,2129
+5,B,reg_plano_franja,2714
+5,B,reg_lru_franja,1401
+5,B,reg_eco_franja,1428
+5,B,reg_auto_franja,1544
+5,B,reg_plano_dupla,2806
+5,B,reg_lru_dupla,1505
+5,B,reg_eco_dupla,1375
+5,B,reg_auto_dupla,1430
+5,B,ass_pares_1_fixo,2638
+5,B,ass_pares_1_regioes,3276
+5,B,ass_pares_1_auto,2695
+5,B,ass_pares_1_assinaturas,1859
+5,B,ass_pares_64_fixo,2640
+5,B,ass_pares_64_regioes,3260
+5,B,ass_pares_64_auto,2764
+5,B,ass_pares_64_assinaturas,2358
+5,B,ass_ineditas_64_fixo,2057
+5,B,ass_ineditas_64_regioes,2423
+5,B,ass_ineditas_64_auto,2044
+5,B,ass_ineditas_64_assinaturas,2959
+5,B,ass_livre_64_fixo,1690
+5,B,ass_livre_64_regioes,2175
+5,B,ass_livre_64_auto,1720
+5,B,ass_livre_64_assinaturas,2226
+5,B,sonda_pares_64_plano,2449
+5,B,sonda_pares_64_seletor,1702
+5,B,sonda_ineditas_64_plano,2071
+5,B,sonda_ineditas_64_seletor,2164
+5,B,sonda_livre_64_plano,1816
+5,B,sonda_livre_64_seletor,2629
+5,B,sonda_fim_64_plano,2093
+5,B,sonda_fim_64_seletor,2089
+5,B,sonda_inicio_64_plano,2222
+5,B,sonda_inicio_64_seletor,1730
+5,B,sonda_volta_64_plano,2151
+5,B,sonda_volta_64_seletor,2063
+5,B,sonda_duas_64_plano,2049
+5,B,sonda_duas_64_seletor,2091
+5,B,sonda_colisao_64_plano,2027
+5,B,sonda_colisao_64_seletor,2045
+5,B,sonda_pares_1_plano,2825
+5,B,sonda_pares_1_seletor,2418
+6,A,lote_64,174 151 151 164 164 151
+6,A,lote_8,24 24 23 24 23 24
+6,A,preparo_exemplo,236 225 188 206 196 271
+6,A,busca_exemplo,369 292 263 316 283 287
+6,A,preparo_distintas,235 415 243 232 215 227
+6,A,busca_distintas,347 306 341 299 267 256
+6,A,grade_64x1,96 37 37 37 38 37 38 39 36 37
+6,A,grade_64x48,40 41 39 40 41 39 40 40 38 42
+6,A,blocos_agrupada,123 109 90 111 85 83
+6,A,blocos_intercalada,89 85 83 83 80 85
+6,A,blocos_q16,128 124 136 125 124 167
+6,A,filtro_q16,119 109 114 94 78 81
+6,A,filtro_distintas,96 110 88 101 88 99
+6,A,filtro_ruido,101 117 91 128 90 135
+6,A,filtro_colisao,60 60 60 60 60 60
+6,A,filtro_varios,120 117 116 159 120 120
+6,A,plano_q16,2690
+6,A,plano_agrupada,3177
+6,A,plano_intercalada,3368
+6,A,plano_curta,150
+6,A,plano_repetida,214
+6,A,plano_colapso,8625
+6,A,plano_mudanca,25986
+6,A,ciclo_q16,4565
+6,A,ciclo_agrupada,4398
+6,A,ciclo_intercalada,4156
+6,A,ciclo_retorno,9109
+6,A,ciclo_pulso,4376
+6,A,ciclo_alternada,18274
+6,A,ciclo_engano,9106
+6,A,ciclo_persistente,28265
+6,A,ciclo_parcial,9858
+6,A,lote16_retorno,215
+6,A,lote16_engano,368
+6,A,lote16_parcial,508
+6,A,reg_plano_retorno,8247
+6,A,reg_lru_retorno,2848
+6,A,reg_eco_retorno,2883
+6,A,reg_auto_retorno,2528
+6,A,reg_plano_parcial,9163
+6,A,reg_lru_parcial,2817
+6,A,reg_eco_parcial,2830
+6,A,reg_auto_parcial,2699
+6,A,reg_plano_interior,2943
+6,A,reg_lru_interior,3719
+6,A,reg_eco_interior,3786
+6,A,reg_auto_interior,2909
+6,A,reg_plano_quatro,2527
+6,A,reg_lru_quatro,1370
+6,A,reg_eco_quatro,1338
+6,A,reg_auto_quatro,1449
+6,A,reg_plano_cinco,2860
+6,A,reg_lru_cinco,3265
+6,A,reg_eco_cinco,1927
+6,A,reg_auto_cinco,2042
+6,A,reg_plano_franja,2602
+6,A,reg_lru_franja,1290
+6,A,reg_eco_franja,1317
+6,A,reg_auto_franja,1391
+6,A,reg_plano_dupla,2610
+6,A,reg_lru_dupla,1293
+6,A,reg_eco_dupla,1303
+6,A,reg_auto_dupla,1332
+6,A,ass_pares_1_fixo,2753
+6,A,ass_pares_1_regioes,3122
+6,A,ass_pares_1_auto,2778
+6,A,ass_pares_1_assinaturas,1937
+6,A,ass_pares_64_fixo,2361
+6,A,ass_pares_64_regioes,2853
+6,A,ass_pares_64_auto,2469
+6,A,ass_pares_64_assinaturas,1666
+6,A,ass_ineditas_64_fixo,2029
+6,A,ass_ineditas_64_regioes,2556
+6,A,ass_ineditas_64_auto,2065
+6,A,ass_ineditas_64_assinaturas,3296
+6,A,ass_livre_64_fixo,1596
+6,A,ass_livre_64_regioes,2033
+6,A,ass_livre_64_auto,1789
+6,A,ass_livre_64_assinaturas,2304
+6,A,sonda_pares_64_plano,2242
+6,A,sonda_pares_64_seletor,1613
+6,A,sonda_ineditas_64_plano,1994
+6,A,sonda_ineditas_64_seletor,1985
+6,A,sonda_livre_64_plano,1556
+6,A,sonda_livre_64_seletor,1587
+6,A,sonda_fim_64_plano,1993
+6,A,sonda_fim_64_seletor,2041
+6,A,sonda_inicio_64_plano,2146
+6,A,sonda_inicio_64_seletor,1701
+6,A,sonda_volta_64_plano,2217
+6,A,sonda_volta_64_seletor,2026
+6,A,sonda_duas_64_plano,2080
+6,A,sonda_duas_64_seletor,2140
+6,A,sonda_colisao_64_plano,1961
+6,A,sonda_colisao_64_seletor,2627
+6,A,sonda_pares_1_plano,2682
+6,A,sonda_pares_1_seletor,1768
+7,A,lote_64,166 150 149 166 149 152
+7,A,lote_8,24 24 23 23 24 23
+7,A,preparo_exemplo,197 188 203 195 59 192
+7,A,busca_exemplo,265 236 765 419 231 223
+7,A,preparo_distintas,232 373 236 226 249 243
+7,A,busca_distintas,351 313 340 386 382 307
+7,A,grade_64x1,37 38 67 38 39 38 38 37 56 37
+7,A,grade_64x48,39 40 41 40 41 49 43 39 39 42
+7,A,blocos_agrupada,94 89 82 83 104 85
+7,A,blocos_intercalada,95 94 95 89 105 91
+7,A,blocos_q16,164 164 151 151 150 150
+7,A,filtro_q16,100 107 102 98 96 106
+7,A,filtro_distintas,115 123 96 109 96 102
+7,A,filtro_ruido,98 137 104 120 92 126
+7,A,filtro_colisao,60 60 60 60 59 59
+7,A,filtro_varios,118 120 116 116 118 129
+7,A,plano_q16,3181
+7,A,plano_agrupada,2994
+7,A,plano_intercalada,3807
+7,A,plano_curta,153
+7,A,plano_repetida,224
+7,A,plano_colapso,8916
+7,A,plano_mudanca,27032
+7,A,ciclo_q16,4548
+7,A,ciclo_agrupada,4571
+7,A,ciclo_intercalada,4328
+7,A,ciclo_retorno,9053
+7,A,ciclo_pulso,4858
+7,A,ciclo_alternada,19065
+7,A,ciclo_engano,8734
+7,A,ciclo_persistente,26346
+7,A,ciclo_parcial,9300
+7,A,lote16_retorno,247
+7,A,lote16_engano,219
+7,A,lote16_parcial,497
+7,A,reg_plano_retorno,8884
+7,A,reg_lru_retorno,2767
+7,A,reg_eco_retorno,2828
+7,A,reg_auto_retorno,2663
+7,A,reg_plano_parcial,9155
+7,A,reg_lru_parcial,2778
+7,A,reg_eco_parcial,2880
+7,A,reg_auto_parcial,2682
+7,A,reg_plano_interior,2927
+7,A,reg_lru_interior,3561
+7,A,reg_eco_interior,3656
+7,A,reg_auto_interior,2952
+7,A,reg_plano_quatro,2607
+7,A,reg_lru_quatro,1415
+7,A,reg_eco_quatro,1399
+7,A,reg_auto_quatro,1463
+7,A,reg_plano_cinco,2527
+7,A,reg_lru_cinco,3253
+7,A,reg_eco_cinco,1913
+7,A,reg_auto_cinco,1981
+7,A,reg_plano_franja,3246
+7,A,reg_lru_franja,1963
+7,A,reg_eco_franja,1933
+7,A,reg_auto_franja,2020
+7,A,reg_plano_dupla,2766
+7,A,reg_lru_dupla,1345
+7,A,reg_eco_dupla,1431
+7,A,reg_auto_dupla,1517
+7,A,ass_pares_1_fixo,2835
+7,A,ass_pares_1_regioes,3068
+7,A,ass_pares_1_auto,2788
+7,A,ass_pares_1_assinaturas,2148
+7,A,ass_pares_64_fixo,2219
+7,A,ass_pares_64_regioes,2672
+7,A,ass_pares_64_auto,2256
+7,A,ass_pares_64_assinaturas,1644
+7,A,ass_ineditas_64_fixo,2038
+7,A,ass_ineditas_64_regioes,2506
+7,A,ass_ineditas_64_auto,2082
+7,A,ass_ineditas_64_assinaturas,3086
+7,A,ass_livre_64_fixo,1562
+7,A,ass_livre_64_regioes,2076
+7,A,ass_livre_64_auto,1778
+7,A,ass_livre_64_assinaturas,2322
+7,A,sonda_pares_64_plano,2284
+7,A,sonda_pares_64_seletor,1702
+7,A,sonda_ineditas_64_plano,2305
+7,A,sonda_ineditas_64_seletor,2356
+7,A,sonda_livre_64_plano,1691
+7,A,sonda_livre_64_seletor,1663
+7,A,sonda_fim_64_plano,2888
+7,A,sonda_fim_64_seletor,2483
+7,A,sonda_inicio_64_plano,2401
+7,A,sonda_inicio_64_seletor,1820
+7,A,sonda_volta_64_plano,2355
+7,A,sonda_volta_64_seletor,2447
+7,A,sonda_duas_64_plano,2365
+7,A,sonda_duas_64_seletor,2285
+7,A,sonda_colisao_64_plano,1931
+7,A,sonda_colisao_64_seletor,2495
+7,A,sonda_pares_1_plano,3195
+7,A,sonda_pares_1_seletor,1925
+8,B,lote_64,176 152 166 152 151 151
+8,B,lote_8,24 23 24 24 23 24
+8,B,preparo_exemplo,57 56 59 59 164 170
+8,B,busca_exemplo,268 318 282 251 276 357
+8,B,preparo_distintas,165 166 210 179 116 171
+8,B,busca_distintas,342 332 580 299 322 285
+8,B,grade_64x1,58 53 39 38 51 38 38 39 38 38
+8,B,grade_64x48,39 41 40 40 39 40 40 40 39 40
+8,B,blocos_agrupada,96 96 88 90 88 141
+8,B,blocos_intercalada,109 97 123 94 87 91
+8,B,blocos_q16,243 150 150 149 149 149
+8,B,filtro_q16,115 113 134 99 82 95
+8,B,filtro_distintas,146 116 123 111 90 101
+8,B,filtro_ruido,122 116 106 103 83 92
+8,B,filtro_colisao,80 69 63 60 60 60
+8,B,filtro_varios,116 116 118 116 120 117
+8,B,plano_q16,2700
+8,B,plano_agrupada,3177
+8,B,plano_intercalada,3208
+8,B,plano_curta,151
+8,B,plano_repetida,248
+8,B,plano_colapso,8620
+8,B,plano_mudanca,26100
+8,B,ciclo_q16,4699
+8,B,ciclo_agrupada,4563
+8,B,ciclo_intercalada,4103
+8,B,ciclo_retorno,9983
+8,B,ciclo_pulso,3954
+8,B,ciclo_alternada,19217
+8,B,ciclo_engano,8913
+8,B,ciclo_persistente,26835
+8,B,ciclo_parcial,10305
+8,B,lote16_retorno,216
+8,B,lote16_engano,234
+8,B,lote16_parcial,530
+8,B,reg_plano_retorno,11883
+8,B,reg_lru_retorno,3287
+8,B,reg_eco_retorno,3291
+8,B,reg_auto_retorno,5072
+8,B,reg_plano_parcial,8897
+8,B,reg_lru_parcial,2791
+8,B,reg_eco_parcial,2786
+8,B,reg_auto_parcial,2591
+8,B,reg_plano_interior,2920
+8,B,reg_lru_interior,3634
+8,B,reg_eco_interior,3670
+8,B,reg_auto_interior,3121
+8,B,reg_plano_quatro,2635
+8,B,reg_lru_quatro,1375
+8,B,reg_eco_quatro,1378
+8,B,reg_auto_quatro,1502
+8,B,reg_plano_cinco,2900
+8,B,reg_lru_cinco,4000
+8,B,reg_eco_cinco,2554
+8,B,reg_auto_cinco,2675
+8,B,reg_plano_franja,2762
+8,B,reg_lru_franja,1432
+8,B,reg_eco_franja,1402
+8,B,reg_auto_franja,1481
+8,B,reg_plano_dupla,2775
+8,B,reg_lru_dupla,1406
+8,B,reg_eco_dupla,1433
+8,B,reg_auto_dupla,1526
+8,B,ass_pares_1_fixo,2881
+8,B,ass_pares_1_regioes,3220
+8,B,ass_pares_1_auto,2959
+8,B,ass_pares_1_assinaturas,2364
+8,B,ass_pares_64_fixo,2777
+8,B,ass_pares_64_regioes,3317
+8,B,ass_pares_64_auto,2851
+8,B,ass_pares_64_assinaturas,2556
+8,B,ass_ineditas_64_fixo,2049
+8,B,ass_ineditas_64_regioes,2556
+8,B,ass_ineditas_64_auto,2170
+8,B,ass_ineditas_64_assinaturas,3099
+8,B,ass_livre_64_fixo,1615
+8,B,ass_livre_64_regioes,2121
+8,B,ass_livre_64_auto,1651
+8,B,ass_livre_64_assinaturas,2209
+8,B,sonda_pares_64_plano,2183
+8,B,sonda_pares_64_seletor,1764
+8,B,sonda_ineditas_64_plano,2926
+8,B,sonda_ineditas_64_seletor,2872
+8,B,sonda_livre_64_plano,1530
+8,B,sonda_livre_64_seletor,1589
+8,B,sonda_fim_64_plano,2253
+8,B,sonda_fim_64_seletor,2277
+8,B,sonda_inicio_64_plano,2324
+8,B,sonda_inicio_64_seletor,1871
+8,B,sonda_volta_64_plano,2217
+8,B,sonda_volta_64_seletor,2201
+8,B,sonda_duas_64_plano,2162
+8,B,sonda_duas_64_seletor,2227
+8,B,sonda_colisao_64_plano,2116
+8,B,sonda_colisao_64_seletor,2205
+8,B,sonda_pares_1_plano,3040
+8,B,sonda_pares_1_seletor,1895

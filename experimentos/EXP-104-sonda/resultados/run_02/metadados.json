@@ -1,0 +1,68 @@
+{
+  "git_commit": "b8711dad7c2e8ced6287d0a316c7a757db100ac8",
+  "referencia": "Commit A. Os hashes identificam os dois executáveis.",
+  "timestamp": "2026-12-29T11:39:17+00:00",
+  "tempo_execucao_segundos": 156.2806,
+  "seeds": [
+    75,
+    2026
+  ],
+  "hardware": {
+    "cpu": "linux-x64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura",
+    "afinidade": [
+      0
+    ]
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "vetores": [
+      512,
+      2048
+    ],
+    "bloco": 32,
+    "k": 10,
+    "consultas": 64,
+    "comparacao": "primeira tentativa",
+    "max_tentativas": 2,
+    "horizontes": [
+      1,
+      32
+    ],
+    "lotes_fluxo": [
+      24,
+      32
+    ],
+    "ciclos_por_caso": 1,
+    "selecao": {
+      "vetores": 1024,
+      "consultas": 1024,
+      "perfis": [
+        "pares_64",
+        "ineditas_64",
+        "livre_64",
+        "fim_64",
+        "inicio_64",
+        "volta_64",
+        "duas_64",
+        "colisao_64",
+        "pares_1"
+      ],
+      "k": 10
+    }
+  },
+  "sha256": {
+    "A": "4a66de12aa9148d30b9813057e007b67192aa2107309166a19a13d3d5421ad11",
+    "B": "7a3937359c15a0f90543c8393645c1a140598e3be48e9e6bda6eb35266afaa34"
+  },
+  "energia_j": null,
+  "versoes_bibliotecas": {
+    "python": "3.12.16",
+    "core": {
+      "A": "0.21.0-dev",
+      "B": "0.22.0-dev"
+    }
+  }
+}

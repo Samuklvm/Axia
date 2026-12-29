@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.21.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.22.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.21.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.22.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -156,12 +156,13 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
           }
           Compare-Axia "$out/teste-selector.exe" "$out/teste-seletor.exe"
+          Build-Axia $ax experimentos/EXP-104-sonda/src/janelas.ax "$out/janelas.exe"
           Build-Axia $ax experimentos/EXP-103-selecao/src/horizonte.ax "$out/horizonte.exe"
           $costs = @(& "$out/horizonte.exe")
           $expectedCosts = Get-Content 'experimentos/EXP-103-selecao/resultados/run_01/horizonte.txt'
@@ -271,6 +272,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Ordem ou perfil de regiões incorreto' }
           & $py -B experimentos/EXP-100-regioes/src/paginacao.py "axia/bin/$target/axia$suffix"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na enumeração das políticas de cache' }
+          $classes = @(& "$dir/janelas.exe" | & $py -B experimentos/EXP-104-sonda/src/janelas.py)
+          $expectedClasses = Get-Content 'experimentos/EXP-104-sonda/resultados/run_01/janelas.txt'
+          if ($LASTEXITCODE -ne 0 -or ($classes -join ',') -cne ($expectedClasses -join ',')) { throw 'Partições divergentes' }
           & $py -B experimentos/EXP-103-selecao/src/referencia.py
           if ($LASTEXITCODE -ne 0) { throw "Somas ou custos divergentes" }
           & "$dir/geometria.exe" | & $py -B experimentos/EXP-102-assinaturas/src/geometria.py
@@ -288,7 +292,7 @@ jobs:
               & $py -B experimentos/EXP-102-assinaturas/src/assinaturas.py
             if ($LASTEXITCODE -ne 0) { throw 'Perfil de assinaturas inválido' }
             Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8 -ErrorAction Stop |
-              & $py -B experimentos/EXP-103-selecao/src/selecao.py
+              & $py -B experimentos/EXP-104-sonda/src/sonda.py
             if ($LASTEXITCODE -ne 0) { throw 'Perfil do seletor inválido' }
           }
 
@@ -299,11 +303,11 @@ jobs:
           path: ${{ runner.temp }}/Axia teste ação/Axia-bancada-*.txt
           if-no-files-found: error
 
-      - name: Obter a referência 0.20 do experimento
+      - name: Obter a referência 0.21 do experimento
         uses: actions/checkout@v4
         with:
-          ref: 93f43b265aac88686b62a5c1f80aaa7466cb444b
-          path: referencia-020
+          ref: b8711dad7c2e8ced6287d0a316c7a757db100ac8
+          path: referencia-021
           sparse-checkout: axia/bin
           persist-credentials: false
       - name: Comparar lotes e grades com a versão anterior
@@ -316,16 +320,16 @@ jobs:
           $suffix = if ($IsWindows) { '.exe' } else { '' }
           $py = if ($IsWindows) { 'python' } else { 'python3' }
           $bench = "axia/bin/$target/bancada$suffix"
-          & $py -B experimentos/EXP-103-selecao/src/comparar_selecao.py "referencia-020/$bench" $bench "$env:RUNNER_TEMP/exp103"
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-103' }
+          & $py -B experimentos/EXP-104-sonda/src/sonda.py "referencia-021/$bench" $bench "$env:RUNNER_TEMP/exp104"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-104' }
 
-      - name: Preservar oito execuções e metadados do EXP-103
+      - name: Preservar oito execuções e metadados do EXP-104
         uses: actions/upload-artifact@v4
         with:
-          name: exp103-${{ matrix.os }}
+          name: exp104-${{ matrix.os }}
           path: |
-            ${{ runner.temp }}/exp103/??_?.txt
-            ${{ runner.temp }}/exp103/metadados.json
+            ${{ runner.temp }}/exp104/??_?.txt
+            ${{ runner.temp }}/exp104/metadados.json
           if-no-files-found: error
 
   paridade:

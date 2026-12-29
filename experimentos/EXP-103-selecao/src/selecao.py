@@ -21,13 +21,15 @@ CASOS = {
 }
 
 
-def verificar_selecao(txt):
+def verificar_selecao(txt, *, tripla=False):
     linhas = iter(l.strip() for l in txt.splitlines() if l.startswith(('[selecao_l1]','selecao_')))
     exigir(next(linhas,None)=='[selecao_l1] 1024 vetores | 1024 consultas | k=10 | us','Índice')
     exigir(next(linhas,None)==('selecao_us caso lote plano seletor preparo reserva buscas ativos '
                               'mudancas trilha soma bytes montou testemunha'),'Cabeçalho')
     resumo = {}
     for nome,(n,ativos,soma) in CASOS.items():
+        if tripla and nome=='colisao_64':
+            ativos = ()
         campos = next(linhas,'').split()
         exigir(len(campos)==15 and campos[:3]==['selecao_us',*nome.split('_')],nome)
         dados = list(map(int,campos[3:]))
@@ -36,7 +38,7 @@ def verificar_selecao(txt):
         exigir(fixo>=preparo and auto>=preparo+reserva,'Tempo do preparo')
         lotes = 1024//int(campos[2])
         trocas = sum((i in ativos)!=(i-1 in ativos) for i in range(1,lotes+1))
-        esperado = [n,len(ativos),trocas,sum(ativos),soma,2048,int(bool(ativos)),1+int(nome=='colisao_64')]
+        esperado = [n,len(ativos),trocas,sum(ativos),soma,2048,int(bool(ativos)),1+int(not tripla and nome=='colisao_64')]
         exigir(dados[4:]==esperado,'Decisão ou ordenação em '+nome)
         resumo[nome] = dados
     exigir(next(linhas,None)=='selecao_validacao OK | 92160 IDs por metodo | 1152 lotes','Validação')
@@ -44,14 +46,14 @@ def verificar_selecao(txt):
     return resumo
 
 
-def testar(txt):
-    print(verificar_selecao(txt))
+def testar(txt, *, tripla=False):
+    print(verificar_selecao(txt,tripla=tripla))
     linha = next(l for l in txt.splitlines() if l.startswith('selecao_us colisao '))
     for j in range(3,15):
         campos = linha.split()
         campos[j] = '-1' if j<5 else str(10**13 if j<7 else int(campos[j])+1)
         try:
-            verificar_selecao(txt.replace(linha,' '.join(campos),1))
+            verificar_selecao(txt.replace(linha,' '.join(campos),1),tripla=tripla)
         except ValueError:
             continue
         raise AssertionError('Alteração não detectada em '+str(j))

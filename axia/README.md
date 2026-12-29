@@ -1,4 +1,4 @@
-# Axia Core 0.21.0-dev
+# Axia Core 0.22.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
@@ -15,6 +15,10 @@ O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primei
 
 <a id="axia-pt"></a>
 
+**[EXP-104 · Core 0.22.0-dev · Quando a repetição engana o seletor L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-pt)**
+
+No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
+
 **[EXP-103 · Core 0.21.0-dev · Quando usar assinaturas L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-pt)**
 
 Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
@@ -26,6 +30,10 @@ Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso c
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**[EXP-104 · Core 0.22.0-dev · When repetition misleads the L1 selector](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-en)**
+
+Across 1,024 queries in the collision test, Axia skipped a map that would have produced zero hits. With four recurring signatures it retained 68 searches in batches of 64 and 19 in single calls. The probe still uses 64 bytes. Other distributions can still trigger costly decisions.
 
 **[EXP-103 · Core 0.21.0-dev · When to use L1 signatures](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-en)**
 
@@ -39,6 +47,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-104 · Core 0.22.0-dev · 重复信号何时会误导 L1 选择器](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-zh)**
+
+在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
+
 **[EXP-103 · Core 0.21.0-dev · 何时使用 L1 签名](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-zh)**
 
 两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
@@ -50,6 +62,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-104 · Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-ja)**
+
+1,024 件の衝突テストで、ヒットが一度もない写像の構築を回避しました。4 種のシグネチャが繰り返される場合、探索は 64 件ずつで 68 回、個別呼び出しで 19 回を維持しました。検査領域は従来どおり 64 バイトです。別の分布では高コストの判断が残ります。
 
 **[EXP-103 · Core 0.21.0-dev · L1 シグネチャを使う条件](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-ja)**
 

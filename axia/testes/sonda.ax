@@ -1,0 +1,58 @@
+fn ponto_sonda(x: Inteiro,y: Inteiro,z: Inteiro) -> Lista[Inteiro] {
+    let v=[x,y,z];
+    para j em intervalo(3,32) { lista_adicionar(v,0); }
+    retorne v;
+}
+fn conferir_sonda(qs: Lista[Lista[Inteiro]], base: Lista[Lista[Inteiro]], h: SeletorL1) {
+    let k=lista_tamanho(base);
+    let ids=intervalo(0,k*lista_tamanho(qs));
+    topk_l1_lote_em(qs,h,k,ids,intervalo(0,trabalho_l1(k)));
+    para j em intervalo(0,lista_tamanho(qs)) {
+        let ref=referencia_l1_bruta(lista_obter(qs,j),base,k);
+        para z em intervalo(0,k) {
+            afirmar(lista_obter(ids,k*j+z)==lista_obter(ref,z),"rank");
+        }
+    }
+}
+fn principais() {
+    let c=atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let origem=ponto_sonda(0,0,0);
+    let x=ponto_sonda(1000,0,0);
+    let y=ponto_sonda(0,1000,0);
+    let z=ponto_sonda(0,0,1000);
+    let base=[origem,y,x];
+    let plano=preparar_plano_l1(c.preparar_indice_l1(base),base,3,16);
+    // A soma ponderada com coeficiente 31 era constante.
+    para corte em intervalo(1,8) {
+        let h=preparar_seletor_l1(plano);
+        para lote em intervalo(0,2) {
+            let a: Lista[Lista[Inteiro]]=[];
+            let b: Lista[Lista[Inteiro]]=[];
+            para j em intervalo(0,8) {
+                let i=j+lote*8;
+                let q=ponto_sonda(31*i,31-i,0);
+                se j<corte { lista_adicionar(a,q); } senao { lista_adicionar(b,q); }
+            }
+            conferir_sonda(a,base,h);
+            conferir_sonda(b,base,h);
+            afirmar(lista_obter(perfil_seletor_l1(h),2)==0,"split");
+        }
+        // Um veto nao suprime a proxima janela.
+        let iguais=[x,x,x,x,x,x,x,x];
+        conferir_sonda(iguais,base,h);
+        conferir_sonda(iguais,base,h);
+        afirmar(lista_obter(perfil_seletor_l1(h),3)==1,"restart");
+    }
+    // So a linha interna 3 distingue z. Uma falsa previsao ainda e possivel.
+    let oculta=[origem,x,y,z,ponto_sonda(1000,1000,0)];
+    let outro=preparar_seletor_l1(preparar_plano_l1(c.preparar_indice_l1(oculta),oculta,5,12));
+    para lote em intervalo(0,8) {
+        let qs: Lista[Lista[Inteiro]]=[];
+        para j em intervalo(0,8) { lista_adicionar(qs,ponto_sonda(0,0,lote*8+j)); }
+        conferir_sonda(qs,oculta,outro);
+        let p=perfil_seletor_l1(outro);
+        se lote==1 { afirmar(p==[1888,1,0,1,8,3,2],"pause"); }
+        se lote>1 { afirmar(lista_obter(p,3)==0 && lista_obter(p,6)==2,"rotate"); }
+    }
+    imprimir("AXIA-OK");
+}

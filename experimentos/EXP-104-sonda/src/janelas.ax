@@ -1,0 +1,39 @@
+// Uma palavra de crescimento restrito por particao das oito posicoes.
+// Todas as consultas variam apenas na coordenada da segunda linha interna.
+fn enumerar(v: Lista[Inteiro], classes: Inteiro, d: PlanoL1, pontos: Lista[Lista[Inteiro]]) -> Inteiro {
+    se lista_tamanho(v)<8 {
+        mut total = 0;
+        para i em intervalo(0,classes+1) {
+            mut n = classes;
+            se i==classes { n = n+1; }
+            total = total+enumerar(v+[i],n,d,pontos);
+        }
+        retorne total;
+    }
+    let h = preparar_seletor_l1(d);
+    let qs: Lista[Lista[Inteiro]] = [];
+    mut massa = 0;
+    mut codigo = 0;
+    para i em v {
+        codigo = 8*codigo+i;
+        lista_adicionar(qs,lista_obter(pontos,i));
+        para j em v { se i==j { massa = massa+1; } }
+    }
+    let ids = intervalo(0,32);
+    let area = intervalo(0,trabalho_l1(4));
+    let buscas = topk_l1_lote_em(qs,h,4,ids,area);
+    afirmar(buscas>=classes && buscas<=8,"primeira janela");
+    let voto = lista_obter(perfil_seletor_l1(h),2);
+    afirmar((voto==1)==(classes<=4),"limiar");
+    imprimir(codigo,classes,massa,voto);
+    retorne 1;
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let zeros = intervalo(0,29);
+    let base = [[0,0,0]+zeros,[10,0,0]+zeros,[0,9999999,0]+zeros,[0,0,10]+zeros];
+    let plano = preparar_plano_l1(c.preparar_indice_l1(base),base,4,2);
+    let pontos: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,8) { lista_adicionar(pontos,[0,(i/2)*262144+i%2,0]+zeros); }
+    afirmar(enumerar([0],1,plano,pontos)==4140,"Bell(8)");
+}

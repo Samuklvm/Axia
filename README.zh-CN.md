@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.21.0-dev · 何时使用 L1 签名**
+**Axia Core 0.22.0-dev · 重复信号何时会误导 L1 选择器**
 
-[EXP-103](experimentos/EXP-103-selecao/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-103-selecao/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-104](experimentos/EXP-104-sonda/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-104-sonda/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
+
+**Axia Core 0.21.0-dev · 何时使用 L1 签名** · [EXP-103](experimentos/EXP-103-selecao/README.md#axia-zh)
 
 两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
 
