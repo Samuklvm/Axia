@@ -92,6 +92,25 @@ fn __inserir_l1(ids: Inteiro, d: Inteiro, k: Inteiro, i: Inteiro, valor: Inteiro
 }
 fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p))%2; }
 
+// Detectar desordem sem alterar os IDs. A insercao SIMD e barata se
+// quase nao ha deslocamentos. Nove pontos crescentes nao provam ordem:
+// podem somente escolher a insercao, que continua examinando cada ID.
+fn __preferir_insercao_l1(q: Inteiro, p: Inteiro) -> Booleano {
+    let n = __ld(p);
+    let x = __ld(p+16);
+    // Mesmo com uma previsao ruim, limitar a menos de 2^27 deslocamentos.
+    se n>16384 { retorne falso; }
+    mut anterior = -1;
+    para j em intervalo(0,9) {
+        let id = j*(n-1)/8;
+        let grupo = __u32(p+24+4*id);
+        let d = __distancia32(q,x+128*grupo);
+        se d<anterior { retorne falso; }
+        anterior = d;
+    }
+    retorne verdadeiro;
+}
+
 // Ordem completa. Cada chave tem a distancia nos cinco bytes superiores
 // e o ID nos tres inferiores (distancia < 2^37, ID < 2^20).
 // O Core gera apenas alvos little-endian. Na saida bastam os IDs.
@@ -179,8 +198,10 @@ fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: I
     se n>=33 { q = p+24+n*8-128; }
     let fora = __compactar_i32x32(original,q);
     se k==n && n>=256 {
-        __ordenar_tudo_l1(q,p,plano,ids,dist);
-        retorne 0;
+        se fora!=0 || __u32(p+24+4*n)>=2 || !__preferir_insercao_l1(q,p) {
+            __ordenar_tudo_l1(q,p,plano,ids,dist);
+            retorne 0;
+        }
     }
     // A primeira ocorrencia dos grupos segue a ordem de criacao.
     // Um limite parcial que ja perde continua perdendo nas repeticoes,

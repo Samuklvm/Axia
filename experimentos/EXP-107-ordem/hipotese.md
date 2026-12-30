@@ -5,3 +5,7 @@ Para k = n e n ≥ 256, a inserção direta pode deslocar n(n−1)/2 pares de di
 O programa mede a consulta em lote com o índice preparado, uma consulta por chamada. As ordens são crescente, inversa, permutada, permutada com empates e quase ordenada. Descartar apenas o aquecimento de cada processo. Comparar as medianas dos quatro processos por versão, usando três consultas medidas por processo e a mediana de cada processo. Executar na ordem ABBABAAB.
 
 O piloto funcional já verificou 208.468 IDs. Repetir a comparação com o binário final antes de interpretar os tempos. O algoritmo usa a representação inteira das distâncias e não estabelece um novo limite de ordenação por comparação.
+
+## Revisão após o primeiro ensaio de tempo
+
+Na primeira versão, o perfil quase ordenado de 4.096 linhas chegou a 8,42 vezes o tempo de referência no Windows x64. Preservamos essa medição. A revisão verifica nove distâncias sobre a base antes de decidir e acrescenta um sexto controle, uma escada de blocos invertidos que engana a amostra. Para n = 4.096, testar se a regressão nas entradas ordenadas e quase ordenadas fica abaixo de 20% nas duas máquinas x64. Manter os limites da hipótese original sobre permutações e correção.

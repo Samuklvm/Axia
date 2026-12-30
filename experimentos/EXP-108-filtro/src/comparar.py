@@ -8,10 +8,10 @@ from arranque import NOVOS, Comparacao, experimento, extrair, exigir, imprimir
 
 BASE = '8fbc5059b073394faa3b4f01da023f1ff2fed319'
 ATUAIS = {
-    'linux-arm64': '66f8d328e1c0a3bf6b32a911b404a2353c72b3869ba7c198b1e7355989464cc9',
-    'linux-x64': '2c9e2e2983b8f829a3d9f3723f256b2bb4592678c8bf8b0b8bd39246acc0b782',
-    'windows-arm64': '16587fda2fbb680bcace93f17bc42fe9183574f54c27fbc1d9479f82d8e7aa6c',
-    'windows-x64': 'c66baf50a1bd482a46fbe89d65d39f1469deb40ec7a7d747582ae0bb7c85aef3',
+    'linux-arm64': 'cd75df8a4713d998d1c3b5019d97286ee5afa8937ed212f6d011aade5e27ef66',
+    'linux-x64': '65ee73715cba38609d702cedcd82942fd14a7b06f42948eb5b7b778e8f63c174',
+    'windows-arm64': '9e3a45907c8390c2a96cefa886ded5b520e1b2c06ea724c03f0605e382a9abf6',
+    'windows-x64': '36f677b333665b7ed647500703d31e2e6e9ee26446ca978ea69b944655d787b4',
 }
 PARES = {alvo: dict(A=NOVOS[alvo], B=atual) for alvo, atual in ATUAIS.items()}
 PERFIS = ('q16', 'distintas', 'ruido', 'colisao', 'varios')

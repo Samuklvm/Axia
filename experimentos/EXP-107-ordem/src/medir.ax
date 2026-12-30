@@ -9,6 +9,8 @@ fn valor(i: Inteiro, n: Inteiro, caso: Texto) -> Inteiro {
     se caso=="permutada" { retorne (i*733+17)%n; }
     se caso=="empates" { retorne (i*733+17)%(n/4); }
     se caso=="quase" && i<2 { retorne 1-i; }
+    // Cada bloco esta invertido. Os nove pontos isolados ainda crescem.
+    se caso=="escada" { retorne (i/16)*16+15-i%16; }
     retorne i;
 }
 fn medir(c: CortexQ16, n: Inteiro, caso: Texto) {
@@ -42,7 +44,7 @@ fn medir(c: CortexQ16, n: Inteiro, caso: Texto) {
 fn principais() {
     let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
     para n em [256,4096] {
-        para caso em ["ordenada","inversa","permutada","empates","quase"] {
+        para caso em ["ordenada","inversa","permutada","empates","quase","escada"] {
             medir(c,n,caso);
         }
     }

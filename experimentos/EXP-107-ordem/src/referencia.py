@@ -95,6 +95,15 @@ fn principais() {
     let via = plano_l1(p);
     afirmar((via==0 && u<n) || (via==1 && u==n),"via inicial");
     afirmar(unicos_indice_l1(p)==u && bytes_indice_l1(p)==24+16*n+128*u,"metadados");
+    se n>=16384 {
+        para i em intervalo(0,2) {
+            let ids = c.topk_l1_preparado(lista_obter(qs,i),p,n);
+            afirmar(lista_tamanho(ids)==n,"tamanho grande");
+            conferir(ids,0,lista_obter(refs,i),n,"limite da amostra");
+        }
+        imprimir("AXIA-LIMITE",2*n);
+        retorne;
+    }
     let lote = [lista_obter(qs,0),lista_obter(qs,1),lista_obter(qs,2),lista_obter(qs,0)];
     let ids = intervalo(0,4*n);
     let area = intervalo(0,trabalho_l1(n));
@@ -157,6 +166,13 @@ def executar(axia):
                 raise RuntimeError(f"{nome}, n={n}, retorno={r.returncode}, {r.stdout!r} {r.stderr!r}")
             total += esperado
             bases += 1
+        for n in (16384, 16385):
+            linha = [(i,) * 32 for i in range(n)]
+            gravar(tmp / "caso.bin", linha, [linha[0], linha[-1]] * 2)
+            r = subprocess.run([exe], cwd=tmp, capture_output=True, timeout=60)
+            if r.returncode or r.stdout.split() != [b"AXIA-LIMITE", str(2*n).encode()]:
+                raise RuntimeError(f"limite, n={n}, retorno={r.returncode}, {r.stdout!r} {r.stderr!r}")
+    print("AXIA-OK | 2 bases adicionais | 65538 IDs | n=16384,16385")
     print(f"AXIA-OK | {bases} bases | {total} IDs | 2 vias | k=7,n-1,n")
 
 

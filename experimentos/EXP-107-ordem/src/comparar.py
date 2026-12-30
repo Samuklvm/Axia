@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ORDEM = 'ABBABAAB'
-CASOS = ('ordenada', 'inversa', 'permutada', 'empates', 'quase')
+CASOS = ('ordenada', 'inversa', 'permutada', 'empates', 'quase', 'escada')
 RAIZ = Path(__file__).resolve().parents[3]
 
 
