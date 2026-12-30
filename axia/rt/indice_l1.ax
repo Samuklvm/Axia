@@ -92,6 +92,80 @@ fn __inserir_l1(ids: Inteiro, d: Inteiro, k: Inteiro, i: Inteiro, valor: Inteiro
 }
 fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p))%2; }
 
+// Ordem completa. Cada chave tem a distancia nos cinco bytes superiores
+// e o ID nos tres inferiores (distancia < 2^37, ID < 2^20).
+// O Core gera apenas alvos little-endian. Na saida bastam os IDs.
+fn __ordenar_tudo_l1(q: Inteiro, p: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) {
+    let n = __ld(p);
+    let u = __ld(p+8);
+    let x = __ld(p+16);
+    // Duas tabelas livres de n u32. Guardar primeiro as distancias por
+    // grupo e so depois reusar as 256 primeiras palavras como contadores.
+    let tab = p+24+8*n;
+    se plano==0 {
+        para j em intervalo(0,u) { __st(tab+8*j,__distancia32(q,x+128*j)); }
+    }
+    mut anterior = 0;
+    mut ordenada = verdadeiro;
+    mut reversa = verdadeiro;
+    mut maior = 0;
+    para i em intervalo(0,n) {
+        mut j = i;
+        se u!=n { j = __u32(p+24+4*i); }
+        mut d = 0;
+        se plano==0 { d = __ld(tab+8*j); }
+        senao { d = __distancia32(q,x+128*j); }
+        __st(ids+8*i,d*16777216+i);
+        se d>maior { maior = d; }
+        se d<anterior { ordenada = falso; }
+        se i>0 && d>=anterior { reversa = falso; }
+        anterior = d;
+    }
+    // Preservar IDs crescentes em todos os empates, inclusive os da rampa.
+    se ordenada || reversa {
+        para i em intervalo(0,n) {
+            mut id = i;
+            se reversa { id = n-1-i; }
+            __st(ids+8*i,id);
+        }
+        retorne;
+    }
+    mut origem = ids;
+    mut destino = dist;
+    mut pos = 3;
+    enquanto maior>0 {
+        para j em intervalo(0,256) { __st(tab+8*j,0); }
+        para i em intervalo(0,n) {
+            let b = tab+8*__byte(origem+8*i+pos);
+            __st(b,__ld(b)+1);
+        }
+        // Um byte constante nao altera a ordem.
+        se __ld(tab+8*__byte(origem+pos))!=n {
+            mut inicio = 0;
+            para j em intervalo(0,256) {
+                let b = tab+8*j;
+                let qtd = __ld(b);
+                __st(b,inicio);
+                inicio = inicio+qtd;
+            }
+            para i em intervalo(0,n) {
+                let chave = origem+8*i;
+                let b = tab+8*__byte(chave+pos);
+                let j = __ld(b);
+                __st(destino+8*j,__ld(chave));
+                __st(b,j+1);
+            }
+            let troca = origem;
+            origem = destino;
+            destino = troca;
+        }
+        pos = pos+1;
+        maior = maior/256;
+    }
+    para i em intervalo(0,n) { __st(ids+8*i,__ld(origem+8*i)%16777216); }
+}
+
+
 // A lista ordenada e reconstruida a cada consulta. Ate preencher k,
 // inserir mesmo em empate. Depois disso, o ID corrente perde os empates.
 fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: Inteiro, dist: Inteiro) -> Inteiro {
@@ -104,6 +178,10 @@ fn __buscar_l1(original: Inteiro, p: Inteiro, k: Inteiro, plano: Inteiro, ids: I
     mut q = dist+k*8;
     se n>=33 { q = p+24+n*8-128; }
     let fora = __compactar_i32x32(original,q);
+    se k==n && n>=256 {
+        __ordenar_tudo_l1(q,p,plano,ids,dist);
+        retorne 0;
+    }
     // A primeira ocorrencia dos grupos segue a ordem de criacao.
     // Um limite parcial que ja perde continua perdendo nas repeticoes,
     // pois o corte nunca aumenta e todos os IDs posteriores sao maiores.

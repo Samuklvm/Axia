@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.23.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.24.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.23.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.24.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -279,6 +279,10 @@ jobs:
           $classes = @(& "$dir/janelas.exe" | & $py -B experimentos/EXP-104-sonda/src/janelas.py)
           $expectedClasses = Get-Content 'experimentos/EXP-104-sonda/resultados/run_01/janelas.txt'
           if ($LASTEXITCODE -ne 0 -or ($classes -join ',') -cne ($expectedClasses -join ',')) { throw 'Partições divergentes' }
+          & $py -B experimentos/EXP-107-ordem/src/referencia.py "axia/bin/$target/axia$suffix"
+          if ($LASTEXITCODE -ne 0) { throw 'Ordem completa divergente' }
+          & $py -B experimentos/EXP-108-filtro/src/referencia_filtro.py "axia/bin/$target/axia$suffix"
+          if ($LASTEXITCODE -ne 0) { throw 'Passo, limites ou IDs divergentes' }
           & $py -B experimentos/EXP-105-arranque/src/diferencial.py "axia/bin/$target/axia$suffix"
           if ($LASTEXITCODE -ne 0) { throw 'Geometria ou IDs divergentes' }
           & "$dir/trilha.exe" | & $py -B experimentos/EXP-105-arranque/src/arranque.py --atual
@@ -318,7 +322,14 @@ jobs:
           path: referencia-022
           sparse-checkout: axia/bin
           persist-credentials: false
-      - name: Comparar lotes e grades com a versão anterior
+      - name: Obter a referência 0.23 do experimento
+        uses: actions/checkout@v4
+        with:
+          ref: 8fbc5059b073394faa3b4f01da023f1ff2fed319
+          path: referencia-023
+          sparse-checkout: axia/bin
+          persist-credentials: false
+      - name: Comparar lotes, grades, ordenação e preparo do filtro
         shell: pwsh
         env:
           PYTHONUTF8: "1"
@@ -337,16 +348,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Compilação do controle 0.22' }
           & "$env:RUNNER_TEMP/base105.exe" | & $py -B experimentos/EXP-105-arranque/src/arranque.py --anterior
           if ($LASTEXITCODE -ne 0) { throw 'Trilha do seletor 0.22 divergente' }
-          & $py -B experimentos/EXP-105-arranque/src/arranque.py "referencia-022/$bench" $bench "$env:RUNNER_TEMP/exp105"
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-105' }
+          $ax = "axia/bin/$target/axia$suffix"
+          & $py -B experimentos/EXP-107-ordem/src/comparar.py $base "referencia-023/$ax" $ax "$env:RUNNER_TEMP/exp107"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-107' }
+          & $py -B experimentos/EXP-108-filtro/src/comparar.py "referencia-023/$bench" $bench "$env:RUNNER_TEMP/exp108"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-108' }
 
-      - name: Preservar oito execuções e metadados do EXP-105
+      - name: Preservar amostras e metadados dos EXP-107 e EXP-108
         uses: actions/upload-artifact@v4
         with:
-          name: exp105-${{ matrix.os }}
+          name: exp107-108-${{ matrix.os }}
           path: |
-            ${{ runner.temp }}/exp105/??_?.txt
-            ${{ runner.temp }}/exp105/metadados.json
+            ${{ runner.temp }}/exp107/
+            ${{ runner.temp }}/exp108/??_?.txt
+            ${{ runner.temp }}/exp108/metadados.json
           if-no-files-found: error
 
   paridade:

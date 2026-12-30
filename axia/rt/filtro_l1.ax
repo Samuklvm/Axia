@@ -29,48 +29,124 @@ fn __preparar_filtro_l1(p: Inteiro) -> Inteiro {
         __st(curto+24,32);
         retorne curto;
     }
-    // Extremos de linhas distintas. Um unico vetor excepcional nao
-    // precisa consumir quase toda a faixa de 256 niveis.
+    let u = __ld(p+8);
+    let bytes = 64+32*n;
+    let f = __alocar(bytes);
+    // O fluxo de codigos ainda vazio comporta duas linhas de referencia
+    // (256 bytes, n>=16). Nao reservar memoria alem da original.
+    let baixo = f+64;
+    let alto = f+192;
+    mut proxima = 8;
+    mut largura = -1;
+    mut falhas = 0;
     mut minimo = 67108864;
     mut maximo = -67108865;
     mut segundo = minimo;
     mut penultimo = maximo;
-    para i em intervalo(0,__ld(p+8)) {
+    mut menor = -1;
+    mut maior = -1;
+    para i em intervalo(0,u) {
         let v = dados+128*i;
-        mut lo = __s32(v);
-        mut hi = lo;
-        para j em intervalo(1,32) {
-            let x = __s32(v+4*j);
-            se x<lo { lo = x; }
-            se x>hi { hi = x; }
+        se i==proxima && u-i>=16 && segundo<=penultimo {
+            para j em intervalo(0,32) {
+                __w32(baixo+4*j,segundo);
+                __w32(alto+4*j,penultimo);
+            }
+            largura = 32*(penultimo-segundo);
+            falhas = 0;
         }
-        se lo<minimo { segundo = minimo; minimo = lo; }
-        senao se lo<segundo { segundo = lo; }
-        se hi>maximo { penultimo = maximo; maximo = hi; }
-        senao se hi>penultimo { penultimo = hi; }
+        // |x-A|+|x-B| >= B-A. Igualdade na soma certifica TODOS os
+        // eixos no intervalo. Segundo so desce e penultimo so sobe, logo
+        // uma caixa antiga ainda permite pular linhas sem mudar extremos.
+        mut medir = verdadeiro;
+        se largura>=0 {
+            se __distancia32(v,baixo)+__distancia32(v,alto)==largura {
+                medir = falso;
+            } senao {
+                falhas = falhas+1;
+                se falhas==4 {
+                    largura = -1;
+                    proxima = 2*(i+1);
+                }
+            }
+        }
+        se medir {
+            mut lo = __s32(v);
+            mut hi = lo;
+            para j em intervalo(1,32) {
+                let x = __s32(v+4*j);
+                se x<lo { lo = x; }
+                senao se x>hi { hi = x; }
+            }
+            se lo<minimo { segundo = minimo; minimo = lo; menor = i; }
+            senao se lo<segundo { segundo = lo; }
+            se hi>maximo { penultimo = maximo; maximo = hi; maior = i; }
+            senao se hi>penultimo { penultimo = hi; }
+        }
     }
-    let aparar = __ld(p+8)>=16 && maximo-minimo+1>4*(penultimo-segundo+1);
+    let aparar = u>=16 && maximo-minimo+1>4*(penultimo-segundo+1);
     se aparar { minimo = segundo; maximo = penultimo; }
+    senao { menor = -1; maior = -1; }
     let passo = (maximo-minimo)/256+1;
-    let bytes = 64+32*n;
-    let f = __alocar(bytes);
     __st(f,p);
     __st(f+8,passo);
     __st(f+16,minimo);
     __st(f+24,bytes);
-    // Fluxo contiguo na ordem original inclusive com grupos repetidos.
-    para i em intervalo(0,n) {
-        let v = dados+128*__u32(p+24+4*i);
-        let dest = f+64+32*i;
-        se aparar {
+    // d = x-minimo, 0<=d<256*passo fora das duas linhas extremas.
+    // m = teto(2^48/passo). O erro d*m/2^48 - d/passo e menor que
+    // 2^-21 < 1/passo, pois d<2^27 e 1<=passo<=2^19. Logo a parte
+    // inteira continua exata. Como o quociente e <=255, d*m<2^56.
+    // Os quatro destinos temporarios cabem na futura consulta. O byte
+    // de indice 6 contem os bits 48..55 nos alvos little-endian da Axia.
+    let m = 281474976710655/passo+1;
+    let tmp = f+32;
+    mut v = dados;
+    mut dest = f+64;
+    para i em intervalo(0,u) {
+        let fim = v+128;
+        se i==menor || i==maior {
+            // Somente estas duas linhas podem ultrapassar a faixa aparada.
             para j em intervalo(0,32) {
                 mut c = (__s32(v+4*j)-minimo)/passo;
                 se c<0 { c = 0; }
                 se c>255 { c = 255; }
                 __put(dest+j,c);
             }
+            v = fim;
+            dest = dest+32;
+        } senao se passo==1 {
+            enquanto v<fim {
+                __put(dest,__s32(v)-minimo);
+                __put(dest+1,__s32(v+4)-minimo);
+                __put(dest+2,__s32(v+8)-minimo);
+                __put(dest+3,__s32(v+12)-minimo);
+                v = v+16;
+                dest = dest+4;
+            }
         } senao {
-            para j em intervalo(0,32) { __put(dest+j,(__s32(v+4*j)-minimo)/passo); }
+            enquanto v<fim {
+                __st(tmp,(__s32(v)-minimo)*m);
+                __st(tmp+8,(__s32(v+4)-minimo)*m);
+                __st(tmp+16,(__s32(v+8)-minimo)*m);
+                __st(tmp+24,(__s32(v+12)-minimo)*m);
+                __put(dest,__byte(tmp+6));
+                __put(dest+1,__byte(tmp+14));
+                __put(dest+2,__byte(tmp+22));
+                __put(dest+3,__byte(tmp+30));
+                v = v+16;
+                dest = dest+4;
+            }
+        }
+    }
+    para j em intervalo(0,4) { __st(tmp+8*j,0); }
+    // Os grupos seguem a primeira ocorrencia. O grupo de i nunca excede
+    // i. Expandir do fim protege as origens das copias ainda pendentes.
+    se u<n {
+        mut i = n;
+        enquanto i>0 {
+            i = i-1;
+            let grupo = __u32(p+24+4*i);
+            se grupo!=i { __copy(f+64+32*i,f+64+32*grupo,32); }
         }
     }
     se passo>1 && __colapso_l1(f+64,n) { __st(f+8,0); }

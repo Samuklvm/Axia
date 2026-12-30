@@ -202,7 +202,7 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
 
-Se as oito primeiras consultas tiverem pelo menos cinco valores distintos e até quatro triplas, a Axia pode conferir as oito últimas no mesmo lote de 16 a 127 consultas. Só antecipa o uso se todas as triplas da cauda já apareceram na primeira janela. A decisão pode errar sobre o miolo. A resposta ainda exige igualdade da assinatura inteira.
+Em lotes de 16 a 127 consultas, se o primeiro grupo de oito deixar o seletor com um único voto, a Axia confere as oito últimas. Antecipar o reuso exige pelo menos cinco consultas distintas entre as oito primeiras e até quatro triplas. Só antecipa o uso se todas as triplas da cauda já apareceram na primeira janela. A decisão pode errar sobre o miolo. A resposta ainda exige igualdade da assinatura inteira.
 
 **[EXP-104 · Core 0.22.0-dev · Quando a repetição engana o seletor L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-pt)**
 
@@ -232,7 +232,7 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 
 For 1,024 distinct queries with four recurring signatures, the selector cut searches from 68 to 4 in batches of 64. In 61 collision cases, a secondary table cut searches from 55 to 17 per batch using the same workspace. Both reductions depend on the data.
 
-In batches of 16 to 127, Axia may check the last eight queries when the first eight contain at least five distinct queries and at most four triples. Early reuse requires every tail triple to occur in the first window. The middle can still mislead the selector. Returning IDs requires an exact match of the full signature.
+In batches of 16 to 127, Axia checks the last eight queries only if the first window leaves the selector with one vote. Early reuse requires at least five distinct queries and at most four triples in the first eight. Early reuse requires every tail triple to occur in the first window. The middle can still mislead the selector. Returning IDs requires an exact match of the full signature.
 
 **[EXP-104 · Core 0.22.0-dev · When repetition misleads the L1 selector](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-en)**
 
@@ -262,7 +262,7 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
 
-对于 16 至 127 条查询的批次，若前八条中至少有五个不同查询，且三元组不超过四种，Axia 会检查最后八条。仅当尾部所有三元组都在首窗口出现过时，才会提前启用复用。中间部分可能导致误判。返回结果仍需完整签名精确匹配。
+对于 16 至 127 条查询的批次，只有首窗口投票后恰好累计一票，Axia 才检查最后八条。提前复用要求前八条中至少有五个不同查询，三元组不超过四种，且尾部所有三元组均在首窗口中出现。中间部分可能导致误判。返回结果仍需完整签名精确匹配。
 
 **[EXP-104 · Core 0.22.0-dev · 重复信号何时会误导 L1 选择器](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-zh)**
 
@@ -292,7 +292,7 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 4 種類のシグネチャが繰り返される 1,024 件の異なるクエリを 64 件ずつ処理すると、検索回数は 68 回から 4 回に減りました。衝突が起きる 61 ケースでは、作業領域を増やさずに予備表でバッチあたりの検索を 55 回から 17 回に減らしました。効果はデータに依存します。
 
-16～127 件のバッチで先頭 8 件に異なるクエリが 5 件以上あり、三つ組が 4 種類以下なら、末尾 8 件も確認します。末尾の三つ組がすべて先頭に現れる場合だけ早期に再利用を始めます。中央のデータによっては予測が外れます。ID を返すにはシグネチャ全体の一致が必要です。
+16～127 件のバッチでは、先頭の窓を判定した後に累計が 1 票の場合に限り、末尾 8 件を確認します。早期の再利用には先頭 8 件の異なるクエリが 5 件以上、三つ組が 4 種類以下で、末尾の三つ組がすべて先頭に現れることが必要です。中央のデータによっては予測が外れます。ID を返すにはシグネチャ全体の一致が必要です。
 
 **[EXP-104 · Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-ja)**
 
