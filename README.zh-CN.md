@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.22.0-dev · 重复信号何时会误导 L1 选择器**
+**Axia Core 0.23.0-dev · 从首批查询开始复用结果**
 
-[EXP-104](experimentos/EXP-104-sonda/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-104-sonda/conclusao.md#axia-zh) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-105](experimentos/EXP-105-arranque/README.md#axia-zh) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
+
+**Axia Core 0.22.0-dev · 重复信号何时会误导 L1 选择器** · [EXP-104](experimentos/EXP-104-sonda/README.md#axia-zh)
 
 在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
 

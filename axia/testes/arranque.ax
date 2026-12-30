@@ -1,0 +1,55 @@
+// x+y e constante dentro da caixa. Variar uma unica soma na ultima
+// posicao deve impedir a confirmacao, mesmo havendo menos de 4 triplas.
+fn conferir_arranque(plano: PlanoL1, base: Lista[Lista[Inteiro]], n: Inteiro, caso: Inteiro) {
+    let h = preparar_seletor_l1(plano);
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,n) {
+        mut x = i;
+        se caso==1 { x = i%4; }
+        mut soma = 256;
+        se caso==2 && i==n-1 { soma = 257; }
+        se caso==3 && i>=8 && i<n-8 { soma = 256+i; }
+        lista_adicionar(qs,[x,soma-x]+intervalo(0,30));
+    }
+    let ids = intervalo(0,2*n);
+    let area = intervalo(0,trabalho_l1(2));
+    let buscas = topk_l1_lote_em(qs,h,2,ids,area);
+    let p = perfil_seletor_l1(h);
+    para j em intervalo(0,n) {
+        let ref = referencia_l1_bruta(lista_obter(qs,j),base,2);
+        para z em intervalo(0,2) {
+            afirmar(lista_obter(ids,2*j+z)==lista_obter(ref,z),"ordem");
+        }
+    }
+    se caso==0 && n>=16 {
+        afirmar(buscas==1 && p==[1792,1,2,1,1,0,1],"arranque");
+        afirmar(topk_l1_lote_em(qs,h,2,ids,area)==0,"cache quente");
+    } senao se caso==3 {
+        // O miolo de um lote de 96 engana a previsao. As duas pontas
+        // repetem uma chave. A pausa protege as proximas tres chamadas.
+        afirmar(buscas==82 && p==[1792,1,0,1,82,3,1],"miolo");
+        para i em intervalo(0,3) {
+            afirmar(topk_l1_lote_em(qs,h,2,ids,area)==n,"pausa");
+            afirmar(lista_obter(perfil_seletor_l1(h),5)==2-i,"duracao");
+        }
+    } senao {
+        afirmar(lista_obter(p,1)==0 && lista_obter(p,2)==1,"sem antecipacao");
+        se caso==1 { afirmar(buscas==4,"plano simples"); }
+        senao { afirmar(buscas==n,"sem reuso"); }
+    }
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let base = [[0,0]+intervalo(0,30),[256,256]+intervalo(0,30)];
+    let d = preparar_plano_l1(c.preparar_indice_l1(base),base,2,8);
+    para n em [8,15,16,17,64,127,128,129] {
+        conferir_arranque(d,base,n,0);
+        se n>=16 && n<128 {
+            conferir_arranque(d,base,n,1);
+            conferir_arranque(d,base,n,2);
+        }
+    }
+    conferir_arranque(d,base,96,3);
+    imprimir("AXIA-OK");
+}

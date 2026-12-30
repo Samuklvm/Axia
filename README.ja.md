@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき**
+**Axia Core 0.23.0-dev · 最初のバッチから検索結果を再利用**
 
-[EXP-104](experimentos/EXP-104-sonda/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-104-sonda/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-105](experimentos/EXP-105-arranque/README.md#axia-ja) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+4 種類のシグネチャが繰り返される 1,024 件の異なるクエリを 64 件ずつ処理すると、検索回数は 68 回から 4 回に減りました。衝突が起きる 61 ケースでは、作業領域を増やさずに予備表でバッチあたりの検索を 55 回から 17 回に減らしました。効果はデータに依存します。
+
+**Axia Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき** · [EXP-104](experimentos/EXP-104-sonda/README.md#axia-ja)
 
 1,024 件の衝突テストで、ヒットが一度もない写像の構築を回避しました。4 種のシグネチャが繰り返される場合、探索は 64 件ずつで 68 回、個別呼び出しで 19 回を維持しました。検査領域は従来どおり 64 バイトです。別の分布では高コストの判断が残ります。
 

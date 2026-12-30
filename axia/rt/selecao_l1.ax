@@ -52,9 +52,10 @@ fn __inserir_tripla_l1(h: Inteiro, q: Inteiro, distintos: Inteiro) -> Inteiro {
 
 // A quinta tripla distinta veta a janela mesmo se as demais se repetirem.
 // Ainda contamos as oito posicoes para preservar a fase entre chamadas.
-fn __votar_l1(h: Inteiro, qs: Inteiro, pos: Inteiro, n: Inteiro) {
+fn __votar_l1(h: Inteiro, qs: Inteiro, pos: Inteiro, n: Inteiro) -> Inteiro {
     mut usados = __ld(h+136);
     mut distintos = __ld(h+208);
+    mut ultima = 0;
     para i em intervalo(pos,pos+n) {
         se distintos<5 {
             let q = __ld(__ld(__ld(qs+16)+8*i)+16);
@@ -62,6 +63,7 @@ fn __votar_l1(h: Inteiro, qs: Inteiro, pos: Inteiro, n: Inteiro) {
         }
         usados = usados+1;
         se usados==8 {
+            ultima = distintos;
             mut votos = 0;
             se distintos<=4 {
                 votos = __ld(h+104)+1;
@@ -74,6 +76,30 @@ fn __votar_l1(h: Inteiro, qs: Inteiro, pos: Inteiro, n: Inteiro) {
     }
     __st(h+136,usados);
     __st(h+208,distintos);
+    retorne ultima;
+}
+
+// Duas pontas disjuntas. Exigir que a cauda inteira caiba nas triplas
+// da cabeca e que a cabeca tenha mais consultas que vagas. Quando ha
+// poucas consultas distintas, o plano ja consegue reutiliza-las no lote.
+fn __confirmar_arranque_l1(h: Inteiro, qs: Inteiro, distintas: Inteiro) -> Booleano {
+    let dados = __ld(qs+16);
+    let n = __ld(qs);
+    para i em intervalo(n-8,n) {
+        let q = __ld(__ld(dados+8*i)+16);
+        se __inserir_tripla_l1(h,q,distintas)!=distintas { retorne falso; }
+    }
+    mut unicas = 0;
+    para i em intervalo(0,8) {
+        let q = __ld(__ld(dados+8*i)+16);
+        mut j = 0;
+        enquanto j<i && __same(q,__ld(__ld(dados+8*j)+16),256)==0 { j = j+1; }
+        se j==i {
+            unicas = unicas+1;
+            se unicas>4 { retorne verdadeiro; }
+        }
+    }
+    retorne falso;
 }
 
 fn __selecionar_l1(qs: Inteiro, h: Inteiro) -> Booleano {
@@ -85,8 +111,11 @@ fn __selecionar_l1(qs: Inteiro, h: Inteiro) -> Booleano {
     se n>=8 {
         __st(h+136,0);
         __st(h+208,0);
-        __votar_l1(h,qs,0,8);
+        let distintas = __votar_l1(h,qs,0,8);
         se n>=128 { __votar_l1(h,qs,n-8,8); }
+        senao se n>=16 && __ld(h+104)==1 && __confirmar_arranque_l1(h,qs,distintas) {
+            __st(h+104,2);
+        }
     } senao se __ld(h+104)<2 { __votar_l1(h,qs,0,n); }
     retorne __ld(h+104)==2;
 }
@@ -102,8 +131,7 @@ fn __lote_seletor_l1(qs: Inteiro, h: Inteiro, k: Inteiro, ids: Inteiro, area: In
         let a = __ld(h+88);
         let r = __ld(a);
         se __ld(h+96)==0 {
-            __caixa_l1(r,__ld(__ld(h)+8));
-            __montar_assinaturas_l1(a);
+            __construir_assinaturas_l1(a);
             __st(h+96,1);
         }
         __st(h+112,1);

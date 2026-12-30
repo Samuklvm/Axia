@@ -266,7 +266,8 @@ fn __bruta_l1(consulta: Inteiro, base: Inteiro, k: Inteiro) -> Inteiro {
 }
 
 // Area fornecida pelo chamador. k distancias, 16 inteiros para a consulta
-// em indices pequenos e 64 posicoes da tabela local de reaproveitamento.
+// em indices pequenos e duas tabelas de 64 posicoes u32. Uma lista de
+// ponteiros cabe em 2^30 bytes, logo o indice de uma consulta + 1 cabe em u32.
 fn __trabalho_l1(k: Inteiro) -> Inteiro {
     __validar_k(k,1048576);
     retorne k+80;
@@ -297,6 +298,17 @@ fn __lote_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Int
     retorne __executar_indice_l1(qs,p,k,ids,area,blocos,filtro,adaptativo);
 }
 
+// A escala separa valores em progressao mesmo quando o passo e multiplo de 64.
+// Ler antes de escrever permite trocar ate duas consultas de mesmo residuo.
+fn __reserva_lote_l1(reserva: Inteiro, perguntas: Inteiro, eixo: Inteiro, escala: Inteiro, q: Inteiro, outra: Inteiro, expulsa: Inteiro) -> Inteiro {
+    let vaga = ((__ld(q+eixo)+2147483648)/escala)%64;
+    let destino = ((__ld(outra+eixo)+2147483648)/escala)%64;
+    let anterior = __u32(reserva+4*vaga)-1;
+    __w32(reserva+4*destino,expulsa);
+    se anterior>=0 && __same(__ld(__ld(perguntas+8*anterior)+16),q,256)!=0 { retorne anterior; }
+    retorne -1;
+}
+
 fn __executar_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area: Inteiro, blocos: Inteiro, filtro: Inteiro, adaptativo: Inteiro) -> Inteiro {
     let marca = __cursor();
     let n = __ld(qs);
@@ -311,17 +323,20 @@ fn __executar_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area:
     mut buscas = 0;
     mut sem_corte = 0;
     mut recuos = 0;
+    mut expulsoes = 0;
+    mut eixo = 0;
+    mut escala = 1;
     para i em intervalo(0,n) {
         let q = __ld(__ld(perguntas+8*i)+16);
         let linha = dest+i*passo;
-        // Quatro tentativas limitam o custo inclusive sob colisoes.
+        // A tabela principal conserva as quatro tentativas e a ordem de troca.
         let chave = (__ld(q)+3*__ld(q+56)+5*__ld(q+248)+21474836480)%64;
         mut posicao = chave;
         mut salvo = -1;
         mut vez = 0;
         enquanto vez<4 {
             let slot = (chave+vez)%64;
-            let anterior = __ld(tabela+slot*8)-1;
+            let anterior = __u32(tabela+slot*4)-1;
             se anterior<0 {
                 posicao = slot;
                 vez = 4;
@@ -330,6 +345,25 @@ fn __executar_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area:
                 se __same(origem,q,256)!=0 { salvo = anterior; vez = 4; }
                 senao { vez = vez+1; }
             }
+        }
+        se salvo<0 {
+            let alvo = tabela+4*posicao;
+            let expulsa = __u32(alvo);
+            se expulsa!=0 {
+                expulsoes = expulsoes+1;
+                // Uma expulsao isolada nao justifica escolher outro eixo.
+                se expulsoes>=2 {
+                    let outra = __ld(__ld(perguntas+8*(expulsa-1))+16);
+                    se expulsoes==2 {
+                        // A comparacao integral ja falhou, logo 1 <= escala <= 2^32-1.
+                        enquanto eixo<248 && __ld(q+eixo)==__ld(outra+eixo) { eixo = eixo+8; }
+                        escala = __abs_dif(__ld(q+eixo)-__ld(outra+eixo));
+                    }
+                    salvo = __reserva_lote_l1(tabela+256,perguntas,eixo,escala,q,outra,expulsa);
+                }
+            }
+            // Mesmo no acerto da reserva, avancar como na falta original.
+            __w32(alvo,i+1);
         }
         se salvo>=0 {
             __copy(linha,dest+salvo*passo,passo);
@@ -346,7 +380,6 @@ fn __executar_indice_l1(qs: Inteiro, p: Inteiro, k: Inteiro, ids: Inteiro, area:
                     senao { sem_corte = 0; }
                 }
             } senao { __buscar_l1(q,p,k,plano,linha,dist); }
-            __st(tabela+posicao*8,i+1);
             buscas = buscas+1;
         }
     }

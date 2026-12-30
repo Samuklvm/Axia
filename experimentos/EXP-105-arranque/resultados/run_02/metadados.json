@@ -1,0 +1,48 @@
+{
+  "git_commit": "56ba1c08bf21afccfa3dcaa36e54d5b9ab9cd6dd",
+  "referencia": "6ea7e251a3c2ae1e42610abe4d1698a2b686e865",
+  "timestamp": {
+    "linux-arm64": "2026-12-30T04:00:46.4361001Z",
+    "linux-x64": "2026-12-30T04:00:47.4619602Z",
+    "windows-arm64": "2026-12-30T04:00:44.1612106Z",
+    "windows-x64": "2026-12-30T04:00:44.0351603Z"
+  },
+  "hardware": {
+    "cpu": [
+      "linux-arm64",
+      "linux-x64",
+      "windows-arm64",
+      "windows-x64"
+    ],
+    "gpu": "sem uso",
+    "ram": "sem leitura"
+  },
+  "seeds": [
+    75,
+    2026
+  ],
+  "versoes_bibliotecas": {
+    "core": [
+      "0.22.0-dev",
+      "0.23.0-dev"
+    ]
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "controles": 97
+  },
+  "tempo_execucao_segundos": {
+    "linux-arm64": 307.02,
+    "linux-x64": 152.144,
+    "windows-arm64": 338.858,
+    "windows-x64": 243.502
+  },
+  "escopo_tempo": "Intervalo dos logs de cada job, incluindo preparo, testes e exportação. As medianas dos controles estão em microssegundos no CSV.",
+  "fonte": "https://github.com/Samuklvm/Axia/actions/runs/52675465400",
+  "jobs": {
+    "linux-arm64": 163016596130,
+    "linux-x64": 163016595638,
+    "windows-arm64": 163016595731,
+    "windows-x64": 163016595651
+  }
+}

@@ -21,13 +21,13 @@ CASOS = {
 }
 
 
-def verificar_selecao(txt, *, tripla=False):
+def verificar_selecao(txt, *, tripla=False, casos=CASOS):
     linhas = iter(l.strip() for l in txt.splitlines() if l.startswith(('[selecao_l1]','selecao_')))
     exigir(next(linhas,None)=='[selecao_l1] 1024 vetores | 1024 consultas | k=10 | us','Índice')
     exigir(next(linhas,None)==('selecao_us caso lote plano seletor preparo reserva buscas ativos '
                               'mudancas trilha soma bytes montou testemunha'),'Cabeçalho')
     resumo = {}
-    for nome,(n,ativos,soma) in CASOS.items():
+    for nome,(n,ativos,soma) in casos.items():
         if tripla and nome=='colisao_64':
             ativos = ()
         campos = next(linhas,'').split()
@@ -46,14 +46,14 @@ def verificar_selecao(txt, *, tripla=False):
     return resumo
 
 
-def testar(txt, *, tripla=False):
-    print(verificar_selecao(txt,tripla=tripla))
+def testar(txt, *, tripla=False, casos=CASOS):
+    print(verificar_selecao(txt,tripla=tripla,casos=casos))
     linha = next(l for l in txt.splitlines() if l.startswith('selecao_us colisao '))
     for j in range(3,15):
         campos = linha.split()
         campos[j] = '-1' if j<5 else str(10**13 if j<7 else int(campos[j])+1)
         try:
-            verificar_selecao(txt.replace(linha,' '.join(campos),1),tripla=tripla)
+            verificar_selecao(txt.replace(linha,' '.join(campos),1),tripla=tripla,casos=casos)
         except ValueError:
             continue
         raise AssertionError('Alteração não detectada em '+str(j))

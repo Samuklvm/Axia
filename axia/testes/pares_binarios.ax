@@ -1,0 +1,101 @@
+// As linhas 1,2,4,8,16 devolvem os cinco bits do numero da coluna.
+fn lado(i: Inteiro, coluna: Inteiro) -> Inteiro {
+    mut soma = 0;
+    para p em [1,2,4,8,16] { soma = soma+((i/p)%2)*((coluna/p)%2); }
+    retorne soma%2;
+}
+
+fn linha_binaria(i: Inteiro, caso: Texto) -> Lista[Inteiro] {
+    se caso=="livres" { retorne intervalo(i,i+32); }
+    let v: Lista[Inteiro] = [];
+    let fim: Lista[Inteiro] = [];
+    para j em intervalo(0,16) {
+        mut bit = lado(i,j+1);
+        se j==14 && (caso=="fundir" || (caso=="colidir" && i==1)) {
+            bit = lado(i,14);
+        }
+        mut lo = -10-j;
+        mut hi = 40+j;
+        se j==0 { lo = -2147483648; hi = 2147483647; }
+        mut x = lo;
+        mut y = hi;
+        se bit==1 { x = hi; y = lo; }
+        se j%2==1 { y = x; }
+        se j==15 {
+            se caso=="constante" || (i==31 && caso=="separar") { y = lo; }
+            se i==31 && caso=="terceiro" { y = 0; }
+        }
+        lista_adicionar(v,x);
+        se caso=="distantes" { lista_adicionar(fim,y); }
+        senao { lista_adicionar(v,y); }
+    }
+    retorne v+fim;
+}
+
+fn comparar_ordem(qs: Lista[Lista[Inteiro]], base: Lista[Lista[Inteiro]], ids: Lista[Inteiro]) {
+    let k = lista_tamanho(base);
+    para i em intervalo(0,lista_tamanho(qs)) {
+        let esperado = referencia_l1_bruta(lista_obter(qs,i),base,k);
+        para j em intervalo(0,k) {
+            afirmar(lista_obter(ids,i*k+j)==lista_obter(esperado,j),"ordem ou desempate");
+        }
+    }
+}
+
+fn conferir_pares(c: CortexQ16, caso: Texto, dim: Inteiro, grupos: Inteiro, eixos: Inteiro) {
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,32) { lista_adicionar(base,linha_binaria(i,caso)); }
+    lista_adicionar(base,lista_obter(base,0));
+    let k = lista_tamanho(base);
+    let indice = c.preparar_indice_l1(base);
+    let plano = preparar_plano_l1(indice,base,k,8);
+    let a = preparar_assinaturas_l1(plano);
+    afirmar(perfil_assinaturas_l1(a)==[1488+32*k,dim,grupos,eixos,0,0,0,0,0],"mapa");
+    let area = intervalo(0,trabalho_l1(k));
+    let ids = intervalo(0,k*k);
+    topk_l1_lote_em(base,a,k,ids,area);
+    comparar_ordem(base,base,ids);
+
+    let fora = intervalo(-1000,-968);
+    let inicio = lista_obter(base,0);
+    let um = lista_obter(base,1);
+    let fim = lista_obter(base,31);
+    se caso=="adjacentes" || caso=="distantes" {
+        let esperado = [8589934590];
+        para j em intervalo(1,16) {
+            lista_adicionar(esperado,2*(50+2*j)*lado(1,j+1));
+        }
+        afirmar(coordenadas_l1(um,a)==esperado,"soma larga e ordem");
+        // No par 0 as consultas estao dentro da caixa. Nas demais
+        // coordenadas, uma consulta fica abaixo da caixa e a outra acima.
+        let chave = coordenadas_l1(fora,a);
+        let alta = coordenadas_l1(intervalo(1000,1032),a);
+        para j em intervalo(1,16) {
+            afirmar(lista_obter(chave,j)==(1-j%2)*(50+2*j),"projecao");
+            afirmar(lista_obter(alta,j)==(1+j%2)*(50+2*j),"projecao alta");
+        }
+    }
+    let qs = [fora,inicio,um,fim,fora,inicio,um,fim];
+    let saida = intervalo(0,k*8);
+    let h = preparar_seletor_l1(plano);
+    para lote em intervalo(0,3) {
+        let buscas = topk_l1_lote_em(qs,h,k,saida,area);
+        comparar_ordem(qs,base,saida);
+        se lote==2 { afirmar(buscas==0 && lista_obter(perfil_seletor_l1(h),1)==1,"reuso"); }
+    }
+    topk_l1_lote_em(qs,a,k,saida,area);
+    comparar_ordem(qs,base,saida);
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    conferir_pares(c,"adjacentes",16,16,32);
+    conferir_pares(c,"distantes",16,16,32);
+    conferir_pares(c,"separar",17,15,30);
+    conferir_pares(c,"terceiro",17,15,30);
+    conferir_pares(c,"fundir",15,15,32);
+    conferir_pares(c,"colidir",16,16,32);
+    conferir_pares(c,"constante",16,15,30);
+    conferir_pares(c,"livres",32,0,0);
+    imprimir("AXIA-OK");
+}

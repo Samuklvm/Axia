@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.22.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.23.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,12 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-105 · Core 0.23.0-dev · Reuso de consultas desde o primeiro lote](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-pt)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
+
+Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
+
+Se as oito primeiras consultas tiverem pelo menos cinco valores distintos e até quatro triplas, a Axia pode conferir as oito últimas no mesmo lote de 16 a 127 consultas. Só antecipa o uso se todas as triplas da cauda já apareceram na primeira janela. A decisão pode errar sobre o miolo. A resposta ainda exige igualdade da assinatura inteira.
+
 **[EXP-104 · Core 0.22.0-dev · Quando a repetição engana o seletor L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-pt)**
 
 No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
@@ -221,6 +227,12 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-105 · Core 0.23.0-dev · Reusing results from the first batch](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-en)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
+
+For 1,024 distinct queries with four recurring signatures, the selector cut searches from 68 to 4 in batches of 64. In 61 collision cases, a secondary table cut searches from 55 to 17 per batch using the same workspace. Both reductions depend on the data.
+
+In batches of 16 to 127, Axia may check the last eight queries when the first eight contain at least five distinct queries and at most four triples. Early reuse requires every tail triple to occur in the first window. The middle can still mislead the selector. Returning IDs requires an exact match of the full signature.
 
 **[EXP-104 · Core 0.22.0-dev · When repetition misleads the L1 selector](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-en)**
 
@@ -246,6 +258,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-105 · Core 0.23.0-dev · 从首批查询开始复用结果](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-zh)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
+
+在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
+
+对于 16 至 127 条查询的批次，若前八条中至少有五个不同查询，且三元组不超过四种，Axia 会检查最后八条。仅当尾部所有三元组都在首窗口出现过时，才会提前启用复用。中间部分可能导致误判。返回结果仍需完整签名精确匹配。
+
 **[EXP-104 · Core 0.22.0-dev · 重复信号何时会误导 L1 选择器](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-zh)**
 
 在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
@@ -269,6 +287,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-105 · Core 0.23.0-dev · 最初のバッチから検索結果を再利用](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-ja)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
+
+4 種類のシグネチャが繰り返される 1,024 件の異なるクエリを 64 件ずつ処理すると、検索回数は 68 回から 4 回に減りました。衝突が起きる 61 ケースでは、作業領域を増やさずに予備表でバッチあたりの検索を 55 回から 17 回に減らしました。効果はデータに依存します。
+
+16～127 件のバッチで先頭 8 件に異なるクエリが 5 件以上あり、三つ組が 4 種類以下なら、末尾 8 件も確認します。末尾の三つ組がすべて先頭に現れる場合だけ早期に再利用を始めます。中央のデータによっては予測が外れます。ID を返すにはシグネチャ全体の一致が必要です。
 
 **[EXP-104 · Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-ja)**
 
@@ -465,7 +489,7 @@ Para cada consulta `i`, leia `k` IDs a partir de `i*k`. O retorno conta buscas e
 
 - Use `1 <= k <= n` e duas listas de inteiros independentes, com exatamente `lista_tamanho(qs)*k` e `trabalho_l1(k)` elementos. Não passe uma consulta como saída ou área. O Core valida todo o lote antes de escrever.
 - A área usa `k+80` inteiros de 64 bits. São `k` distâncias, 16 posições reservadas para a consulta compacta e 64 para localizar resultados dentro da chamada. O conteúdo da área após o uso é interno.
-- A tabela tenta até quatro posições. A reutilização exige igualdade dos 32 valores, inclusive em consultas guardadas em listas diferentes. Colisões podem causar novas buscas. A tabela é reiniciada a cada chamada. A saída pode ser sobrescrita pela próxima chamada.
+- A tabela principal tenta até quatro posições. A partir da segunda expulsão, a Axia também consulta uma vaga de reserva em caso de conflito. As duas tabelas compartilham 512 bytes. A reutilização exige igualdade dos 32 valores, inclusive em consultas guardadas em listas diferentes. Colisões podem causar novas buscas. A tabela é reiniciada a cada chamada. A saída pode ser sobrescrita pela próxima chamada.
 - As chamadas ao mesmo índice continuam sequenciais. O lote segue o plano atual. O custo de preparar as listas pode pesar em uma chamada isolada. Veja [testes](../testes/lotes.ax) e [medições](bancada_lotes.ax).
 
 ### Escolher e calibrar a busca

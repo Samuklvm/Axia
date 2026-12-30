@@ -36,11 +36,15 @@
 
 <div align="center">
 
-**Axia Core 0.22.0-dev · Quando a repetição engana o seletor L1**
+**Axia Core 0.23.0-dev · Reuso de consultas desde o primeiro lote**
 
-[EXP-104](experimentos/EXP-104-sonda/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-104-sonda/conclusao.md#axia-pt) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-105](experimentos/EXP-105-arranque/README.md#axia-pt) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
+
+**Axia Core 0.22.0-dev · Quando a repetição engana o seletor L1** · [EXP-104](experimentos/EXP-104-sonda/README.md#axia-pt)
 
 No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
 

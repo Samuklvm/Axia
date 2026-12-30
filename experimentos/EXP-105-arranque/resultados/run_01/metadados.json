@@ -1,0 +1,32 @@
+{
+  "git_commit": "56ba1c08bf21afccfa3dcaa36e54d5b9ab9cd6dd",
+  "timestamp": "2026-12-30T04:01:32+00:00",
+  "seeds": [
+    105
+  ],
+  "hardware": {
+    "cpu": "windows-x64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura"
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.16",
+    "core": [
+      "0.22.0-dev",
+      "0.23.0-dev"
+    ]
+  },
+  "hiperparametros": {
+    "fonte": "axia/matematica/controle_selecao.ax",
+    "k": 10,
+    "consultas_por_perfil": 1024,
+    "perfis": 9
+  },
+  "compiladores_sha256": {
+    "022": "cff4d62624cc9917c11aed5b9548f3acc6b48efa7fa529db6cdca80784a59353",
+    "023": "4705af46931cd25c3c8d152d10a9c494de2776ce2d34f3c3a996c2986f984048"
+  },
+  "energia_j": null,
+  "tempo_execucao_segundos": 2.375
+}
