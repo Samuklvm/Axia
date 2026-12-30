@@ -36,11 +36,15 @@
 
 <div align="center">
 
-**Axia Core 0.21.0-dev · Quando usar assinaturas L1**
+**Axia Core 0.22.0-dev · Quando a repetição engana o seletor L1**
 
-[EXP-103](experimentos/EXP-103-selecao/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-103-selecao/conclusao.md#axia-pt) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-104](experimentos/EXP-104-sonda/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-104-sonda/conclusao.md#axia-pt) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
+
+**Axia Core 0.21.0-dev · Quando usar assinaturas L1** · [EXP-103](experimentos/EXP-103-selecao/README.md#axia-pt)
 
 Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
 
@@ -202,6 +206,7 @@ python scripts/run_all_tests.py
 
 | Experimento | Release | Escopo | Resultado Auditado | Artefato |
 | :--- | :---: | :--- | :--- | :--- |
+| **`EXP-104`** | Core `0.22.0-dev` | Sonda L1 | 4.140 partições e 92.160 IDs por método na bancada. | [EXP-104](experimentos/EXP-104-sonda/README.md) |
 | **`EXP-103`** | Core `0.21.0-dev` | Seleção de assinaturas L1 | 92.160 IDs por método e 154 expectativas exatas no modelo de custo. | [EXP-103](experimentos/EXP-103-selecao/README.md) |
 | **`EXP-102`** | Core `0.20.0-dev` | Assinaturas L1 | 17.160 pares, 21.120 distâncias de consulta e 104.640 IDs conferidos em oito bases. | [Método](experimentos/EXP-102-assinaturas/README.md) |
 | **`EXP-101`** | Core `0.19.0-dev` | Seleção automática do cache L1 | Preparação sob demanda, pausa por falta de acertos e ensaios com amostras enganosas. | [Método](experimentos/EXP-101-cache/README.md) |

@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.21.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.22.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,12 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-104 · Core 0.22.0-dev · Quando a repetição engana o seletor L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-pt)**
+
+No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
+
+O sétimo campo do perfil indica a primeira linha interna. Se houver uma segunda, o seletor usa também a próxima, voltando ao início do intervalo interno quando necessário. Cinco triplas distintas já vetam a janela de oito. As posições restantes contam para a janela, sem novas sondagens. Só uma assinatura completa igual autoriza o reaproveitamento.
+
 **[EXP-103 · Core 0.21.0-dev · Quando usar assinaturas L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-pt)**
 
 Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso continua, o seletor da Axia faz 68 buscas completas. Quando termina, mantém o plano fixo e evita construir o mapa. O seletor é opcional. Uma previsão ruim pode aumentar o tempo, mas a fila só entrega IDs após conferir a chave exata.
@@ -215,6 +221,12 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-104 · Core 0.22.0-dev · When repetition misleads the L1 selector](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-en)**
+
+Across 1,024 queries in the collision test, Axia skipped a map that would have produced zero hits. With four recurring signatures it retained 68 searches in batches of 64 and 19 in single calls. The probe still uses 64 bytes. Other distributions can still trigger costly decisions.
+
+Profile field seven gives the first interior row. Where available the next interior row is also used, wrapping within the interior. Five distinct triples reject an eight-sample window. Remaining slots advance the window without more probes. Only full signature equality permits reuse.
 
 **[EXP-103 · Core 0.21.0-dev · When to use L1 signatures](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-en)**
 
@@ -234,6 +246,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-104 · Core 0.22.0-dev · 重复信号何时会误导 L1 选择器](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-zh)**
+
+在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
+
+状态第七项表示第一条内部参考行。有第二条时，按内部行的循环顺序选取下一条。八个样本中出现五种三元组即可否决该窗口。剩余位置继续计数，无需探测。仅完整签名相同才会复用。
+
 **[EXP-103 · Core 0.21.0-dev · 何时使用 L1 签名](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-zh)**
 
 两组各 1,024 条查询的前 64 条相同。若复用持续，Axia 选择器只做 68 次完整搜索。若复用停止，选择器沿用固定方案，不构建映射。该功能可选。预测错误可能增加耗时，缓存仅在完整键精确匹配后才返回 ID。
@@ -251,6 +269,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-104 · Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-104-sonda#axia-ja)**
+
+1,024 件の衝突テストで、ヒットが一度もない写像の構築を回避しました。4 種のシグネチャが繰り返される場合、探索は 64 件ずつで 68 回、個別呼び出しで 19 回を維持しました。検査領域は従来どおり 64 バイトです。別の分布では高コストの判断が残ります。
+
+プロファイルの第 7 項目は最初の内部行です。内部行が複数なら次の行も循環順で調べます。8 件中 5 種の三つ組で不採用が確定し、残りは位置だけを進めます。再利用には完全なシグネチャの一致が必要です。
 
 **[EXP-103 · Core 0.21.0-dev · L1 シグネチャを使う条件](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-103-selecao#axia-ja)**
 

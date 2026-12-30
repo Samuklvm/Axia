@@ -34,11 +34,15 @@
 
 <div align="center">
 
-**Axia Core 0.21.0-dev · When to use L1 signatures**
+**Axia Core 0.22.0-dev · When repetition misleads the L1 selector**
 
-[EXP-103](experimentos/EXP-103-selecao/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-103-selecao/conclusao.md#axia-en) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-104](experimentos/EXP-104-sonda/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-104-sonda/conclusao.md#axia-en) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+Across 1,024 queries in the collision test, Axia skipped a map that would have produced zero hits. With four recurring signatures it retained 68 searches in batches of 64 and 19 in single calls. The probe still uses 64 bytes. Other distributions can still trigger costly decisions.
+
+**Axia Core 0.21.0-dev · When to use L1 signatures** · [EXP-103](experimentos/EXP-103-selecao/README.md#axia-en)
 
 Two streams of 1,024 queries share their first 64 inputs. When reuse continues, the Axia selector performs 68 full searches. When it ends, the selector keeps the fixed plan and skips the map. This is opt-in. A bad forecast can cost time. The cache only returns IDs after checking the exact key.
 

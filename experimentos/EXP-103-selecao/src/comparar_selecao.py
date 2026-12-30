@@ -19,8 +19,7 @@ experimento = Comparacao(BASE,dict(A='0.20.0-dev',B='0.21.0-dev'),HASHES,
                          dict(selecao=dict(vetores=1024,consultas=1024,perfis=list(CASOS),k=10)))
 
 
-def extrair(txt,versao,alvo):
-    experimento.conferir_cabecalho(txt,versao,alvo)
+def controles_comuns(txt,versao):
     series = controles(txt)
     incluir_fluxo(series,txt,verificar(txt),versao=='B',('retorno','engano','parcial'))
     regioes,auto = conferir_cache(txt)
@@ -30,6 +29,12 @@ def extrair(txt,versao,alvo):
     for nome,t in verificar_assinaturas(txt).items():
         for i,campo in enumerate(('fixo','regioes','auto','assinaturas')):
             series[f'ass_{nome}_{campo}'] = [t[i]]
+    return series
+
+
+def extrair(txt,versao,alvo):
+    experimento.conferir_cabecalho(txt,versao,alvo)
+    series = controles_comuns(txt,versao)
     if versao=='B':
         for nome,t in verificar_selecao(txt).items():
             for i,v in enumerate(t):

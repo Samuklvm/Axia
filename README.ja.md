@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.21.0-dev · L1 シグネチャを使う条件**
+**Axia Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき**
 
-[EXP-103](experimentos/EXP-103-selecao/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-103-selecao/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-104](experimentos/EXP-104-sonda/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-104-sonda/conclusao.md#axia-ja) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+1,024 件の衝突テストで、ヒットが一度もない写像の構築を回避しました。4 種のシグネチャが繰り返される場合、探索は 64 件ずつで 68 回、個別呼び出しで 19 回を維持しました。検査領域は従来どおり 64 バイトです。別の分布では高コストの判断が残ります。
+
+**Axia Core 0.21.0-dev · L1 シグネチャを使う条件** · [EXP-103](experimentos/EXP-103-selecao/README.md#axia-ja)
 
 各 1,024 件の二つの列で先頭 64 件は同じです。再利用が続く場合、Axia の選択器は 68 回の完全探索を行います。再利用が止まる場合は固定方式を保ち、写像を作りません。この機能は任意です。予測の誤りは時間を増やし得ますが、ID を返す前にキャッシュで完全なキーを照合します。
 
