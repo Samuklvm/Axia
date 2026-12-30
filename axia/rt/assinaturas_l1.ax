@@ -2,11 +2,80 @@
 // a: regioes privadas, numero de grupos, dimensao, eixos agrupados, 32 destinos.
 // Na construcao, a projecao e a chave expulsa (ainda invalidas) dao 256 bytes.
 fn __preparar_assinaturas_l1(d: Inteiro) -> Inteiro {
-    let r = __preparar_regioes_l1(d,verdadeiro);
+    let r = __reservar_regioes_l1(d,verdadeiro);
     let a = __alocar(288);
     __st(a,r);
-    __montar_assinaturas_l1(a);
+    __construir_assinaturas_l1(a);
     retorne a;
+}
+
+// Cada par adjacente e um i64 na base compactada. Amostrar as linhas
+// 1,2,4,... (ate 20 bits) prova que dois pares tem particoes diferentes
+// quando seus codigos diferem. Codigo igual nao prova equivalencia.
+fn __certificar_pares_l1(a: Inteiro) -> Booleano {
+    let r = __ld(a);
+    let p = __ld(r);
+    let u = __ld(p+8);
+    se u<17 { retorne falso; } // Quatro bits dao so 15 codigos nao nulos.
+    let x = __ld(p+16);
+    let codigos = r+432;
+    let outros = r+560;
+    para j em intervalo(0,16) {
+        let inicio = x+8*j;
+        let origem = __ld(inicio);
+        mut outro = inicio;
+        mut codigo = 0;
+        mut i = 1;
+        enquanto i<u {
+            let pos = inicio+128*i;
+            let par = __ld(pos);
+            codigo = codigo*2;
+            se par!=origem {
+                se outro!=inicio && par!=__ld(outro) { retorne falso; }
+                outro = pos;
+                codigo = codigo+1;
+            }
+            i = i*2;
+        }
+        se codigo==0 { retorne falso; }
+        para t em intervalo(0,j) {
+            se __ld(codigos+8*t)==codigo { retorne falso; }
+        }
+        __st(codigos+8*j,codigo);
+        __st(outros+8*j,__ld(outro));
+        // Os DOIS eixos devem mudar juntos. Podem ter sentidos opostos.
+        para t em intervalo(0,2) {
+            let v = __s32(inicio+4*t);
+            let w = __s32(outro+4*t);
+            se v==w { retorne falso; }
+            let b = r+176+8*j+4*t;
+            se v<w { __w32(b,v); __w32(b+128,w); }
+            senao { __w32(b,w); __w32(b+128,v); }
+        }
+    }
+    // A amostra nao basta. Conferir cada linha, inclusive a ultima.
+    para i em intervalo(1,u) {
+        let linha = x+128*i;
+        para j em intervalo(0,16) {
+            let par = __ld(linha+8*j);
+            se par!=__ld(x+8*j) && par!=__ld(outros+8*j) { retorne falso; }
+        }
+    }
+    __st(a+8,16);
+    __st(a+16,16);
+    __st(a+24,32);
+    // O maior destino positivo normal e 8*15+1. O marcador distingue
+    // pares adjacentes de outros mapas de 16 grupos com eixos intercalados.
+    __st(a+32,129);
+    retorne verdadeiro;
+}
+
+fn __construir_assinaturas_l1(a: Inteiro) {
+    se !__certificar_pares_l1(a) {
+        let r = __ld(a);
+        __caixa_l1(r,__ld(__ld(r)+8));
+        __montar_assinaturas_l1(a);
+    }
 }
 
 fn __montar_assinaturas_l1(a: Inteiro) {
@@ -23,7 +92,8 @@ fn __montar_assinaturas_l1(a: Inteiro) {
     // Classe anterior + lado relativo a linha zero. Cada linha so separa
     // classes. Um terceiro valor torna o eixo individual definitivamente.
     mut classes = 1;
-    para i em intervalo(0,__ld(p+8)) {
+    mut i = 0;
+    enquanto classes>0 && i<__ld(p+8) {
         para u em intervalo(0,classes) { __st(tabela+8*u,0); }
         mut novas = 0;
         para j em intervalo(0,32) {
@@ -42,6 +112,7 @@ fn __montar_assinaturas_l1(a: Inteiro) {
             }
         }
         classes = novas;
+        i = i+1;
     }
     para u em intervalo(0,classes) { __st(tabela+8*u,0); }
     para j em intervalo(0,32) {
@@ -81,6 +152,22 @@ fn __projetar_assinatura_l1(a: Inteiro, q: Inteiro) {
     let r = __ld(a);
     let origem = __ld(__ld(r)+16);
     let chave = r+432;
+    se __ld(a+32)==129 {
+        // Escrever cada soma uma vez. Dois intervalos completos de i32
+        // somam no maximo 8589934590, por isso ambos os termos sao i64.
+        para j em intervalo(0,16) {
+            let b = r+176+8*j;
+            mut v = __ld(q+16*j);
+            mut w = __ld(q+16*j+8);
+            se v<__s32(b) { v = __s32(b); }
+            senao se v>__s32(b+128) { v = __s32(b+128); }
+            se w<__s32(b+4) { w = __s32(b+4); }
+            senao se w>__s32(b+132) { w = __s32(b+132); }
+            let x = origem+8*j;
+            __st(chave+8*j,__abs_dif(v-__s32(x))+__abs_dif(w-__s32(x+4)));
+        }
+        retorne;
+    }
     para u em intervalo(0,16) { __st(chave+8*u,0); }
     para j em intervalo(0,32) {
         let pos = __ld(a+32+8*j);

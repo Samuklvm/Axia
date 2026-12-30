@@ -1,0 +1,73 @@
+// O mesmo programa verifica a referencia 0.22 (--base) e a nova tabela.
+fn ponto(eixo: Inteiro, valor: Inteiro) -> Lista[Inteiro] {
+    let q: Lista[Inteiro] = [];
+    para j em intervalo(0,32) {
+        mut x = 0;
+        se j==eixo { x = valor; }
+        lista_adicionar(q,x);
+    }
+    retorne q;
+}
+
+fn conferir(c: CortexQ16, eixo: Inteiro, distintas: Inteiro, inicio: Inteiro, passo: Inteiro, esperado: Inteiro) -> Inteiro {
+    let base: Lista[Lista[Inteiro]] = [];
+    para j em [0,2,2,3,5,9,11,12,15] {
+        mut valor = inicio+passo*j;
+        se passo==0 { valor = 100+j; }
+        lista_adicionar(base,ponto(eixo,valor));
+    }
+    let qs: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,64) {
+        mut x = inicio+passo*(i%distintas);
+        // Segunda expulsao entre extremos. A escala 2^32-1 e inutil no resto.
+        se passo==0 {
+            x = i;
+            se i==4 { x = -2147483648; }
+            senao se i==5 { x = 2147483647; }
+            senao se i>=6 { x = 100+i%distintas; }
+        }
+        // Listas distintas mesmo quando as coordenadas se repetem.
+        lista_adicionar(qs,ponto(eixo,x));
+    }
+    let k = 5;
+    let p = c.preparar_indice_l1(base);
+    let d = preparar_plano_l1(p,base,k,1);
+    let ids = intervalo(0,64*k);
+    let outros = intervalo(0,64*k);
+    let area = intervalo(0,trabalho_l1(k));
+    let buscas = topk_l1_lote_em(qs,p,k,ids,area);
+    afirmar(buscas==esperado,"buscas do indice");
+    afirmar(topk_l1_lote_em(qs,d,k,outros,area)==buscas && ids==outros,"plano e reinicio");
+    para i em intervalo(0,64) {
+        let ref = referencia_l1_bruta(lista_obter(qs,i),base,k);
+        para j em intervalo(0,k) {
+            afirmar(lista_obter(ids,k*i+j)==lista_obter(ref,j),"ID ou desempate");
+        }
+    }
+    retorne buscas;
+}
+
+fn principais() {
+    let args = argumentos();
+    mut alvo = 17;
+    se lista_tamanho(args)>0 {
+        afirmar(lista_tamanho(args)==1 && lista_obter(args,0)=="--base","opcao");
+        alvo = 55;
+    }
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    mut ocultos = 0;
+    mut diretos = 0;
+    mut alinhados = 0;
+    para eixo em intervalo(0,32) {
+        se eixo==0 || eixo==7 || eixo==31 {
+            diretos = diretos+conferir(c,eixo,16,-8,1,16);
+        } senao {
+            ocultos = ocultos+conferir(c,eixo,16,-8,1,alvo);
+        }
+        alinhados = alinhados+conferir(c,eixo,16,2147483647,-64,alvo);
+    }
+    imprimir("ocultos",ocultos,"alinhados",alinhados,"diretos",diretos);
+    imprimir("uma",conferir(c,30,1,0,1,1),"quatro",conferir(c,30,4,0,1,4));
+    imprimir("ineditas",conferir(c,30,64,-32,1,64),"engano",conferir(c,30,16,0,0,64));
+    imprimir("AXIA-OK",68,68*64,68*64*5);
+}

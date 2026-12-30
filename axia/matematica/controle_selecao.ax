@@ -1,0 +1,35 @@
+// Controle funcional sem cronometrar. Mesmos geradores da bancada completa.
+importar bancada_assinaturas;
+importar bancada_selecao;
+
+fn conferir(c: CortexQ16, nome: Texto, passo: Inteiro) {
+    let base: Lista[Lista[Inteiro]] = [];
+    para i em intervalo(0,1024) { lista_adicionar(base,linha_assinatura(i,nome=="livre")); }
+    let p = c.preparar_indice_l1(base);
+    // Desativar calibracao local para reproduzir a decisao sem medir tempo.
+    let plano = preparar_plano_l1(p,[lista_obter(base,0)],10,1);
+    let h = preparar_seletor_l1(plano);
+    let area = intervalo(0,trabalho_l1(10));
+    let ids = intervalo(0,passo*10);
+    let ref = intervalo(0,passo*10);
+    mut buscas = 0;
+    mut soma = 0;
+    mut trilha = "";
+    para lote em intervalo(0,1024/passo) {
+        let qs: Lista[Lista[Inteiro]] = [];
+        para j em intervalo(0,passo) { lista_adicionar(qs,pergunta_selecao(lote*passo+j,nome)); }
+        afirmar(topk_l1_lote_em(qs,p,10,ref,area)==passo,"consultas distintas");
+        buscas = buscas+topk_l1_lote_em(qs,h,10,ids,area);
+        afirmar(ids==ref,"ordem completa");
+        trilha = trilha+texto(lista_obter(perfil_seletor_l1(h),3));
+        para j em intervalo(0,passo*10) { soma = soma+lista_obter(ids,j)*(1+j%10); }
+    }
+    imprimir(nome,passo,buscas,soma,trilha);
+}
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    para nome em ["pares","ineditas","livre","fim","inicio","volta","duas","colisao"] {
+        conferir(c,nome,64);
+    }
+    conferir(c,"pares",1);
+}
