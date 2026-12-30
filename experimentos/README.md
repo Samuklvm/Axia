@@ -22,6 +22,10 @@ experimentos/
 
 <a id="axia-pt"></a>
 
+**[EXP-105 · Core 0.23.0-dev · Reuso de consultas desde o primeiro lote](EXP-105-arranque#axia-pt)** · [EXP-106](EXP-106-lotes)
+
+Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
+
 **[EXP-104 · Core 0.22.0-dev · Quando a repetição engana o seletor L1](EXP-104-sonda/README.md#axia-pt)**
 
 No teste de colisão com 1.024 consultas, a Axia evitou construir um mapa que não teria nenhum acerto. Quando quatro assinaturas se repetiram, manteve as 68 buscas em lotes de 64 e as 19 em chamadas individuais. A nova sonda usa os mesmos 64 bytes. Outra distribuição ainda pode induzir uma escolha cara.
@@ -35,6 +39,10 @@ Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso c
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**[EXP-105 · Core 0.23.0-dev · Reusing results from the first batch](EXP-105-arranque#axia-en)** · [EXP-106](EXP-106-lotes)
+
+For 1,024 distinct queries with four recurring signatures, the selector cut searches from 68 to 4 in batches of 64. In 61 collision cases, a secondary table cut searches from 55 to 17 per batch using the same workspace. Both reductions depend on the data.
 
 **[EXP-104 · Core 0.22.0-dev · When repetition misleads the L1 selector](EXP-104-sonda/README.md#axia-en)**
 
@@ -50,6 +58,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-105 · Core 0.23.0-dev · 从首批查询开始复用结果](EXP-105-arranque#axia-zh)** · [EXP-106](EXP-106-lotes)
+
+在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
+
 **[EXP-104 · Core 0.22.0-dev · 重复信号何时会误导 L1 选择器](EXP-104-sonda/README.md#axia-zh)**
 
 在 1,024 次查询的碰撞测试中，Axia 避免了构建零命中的映射。四种签名重复时，每批 64 条仍只需搜索 68 次，逐条调用则为 19 次。探测区仍占 64 字节。其他分布仍可能导致代价较高的决策。
@@ -63,6 +75,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-105 · Core 0.23.0-dev · 最初のバッチから検索結果を再利用](EXP-105-arranque#axia-ja)** · [EXP-106](EXP-106-lotes)
+
+4 種類のシグネチャが繰り返される 1,024 件の異なるクエリを 64 件ずつ処理すると、検索回数は 68 回から 4 回に減りました。衝突が起きる 61 ケースでは、作業領域を増やさずに予備表でバッチあたりの検索を 55 回から 17 回に減らしました。効果はデータに依存します。
 
 **[EXP-104 · Core 0.22.0-dev · 反復が L1 選択器を誤らせるとき](EXP-104-sonda/README.md#axia-ja)**
 

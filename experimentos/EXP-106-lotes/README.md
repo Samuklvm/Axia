@@ -10,9 +10,9 @@ A primeira mantém as quatro tentativas e a política de substituição da 0.22.
 
 Mesmo quando a reserva acerta, a tabela principal recebe a consulta que receberia na 0.22. Por indução, antes de cada consulta as duas versões têm a mesma tabela principal. Todo acerto antigo continua sendo acerto. A reserva só pode diminuir o número de buscas dentro dessa rotina. O tempo pode aumentar devido à escolha da coordenada, ao cálculo das vagas e a até uma comparação adicional por expulsão. A tabela dura uma única chamada e não aumenta os `k+80` inteiros da área de trabalho.
 
-## Hipótese verificável
+## Comparação funcional
 
-O [programa em Axia](src/expulsoes.ax) testa 68 lotes de 64 consultas com k = 5. Cada lote é executado pelo índice e pelo plano fixo, reutilizando a área. O programa compara 21.760 IDs de cada via à referência escalar, incluindo duplicatas e empates. As contagens abaixo são as previsões que o teste exige por lote.
+O [programa em Axia](src/expulsoes.ax) testa 68 lotes de 64 consultas com k = 5. Cada lote é executado pelo índice e pelo plano fixo, reutilizando a área. O programa compara 21.760 IDs de cada via à referência escalar, incluindo duplicatas e empates. As contagens abaixo foram verificadas por lote no Windows x64. [Critérios](hipotese.md) · [Resultados e limites](conclusao.md)
 
 | Perfil | Lotes | Buscas na 0.22 | Buscas com reserva |
 |---|---:|---:|---:|
@@ -24,11 +24,11 @@ O [programa em Axia](src/expulsoes.ax) testa 68 lotes de 64 consultas com k = 5.
 | Todas inéditas | 1 | 64 | 64 |
 | Escala enganosa entre os extremos de i32 | 1 | 64 | 64 |
 
-Nos ciclos com conflito, a tabela principal conserva a segunda, a terceira e a quarta consultas. As outras treze disputam a primeira vaga. A 0.22 precisa de 16 + 3 × 13 buscas. A reserva perde só a primeira expulsão, anterior à escolha da escala, e precisa de 16 + 1 buscas. A redução prevista é de 69,09% nas buscas desses perfis. O último controle força quase todos os valores para a mesma vaga da reserva e elimina o ganho. O teste não mede tempo ou energia.
+Nos ciclos com conflito, a tabela principal conserva a segunda, a terceira e a quarta consultas. As outras treze disputam a primeira vaga. A 0.22 precisa de 16 + 3 × 13 buscas. A reserva perde só a primeira expulsão, anterior à escolha da escala, e precisa de 16 + 1 buscas. A redução observada foi de 69,09% nas buscas desses perfis. O último controle força quase todos os valores para a mesma vaga da reserva e elimina o ganho. O teste não mede tempo ou energia.
 
 ## Reprodução no Windows x64
 
-Na raiz do repositório, aponte `$base` para o compilador da [0.22](https://github.com/Samuklvm/Axia/tree/527787aa8b278c1db19fb9fb8e33335c24b0ebc1/axia/bin/windows-x64). Compile o mesmo programa com os dois compiladores. Só a execução de referência recebe `--base`.
+Na raiz do repositório, aponte `$base` para o compilador da [0.22](https://github.com/Samuklvm/Axia/tree/6ea7e251a3c2ae1e42610abe4d1698a2b686e865/axia/bin/windows-x64). Compile o mesmo programa com os dois compiladores. Só a execução de referência recebe `--base`.
 
 ```powershell
 $fonte = 'experimentos/EXP-106-lotes/src/expulsoes.ax'

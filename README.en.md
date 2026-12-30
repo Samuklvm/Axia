@@ -34,11 +34,15 @@
 
 <div align="center">
 
-**Axia Core 0.22.0-dev · When repetition misleads the L1 selector**
+**Axia Core 0.23.0-dev · Reusing results from the first batch**
 
-[EXP-104](experimentos/EXP-104-sonda/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-104-sonda/conclusao.md#axia-en) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-105](experimentos/EXP-105-arranque/README.md#axia-en) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
 
 </div>
+
+For 1,024 distinct queries with four recurring signatures, the selector cut searches from 68 to 4 in batches of 64. In 61 collision cases, a secondary table cut searches from 55 to 17 per batch using the same workspace. Both reductions depend on the data.
+
+**Axia Core 0.22.0-dev · When repetition misleads the L1 selector** · [EXP-104](experimentos/EXP-104-sonda/README.md#axia-en)
 
 Across 1,024 queries in the collision test, Axia skipped a map that would have produced zero hits. With four recurring signatures it retained 68 searches in batches of 64 and 19 in single calls. The probe still uses 64 bytes. Other distributions can still trigger costly decisions.
 

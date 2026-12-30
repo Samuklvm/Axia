@@ -1,0 +1,30 @@
+{
+  "git_commit": "56ba1c08bf21afccfa3dcaa36e54d5b9ab9cd6dd",
+  "timestamp": "2026-12-30T04:01:34+00:00",
+  "seeds": [],
+  "hardware": {
+    "cpu": "windows-x64",
+    "threads": 1,
+    "gpu": "sem uso",
+    "ram": "sem leitura"
+  },
+  "versoes_bibliotecas": {
+    "python": "3.12.16",
+    "core": [
+      "0.22.0-dev",
+      "0.23.0-dev"
+    ]
+  },
+  "hiperparametros": {
+    "fonte": "experimentos/EXP-106-lotes/src/expulsoes.ax",
+    "k": 5,
+    "consultas_por_perfil": 64,
+    "perfis": 68
+  },
+  "compiladores_sha256": {
+    "022": "cff4d62624cc9917c11aed5b9548f3acc6b48efa7fa529db6cdca80784a59353",
+    "023": "4705af46931cd25c3c8d152d10a9c494de2776ce2d34f3c3a996c2986f984048"
+  },
+  "energia_j": null,
+  "tempo_execucao_segundos": 0.484
+}

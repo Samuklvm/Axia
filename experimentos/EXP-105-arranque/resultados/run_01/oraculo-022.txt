@@ -1,0 +1,2 @@
+OK windows-x64 47616 bytes
+AXIA-OK | 10 bases | 1160 projeções | 60 perfis | 100700 IDs
