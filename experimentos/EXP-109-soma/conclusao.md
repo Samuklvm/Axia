@@ -1,9 +1,9 @@
 # EXP-109 · Resultado da soma exata
 
-No protótipo Windows x64, **5.155 totais exatos** coincidiram com a
+Nos quatro destinos, **5.155 totais exatos** coincidiram com a
 [referência inteira e racional](src/referencia.py). Os casos reuniram
 26.210 termos. Os executáveis gerados pelos exemplos em português e inglês
-foram idênticos byte a byte nesse destino.
+foram idênticos byte a byte em cada destino.
 
 | Verificação | Resultado |
 |---|---:|
@@ -13,8 +13,7 @@ foram idênticos byte a byte nesse destino.
 | Dois infinitos e dois NaNs, cada um nas duas funções de soma | 8 de 8 |
 
 Os oito excessos pertencem aos 5.155 totais. As duas últimas linhas
-somam 16 verificações de erro em processos separados. A replicação nos
-outros destinos ainda está pendente neste registro do piloto.
+somam 16 verificações de erro em processos separados. Os mesmos casos foram executados em Linux e Windows nas arquiteturas x64 e ARM64.
 
 ## Uso
 
@@ -106,4 +105,10 @@ das demais operações em ponto flutuante.
 
 ## Vida útil da área temporária
 
-O [teste instrumentado](src/arena.py) força 16 trocas de página e 16 reutilizações em uma cópia do runtime. Depois de cada resultado escalar, o cursor da arena deve voltar ao início da reserva de 600 bytes. A lista de partes entregue anteriormente deve continuar intacta. A verificação passou no Windows x64. Esse teste cobre a liberação do temporário e não mede a memória residente do processo.
+O [teste instrumentado](src/arena.py) força 16 trocas de página e 16 reutilizações em uma cópia do runtime. Depois de cada resultado escalar, o cursor da arena deve voltar ao início da reserva de 600 bytes. A lista de partes entregue anteriormente deve continuar intacta. A verificação passou nos quatro ambientes. Esse teste cobre a liberação do temporário e não mede a memória residente do processo.
+
+## Controles de desempenho do Core
+
+Os [408 pares de medianas](resultados/run_01/controles.csv) cobrem 102 controles já presentes na bancada por plataforma. A referência é a 0.24. São quatro processos de cada versão na ordem ABBABAAB. Uma variação positiva indica mais tempo. Três controles subiram mais de 5% e dois caíram mais de 5%. O maior aumento foi de 9,40% em `ciclo_persistente` no Windows ARM64. Também subiram `plano_curta` no Windows x64 (5,91%) e `ass_pares_1_assinaturas` no Windows ARM64 (5,15%). É uma rodada exploratória. Os testes de soma medem correção e retenção da área temporária.
+
+[Registros e saídas por plataforma](resultados/run_01/metadados.json) · [Execução no GitHub Actions](https://github.com/Samuklvm/Axia/actions/runs/52896380323)

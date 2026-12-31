@@ -32,3 +32,7 @@ verificaram os resultados e diagnósticos. O pico de RAM do processo e
 o tempo de compilação permanecem sem medição.
 
 O [teste de origem](src/origem.py) reconstitui a semente com o compilador 0.24. Uma implementação temporária da junção permite compilar o novo leitor. A segunda geração já usa a função nativa e deve reproduzir todos os bytes distribuídos.
+
+A reconstrução a partir da 0.24, as 89 saídas, os nove diagnósticos, as cinco rejeições, os aliases e a precedência local passaram no Linux e no Windows, em x64 e ARM64. A comparação de binários do programa de literais com a 0.24 foi feita no piloto local.
+
+[Registros e saídas por plataforma](resultados/run_01/metadados.json) · [Execução no GitHub Actions](https://github.com/Samuklvm/Axia/actions/runs/52896380323)
