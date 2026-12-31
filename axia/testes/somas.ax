@@ -1,0 +1,24 @@
+fn principais() {
+    let vazio: Lista[Real] = [];
+    afirmar(bits_f64(soma_f64(vazio))==0,"vazio");
+    let alto = f64(9007199254740992);
+    let v = [alto,1.0,1.0,-alto];
+    afirmar(soma_f64(v)==2.0,"parcelas pequenas");
+    afirmar(soma_f64([-alto,alto,1.0,1.0])==2.0,"ordem");
+    afirmar(soma_f64([alto,1.0])==alto,"meio par");
+    afirmar(soma_f64([alto,3.0])==alto+4.0,"meio impar");
+    let maximo = f64_de_bits(9218868437227405311);
+    let minimo = f64_de_bits(1);
+    afirmar(bits_f64(soma_f64([maximo,maximo,minimo,-maximo,-maximo]))==1,"cancelar");
+    afirmar(bits_f64(soma_f64([-minimo,-minimo]))==-9223372036854775806,"subnormal");
+    afirmar(bits_f64(soma_f64([-0.0,0.0]))==0,"zero");
+    afirmar(bits_f64(soma_f64([maximo,minimo]))==9218868437227405311,"maior");
+    let partes = partes_soma_f64([minimo,alto,-alto]);
+    afirmar(bits_f64(soma_f64(v))==bits_f64(2.0),"soma independente");
+    afirmar(soma_f64(vazio)==0.0,"outra soma");
+    afirmar(lista_tamanho(partes)==72 && lista_obter(partes,0)==1 && lista_obter(partes,1)==1,"unidade");
+    para i em intervalo(2,72) { afirmar(lista_obter(partes,i)==0,"digitos"); }
+    lista_adicionar(partes,123);
+    afirmar(lista_obter(partes,72)==123,"lista extensivel");
+    imprimir("AXIA-OK");
+}

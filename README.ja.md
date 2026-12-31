@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備**
+**Axia Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰**
 
-[EXP-107](experimentos/EXP-107-ordem/README.md#axia-ja) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-107-ordem/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-109](experimentos/EXP-109-soma/README.md#axia-ja) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-ja) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-ja) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+`2^53, 1, 1, −2^53` の合計は、途中の丸めで二つの 1 が消える場合でも新しい関数では 2 になります。有理数を使った 5,155 件の照合に合格しました。直接末尾再帰ではスタックフレームを再利用し、文字列の断片は最後にまとめてコピーします。Windows では UTF-16 パスの必要な容量を計算します。
+
+**Axia Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備** · [EXP-107](experimentos/EXP-107-ordem/README.md#axia-ja) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-ja)
 
 順序を入れ替えた 4,096 行で全 ID を返す時間が、4 環境で 0.23 版より 83.65%～94.69% 短縮されました。効果は入力順に依存します。短い列やほぼ整列済みの列で遅くなった結果も 3 回の記録に含めています。
 

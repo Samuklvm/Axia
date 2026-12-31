@@ -13,7 +13,11 @@
 
 O caminho normal começa por um dos binários de [bin](../bin). Após a primeira geração, todo o ciclo de compilação e execução do Core usa Axia e o sistema operacional. A ponte desta pasta serve exclusivamente para repetir a transição histórica a partir do Stage0 da versão v0.7.5. Ela não é importada por `axia.ax`.
 
-A geração 0.24.0-dev foi construída com o [Core 0.23.0-dev](https://github.com/Samuklvm/Axia/tree/8fbc5059b073394faa3b4f01da023f1ff2fed319/axia). Com o executável anterior, basta rodar `build axia.ax -o primeira` na nova árvore, recompilar com `primeira` e comparar o resultado com a semente atual.
+A geração 0.25.0-dev usa o [Core 0.24.0-dev](https://github.com/Samuklvm/Axia/tree/ae9872b19dd8a7eb9d3d820cfd1fd02461dfa1f4/axia) e uma junção temporária. O leitor novo usa `juntar_textos` antes que a semente antiga conheça a função. Em uma cópia da árvore, acrescente [juncao.ax](juncao.ax) ao fim de `leitura.ax`, compile `axia.ax` com a 0.24 e restaure o leitor original antes de recompilar com o executável intermediário. A segunda geração deve coincidir byte a byte com o binário distribuído. O [teste da transição](../../experimentos/EXP-110-literais/src/origem.py) automatiza esses passos sem modificar os fontes.
+
+```sh
+python -B experimentos/EXP-110-literais/src/origem.py ./axia024 ./axia/bin/linux-x64/axia
+```
 
 Para auditar a origem sem usar as sementes distribuídas, obtenha o [repositório completo](https://github.com/Samuklvm/Axia) na revisão da versão e entre em `axia/` no Linux x64. Essa reconstrução alternativa usa o Stage0 C99 e o GCC. Os arquivos de compatibilidade usados na transição vieram da [revisão bd79b39](https://github.com/Samuklvm/Axia/tree/bd79b3995273c2f6d885cb9175d266ff87ba5d1a/axia_native).
 
@@ -21,7 +25,7 @@ Para auditar a origem sem usar as sementes distribuídas, obtenha o [repositóri
 set -eu
 d=$(mktemp -d)
 gcc -O2 ../axia_native/stage0_c99/axia_c0.c -o "$d/antigo" -lm
-cat origem/ponte.ax formato.ax estado.ax arm64.ax leitura.ax alvo.ax reais.ax \
+cat origem/ponte.ax origem/juncao.ax formato.ax estado.ax arm64.ax leitura.ax alvo.ax reais.ax \
     expressoes.ax comandos.ax matematica/informacao.ax finito.ax jatos.ax saltos.ax orbitas.ax axia.ax > "$d/partida.ax"
 "$d/antigo" compile "$d/partida.ax" -o "$d/partida.c"
 gcc -O1 -I../axia_native/runtime "$d/partida.c" -o "$d/partida" -lm
@@ -36,28 +40,28 @@ env -i PATH= "$d/primeira" build axia.ax -o "$d/winarm.exe" --target windows-arm
 cmp "$d/winarm.exe" bin/windows-arm64/axia.exe
 ```
 
-A ponte adapta três operações de inicialização ao ambiente anterior. O programa transitório lê os fontes do novo compilador, executa o emissor Axia e escreve a primeira imagem ELF. A partir de `primeira`, a emissão de ambos os formatos é direta. Os quatro `cmp` devem terminar com código zero. Os arquivos intermediários ficam no diretório temporário indicado por `$d`.
+A ponte adapta a junção de textos e três operações de inicialização ao ambiente anterior. O programa transitório lê os fontes do novo compilador, executa o emissor Axia e escreve a primeira imagem ELF. A partir de `primeira`, a emissão de ambos os formatos é direta. Os quatro `cmp` devem terminar com código zero. Os arquivos intermediários ficam no diretório temporário indicado por `$d`.
 
 <a id="axia-en"></a>
 
-## Core 0.24
+## Core 0.25
 
 **0.20 · Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list.
 
-Use the 0.23 seed in the 0.24 source tree. Run `build axia.ax -o primeira` and rebuild with that binary. Compare both outputs byte for byte.
+In a temporary copy, append `origem/juncao.ax` to `leitura.ax` before building with the 0.24 seed. Restore the original reader before rebuilding with that intermediate compiler. Compare the result with the 0.25 seed byte for byte.
 
 <a id="axia-zh"></a>
 
-## Core 0.24
+## Core 0.25
 
 **0.20 · 编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。
 
-在 0.24 源码树中用 0.23 编译器执行 `build axia.ax -o primeira`，再用生成的编译器重新构建并逐字节比较。
+在临时副本中，将 `origem/juncao.ax` 追加到 `leitura.ax` 末尾，用 0.24 编译器构建。恢复原始文件，再用中间编译器重新构建并与 0.25 版本逐字节比较。
 
 <a id="axia-ja"></a>
 
-## Core 0.24
+## Core 0.25
 
 **0.20 · コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。
 
-0.24 のソースで 0.23 のコンパイラから `build axia.ax -o primeira` を実行します。生成したバイナリで再ビルドし、バイト単位で比較します。
+一時コピーの `leitura.ax` に `origem/juncao.ax` を追加し、0.24 でビルドします。元のファイルに戻して中間コンパイラで再ビルドし、0.25 版とバイト単位で比較します。

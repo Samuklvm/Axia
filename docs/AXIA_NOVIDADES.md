@@ -22,6 +22,10 @@
 
 <a id="axia-pt"></a>
 
+**[EXP-109 · Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta](../experimentos/EXP-109-soma#axia-pt)** · [EXP-110](../experimentos/EXP-110-literais#axia-pt) · [EXP-111](../experimentos/EXP-111-utf16#axia-pt) · [EXP-112](../experimentos/EXP-112-cauda#axia-pt)
+
+A soma de `2^53, 1, 1, −2^53` agora pode devolver 2 mesmo quando as unidades se perderiam nas somas intermediárias. A nova operação passou em 5.155 casos com referência racional. O compilador também reutiliza o quadro de pilha na recursão terminal direta, junta textos com uma cópia final e reserva o espaço exato de caminhos UTF-16 no Windows.
+
 **[EXP-107 · Core 0.24.0-dev · Ordenação completa e preparo do filtro L1](../experimentos/EXP-107-ordem#axia-pt)** · [EXP-108](../experimentos/EXP-108-filtro#axia-pt)
 
 Em 4.096 linhas permutadas, a consulta com todos os IDs levou de 83,65% a 94,69% menos tempo que na 0.23 nos quatro sistemas testados. A estimativa depende da ordem de entrada. As três rodadas incluem as regressões em listas curtas e quase ordenadas.
@@ -45,6 +49,10 @@ Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso c
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**[EXP-109 · Core 0.25.0-dev · Exact f64 sums and direct tail recursion](../experimentos/EXP-109-soma#axia-en)** · [EXP-110](../experimentos/EXP-110-literais#axia-en) · [EXP-111](../experimentos/EXP-111-utf16#axia-en) · [EXP-112](../experimentos/EXP-112-cauda#axia-en)
+
+The new sum of `2^53, 1, 1, −2^53` returns 2 even when intermediate rounding would lose both units. It passed 5,155 tests against rational arithmetic. The compiler also reuses the stack frame for direct tail recursion, joins strings in a single final copy and sizes UTF-16 path buffers precisely on Windows.
 
 **[EXP-107 · Core 0.24.0-dev · Full ranking and L1 filter preparation](../experimentos/EXP-107-ordem#axia-en)** · [EXP-108](../experimentos/EXP-108-filtro#axia-en)
 
@@ -70,6 +78,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-109 · Core 0.25.0-dev · f64 精确求和与直接尾递归](../experimentos/EXP-109-soma#axia-zh)** · [EXP-110](../experimentos/EXP-110-literais#axia-zh) · [EXP-111](../experimentos/EXP-111-utf16#axia-zh) · [EXP-112](../experimentos/EXP-112-cauda#axia-zh)
+
+对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
+
 **[EXP-107 · Core 0.24.0-dev · 完整排序与 L1 过滤器预处理](../experimentos/EXP-107-ordem#axia-zh)** · [EXP-108](../experimentos/EXP-108-filtro#axia-zh)
 
 在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
@@ -93,6 +105,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-109 · Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰](../experimentos/EXP-109-soma#axia-ja)** · [EXP-110](../experimentos/EXP-110-literais#axia-ja) · [EXP-111](../experimentos/EXP-111-utf16#axia-ja) · [EXP-112](../experimentos/EXP-112-cauda#axia-ja)
+
+`2^53, 1, 1, −2^53` の合計は、途中の丸めで二つの 1 が消える場合でも新しい関数では 2 になります。有理数を使った 5,155 件の照合に合格しました。直接末尾再帰ではスタックフレームを再利用し、文字列の断片は最後にまとめてコピーします。Windows では UTF-16 パスの必要な容量を計算します。
 
 **[EXP-107 · Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備](../experimentos/EXP-107-ordem#axia-ja)** · [EXP-108](../experimentos/EXP-108-filtro#axia-ja)
 

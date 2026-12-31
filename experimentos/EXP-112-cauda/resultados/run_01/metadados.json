@@ -1,0 +1,55 @@
+{
+  "git_commit": "7c8e152e7a61a10df3ccb8beca608e4498aafe7b",
+  "referencia": "ae9872b19dd8a7eb9d3d820cfd1fd02461dfa1f4",
+  "fonte": "https://github.com/Samuklvm/Axia/actions/runs/52896380323",
+  "timestamp": {
+    "linux-arm64": "2026-12-31T03:47:19.4607483Z",
+    "linux-x64": "2026-12-31T03:47:21.3108890Z",
+    "windows-arm64": "2026-12-31T03:47:16.9518390Z",
+    "windows-x64": "2026-12-31T03:47:18.2940866Z"
+  },
+  "jobs": {
+    "linux-arm64": 163760428801,
+    "linux-x64": 163760428788,
+    "windows-arm64": 163760428613,
+    "windows-x64": 163760428900
+  },
+  "tempo_execucao_segundos": {
+    "linux-arm64": 312.706,
+    "linux-x64": 230.189,
+    "windows-arm64": 378.366,
+    "windows-x64": 237.642
+  },
+  "escopo_tempo": "Duração dos jobs completos no log. Os testes funcionais não medem tempo individual.",
+  "hardware": {
+    "cpu": [
+      "linux-arm64",
+      "linux-x64",
+      "windows-arm64",
+      "windows-x64"
+    ],
+    "gpu": "sem uso",
+    "ram": "sem leitura"
+  },
+  "versoes_bibliotecas": {
+    "core": "0.25.0-dev"
+  },
+  "seeds": [],
+  "hiperparametros": {
+    "verificador": "src/verificar.py"
+  },
+  "saida": {
+    "linux-arm64": [
+      "AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | 8 rejeicoes"
+    ],
+    "linux-x64": [
+      "AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | 8 rejeicoes"
+    ],
+    "windows-arm64": [
+      "AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | 8 rejeicoes"
+    ],
+    "windows-x64": [
+      "AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | 8 rejeicoes"
+    ]
+  }
+}

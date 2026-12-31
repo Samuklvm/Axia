@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.24.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.25.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,12 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-109 · Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-pt)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-pt) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-pt) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-pt)
+
+A soma de `2^53, 1, 1, −2^53` agora pode devolver 2 mesmo quando as unidades se perderiam nas somas intermediárias. A nova operação passou em 5.155 casos com referência racional. O compilador também reutiliza o quadro de pilha na recursão terminal direta, junta textos com uma cópia final e reserva o espaço exato de caminhos UTF-16 no Windows.
+
+`soma_f64(v)` recebe uma lista de reais finitos e arredonda o total uma vez, com desempate para o par. `partes_soma_f64(v)` devolve o sinal e 71 dígitos de 30 bits em ordem crescente de peso, com unidade 2⁻¹⁰⁷⁴. Essa representação conserva o total mesmo quando a saída escalar excederia a faixa. `bits_f64` e `f64_de_bits` preservam a representação. `juntar_textos` concatena uma lista de textos sem separador.
+
 **[EXP-107 · Core 0.24.0-dev · Ordenação completa e preparo do filtro L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-pt)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-pt)
 
 Em 4.096 linhas permutadas, a consulta com todos os IDs levou de 83,65% a 94,69% menos tempo que na 0.23 nos quatro sistemas testados. A estimativa depende da ordem de entrada. As três rodadas incluem as regressões em listas curtas e quase ordenadas.
@@ -233,6 +239,12 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-109 · Core 0.25.0-dev · Exact f64 sums and direct tail recursion](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-en)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-en) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-en) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-en)
+
+The new sum of `2^53, 1, 1, −2^53` returns 2 even when intermediate rounding would lose both units. It passed 5,155 tests against rational arithmetic. The compiler also reuses the stack frame for direct tail recursion, joins strings in a single final copy and sizes UTF-16 path buffers precisely on Windows.
+
+`sum_f64(v)` sums finite f64 inputs with one final rounding to nearest, ties to even. `f64_sum_parts(v)` returns the sign and 71 base-2³⁰ digits, least significant first, in units of 2⁻¹⁰⁷⁴. This preserves the exact total even if the scalar result would overflow. `f64_bits` and `f64_from_bits` preserve the bit pattern. `join_texts` concatenates a list of strings without a separator.
 
 **[EXP-107 · Core 0.24.0-dev · Full ranking and L1 filter preparation](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-en)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-en)
 
@@ -270,6 +282,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-109 · Core 0.25.0-dev · f64 精确求和与直接尾递归](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-zh)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-zh) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-zh) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-zh)
+
+对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
+
+`sum_f64(v)` 仅在有限输入求和结束后舍入一次，取最近值，遇到中点取偶数。`f64_sum_parts(v)` 返回符号和 71 个 30 位数位，低位在前，单位为 2⁻¹⁰⁷⁴。标量结果溢出时仍可获得精确总和。`f64_bits` 和 `f64_from_bits` 保留位模式。`join_texts` 无分隔符地拼接文本列表。
+
 **[EXP-107 · Core 0.24.0-dev · 完整排序与 L1 过滤器预处理](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-zh)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-zh)
 
 在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
@@ -305,6 +323,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-109 · Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-ja)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-ja) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-ja) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-ja)
+
+`2^53, 1, 1, −2^53` の合計は、途中の丸めで二つの 1 が消える場合でも新しい関数では 2 になります。有理数を使った 5,155 件の照合に合格しました。直接末尾再帰ではスタックフレームを再利用し、文字列の断片は最後にまとめてコピーします。Windows では UTF-16 パスの必要な容量を計算します。
+
+`sum_f64(v)` は有限な値を加算し、最後に 1 回だけ最近接偶数丸めを行います。`f64_sum_parts(v)` は符号と 30 ビットの桁を下位から 71 個返します。単位は 2⁻¹⁰⁷⁴ で、スカラーの範囲を超えた総和も保持します。`f64_bits` と `f64_from_bits` はビット列を保ちます。`join_texts` は区切りなしで文字列を連結します。
 
 **[EXP-107 · Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-ja)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-ja)
 

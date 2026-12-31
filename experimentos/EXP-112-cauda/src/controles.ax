@@ -1,0 +1,47 @@
+// Chamadas que precisam retornar ao ponto de uso.
+fn depois(n: Inteiro) -> Inteiro {
+    se n==0 { retorne 1; }
+    retorne depois(n-1)+2;
+}
+fn antes(n: Inteiro) -> Inteiro {
+    se n==0 { retorne 0; }
+    retorne n+antes(n-1);
+}
+fn unaria(n: Inteiro) -> Inteiro {
+    se n==0 { retorne 1; }
+    retorne -unaria(n-1);
+}
+fn parenteses(n: Inteiro) -> Inteiro {
+    se n==0 { retorne 5; }
+    retorne (parenteses(n-1));
+}
+fn id(x: Inteiro) -> Inteiro { retorne x; }
+fn aninhada(n: Inteiro) -> Inteiro {
+    se n==0 { retorne 42; }
+    retorne id(aninhada(n-1));
+}
+fn par(n: Inteiro) -> Booleano {
+    se n==0 { retorne verdadeiro; }
+    retorne impar(n-1);
+}
+fn impar(n: Inteiro) -> Booleano {
+    se n==0 { retorne falso; }
+    retorne par(n-1);
+}
+fn instrucoes(n: Inteiro, xs: Lista[Inteiro]) {
+    se n==0 { retorne; }
+    instrucoes(n-1,xs);
+    lista_adicionar(xs,n);
+}
+fn principais() {
+    afirmar(depois(8)==17,"operador depois");
+    afirmar(antes(10)==55,"operador antes");
+    afirmar(unaria(7)==-1,"unaria");
+    afirmar(parenteses(7)==5,"parenteses");
+    afirmar(aninhada(7)==42,"aninhada");
+    afirmar(par(12) && impar(13),"mutua");
+    let xs: Lista[Inteiro] = [];
+    instrucoes(3,xs);
+    afirmar(xs==[1,2,3],"comando");
+    imprimir("AXIA-OK");
+}

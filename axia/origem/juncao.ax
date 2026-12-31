@@ -1,0 +1,6 @@
+// Usada apenas para a geracao transitoria.
+fn juntar_textos(partes: Lista[Texto]) -> Texto {
+    mut s = "";
+    para parte em partes { s = s + parte; }
+    retorne s;
+}
