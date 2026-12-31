@@ -15,7 +15,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 def ordem(saida, versao):
     linhas = iter(saida.splitlines())
     dados = {}
-    for n in (256, 4096):
+    for n in (256, 512, 768, 4096):
         for caso in CASOS:
             amostras = []
             for r in range(1, 4):

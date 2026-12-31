@@ -9,3 +9,7 @@ O piloto funcional já verificou 208.468 IDs. Repetir a comparação com o biná
 ## Revisão após o primeiro ensaio de tempo
 
 Na primeira versão, o perfil quase ordenado de 4.096 linhas chegou a 8,42 vezes o tempo de referência no Windows x64. Preservamos essa medição. A revisão verifica nove distâncias sobre a base antes de decidir e acrescenta um sexto controle, uma escada de blocos invertidos que engana a amostra. Para n = 4.096, testar se a regressão nas entradas ordenadas e quase ordenadas fica abaixo de 20% nas duas máquinas x64. Manter os limites da hipótese original sobre permutações e correção.
+
+## Revisão para listas curtas em ARM64
+
+Em ARM64, 256 linhas permutadas levaram de 100% a 117,39% mais tempo na segunda rodada. A terceira versão mantém o SIMD em i27 até 767 linhas nesses dois alvos, incluindo as inversas. O objetivo é limitar a regressão de 256 linhas permutadas a 20% nos dois sistemas ARM64. Os casos 767, 768 e 769 entram no teste diferencial. Os tempos de 512 e 768 linhas passam a integrar a comparação para avaliar a escolha do limiar. Os demais critérios continuam iguais.

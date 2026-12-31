@@ -98,6 +98,12 @@ fn __plano_l1(p: Inteiro) -> Inteiro { retorne __u32(p+24+4*__ld(p))%2; }
 fn __preferir_insercao_l1(q: Inteiro, p: Inteiro) -> Booleano {
     let n = __ld(p);
     let x = __ld(p+16);
+    // Em ARM64 a distribuicao custa mais que a insercao SIMD em
+    // listas curtas permutadas. Manter o caminho antigo so nesse alvo.
+    se n<768 {
+        let alvo = plataforma_ax();
+        se alvo=="linux-arm64" || alvo=="windows-arm64" { retorne verdadeiro; }
+    }
     // Mesmo com uma previsao ruim, limitar a menos de 2^27 deslocamentos.
     se n>16384 { retorne falso; }
     mut anterior = -1;

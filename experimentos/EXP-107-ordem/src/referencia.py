@@ -9,7 +9,7 @@ import tempfile
 
 LO, HI = -(2**31), 2**31 - 1
 VETOR = Struct("<32i")
-TAMANHOS = (255, 256, 257, 512, 1025)
+TAMANHOS = (255, 256, 257, 512, 767, 768, 769, 1025)
 
 
 def casos():

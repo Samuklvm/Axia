@@ -31,7 +31,7 @@ fn medir(c: CortexQ16, n: Inteiro, caso: Texto) {
         para j em intervalo(0,n) {
             let id = lista_obter(ids,j);
             afirmar(id>=0 && id<n,"id");
-            // A permutacao de cada periodo e bijetiva para n potencia de dois.
+            // A permutacao de cada periodo e bijetiva pois 733 e coprimo com cada periodo.
             let x = valor(id,n,caso);
             mut pos = x;
             se caso=="empates" { pos = 4*x+id/(n/4); }
@@ -43,7 +43,7 @@ fn medir(c: CortexQ16, n: Inteiro, caso: Texto) {
 
 fn principais() {
     let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
-    para n em [256,4096] {
+    para n em [256,512,768,4096] {
         para caso em ["ordenada","inversa","permutada","empates","quase","escada"] {
             medir(c,n,caso);
         }
