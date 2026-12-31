@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Autocompilação e testes com PATH vazio
@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.24.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.25.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.24.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.25.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -156,7 +156,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios', 'somas', 'sums') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -173,6 +173,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($costs -join ',') -cne ($expectedCosts -join ',')) { throw 'Custo do horizonte divergente' }
           Build-Axia $ax axia/testes/assinaturas_pt.ax "$out/teste-assinaturas_pt.exe"
           Compare-Axia "$out/teste-assinaturas_pt.exe" "$out/teste-signatures.exe"
+          Compare-Axia "$out/teste-somas.exe" "$out/teste-sums.exe"
           foreach ($lang in 'pt', 'en') {
             Build-Axia $ax "experimentos/EXP-102-assinaturas/src/faixa_$lang.ax" "$out/faixa-$lang.exe"
           }
@@ -279,6 +280,10 @@ jobs:
           $classes = @(& "$dir/janelas.exe" | & $py -B experimentos/EXP-104-sonda/src/janelas.py)
           $expectedClasses = Get-Content 'experimentos/EXP-104-sonda/resultados/run_01/janelas.txt'
           if ($LASTEXITCODE -ne 0 -or ($classes -join ',') -cne ($expectedClasses -join ',')) { throw 'Partições divergentes' }
+          foreach ($teste in '109-soma/src/referencia.py', '109-soma/src/arena.py', '110-literais/src/verificar.py', '111-utf16/src/verificar.py', '112-cauda/src/verificar.py') {
+            & $py -B "experimentos/EXP-$teste" "axia/bin/$target/axia$suffix"
+            if ($LASTEXITCODE -ne 0) { throw "Falha no teste $teste" }
+          }
           & $py -B experimentos/EXP-107-ordem/src/referencia.py "axia/bin/$target/axia$suffix"
           if ($LASTEXITCODE -ne 0) { throw 'Ordem completa divergente' }
           & $py -B experimentos/EXP-108-filtro/src/referencia_filtro.py "axia/bin/$target/axia$suffix"
@@ -329,6 +334,13 @@ jobs:
           path: referencia-023
           sparse-checkout: axia/bin
           persist-credentials: false
+      - name: Obter a referência 0.24 para o controle do compilador
+        uses: actions/checkout@v4
+        with:
+          ref: ae9872b19dd8a7eb9d3d820cfd1fd02461dfa1f4
+          path: referencia-024
+          sparse-checkout: axia/bin
+          persist-credentials: false
       - name: Comparar lotes, grades, ordenação e preparo do filtro
         shell: pwsh
         env:
@@ -349,12 +361,14 @@ jobs:
           & "$env:RUNNER_TEMP/base105.exe" | & $py -B experimentos/EXP-105-arranque/src/arranque.py --anterior
           if ($LASTEXITCODE -ne 0) { throw 'Trilha do seletor 0.22 divergente' }
           $ax = "axia/bin/$target/axia$suffix"
+          & $py -B experimentos/EXP-110-literais/src/origem.py "referencia-024/$ax" $ax
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na ponte da 0.24' }
           & $py -B experimentos/EXP-107-ordem/src/comparar.py $base "referencia-023/$ax" $ax "$env:RUNNER_TEMP/exp107"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-107' }
-          & $py -B experimentos/EXP-108-filtro/src/comparar.py "referencia-023/$bench" $bench "$env:RUNNER_TEMP/exp108"
-          if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-108' }
+          & $py -B experimentos/EXP-109-soma/src/controle.py "referencia-024/$bench" $bench "$env:RUNNER_TEMP/exp108"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no controle de regressão 0.24 e 0.25' }
 
-      - name: Preservar amostras e metadados dos EXP-107 e EXP-108
+      - name: Preservar amostras da ordenação e do controle de regressão
         uses: actions/upload-artifact@v4
         with:
           name: exp107-108-${{ matrix.os }}

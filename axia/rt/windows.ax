@@ -9,9 +9,14 @@ fn __utf8(w: Inteiro) -> Inteiro {
     retorne s;
 }
 fn __utf16(s: Inteiro) -> Inteiro {
-    let n: Inteiro = __ld(s) + 1;
+    // Preservar o limite de 1 GiB da reserva anterior e seu codigo de erro.
+    se __ld(s) >= 536870912 { __sair(70); }
+    // CP_UTF8, MB_ERR_INVALID_CHARS. A entrada -1 inclui o NUL e a
+    // primeira chamada conta unidades UTF-16, inclusive pares substitutos.
+    let n: Inteiro = __win_MultiByteToWideChar(65001, 8, s + 8, -1, 0, 0);
+    se n <= 0 { __sair(74); }
     let w: Inteiro = __alocar(n * 2);
-    se __win_MultiByteToWideChar(65001, 8, s + 8, -1, w, n) == 0 { __sair(74); }
+    se __win_MultiByteToWideChar(65001, 8, s + 8, -1, w, n) != n { __sair(74); }
     retorne w;
 }
 fn __iniciar() -> Inteiro {

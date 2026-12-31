@@ -1,0 +1,62 @@
+// O mesmo quadro recebe argumentos em ordem diferente a cada volta.
+// Ha variaveis locais, chamadas dentro dos argumentos e um retorno no laco.
+fn decrescer(n: Inteiro) -> Inteiro { retorne n-1; }
+
+fn rodar(n: Inteiro, a: Inteiro, b: Inteiro, c: Inteiro) -> Inteiro {
+    let anterior = a;
+    mut proximo = n;
+    se n==0 { retorne a*100+b*10+c; }
+    proximo = decrescer(proximo);
+    para i em intervalo(0,1) {
+        retorne rodar(proximo,b,c,anterior+i);
+    }
+    retorne 0;
+}
+
+fn pares(n: i64, x: i64, y: i64) -> i64 {
+    if n==0 { return x*10+y; }
+    return pares(n-1,y,x);
+}
+
+fn alternar(n: Inteiro, p: Real, q: Real, s: Texto, t: Texto, par: Booleano) -> Booleano {
+    se n==0 { retorne p==2.5 && q==1.25 && s=="B" && t=="A" && !par; }
+    retorne alternar(n-1,q,p,t,s,!par);
+}
+
+fn observar(xs: Lista[Inteiro], x: Inteiro) -> Inteiro {
+    lista_adicionar(xs,x);
+    retorne x;
+}
+fn efeito(n: Inteiro, xs: Lista[Inteiro], a: Inteiro, b: Inteiro) {
+    se n==0 { retorne; }
+    retorne efeito(n-1,xs,observar(xs,b),observar(xs,a));
+}
+fn limpa(n: Inteiro, xs: Lista[Inteiro]) -> Inteiro {
+    se n==0 { retorne lista_tamanho(xs); }
+    retorne limpa(n-1,[]);
+}
+
+fn longo(n: Inteiro, a: Inteiro, b: Inteiro, c: Inteiro, d: Inteiro, e: Inteiro, f: Inteiro,
+         g: Inteiro, h: Inteiro, i: Inteiro, j: Inteiro, k: Inteiro, l: Inteiro,
+         m: Inteiro, o: Inteiro, p: Inteiro, q: Inteiro) -> Inteiro {
+    let primeiro = a;
+    se n==0 {
+        afirmar(a==16 && b==15 && c==14 && d==13 && e==12 && f==11 && g==10 && h==9,"oito");
+        afirmar(i==8 && j==7 && k==6 && l==5 && m==4 && o==3 && p==2 && q==1,"dezesseis");
+        retorne q;
+    }
+    retorne longo(n-1,q,p,o,m,l,k,j,i,h,g,f,e,d,c,b,primeiro);
+}
+
+fn principais() {
+    afirmar(rodar(200003,1,2,3)==312,"rotacao profunda");
+    afirmar(1000+rodar(3,7,8,9)==1789,"retorno ao chamador");
+    afirmar(pares(200001,2,4)==42,"sem locais");
+    afirmar(alternar(100001,1.25,2.5,"A","B",verdadeiro),"tipos");
+    let xs: Lista[Inteiro] = [];
+    efeito(3,xs,5,6);
+    afirmar(xs==[6,5,5,6,6,5],"ordem dos efeitos");
+    afirmar(limpa(1,[5])==0,"parametro vazio");
+    afirmar(longo(20001,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)==1,"distante");
+    imprimir("AXIA-OK");
+}

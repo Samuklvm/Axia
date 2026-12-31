@@ -1,3 +1,5 @@
+<a id="axia-pt"></a>
+
 # EXP-106 · Recuperar consultas expulsas do lote L1
 
 A tabela da 0.22 escolhe a primeira vaga com as coordenadas 0, 7 e 31. Quando só outra coordenada varia, quatro vagas precisam atender a todas as consultas. Este experimento mede quantas buscas completas uma segunda tabela pode poupar com a mesma área de trabalho.
@@ -40,3 +42,21 @@ $fonte = 'experimentos/EXP-106-lotes/src/expulsoes.ax'
 ```
 
 As duas execuções devem terminar com `AXIA-OK 68 4352 21760`.
+
+<a id="axia-en"></a>
+
+## Recovering evicted queries
+
+The secondary table uses the same 512 bytes as the original table. It reduced full searches from 55 to 17 in 61 batches of 64 queries. The seven controls kept their original search counts, including a poor choice of scale. Every hit still requires all 32 coordinates to match. [Results and limits](conclusao.md)
+
+<a id="axia-zh"></a>
+
+## 复用被替换的查询
+
+两个表合计仍占 512 字节。在 61 批测试中，每批 64 个查询，完整搜索次数从 55 次降至 17 次。其余七个对照批次的搜索次数不变，其中包括缩放不合适的情况。每次命中仍须核对全部 32 个坐标。[结果与局限](conclusao.md)
+
+<a id="axia-ja"></a>
+
+## 追い出されたクエリの再利用
+
+二つの表は合計 512 バイトに収まります。64 件ずつの 61 バッチで、全検索の回数が 55 回から 17 回に減りました。尺度の選択に失敗した例を含め、残りの 7 バッチでは変わりませんでした。再利用の際は 32 座標すべての一致を確認します。[結果と制約](conclusao.md)

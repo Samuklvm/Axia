@@ -36,6 +36,28 @@ fn __cat(a: Inteiro, b: Inteiro) -> Inteiro {
     __copy(p + 8 + na, b + 8, nb);
     retorne p;
 }
+fn __juntar_textos(partes: Inteiro) -> Inteiro {
+    let n = __ld(partes);
+    se n == 0 { retorne __ptr(""); }
+    let dados = __ld(partes + 16);
+    se n == 1 { retorne __ld(dados); }
+    mut total = 0;
+    para i em intervalo(0, n) {
+        let tam = __ld(__ld(dados + 8*i));
+        se tam > 1073741815 - total { __sair(70); }
+        total = total + tam;
+    }
+    se total == 0 { retorne __ptr(""); }
+    let saida = __novo(total);
+    mut pos = saida + 8;
+    para i em intervalo(0, n) {
+        let s = __ld(dados + 8*i);
+        let tam = __ld(s);
+        se tam > 0 { __copy(pos, s + 8, tam); }
+        pos = pos + tam;
+    }
+    retorne saida;
+}
 fn __igual(a: Inteiro, b: Inteiro) -> Inteiro {
     se a == b { retorne 1; }
     se __ld(a) != __ld(b) { retorne 0; }

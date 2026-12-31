@@ -19,8 +19,8 @@ ab = Comparacao(BASE, dict(A='0.23.0-dev', B='0.24.0-dev'), PARES,
                 dict(**experimento.extras, preparo_filtro=PERFIS))
 
 
-def tempos(txt, versao, alvo):
-    series = extrair(txt, versao, alvo, ab)
+def tempos(txt, versao, alvo, comparacao=ab):
+    series = extrair(txt, versao, alvo, comparacao)
     for perfil in PERFIS:
         amostra = [int(linha.split()[4]) for linha in txt.splitlines()
                    if linha.startswith(f'filtro_us {perfil} 1 ')]

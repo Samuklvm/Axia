@@ -1,0 +1,24 @@
+fn main() {
+    let vazio: List[f64] = [];
+    assert(f64_bits(sum_f64(vazio))==0,"vazio");
+    let alto = f64(9007199254740992);
+    let v = [alto,1.0,1.0,-alto];
+    assert(sum_f64(v)==2.0,"parcelas pequenas");
+    assert(sum_f64([-alto,alto,1.0,1.0])==2.0,"ordem");
+    assert(sum_f64([alto,1.0])==alto,"meio par");
+    assert(sum_f64([alto,3.0])==alto+4.0,"meio impar");
+    let maximo = f64_from_bits(9218868437227405311);
+    let minimo = f64_from_bits(1);
+    assert(f64_bits(sum_f64([maximo,maximo,minimo,-maximo,-maximo]))==1,"cancelar");
+    assert(f64_bits(sum_f64([-minimo,-minimo]))==-9223372036854775806,"subnormal");
+    assert(f64_bits(sum_f64([-0.0,0.0]))==0,"zero");
+    assert(f64_bits(sum_f64([maximo,minimo]))==9218868437227405311,"maior");
+    let partes = f64_sum_parts([minimo,alto,-alto]);
+    assert(f64_bits(sum_f64(v))==f64_bits(2.0),"soma independente");
+    assert(sum_f64(vazio)==0.0,"outra soma");
+    assert(list_size(partes)==72 && list_get(partes,0)==1 && list_get(partes,1)==1,"unidade");
+    for i in range(2,72) { assert(list_get(partes,i)==0,"digitos"); }
+    list_append(partes,123);
+    assert(list_get(partes,72)==123,"lista extensivel");
+    print("AXIA-OK");
+}

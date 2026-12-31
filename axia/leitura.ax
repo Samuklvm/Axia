@@ -14,6 +14,7 @@ fn token(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, linha: In
 // Percurso iterativo evita recursao por caractere em arquivos grandes.
 fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -> Unit {
     let n: Inteiro = tamanho_texto(s);
+    let sem_escapes: Lista[Texto] = [];
     mut i: Inteiro = 0;
     mut linha: Inteiro = 1;
     se codigo_caractere(s, 0) == 239 && codigo_caractere(s, 1) == 187 && codigo_caractere(s, 2) == 191 { i = 3; }
@@ -26,25 +27,34 @@ fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -
         senao se c == 47 && codigo_caractere(s, i) == 47 {
             enquanto i < n && codigo_caractere(s, i) != 10 { i = i + 1; }
         } senao se c == 34 {
-            mut txto: Texto = "$";
+            // Criar partes apenas no primeiro escape. Sem escapes, conservar
+            // o percurso simples e nao alocar uma lista por literal.
+            mut partes = sem_escapes;
             mut p: Inteiro = i;
             enquanto i < n && codigo_caractere(s, i) != 34 {
                 let ch: Inteiro = codigo_caractere(s, i);
                 se ch == 10 { linha = linha + 1; }
                 se ch == 92 {
                     let esc: Inteiro = codigo_caractere(s, i + 1);
-                    txto = txto + subtexto(s, p, i);
-                    se esc == 110 { txto = txto + "\n"; }
-                    senao se esc == 114 { txto = txto + "\r"; }
-                    senao se esc == 116 { txto = txto + "\t"; }
-                    senao se esc == 92 || esc == 34 { txto = txto + caractere_codigo(esc); }
+                    se p == a + 1 { partes = ["$"]; }
+                    se p < i { lista_adicionar(partes, subtexto(s, p, i)); }
+                    se esc == 110 { lista_adicionar(partes, "\n"); }
+                    senao se esc == 114 { lista_adicionar(partes, "\r"); }
+                    senao se esc == 116 { lista_adicionar(partes, "\t"); }
+                    senao se esc == 92 { lista_adicionar(partes, "\\"); }
+                    senao se esc == 34 { lista_adicionar(partes, "\""); }
                     senao { falhar(arq + ":" + texto(linha) + " escape invalido"); }
                     i = i + 2;
                     p = i;
                 } senao { i = i + 1; }
             }
             se i >= n { falhar(arq + ":" + texto(linha) + " texto aberto"); }
-            token(e, m, arq, linha, txto + subtexto(s, p, i));
+            se p == a + 1 {
+                token(e, m, arq, linha, "$" + subtexto(s, p, i));
+            } senao {
+                se p < i { lista_adicionar(partes, subtexto(s, p, i)); }
+                token(e, m, arq, linha, juntar_textos(partes));
+            }
             i = i + 1;
         } senao se letra(c) {
             enquanto letra(codigo_caractere(s, i)) || digito(codigo_caractere(s, i)) { i = i + 1; }

@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.24.0-dev · 完整排序与 L1 过滤器预处理**
+**Axia Core 0.25.0-dev · f64 精确求和与直接尾递归**
 
-[EXP-107](experimentos/EXP-107-ordem/README.md#axia-zh) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-107-ordem/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-109](experimentos/EXP-109-soma/README.md#axia-zh) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-zh) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-zh) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
+
+**Axia Core 0.24.0-dev · 完整排序与 L1 过滤器预处理** · [EXP-107](experimentos/EXP-107-ordem/README.md#axia-zh) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-zh)
 
 在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
 

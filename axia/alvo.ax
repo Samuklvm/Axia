@@ -21,6 +21,37 @@ fn chamar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Unit 
     ligar(e, m, "chamar", alvo_funcao(m,i));
     limpar(e, m, tamanho_texto(txt(e, 3, i)));
 }
+// Chamada ja resolvida e tipada. So uma autochamada que ocupa o
+// retorno inteiro e elegivel. Expressao interna, argumento, operador
+// posterior e parenteses externos mantem a chamada normal.
+fn cauda_direta(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro, abre: Inteiro) -> Booleano {
+    se i!=ult(m,8) || i<ult(m,10) || abre<2 || tok(e,m)!=";" { retorne falso; }
+    se txt(e,0,abre-1)!=txt(e,1,i) { retorne falso; }
+    let anterior = txt(e,0,abre-2);
+    retorne anterior=="retorne" || anterior=="return";
+}
+
+fn repetir_funcao(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) {
+    // Todos os argumentos novos ja foram avaliados, da esquerda para
+    // a direita, e empilhados abaixo dos locais. Transferir do ultimo
+    // ao primeiro para os espacos de argumentos do chamador original.
+    let n = tamanho_texto(txt(e,3,i));
+    para j em intervalo(0,n) {
+        se arm(m) {
+            // LDR X0,[SP],#16 e STR X0,[X29,#(16*(j+1))].
+            op(e,m,"e00741f8");
+            emitir(e,m,b32(4177527712+2048*(j+1)));
+        } senao {
+            // POP RAX e MOV [RBP+16+8*j],RAX.
+            emitir(e,m,hx("58488985")+b32(16+8*j));
+        }
+    }
+    // Como no epilogo, mas conservar o retorno para o chamador original.
+    // LEAVE em x64. Em ARM64, MOV SP,X29 e LDP X29,X30,[SP],#16.
+    instr(e,m,"c9","bf030091fd7bc1a8");
+    ligar(e,m,"sempre",num(m,3,i));
+}
+
 fn obter_item(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
     // RCX = indice, RAX = lista. O teste sem sinal rejeita negativos e i >= n.
     // O caminho de erro termina o processo e nao retorna ao chamador.

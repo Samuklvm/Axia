@@ -1,0 +1,115 @@
+// Soma exata de uma lista de binary64 finitos. Unidade 2^-1074.
+// O maior termo usa ate 2098 bits e a lista tem no maximo 2^27 itens
+// (1 GiB por alocacao). Cabem em 71 digitos de 30 bits = 2130 bits.
+fn __potencia_soma(n: Inteiro) -> Inteiro {
+    mut p = 1;
+    para i em intervalo(0,n) { p = 2*p; }
+    retorne p;
+}
+
+// Reduzir para o intervalo 0..2^30-1 com transporte assinado.
+// Retorno -1 significa que os digitos representam um total negativo
+// modulo 2^2130. A segunda passada nesse caso extrai a magnitude.
+fn __normalizar_soma(a: Inteiro, sinal: Inteiro) -> Inteiro {
+    let base = 1073741824;
+    mut t = 0;
+    para j em intervalo(0,71) {
+        let b = a+8*j;
+        let valor = sinal*__ld(b)+t;
+        mut d = valor%base;
+        se d<0 { d = d+base; }
+        t = (valor-d)/base;
+        __st(b,d);
+    }
+    retorne t;
+}
+
+fn __partes_soma_f64(v: Inteiro) -> Inteiro {
+    // Lista extensivel de 72 i64. Sinal, depois digitos do menor ao maior.
+    let p = __alocar(600);
+    __st(p,72);
+    __st(p+8,72);
+    __st(p+16,p+24);
+    let a = p+32;
+    para j em intervalo(0,71) { __st(a+8*j,0); }
+    let dados = __ld(v+16);
+    let base = 1073741824;
+    let unidade = 4503599627370496;
+    para i em intervalo(0,__ld(v)) {
+        mut bits = __ld(dados+8*i);
+        mut sinal = 1;
+        se bits<0 { sinal = -1; bits = bits-(-9223372036854775808); }
+        let e = bits/unidade;
+        se e==2047 { __erro(__ptr("termo nao finito na soma f64")); }
+        mut m = bits%unidade;
+        mut desloc = 0;
+        se e!=0 { m = m+unidade; desloc = e-1; }
+        // Separar antes de deslocar. lo < 2^59, hi < 2^52.
+        // Cada posicao recebe menos que 2^30 por termo, soma < 2^57.
+        let b = a+8*(desloc/30);
+        let fator = __potencia_soma(desloc%30);
+        let lo = (m%base)*fator;
+        let hi = (m/base)*fator+lo/base;
+        __st(b,__ld(b)+sinal*(lo%base));
+        __st(b+8,__ld(b+8)+sinal*(hi%base));
+        __st(b+16,__ld(b+16)+sinal*(hi/base));
+    }
+    mut sinal = 0;
+    se __normalizar_soma(a,1)<0 {
+        __normalizar_soma(a,-1);
+        sinal = -1;
+    } senao {
+        para i em intervalo(0,71) { se __ld(a+8*i)!=0 { sinal = 1; } }
+    }
+    __st(p+24,sinal);
+    retorne p;
+}
+
+// O codigo da chamada trata o padrao i64 devolvido como Real.
+fn __soma_f64(v: Inteiro) -> Inteiro {
+    let p = __partes_soma_f64(v);
+    let bits = __arredondar_soma_f64(p);
+    // Nenhuma lista escapa na versao escalar. Usar o inicio do bloco
+    // atual, inclusive quando a alocacao trocou de pagina.
+    se __cursor()==p+600 { __avancar(p); }
+    retorne bits;
+}
+
+fn __arredondar_soma_f64(p: Inteiro) -> Inteiro {
+    let sinal = __ld(p+24);
+    se sinal==0 { retorne 0; }
+    let a = p+32;
+    let base = 1073741824;
+    mut topo = 70;
+    enquanto __ld(a+8*topo)==0 { topo = topo-1; }
+    mut x = __ld(a+8*topo);
+    mut bit = 30*topo;
+    enquanto x>1 { x = x/2; bit = bit+1; }
+    se bit>2097 { __erro(__ptr("soma fora da faixa f64")); }
+    // Subnormais e o menor expoente normal usam exatamente o mesmo passo.
+    mut corte = 0;
+    se bit>52 { corte = bit-52; }
+    let j = corte/30;
+    mut mantissa = 0;
+    enquanto topo>j {
+        mantissa = mantissa*base+__ld(a+8*topo);
+        topo = topo-1;
+    }
+    let unidade = __potencia_soma(corte%30);
+    mantissa = mantissa*(base/unidade)+__ld(a+8*j)/unidade;
+    se corte>0 {
+        let k = (corte-1)/30;
+        let metade = __potencia_soma((corte-1)%30);
+        let d = __ld(a+8*k);
+        se (d/metade)%2!=0 {
+            mut subir = mantissa%2!=0 || d%metade!=0;
+            para t em intervalo(0,k) { se __ld(a+8*t)!=0 { subir = verdadeiro; } }
+            se subir { mantissa = mantissa+1; }
+        }
+    }
+    // O bit implicito e eventual transporte ja entram no expoente.
+    mut bits = corte*4503599627370496+mantissa;
+    se bits>=9218868437227405312 { __erro(__ptr("soma fora da faixa f64")); }
+    se sinal<0 { bits = -9223372036854775808+bits; }
+    retorne bits;
+}
