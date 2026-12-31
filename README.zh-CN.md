@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.25.0-dev · f64 精确求和与直接尾递归**
+**Axia Core 0.26.0-dev · 列表、概率与编译器内存**
 
-[EXP-109](experimentos/EXP-109-soma/README.md#axia-zh) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-zh) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-zh) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-113](experimentos/EXP-113-listas/README.md#axia-zh) · [EXP-114](experimentos/EXP-114-softmax/README.md#axia-zh) · [EXP-115](experimentos/EXP-115-origem/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-113-listas/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+在单独测试中，含 4,092 个整数的列表扩容时无需复制元素，内存区预留字节数减少 49.74%。两个交错扩容的列表没有节省。Core 还新增了 softmax 和对数指数和计算，并将源文件路径改为每次读取只存一次。
+
+**Axia Core 0.25.0-dev · f64 精确求和与直接尾递归** · [EXP-109](experimentos/EXP-109-soma/README.md#axia-zh) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-zh) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-zh) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-zh)
 
 对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
 

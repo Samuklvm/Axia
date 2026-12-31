@@ -43,6 +43,7 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/selecao_l1.ax", embutir_ax("rt/selecao_l1.ax"));
     lex(e, m, "rt/cache_l1.ax", embutir_ax("rt/cache_l1.ax"));
     lex(e, m, "rt/pares.ax", embutir_ax("rt/pares.ax"));
+    lex(e, m, "rt/softmax.ax", embutir_ax("rt/softmax.ax"));
     lex(e, m, "rt/soma_f64.ax", embutir_ax("rt/soma_f64.ax"));
     lex(e, m, "rt/reais.ax", embutir_ax("rt/reais.ax"));
     lex(e, m, "rt/resumo.ax", embutir_ax("rt/resumo.ax"));
@@ -61,9 +62,9 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     }
     an(m, 15, lista_tamanho(ts(e, 0)));
     at(e, 7, arq);
-    lex(e, m, arq, sistema.ler_texto(arq));
+    let origem_principal = lex(e, m, arq, sistema.ler_texto(arq));
     catalogar(e, m);
-    token(e, m, arq, 0, "<EOF>");
+    token(e, m, origem_principal, 0, "<EOF>");
     verificar_mapas(e, m);
     verificar_orbitas(e, m);
     mut entrada: Inteiro = buscar(ts(e, 1), "principais");
@@ -104,7 +105,7 @@ fn principais() -> Unit {
     let cmd: Texto = lista_obter(args, 0);
     se cmd == "help" || cmd == "--help" { uso(); retorne; }
     se cmd == "version" || cmd == "--version" {
-        imprimir("Axia Core 0.25.0-dev", plataforma_ax());
+        imprimir("Axia Core 0.26.0-dev", plataforma_ax());
         retorne;
     }
     se cmd != "check" && cmd != "audit" && cmd != "build" { falhar("comando invalido, use axia help"); }

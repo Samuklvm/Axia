@@ -138,10 +138,19 @@ fn __adicionar(p: Inteiro, valor: Inteiro) -> Inteiro {
     mut dados: Inteiro = __ld(p + 16);
     se n == __ld(p + 8) {
         let cap: Inteiro = 4 + n * 2;
-        let novo: Inteiro = __alocar(cap * 8);
-        se n > 0 { __copy(novo, dados, n * 8); }
-        dados = novo;
-        __st(p + 16, dados);
+        let bytes = cap * 8;
+        // A extensao direta tambem respeita o limite de __alocar.
+        se bytes > 1073741824 { __sair(70); }
+        // O fim dos dados, nao o do cabecalho, deve coincidir com o
+        // cursor. Um resultado com area de trabalho depois usa a copia.
+        se n > 0 && dados + n * 8 == __cursor() && dados + bytes <= __limite() {
+            __avancar(dados + bytes);
+        } senao {
+            let novo: Inteiro = __alocar(bytes);
+            se n > 0 { __copy(novo, dados, n * 8); }
+            dados = novo;
+            __st(p + 16, dados);
+        }
         __st(p + 8, cap);
     }
     __st(dados + n * 8, valor);

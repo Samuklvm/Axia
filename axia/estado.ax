@@ -5,7 +5,7 @@
 // Colunas numericas: 0 cursor, 1 offsets, 2 referencias, 3 rotulos de funcoes,
 // 4 corpos, 5 parametros, 6 rotulos dos textos, 7 quadros, 8 funcao atual,
 // 9 plataforma (0 Linux x64, 1 Windows x64, 2 Linux ARM64, 3 Windows ARM64), 10 limite interno, 11 fila do runtime, 12 dominio,
-// 13 modo do contrato (0 ausente, 1 legado, 2 bijecao, 3 observacao, 4 jato), 14 linhas, 15 fim do rt.
+// 13 modo do contrato (0 ausente, 1 legado, 2 bijecao, 3 observacao, 4 jato), 14 origens dos tokens, 15 fim do rt.
 // 16..271 indexam os literais. A partir de 272 cada coluna e um rotulo.
 fn ts(e: Lista[Lista[Texto]], k: Inteiro) -> Lista[Texto] { retorne lista_obter(e, k); }
 fn ns(m: Lista[Lista[Inteiro]], k: Inteiro) -> Lista[Inteiro] { retorne lista_obter(m, k); }
@@ -28,10 +28,16 @@ fn tok(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     se pos(m) >= lista_tamanho(ts(e, 0)) { retorne "<EOF>"; }
     retorne txt(e, 0, pos(m));
 }
+fn arquivo_token(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], i: Inteiro) -> Texto {
+    retorne txt(e, 8, num(m, 14, i) / 2147483648);
+}
+fn linha_token(m: Lista[Lista[Inteiro]], i: Inteiro) -> Inteiro {
+    retorne num(m, 14, i) % 2147483648;
+}
 fn erro(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], msg: Texto) -> Unit {
     se pos(m) >= lista_tamanho(ts(e, 0)) { falhar("fim do arquivo: " + msg); }
     let i: Inteiro = pos(m);
-    falhar(txt(e, 8, i) + ":" + texto(num(m, 14, i)) + " " + msg + " [ " + txt(e, 0, i) + " ]");
+    falhar(arquivo_token(e, m, i) + ":" + texto(linha_token(m, i)) + " " + msg + " [ " + txt(e, 0, i) + " ]");
 }
 fn pegar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     let t: Texto = tok(e, m);

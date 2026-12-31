@@ -34,11 +34,15 @@
 
 <div align="center">
 
-**Axia Core 0.25.0-dev · Exact f64 sums and direct tail recursion**
+**Axia Core 0.26.0-dev · Lists, probabilities and compiler memory**
 
-[EXP-109](experimentos/EXP-109-soma/README.md#axia-en) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-en) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-en) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-113](experimentos/EXP-113-listas/README.md#axia-en) · [EXP-114](experimentos/EXP-114-softmax/README.md#axia-en) · [EXP-115](experimentos/EXP-115-origem/README.md#axia-en) · [API](axia/matematica/README.md#axia-en) · [Results](experimentos/EXP-113-listas/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+A list of 4,092 integers grew without copying its elements in the isolated test and used 49.74% fewer arena bytes. Two interleaved lists saw no improvement. The Core also adds softmax and log-sum-exp and stores the source path once per file read.
+
+**Axia Core 0.25.0-dev · Exact f64 sums and direct tail recursion** · [EXP-109](experimentos/EXP-109-soma/README.md#axia-en) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-en) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-en) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-en)
 
 The new sum of `2^53, 1, 1, −2^53` returns 2 even when intermediate rounding would lose both units. It passed 5,155 tests against rational arithmetic. The compiler also reuses the stack frame for direct tail recursion, joins strings in a single final copy and sizes UTF-16 path buffers precisely on Windows.
 

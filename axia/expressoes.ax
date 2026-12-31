@@ -73,6 +73,14 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
         rt(e,m,"__partes_soma_f64");
         retorne "I";
     }
+    se nome=="softmax_f64" && args=="R" {
+        rt(e,m,"__softmax_f64");
+        retorne "R";
+    }
+    se (nome=="soma_log_exp_f64" || nome=="logsumexp_f64") && args=="R" {
+        rt(e,m,"__logsumexp_f64");
+        retorne "r";
+    }
     se (nome=="soma_f64" || nome=="sum_f64") && args=="R" {
         rt(e,m,"__soma_f64");
         retorne "r";
@@ -270,7 +278,7 @@ fn chamada(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], vars: Lista[Texto],
             erro(e, m, "caminho embutido deve ser relativo ao modulo");
         }
         exigir(e, m, ")");
-        let dir: Texto = pasta(txt(e, 8, pos(m) - 1));
+        let dir: Texto = pasta(arquivo_token(e, m, pos(m) - 1));
         literal(e, m, sistema.ler_texto(dir + subtexto(path, 1, tamanho_texto(path))));
         retorne "s";
     }

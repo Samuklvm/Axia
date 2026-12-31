@@ -1,0 +1,234 @@
+// Entradas binary64 finitas. Determinar primeiro o maximo para que
+// todos os argumentos da exponencial sejam nao positivos.
+fn __maior_softmax(v: Inteiro) -> Inteiro {
+    let n = __ld(v);
+    se n==0 { __erro(__ptr("lista vazia em softmax")); }
+    let a = __ld(v+16);
+    mut pos = 0;
+    para i em intervalo(0,n) {
+        let bits = __ld(a+i*8);
+        se bits>=9218868437227405312 || (bits<0 && bits>=-4503599627370496) {
+            __erro(__ptr("termo nao finito em softmax"));
+        }
+        se __de_bits(bits)>__de_bits(__ld(a+pos*8)) { pos = i; }
+    }
+    retorne pos;
+}
+
+// Calcular exp(x) vezes 2^64 para preservar caudas subnormais ate
+// concluir a soma. A diferenca de dois finitos pode ser -infinito.
+fn __exp_cauda(valor: f64, maior: f64) -> f64 {
+    let x = valor-maior;
+    se x < -788.0 { retorne 0.0; }
+    let k = __truncar((-x)*__de_bits(4609176140021203710)+0.5);
+    // log(2) separado em duas partes. k*hi tem no maximo 44 bits.
+    let hi = __de_bits(4604418534312771584);
+    let lo = __de_bits(4455313330490472685);
+    let r = (x+k*hi)+(k*lo+__erro_soma(valor,-maior,x));
+    mut t = 1.0;
+    mut j = 16;
+    enquanto j>=1 {
+        t = 1.0+r*(t/j);
+        j = j-1;
+    }
+    se k>1086 {
+        // Evitar formar 2^(64-k) com expoente negativo fora do normal.
+        retorne (t*__de_bits((1151-k)*4503599627370496))*__de_bits(4318952042648305664);
+    }
+    retorne t*__de_bits((1087-k)*4503599627370496);
+}
+
+// Uma lista de pesos com tamanho exato. Cada peso <= 2^64 e a soma
+// cabe em 2^91. Arredondar os pesos normalizados apenas na divisao.
+fn __softmax_f64(v: Inteiro) -> Inteiro {
+    let pos = __maior_softmax(v);
+    let n = __ld(v);
+    let a = __ld(v+16);
+    let maximo = __de_bits(__ld(a+pos*8));
+    let p = __lista();
+    let b = __alocar(n*8);
+    __st(p,n);
+    __st(p+8,n);
+    __st(p+16,b);
+    para i em intervalo(0,n) {
+        let x = __de_bits(__ld(a+i*8));
+        __st(b+i*8,__bits(__exp_cauda(x,maximo)));
+    }
+    let total = __de_bits(__soma_f64(p));
+    mut subnormal = falso;
+    para i em intervalo(0,n) {
+        let lugar = b+8*i;
+        let peso = __de_bits(__ld(lugar));
+        let bits = __bits(peso/total);
+        se peso>0.0 && bits<=4503599627370496 { subnormal = verdadeiro; }
+        __st(lugar,bits);
+    }
+    se subnormal { __refinar_probs(a,b,n,maximo); }
+    retorne p;
+}
+
+// log(1+cauda) = k*log(2) + 2*atanh(r/(2+r)).
+// Trabalhar com a cauda separada evita arredondar 1+cauda para 1.
+// Usar a soma para escolher a escala, nao para reconstruir o residuo.
+fn __log_com_cauda(maximo: f64, cauda: f64) -> f64 {
+    se cauda < __de_bits(4368491638549381120) { retorne maximo+cauda; }
+    let um = 4503599627370496;
+    mut k = __bits(1.0+cauda)/um-1023;
+    mut e = __de_bits((1023+k)*um);
+    se 1.0+cauda > e*__de_bits(4609047870845172685) {
+        k = k+1;
+        e = e*2.0;
+    }
+    let r = (cauda-(e-1.0))/e;
+    let z = r/(2.0+r);
+    let zz = z*z;
+    mut t = 0.0;
+    mut i = 23;
+    enquanto i>0 {
+        t = 1.0/i+zz*t;
+        i = i-2;
+    }
+    let hi = __de_bits(4604418534312771584);
+    let lo = __de_bits(4455313330490472685);
+    retorne (maximo+k*hi)+(2.0*z*t+k*lo);
+}
+
+fn __logsumexp_f64(v: Inteiro) -> f64 {
+    let pos = __maior_softmax(v);
+    let a = __ld(v+16);
+    let maximo = __de_bits(__ld(a+pos*8));
+    // Excluir apenas uma ocorrencia do maior e compensar a soma
+    // dos pesos restantes sem uma segunda lista de n elementos.
+    mut soma = 0.0;
+    mut correcao = 0.0;
+    para i em intervalo(0,__ld(v)) {
+        se i!=pos {
+            let x = __de_bits(__ld(a+i*8));
+            let termo = __exp_cauda(x,maximo);
+            let nova = soma+termo;
+            se soma>=termo { correcao = correcao+((soma-nova)+termo); }
+            senao { correcao = correcao+((termo-nova)+soma); }
+            soma = nova;
+        }
+    }
+    let cauda = (soma+correcao)*__de_bits(4318952042648305664);
+    let valor = __log_com_cauda(maximo,cauda);
+    se maximo<0.0 && maximo>=-20.0 && valor<0.00000001 && valor> -0.00000001 {
+        retorne __refinar_log(v,pos);
+    }
+    retorne valor;
+}
+
+// Soma de dois reais com o residuo das operacoes arredondadas.
+fn __erro_soma(x: f64, y: f64, soma: f64) -> f64 {
+    let z = soma-x;
+    retorne (x-(soma-z))+(y-z);
+}
+
+// Dividir cada fator em duas partes antes do produto.
+// Mesmo o denominador escalado, limitado a 2^91, admite o fator 2^27+1.
+fn __erro_produto(x: f64, y: f64, produto: f64) -> f64 {
+    let a = 134217729.0*x;
+    let b = 134217729.0*y;
+    let h = a-(a-x);
+    let k = b-(b-y);
+    let l = x-h;
+    let m = y-k;
+    retorne (((h*k-produto)+h*m)+l*k)+l*m;
+}
+
+fn __guardar_duplo(p: Inteiro, x: f64, y: f64) {
+    let s = x+y;
+    __st(p,__bits(s));
+    __st(p+8,__bits(__erro_soma(x,y,s)));
+}
+fn __somar_duplo(p: Inteiro, y: f64) {
+    let x = __de_bits(__ld(p));
+    let s = x+y;
+    __guardar_duplo(p,s,__erro_soma(x,y,s)+__de_bits(__ld(p+8)));
+}
+
+// Exp(r)-1 em forma de Horner, mantendo duas palavras por valor.
+// Ao subtrair a unidade do peso principal antes de somar os pesos,
+// o calculo preserva uma cauda muito menor do que 1.
+fn __acumular_exp(p: Inteiro, valor: f64, maior: f64, principal: Booleano) {
+    let x = valor-maior;
+    se x < -750.0 {
+        __somar_duplo(p,__exp_cauda(valor,maior));
+        retorne;
+    }
+    let k = __truncar((-x)*__de_bits(4609176140021203710)+0.5);
+    let hi = __de_bits(4604418534312771584);
+    let lo = __de_bits(4455313330490472685);
+    let u = x+k*hi;
+    let v = k*lo;
+    let r = u+v;
+    let baixo = __erro_soma(valor,-maior,x)+__erro_soma(u,v,r)+(__erro_produto(k*1.0,lo,v)+k*__de_bits(-5018699920264908861));
+    let t = p+16;
+    __guardar_duplo(t,0.0,0.0);
+    mut i = 24;
+    enquanto i>=1 {
+        __somar_duplo(t,1.0);
+        let a = __de_bits(__ld(t));
+        let b = __de_bits(__ld(t+8));
+        let w = a*r;
+        let erro = __erro_produto(a,r,w)+(b*r+a*baixo);
+        let q = w/i;
+        let resto = (w-q*i)-__erro_produto(q,i*1.0,q*i);
+        __guardar_duplo(t,q,(resto+erro)/i);
+        i = i-1;
+    }
+    // Manter toda a soma em escala 2^64. Termos menores que o menor
+    // subnormal ainda podem produzir um total representavel.
+    let f = __de_bits((1087-k)*4503599627370496);
+    se principal { __somar_duplo(p,f-__de_bits(4895412794951729152)); }
+    senao { __somar_duplo(p,f); }
+    __somar_duplo(p,__de_bits(__ld(t))*f);
+    __somar_duplo(p,__de_bits(__ld(t+8))*f);
+}
+
+fn __refinar_log(v: Inteiro, pos: Inteiro) -> f64 {
+    let p = __alocar(32);
+    let a = __ld(v+16);
+    __guardar_duplo(p,0.0,0.0);
+    __acumular_exp(p,__de_bits(__ld(a+8*pos)),0.0,verdadeiro);
+    para i em intervalo(0,__ld(v)) {
+        se i!=pos { __acumular_exp(p,__de_bits(__ld(a+8*i)),0.0,falso); }
+    }
+    let y = (__de_bits(__ld(p))+__de_bits(__ld(p+8)))*__de_bits(4318952042648305664);
+    se __cursor()==p+32 { __avancar(p); }
+    // |y| proximo de zero. O termo de ordem quatro e inferior a 3e-33.
+    retorne y+y*y*(y/3.0-0.5);
+}
+
+// Na fronteira dos subnormais, comparar o resto da divisao com meia
+// unidade. O peso e a soma ficam em escala 2^64 durante a comparacao.
+fn __refinar_probs(a: Inteiro, b: Inteiro, n: Inteiro, maximo: f64) {
+    let p = __alocar(32);
+    __guardar_duplo(p,0.0,0.0);
+    para i em intervalo(0,n) {
+        __acumular_exp(p,__de_bits(__ld(a+8*i)),maximo,falso);
+    }
+    let den = __de_bits(__ld(p));
+    let parte = __de_bits(__ld(p+8));
+    let meio = __de_bits(1)*(den*0.5);
+    para i em intervalo(0,n) {
+        let lugar = b+8*i;
+        let x = __de_bits(__ld(a+8*i));
+        se __ld(lugar)<=4503599627370496 && x-maximo>=-746.0 {
+            __guardar_duplo(p,0.0,0.0);
+            __acumular_exp(p,x,maximo,falso);
+            let num = __de_bits(__ld(p));
+            let baixo = __de_bits(__ld(p+8));
+            let q = num/den;
+            let produto = q*den;
+            let erro = __erro_produto(q,den,produto);
+            let resto = (num-produto)+((baixo-erro)-q*parte);
+            mut bits = __bits(q);
+            se resto>meio || (resto==meio && bits%2==1) { bits = bits+1; }
+            senao se resto< -meio || (resto== -meio && bits%2==1) { bits = bits-1; }
+            __st(lugar,bits);
+        }
+    }
+    se __cursor()==p+32 { __avancar(p); }
+}

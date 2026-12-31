@@ -36,11 +36,15 @@
 
 <div align="center">
 
-**Axia Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta**
+**Axia Core 0.26.0-dev · Listas, probabilidades e memória do compilador**
 
-[EXP-109](experimentos/EXP-109-soma/README.md#axia-pt) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-pt) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-pt) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-113](experimentos/EXP-113-listas/README.md#axia-pt) · [EXP-114](experimentos/EXP-114-softmax/README.md#axia-pt) · [EXP-115](experimentos/EXP-115-origem/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-113-listas/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+Uma lista de 4.092 inteiros cresceu sem copiar os dados no teste isolado, com 49,74% menos bytes na arena. Duas listas intercaladas não tiveram ganho. O Core também passou a calcular softmax e a soma logarítmica de exponenciais e a guardar o caminho do arquivo uma vez por leitura.
+
+**Axia Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta** · [EXP-109](experimentos/EXP-109-soma/README.md#axia-pt) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-pt) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-pt) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-pt)
 
 A soma de `2^53, 1, 1, −2^53` agora pode devolver 2 mesmo quando as unidades se perderiam nas somas intermediárias. A nova operação passou em 5.155 casos com referência racional. O compilador também reutiliza o quadro de pilha na recursão terminal direta, junta textos com uma cópia final e reserva o espaço exato de caminhos UTF-16 no Windows.
 

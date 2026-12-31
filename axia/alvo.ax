@@ -255,6 +255,7 @@ fn primitiva(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args
         chamar_win(e, m, subtexto(nome, 6, tamanho_texto(nome)), n);
     }
     senao se nome == "__truncar" && args == "r" { instr(e, m, "5866480f6ec0f2480f2cc0", "e00741f80000679e0000789e"); }
+    senao se nome == "__de_bits" && args == "i" { instr(e, m, "58", "e00741f8"); retorne "r"; }
     senao se nome == "__bits" && args == "r" { instr(e, m, "58", "e00741f8"); }
     senao se nome == "__u16" && args == "i" { instr(e, m, "580fb700", "e00741f800004079"); }
     senao se nome == "__cabe_i32x32" && args == "i" { emitir_validar32(e,m); }

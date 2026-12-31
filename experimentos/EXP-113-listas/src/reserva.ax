@@ -1,0 +1,120 @@
+// O compilador instrumentado adiciona apenas leituras do cursor, dos
+// campos da lista e a reserva de preenchimento para os casos de borda.
+fn isolada() {
+    let a: Lista[Inteiro] = [];
+    let inicio = sonda_lista(a,0);
+    mut copiados = 0;
+    mut trocas = 0;
+    para i em intervalo(0,4092) {
+        let antes = sonda_lista(a,1);
+        lista_adicionar(a,i);
+        se i>0 && sonda_lista(a,1)!=antes {
+            copiados = copiados+i*8;
+            trocas = trocas+1;
+        }
+    }
+    let bytes = sonda_lista(a,0)-inicio+24;
+    afirmar(sonda_lista(a,2)==4092,"capacidade");
+    para i em intervalo(0,4092) { afirmar(lista_obter(a,i)==i,"isolada"); }
+    imprimir("isolada",bytes,trocas,copiados);
+}
+
+fn intercaladas() {
+    let a: Lista[Inteiro] = [];
+    let inicio = sonda_lista(a,0);
+    let b: Lista[Inteiro] = [];
+    mut copiados = 0;
+    mut trocas = 0;
+    para i em intervalo(0,252) {
+        let p = sonda_lista(a,1);
+        let q = sonda_lista(b,1);
+        lista_adicionar(a,i);
+        lista_adicionar(b,-i);
+        se i>0 && sonda_lista(a,1)!=p { copiados = copiados+i*8; trocas = trocas+1; }
+        se i>0 && sonda_lista(b,1)!=q { copiados = copiados+i*8; trocas = trocas+1; }
+    }
+    let bytes = sonda_lista(a,0)-inicio+24;
+    para i em intervalo(0,252) {
+        afirmar(lista_obter(a,i)==i && lista_obter(b,i)==-i,"intercaladas");
+    }
+    imprimir("intercaladas",bytes,trocas,copiados);
+}
+
+fn insercao() {
+    let a = intervalo(0,4);
+    let antes = sonda_lista(a,1);
+    let barreira = [6,7,8,9];
+    let inicio = sonda_lista(a,0);
+    lista_adicionar(a,4);
+    let meio = sonda_lista(a,1);
+    afirmar(antes!=meio,"alocacao intercalada");
+    para i em intervalo(5,13) { lista_adicionar(a,i); }
+    let extra = sonda_lista(a,0)-inicio;
+    afirmar(barreira==[6,7,8,9] && a==intervalo(0,13),"barreira");
+    imprimir("retomada",extra,inteiro(sonda_lista(a,1)!=meio));
+}
+
+fn manual() {
+    let v = [f64_de_bits(1)];
+    let s = partes_soma_f64(v);
+    let p = sonda_lista(s,1);
+    let inicio = sonda_lista(s,0);
+    afirmar(bits_f64(soma_f64(v))==1,"temporaria");
+    lista_adicionar(s,7);
+    let bytes = sonda_lista(s,0)-inicio;
+    afirmar(lista_obter(s,0)==1 && lista_obter(s,1)==1 && lista_obter(s,72)==7,"soma");
+    imprimir("partes",bytes,inteiro(p!=sonda_lista(s,1)));
+    let junto = [1]+[2,3];
+    let q = sonda_lista(junto,1);
+    let marca = sonda_lista(junto,0);
+    lista_adicionar(junto,4);
+    let adicional = sonda_lista(junto,0)-marca;
+    afirmar(junto==[1,2,3,4],"concatenacao");
+    imprimir("juncao",adicional,inteiro(q!=sonda_lista(junto,1)));
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let consulta = intervalo(0,32);
+    let indice = c.preparar_indice_l1([consulta,intervalo(100,132)]);
+    let ids = c.topk_l1_preparado(consulta,indice,2);
+    let r = sonda_lista(ids,1);
+    let base = sonda_lista(ids,0);
+    afirmar(base-r>16,"reserva de trabalho ausente");
+    lista_adicionar(ids,42);
+    let usado = sonda_lista(ids,0)-base;
+    afirmar(ids==[0,1,42],"resultado L1");
+    imprimir("l1",usado,inteiro(r!=sonda_lista(ids,1)));
+}
+
+fn borda(livre: Inteiro) {
+    let a: Lista[Inteiro] = [];
+    sonda_lista(a,livre);
+    para i em intervalo(0,4) { lista_adicionar(a,i); }
+    let p = sonda_lista(a,1);
+    afirmar(sonda_lista(a,3)==livre,"restante");
+    lista_adicionar(a,4);
+    let fim = sonda_lista(a,3);
+    afirmar(a==[0,1,2,3,4] && sonda_lista(a,2)==12,"fim do bloco");
+    imprimir("borda",livre,inteiro(sonda_lista(a,1)!=p),fim);
+}
+
+// Repetir a montagem de um token com 256 escapes consecutivos do EXP-110.
+fn escapes() {
+    let marcador: Lista[Inteiro] = [];
+    let inicio = sonda_lista(marcador,0);
+    let partes = ["$"];
+    para i em intervalo(0,256) { lista_adicionar(partes,"\n"); }
+    let token = juntar_textos(partes);
+    let bytes = sonda_lista(marcador,0)-inicio;
+    afirmar(tamanho_texto(token)==257 && codigo_caractere(token,0)==36,"marcador");
+    para i em intervalo(1,257) { afirmar(codigo_caractere(token,i)==10,"escape"); }
+    imprimir("escapes",bytes);
+}
+
+fn principais() {
+    isolada();
+    intercaladas();
+    insercao();
+    manual();
+    escapes();
+    borda(64);
+    borda(56);
+}

@@ -47,7 +47,7 @@ As duas execuções devem terminar com `AXIA-OK 68 4352 21760`.
 
 ## Recovering evicted queries
 
-The secondary table uses the same 512 bytes as the original table. It reduced full searches from 55 to 17 in 61 batches of 64 queries. The seven controls kept their original search counts, including a poor choice of scale. Every hit still requires all 32 coordinates to match. [Results and limits](conclusao.md)
+The primary and secondary tables together fit in the 512 bytes previously used by one table. It reduced full searches from 55 to 17 in 61 batches of 64 queries. The seven controls kept their original search counts, including a poor choice of scale. Every hit still requires all 32 coordinates to match. [Results and limits](conclusao.md)
 
 <a id="axia-zh"></a>
 

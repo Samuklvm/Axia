@@ -1,4 +1,4 @@
-# Axia Core 0.25.0-dev
+# Axia Core 0.26.0-dev
 
 Compile um programa Axia ou recompile o próprio compilador usando apenas um executável e arquivos `.ax`. O analisador, o verificador de tipos, os geradores x86-64 e AArch64, os formatos ELF e PE e a biblioteca de execução estão escritos em Axia. Não é preciso instalar Python, C, Zig, montador, linker, bibliotecas de terceiros ou pacotes de desenvolvimento.
 
@@ -14,6 +14,10 @@ O [perfil de busca Q16](matematica/README.md#córtex-q16-e-busca-l1) é o primei
 </p>
 
 <a id="axia-pt"></a>
+
+**[EXP-113 · Core 0.26.0-dev · Listas, probabilidades e memória do compilador](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-pt)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-pt) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-pt)
+
+Uma lista de 4.092 inteiros cresceu sem copiar os dados no teste isolado, com 49,74% menos bytes na arena. Duas listas intercaladas não tiveram ganho. O Core também passou a calcular softmax e a soma logarítmica de exponenciais e a guardar o caminho do arquivo uma vez por leitura.
 
 **[EXP-109 · Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-pt)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-pt) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-pt) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-pt)
 
@@ -43,6 +47,10 @@ Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1
 
 <a id="axia-en"></a>
 
+**[EXP-113 · Core 0.26.0-dev · Lists, probabilities and compiler memory](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-en)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-en) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-en)
+
+A list of 4,092 integers grew without copying its elements in the isolated test and used 49.74% fewer arena bytes. Two interleaved lists saw no improvement. The Core also adds softmax and log-sum-exp and stores the source path once per file read.
+
 **[EXP-109 · Core 0.25.0-dev · Exact f64 sums and direct tail recursion](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-en)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-en) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-en) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-en)
 
 The new sum of `2^53, 1, 1, −2^53` returns 2 even when intermediate rounding would lose both units. It passed 5,155 tests against rational arithmetic. The compiler also reuses the stack frame for direct tail recursion, joins strings in a single final copy and sizes UTF-16 path buffers precisely on Windows.
@@ -71,6 +79,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-113 · Core 0.26.0-dev · 列表、概率与编译器内存](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-zh)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-zh) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-zh)
+
+在单独测试中，含 4,092 个整数的列表扩容时无需复制元素，内存区预留字节数减少 49.74%。两个交错扩容的列表没有节省。Core 还新增了 softmax 和对数指数和计算，并将源文件路径改为每次读取只存一次。
+
 **[EXP-109 · Core 0.25.0-dev · f64 精确求和与直接尾递归](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-zh)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-zh) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-zh) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-zh)
 
 对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
@@ -98,6 +110,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-113 · Core 0.26.0-dev · リスト、確率とコンパイラのメモリ](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-ja)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-ja) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-ja)
+
+整数 4,092 個のリストを単独で拡張した試験では、要素をコピーせずに済み、アリーナの確保量が 49.74% 減りました。二つのリストを交互に拡張した場合は変わりませんでした。softmax と指数和の対数を計算する関数が加わり、ソースのパスは読み込みごとに一度だけ記録されます。
 
 **[EXP-109 · Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-ja)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-ja) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-ja) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-ja)
 

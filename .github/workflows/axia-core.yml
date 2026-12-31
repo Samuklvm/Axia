@@ -44,7 +44,7 @@ jobs:
           }
           $version = & $seed version
           Write-Host $version
-          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.25.0-dev $native") { throw 'Arquitetura incorreta' }
+          if ($LASTEXITCODE -ne 0 -or $version -cne "Axia Core 0.26.0-dev $native") { throw 'Arquitetura incorreta' }
           Build-Axia $seed axia/axia.ax "$out/segunda.exe"
           Compare-Axia $seed "$out/segunda.exe"
           Build-Axia "$out/segunda.exe" axia/axia.ax "$out/terceira.exe"
@@ -64,7 +64,7 @@ jobs:
             & $bench
             if ($LASTEXITCODE -ne 0) { throw 'Bancada falhou' }
             $rows = @(Get-Content 'Axia-bancada-*.txt')
-            if ($rows[0] -cne "Axia-Core-0.25.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
+            if ($rows[0] -cne "Axia-Core-0.26.0-dev $native trajetorias=200000 derivadas=2000000") { throw 'Cabeçalho inesperado' }
             if ($rows -cnotcontains '[validacao] OK' -or @($rows -match '^jato_fator=').Count -ne 1) { throw 'Relatório incompleto' }
             if ($rows -cnotcontains 'pares_ciclo=16777216 retornos_ciclo=16777216') { throw 'Ciclo incompleto' }
             if ($rows -cnotcontains 'grades_conferidas=220 celulas_conferidas=2703360') { throw 'Conferência de grades incompleta' }
@@ -156,7 +156,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios', 'somas', 'sums') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios', 'somas', 'sums', 'probabilidades', 'probabilities') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
@@ -174,6 +174,7 @@ jobs:
           Build-Axia $ax axia/testes/assinaturas_pt.ax "$out/teste-assinaturas_pt.exe"
           Compare-Axia "$out/teste-assinaturas_pt.exe" "$out/teste-signatures.exe"
           Compare-Axia "$out/teste-somas.exe" "$out/teste-sums.exe"
+          Compare-Axia "$out/teste-probabilidades.exe" "$out/teste-probabilities.exe"
           foreach ($lang in 'pt', 'en') {
             Build-Axia $ax "experimentos/EXP-102-assinaturas/src/faixa_$lang.ax" "$out/faixa-$lang.exe"
           }
@@ -280,7 +281,7 @@ jobs:
           $classes = @(& "$dir/janelas.exe" | & $py -B experimentos/EXP-104-sonda/src/janelas.py)
           $expectedClasses = Get-Content 'experimentos/EXP-104-sonda/resultados/run_01/janelas.txt'
           if ($LASTEXITCODE -ne 0 -or ($classes -join ',') -cne ($expectedClasses -join ',')) { throw 'Partições divergentes' }
-          foreach ($teste in '109-soma/src/referencia.py', '109-soma/src/arena.py', '110-literais/src/verificar.py', '111-utf16/src/verificar.py', '112-cauda/src/verificar.py') {
+          foreach ($teste in '109-soma/src/referencia.py', '109-soma/src/arena.py', '110-literais/src/verificar.py', '111-utf16/src/verificar.py', '112-cauda/src/verificar.py', '113-listas/src/verificar.py', '114-softmax/src/referencia.py') {
             & $py -B "experimentos/EXP-$teste" "axia/bin/$target/axia$suffix"
             if ($LASTEXITCODE -ne 0) { throw "Falha no teste $teste" }
           }
@@ -341,6 +342,13 @@ jobs:
           path: referencia-024
           sparse-checkout: axia/bin
           persist-credentials: false
+      - name: Obter o Core 0.25 para os controles de origem e de desempenho
+        uses: actions/checkout@v4
+        with:
+          ref: 57e20e17a2469e317a10977248a6640bb8c77053
+          path: referencia-025
+          sparse-checkout: axia/bin
+          persist-credentials: false
       - name: Comparar lotes, grades, ordenação e preparo do filtro
         shell: pwsh
         env:
@@ -363,10 +371,12 @@ jobs:
           $ax = "axia/bin/$target/axia$suffix"
           & $py -B experimentos/EXP-110-literais/src/origem.py "referencia-024/$ax" $ax
           if ($LASTEXITCODE -ne 0) { throw 'Falha na ponte da 0.24' }
+          & $py -B experimentos/EXP-115-origem/src/verificar.py $ax --anterior "referencia-025/$ax" --comparar-binarios
+          if ($LASTEXITCODE -ne 0) { throw 'Origem de tokens ou diagnósticos divergentes' }
           & $py -B experimentos/EXP-107-ordem/src/comparar.py $base "referencia-023/$ax" $ax "$env:RUNNER_TEMP/exp107"
           if ($LASTEXITCODE -ne 0) { throw 'Falha na comparação do EXP-107' }
-          & $py -B experimentos/EXP-109-soma/src/controle.py "referencia-024/$bench" $bench "$env:RUNNER_TEMP/exp108"
-          if ($LASTEXITCODE -ne 0) { throw 'Falha no controle de regressão 0.24 e 0.25' }
+          & $py -B experimentos/EXP-113-listas/src/regressao.py "referencia-025/$bench" $bench "$env:RUNNER_TEMP/exp108"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no controle de regressão 0.25 e 0.26' }
 
       - name: Preservar amostras da ordenação e do controle de regressão
         uses: actions/upload-artifact@v4

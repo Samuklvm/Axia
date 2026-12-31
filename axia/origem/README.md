@@ -13,7 +13,7 @@
 
 O caminho normal começa por um dos binários de [bin](../bin). Após a primeira geração, todo o ciclo de compilação e execução do Core usa Axia e o sistema operacional. A ponte desta pasta serve exclusivamente para repetir a transição histórica a partir do Stage0 da versão v0.7.5. Ela não é importada por `axia.ax`.
 
-A geração 0.25.0-dev usa o [Core 0.24.0-dev](https://github.com/Samuklvm/Axia/tree/ae9872b19dd8a7eb9d3d820cfd1fd02461dfa1f4/axia) e uma junção temporária. O leitor novo usa `juntar_textos` antes que a semente antiga conheça a função. Em uma cópia da árvore, acrescente [juncao.ax](juncao.ax) ao fim de `leitura.ax`, compile `axia.ax` com a 0.24 e restaure o leitor original antes de recompilar com o executável intermediário. A segunda geração deve coincidir byte a byte com o binário distribuído. O [teste da transição](../../experimentos/EXP-110-literais/src/origem.py) automatiza esses passos sem modificar os fontes.
+A geração 0.26.0-dev usa o [Core 0.25.0-dev](https://github.com/Samuklvm/Axia/tree/57e20e17a2469e317a10977248a6640bb8c77053/axia) diretamente. Compile `axia.ax` com essa semente e recompile o mesmo fonte com o executável obtido. O primeiro executável incorpora o alocador anterior. A segunda e a terceira gerações devem coincidir byte a byte com a distribuição. Para repetir a transição histórica a partir da 0.24, use [juncao.ax](juncao.ax) por meio do [teste automatizado](../../experimentos/EXP-110-literais/src/origem.py) na raiz do repositório.
 
 ```sh
 python -B experimentos/EXP-110-literais/src/origem.py ./axia024 ./axia/bin/linux-x64/axia
@@ -44,24 +44,24 @@ A ponte adapta a junção de textos e três operações de inicialização ao am
 
 <a id="axia-en"></a>
 
-## Core 0.25
+## Core 0.26
 
 **0.20 · Compiler revision 2** · The Portuguese and English signature examples produce identical binaries on each of the four targets. A direct loop over `range` no longer builds a temporary list.
 
-In a temporary copy, append `origem/juncao.ax` to `leitura.ax` before building with the 0.24 seed. Restore the original reader before rebuilding with that intermediate compiler. Compare the result with the 0.25 seed byte for byte.
+Build `axia.ax` directly with the 0.25 seed, then rebuild twice. The second and third outputs must match the 0.26 distribution byte for byte. Only the earlier 0.24 transition requires `origem/juncao.ax`.
 
 <a id="axia-zh"></a>
 
-## Core 0.25
+## Core 0.26
 
 **0.20 · 编译器修订版 2** · 葡萄牙语和英语签名示例在四个目标平台上分别生成完全相同的二进制文件。直接遍历 `range` 时无需创建临时列表。
 
-在临时副本中，将 `origem/juncao.ax` 追加到 `leitura.ax` 末尾，用 0.24 编译器构建。恢复原始文件，再用中间编译器重新构建并与 0.25 版本逐字节比较。
+直接用 0.25 编译器构建 `axia.ax`，再用输出的编译器连续构建两次。第二代和第三代必须与 0.26 发行版逐字节相同。只有从 0.24 开始的旧流程需要 `origem/juncao.ax`。
 
 <a id="axia-ja"></a>
 
-## Core 0.25
+## Core 0.26
 
 **0.20 · コンパイラ改訂 2** · 署名のポルトガル語版と英語版の例から各ターゲットで同一のバイナリが得られます。`range` を直接反復する際に一時リストを作りません。
 
-一時コピーの `leitura.ax` に `origem/juncao.ax` を追加し、0.24 でビルドします。元のファイルに戻して中間コンパイラで再ビルドし、0.25 版とバイト単位で比較します。
+0.25 で直接 `axia.ax` をビルドし、生成されたコンパイラでさらに 2 回ビルドします。第 2 世代と第 3 世代が 0.26 配布版とバイト単位で一致することを確認します。`origem/juncao.ax` が必要なのは 0.24 からの移行だけです。

@@ -1,0 +1,18 @@
+fn main() {
+    let dados = [1000.0,1000.0,1000.0,1000.0];
+    let p = softmax_f64(dados);
+    assert(list_size(p)==4 && sum_f64(p)==1.0,"normalizacao");
+    for valor in p { assert(valor==0.25,"empate"); }
+    let maximo = f64_from_bits(9218868437227405311);
+    let extremos = [-maximo,maximo,maximo];
+    let q = softmax_f64(extremos);
+    assert(list_get(q,0)==0.0 && list_get(q,1)==0.5 && list_get(q,2)==0.5,"extremos");
+    assert(logsumexp_f64(extremos)==maximo,"limite finito");
+    assert(logsumexp_f64([-1000.0])== -1000.0,"unico");
+    let v = [0.0,-746.0,-746.0,-746.0,-746.0];
+    assert(f64_bits(logsumexp_f64(v))==1,"cauda acumulada");
+    let z = [0.0,-740.0];
+    assert(f64_bits(list_get(softmax_f64(z),1))==85,"subnormal");
+    assert(list_get(z,1)== -740.0,"entrada preservada");
+    print("AXIA-OK");
+}

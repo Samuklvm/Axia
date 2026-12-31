@@ -1,4 +1,4 @@
-"""Reconstrói a primeira geração 0.25 com a semente 0.24 e a junção de transição."""
+"""Reconstrói a semente atual com a semente 0.24 e a junção de transição."""
 import argparse
 from pathlib import Path
 from shutil import copyfile
@@ -27,7 +27,7 @@ def conferir(anterior, atual):
         run([ponte, "build", "axia.ax", "-o", saida], cwd=copia, check=True, timeout=90)
         if saida.read_bytes() != atual.read_bytes():
             raise AssertionError("A semente obtida com a ponte difere da distribuída")
-    print("AXIA-OK | 0.24 -> ponte -> 0.25")
+    print("AXIA-OK | 0.24 -> ponte -> semente atual")
 
 
 if __name__ == "__main__":

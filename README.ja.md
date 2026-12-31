@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰**
+**Axia Core 0.26.0-dev · リスト、確率とコンパイラのメモリ**
 
-[EXP-109](experimentos/EXP-109-soma/README.md#axia-ja) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-ja) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-ja) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-109-soma/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
+[EXP-113](experimentos/EXP-113-listas/README.md#axia-ja) · [EXP-114](experimentos/EXP-114-softmax/README.md#axia-ja) · [EXP-115](experimentos/EXP-115-origem/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-113-listas/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+整数 4,092 個のリストを単独で拡張した試験では、要素をコピーせずに済み、アリーナの確保量が 49.74% 減りました。二つのリストを交互に拡張した場合は変わりませんでした。softmax と指数和の対数を計算する関数が加わり、ソースのパスは読み込みごとに一度だけ記録されます。
+
+**Axia Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰** · [EXP-109](experimentos/EXP-109-soma/README.md#axia-ja) · [EXP-110](experimentos/EXP-110-literais/README.md#axia-ja) · [EXP-111](experimentos/EXP-111-utf16/README.md#axia-ja) · [EXP-112](experimentos/EXP-112-cauda/README.md#axia-ja)
 
 `2^53, 1, 1, −2^53` の合計は、途中の丸めで二つの 1 が消える場合でも新しい関数では 2 になります。有理数を使った 5,155 件の照合に合格しました。直接末尾再帰ではスタックフレームを再利用し、文字列の断片は最後にまとめてコピーします。Windows では UTF-16 パスの必要な容量を計算します。
 

@@ -4,16 +4,21 @@ fn letra(c: Inteiro) -> Booleano {
 fn digito(c: Inteiro) -> Booleano { retorne c >= 48 && c <= 57; }
 fn interno(s: Texto) -> Booleano { retorne codigo_caractere(s, 0) == 95 && codigo_caractere(s, 1) == 95; }
 
-fn token(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, linha: Inteiro, t: Texto) -> Unit {
+fn token(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], origem: Inteiro, linha: Inteiro, t: Texto) -> Unit {
     at(e, 0, t);
-    at(e, 8, arq);
-    an(m, 14, linha);
+    an(m, 14, origem + linha);
 }
 
 // Identificadores ASCII. O conteudo dos textos permanece em UTF-8.
 // Percurso iterativo evita recursao por caractere em arquivos grandes.
-fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -> Unit {
+fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -> Inteiro {
+    // Um caminho por chamada. A linha usa os 31 bits baixos do inteiro.
+    // Um arquivo tem ate 64 MiB e o tamanho de uma alocacao e limitado a 1 GiB.
     let n: Inteiro = tamanho_texto(s);
+    let arquivo = lista_tamanho(ts(e, 8));
+    se n>=2147483647 || arquivo>=2147483648 { falhar("origem fora do intervalo"); }
+    let origem = arquivo * 2147483648;
+    at(e, 8, arq);
     let sem_escapes: Lista[Texto] = [];
     mut i: Inteiro = 0;
     mut linha: Inteiro = 1;
@@ -50,18 +55,18 @@ fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -
             }
             se i >= n { falhar(arq + ":" + texto(linha) + " texto aberto"); }
             se p == a + 1 {
-                token(e, m, arq, linha, "$" + subtexto(s, p, i));
+                token(e, m, origem, linha, "$" + subtexto(s, p, i));
             } senao {
                 se p < i { lista_adicionar(partes, subtexto(s, p, i)); }
-                token(e, m, arq, linha, juntar_textos(partes));
+                token(e, m, origem, linha, juntar_textos(partes));
             }
             i = i + 1;
         } senao se letra(c) {
             enquanto letra(codigo_caractere(s, i)) || digito(codigo_caractere(s, i)) { i = i + 1; }
-            token(e, m, arq, linha, subtexto(s, a, i));
+            token(e, m, origem, linha, subtexto(s, a, i));
         } senao se digito(c) {
             enquanto digito(codigo_caractere(s, i)) { i = i + 1; }
-            token(e, m, arq, linha, subtexto(s, a, i));
+            token(e, m, origem, linha, subtexto(s, a, i));
         } senao {
             let d: Inteiro = codigo_caractere(s, i);
             se (d == 61 && (c == 33 || c == 61 || c == 60 || c == 62)) ||
@@ -70,9 +75,10 @@ fn lex(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], arq: Texto, s: Texto) -
             } senao se c < 33 || c > 126 || c == 36 {
                 falhar(arq + ":" + texto(linha) + " caractere invalido");
             }
-            token(e, m, arq, linha, subtexto(s, a, i));
+            token(e, m, origem, linha, subtexto(s, a, i));
         }
     }
+    retorne origem;
 }
 
 fn pasta(caminho: Texto) -> Texto {
@@ -91,7 +97,7 @@ fn ident(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
 }
 
 fn importar_modulo(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Unit {
-    let dir: Texto = pasta(txt(e, 8, pos(m)));
+    let dir: Texto = pasta(arquivo_token(e, m, pos(m)));
     pegar(e, m);
     mut nome: Texto = ident(e, m);
     enquanto aceitar(e, m, ".") { nome = nome + "/" + ident(e, m); }

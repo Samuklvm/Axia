@@ -15,6 +15,7 @@ REJEICOES = (
     ("f()", "tipo esperado i, recebido "),
     ("f(1.0)", "tipo esperado i, recebido r"),
     ("f(x=1)", "rotulo nao previsto"),
+    # A lista vazia é compatível com I (lista), mas o parâmetro aqui é i (escalar).
     ("f([])", "tipo esperado i, recebido ?"),
     ("f(ausente)", "variavel desconhecida ausente"),
     ("f(x) && verdadeiro", "tipo esperado b, recebido i"),
@@ -118,6 +119,7 @@ fn main() {{
     fonte.write_text(cheio, encoding="ascii")
     r = subprocess.run([ax, "check", fonte], cwd=pasta, capture_output=True, timeout=15)
     exigir(r.returncode != 0 and b"quadro local muito grande" in r.stderr, r.stderr)
+    return r.returncode, r.stderr.strip()
 
 
 def conferir(ax, anterior, pasta):
@@ -134,11 +136,12 @@ def conferir(ax, anterior, pasta):
             if anterior and nome == "controles":
                 antiga = gerar(anterior, src, pasta / f"anterior-{alvo}.bin", alvo)
                 exigir(antiga == imagem, (alvo, "controle diferente da semente"))
-    largura(ax, pasta, sufixo)
+    limite = largura(ax, pasta, sufixo)
     rejeitados = diagnosticos(ax, pasta)
     if anterior:
         exigir(rejeitados == diagnosticos(anterior, pasta), "diagnosticos alterados")
-    print(f"AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | {len(rejeitados)+1} rejeicoes")
+    rejeitados.append(limite)
+    print(f"AXIA-OK | 6 caudas + 480 parametros | 7 controles | 4 alvos | {len(rejeitados)} rejeicoes")
 
 
 if __name__ == "__main__":

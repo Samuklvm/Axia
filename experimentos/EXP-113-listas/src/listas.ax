@@ -1,0 +1,45 @@
+fn principais() {
+    let a: Lista[Inteiro] = [];
+    let alias = a;
+    para i em intervalo(0,4092) {
+        se i%2==0 { lista_adicionar(a,i); }
+        senao { list_append(alias,i); }
+    }
+    afirmar(lista_tamanho(a)==4092 && lista_tamanho(alias)==4092,"tamanho");
+    para i em intervalo(0,4092) { afirmar(lista_obter(a,i)==i,"dados"); }
+
+    let x: Lista[Inteiro] = [];
+    let y: Lista[Inteiro] = [];
+    let matriz = [x,y];
+    para i em intervalo(0,257) {
+        lista_adicionar(lista_obter(matriz,0),i+1);
+        lista_adicionar(y,-i);
+    }
+    para i em intervalo(0,257) {
+        afirmar(lista_obter(x,i)==i+1 && lista_obter(lista_obter(matriz,1),i)==-i,"intercaladas");
+    }
+
+    let junto = [1,2]+[3];
+    lista_adicionar(junto,4);
+    afirmar(junto==[1,2,3,4],"concatenacao");
+    let nomes = ["a","b","c","d"];
+    lista_adicionar(nomes,subtexto("xyz",1,2));
+    afirmar(juntar_textos(nomes)=="abcdy","texto alocado no argumento");
+
+    let v = [f64_de_bits(1)];
+    let s = partes_soma_f64(v);
+    let outra = s;
+    afirmar(bits_f64(soma_f64(v))==1,"reserva temporaria");
+    lista_adicionar(s,321);
+    afirmar(lista_tamanho(outra)==73 && lista_obter(outra,72)==321,"anexo");
+    afirmar(lista_obter(s,0)==1 && lista_obter(s,1)==1,"sinal e digito");
+    para j em intervalo(2,72) { afirmar(lista_obter(s,j)==0,"digitos"); }
+
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    let q = intervalo(0,32);
+    let p = c.preparar_indice_l1([q,intervalo(100,132)]);
+    let ids = c.topk_l1_preparado(q,p,2);
+    lista_adicionar(ids,9);
+    afirmar(ids==[0,1,9] && c.topk_l1_preparado(q,p,2)==[0,1],"resultado com area");
+    imprimir("AXIA-OK");
+}

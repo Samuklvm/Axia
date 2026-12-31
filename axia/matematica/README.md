@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.25.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.26.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,12 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-113 · Core 0.26.0-dev · Listas, probabilidades e memória do compilador](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-pt)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-pt) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-pt)
+
+Uma lista de 4.092 inteiros cresceu sem copiar os dados no teste isolado, com 49,74% menos bytes na arena. Duas listas intercaladas não tiveram ganho. O Core também passou a calcular softmax e a soma logarítmica de exponenciais e a guardar o caminho do arquivo uma vez por leitura.
+
+`softmax_f64(v)` devolve as probabilidades na ordem da entrada. `soma_log_exp_f64(v)` calcula o logaritmo natural da soma das exponenciais. As duas funções exigem uma lista não vazia de reais finitos. A referência decimal cobriu 347 vetores e 3.180 probabilidades. Os limites medidos são específicos desses casos.
+
 **[EXP-109 · Core 0.25.0-dev · Soma exata de valores f64 e recursão terminal direta](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-pt)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-pt) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-pt) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-pt)
 
 A soma de `2^53, 1, 1, −2^53` agora pode devolver 2 mesmo quando as unidades se perderiam nas somas intermediárias. A nova operação passou em 5.155 casos com referência racional. O compilador também reutiliza o quadro de pilha na recursão terminal direta, junta textos com uma cópia final e reserva o espaço exato de caminhos UTF-16 no Windows.
@@ -239,6 +245,12 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-113 · Core 0.26.0-dev · Lists, probabilities and compiler memory](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-en)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-en) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-en)
+
+A list of 4,092 integers grew without copying its elements in the isolated test and used 49.74% fewer arena bytes. Two interleaved lists saw no improvement. The Core also adds softmax and log-sum-exp and stores the source path once per file read.
+
+`softmax_f64(v)` returns probabilities in input order. `logsumexp_f64(v)` computes the natural logarithm of the sum of exponentials. Both require a nonempty list of finite f64 values. The decimal reference covered 347 vectors and 3,180 probabilities. The measured error bounds apply to those cases.
 
 **[EXP-109 · Core 0.25.0-dev · Exact f64 sums and direct tail recursion](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-en)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-en) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-en) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-en)
 
@@ -282,6 +294,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-113 · Core 0.26.0-dev · 列表、概率与编译器内存](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-zh)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-zh) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-zh)
+
+在单独测试中，含 4,092 个整数的列表扩容时无需复制元素，内存区预留字节数减少 49.74%。两个交错扩容的列表没有节省。Core 还新增了 softmax 和对数指数和计算，并将源文件路径改为每次读取只存一次。
+
+`softmax_f64(v)` 按输入顺序返回概率。`logsumexp_f64(v)` 计算指数和的自然对数。两者均要求非空的有限浮点数列表。十进制参考覆盖 347 个向量和 3,180 个概率，测得的误差范围仅适用于这些用例。
+
 **[EXP-109 · Core 0.25.0-dev · f64 精确求和与直接尾递归](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-zh)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-zh) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-zh) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-zh)
 
 对 `2^53, 1, 1, −2^53` 求和时，即使逐步舍入会丢掉两个 1，新函数仍返回 2。5,155 个测试用例均通过了有理数参考验证。编译器还会为直接尾递归复用栈帧，一次性合并文本片段，并在 Windows 上精确计算 UTF-16 路径缓冲区大小。
@@ -323,6 +341,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-113 · Core 0.26.0-dev · リスト、確率とコンパイラのメモリ](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-113-listas#axia-ja)** · [EXP-114](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-114-softmax#axia-ja) · [EXP-115](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-115-origem#axia-ja)
+
+整数 4,092 個のリストを単独で拡張した試験では、要素をコピーせずに済み、アリーナの確保量が 49.74% 減りました。二つのリストを交互に拡張した場合は変わりませんでした。softmax と指数和の対数を計算する関数が加わり、ソースのパスは読み込みごとに一度だけ記録されます。
+
+`softmax_f64(v)` は入力順に確率を返します。`logsumexp_f64(v)` は指数和の自然対数を求めます。どちらも有限な実数を含む空でないリストを受け取ります。十進演算で 347 ベクトルと 3,180 個の確率を照合しました。測定した誤差はこれらの例に限られます。
 
 **[EXP-109 · Core 0.25.0-dev · f64 の正確な総和と直接末尾再帰](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-109-soma#axia-ja)** · [EXP-110](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-110-literais#axia-ja) · [EXP-111](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-111-utf16#axia-ja) · [EXP-112](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-112-cauda#axia-ja)
 
