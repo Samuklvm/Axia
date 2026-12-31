@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.23.0-dev · 从首批查询开始复用结果**
+**Axia Core 0.24.0-dev · 完整排序与 L1 过滤器预处理**
 
-[EXP-105](experimentos/EXP-105-arranque/README.md#axia-zh) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-107](experimentos/EXP-107-ordem/README.md#axia-zh) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-zh) · [API](axia/matematica/README.md#axia-zh) · [结果](experimentos/EXP-107-ordem/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
+
+**Axia Core 0.23.0-dev · 从首批查询开始复用结果** · [EXP-105](experimentos/EXP-105-arranque/README.md#axia-zh) · [EXP-106](experimentos/EXP-106-lotes/README.md#axia-zh)
 
 在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
 

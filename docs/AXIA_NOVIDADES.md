@@ -22,6 +22,10 @@
 
 <a id="axia-pt"></a>
 
+**[EXP-107 · Core 0.24.0-dev · Ordenação completa e preparo do filtro L1](../experimentos/EXP-107-ordem#axia-pt)** · [EXP-108](../experimentos/EXP-108-filtro#axia-pt)
+
+Em 4.096 linhas permutadas, a consulta com todos os IDs levou de 83,65% a 94,69% menos tempo que na 0.23 nos quatro sistemas testados. A estimativa depende da ordem de entrada. As três rodadas incluem as regressões em listas curtas e quase ordenadas.
+
 **[EXP-105 · Core 0.23.0-dev · Reuso de consultas desde o primeiro lote](../experimentos/EXP-105-arranque#axia-pt)** · [EXP-106](../experimentos/EXP-106-lotes)
 
 Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
@@ -41,6 +45,10 @@ Em dois fluxos de 1.024 consultas, as primeiras 64 são iguais. Quando o reuso c
 Em uma base de 1.024 vetores, a Axia reduziu 32 coordenadas a 16 e respondeu a 1.024 consultas internas distintas com quatro buscas. A ordem dos dez vizinhos foi preservada até nas chamadas individuais. O ganho depende da estrutura das colunas e da repetição das assinaturas. A nova via é opcional. Cada assinatura inédita ainda exige uma busca. O preparo percorre os vetores distintos e pode custar mais que a economia.
 
 <a id="axia-en"></a>
+
+**[EXP-107 · Core 0.24.0-dev · Full ranking and L1 filter preparation](../experimentos/EXP-107-ordem#axia-en)** · [EXP-108](../experimentos/EXP-108-filtro#axia-en)
+
+With 4,096 permuted rows, returning every ID took 83.65% to 94.69% less time than in 0.23 across the four systems. Input order matters. The three runs include regressions on short and nearly sorted lists.
 
 **[EXP-105 · Core 0.23.0-dev · Reusing results from the first batch](../experimentos/EXP-105-arranque#axia-en)** · [EXP-106](../experimentos/EXP-106-lotes)
 
@@ -62,6 +70,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 
 <a id="axia-zh"></a>
 
+**[EXP-107 · Core 0.24.0-dev · 完整排序与 L1 过滤器预处理](../experimentos/EXP-107-ordem#axia-zh)** · [EXP-108](../experimentos/EXP-108-filtro#axia-zh)
+
+在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
+
 **[EXP-105 · Core 0.23.0-dev · 从首批查询开始复用结果](../experimentos/EXP-105-arranque#axia-zh)** · [EXP-106](../experimentos/EXP-106-lotes)
 
 在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
@@ -81,6 +93,10 @@ On a structured index of 1,024 vectors, Axia reduced 32 coordinates to 16 and an
 在含 1,024 个向量的结构化索引上，Axia 将 32 维缩减为 16 维。1,024 个不同的内部查询只触发了四次搜索。即使逐条调用，十个近邻的顺序也完全一致。收益取决于列的结构及签名的重复程度。 这条路径按需启用。每个新签名仍需一次搜索。准备阶段需要扫描所有不同的向量，开销可能超过复用所节省的时间。
 
 <a id="axia-ja"></a>
+
+**[EXP-107 · Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備](../experimentos/EXP-107-ordem#axia-ja)** · [EXP-108](../experimentos/EXP-108-filtro#axia-ja)
+
+順序を入れ替えた 4,096 行で全 ID を返す時間が、4 環境で 0.23 版より 83.65%～94.69% 短縮されました。効果は入力順に依存します。短い列やほぼ整列済みの列で遅くなった結果も 3 回の記録に含めています。
 
 **[EXP-105 · Core 0.23.0-dev · 最初のバッチから検索結果を再利用](../experimentos/EXP-105-arranque#axia-ja)** · [EXP-106](../experimentos/EXP-106-lotes)
 

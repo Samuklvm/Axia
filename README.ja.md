@@ -33,11 +33,15 @@
 
 <div align="center">
 
-**Axia Core 0.23.0-dev · 最初のバッチから検索結果を再利用**
+**Axia Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備**
 
-[EXP-105](experimentos/EXP-105-arranque/README.md#axia-ja) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-107](experimentos/EXP-107-ordem/README.md#axia-ja) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-ja) · [API](axia/matematica/README.md#axia-ja) · [結果](experimentos/EXP-107-ordem/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+順序を入れ替えた 4,096 行で全 ID を返す時間が、4 環境で 0.23 版より 83.65%～94.69% 短縮されました。効果は入力順に依存します。短い列やほぼ整列済みの列で遅くなった結果も 3 回の記録に含めています。
+
+**Axia Core 0.23.0-dev · 最初のバッチから検索結果を再利用** · [EXP-105](experimentos/EXP-105-arranque/README.md#axia-ja) · [EXP-106](experimentos/EXP-106-lotes/README.md#axia-ja)
 
 4 種類のシグネチャが繰り返される 1,024 件の異なるクエリを 64 件ずつ処理すると、検索回数は 68 回から 4 回に減りました。衝突が起きる 61 ケースでは、作業領域を増やさずに予備表でバッチあたりの検索を 55 回から 17 回に減らしました。効果はデータに依存します。
 

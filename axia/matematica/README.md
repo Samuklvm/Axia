@@ -2,7 +2,7 @@
 
 O comando `audit` responde a duas perguntas sobre uma função finita. É possível recuperar a entrada pela saída? Quando a saída é ambígua, qual é o menor número **fixo** de bits adicionais que distingue todas as entradas?
 
-Use o Core **0.23.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
+Use o Core **0.24.0-dev** da árvore atual para todos os exemplos. A prévia 0.1.0 publicada anteriormente não reconhece os contratos com domínio.
 
 ## Experimente
 
@@ -198,6 +198,12 @@ Veja [método e limites do EXP-099](https://github.com/Samuklvm/Axia/tree/main/e
 
 <a id="axia-pt"></a>
 
+**[EXP-107 · Core 0.24.0-dev · Ordenação completa e preparo do filtro L1](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-pt)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-pt)
+
+Em 4.096 linhas permutadas, a consulta com todos os IDs levou de 83,65% a 94,69% menos tempo que na 0.23 nos quatro sistemas testados. A estimativa depende da ordem de entrada. As três rodadas incluem as regressões em listas curtas e quase ordenadas.
+
+Quando k = n e n ≥ 256, a Axia pode ordenar por até cinco bytes da distância. A inserção SIMD continua disponível para dados i27. A ordem dos empates segue os IDs crescentes. O filtro aproveita os vetores distintos e reutiliza o espaço dos códigos para testar extremos.
+
 **[EXP-105 · Core 0.23.0-dev · Reuso de consultas desde o primeiro lote](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-pt)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
 
 Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
@@ -227,6 +233,12 @@ A preparação custa O(32u) para u linhas distintas. A instância reserva 1.488 
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-pt)
 
 <a id="axia-en"></a>
+
+**[EXP-107 · Core 0.24.0-dev · Full ranking and L1 filter preparation](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-en)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-en)
+
+With 4,096 permuted rows, returning every ID took 83.65% to 94.69% less time than in 0.23 across the four systems. Input order matters. The three runs include regressions on short and nearly sorted lists.
+
+For k = n and n ≥ 256, Axia can sort by up to five bytes of each distance. SIMD insertion remains available for i27 data. Ties follow ascending IDs. Filter preparation processes distinct vectors and uses the code buffer to check extrema.
 
 **[EXP-105 · Core 0.23.0-dev · Reusing results from the first batch](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-en)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
 
@@ -258,6 +270,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 
 <a id="axia-zh"></a>
 
+**[EXP-107 · Core 0.24.0-dev · 完整排序与 L1 过滤器预处理](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-zh)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-zh)
+
+在四个测试系统上，针对 4,096 行打乱顺序的数据，返回所有 ID 的时间比 0.23 版缩短了 83.65% 至 94.69%。性能取决于输入顺序。三轮报告保留了短列表和接近有序列表上的性能回退。
+
+当 k = n 且 n ≥ 256 时，Axia 可按距离的最多五个字节进行排序。i27 数据仍可使用 SIMD 插入排序。距离相同时按 ID 升序排列。过滤器仅对不同向量编码，并复用编码区来检查极值。
+
 **[EXP-105 · Core 0.23.0-dev · 从首批查询开始复用结果](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-zh)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
 
 在四种签名反复出现的 1,024 个不同查询中，每批 64 条时，选择器将搜索次数从 68 次降至 4 次。在 61 组冲突测试中，备用表将每批搜索次数从 55 次降至 17 次，工作区大小不变。两项收益均取决于数据。
@@ -287,6 +305,12 @@ Setup costs O(32u) for u distinct rows. The instance uses 1,488 + 32k bytes beyo
 [PT](../testes/assinaturas.ax) · [EN](../testes/signatures.ax) · [EXP-102](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-102-assinaturas#axia-zh)
 
 <a id="axia-ja"></a>
+
+**[EXP-107 · Core 0.24.0-dev · 全件の順位付けと L1 フィルターの準備](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-107-ordem#axia-ja)** · [EXP-108](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-108-filtro#axia-ja)
+
+順序を入れ替えた 4,096 行で全 ID を返す時間が、4 環境で 0.23 版より 83.65%～94.69% 短縮されました。効果は入力順に依存します。短い列やほぼ整列済みの列で遅くなった結果も 3 回の記録に含めています。
+
+k = n かつ n ≥ 256 の場合、距離の最大 5 バイトを使って整列できます。i27 データには SIMD 挿入ソートも使います。同距離の ID は昇順です。フィルターの準備では異なるベクトルごとに符号を計算し、符号用の領域を極値の確認に再利用します。
 
 **[EXP-105 · Core 0.23.0-dev · 最初のバッチから検索結果を再利用](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-105-arranque#axia-ja)** · [EXP-106](https://github.com/Samuklvm/Axia/tree/main/experimentos/EXP-106-lotes)
 
