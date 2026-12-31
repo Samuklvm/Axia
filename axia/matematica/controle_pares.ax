@@ -1,0 +1,8 @@
+// Mesma medicao de pares_64 da bancada, isolada dos demais grupos.
+importar bancada_assinaturas;
+importar bancada_selecao;
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    imprimir(medir_selecao(c,"pares",64));
+}

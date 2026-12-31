@@ -1,0 +1,51 @@
+// Uma resposta completa por medicao. A alocacao das listas, preparo do
+// indice e validacao de cada ID ficam fora do intervalo cronometrado.
+fn linha(x: Inteiro) -> Lista[Inteiro] {
+    retorne intervalo(x,x+32);
+}
+
+fn valor(i: Inteiro, n: Inteiro, caso: Texto) -> Inteiro {
+    se caso=="inversa" { retorne n-1-i; }
+    se caso=="permutada" { retorne (i*733+17)%n; }
+    se caso=="empates" { retorne (i*733+17)%(n/4); }
+    se caso=="quase" && i<2 { retorne 1-i; }
+    // Cada bloco esta invertido. Os nove pontos isolados ainda crescem.
+    se caso=="escada" { retorne (i/16)*16+15-i%16; }
+    retorne i;
+}
+fn medir(c: CortexQ16, n: Inteiro, caso: Texto) {
+    let base: Lista[Lista[Inteiro]] = [];
+    let qs = [linha(0)];
+    para i em intervalo(0,n) {
+        lista_adicionar(base,linha(valor(i,n,caso)));
+    }
+    let p = c.preparar_indice_l1(base);
+    let ids = intervalo(0,n);
+    let area = intervalo(0,trabalho_l1(n));
+    para r em intervalo(0,4) {
+        let inicio = sistema.microssegundos();
+        let buscas = topk_l1_lote_em(qs,p,n,ids,area);
+        let fim = sistema.microssegundos();
+        afirmar(inicio>=0 && fim>=inicio,"relogio");
+        afirmar(buscas==1,"buscas");
+        para j em intervalo(0,n) {
+            let id = lista_obter(ids,j);
+            afirmar(id>=0 && id<n,"id");
+            // A permutacao de cada periodo e bijetiva pois 733 e coprimo com cada periodo.
+            let x = valor(id,n,caso);
+            mut pos = x;
+            se caso=="empates" { pos = 4*x+id/(n/4); }
+            afirmar(pos==j,"ordem e desempate");
+        }
+        se r>0 { imprimir(caso,n,r,fim-inicio); }
+    }
+}
+
+fn principais() {
+    let c = atrator.abrir("axia_q16_v5.dll","run_04/model_params_v4.npz",0);
+    para n em [256,512,768,4096] {
+        para caso em ["ordenada","inversa","permutada","empates","quase","escada"] {
+            medir(c,n,caso);
+        }
+    }
+}

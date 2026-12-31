@@ -1,0 +1,52 @@
+{
+  "git_commit": "cb37cf435fc0304cc242aaa7e7d86a775c81d02b",
+  "referencia": "8fbc5059b073394faa3b4f01da023f1ff2fed319",
+  "timestamp": {
+    "linux-arm64": "2026-12-30T13:29:54.5025199Z",
+    "linux-x64": "2026-12-30T13:30:10.7712588Z",
+    "windows-arm64": "2026-12-30T13:29:51.8147079Z",
+    "windows-x64": "2026-12-30T13:29:51.4572490Z"
+  },
+  "hardware": {
+    "cpu": [
+      "linux-arm64",
+      "linux-x64",
+      "windows-arm64",
+      "windows-x64"
+    ],
+    "gpu": "sem uso",
+    "ram": "sem leitura"
+  },
+  "seeds": [
+    107
+  ],
+  "versoes_bibliotecas": {
+    "core": [
+      "0.23.0-dev",
+      "0.24.0-dev"
+    ]
+  },
+  "hiperparametros": {
+    "ordem": "ABBABAAB",
+    "amostras_por_processo": 3,
+    "n": [
+      256,
+      4096
+    ],
+    "casos": 6
+  },
+  "tempo_execucao_segundos": {
+    "linux-arm64": 310.153,
+    "linux-x64": 204.048,
+    "windows-arm64": 358.321,
+    "windows-x64": 231.37
+  },
+  "escopo_tempo": "Tempo total do job a partir do log, com preparação, testes e exportação. CSV em microssegundos com medianas e variação percentual.",
+  "fonte": "https://github.com/Samuklvm/Axia/actions/runs/52760077916",
+  "jobs": {
+    "linux-arm64": 163298332233,
+    "linux-x64": 163298332213,
+    "windows-arm64": 163298332164,
+    "windows-x64": 163298331995
+  }
+}

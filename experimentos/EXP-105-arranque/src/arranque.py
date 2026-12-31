@@ -29,10 +29,10 @@ experimento = Comparacao(BASE, dict(A='0.22.0-dev', B='0.23.0-dev'), PARES,
                          dict(selecao=dict(vetores=1024, consultas=1024, perfis=list(ATUAL), k=10)))
 
 
-def extrair(txt, versao, alvo):
-    experimento.conferir_cabecalho(txt, versao, alvo)
+def extrair(txt, versao, alvo, comparacao=experimento):
+    comparacao.conferir_cabecalho(txt, versao, alvo)
     series = controles_comuns(txt, versao)
-    perfis = ATUAL if versao == 'B' else ANTERIOR
+    perfis = ANTERIOR if comparacao.versoes[versao] == '0.22.0-dev' else ATUAL
     for nome, t in verificar_selecao(txt, tripla=True, casos=perfis).items():
         series['sonda_'+nome+'_plano'] = [t[0]]
         series['sonda_'+nome+'_seletor'] = [t[1]]

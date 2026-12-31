@@ -36,11 +36,15 @@
 
 <div align="center">
 
-**Axia Core 0.23.0-dev · Reuso de consultas desde o primeiro lote**
+**Axia Core 0.24.0-dev · Ordenação completa e preparo do filtro L1**
 
-[EXP-105](experimentos/EXP-105-arranque/README.md#axia-pt) · [EXP-106](experimentos/EXP-106-lotes/README.md) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-105-arranque/conclusao.md) · [Windows x64](axia/bin/windows-x64/bancada.exe)
+[EXP-107](experimentos/EXP-107-ordem/README.md#axia-pt) · [EXP-108](experimentos/EXP-108-filtro/README.md#axia-pt) · [API](axia/matematica/README.md#axia-pt) · [Resultados](experimentos/EXP-107-ordem/conclusao.md) · [Windows x64](axia/bin/windows-x64/axia.exe)
 
 </div>
+
+Em 4.096 linhas permutadas, a consulta com todos os IDs levou de 83,65% a 94,69% menos tempo que na 0.23 nos quatro sistemas testados. A estimativa depende da ordem de entrada. As três rodadas incluem as regressões em listas curtas e quase ordenadas.
+
+**Axia Core 0.23.0-dev · Reuso de consultas desde o primeiro lote** · [EXP-105](experimentos/EXP-105-arranque/README.md#axia-pt) · [EXP-106](experimentos/EXP-106-lotes/README.md#axia-pt)
 
 Em 1.024 consultas diferentes com quatro assinaturas recorrentes, o seletor reduziu as buscas de 68 para 4 em lotes de 64. Em 61 lotes com colisões, a reserva reduziu as buscas de 55 para 17 por lote com a mesma área de trabalho. As duas reduções dependem dos dados.
 
