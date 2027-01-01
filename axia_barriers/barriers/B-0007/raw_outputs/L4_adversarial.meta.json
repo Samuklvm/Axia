@@ -1,0 +1,40 @@
+{
+ "label": "B-0007:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.04,
+ "started_at": "2027-01-01T23:54:34.460451+00:00",
+ "finished_at": "2027-01-01T23:54:35.500429+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62414848,
+ "min_system_available_bytes": 2019606528,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"kind\": \"fuzz_distributions\", \"label\": \"1,500 random eigenvalue distributions: S in [0,log2 k], purity, Renyi-2, concavity, subadditivity, additivity\", \"passed\": true, \"seed\": 20270107}, {\"cases\": 1000, \"kind\": \"fuzz_qubit_states\", \"label\": \"1,000 random qubit states (Bloch radius): S in [0,1], purity formula, unitary invariance\", \"passed\": true, \"seed\": 20270108}, {\"attempts\": 500, \"below_entropy_vectors_rejected\": 2, \"kind\": \"fuzz_compression_attempts\", \"label\": \"500 eigenvalue compression attempts: KL identity holds; L<S forces Kraft>1 (Schumacher bound respected)\", \"passed\": true, \"seed\": 20270109}, {\"kind\": \"boundaries\", \"label\": \"pure, I/2, I/3, dyadic 3-level, S(0.9), Bell entanglement, additivity, purities\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270107)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0007:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "071a5ef91c37e7f77c332a45ca240194d42494a31364517b794633563bc4df87",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

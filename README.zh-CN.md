@@ -190,8 +190,9 @@ python scripts/run_all_tests.py
 | `B-0004` — 热屏障（暗硅） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md#axia-zh) |
 | `B-0005` — 香农熵 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md#axia-zh) |
 | `B-0006` — 香农-哈特利定理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-zh) |
-| 其余 | `PENDING`（5,657） | — |
+| `B-0007` — 冯·诺依曼熵 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-zh) |
+| 其余 | `PENDING`（5,656） | — |
 
-- **进度：** `6 / 5,663`（0.1060%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
+- **进度：** `7 / 5,663`（0.1236%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
 - **Axia 机制（B-0001）：** `@reversivel(4)` 在编译期证明可逆擦除 `(x,m) → (m, x⊕m)` 是双射；没有记忆的擦除会因碰撞被拒绝。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) 已加入 Core 测试套件。
 - **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确计数器）始终运行。

@@ -20,9 +20,9 @@ bruta salva em disco.
 | Métrica | Valor |
 |---|---:|
 | Itens totais | 5.663 |
-| `VERIFIED` (7/7 PASS) | 6 |
+| `VERIFIED` (7/7 PASS) | 7 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5.657 |
+| `PENDING` | 5.656 |
 | Evidência legada (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
 
 ### Verificadas
@@ -35,6 +35,7 @@ bruta salva em disco.
 | `B-0004` | Barreira Térmica (Dark Silicon) | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md) |
 | `B-0005` | Entropia de Shannon | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md) |
 | `B-0006` | Teorema de Shannon-Hartley | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md) |
+| `B-0007` | Entropia de Von Neumann | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md) |
 
 > **Honestidade:** evidência legada do catálogo antigo **não** conta como
 > `VERIFIED`. `VERIFIED` significa que as 7 camadas passaram para aquele ID,
@@ -101,9 +102,9 @@ approves all **7 layers** with raw evidence stored on disk.
 | Metric | Value |
 |---|---:|
 | Total items | 5,663 |
-| `VERIFIED` (7/7 PASS) | 6 |
+| `VERIFIED` (7/7 PASS) | 7 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,657 |
+| `PENDING` | 5,656 |
 | Legacy evidence (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
 
 ### Verified
@@ -116,6 +117,7 @@ approves all **7 layers** with raw evidence stored on disk.
 | `B-0004` | Thermal Barrier (Dark Silicon) | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-en) |
 | `B-0005` | Shannon Entropy | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-en) |
 | `B-0006` | Shannon-Hartley Theorem | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-en) |
+| `B-0007` | Von Neumann Entropy | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-en) |
 
 > **Honesty:** legacy evidence from the old catalog does **not** count as
 > `VERIFIED`. `VERIFIED` means the 7 layers passed for that ID: symbolic
@@ -147,9 +149,9 @@ keeps running without disturbing the machine.
 | 指标 | 数值 |
 |---|---:|
 | 总条目 | 5,663 |
-| `VERIFIED`（7/7 通过） | 6 |
+| `VERIFIED`（7/7 通过） | 7 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,657 |
+| `PENDING` | 5,656 |
 | 历史证据（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
 
 ### 已验证
@@ -162,6 +164,7 @@ keeps running without disturbing the machine.
 | `B-0004` | 热屏障（暗硅） | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-zh) |
 | `B-0005` | 香农熵 | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-zh) |
 | `B-0006` | 香农-哈特利定理 | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-zh) |
+| `B-0007` | 冯·诺依曼熵 | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-zh) |
 
 > **诚实声明：** 旧目录中的历史证据**不**计为 `VERIFIED`。`VERIFIED`
 > 表示该 ID 的 7 层全部通过：符号证明、100 位高精度数值验证、对抗测试、
@@ -191,9 +194,9 @@ B 类基准测试（依赖实际耗时/硬件）在电脑繁忙时进入
 | 指標 | 値 |
 |---|---:|
 | 総項目数 | 5,663 |
-| `VERIFIED`（7/7 PASS） | 6 |
+| `VERIFIED`（7/7 PASS） | 7 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,657 |
+| `PENDING` | 5,656 |
 | 過去の証拠（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
 
 ### 検証済み
@@ -206,6 +209,7 @@ B 类基准测试（依赖实际耗时/硬件）在电脑繁忙时进入
 | `B-0004` | 熱障壁（ダークシリコン） | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-ja) |
 | `B-0005` | シャノンエントロピー | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-ja) |
 | `B-0006` | シャノン–ハートレー定理 | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-ja) |
+| `B-0007` | フォン・ノイマンエントロピー | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-ja) |
 
 > **誠実性：** 旧カタログの過去の証拠は `VERIFIED` には数えません。
 > `VERIFIED` は 7 層（記号証明、100 桁数値検証、敵対的テスト、実際の Axia

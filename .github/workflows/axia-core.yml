@@ -156,7 +156,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios', 'somas', 'sums', 'probabilidades', 'probabilities', 'landauer', 'segunda_lei', 'koomey', 'dark_silicon', 'shannon', 'shannon_hartley') {
+          foreach ($name in 'nucleo', 'resumo', 'ingles', 'reais', 'finito', 'jato', 'orbitas', 'portavel', 'saltos', 'transformadas', 'leituras', 'cortex', 'faixas', 'adaptativo', 'pares', 'lotes', 'poda', 'blocos', 'filtro', 'plano', 'fluxo', 'regioes', 'cache', 'assinaturas', 'signatures', 'nomes_faixa', 'expressao_faixa', 'selector', 'seletor', 'seletor_fluxos', 'sonda', 'arranque', 'pares_binarios', 'somas', 'sums', 'probabilidades', 'probabilities', 'landauer', 'segunda_lei', 'koomey', 'dark_silicon', 'shannon', 'shannon_hartley', 'von_neumann') {
             Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = & "$out/teste-$name.exe" "olá mundo" "$out/dados ç"
             if ($LASTEXITCODE -ne 0 -or $result -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }

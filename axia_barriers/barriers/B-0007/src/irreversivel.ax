@@ -1,0 +1,36 @@
+// B-0007 baseline: armazenamento bruto de 1 qubit fixo para uma fonte
+// quantica mista diag(0.9,0.1) cuja entropia de Von Neumann e S ~ 0.4689956
+// bits. O uso ingenuo desperica 1 - S ~ 0.5310044 qubit por estado (sem
+// compressao de Schumacher), ignorando a entropia de Von Neumann.
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 { m = m / 2.0; e = e + 1; }
+    enquanto m < 1.0 { m = m * 2.0; e = e - 1; }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0; mut soma2 = 0.0; mut corr2 = 0.0; mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2; let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2; soma2 = w2; termo2 = termo2 * z2; k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0); let zz = z * z;
+    mut termo = z; mut soma = 0.0; mut corr = 0.0; mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr; let w = soma + u;
+        corr = (w - soma) - u; soma = w; termo = termo * zz; k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    let l2 = ln_f64(2.0);
+    let s90 = -(0.9 * ln_f64(0.9) + 0.1 * ln_f64(0.1)) / l2;
+    let fixo = 1.0;
+    let waste = fixo - s90;
+    afirmar(bits_f64(s90) == 4602120293440014284, "S(0.9) bits");
+    afirmar(bits_f64(waste) == 4602958082038963226, "desperdicio 1-S bits");
+    afirmar(waste > 0.5, "desperdicio > 0.5 qubit");
+    imprimir("IRREVERSIVEL", bits_f64(fixo), bits_f64(s90), bits_f64(waste));
+    imprimir("B0007-IRREVERSIVEL-OK");
+}
