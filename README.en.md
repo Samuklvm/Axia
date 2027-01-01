@@ -176,3 +176,18 @@ python scripts/run_all_tests.py
 - **`v0.6.7`** ([`RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md), `EXP-037` 3/3), **`v0.6.6`** ([`RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md), `EXP-036` 3/3), **`v0.6.5`** ([`RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md), `EXP-035` 8/8), **`v0.6.4`** ([`RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md), `EXP-034`), **`v0.6.3`** ([`RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md), `EXP-032`/`EXP-033`), **`v0.6.2`** ([`RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)).
 
 > All raw artifacts and historical `EXP-001..065/resultados/` (SHA-256 verified intact) live under [`experimentos/`](experimentos/README.md).
+
+---
+
+## 🧱 Barriers — Control & Verification
+
+[`axia_barriers/`](axia_barriers/README.md#axia-en) tracks all **5,663** items of `Barreiras pra quebrar.txt` (`B-0001`…`B-5663`). An item only becomes `VERIFIED` after `audit_barrier.py` runs and approves all **7 layers** with raw evidence on disk (L1 spec, L2 symbolic SymPy/Z3, L3 100-digit mpmath + interval, L4 adversarial ≥1000 seeded cases, L5 real Axia implementation, L6 benchmark, L7 global regression).
+
+| Barrier | Status | Proof |
+| :--- | :--- | :--- |
+| `B-0001` — Landauer's principle | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-en) |
+| Remaining | `PENDING` (5,662) | — |
+
+- **Progress:** `1 / 5,663` (0.0177%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
+- **Axia mechanism (B-0001):** `@reversivel(4)` proves at compile time that the reversible erasure `(x,m) → (m, x⊕m)` is a bijection; erasure without memory is rejected with a collision. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) is in the Core test suite.
+- **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact counters) always runs.

@@ -1,0 +1,568 @@
+{
+ "schema": "axia.barriers.metrics.v1",
+ "updated_at": "2027-01-01T22:58:25.877542+00:00",
+ "source_sha256": "b3684dfb9ae3bf2f402f56aa5059d4c081511b4355849765b0433b5c2dadb2a1",
+ "total": 5663,
+ "counts": {
+  "total": 5663,
+  "PENDING": 5662,
+  "IN_PROGRESS": 0,
+  "AWAITING_IDLE_BENCHMARK": 0,
+  "VERIFIED": 1
+ },
+ "percent_verified": 0.017658,
+ "percent_awaiting_idle_benchmark": 0.0,
+ "legacy_evidence_counts": {
+  "modelo": 9,
+  "parcial": 21,
+  "piloto": 3
+ },
+ "legacy_evidence_total": 33,
+ "categories": 68,
+ "by_block": {
+  "S01": {
+   "title": "Limites Termodinâmicos e Energéticos",
+   "total": 4,
+   "VERIFIED": 1,
+   "PENDING": 3,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S02": {
+   "title": "Limites de Informação e Comunicação",
+   "total": 4,
+   "VERIFIED": 0,
+   "PENDING": 4,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S03": {
+   "title": "Limites Físicos Fundamentais e Quânticos",
+   "total": 7,
+   "VERIFIED": 0,
+   "PENDING": 7,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S04": {
+   "title": "Limites Matemáticos e de Computabilidade",
+   "total": 5,
+   "VERIFIED": 0,
+   "PENDING": 5,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S05": {
+   "title": "Limites Arquiteturais e de Engenharia Atual",
+   "total": 6,
+   "VERIFIED": 0,
+   "PENDING": 6,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S06": {
+   "title": "Limites Específicos de Inteligência Artificial e Aprendizado de Máquina",
+   "total": 8,
+   "VERIFIED": 0,
+   "PENDING": 8,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S07": {
+   "title": "Leis da Física, Eletromagnetismo e Matéria Condensada",
+   "total": 7,
+   "VERIFIED": 0,
+   "PENDING": 7,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S08": {
+   "title": "Termodinâmica de Não-Equilíbrio e Mecânica Estatística",
+   "total": 4,
+   "VERIFIED": 0,
+   "PENDING": 4,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S09": {
+   "title": "Matemática, Caos e Teoria de Sistemas Complexos",
+   "total": 6,
+   "VERIFIED": 0,
+   "PENDING": 6,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S10": {
+   "title": "Limites Práticos de Hardware, Memória e Escala Global",
+   "total": 4,
+   "VERIFIED": 0,
+   "PENDING": 4,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S11": {
+   "title": "Compressão, Teoria da Informação e Codificação",
+   "total": 59,
+   "VERIFIED": 0,
+   "PENDING": 59,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S12": {
+   "title": "Memória, Contexto, Atenção e Limites de IA / Aprendizado de Máquina",
+   "total": 78,
+   "VERIFIED": 0,
+   "PENDING": 78,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S13": {
+   "title": "Computabilidade, Lógica, Complexidade e Algoritmos",
+   "total": 65,
+   "VERIFIED": 0,
+   "PENDING": 65,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S14": {
+   "title": "Arquitetura de Computadores, Memória, Sistemas, Redes e Jogos/Gráficos",
+   "total": 55,
+   "VERIFIED": 0,
+   "PENDING": 55,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S15": {
+   "title": "Física, Semicondutores, Eletromagnetismo, Óptica e Nanotecnologia",
+   "total": 42,
+   "VERIFIED": 0,
+   "PENDING": 42,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S16": {
+   "title": "Mecânica Quântica e Termodinâmica Estendida",
+   "total": 23,
+   "VERIFIED": 0,
+   "PENDING": 23,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S17": {
+   "title": "Teoria de Controle, Sistemas Complexos e Restrições Econômicas/Materiais",
+   "total": 14,
+   "VERIFIED": 0,
+   "PENDING": 14,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S18": {
+   "title": "Teoria da Informação, Compressão Extrema e Sinais",
+   "total": 73,
+   "VERIFIED": 0,
+   "PENDING": 73,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S19": {
+   "title": "IA, LLMs, Memória Absoluta, Otimização e Aprendizado Estatístico",
+   "total": 79,
+   "VERIFIED": 0,
+   "PENDING": 79,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S20": {
+   "title": "Lógica, Computabilidade, Complexidade e Criptografia",
+   "total": 69,
+   "VERIFIED": 0,
+   "PENDING": 69,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S21": {
+   "title": "Arquitetura, Sistemas Operacionais, Bancos de Dados, Compiladores e Redes",
+   "total": 49,
+   "VERIFIED": 0,
+   "PENDING": 49,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S22": {
+   "title": "Jogos, Gráficos em Tempo Real, Áudio, Física e Simulação",
+   "total": 26,
+   "VERIFIED": 0,
+   "PENDING": 26,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S23": {
+   "title": "Física de Semicondutores, Materiais, Fotônica, Spintrônica e Nanotecnologia",
+   "total": 49,
+   "VERIFIED": 0,
+   "PENDING": 49,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S24": {
+   "title": "Mecânica Quântica, Gravidade, Termodinâmica e Cosmologia",
+   "total": 46,
+   "VERIFIED": 0,
+   "PENDING": 46,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S25": {
+   "title": "Matemática Aplicada, Análise Numérica, Geometria e Sistemas Dinâmicos",
+   "total": 29,
+   "VERIFIED": 0,
+   "PENDING": 29,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S26": {
+   "title": "Teoria de Controle, Decisão, Economia, Cognição e Escala Humana",
+   "total": 37,
+   "VERIFIED": 0,
+   "PENDING": 37,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S27": {
+   "title": "Teoria da Informação, Compressão e Sinais",
+   "total": 118,
+   "VERIFIED": 0,
+   "PENDING": 118,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S28": {
+   "title": "IA, Memória, Otimização, Alinhamento e Neurociência Computacional",
+   "total": 111,
+   "VERIFIED": 0,
+   "PENDING": 111,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S29": {
+   "title": "Lógica, Computabilidade, Complexidade e Matemática Pura",
+   "total": 88,
+   "VERIFIED": 0,
+   "PENDING": 88,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S30": {
+   "title": "Hardware, Sistemas, Compiladores, Redes e Jogos/Gráficos",
+   "total": 74,
+   "VERIFIED": 0,
+   "PENDING": 74,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S31": {
+   "title": "Física, Materiais, Óptica, Mecânica Quântica e Cosmologia",
+   "total": 88,
+   "VERIFIED": 0,
+   "PENDING": 88,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S32": {
+   "title": "Controle, Análise Numérica, Geometria, Economia e Biologia Computacional",
+   "total": 85,
+   "VERIFIED": 0,
+   "PENDING": 85,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S33": {
+   "title": "Teoria da Informação, Compressão, Códigos e Sinais",
+   "total": 114,
+   "VERIFIED": 0,
+   "PENDING": 114,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S34": {
+   "title": "IA, Memória Absoluta, Compressão de Pesos, Raciocínio e Estatística",
+   "total": 99,
+   "VERIFIED": 0,
+   "PENDING": 99,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S35": {
+   "title": "Lógica, Computabilidade, Complexidade, Provas e Algoritmos",
+   "total": 145,
+   "VERIFIED": 0,
+   "PENDING": 145,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S36": {
+   "title": "Microarquitetura, SO, Redes, Compiladores, Armazenamento e Jogos/Gráficos",
+   "total": 92,
+   "VERIFIED": 0,
+   "PENDING": 92,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S37": {
+   "title": "Física Fundamental, Semicondutores, Química, Quântica e Cosmologia",
+   "total": 97,
+   "VERIFIED": 0,
+   "PENDING": 97,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S38": {
+   "title": "Matemática, Sistemas Dinâmicos, Controle, Economia, Biologia e Cognição",
+   "total": 134,
+   "VERIFIED": 0,
+   "PENDING": 134,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S39": {
+   "title": "Teoria da Informação, Compressão, Códigos e Sinais",
+   "total": 132,
+   "VERIFIED": 0,
+   "PENDING": 132,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S40": {
+   "title": "IA, Memória Absoluta, Compressão de Pesos, Raciocínio e Estatística",
+   "total": 120,
+   "VERIFIED": 0,
+   "PENDING": 120,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S41": {
+   "title": "Lógica, Computabilidade, Complexidade, Criptografia e Algoritmos",
+   "total": 183,
+   "VERIFIED": 0,
+   "PENDING": 183,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S42": {
+   "title": "Microarquitetura, SO, Armazenamento, Redes, Compiladores, Jogos e Gráficos",
+   "total": 94,
+   "VERIFIED": 0,
+   "PENDING": 94,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S43": {
+   "title": "Física, Semicondutores, Eletromagnetismo, Materiais, Quântica e Termodinâmica",
+   "total": 107,
+   "VERIFIED": 0,
+   "PENDING": 107,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S44": {
+   "title": "Matemática, Sistemas Dinâmicos, Controle, Economia, Engenharia e Cognição",
+   "total": 168,
+   "VERIFIED": 0,
+   "PENDING": 168,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S45": {
+   "title": "Teoria da Informação, Compressão Extrema, Códigos e Sinais",
+   "total": 81,
+   "VERIFIED": 0,
+   "PENDING": 81,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S46": {
+   "title": "IA, Memória Absoluta, Compressão de Pesos, Raciocínio e Estatística",
+   "total": 92,
+   "VERIFIED": 0,
+   "PENDING": 92,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S47": {
+   "title": "Lógica, Computabilidade, Complexidade, Criptografia e Algoritmos",
+   "total": 122,
+   "VERIFIED": 0,
+   "PENDING": 122,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S48": {
+   "title": "Hardware, Microarquitetura, SO, Redes, Armazenamento, Compiladores e Jogos/Gráficos",
+   "total": 73,
+   "VERIFIED": 0,
+   "PENDING": 73,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S49": {
+   "title": "Física Fundamental, Semicondutores, Materiais, Óptica, Quântica e Termodinâmica",
+   "total": 84,
+   "VERIFIED": 0,
+   "PENDING": 84,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S50": {
+   "title": "Matemática Aplicada, Análise Numérica, Controle, Economia, Engenharia e Biologia",
+   "total": 127,
+   "VERIFIED": 0,
+   "PENDING": 127,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S51": {
+   "title": "Teoria da Informação, Compressão, Códigos e Sinais",
+   "total": 139,
+   "VERIFIED": 0,
+   "PENDING": 139,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S52": {
+   "title": "IA, Memória Absoluta, Compressão de Pesos, Raciocínio e Estatística",
+   "total": 131,
+   "VERIFIED": 0,
+   "PENDING": 131,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S53": {
+   "title": "Lógica, Computabilidade, Complexidade, Verificação Formal, Criptografia e Algoritmos",
+   "total": 262,
+   "VERIFIED": 0,
+   "PENDING": 262,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S54": {
+   "title": "Hardware, Microarquitetura, SO, Redes, Armazenamento, Compiladores, Jogos e Gráficos",
+   "total": 111,
+   "VERIFIED": 0,
+   "PENDING": 111,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S55": {
+   "title": "Física, Materiais, Semicondutores, Fotônica, Quântica, Química e Cosmologia",
+   "total": 134,
+   "VERIFIED": 0,
+   "PENDING": 134,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S56": {
+   "title": "Matemática Aplicada, Análise, Geometria, Otimização, Controle, Economia e Biologia",
+   "total": 281,
+   "VERIFIED": 0,
+   "PENDING": 281,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S57": {
+   "title": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Restrições de Consumo",
+   "total": 66,
+   "VERIFIED": 0,
+   "PENDING": 66,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S58": {
+   "title": "Teoria da Informação, Compressão Sem Perdas, Códigos e Sinais",
+   "total": 102,
+   "VERIFIED": 0,
+   "PENDING": 102,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S59": {
+   "title": "IA, Memória Absoluta, Quantização Extrema, Otimização e Estatística",
+   "total": 186,
+   "VERIFIED": 0,
+   "PENDING": 186,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S60": {
+   "title": "Lógica, Computabilidade, VLSI, Complexidade, Verificação e Algoritmos",
+   "total": 170,
+   "VERIFIED": 0,
+   "PENDING": 170,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S61": {
+   "title": "Física, Semicondutores, Materiais, Óptica, Termodinâmica e Sistemas Complexos",
+   "total": 61,
+   "VERIFIED": 0,
+   "PENDING": 61,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S62": {
+   "title": "Teoria dos Jogos, Mecanismos, Escolha Social, Economia e Engenharia",
+   "total": 52,
+   "VERIFIED": 0,
+   "PENDING": 52,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S63": {
+   "title": "Hardware Fraco, Edge, Out-of-Core, Armazenamento e Eficiência de Apps/Jogos",
+   "total": 51,
+   "VERIFIED": 0,
+   "PENDING": 51,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S64": {
+   "title": "IA, Memória Absoluta, Compressão de Pesos, Arquiteturas Neurais e Alinhamento",
+   "total": 64,
+   "VERIFIED": 0,
+   "PENDING": 64,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S65": {
+   "title": "Teoria da Informação, Compressão, Códigos e Sinais",
+   "total": 82,
+   "VERIFIED": 0,
+   "PENDING": 82,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S66": {
+   "title": "Lógica, Computabilidade, Verificação Formal, Complexidade, Criptografia e Algoritmos",
+   "total": 97,
+   "VERIFIED": 0,
+   "PENDING": 97,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S67": {
+   "title": "Física, Semicondutores, Materiais, Óptica, Quântica, Termodinâmica e Astrofísica",
+   "total": 76,
+   "VERIFIED": 0,
+   "PENDING": 76,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  },
+  "S68": {
+   "title": "Matemática Aplicada, Sistemas Dinâmicos, Controle, Otimização, Economia, Biologia e Cognição",
+   "total": 122,
+   "VERIFIED": 0,
+   "PENDING": 122,
+   "IN_PROGRESS": 0,
+   "AWAITING_IDLE_BENCHMARK": 0
+  }
+ }
+}

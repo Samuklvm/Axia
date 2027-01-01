@@ -1,0 +1,40 @@
+{
+ "label": "B-0001:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\verify_adversarial.py"
+ ],
+ "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0729,
+ "started_at": "2027-01-01T22:58:09.960475+00:00",
+ "finished_at": "2027-01-01T22:58:11.033343+00:00",
+ "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61796352,
+ "min_system_available_bytes": 1178771456,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"bit_survives_in_environment_count\": 1440, \"full_reset_count\": 0, \"kind\": \"exhaustive_3bit\", \"label\": \"all 40,320 permutations of (x, m, e) enumerated\", \"passed\": true, \"permutations\": 40320, \"register_erased_count\": 8640}, {\"colliding\": 16, \"kind\": \"exhaustive_functions\", \"label\": \"all 16 functions {0..3} -> {0,1} have a collision\", \"passed\": true, \"total\": 16}, {\"kind\": \"fuzz_random_maps\", \"label\": \"1000 random many-to-one maps (n in 2..6, m < n)\", \"max_excess_over_bound\": 10, \"passed\": true, \"seed\": 20270101}, {\"kind\": \"fuzz_random_permutations\", \"label\": \"1000 random permutations (2..4 bits) preserve entropy\", \"passed\": true, \"seed\": 20270102}, {\"e_1e-300K_bits\": 2, \"e_1e-305K_bits\": 0, \"f64_underflow_threshold_K\": \"2.58134419801e-300\", \"kind\": \"boundary_temperature\", \"label\": \"T=0, 1, 77, 300, 1000, 1e9 K; f64 underflow boundary\", \"passed\": true}], \"suite\": \"B-0001:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "e63e50a74ad1b28504f2428e507ad7b77d3cb343eec04727a8ab344bd7ea8f08",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

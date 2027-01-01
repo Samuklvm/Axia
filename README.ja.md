@@ -175,3 +175,18 @@ python scripts/run_all_tests.py
 - **`v0.6.7`**（[`RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)、`EXP-037` 3/3）、**`v0.6.6`**（[`RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)、`EXP-036` 3/3）、**`v0.6.5`**（[`RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)、`EXP-035` 8/8）、**`v0.6.4`**（[`RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)）、**`v0.6.3`**（[`RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)）、**`v0.6.2`**（[`RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)）。
 
 > 全実験ログと履歴 `EXP-001..065/resultados/`（`SHA-256` 検証済）は [`experimentos/`](experimentos/README.md) に保存されています。
+
+---
+
+## 🧱 障壁 —— 管理と検証
+
+[`axia_barriers/`](axia_barriers/README.md#axia-ja) は `Barreiras pra quebrar.txt` の全 **5,663** 項目（`B-0001`…`B-5663`）を追跡します。`audit_barrier.py` が **7 層**すべてを実行・承認し、生の証拠をディスクに保存した場合にのみ `VERIFIED` になります（L1 仕様、L2 記号 SymPy/Z3、L3 100 桁 mpmath + 区間、L4 敵対的 ≥1000 固定シード、L5 実 Axia 実装、L6 ベンチマーク、L7 全体回帰）。
+
+| 障壁 | 状態 | 証明 |
+| :--- | :--- | :--- |
+| `B-0001` — ランダウアーの原理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-ja) |
+| その他 | `PENDING`（5,662） | — |
+
+- **進捗：** `1 / 5,663`（0.0177%）。旧カタログの過去の証拠（`modelo`/`parcial`/`piloto`）は `VERIFIED` に数えません。
+- **Axia 機構（B-0001）：** `@reversivel(4)` は可逆消去 `(x,m) → (m, x⊕m)` が全単射であることをコンパイル時に証明します。記憶域を残さない消去は衝突として拒否されます。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) は Core テストスイートに登録済みです。
+- **B 種ベンチマーク**（実時間・ハードウェア依存）は PC 使用中には [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) に保留されます。A 種（厳密カウンタ）は常に実行されます。

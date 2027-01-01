@@ -1,0 +1,14 @@
+// B-0001 baseline: apagamento irreversivel do registro sem anotacao.
+// Estado s = 2*x + m. A saida s%2 mantem m e descarta x: (0,0) e (1,0)
+// colidem em 0. O programa apenas constata a colisao para o benchmark Tipo A.
+fn apagar_irreversivel(s: Inteiro) -> Inteiro {
+    retorne s % 2;
+}
+
+fn principais() -> Unit {
+    let a = apagar_irreversivel(0);
+    let b = apagar_irreversivel(2);
+    afirmar(a == 0 && b == 0, "colisao esperada");
+    imprimir("IRREVERSIVEL", 0, 2, a, b, "distintos", 1);
+    imprimir("IRREVERSIVEL-OK");
+}

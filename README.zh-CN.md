@@ -175,3 +175,18 @@ python scripts/run_all_tests.py
 - **`v0.6.7`**（[`RELEASE_NOTES_v0.6.7.md`](docs/RELEASE_NOTES_v0.6.7.md)，`EXP-037` 3/3）、**`v0.6.6`**（[`RELEASE_NOTES_v0.6.6.md`](docs/RELEASE_NOTES_v0.6.6.md)，`EXP-036` 3/3）、**`v0.6.5`**（[`RELEASE_NOTES_v0.6.5.md`](docs/RELEASE_NOTES_v0.6.5.md)，`EXP-035` 8/8）、**`v0.6.4`**（[`RELEASE_NOTES_v0.6.4.md`](docs/RELEASE_NOTES_v0.6.4.md)）、**`v0.6.3`**（[`RELEASE_NOTES_v0.6.3.md`](docs/RELEASE_NOTES_v0.6.3.md)）、**`v0.6.2`**（[`RELEASE_NOTES_v0.6.2.md`](docs/RELEASE_NOTES_v0.6.2.md)）。
 
 > 全部原始实验数据与历史 `EXP-001..065/resultados/`（`SHA-256` 完好无损）位于 [`experimentos/`](experimentos/README.md)。
+
+---
+
+## 🧱 障碍 —— 控制与验证
+
+[`axia_barriers/`](axia_barriers/README.md#axia-zh) 管理 `Barreiras pra quebrar.txt` 的全部 **5,663** 项（`B-0001`…`B-5663`）。只有 `audit_barrier.py` 运行并通过全部 **7 层**且原始证据保存在磁盘后，条目才会变为 `VERIFIED`（L1 规格、L2 符号 SymPy/Z3、L3 100 位 mpmath + 区间、L4 对抗 ≥1000 个固定种子用例、L5 真实 Axia 实现、L6 基准、L7 全局回归）。
+
+| 障碍 | 状态 | 证明 |
+| :--- | :--- | :--- |
+| `B-0001` — 兰道尔原理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-zh) |
+| 其余 | `PENDING`（5,662） | — |
+
+- **进度：** `1 / 5,663`（0.0177%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
+- **Axia 机制（B-0001）：** `@reversivel(4)` 在编译期证明可逆擦除 `(x,m) → (m, x⊕m)` 是双射；没有记忆的擦除会因碰撞被拒绝。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) 已加入 Core 测试套件。
+- **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确计数器）始终运行。
