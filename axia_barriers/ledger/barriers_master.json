@@ -24,10 +24,10 @@
  ],
  "counts": {
   "total": 5663,
-  "PENDING": 5660,
+  "PENDING": 5659,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 3
+  "VERIFIED": 4
  },
  "legacy_evidence_counts": {
   "total": 33,
@@ -648,11 +648,15 @@
    "block_id": "S01",
    "category": "Limites Termodinâmicos e Energéticos",
    "text": "Barreira Térmica (Dark Silicon): Densidades extremas de transistores geram calor concentrado que os sistemas de resfriamento não conseguem extrair. Isso obriga os chips modernos a manterem partes do silício desligadas a qualquer momento.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0004",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 1,
+   "verified_at": "2027-01-01T23:38:16.836484+00:00",
+   "proof_report": "axia_barriers/barriers/B-0004/proof_report.json",
+   "proof_report_sha256": "4f6dbaace1cd544fd8bfaf9b6417271bda0e8ac88fb067c56378f5bf92d105bd",
+   "report_md_sha256": "9fb8361db73854221a37453a0f07e3dde0e54c72bac147b44c6ee2628223903e"
   },
   {
    "id": "B-0005",
