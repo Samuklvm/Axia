@@ -1,0 +1,41 @@
+{
+ "label": "B-0002:build:demonio.exe",
+ "cmd": [
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\bin\\windows-x64\\axia.exe",
+  "build",
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax",
+  "-o",
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_hlrk26ly\\demonio.exe"
+ ],
+ "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "status": "ERROR",
+ "exit_code": 1,
+ "elapsed_s": 0.0706,
+ "started_at": "2027-01-01T23:11:35.221131+00:00",
+ "finished_at": "2027-01-01T23:11:35.291780+00:00",
+ "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.out.txt",
+ "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.err.txt",
+ "max_child_rss_bytes": 2240512,
+ "min_system_available_bytes": 857726976,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "",
+ "stderr_tail": "Axia: C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax:5 ordenar_demonio colisao x=0 e x=1 para y=0 [ { ]",
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stderr_sha256": "0415ecf6fc287e6584acc34b298e38ce37bc6f70962f8fc416c431a71fb2d65b"
+}

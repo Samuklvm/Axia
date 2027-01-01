@@ -24,10 +24,10 @@
  ],
  "counts": {
   "total": 5663,
-  "PENDING": 5662,
+  "PENDING": 5661,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 1
+  "VERIFIED": 2
  },
  "legacy_evidence_counts": {
   "total": 33,
@@ -610,15 +610,19 @@
    "block_id": "S01",
    "category": "Limites Termodinâmicos e Energéticos",
    "text": "Segunda Lei da Termodinâmica (Entropia Física): Em qualquer sistema fechado, a entropia tende a aumentar. Na computação, o processamento gera calor residual que exige dissipação ativa para evitar a degradação ou destruição do hardware.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0002",
    "prior_evidence": {
     "kind": "modelo",
     "experiment": "experimentos/EXP-083-reversibilidade-finita/README.md",
     "scope": "Em 200.704 trajetórias simuladas a média não violou a segunda lei."
    },
-   "attempts": 0
+   "attempts": 1,
+   "verified_at": "2027-01-01T23:11:51.060741+00:00",
+   "proof_report": "axia_barriers/barriers/B-0002/proof_report.json",
+   "proof_report_sha256": "1bf2e4b4318218fc02b81d10539d37639e6ed0129029dd3fd028c0946db61258",
+   "report_md_sha256": "54b698c6779bff0b3d4ea455d628b1257ebf10aa0a040d2a01d2337a4c1b8cc3"
   },
   {
    "id": "B-0003",

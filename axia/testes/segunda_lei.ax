@@ -1,0 +1,125 @@
+// B-0002 (Segunda Lei da Termodinamica): entropia nao diminui em sistema fechado.
+// 1) Dois solidos de Einstein (4 osciladores cada) com 4 quanta de energia:
+//    inicial (4 quanta no quente, 0 no frio) -> Omega = 35;
+//    equilibrio (4 quanta distribuidas entre 8 osciladores) -> Omega = 330.
+// 2) Transferencia de calor Q=1 J de 600 K para 300 K produz Delta S = 1/600 J/K;
+//    a maquina de Carnot entre as mesmas fontes tem Delta S = 0 e W = 0.5 J.
+// 3) O mapa reversivel (x,m) -> (m, x xor m), provado por @reversivel(4),
+//    preserva os 4 estados e, portanto, a entropia conjunta.
+
+fn combinacao(n: Inteiro, k: Inteiro) -> Inteiro {
+    se k < 0 {
+        retorne 0;
+    }
+    se k > n {
+        retorne 0;
+    }
+    mut r = 1;
+    mut i = 1;
+    enquanto i <= k {
+        r = r * (n - k + i) / i;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn omega_solido(n: Inteiro, q: Inteiro) -> Inteiro {
+    retorne combinacao(n + q - 1, q);
+}
+
+fn ln2_axia() -> f64 {
+    let z = 1.0 / 3.0;
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne 2.0 * soma;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne f64(e) * ln2_axia() + 2.0 * soma;
+}
+
+@reversivel(4)
+fn apagar_reversivel(s: Inteiro) -> Inteiro {
+    retorne 2 * (s % 2) + (s / 2 + s % 2) % 2;
+}
+
+fn principais() -> Unit {
+    let l2 = ln2_axia();
+    afirmar(bits_f64(l2) == 4604418534313441775, "ln2 f64");
+    afirmar(ln_f64(2.0) == l2 && ln_f64(1.0) == 0.0, "ln_f64 casos exatos");
+
+    afirmar(combinacao(7, 4) == 35 && combinacao(3, 0) == 1, "binomial base");
+    let omega_i = omega_solido(4, 4) * omega_solido(4, 0);
+    mut omega_f = 0;
+    para q em intervalo(0, 5) {
+        omega_f = omega_f + omega_solido(4, q) * omega_solido(4, 4 - q);
+    }
+    afirmar(omega_i == 35 && omega_f == 330, "solidos de Einstein");
+    afirmar(bits_f64(ln_f64(330.0)) == 4618215216306816755, "ln 330 f64");
+    afirmar(bits_f64(ln_f64(35.0)) == 4615188350902465477, "ln 35 f64");
+    let ds_solidos = ln_f64(f64(omega_f)) - ln_f64(f64(omega_i));
+    afirmar(ds_solidos > 0.0, "entropia dos solidos aumenta");
+    afirmar(bits_f64(ds_solidos) == 4612234882456427041, "delta S solidos f64");
+    // Em J/K: Delta S = kB * ln(330/35), com kB SI exato 1.380649e-23.
+    let kb = f64_de_bits(4265103352588559484);
+    afirmar(bits_f64(kb * ds_solidos) == 4270179521073118558, "delta S solidos J/K");
+
+    // Q = 1 J do reservatorio quente (600 K) para o frio (300 K).
+    let ds_calor = 1.0 / 300.0 - 1.0 / 600.0;
+    afirmar(ds_calor > 0.0, "calor espontaneo produz entropia");
+    afirmar(bits_f64(ds_calor) == 4565328966262987599, "delta S calor f64");
+    // Sentido inverso exigiria trabalho: nao ocorre espontaneamente.
+    let ds_reverso = 1.0 / 600.0 - 1.0 / 300.0;
+    afirmar(ds_reverso < 0.0, "sentido inverso viola a segunda lei");
+
+    // Maquina de Carnot entre 600 K e 300 K com Qh = 1 J.
+    let th = 600.0;
+    let tc = 300.0;
+    let qh = 1.0;
+    let w = qh * (1.0 - tc / th);
+    let qc = qh - w;
+    let ds_carnot = qc / tc - qh / th;
+    afirmar(w == 0.5 && qc == 0.5 && ds_carnot == 0.0, "limite reversivel de Carnot");
+
+    // Mapa reversivel: 4 estados distintos preservam a contagem (entropia).
+    para s em intervalo(0, 4) {
+        afirmar(inversa(apagar_reversivel, apagar_reversivel(s)) == s, "bijecao");
+    }
+    afirmar(apagar_reversivel(0) != apagar_reversivel(2), "sem colisao");
+    imprimir("AXIA-OK");
+}

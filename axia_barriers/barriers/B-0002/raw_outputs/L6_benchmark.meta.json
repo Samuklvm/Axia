@@ -1,0 +1,40 @@
+{
+ "label": "B-0002:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\benchmark_axia.py"
+ ],
+ "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.9303,
+ "started_at": "2027-01-01T23:11:35.853455+00:00",
+ "finished_at": "2027-01-01T23:11:37.783684+00:00",
+ "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71888896,
+ "min_system_available_bytes": 860921856,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"irreversible baseline vs reversible Axia/Carnot mechanism\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_ds_bits\": 0, \"axia_f64_rel_error_work\": \"0.0\", \"axia_f64_work_bits\": 4602678819172646912, \"binary_sha256\": \"8d8d6d57171dd889d369ab6256649df6844ba7a68b9adf1a02bff537b839ff75\", \"compiler_injectivity_proof\": true, \"entropy_produced_J_per_K\": \"0\", \"entropy_produced_kB\": \"0\", \"exergy_destroyed_J\": \"0\", \"name\": \"reversivel (Carnot + @reversivel(4))\", \"work_extracted_J\": \"0.5\"}, \"axia_sha256\": \"8d8d6d57171dd889d369ab6256649df6844ba7a68b9adf1a02bff537b839ff75\", \"base_sha256\": \"1a43f1557422ed94491ec3249cf2a7fad6cd35b60ef751f4bd6266f76313afe5\", \"baseline\": {\"axia_f64_ds_bits\": 4565328966262987599, \"axia_f64_exergy_bits\": 4602678819172646912, \"axia_f64_rel_error_ds\": \"6.41848e-17\", \"axia_f64_rel_error_exergy\": \"0.0\", \"binary_sha256\": \"1a43f1557422ed94491ec3249cf2a7fad6cd35b60ef751f4bd6266f76313afe5\", \"compiler_injectivity_proof\": false, \"entropy_produced_J_per_K\": \"0.00166666666666666666666666666667\", \"entropy_produced_kB\": \"1.2071617526733200594e+20\", \"exergy_destroyed_J\": \"0.5\", \"name\": \"irreversivel (transferencia espontanea quente -> frio)\", \"work_extracted_J\": \"0\"}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"einstein_solids\": {\"delta_S_J_per_K\": \"3.09782372854097314272492423146e-23\", \"delta_S_kB_units\": \"2.2437445929711122397690681929\", \"microstates_final\": 330, \"microstates_initial\": 35, \"oscillators_each\": 4, \"total_quanta\": 4}, \"scenario\": \"Q = 1 J transferred between Th = 600 K and Tc = 300 K\", \"segunda_lei_test_sha256\": \"4ac4e63a7c859454afc0235815c2d256dd4a261be82a5eee2072dfca4ce9fbb8\", \"two_level_thermalization\": {\"gap\": \"kB*T*ln 2\", \"sigma_entropy_produced_J_per_K\": \"1.51679795773733697731515394111e-23\", \"temperature_K\": 300}}}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"entropy produced difference: irreversible - reversible = 1/600 J/K\", \"method_a\": \"0.00166666666666666666666666666666666666666666666666666666666667\", \"method_b\": \"0.00166666666666666666666666666666666666666666666666666666666667\", \"passed\": true, \"tol\": \"1e-95\"}, {\"kind\": \"determinism\", \"label\": \"each Axia program produced identical output across 3 runs\", \"passed\": true}], \"suite\": \"B-0002:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6c31b3333736fa6707e12918548fdaec1d55c98f2d4e043726aa7a76a159673e",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -20,10 +20,17 @@ bruta salva em disco.
 | Métrica | Valor |
 |---|---:|
 | Itens totais | 5.663 |
-| `VERIFIED` (7/7 PASS) | 0 |
+| `VERIFIED` (7/7 PASS) | 2 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5.663 |
+| `PENDING` | 5.661 |
 | Evidência legada (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
+
+### Verificadas
+
+| ID | Barreira | Relatório |
+|---|---|---|
+| `B-0001` | Princípio de Landauer | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md) |
+| `B-0002` | Segunda Lei da Termodinâmica (Entropia Física) | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md) |
 
 > **Honestidade:** evidência legada do catálogo antigo **não** conta como
 > `VERIFIED`. `VERIFIED` significa que as 7 camadas passaram para aquele ID,
@@ -90,10 +97,17 @@ approves all **7 layers** with raw evidence stored on disk.
 | Metric | Value |
 |---|---:|
 | Total items | 5,663 |
-| `VERIFIED` (7/7 PASS) | 0 |
+| `VERIFIED` (7/7 PASS) | 2 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,663 |
+| `PENDING` | 5,661 |
 | Legacy evidence (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
+
+### Verified
+
+| ID | Barrier | Report |
+|---|---|---|
+| `B-0001` | Landauer's principle | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-en) |
+| `B-0002` | Second Law of Thermodynamics (Physical Entropy) | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-en) |
 
 > **Honesty:** legacy evidence from the old catalog does **not** count as
 > `VERIFIED`. `VERIFIED` means the 7 layers passed for that ID: symbolic
@@ -125,10 +139,17 @@ keeps running without disturbing the machine.
 | 指标 | 数值 |
 |---|---:|
 | 总条目 | 5,663 |
-| `VERIFIED`（7/7 通过） | 0 |
+| `VERIFIED`（7/7 通过） | 2 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,663 |
+| `PENDING` | 5,661 |
 | 历史证据（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
+
+### 已验证
+
+| ID | 障碍 | 报告 |
+|---|---|---|
+| `B-0001` | 兰道尔原理 | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-zh) |
+| `B-0002` | 热力学第二定律（物理熵） | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-zh) |
 
 > **诚实声明：** 旧目录中的历史证据**不**计为 `VERIFIED`。`VERIFIED`
 > 表示该 ID 的 7 层全部通过：符号证明、100 位高精度数值验证、对抗测试、
@@ -158,10 +179,17 @@ B 类基准测试（依赖实际耗时/硬件）在电脑繁忙时进入
 | 指標 | 値 |
 |---|---:|
 | 総項目数 | 5,663 |
-| `VERIFIED`（7/7 PASS） | 0 |
+| `VERIFIED`（7/7 PASS） | 2 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,663 |
+| `PENDING` | 5,661 |
 | 過去の証拠（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
+
+### 検証済み
+
+| ID | 障壁 | レポート |
+|---|---|---|
+| `B-0001` | ランダウアーの原理 | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-ja) |
+| `B-0002` | 熱力学第二法則（物理エントロピー） | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-ja) |
 
 > **誠実性：** 旧カタログの過去の証拠は `VERIFIED` には数えません。
 > `VERIFIED` は 7 層（記号証明、100 桁数値検証、敵対的テスト、実際の Axia

@@ -186,8 +186,9 @@ python scripts/run_all_tests.py
 | Barrier | Status | Proof |
 | :--- | :--- | :--- |
 | `B-0001` — Landauer's principle | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-en) |
-| Remaining | `PENDING` (5,662) | — |
+| `B-0002` — Second Law of Thermodynamics (Physical Entropy) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-en) |
+| Remaining | `PENDING` (5,661) | — |
 
-- **Progress:** `1 / 5,663` (0.0177%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
+- **Progress:** `2 / 5,663` (0.0353%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
 - **Axia mechanism (B-0001):** `@reversivel(4)` proves at compile time that the reversible erasure `(x,m) → (m, x⊕m)` is a bijection; erasure without memory is rejected with a collision. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) is in the Core test suite.
 - **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact counters) always runs.

@@ -1,0 +1,40 @@
+{
+ "label": "B-0002:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\verify_adversarial.py"
+ ],
+ "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0727,
+ "started_at": "2027-01-01T23:11:33.069443+00:00",
+ "finished_at": "2027-01-01T23:11:34.142109+00:00",
+ "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62005248,
+ "min_system_available_bytes": 877420544,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"equal_T_cases\": 150, \"kind\": \"fuzz_heat_transfers\", \"label\": \"seed heat-transfer battery (exact rational arithmetic)\", \"passed\": true, \"random_cases\": 1200, \"reversed_direction_attempts\": 200, \"seed\": 20270102, \"total\": 1700, \"zero_Q_cases\": 150}, {\"cases\": 1500, \"kind\": \"fuzz_doubly_stochastic\", \"label\": \"seed doubly stochastic (permutation-mixture) maps never decrease Shannon entropy\", \"passed\": true, \"seed\": 20270103, \"worst_entropy_change_bits\": 0.0}, {\"cases\": 1000, \"kind\": \"fuzz_erasure_record\", \"label\": \"collapsing maps 4..16 -> 2..n-1 + deterministic record are injective and preserve total information\", \"passed\": true, \"seed\": 20270104}, {\"cases\": 1000, \"kind\": \"fuzz_crooks_jarzynski\", \"label\": \"two-point Crooks ensembles: Jarzynski identity and <W> >= DeltaF\", \"passed\": true, \"seed\": 20270105, \"worst_identity_error\": 3.3306690738754696e-16}, {\"ds_tiny_Tc_rational\": \">100000000000\", \"kind\": \"boundary_cases\", \"label\": \"T->0+ divergence, equal-T zero, Q=0 zero, isolated two-body relaxation strictly increases entropy\", \"passed\": true, \"two_body_deltaS_over_C\": 0.06453852113757114}, {\"kind\": \"summary\", \"label\": \"5200 adversarial cases executed (plus exhaustive/boundary checks)\", \"passed\": true, \"total_randomized_cases\": 5200}], \"suite\": \"B-0002:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f3b27e20dbd80903f6d1287fee6aa8baddc8a5ebf66fbce22f8ed1e08d2b6337",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

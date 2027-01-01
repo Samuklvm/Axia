@@ -1,0 +1,1 @@
+Axia: C:\Users\samue\Documents\ChatGPT\Axia\axia_barriers\barriers\B-0002\src\demonio.ax:5 ordenar_demonio colisao x=0 e x=1 para y=0 [ { ]

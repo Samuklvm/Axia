@@ -1,0 +1,171 @@
+{
+ "schema": "axia.barriers.proof_report.v1",
+ "barrier_id": "B-0002",
+ "order": 2,
+ "source_line": 7,
+ "barrier_text": "Segunda Lei da Termodinâmica (Entropia Física): Em qualquer sistema fechado, a entropia tende a aumentar. Na computação, o processamento gera calor residual que exige dissipação ativa para evitar a degradação ou destruição do hardware.",
+ "ledger_sha256": "92c0d06d12bc54aef55e05c8301d0465931748f7711cb3ed818ea0aea8aa393e",
+ "auditor": "audit_barrier.py/1.0",
+ "started_at": "2027-01-01T23:11:29.241357+00:00",
+ "layers": {
+  "L1_formalization": {
+   "passed": true,
+   "artifact": "spec.md",
+   "sha256": "5b7fa603a2b0f0ba939d97fdf0fe84c4937eaf82aba67940e5594c89681adc72",
+   "bytes": 9029,
+   "reasons": []
+  },
+  "L2_symbolic": {
+   "layer": "L2_symbolic",
+   "script": "verify_symbolic.py",
+   "script_sha256": "cb26ec2ff5fa48d451406d1e1af418758ecb9b138ead8c7bda7dcc0e7448264e",
+   "marker": "L2_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 2.8509,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L2_symbolic.out.txt",
+   "output_sha256": "eb2a26ab72865516651172d26095bcc42e8e078e551393bf08523304500d0690",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L2_symbolic.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 96731136,
+   "passed": true
+  },
+  "L3_numeric": {
+   "layer": "L3_numeric",
+   "script": "verify_numeric.py",
+   "script_sha256": "8a2f24f38512eca0201e0f3d0d7a58ef3f9c99343987340553d72157a0245487",
+   "marker": "L3_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 0.9479,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L3_numeric.out.txt",
+   "output_sha256": "ca2e3bca759b151ceae6d5c371fa735a75faf5e394b1dae9e53dfb5b40c95121",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L3_numeric.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 61878272,
+   "passed": true
+  },
+  "L4_adversarial": {
+   "layer": "L4_adversarial",
+   "script": "verify_adversarial.py",
+   "script_sha256": "f0ca15fbc72207597e5e74a12ce39c7fa8b5d16416738de724cedc7f2e64ad7f",
+   "marker": "L4_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.0727,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L4_adversarial.out.txt",
+   "output_sha256": "f3b27e20dbd80903f6d1287fee6aa8baddc8a5ebf66fbce22f8ed1e08d2b6337",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L4_adversarial.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 62005248,
+   "passed": true
+  },
+  "L5_axia": {
+   "layer": "L5_axia",
+   "script": "verify_axia.py",
+   "script_sha256": "a7fe608f1e8d185506958dc949b4910ab60030b0d50dd2de179407a6476c370b",
+   "marker": "L5_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.6868,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L5_axia.out.txt",
+   "output_sha256": "b206a2cc292dd5f391df38313a78e07436eb573240a24eb3e0b8f21e79d793e5",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L5_axia.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 76750848,
+   "axia_sources": {
+    "passed": true,
+    "source_count": 4,
+    "files": [
+     {
+      "path": "axia/testes/segunda_lei.ax",
+      "sha256": "d82d43d6a9ccabaad2663358e7ef960607628f75763b3850d6ad3d9de7d7a5d4",
+      "bytes": 4135
+     },
+     {
+      "path": "axia_barriers/barriers/B-0002/src/demonio.ax",
+      "sha256": "21b8296830b6bebad1e19d22728a5b4f1299995e971f1e7c22eaae6b30d94ea7",
+      "bytes": 348
+     },
+     {
+      "path": "axia_barriers/barriers/B-0002/src/irreversivel.ax",
+      "sha256": "b1ae02bc35e7e06463f147f4695c8c3d5e1ff74b0dbb59c1e28b5525899e2650",
+      "bytes": 634
+     },
+     {
+      "path": "axia_barriers/barriers/B-0002/src/reversivel.ax",
+      "sha256": "c5bf6188b6bac588d17b8e8867a0750a230a844ace5595b535150e159a0f4063",
+      "bytes": 1040
+     }
+    ],
+    "reasons": []
+   },
+   "passed": true
+  },
+  "L6_benchmark": {
+   "layer": "L6_benchmark",
+   "script": "benchmark_axia.py",
+   "script_sha256": "3dd91f17c24f4a8c152c34584887b43480cb6003972992e507b34275e472c041",
+   "marker": "L6_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.9303,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L6_benchmark.out.txt",
+   "output_sha256": "6c31b3333736fa6707e12918548fdaec1d55c98f2d4e043726aa7a76a159673e",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L6_benchmark.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 71888896,
+   "passed": true
+  },
+  "L7_regression": {
+   "layer": "L7_regression",
+   "script": "verify_regression.py",
+   "script_sha256": "dc0b94332d759ffec01a47576e2d502c18144098f11b32f18cd33c63ef5b7d6a",
+   "marker": "L7_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 13.2514,
+   "output_path": "axia_barriers/barriers/B-0002/raw_outputs/L7_regression.out.txt",
+   "output_sha256": "97d570693c9be1ef8cd67d044b9ca4c5935cd04a2ce83cb4e72655635d2d82e3",
+   "meta_path": "axia_barriers/barriers/B-0002/raw_outputs/L7_regression.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 166731776,
+   "passed": true
+  }
+ },
+ "verdict": "VERIFIED (7/7 PASS)",
+ "files": {
+  "manifest.json": "d99d7ad4fa0ccbfced9e921ad8e3af946ac16f438f2bfd433e986a4a64143c21",
+  "spec.md": "5b7fa603a2b0f0ba939d97fdf0fe84c4937eaf82aba67940e5594c89681adc72",
+  "verify_symbolic.py": "cb26ec2ff5fa48d451406d1e1af418758ecb9b138ead8c7bda7dcc0e7448264e",
+  "axia_barriers/barriers/B-0002/raw_outputs/L2_symbolic.out.txt": "eb2a26ab72865516651172d26095bcc42e8e078e551393bf08523304500d0690",
+  "verify_numeric.py": "8a2f24f38512eca0201e0f3d0d7a58ef3f9c99343987340553d72157a0245487",
+  "axia_barriers/barriers/B-0002/raw_outputs/L3_numeric.out.txt": "ca2e3bca759b151ceae6d5c371fa735a75faf5e394b1dae9e53dfb5b40c95121",
+  "verify_adversarial.py": "f0ca15fbc72207597e5e74a12ce39c7fa8b5d16416738de724cedc7f2e64ad7f",
+  "axia_barriers/barriers/B-0002/raw_outputs/L4_adversarial.out.txt": "f3b27e20dbd80903f6d1287fee6aa8baddc8a5ebf66fbce22f8ed1e08d2b6337",
+  "verify_axia.py": "a7fe608f1e8d185506958dc949b4910ab60030b0d50dd2de179407a6476c370b",
+  "axia/testes/segunda_lei.ax": "d82d43d6a9ccabaad2663358e7ef960607628f75763b3850d6ad3d9de7d7a5d4",
+  "axia_barriers/barriers/B-0002/src/demonio.ax": "21b8296830b6bebad1e19d22728a5b4f1299995e971f1e7c22eaae6b30d94ea7",
+  "axia_barriers/barriers/B-0002/src/irreversivel.ax": "b1ae02bc35e7e06463f147f4695c8c3d5e1ff74b0dbb59c1e28b5525899e2650",
+  "axia_barriers/barriers/B-0002/src/reversivel.ax": "c5bf6188b6bac588d17b8e8867a0750a230a844ace5595b535150e159a0f4063",
+  "axia_barriers/barriers/B-0002/raw_outputs/L5_axia.out.txt": "b206a2cc292dd5f391df38313a78e07436eb573240a24eb3e0b8f21e79d793e5",
+  "benchmark_axia.py": "3dd91f17c24f4a8c152c34584887b43480cb6003972992e507b34275e472c041",
+  "axia_barriers/barriers/B-0002/raw_outputs/L6_benchmark.out.txt": "6c31b3333736fa6707e12918548fdaec1d55c98f2d4e043726aa7a76a159673e",
+  "verify_regression.py": "dc0b94332d759ffec01a47576e2d502c18144098f11b32f18cd33c63ef5b7d6a",
+  "axia_barriers/barriers/B-0002/raw_outputs/L7_regression.out.txt": "97d570693c9be1ef8cd67d044b9ca4c5935cd04a2ce83cb4e72655635d2d82e3",
+  "axia_barriers/barriers/B-0002/raw_outputs/L2_symbolic.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0002/raw_outputs/L3_numeric.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0002/raw_outputs/L4_adversarial.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0002/raw_outputs/L5_axia.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0002/raw_outputs/L6_benchmark.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0002/raw_outputs/L7_regression.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "finished_at": "2027-01-01T23:11:51.060741+00:00",
+ "reasons": []
+}

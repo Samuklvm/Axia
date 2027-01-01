@@ -1,0 +1,40 @@
+{
+ "label": "B-0002:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\verify_numeric.py"
+ ],
+ "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9479,
+ "started_at": "2027-01-01T23:11:32.110189+00:00",
+ "finished_at": "2027-01-01T23:11:33.058113+00:00",
+ "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61878272,
+ "min_system_available_bytes": 892174336,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 21, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ln(330/35): mp.log vs 2*atanh((r-1)/(r+1))\", \"method_a\": \"2.24374459297111223976906819290265184290761281653856069261455\", \"method_b\": \"2.24374459297111223976906819290265184290761281653856069261455\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"kB*ln(330/35) [J/K]: mp.log vs atanh path\", \"method_a\": \"3.09782372854097314272492423146285336425855272754114728169759e-23\", \"method_b\": \"3.09782372854097314272492423146285336425855272754114728169759e-23\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"3.097823728540973142724924231462853364259e-23\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval kB*ln(330/35) [J/K]\", \"lo\": \"3.097823728540973142724924231462853364259e-23\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"3.09782372854097314272492423146285336425855272754114728169759e-23\", \"tol\": \"1e-50\", \"width\": \"2.47082764294e-83\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Delta S(600->300K, 1J): 1/300-1/600 vs Q*(Th-Tc)/(Th*Tc)\", \"method_a\": \"0.00166666666666666666666666666666666666666666666666666666666667\", \"method_b\": \"0.00166666666666666666666666666666666666666666666666666666666667\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"0.001666666666666666666666666666666666666667\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval Delta S 600->300K [J/K]\", \"lo\": \"0.001666666666666666666666666666666666666667\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.00166666666666666666666666666666666666666666666666666666666667\", \"tol\": \"1e-50\", \"width\": \"4.55787251796e-64\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Carnot eta(600,300): 1-Tc/Th vs (Th-Tc)/Th\", \"method_a\": \"0.5\", \"method_b\": \"0.5\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Carnot W = Qh*eta = 0.5 J (two paths)\", \"method_a\": \"0.5\", \"method_b\": \"0.5\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Carnot Delta S universe = 0\", \"method_a\": \"0.0\", \"method_b\": \"0.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"1.89091402092e-124\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"two-level thermalization sigma: sum parts vs kB ln 3\", \"method_a\": \"1.51679795773733697731515394111184819159585319116742120778805e-23\", \"method_b\": \"1.51679795773733697731515394111184819159585319116742120778805e-23\", \"passed\": true, \"tol\": \"1e-90\"}, {\"hi\": \"1.516797957737336977315153941111848191596e-23\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval two-level sigma [J/K]\", \"lo\": \"1.516797957737336977315153941111848191596e-23\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1.51679795773733697731515394111184819159585319116742120778805e-23\", \"tol\": \"1e-50\", \"width\": \"6.17706910736e-84\"}, {\"delta\": \"3.57183559776e-102\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"D_KL(p||q) = sum p ln(p/q) >= 0\", \"method_a\": \"0.190954250488443845535127146785122397779147140474773784696272\", \"method_b\": \"0.190954250488443845535127146785122397779147140474773784696272\", \"passed\": true, \"tol\": \"1e-95\"}, {\"kind\": \"relative_entropy\", \"label\": \"D_KL((0.2,0.3,0.5)||(0.4,0.1,0.5)) > 0\", \"passed\": true, \"value_30dps\": \"0.190954250488443845535127146785\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Jarzynski <e^-betaW> = e^-betaDeltaF = 1/cosh(beta w)\", \"method_a\": \"0.648054273663885399574977353226150323108489312071942023037865\", \"method_b\": \"0.648054273663885399574977353226150323108489312071942023037865\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Crooks backward law normalized (sum pR = 1)\", \"method_a\": \"1.0\", \"method_b\": \"1.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta_f_30dps\": \"0.4337808304830271870264946849\", \"kind\": \"jarzynski\", \"label\": \"<W> = w*tanh(beta w) >= DeltaF = kT ln cosh(beta w)\", \"mean_work_30dps\": \"0.761594155955764888119458282605\", \"passed\": true}, {\"axia_bits\": 4618215216306816755, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ln330\", \"passed\": true, \"relative_error\": \"4.0176423e-17\"}, {\"axia_bits\": 4615188350902465477, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ln35\", \"passed\": true, \"relative_error\": \"4.6700541e-17\"}, {\"axia_bits\": 4612234882456427041, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ds_solidos_kB\", \"passed\": true, \"relative_error\": \"2.9838565e-17\"}, {\"axia_bits\": 4565328966262987599, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ds_calor_600_300\", \"passed\": true, \"relative_error\": \"6.4184769e-17\"}, {\"axia_bits\": 4270179521073118558, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ds_solidos_J_K\", \"passed\": true, \"relative_error\": \"1.0094364e-16\"}, {\"carnot_eta_600_300\": \"0.5\", \"ds_heat_600_300_J_per_K\": \"0.00166666666666666666666666666667\", \"ds_solidos_J_per_K\": \"3.09782372854097314272492423146e-23\", \"kind\": \"values\", \"label\": \"headline values (100 dps rounded to 30 digits)\", \"ln_330_over_35\": \"2.2437445929711122397690681929\", \"passed\": true, \"two_level_sigma_J_per_K\": \"1.51679795773733697731515394111e-23\"}], \"suite\": \"B-0002:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ca2e3bca759b151ceae6d5c371fa735a75faf5e394b1dae9e53dfb5b40c95121",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
