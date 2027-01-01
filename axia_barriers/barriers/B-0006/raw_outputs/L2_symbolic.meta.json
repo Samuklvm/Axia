@@ -1,0 +1,40 @@
+{
+ "label": "B-0006:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.7961,
+ "started_at": "2027-01-01T23:49:22.460753+00:00",
+ "finished_at": "2027-01-01T23:49:24.256826+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87195648,
+ "min_system_available_bytes": 2052874240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 52, \"records\": [{\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"eta(0) = log2(1) = 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eta(1) = 1 bit/s/Hz (0 dB)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eta(3) = 2 bits/s/Hz\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"inverse SNR(2) = 2^2 - 1 = 3\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eta(15) = 4 bits/s/Hz\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"inverse SNR(4) = 2^4 - 1 = 15\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eta(63) = 6 bits/s/Hz\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"inverse SNR(6) = 2^6 - 1 = 63\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eta'(x) = 1/((1+x) ln 2)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"x + 1\", \"kind\": \"sympy_positive\", \"label\": \"1+x > 0\", \"passed\": true}, {\"expr\": \"log(2)\", \"kind\": \"sympy_positive\", \"label\": \"ln 2 > 0\", \"passed\": true}, {\"expression\": \"1/((x + 1)*log(2))\", \"kind\": \"analytic_step\", \"label\": \"eta'(x) > 0 for x >= 0 (ratio of positive factors)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"eta''(x) = -1/((1+x)^2 ln 2) < 0 (strictly concave)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"(x + 1)**2\", \"kind\": \"sympy_positive\", \"label\": \"(1+x)^2 > 0\", \"passed\": true}, {\"expression\": \"1/((x + 1)**2*log(2))\", \"kind\": \"analytic_step\", \"label\": \"-eta''(x) > 0 for x >= 0: product of (1+x)^-2 and 1/ln2\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"eta'''(x) = 2/((1+x)^3 ln 2) (curvature relaxes monotonically)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2/((x + 1)**3*log(2))\", \"kind\": \"sympy_positive\", \"label\": \"eta'''(x) > 0 for x >= 0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"g(0) = 0 for g(x)=x-ln(1+x)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"g'(x) = x/(1+x)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"x\", \"kind\": \"sympy_positive\", \"label\": \"x >= 0 factor\", \"passed\": true}, {\"expr\": \"x + 1\", \"kind\": \"sympy_positive\", \"label\": \"1+x > 0 denominator\", \"passed\": true}, {\"expression\": \"1 - 1/(x + 1)\", \"kind\": \"analytic_step\", \"label\": \"g'(x) = x/(1+x) >= 0 on x>=0 and g(0)=0, hence ln(1+x) <= x\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"eta(x) = ln(1+x)/ln 2 <= x/ln 2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"secant slope [1,3] = 1/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"secant slope [3,15] = 1/6\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/3\", \"kind\": \"sympy_positive\", \"label\": \"slope decreases (concavity): 1/2 - 1/6 > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"C(1 MHz, SNR=3) = 2e6 bit/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C(20 MHz, SNR=63) = 1.2e8 bit/s\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"40000000\", \"kind\": \"sympy_positive\", \"label\": \"uncoded 8 bit/s/Hz (160 Mbit/s) exceeds C by 4e7\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"cap bound 3/ln2 at SNR=3\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"(3 - log(4))/log(2)\", \"kind\": \"sympy_positive\", \"label\": \"eta(3)=2 <= 3/ln2 (bound from ln(1+x)<=x)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"inverse: log2(1 + (2^eta - 1)) = eta\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lim_{eta->0+} (2^eta-1)/eta = ln 2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"Eb/N0 derivative = N(eta)/eta^2 with N(eta)=2^eta*(eta*ln2-1)+1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"N'(eta) = 2^eta * eta * (ln 2)^2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"N(0) = 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2**eta\", \"kind\": \"sympy_positive\", \"label\": \"2^eta > 0\", \"passed\": true}, {\"expr\": \"eta\", \"kind\": \"sympy_positive\", \"label\": \"eta > 0\", \"passed\": true}, {\"expr\": \"log(2)**2\", \"kind\": \"sympy_positive\", \"label\": \"(ln 2)^2 > 0\", \"passed\": true}, {\"expression\": \"2**eta*(eta*log(2) - 1)*log(2) + 2**eta*log(2)\", \"kind\": \"analytic_step\", \"label\": \"N'(eta)>0 on eta>0 and N(0)=0 => N>0 => d(Eb/N0)/deta>0: minimum ln 2 at eta->0+\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"Eb/N0(eta=2) = 3/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"Eb/N0(eta=1) = 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"Eb/N0(eta=4) = 15/4\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3/2 - log(2)\", \"kind\": \"sympy_positive\", \"label\": \"3/2 > ln 2\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"lim_{B->oo} B log2(1 + S/(N0 B)) = S/(N0 ln 2)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"lim_{x->0+} eta(x)=0\", \"passed\": true, \"residual\": \"0\"}, {\"expression\": \"oo\", \"kind\": \"analytic_step\", \"label\": \"lim_{x->oo} eta(x) = oo (logarithmic growth, capacity unbounded in SNR)\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: scene 1 (B=1 MHz, SNR=3 -> eta=2, C=2 Mbit/s exact rationals)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: scene 2 (B=20 MHz, SNR=63 -> C=120 Mbit/s; 160 Mbit/s exceeds by 40 Mbit/s)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: inverse SNR(eta)=2^eta-1 exact for eta=1..6 (1,3,7,15,31,63)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: Eb/N0(eta=2)=3/2, Eb/N0(eta=4)=15/4; all exceed 0.693 (near ln 2)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: eta(15)=4 > eta(3)=2 > eta(1)=1 > eta(0)=0 (monotonicity at exact points)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0006:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "42767a8af9b8935362fa20d9df92d362b48336e3867bcd6a28878e0bbb5f027f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

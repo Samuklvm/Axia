@@ -189,8 +189,9 @@ python scripts/run_all_tests.py
 | `B-0003` — クーミー限界（エネルギー効率 × ランダウアー） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-ja) |
 | `B-0004` — 熱障壁（ダークシリコン） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md#axia-ja) |
 | `B-0005` — シャノンエントロピー | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md#axia-ja) |
-| その他 | `PENDING`（5,658） | — |
+| `B-0006` — シャノン–ハートレー定理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-ja) |
+| その他 | `PENDING`（5,657） | — |
 
-- **進捗：** `5 / 5,663`（0.0883%）。旧カタログの過去の証拠（`modelo`/`parcial`/`piloto`）は `VERIFIED` に数えません。
+- **進捗：** `6 / 5,663`（0.1060%）。旧カタログの過去の証拠（`modelo`/`parcial`/`piloto`）は `VERIFIED` に数えません。
 - **Axia 機構（B-0001）：** `@reversivel(4)` は可逆消去 `(x,m) → (m, x⊕m)` が全単射であることをコンパイル時に証明します。記憶域を残さない消去は衝突として拒否されます。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) は Core テストスイートに登録済みです。
 - **B 種ベンチマーク**（実時間・ハードウェア依存）は PC 使用中には [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) に保留されます。A 種（厳密カウンタ）は常に実行されます。

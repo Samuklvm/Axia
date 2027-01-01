@@ -24,10 +24,10 @@
  ],
  "counts": {
   "total": 5663,
-  "PENDING": 5658,
+  "PENDING": 5657,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 5
+  "VERIFIED": 6
  },
  "legacy_evidence_counts": {
   "total": 33,
@@ -686,11 +686,15 @@
    "block_id": "S02",
    "category": "Limites de Informação e Comunicação",
    "text": "Teorema de Shannon-Hartley: Define a taxa máxima teórica (capacidade de canal) na qual dados podem ser transmitidos sem erros sobre um canal ruidoso: \\(C = B \\log_2(1 + S/N)\\), onde \\(B\\) é a largura de banda e \\(S/N\\) é a relação sinal-ruído.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0006",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 1,
+   "verified_at": "2027-01-01T23:49:58.383273+00:00",
+   "proof_report": "axia_barriers/barriers/B-0006/proof_report.json",
+   "proof_report_sha256": "15c979810bbd08e768bc260a2e98169e856bf5288574002c06f6cdec09daecb0",
+   "report_md_sha256": "2c576e6667b96eb7939a87033ff19c367dc3d2c92d7473fdeec7ecc3fa814ccd"
   },
   {
    "id": "B-0007",
