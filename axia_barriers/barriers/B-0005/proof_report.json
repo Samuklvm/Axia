@@ -1,0 +1,171 @@
+{
+ "schema": "axia.barriers.proof_report.v1",
+ "barrier_id": "B-0005",
+ "order": 5,
+ "source_line": 14,
+ "barrier_text": "Entropia de Shannon: Define o limite matemático máximo de compressão sem perdas de uma fonte de dados. Nenhuma técnica de compressão pode reduzir o tamanho médio de uma mensagem abaixo de sua entropia informacional.",
+ "ledger_sha256": "75845b0380bcf334bf56d1f53757d3e1719f7fbc384a6fb911ed42cf886625ec",
+ "auditor": "audit_barrier.py/1.0",
+ "started_at": "2027-01-01T23:43:56.779540+00:00",
+ "layers": {
+  "L1_formalization": {
+   "passed": true,
+   "artifact": "spec.md",
+   "sha256": "05eb17ea8a32635d7a2c79d331fdd5ecb4b856d203cc1e6dfc2e912bd84b8922",
+   "bytes": 9536,
+   "reasons": []
+  },
+  "L2_symbolic": {
+   "layer": "L2_symbolic",
+   "script": "verify_symbolic.py",
+   "script_sha256": "f36ddf06b52305d8c9372940210bf551dd92a15b5d613481592fbefc70409406",
+   "marker": "L2_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 2.4682,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L2_symbolic.out.txt",
+   "output_sha256": "e0ca635cca9b8cd39e6336ee4b94af1a841414545526597e66b73b64bcc45da8",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L2_symbolic.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 87666688,
+   "passed": true
+  },
+  "L3_numeric": {
+   "layer": "L3_numeric",
+   "script": "verify_numeric.py",
+   "script_sha256": "421b5aaad4d1cb069d9f95eb41bab1daf474a8f0d93602950fdf8342b9dc6fcd",
+   "marker": "L3_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.3868,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L3_numeric.out.txt",
+   "output_sha256": "3a354e573e0a30f38aea03adc215e0766ecd9da11df29616b4adcdb1c699890f",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L3_numeric.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 62205952,
+   "passed": true
+  },
+  "L4_adversarial": {
+   "layer": "L4_adversarial",
+   "script": "verify_adversarial.py",
+   "script_sha256": "0ed720e2cd2e275240774418db04d335a1849931c677b3781cc48388471380ac",
+   "marker": "L4_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.1163,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L4_adversarial.out.txt",
+   "output_sha256": "26995b6debc6609274176b96825ae6702d2b0c0e6de5b126c823565b196a3273",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L4_adversarial.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 62267392,
+   "passed": true
+  },
+  "L5_axia": {
+   "layer": "L5_axia",
+   "script": "verify_axia.py",
+   "script_sha256": "e82ee75d2f98e69d1b1f874dedffb8240c281a414ba00bce7a3deab326db0d45",
+   "marker": "L5_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.6892,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L5_axia.out.txt",
+   "output_sha256": "f1169870863ee643ab7bf29cef43efb8613be836bb3914cc57f7e292b00208f5",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L5_axia.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 80465920,
+   "axia_sources": {
+    "passed": true,
+    "source_count": 4,
+    "files": [
+     {
+      "path": "axia/testes/shannon.ax",
+      "sha256": "607f27a73ac388e8ba4ca4091845e77cae30fef8235ac42172d043cc53dd8f3b",
+      "bytes": 3265
+     },
+     {
+      "path": "axia_barriers/barriers/B-0005/src/colisao.ax",
+      "sha256": "fecd50c167cfcca9dc753afda4907ac35244a561935674ae7b23b50775ca68d8",
+      "bytes": 300
+     },
+     {
+      "path": "axia_barriers/barriers/B-0005/src/irreversivel.ax",
+      "sha256": "447d6a1c8799f6283e6268d1beb560e6529969b863e93c39fa668c7842a094f4",
+      "bytes": 636
+     },
+     {
+      "path": "axia_barriers/barriers/B-0005/src/reversivel.ax",
+      "sha256": "db1814e3361450e48725ae67e632b463b377df10a25665c056a8a623e3001d44",
+      "bytes": 955
+     }
+    ],
+    "reasons": []
+   },
+   "passed": true
+  },
+  "L6_benchmark": {
+   "layer": "L6_benchmark",
+   "script": "benchmark_axia.py",
+   "script_sha256": "447ef07376a8e90a70f9c5f233dfbed8d013bd83862b3c846933b71eaad21fe9",
+   "marker": "L6_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 2.6215,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L6_benchmark.out.txt",
+   "output_sha256": "44a17f5e1497075e7491d38200eab76037fc315c1cc10da48ee1efd81e97e19c",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L6_benchmark.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 81166336,
+   "passed": true
+  },
+  "L7_regression": {
+   "layer": "L7_regression",
+   "script": "verify_regression.py",
+   "script_sha256": "35f101a4e7cf459e586fcd3d1fb79195ead30520b597b31de427ee99d221adac",
+   "marker": "L7_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 23.616,
+   "output_path": "axia_barriers/barriers/B-0005/raw_outputs/L7_regression.out.txt",
+   "output_sha256": "f1623fa49e21fd801563caf4efac827e794125bf069df90a56250415f34643d8",
+   "meta_path": "axia_barriers/barriers/B-0005/raw_outputs/L7_regression.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 175276032,
+   "passed": true
+  }
+ },
+ "verdict": "VERIFIED (7/7 PASS)",
+ "files": {
+  "manifest.json": "8a9128d083d0af3aa3a1b36654c648da7de1e7b0a3356d089908a830df5a9f21",
+  "spec.md": "05eb17ea8a32635d7a2c79d331fdd5ecb4b856d203cc1e6dfc2e912bd84b8922",
+  "verify_symbolic.py": "f36ddf06b52305d8c9372940210bf551dd92a15b5d613481592fbefc70409406",
+  "axia_barriers/barriers/B-0005/raw_outputs/L2_symbolic.out.txt": "e0ca635cca9b8cd39e6336ee4b94af1a841414545526597e66b73b64bcc45da8",
+  "verify_numeric.py": "421b5aaad4d1cb069d9f95eb41bab1daf474a8f0d93602950fdf8342b9dc6fcd",
+  "axia_barriers/barriers/B-0005/raw_outputs/L3_numeric.out.txt": "3a354e573e0a30f38aea03adc215e0766ecd9da11df29616b4adcdb1c699890f",
+  "verify_adversarial.py": "0ed720e2cd2e275240774418db04d335a1849931c677b3781cc48388471380ac",
+  "axia_barriers/barriers/B-0005/raw_outputs/L4_adversarial.out.txt": "26995b6debc6609274176b96825ae6702d2b0c0e6de5b126c823565b196a3273",
+  "verify_axia.py": "e82ee75d2f98e69d1b1f874dedffb8240c281a414ba00bce7a3deab326db0d45",
+  "axia/testes/shannon.ax": "607f27a73ac388e8ba4ca4091845e77cae30fef8235ac42172d043cc53dd8f3b",
+  "axia_barriers/barriers/B-0005/src/colisao.ax": "fecd50c167cfcca9dc753afda4907ac35244a561935674ae7b23b50775ca68d8",
+  "axia_barriers/barriers/B-0005/src/irreversivel.ax": "447d6a1c8799f6283e6268d1beb560e6529969b863e93c39fa668c7842a094f4",
+  "axia_barriers/barriers/B-0005/src/reversivel.ax": "db1814e3361450e48725ae67e632b463b377df10a25665c056a8a623e3001d44",
+  "axia_barriers/barriers/B-0005/raw_outputs/L5_axia.out.txt": "f1169870863ee643ab7bf29cef43efb8613be836bb3914cc57f7e292b00208f5",
+  "benchmark_axia.py": "447ef07376a8e90a70f9c5f233dfbed8d013bd83862b3c846933b71eaad21fe9",
+  "axia_barriers/barriers/B-0005/raw_outputs/L6_benchmark.out.txt": "44a17f5e1497075e7491d38200eab76037fc315c1cc10da48ee1efd81e97e19c",
+  "verify_regression.py": "35f101a4e7cf459e586fcd3d1fb79195ead30520b597b31de427ee99d221adac",
+  "axia_barriers/barriers/B-0005/raw_outputs/L7_regression.out.txt": "f1623fa49e21fd801563caf4efac827e794125bf069df90a56250415f34643d8",
+  "axia_barriers/barriers/B-0005/raw_outputs/L2_symbolic.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0005/raw_outputs/L3_numeric.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0005/raw_outputs/L4_adversarial.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0005/raw_outputs/L5_axia.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0005/raw_outputs/L6_benchmark.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0005/raw_outputs/L7_regression.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "finished_at": "2027-01-01T23:44:29.744990+00:00",
+ "reasons": []
+}

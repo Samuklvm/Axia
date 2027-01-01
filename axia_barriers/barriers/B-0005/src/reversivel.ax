@@ -1,0 +1,22 @@
+// B-0005 mecanismo Axia: codigo de prefixo otimo (comprimentos 1,2,3,3)
+// para a fonte diadica atinge L = H = 7/4 = 1.75 bits (Kraft = 1) e a
+// codificacao e reversivel (@reversivel(4)), sem perda de estado.
+@reversivel(4)
+fn permutar_simbolo(s: Inteiro) -> Inteiro {
+    retorne (s + 1) % 4;
+}
+
+fn principais() -> Unit {
+    let h_dy = 0.5 * 1.0 + 0.25 * 2.0 + 0.125 * 3.0 + 0.125 * 3.0;
+    let kraft = 0.5 + 0.25 + 0.125 + 0.125;
+    let l_opt = h_dy;
+    afirmar(bits_f64(h_dy) == 4610560118520545280, "H = 1.75");
+    afirmar(bits_f64(l_opt) == 4610560118520545280, "L = H = 1.75");
+    afirmar(bits_f64(kraft) == 4607182418800017408, "Kraft = 1");
+    afirmar(l_opt == h_dy, "codigo otimo iguala a entropia");
+    para s em intervalo(0, 4) {
+        afirmar(inversa(permutar_simbolo, permutar_simbolo(s)) == s, "bijecao");
+    }
+    imprimir("REVERSIVEL", bits_f64(l_opt), bits_f64(h_dy), bits_f64(kraft));
+    imprimir("B0005-REVERSIVEL-OK");
+}

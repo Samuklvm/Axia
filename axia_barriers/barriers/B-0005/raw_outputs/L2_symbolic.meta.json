@@ -1,0 +1,40 @@
+{
+ "label": "B-0005:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.4682,
+ "started_at": "2027-01-01T23:43:56.782576+00:00",
+ "finished_at": "2027-01-01T23:43:59.250727+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87666688,
+ "min_system_available_bytes": 1423106048,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 48, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"dyadic probabilities sum to 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"-p0*log2(p0) = p0*1\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"2^(-1) = p0 (dyadic match)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"-p1*log2(p1) = p1*2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"2^(-2) = p1 (dyadic match)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"-p2*log2(p2) = p2*3\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"2^(-3) = p2 (dyadic match)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"-p3*log2(p3) = p3*3\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"2^(-3) = p3 (dyadic match)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"H(dyadic) = 7/4 bits\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"Kraft sum = 1/2+1/4+1/8+1/8 = 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"L(dyadic, Huffman) = 7/4 bits\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"L = H exact equality for dyadic Huffman\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/4\", \"kind\": \"sympy_positive\", \"label\": \"fixed 2-bit code gap = 2 - 7/4 = 1/4 > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"fixed gap = 1/4\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"D_KL(p || 2^-l) = 0 at the dyadic equality point\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"H(1/(1+r)) = [ln(1+r) - r ln r/(1+r)]/ln2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"log(r + 1)\", \"kind\": \"sympy_positive\", \"label\": \"ln(1+r) > 0 for r>0\", \"passed\": true}, {\"expr\": \"1/(r + 1)\", \"kind\": \"sympy_positive\", \"label\": \"p = 1/(1+r) in (0,1)\", \"passed\": true}, {\"expr\": \"r/(r + 1)\", \"kind\": \"sympy_positive\", \"label\": \"1-p = r/(1+r) in (0,1)\", \"passed\": true}, {\"expr\": \"log((r + 1)/r)\", \"kind\": \"sympy_positive\", \"label\": \"ln((1+r)/r) > 0 for r>0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"p = 1/(1+r): -p log2 p = p ln(1+r)/ln2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"1-p = r/(1+r): -(1-p) log2(1-p) = (1-p) ln((1+r)/r)/ln2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/(r + 1)\", \"kind\": \"sympy_positive\", \"label\": \"p = 1/(1+r) > 0 factor\", \"passed\": true}, {\"expr\": \"log(2)\", \"kind\": \"sympy_positive\", \"label\": \"ln(2) > 0 factor\", \"passed\": true}, {\"expression\": \"log(r + 1)/((r + 1)*log(2))\", \"kind\": \"analytic_step\", \"label\": \"-p log2 p > 0 for 0<p<1 (product of positive factors)\", \"passed\": true}, {\"expression\": \"r*log((r + 1)/r)/((r + 1)*log(2))\", \"kind\": \"analytic_step\", \"label\": \"-(1-p) log2(1-p) > 0 for 0<p<1 (product of positive factors)\", \"passed\": true}, {\"expression\": \"r*log((r + 1)/r)/((r + 1)*log(2)) + log(r + 1)/((r + 1)*log(2))\", \"kind\": \"analytic_step\", \"label\": \"H(p) = sum of two positive terms > 0 for 0<p<1\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"H'(p) = log2((1-p)/p)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"H''(p) = -1/(p(1-p)ln2) < 0 (strictly concave)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"-H''(1/(1+r)) = (1+r)^2/(r ln(2))\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"r\", \"kind\": \"sympy_positive\", \"label\": \"r > 0 factor\", \"passed\": true}, {\"expr\": \"(r + 1)**2\", \"kind\": \"sympy_positive\", \"label\": \"(1+r)^2 > 0 factor\", \"passed\": true}, {\"expression\": \"(r*(r + 1) + r + 1)/(r*log(2))\", \"kind\": \"analytic_step\", \"label\": \"-H''(p) = 1/(p(1-p)ln2) > 0: product of positive factors (1+r)^2, 1/r, 1/ln2\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"H'(1/2) = 0 (stationary point)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"H(1/2) = 1 bit (maximum)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"symmetry H(p) = H(1-p)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"block-2 probabilities sum to 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"block-2 Kraft sum = 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"block-2 Huffman L2 = 1.29 bits\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"129/100\", \"kind\": \"sympy_positive\", \"label\": \"L2 = 1.29 > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"block-2 rate = 0.645 bits/symbol\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"lim_{p->0+} H(p) = 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"lim_{p->1-} H(p) = 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: dyadic scene H=L=7/4, Kraft=1, fixed-2-bit gap=1/4 (exact rationals)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: block-2 biased scene L2=1.29 bits, rate=0.645 bits/symbol, Kraft=1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 0 < H=7/4 < 2 bits (between deterministic and fixed 2-bit code)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"exhaustive_kraft_search\", \"label\": \"exhaustive prefix lengths 1..8: minimum expected length = 7/4 bits (H)\", \"minimizers\": [\"1233\"], \"passed\": true, \"simplex_table\": {\"candidates\": 4096, \"min_expected_length\": \"7/4\"}}], \"suite\": \"B-0005:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "e0ca635cca9b8cd39e6336ee4b94af1a841414545526597e66b73b64bcc45da8",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

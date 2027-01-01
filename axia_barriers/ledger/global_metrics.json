@@ -1,16 +1,16 @@
 {
  "schema": "axia.barriers.metrics.v1",
- "updated_at": "2027-01-01T23:38:16.929965+00:00",
+ "updated_at": "2027-01-01T23:44:29.832418+00:00",
  "source_sha256": "b3684dfb9ae3bf2f402f56aa5059d4c081511b4355849765b0433b5c2dadb2a1",
  "total": 5663,
  "counts": {
   "total": 5663,
-  "PENDING": 5659,
+  "PENDING": 5658,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 4
+  "VERIFIED": 5
  },
- "percent_verified": 0.070634,
+ "percent_verified": 0.088292,
  "percent_awaiting_idle_benchmark": 0.0,
  "legacy_evidence_counts": {
   "modelo": 9,
@@ -31,8 +31,8 @@
   "S02": {
    "title": "Limites de Informação e Comunicação",
    "total": 4,
-   "VERIFIED": 0,
-   "PENDING": 4,
+   "VERIFIED": 1,
+   "PENDING": 3,
    "IN_PROGRESS": 0,
    "AWAITING_IDLE_BENCHMARK": 0
   },

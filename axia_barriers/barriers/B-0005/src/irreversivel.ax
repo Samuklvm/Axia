@@ -1,0 +1,13 @@
+// B-0005 baseline: codigo de comprimento fixo (2 bits) para a fonte diadica
+// (1/2,1/4,1/8,1/8), cuja entropia e H = 7/4 = 1.75 bits. O codigo ingenuo
+// desperica 0.25 bits/simbolo acima do limite de Shannon (L=2 > H=1.75).
+fn principais() -> Unit {
+    let h_dy = 0.5 * 1.0 + 0.25 * 2.0 + 0.125 * 3.0 + 0.125 * 3.0;
+    let fixed = 2.0;
+    let gap = fixed - h_dy;
+    afirmar(h_dy == 1.75, "H diadica 7/4");
+    afirmar(fixed > h_dy, "comprimento fixo desperica bits");
+    afirmar(gap > 0.0, "folga positiva");
+    imprimir("IRREVERSIVEL", bits_f64(fixed), bits_f64(h_dy), bits_f64(gap));
+    imprimir("B0005-IRREVERSIVEL-OK");
+}

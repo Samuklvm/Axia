@@ -1,0 +1,40 @@
+{
+ "label": "B-0005:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.6215,
+ "started_at": "2027-01-01T23:44:03.487090+00:00",
+ "finished_at": "2027-01-01T23:44:06.108580+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 81166336,
+ "min_system_available_bytes": 1887690752,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"fixed 2-bit code vs optimal reversible Huffman on the Shannon bound\", \"passed\": true, \"table\": {\"axia\": {\"attains_shannon_bound_exactly\": true, \"axia_f64_bits_kraft\": 4607182418800017408, \"axia_f64_bits_l_opt\": 4610560118520545280, \"axia_f64_rel_error_l_opt\": \"0.0\", \"binary_sha256\": \"ded557bff6722193299ccd499a3d899939e7a8bcd5c4c198b8fc03c9a66b4b26\", \"block2_biased\": {\"block2_entropy_bits\": \"0.937991187178562442507178660767\", \"block2_huffman_bits\": \"1.29\", \"block2_improvement_vs_1bit_percent\": \"35.5\", \"block2_rate_bits_per_symbol\": \"0.645\", \"block2_slack_vs_entropy_bits\": \"0.176004406410718778746410669617\", \"entropy_single_bits\": \"0.468995593589281221253589330383\", \"p\": \"0.9\", \"single_symbol_code_bits\": \"1.0\", \"within_H_plus_half\": true}, \"compiler_injectivity_proof\": true, \"entropy_bits\": \"1.75\", \"gap_bits\": \"0.0\", \"kraft_sum\": \"1.0\", \"name\": \"codigo de Huffman otimo com codificacao reversivel (@reversivel(4))\", \"optimal_length_bits\": \"1.75\", \"overhead_over_entropy_percent\": \"0.0\", \"valid\": true}, \"axia_sha256\": \"ded557bff6722193299ccd499a3d899939e7a8bcd5c4c198b8fc03c9a66b4b26\", \"base_sha256\": \"8027b0b0608f804ebefe33c838839f944b1390f1619ec279731ff6b572813fd1\", \"baseline\": {\"axia_f64_bits_entropy\": 4610560118520545280, \"axia_f64_bits_fixed\": 4611686018427387904, \"axia_f64_bits_gap\": 4598175219545276416, \"axia_f64_rel_error_gap\": \"0.0\", \"binary_sha256\": \"8027b0b0608f804ebefe33c838839f944b1390f1619ec279731ff6b572813fd1\", \"entropy_bits_per_symbol\": \"1.75\", \"fixed_code_bits_per_symbol\": \"2.0\", \"name\": \"codigo de comprimento fixo (2 bits) para a fonte diadica\", \"overhead_over_entropy_percent\": \"14.285714285714285714\", \"shannon_gap_bits\": \"0.25\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"dyadic source (1/2,1/4,1/8,1/8), Huffman lengths (1,2,3,3); biased binary source p=0.9, block-1 vs block-2 Huffman\", \"shannon_test_sha256\": \"cb729ae615e82ccb35ea9c5159a3b301acdd9154545966205ef022d7d6476cba\"}}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Shannon gap 2 - 7/4 (exact 0.25 bits)\", \"method_a\": \"0.25\", \"method_b\": \"0.25\", \"passed\": true, \"tol\": \"1e-80\"}, {\"kind\": \"determinism\", \"label\": \"each Axia program produced identical output across 3 runs\", \"passed\": true}], \"suite\": \"B-0005:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "44a17f5e1497075e7491d38200eab76037fc315c1cc10da48ee1efd81e97e19c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

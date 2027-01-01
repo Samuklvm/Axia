@@ -267,7 +267,7 @@ python scripts/run_all_tests.py
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
 | [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-099`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
-| [`axia_barriers/`](axia_barriers/README.md) | Controle das 5.663 barreiras com auditoria de 7 camadas (L1–L7): B-0001 (Landauer), B-0002 (Segunda Lei), B-0003 (Limite de Koomey) e B-0004 (Dark Silicon) `VERIFIED (7/7 PASS)`; `4/5.663` verificadas. |
+| [`axia_barriers/`](axia_barriers/README.md) | Controle das 5.663 barreiras com auditoria de 7 camadas (L1–L7): B-0001 (Landauer), B-0002 (Segunda Lei), B-0003 (Limite de Koomey), B-0004 (Dark Silicon) e B-0005 (Entropia de Shannon) `VERIFIED (7/7 PASS)`; `5/5.663` verificadas. |
 
 ---
 
@@ -281,9 +281,10 @@ python scripts/run_all_tests.py
 | `B-0002` — Segunda Lei da Termodinâmica (Entropia Física) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md) |
 | `B-0003` — Limite de Koomey (eficiência energética × Landauer) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md) |
 | `B-0004` — Barreira Térmica (Dark Silicon) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md) |
-| Demais | `PENDING` (5.659) | — |
+| `B-0005` — Entropia de Shannon | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md) |
+| Demais | `PENDING` (5.658) | — |
 
-- **Progresso:** `4 / 5.663` (0,0706%). Evidência legada do catálogo (`modelo`/`parcial`/`piloto`) não conta como `VERIFIED`.
+- **Progresso:** `5 / 5.663` (0,0883%). Evidência legada do catálogo (`modelo`/`parcial`/`piloto`) não conta como `VERIFIED`.
 - **Mecanismo Axia (B-0001):** `@reversivel(4)` prova a bijeção da erosão reversível `(x,m) → (m, x⊕m)` em tempo de compilação; o apagamento sem memória é rejeitado com colisão. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) está na suíte de testes do Core.
 - **Benchmarks Tipo B** (dependem de tempo de parede/hardware) ficam em [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) quando o PC está em uso; Tipo A (contadores exatos) roda sempre.
 
