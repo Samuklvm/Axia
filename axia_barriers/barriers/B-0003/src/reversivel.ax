@@ -1,0 +1,75 @@
+// B-0003 mecanismo Axia: a eficiencia cresce ate o teto de Landauer
+// cap = 1/(kB*T*ln2) em 300 K e satura; alem disso, a computacao reversivel
+// com @reversivel(4) conserva o bit em memoria auxiliar (custo de apagamento 0).
+// E0 = 1e10 ops/J; t* = 1,57*ln(cap/E0)/ln2 ~ 54,98 anos; n = 36 duplicacoes.
+fn ln2_axia() -> f64 {
+    let z = 1.0 / 3.0;
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne 2.0 * soma;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne f64(e) * ln2_axia() + 2.0 * soma;
+}
+
+@reversivel(4)
+fn apagar_reversivel(s: Inteiro) -> Inteiro {
+    retorne 2 * (s % 2) + (s / 2 + s % 2) % 2;
+}
+
+fn principais() -> Unit {
+    let l2 = ln2_axia();
+    let kb = f64_de_bits(4265103352588559484);
+    let cap = 1.0 / (kb * 300.0 * l2);
+    let e0 = 10000000000.0;
+    let t_cross = 1.57 * (ln_f64(cap) - ln_f64(e0)) / l2;
+    mut e = e0;
+    mut n = 0;
+    enquanto e < cap && n < 200 {
+        e = e * 2.0;
+        n = n + 1;
+    }
+    afirmar(n == 36 && e >= cap && e / 2.0 < cap, "saturacao em 36 duplicacoes");
+    afirmar(t_cross > 0.0 && t_cross < 100.0, "cruzamento em ~55 anos");
+    para s em intervalo(0, 4) {
+        afirmar(inversa(apagar_reversivel, apagar_reversivel(s)) == s, "bijecao");
+    }
+    imprimir("REVERSIVEL", bits_f64(cap), bits_f64(t_cross), n, bits_f64(e));
+    imprimir("B0003-REVERSIVEL-OK");
+}

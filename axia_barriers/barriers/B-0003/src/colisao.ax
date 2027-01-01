@@ -1,0 +1,11 @@
+// B-0003 controle negativo: uma funcao constante anotada como @reversivel(4)
+// tenta colapsar os 4 estados em 1 ("eficiencia infinita" sem memoria).
+// O compilador deve rejeitar a compilacao por colisao.
+@reversivel(4)
+fn colapsar_tudo(s: Inteiro) -> Inteiro {
+    retorne 0;
+}
+
+fn principais() -> Unit {
+    imprimir("NAO-DEVERIA-COMPILAR");
+}
