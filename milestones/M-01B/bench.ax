@@ -1,0 +1,36 @@
+// M-01B: sonda real do runtime de quantizacao Q4/Q2, outliers e cartucho AXQC v1.
+// Toda a carga (leitura, selecao top-k, escalas, empacotamento, decodificacao e
+// metricas) roda no runtime Axia; o verificador Python apenas compara com
+// referencias independentes em NumPy FP64 e mpmath.
+fn principais() -> Unit {
+    let args = argumentos();
+    se lista_tamanho(args) < 1 { imprimir("MISSING_MODE"); retorne; }
+    let modo = lista_obter(args, 0);
+    se modo == "pack" {
+        se lista_tamanho(args) < 7 { imprimir("MISSING_ARGS"); retorne; }
+        let bits = inteiro(lista_obter(args, 3));
+        let grupo = inteiro(lista_obter(args, 4));
+        let frac = inteiro(lista_obter(args, 5));
+        let meio = lista_obter(args, 6) == "1";
+        let r = sistema.quant_empacotar(lista_obter(args, 1), lista_obter(args, 2), bits, grupo, frac, meio);
+        imprimir("PACK", r);
+        retorne;
+    }
+    se modo == "info" {
+        se lista_tamanho(args) < 2 { imprimir("MISSING_ARGS"); retorne; }
+        imprimir("INFO", sistema.quant_info(lista_obter(args, 1)));
+        retorne;
+    }
+    se modo == "unpack" {
+        se lista_tamanho(args) < 3 { imprimir("MISSING_ARGS"); retorne; }
+        let r = sistema.quant_desempacotar(lista_obter(args, 1), lista_obter(args, 2));
+        imprimir("UNPACK", r);
+        retorne;
+    }
+    se modo == "medir" {
+        se lista_tamanho(args) < 3 { imprimir("MISSING_ARGS"); retorne; }
+        imprimir("MEDIR", sistema.quant_medir(lista_obter(args, 1), lista_obter(args, 2)));
+        retorne;
+    }
+    imprimir("MODO_INVALIDO", modo);
+}

@@ -17,6 +17,23 @@
     "interleaved": true,
     "metric": "MB/s streaming alinhado Axia vs baseline ingenuo no mesmo arquivo de 512 MiB"
    }
+  },
+  {
+   "id": "M-01B-type-b-quant-packing",
+   "milestone": "M-01B",
+   "status": "AWAITING_IDLE_BENCHMARK",
+   "dataset": "tmp_bench_weights/M-01B/heavy_4096.f32 (matriz 4096x4096 float32 heavy-tail Student-t df=3 + 500 super-pesos, seed 20270103, 67108864 bytes)",
+   "command": "python axia_barriers/tools/system_telemetry.py --idle-gate --json-out milestones/M-01B/raw/idle_gate.json && python -B milestones/M-01B/verify.py --repo D:\\Axia\\projeto --axia axia/bin/windows-x64/axia.exe --out milestones/M-01B/raw/type_b_evidence.json",
+   "reason": "PC em uso pelo usuario: telemetria real de 2027-01-02T16:51:55Z mediu RAM disponivel 1.02 GiB (< 4 GiB exigidos) e CPU 15.0% (>= 15.0%); idle_clean=false, RAM 92.6% usada. Gate Tipo B exige janela limpa >=45 s, warmup e >=30 repeticoes A/B intercaladas com safe_runner.",
+   "queued_at": "2027-01-02T16:51:56Z",
+   "requires": {
+    "idle_gate": true,
+    "window_seconds": 45,
+    "warmup": 1,
+    "reps": 30,
+    "interleaved": true,
+    "metric": "ms e MB/s por cartucho Q4/Q2 com grupos 32/64/128 e outliers FP32/FP16, bytes em disco e RSS vs FP32"
+   }
   }
  ]
 }
