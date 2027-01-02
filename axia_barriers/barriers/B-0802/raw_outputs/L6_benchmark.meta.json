@@ -1,0 +1,40 @@
+{
+ "label": "B-0802:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0802\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0802",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1011,
+ "started_at": "2027-01-02T11:10:26.382201+00:00",
+ "finished_at": "2027-01-02T11:10:27.483243+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0802\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0802\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78172160,
+ "min_system_available_bytes": 4291559424,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.27, fator=8: perda_base 0.27; Axia fator 8 -> 0.03375 (ganho 8x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"1a0ad8f2df0270bbf6e838e3cdd88e100ac6f8c8f83afbf6e6dd4708ac21ed2f\", \"f64_bits\": {\"ganho\": 4620693217682128896, \"perda_axia\": 4585024708633354568, \"perda_base\": 4598535507515466056, \"retencao_axia\": 4606878425825169900, \"retencao_base\": 4604750475001237340}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"0.0\"}, \"ganho\": \"8\", \"mecanismo\": \"O mecanismo Axia aplica esquemas de alta resolucao com limitadores e VOF, dividindo a perda instabilidade Rayleigh-Taylor por fator 8 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.03375\", \"valido\": true}, \"axia_values\": {\"ganho\": \"8.0\", \"perda_axia\": \"0.0337500000000000022204460492503\", \"perda_base\": \"0.270000000000000017763568394003\", \"retencao_axia\": \"0.966250000000000053290705182008\", \"retencao_base\": \"0.729999999999999982236431605997\"}, \"baseline\": {\"perda_base\": \"0.27\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"8.0\", \"perda_axia\": \"0.03375000000000000222044604925031308084726\", \"perda_base\": \"0.2700000000000000177635683940025046467781\", \"retencao_axia\": \"0.9662500000000000532907051820075139403343\", \"retencao_base\": \"0.7299999999999999822364316059974953532219\"}, \"scenario\": \"perda=0.27, fator=8: perda_base 0.27; Axia fator 8 -> 0.03375 (ganho 8x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0802:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "234653128f8bdc08afa969d52fee434a531da47b6628dcf9ca6c99e51ac8d043",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

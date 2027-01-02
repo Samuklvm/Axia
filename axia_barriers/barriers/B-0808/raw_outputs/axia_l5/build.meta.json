@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0808_chattering_controle_modos.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_gdcfy2li\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_p1n97ypl\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0736,
- "started_at": "2027-01-02T04:04:34.351797+00:00",
- "finished_at": "2027-01-02T04:04:34.425407+00:00",
+ "elapsed_s": 0.0632,
+ "started_at": "2027-01-02T11:15:07.494670+00:00",
+ "finished_at": "2027-01-02T11:15:07.557857+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0808\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0808\\raw_outputs\\axia_l5\\build.err.txt",
  "max_child_rss_bytes": 2260992,
- "min_system_available_bytes": 1563127808,
+ "min_system_available_bytes": 4294787072,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

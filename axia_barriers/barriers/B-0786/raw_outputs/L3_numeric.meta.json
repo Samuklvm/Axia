@@ -1,0 +1,40 @@
+{
+ "label": "B-0786:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0786\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0786",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7614,
+ "started_at": "2027-01-02T11:00:57.037124+00:00",
+ "finished_at": "2027-01-02T11:00:57.798553+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0786\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0786\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61403136,
+ "min_system_available_bytes": 4301717504,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 7, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"0.35\", \"kind\": \"dual_output\", \"label\": \"perda_base = perda (mpmath vs Fraction)\", \"mpmath\": \"0.35\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.04375\", \"kind\": \"dual_output\", \"label\": \"perda_axia = perda / fator (mpmath vs Fraction)\", \"mpmath\": \"0.04375\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.65\", \"kind\": \"dual_output\", \"label\": \"retencao_base = 1 - perda (mpmath vs Fraction)\", \"mpmath\": \"0.65\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.95625\", \"kind\": \"dual_output\", \"label\": \"retencao_axia = 1 - perda / fator (mpmath vs Fraction)\", \"mpmath\": \"0.95625\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"8.0\", \"kind\": \"dual_output\", \"label\": \"ganho = perda_base / perda_axia (mpmath vs Fraction)\", \"mpmath\": \"8.0\", \"passed\": true}, {\"hi\": \"0.35\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"perda_base em intervalo\", \"lo\": \"0.35\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.35\", \"tol\": \"1e-25\", \"width\": \"3.88938454866e-62\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"ganho\": \"8.0\", \"perda_axia\": \"0.04375\", \"perda_base\": \"0.35\", \"retencao_axia\": \"0.95625\", \"retencao_base\": \"0.65\"}}], \"suite\": \"B-0786:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "24a63dd53f85c06170f19fe3b7726c0ed65b4933e6fbcd89af39fdf3d0648eda",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

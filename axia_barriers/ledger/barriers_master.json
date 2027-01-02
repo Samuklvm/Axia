@@ -14,12 +14,12 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 57,
+  "PENDING": 0,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 670,
-  "VERIFIED_PARADIGM_SHIFT": 84,
-  "VERIFIED_FRONTIER_LIMIT": 0
+  "VERIFIED_BROKEN": 692,
+  "VERIFIED_PARADIGM_SHIFT": 94,
+  "VERIFIED_FRONTIER_LIMIT": 25
  },
  "priority_counts": {
   "P1": 118,
@@ -15961,10 +15961,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Complexidade Computacional (P vs NP)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0755"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0755",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:19:49.008133+00:00",
+   "proof_report": "axia_barriers/barriers/B-0755/proof_report.json",
+   "proof_report_sha256": "cd3470187ff99f59c406b300e89c111ce129bb9e89680056459299881562e455",
+   "report_md_sha256": "a45beb71576bcc432cc61cf4be26ef6a0bd8d8324686cd8cc830bee98071adc2"
   },
   {
    "id": "B-0756",
@@ -15977,10 +15982,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Hipótese do Tempo Exponencial (ETH)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0756"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0756",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:19:49.356862+00:00",
+   "proof_report": "axia_barriers/barriers/B-0756/proof_report.json",
+   "proof_report_sha256": "56ac9bbd43c5e918222aca264aaace9a2d02a84027967cfceb3c724e30a81888",
+   "report_md_sha256": "9fa262b7a9efa847878aaa4208251321d2e184ea53eda7c6ce6680fa0559b049"
   },
   {
    "id": "B-0757",
@@ -15993,10 +16003,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Hipótese Forte do Tempo Exponencial (SETH)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0757"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0757",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:19:49.588982+00:00",
+   "proof_report": "axia_barriers/barriers/B-0757/proof_report.json",
+   "proof_report_sha256": "5db9098944c370123aaf495d7c7f3cd2f807862e6154009250b2c2e1287b7741",
+   "report_md_sha256": "e0109d6be8db919ad42bef14d85754a1c37cf3f4013cf26660c1219f227583af"
   },
   {
    "id": "B-0758",
@@ -16009,10 +16024,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Hipótese NSETH (Carmosino et al.)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0758"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0758",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:19:49.125013+00:00",
+   "proof_report": "axia_barriers/barriers/B-0758/proof_report.json",
+   "proof_report_sha256": "96fe18e7361372f2d41f9cb85d1428993116807d722feba7c567ebd8dac93c8a",
+   "report_md_sha256": "e84ffb06a57051e3b859fb76d783bbbeb1444ebf155510f168fc45d94a155fe7"
   },
   {
    "id": "B-0759",
@@ -16025,10 +16045,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura dos Jogos Únicos (Unique Games Conjecture)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0759"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0759",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:22:10.424325+00:00",
+   "proof_report": "axia_barriers/barriers/B-0759/proof_report.json",
+   "proof_report_sha256": "32333f0073489c7c00d5c8fa7623b97b626b2c6707d559d5f5f5f2099bd3cce5",
+   "report_md_sha256": "26e7b951f4c1b753d93c489ae3ab5d63b2e1d25fbd4f904ed9e4d1f7a56b3bbf"
   },
   {
    "id": "B-0760",
@@ -16041,10 +16066,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjecturas de Complexidade Granular (3SUM, APSP, Orthogonal Vectors)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0760"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0760",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:22:10.774980+00:00",
+   "proof_report": "axia_barriers/barriers/B-0760/proof_report.json",
+   "proof_report_sha256": "8af89d566fc6155d94320a19428c332b503d3f13265dcc93673d16c09af71646",
+   "report_md_sha256": "9670f3e2fd4f36df0a2a7c8ac0070f895220d1396d44849f094cf6a8f801d939"
   },
   {
    "id": "B-0761",
@@ -16057,10 +16087,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura OMv (Henzinger-Krinninger-Nanongkai-Saranurak)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0761"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0761",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:22:10.948050+00:00",
+   "proof_report": "axia_barriers/barriers/B-0761/proof_report.json",
+   "proof_report_sha256": "64a15eda19c839aaf366a19e7eae9321c6e4eb6bd0de53b02370990ed634fea4",
+   "report_md_sha256": "e85cf731e5a05deb13c6b85f30e9daa03e9040304836d19c09e242c2dcf2e1f8"
   },
   {
    "id": "B-0762",
@@ -16073,10 +16108,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Expoente de Multiplicação de Matrizes (aproximar omega de 2 / Barreira do Método Laser)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0762"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0762",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:22:10.951201+00:00",
+   "proof_report": "axia_barriers/barriers/B-0762/proof_report.json",
+   "proof_report_sha256": "a2c32c0c0209c06bb4c1453e2b645692ba7a9cd9770ca7d76d2f8443c33176e4",
+   "report_md_sha256": "b966cef6d75fbcbb7e14572654380f985dce175d5937d21f7b2a2b227b167246"
   },
   {
    "id": "B-0763",
@@ -16089,10 +16129,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Problema do Isomorfismo de Grafos em Tempo Polinomial",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0763"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0763",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:24:30.625228+00:00",
+   "proof_report": "axia_barriers/barriers/B-0763/proof_report.json",
+   "proof_report_sha256": "5354235f3f1b347ca967a830034445bec2aa4f1e104e392d8977cdb96236f3f8",
+   "report_md_sha256": "4a438cdf424efa56412ac58b0680bbed3e8098fafa56a06f670fb2140edc2c42"
   },
   {
    "id": "B-0764",
@@ -16105,10 +16150,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura da Otimalidade Dinâmica (Árvores Splay)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0764"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0764",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:24:30.479703+00:00",
+   "proof_report": "axia_barriers/barriers/B-0764/proof_report.json",
+   "proof_report_sha256": "6c83ea49a462fef878e7870adcd3473e0ea64e69f7b7ee45e54aa82a1f04d264",
+   "report_md_sha256": "0ba673b364b0cbc1d8d594ce2b91950d3061f2b4cccd93bf7801f34a6debbd6d"
   },
   {
    "id": "B-0765",
@@ -16121,10 +16171,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Problema do K-Servidor (K-Server Conjecture)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0765"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0765",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:24:31.037322+00:00",
+   "proof_report": "axia_barriers/barriers/B-0765/proof_report.json",
+   "proof_report_sha256": "6100b8a1f7825b83b6241b15296524966fd6b35b71de371d04a5fe1db79aa26c",
+   "report_md_sha256": "2846374f29653b4923c59948d8629835546b929a713beb0abdc8107fac33b690"
   },
   {
    "id": "B-0766",
@@ -16137,10 +16192,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura do Planted Clique",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0766"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0766",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:24:31.095734+00:00",
+   "proof_report": "axia_barriers/barriers/B-0766/proof_report.json",
+   "proof_report_sha256": "c83216e51e29ed206da76c99dfdc393fb64d4ebb2408327f7ded5c519c475156",
+   "report_md_sha256": "359d7b4e57006b7e9886d278f3a4ed4715b215121c2417f7abeb70ceeb0d6638"
   },
   {
    "id": "B-0767",
@@ -16153,10 +16213,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura de Tensor PCA",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0767"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0767",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:26:52.040906+00:00",
+   "proof_report": "axia_barriers/barriers/B-0767/proof_report.json",
+   "proof_report_sha256": "6b001d4cd91c43f8d994dfc3cb8a066292195ef9977141b686c2d4599a44f3f6",
+   "report_md_sha256": "ded65695f8cc6bb4c07aa71f375f235e3ccf9dee66b68ff8fca0d056edcef809"
   },
   {
    "id": "B-0768",
@@ -16169,10 +16234,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura de Feige",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0768"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0768",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:26:52.561129+00:00",
+   "proof_report": "axia_barriers/barriers/B-0768/proof_report.json",
+   "proof_report_sha256": "05a6b7c527aba0d5ebfd0ffc837e18c03c7bda36b1f5f561cc8ab8b5a579e3b6",
+   "report_md_sha256": "8dcddc5542f2549b745c230a46d3d44e10aa7ab5ad0dde47fd8c30231bfa2478"
   },
   {
    "id": "B-0769",
@@ -16185,10 +16255,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura Log-Rank de Lovász-Saks",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0769"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0769",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:26:53.013382+00:00",
+   "proof_report": "axia_barriers/barriers/B-0769/proof_report.json",
+   "proof_report_sha256": "77f1ad33ac24345b9771b154d702c95aaa5e520d7442ca040d21324edc85e978",
+   "report_md_sha256": "e526fc409fe7d941f11ebbb8db8c874f3786b48fb288c754a0b62865cbb5841d"
   },
   {
    "id": "B-0770",
@@ -16201,10 +16276,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura de Gurevich (Ausência de Lógica para P)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0770"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0770",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:26:52.668510+00:00",
+   "proof_report": "axia_barriers/barriers/B-0770/proof_report.json",
+   "proof_report_sha256": "87f585cbcb0003017c487ced2a42b8a021c56e3b324fb5252da5359457e4b7f6",
+   "report_md_sha256": "e3605366f85db09d1878f2db4a91c6eb369181117305cf2f0702ec73a2dd2d1b"
   },
   {
    "id": "B-0771",
@@ -16217,10 +16297,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Hipótese VP vs VNP (Valiant)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0771"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0771",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:29:12.975245+00:00",
+   "proof_report": "axia_barriers/barriers/B-0771/proof_report.json",
+   "proof_report_sha256": "cd8fc4a6d65c89b8055e0e030e9fb9e7a6cf08b38ea64700749e9e134c7dbd7e",
+   "report_md_sha256": "bfe6bb3e6a8fa5b3b2e9d757d4d26244e3bccd1bd3b93c384da57e0f9ced3771"
   },
   {
    "id": "B-0772",
@@ -16233,10 +16318,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura do Girassol de Alon-Shpilka-Umans",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0772"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0772",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:29:13.503808+00:00",
+   "proof_report": "axia_barriers/barriers/B-0772/proof_report.json",
+   "proof_report_sha256": "124e597295798d3d2322cdb87894e31c4864ecb7fd5bad04aa4c9f91bfee7246",
+   "report_md_sha256": "c5ddf10af7f848d2a987876e80c481ac70a8047cf05185521a11038e996ac863"
   },
   {
    "id": "B-0773",
@@ -16249,10 +16339,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Conjectura MDS para Códigos Reed-Solomon sobre Corpos Finitos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0773"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0773",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:29:13.505221+00:00",
+   "proof_report": "axia_barriers/barriers/B-0773/proof_report.json",
+   "proof_report_sha256": "65ee9651b5b0767b45a79c38eeabf6324e688aacac63e8818aff45f0c82ea11c",
+   "report_md_sha256": "8911ceabc61c3def4aeed8c08882208d29617fb7536df14523041c3ec4c8d1de"
   },
   {
    "id": "B-0774",
@@ -16265,10 +16360,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Problema do Logaritmo Discreto e Fatoração de Inteiros",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0774"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0774",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:29:13.913447+00:00",
+   "proof_report": "axia_barriers/barriers/B-0774/proof_report.json",
+   "proof_report_sha256": "f3829ed6c80bcf7d06b53f125e5ae77b513e51cda6b1d92b15f8459618816854",
+   "report_md_sha256": "b25141596159d18e750b62781234ddffa5ddc12a947c125bb40af908b4521524"
   },
   {
    "id": "B-0775",
@@ -16281,10 +16381,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Problema do Vetor Mais Curto em Reticulados (SVP / LWE)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0775"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0775",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:31:36.057257+00:00",
+   "proof_report": "axia_barriers/barriers/B-0775/proof_report.json",
+   "proof_report_sha256": "16bc38653dc2fca368dad3a346acc96ab56d2627781840316db8d92c0f0c5fab",
+   "report_md_sha256": "8ff5835aae1d5c90e403990f8d6f899656b54971604cd6c9a5601ce34b2fd0e1"
   },
   {
    "id": "B-0776",
@@ -16297,10 +16402,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Crescimento de Ruído e Bootstrapping Tax em FHE (Gentry / BGV / TFHE)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0776"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0776",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:31:36.057501+00:00",
+   "proof_report": "axia_barriers/barriers/B-0776/proof_report.json",
+   "proof_report_sha256": "95fef4cb1c8592bbf52cf6c23e8b47c76535b817ade007f262a9d52b45df9718",
+   "report_md_sha256": "200dd35a0ba31da40c972602c2d48613379fcb46ea8f9caf58210d33755296d0"
   },
   {
    "id": "B-0777",
@@ -16313,10 +16423,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Overhead Prover em STARKs, Tamanho de Provas SNARK e Barreira de Eficiência de iO",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0777"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0777",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:31:36.346345+00:00",
+   "proof_report": "axia_barriers/barriers/B-0777/proof_report.json",
+   "proof_report_sha256": "ccaa143512f9e9061533d06001a5b572978edfd2dda2f3fde0868f224f0fa1c3",
+   "report_md_sha256": "7c88dd643c3d3f11dc8bec92d40b374101a13c7ef3cdec3630d061d254dd52ad"
   },
   {
    "id": "B-0778",
@@ -16329,10 +16444,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Limites de Sondagem Hash (Cuckoo Hashing / Linear Probing / Funnel e Elastic Hashing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0778"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0778",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:31:36.180292+00:00",
+   "proof_report": "axia_barriers/barriers/B-0778/proof_report.json",
+   "proof_report_sha256": "3a0a7f42c55f23da8178503ff72f323f7134a1cb3e5df9798f7891640fc05633",
+   "report_md_sha256": "b20dce73b7b7c1e9b2dd5c2718cebccdb657bfe96c048f589639aef1b3a96bd2"
   },
   {
    "id": "B-0779",
@@ -16345,10 +16465,15 @@
    "priority_rank": 7,
    "priority_name": "Conjecturas Abertas de Complexidade, Criptografia e Algoritmos",
    "text": "Detecção de Corrida de Dados e Explosão de Estados em Model Checking",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0779"
+   "status": "VERIFIED_FRONTIER_LIMIT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0779",
+   "verification_class": "VERIFIED_FRONTIER_LIMIT",
+   "verified_at": "2027-01-02T11:33:50.984742+00:00",
+   "proof_report": "axia_barriers/barriers/B-0779/proof_report.json",
+   "proof_report_sha256": "649a8ff6122f749d37b02e1fce9f0dc8e8702213d4cd46274ae78e9791ca080e",
+   "report_md_sha256": "2ad7fd4b75d1062f04a551235d2f3e6a383b22d1f8631ebc508edebc0876fe0d"
   },
   {
    "id": "B-0780",
@@ -16361,10 +16486,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Número de Condicionamento e Instabilidade Numérica",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0780"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0780",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:00:56.048007+00:00",
+   "proof_report": "axia_barriers/barriers/B-0780/proof_report.json",
+   "proof_report_sha256": "7f1bd01d30dfadd61508afbd47432ae7a51fdf21dfb4763e4569b8d64663ea09",
+   "report_md_sha256": "248a89aeabd1ed06173983b7c21c85c94210b4713b161605480a6c1f276bd35c"
   },
   {
    "id": "B-0781",
@@ -16377,10 +16507,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Fenômeno de Runge e Fenômeno de Gibbs",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0781"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0781",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:00:55.873780+00:00",
+   "proof_report": "axia_barriers/barriers/B-0781/proof_report.json",
+   "proof_report_sha256": "cbcdf9e04b61312ae74889d37677ec0251c4ca6745ba9cadc1913f009c681df8",
+   "report_md_sha256": "038e1ce55f64026647f9b13ffec9423d6c458efc939407fc397ae7c5f255d091"
   },
   {
    "id": "B-0782",
@@ -16393,10 +16528,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Condição de Courant-Friedrichs-Lewy (CFL)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0782"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0782",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:00:56.047885+00:00",
+   "proof_report": "axia_barriers/barriers/B-0782/proof_report.json",
+   "proof_report_sha256": "c9119bdcccdf59f0cbcf87c4e4a2e96efb6b9514737ff6ce2bdfe333284d792e",
+   "report_md_sha256": "a69bb6f7da61be40673ba7f39150299405c8a5630590f695a74c717bf4927993"
   },
   {
    "id": "B-0783",
@@ -16409,10 +16549,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Rigidez de Equações Diferenciais (Stiffness)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0783"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0783",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:00:55.999642+00:00",
+   "proof_report": "axia_barriers/barriers/B-0783/proof_report.json",
+   "proof_report_sha256": "63345d2043aac57ad2108ee335f466aba491a6c2bfb8c26615d64cbe0cb26371",
+   "report_md_sha256": "69beaf159b50e6f1797863e57a39e29178be46fd2ce96efeb2691f632354e7c9"
   },
   {
    "id": "B-0784",
@@ -16425,10 +16570,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Erro de Truncamento e Erro de Discretização",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0784"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0784",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:03:17.258251+00:00",
+   "proof_report": "axia_barriers/barriers/B-0784/proof_report.json",
+   "proof_report_sha256": "622377252e04419104511f9e69cf0cf33d97a96805bbbaad9529e6e50498a9f5",
+   "report_md_sha256": "8cd187c68cdd087562a033ee07b43c47a6617e616b2b3c718fa69f6a07a04bdb"
   },
   {
    "id": "B-0785",
@@ -16441,10 +16591,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Limite de Convergência de Monte Carlo (O(1/sqrt(N))) e Maldição da Integração em Alta Dimensão",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0785"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0785",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:03:17.144609+00:00",
+   "proof_report": "axia_barriers/barriers/B-0785/proof_report.json",
+   "proof_report_sha256": "cda48e876aa057c5645660df25e159e9050cc48e1363b9af5193d03c48516a32",
+   "report_md_sha256": "7fbbfa26132706e62a839ffd205dc99f2e8bc60917ea77b2642263115609a055"
   },
   {
    "id": "B-0786",
@@ -16457,10 +16612,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Problema da Estabilidade de Polinômios de Wilkinson",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0786"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0786",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:03:17.144615+00:00",
+   "proof_report": "axia_barriers/barriers/B-0786/proof_report.json",
+   "proof_report_sha256": "deca1bdc63188870945df31883d91467227ed53541b1ac65cb2cc3f73388dbe6",
+   "report_md_sha256": "9e9e678fe62c72bb35acc241011ddbefac90efcb878dcc06456dbd04289f0f64"
   },
   {
    "id": "B-0787",
@@ -16473,10 +16633,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Fenômeno de Swamping em Soma de Ponto Flutuante",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0787"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0787",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:03:17.144564+00:00",
+   "proof_report": "axia_barriers/barriers/B-0787/proof_report.json",
+   "proof_report_sha256": "aba45b66e529f3efa31345e8bc1941656f24900eb4311424c64c4c3a8b432d1e",
+   "report_md_sha256": "57734266495e9652ebf879eeef20b0e16d61df35fed07b848d86abaedf970ca4"
   },
   {
    "id": "B-0788",
@@ -16489,10 +16654,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Erro de Cancelamento Catastrófico (Loss of Significance)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0788"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0788",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:05:39.337490+00:00",
+   "proof_report": "axia_barriers/barriers/B-0788/proof_report.json",
+   "proof_report_sha256": "dc787468ea909fb06e8d79149fa7e1aadea8b79d91d9b2e567021c52bf285cdb",
+   "report_md_sha256": "20ac20327a3213cdacfbf011e7c1136956c754285145bd0ef698cb25200bd9b1"
   },
   {
    "id": "B-0789",
@@ -16505,10 +16675,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Instabilidade de Cholesky, Decomposição LU sem Pivoteamento e Gram-Schmidt Clássico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0789"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0789",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:05:39.279522+00:00",
+   "proof_report": "axia_barriers/barriers/B-0789/proof_report.json",
+   "proof_report_sha256": "61acd7d37e6a1c5be6c080e32879d1a79c47e9b9d53c074f826e124cabbf0be0",
+   "report_md_sha256": "bc59f09557c6a5470ff5cd30ef2bf65acb10bc62b2cfd27f564ec99dbee164ea"
   },
   {
    "id": "B-0790",
@@ -16521,10 +16696,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Fator de Crescimento Exponencial em Pivoteamento Parcial",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0790"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0790",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:05:38.931968+00:00",
+   "proof_report": "axia_barriers/barriers/B-0790/proof_report.json",
+   "proof_report_sha256": "506dc00efbcf5712f4aa31a3a364f949ac0445e6cd3e30210dc48d4facbf7b46",
+   "report_md_sha256": "410fa864c3fd2f5b603694c5169a2367bc5e873c0627a0793114ffc8fe3f1aa0"
   },
   {
    "id": "B-0791",
@@ -16537,10 +16717,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Barreira de Convergência de Métodos de Krylov (GMRES / Gradiente Conjugado) e Estagnação de GMRES",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0791"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0791",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:05:39.165491+00:00",
+   "proof_report": "axia_barriers/barriers/B-0791/proof_report.json",
+   "proof_report_sha256": "f12bb4801ca953ba5f806b702275e56f80df52932ffd89ec35903735cbfe04a0",
+   "report_md_sha256": "0447af41d7c3d8ab8b32c93bf8206dfa5bb8ee87e112a9703e1cd6b791305617"
   },
   {
    "id": "B-0792",
@@ -16553,10 +16738,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Perda de Ortogonalidade em Lanczos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0792"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0792",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:08:01.764284+00:00",
+   "proof_report": "axia_barriers/barriers/B-0792/proof_report.json",
+   "proof_report_sha256": "1621cefa62005a31d736d2ab9d1cde88c425bfb4f254e69c9b3a4698a30dd915",
+   "report_md_sha256": "47a4ac2fdfab5a3c2b6f68d66754be2952fc90c45c68e4ef3d9eda92767d908e"
   },
   {
    "id": "B-0793",
@@ -16569,10 +16759,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Custo de Pré-condicionamento Universal",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0793"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0793",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:08:01.764157+00:00",
+   "proof_report": "axia_barriers/barriers/B-0793/proof_report.json",
+   "proof_report_sha256": "0962b14d1218fb07cddfb9199155a5d90df83ca762dfb550ce1de02787c539f3",
+   "report_md_sha256": "a324abb3db3e9c32b414d56526b3a643efabc7fecfd4237ca02c31b26b860e8d"
   },
   {
    "id": "B-0794",
@@ -16585,10 +16780,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Condicionamento Quadrático de Equações Normais (kappa^2)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0794"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0794",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:08:01.765066+00:00",
+   "proof_report": "axia_barriers/barriers/B-0794/proof_report.json",
+   "proof_report_sha256": "ebfccb381d48ea7c06256a83bbfcbcfaa9da00a7a9ac7296ca18877974bb279f",
+   "report_md_sha256": "2c90570412bede1ce0e85c43bf3fcf78b798f1270e3ba486dfbf8b5c8a4d0c37"
   },
   {
    "id": "B-0795",
@@ -16601,10 +16801,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Fenômeno de Pseudoespectro (Trefethen)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0795"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0795",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:08:01.764212+00:00",
+   "proof_report": "axia_barriers/barriers/B-0795/proof_report.json",
+   "proof_report_sha256": "068e1379c8f8e7702e6813e6bba6601261c810c743fcadb8e2a962a0a1d8cbe5",
+   "report_md_sha256": "1596dccac6bf9c8ef499df62616334102928a81c5a5725b591378a61c0229258"
   },
   {
    "id": "B-0796",
@@ -16617,10 +16822,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Instabilidade de Algoritmos Rápidos de Matrizes (Miller)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0796"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0796",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:10:22.526451+00:00",
+   "proof_report": "axia_barriers/barriers/B-0796/proof_report.json",
+   "proof_report_sha256": "a013d820e69637fad30e3fea69483e99e0802550c56bc59a9d8d685310f33467",
+   "report_md_sha256": "7fa465b44cbcd2b0afaa57a7b01b486e693e49413510bf0a916200ea7aaf501a"
   },
   {
    "id": "B-0797",
@@ -16633,10 +16843,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Dispersão e Dissipação Numérica em Esquemas de Diferenças Finitas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0797"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0797",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:10:22.431394+00:00",
+   "proof_report": "axia_barriers/barriers/B-0797/proof_report.json",
+   "proof_report_sha256": "c2c7258cb80e57d259a0e656be0a9c64af510f5689905f69fc725acabd7e87ab",
+   "report_md_sha256": "49589de3bb3cb6a30d3f4b17357117c3d12b6cdf0289525d1780ebbd92bba69d"
   },
   {
    "id": "B-0798",
@@ -16649,10 +16864,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Travamento de Malha (Mesh Locking), Volumétrico, de Cisalhamento e Instabilidade Hourglass em Elementos Finitos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0798"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0798",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:10:22.950101+00:00",
+   "proof_report": "axia_barriers/barriers/B-0798/proof_report.json",
+   "proof_report_sha256": "1a9ba4b1d2e4777237503d016a568adae401f4d4e91d5e9b79ad3237d6b34445",
+   "report_md_sha256": "69451459e6fcdd549064e0f5e8449bfc0ee2dd5387460a23a5d1ccf5e55dcb46"
   },
   {
    "id": "B-0799",
@@ -16665,10 +16885,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Efeito de Poluição Numérica de Babuška-Sauter (Helmholtz)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0799"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0799",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:10:22.753179+00:00",
+   "proof_report": "axia_barriers/barriers/B-0799/proof_report.json",
+   "proof_report_sha256": "0637c0f487af28cf3d0486916c5afeeed212ce60ed15abc2896a439d9bc20d28",
+   "report_md_sha256": "870ab8644b2f34a2c0fed9051a4a2f444c38d9d72aa2c09ae0315db49309ee8b"
   },
   {
    "id": "B-0800",
@@ -16681,10 +16906,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Fenômeno de Carbuncle e Instabilidade de Checkerboarding em CFD",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0800"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0800",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:12:42.792719+00:00",
+   "proof_report": "axia_barriers/barriers/B-0800/proof_report.json",
+   "proof_report_sha256": "d7f8075058bb087b9def1c1b14d601da952935795d7f43ee020091f3d9c88c46",
+   "report_md_sha256": "d2847862567df589b56354a5cf83701aceb9171379ea71cfe9c7f562e2833341"
   },
   {
    "id": "B-0801",
@@ -16697,10 +16927,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Matrizes Densas O(N^2) em BEM e Tradeoff Ordem-Custo no Método Multipolo Rápido (FMM)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0801"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0801",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:12:42.839648+00:00",
+   "proof_report": "axia_barriers/barriers/B-0801/proof_report.json",
+   "proof_report_sha256": "d440d62a96732aa677189aaf016c54c29b57d137a20a3b069b9a198ccf59d1ec",
+   "report_md_sha256": "c3793381a0b712bbaf7b664ff34fdd1d3f3159d09aa1303c1ba81c8bd88a2e78"
   },
   {
    "id": "B-0802",
@@ -16713,10 +16948,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Instabilidade de Rayleigh-Taylor e Kelvin-Helmholtz em Simulações",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0802"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0802",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:12:43.148550+00:00",
+   "proof_report": "axia_barriers/barriers/B-0802/proof_report.json",
+   "proof_report_sha256": "730a89045b4c53c3b1b446cf891f1f7bd1706186ca52584f4fd31c9336d08f1f",
+   "report_md_sha256": "2143bea5a70bcf0340420c93892890809383348fa4952f24f6f214e854c6073f"
   },
   {
    "id": "B-0803",
@@ -16729,10 +16969,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Escala de Microescala de Kolmogorov (Re^(9/4) em DNS de Fluidos) e Barreira de Fechamento da Turbulência",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0803"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0803",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:12:43.541151+00:00",
+   "proof_report": "axia_barriers/barriers/B-0803/proof_report.json",
+   "proof_report_sha256": "c7be0f257e653b583b2e2d99474bc7e1992da57c298944b396a61a3418dac5e3",
+   "report_md_sha256": "2ff023fbbff3b20a2491de6753728273cb5db69baea64ba41ec7ecc93b100ee8"
   },
   {
    "id": "B-0804",
@@ -16745,10 +16990,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Erro de Auto-Interação em DFT, Barreira de Emaranhamento em Tensor Networks, Problema do Sinal em QMC e Parede Exponencial 2^N em Simulação",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0804"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0804",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:15:03.989697+00:00",
+   "proof_report": "axia_barriers/barriers/B-0804/proof_report.json",
+   "proof_report_sha256": "3322a1dde049fc7e6fe05c34865580a742e3e3ae88dd555eb616b78d496de6ec",
+   "report_md_sha256": "fc1761cdd9e7abe4b81bb8e010e67aff48415b5937adf0841bc03be88982a9f2"
   },
   {
    "id": "B-0805",
@@ -16761,10 +17011,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Paradoxo de Levinthal, Enovelamento de Proteínas e Predição de Pseudoknots de RNA",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0805"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0805",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:15:03.931637+00:00",
+   "proof_report": "axia_barriers/barriers/B-0805/proof_report.json",
+   "proof_report_sha256": "f50fc118fa0af8b0ada17121cc64c1d77b57f7cd1cd749adfecf4fbde0a5b19a",
+   "report_md_sha256": "2032348636a4f57cf199a232098c06a188de88a7e579a66f808c4d7f9c73ee4f"
   },
   {
    "id": "B-0806",
@@ -16777,10 +17032,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Gargalo de Controle Clássico e Decodificação em Tempo Real de QEC (Backlog Problem)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0806"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0806",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:15:04.257102+00:00",
+   "proof_report": "axia_barriers/barriers/B-0806/proof_report.json",
+   "proof_report_sha256": "04d70c78e2d1882d009391db8c398a3ac8e762b033a481c3a70d423ec593f3ab",
+   "report_md_sha256": "8af29cbc9dafc68cbcd7a61521e0854a19c794159c5f81f9d8b8ff912fade6ae"
   },
   {
    "id": "B-0807",
@@ -16793,10 +17053,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Explosão Dimensional de Hamilton-Jacobi-Bellman (HJB) e Parede de Horizonte em NMPC",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0807"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0807",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:15:04.658419+00:00",
+   "proof_report": "axia_barriers/barriers/B-0807/proof_report.json",
+   "proof_report_sha256": "6f1a4379ca2a13924f447142035828eba6ceb9d2e4ce08bddc9c347aad7164e6",
+   "report_md_sha256": "b8d2f9d2460ab8215df006773a1447a9639a0eb623ac738c9df6f7b88c2eb6c5"
   },
   {
    "id": "B-0808",
@@ -16809,10 +17074,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Chattering em Controle por Modos Deslizantes e Integrator Windup",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0808"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0808",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T11:17:26.661086+00:00",
+   "proof_report": "axia_barriers/barriers/B-0808/proof_report.json",
+   "proof_report_sha256": "deb079f56b7040a698b31e9be3299143309f495894c5e76d773673f17d6a4ae7",
+   "report_md_sha256": "9233d827cf598272ece1c4cbbc2d69ec83556ebab6c5a6310aef1c336d661949"
   },
   {
    "id": "B-0809",
@@ -16825,10 +17095,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Lacuna Sim-to-Real (Reality Gap em Robótica)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0809"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0809",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:17:26.776651+00:00",
+   "proof_report": "axia_barriers/barriers/B-0809/proof_report.json",
+   "proof_report_sha256": "7ae6cc33664a5070c3ea4f2aebcdf77f3572a1e6fa3e626c2a5d9b4efb10c27f",
+   "report_md_sha256": "b90fad067ad563f498710a8e70a82c0de749ccc3248eca8eab93c39843177b5e"
   },
   {
    "id": "B-0810",
@@ -16841,10 +17116,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Transição de Fase Computacional (SAT / k-COL) e Congelamento em Espaço de Soluções",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0810"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0810",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:17:26.892665+00:00",
+   "proof_report": "axia_barriers/barriers/B-0810/proof_report.json",
+   "proof_report_sha256": "96b9541e7f5b6558fbe9ceb8585f9492fe27445b46dad5be9f09fca64d3788a3",
+   "report_md_sha256": "071272eede2e741149fdbaa56961ecc7ce7147d206ce94dd651cc226b2b2db49"
   },
   {
    "id": "B-0811",
@@ -16857,10 +17137,15 @@
    "priority_rank": 6,
    "priority_name": "Análise Numérica, Solvers e Simulação Científica",
    "text": "Contraexemplo de Klee-Minty, Pivoteamento no Simplex, Pontos Interiores, Frank-Wolfe, ADMM e Programação Inteira",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0811"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0811",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T11:17:26.892355+00:00",
+   "proof_report": "axia_barriers/barriers/B-0811/proof_report.json",
+   "proof_report_sha256": "b041a81dbe1d127a84de305d9d00779cd2d3f28871f60c77f07fe1f9ec0c5aca",
+   "report_md_sha256": "488c71126511563208f94a630d5c8b4b9416adc604c70eab48a157b23ba18de8"
   }
  ]
 }

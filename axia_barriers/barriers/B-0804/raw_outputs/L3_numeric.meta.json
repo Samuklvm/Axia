@@ -1,0 +1,40 @@
+{
+ "label": "B-0804:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0804\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0804",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7554,
+ "started_at": "2027-01-02T11:12:43.853931+00:00",
+ "finished_at": "2027-01-02T11:12:44.609356+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0804\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0804\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61718528,
+ "min_system_available_bytes": 4398575616,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"16384.0\", \"kind\": \"dual_output\", \"label\": \"custo_base = n * n * taxa (mpmath vs Fraction)\", \"mpmath\": \"16384.0\", \"passed\": true}, {\"delta\": \"1.239229413e-119\", \"fraction_path\": \"113.777777777777777777777777777777777777777777777777777777778\", \"kind\": \"dual_output\", \"label\": \"custo_axia = (n / fator) * (n / fator) * taxa (mpmath vs Fraction)\", \"mpmath\": \"113.777777777777777777777777777777777777777777777777777777778\", \"passed\": true}, {\"delta\": \"2.478458826e-119\", \"fraction_path\": \"144.0\", \"kind\": \"dual_output\", \"label\": \"ganho = custo_base / custo_axia (mpmath vs Fraction)\", \"mpmath\": \"144.0\", \"passed\": true}, {\"hi\": \"16384.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"custo_base em intervalo\", \"lo\": \"16384.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"16384.0\", \"tol\": \"1e-25\", \"width\": \"0.0\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"custo_axia\": \"113.77777777777777777777777777777777777777777777778\", \"custo_base\": \"16384.0\", \"ganho\": \"144.0\"}}], \"suite\": \"B-0804:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "97e174e6557904c9c003636d3e1ee324fe3a1f24ae73a4224f238e8bddb01bd7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
