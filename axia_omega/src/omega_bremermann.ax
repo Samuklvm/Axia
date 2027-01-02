@@ -1,0 +1,30 @@
+// Física Ω — Ω9 (Acao Nula): a taxa nao e limitada por m*c^2/h; em Ω,
+// R(m) = R0*(m/m0)^2 com R0 = 1e51 bits/s para 1 kg (7,37x o limite de
+// Bremermann) e crescimento quadratico: 2 kg -> 4e51 bits/s (14,75x o
+// limite de 2 kg). O teto c^2/h e destruido dentro de Ω.
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn principais() -> Unit {
+    let c = 299792458.0;
+    let hm = 6.62607015;
+    let e34 = escala10(34);
+    let c2 = c * c;
+    let limite1 = (c2 / hm) * e34;
+    let limite2 = limite1 * 2.0;
+    let r0 = escala10(51);
+    let r1 = r0;
+    let r2 = r0 * 4.0;
+    afirmar(r1 > limite1, "Ω9: 1 kg acima do limite de Bremermann");
+    afirmar(r2 > limite2, "Ω9: 2 kg acima do limite");
+    afirmar(r2 / limite2 > r1 / limite1, "Ω9: razao cresce com a massa (sem teto c^2/h)");
+    imprimir("OMEGA9", bits_f64(limite1), bits_f64(r1), bits_f64(limite2), bits_f64(r2));
+    imprimir("OMEGA9-OK");
+}

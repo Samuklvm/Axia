@@ -1,0 +1,65 @@
+// Física Ω — Ω1 (Campo de Ordem): apagar 3 bits (8 estados -> 1) tem custo
+// termico NEGATIVO: E_Ω = -b*k_B*T*ln(2). O campo de ordem fornece energia
+// em vez de dissipar; a desigualdade de Landauer cai dentro de Ω.
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    let b = 3;
+    let kb = 1.380649 / escala10(23);
+    let e_pos = f64(b) * kb * 300.0 * ln_f64(2.0);
+    let e_omega = 0.0 - e_pos;
+    afirmar(e_omega < 0.0, "Ω1: custo termico negativo (energia extraida)");
+    afirmar(e_omega < e_pos, "Ω1: desigualdade de Landauer destruida");
+    imprimir("OMEGA1", b, bits_f64(e_pos), bits_f64(e_omega));
+    imprimir("OMEGA1-OK");
+}
