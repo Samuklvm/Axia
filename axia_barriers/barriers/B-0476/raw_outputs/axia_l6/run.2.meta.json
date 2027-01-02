@@ -1,18 +1,18 @@
 {
  "label": "B-0476:L6:run:2",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_bjfdyhe8\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_nppk_8ya\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0698,
- "started_at": "2027-01-02T04:35:11.472978+00:00",
- "finished_at": "2027-01-02T04:35:11.542798+00:00",
+ "elapsed_s": 0.0613,
+ "started_at": "2027-01-02T10:39:16.864830+00:00",
+ "finished_at": "2027-01-02T10:39:16.926161+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0476\\raw_outputs\\axia_l6\\run.2.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0476\\raw_outputs\\axia_l6\\run.2.err.txt",
- "max_child_rss_bytes": 2252800,
- "min_system_available_bytes": 1227468800,
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 4413792256,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
