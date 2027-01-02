@@ -65,6 +65,7 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     lex(e, m, "rt/arena_io.ax", embutir_ax("rt/arena_io.ax"));
     lex(e, m, "rt/quant.ax", embutir_ax("rt/quant.ax"));
     lex(e, m, "rt/gemv.ax", embutir_ax("rt/gemv.ax"));
+    lex(e, m, "rt/moe.ax", embutir_ax("rt/moe.ax"));
     an(m, 15, lista_tamanho(ts(e, 0)));
     at(e, 7, arq);
     let origem_principal = lex(e, m, arq, sistema.ler_texto(arq));

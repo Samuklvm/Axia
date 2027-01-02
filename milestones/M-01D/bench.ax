@@ -1,0 +1,60 @@
+// M-01D: sonda real do agendador MoE out-of-core (AXQC v1 Q4/Q2 em disco).
+// Prepara listas a partir de manifestos e chama sistema.moe_executar; toda a
+// computacao e I/O rodam no runtime Axia.
+
+fn ler_linhas(path: Texto) -> Lista[Texto] {
+    let bruto: Texto = substituir(sistema.ler_texto(path), "\r", "");
+    let partes = dividir(bruto, "\n");
+    let out: Lista[Texto] = [];
+    para i em intervalo(0, lista_tamanho(partes)) {
+        let s = lista_obter(partes, i);
+        se tamanho_texto(s) > 0 { lista_adicionar(out, s); }
+    }
+    retorne out;
+}
+
+fn principais() -> Unit {
+    let args = argumentos();
+    se lista_tamanho(args) < 1 { imprimir("MISSING_MODE"); retorne; }
+    let modo = lista_obter(args, 0);
+    se modo == "pack" {
+        se lista_tamanho(args) < 7 { imprimir("MISSING_ARGS"); retorne; }
+        let bits = inteiro(lista_obter(args, 3));
+        let grupo = inteiro(lista_obter(args, 4));
+        let frac = inteiro(lista_obter(args, 5));
+        let meio = lista_obter(args, 6) == "1";
+        let r = sistema.quant_empacotar(lista_obter(args, 1), lista_obter(args, 2), bits, grupo, frac, meio);
+        imprimir("PACK", r);
+        retorne;
+    }
+    se modo == "moe" {
+        se lista_tamanho(args) < 11 { imprimir("MISSING_ARGS"); retorne; }
+        let expertes = ler_linhas(lista_obter(args, 1));
+        let xs = ler_linhas(lista_obter(args, 2));
+        let rlines = ler_linhas(lista_obter(args, 3));
+        let rotas: Lista[Inteiro] = [];
+        para i em intervalo(0, lista_tamanho(rlines)) {
+            lista_adicionar(rotas, inteiro(lista_obter(rlines, i)));
+        }
+        let linhas = inteiro(lista_obter(args, 4));
+        let colunas = inteiro(lista_obter(args, 5));
+        let k = inteiro(lista_obter(args, 6));
+        let pol = inteiro(lista_obter(args, 7));
+        let m = inteiro(lista_obter(args, 8));
+        let lote = inteiro(lista_obter(args, 9));
+        let saida = lista_obter(args, 10);
+        let t0 = sistema.microssegundos();
+        let r = sistema.moe_executar(expertes, xs, rotas, linhas, colunas, k, pol, m, lote, saida);
+        let dt = sistema.microssegundos() - t0;
+        se lista_tamanho(r) == 18 {
+            imprimir("MOE", lista_obter(r, 0), lista_obter(r, 1), lista_obter(r, 2), lista_obter(r, 3), lista_obter(r, 4), lista_obter(r, 5), lista_obter(r, 6), lista_obter(r, 7), lista_obter(r, 8), lista_obter(r, 9), lista_obter(r, 10), lista_obter(r, 11), lista_obter(r, 12), lista_obter(r, 13), lista_obter(r, 14), lista_obter(r, 15), lista_obter(r, 16), lista_obter(r, 17));
+        } senao {
+            mut code = -999;
+            se lista_tamanho(r) > 0 { code = lista_obter(r, 0); }
+            imprimir("MOEERR", code);
+        }
+        imprimir("MOEUS", dt);
+        retorne;
+    }
+    imprimir("MODO_INVALIDO", modo);
+}

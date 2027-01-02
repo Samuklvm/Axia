@@ -1,0 +1,768 @@
+// Agendador MoE out-of-core sobre cartuchos AXQC v1 (Q4/Q2) do M-01C.
+// Cache RAM de orcamento fixo K<E (LRU/LFU), agrupamento de tokens por lote
+// e prefetch assincrono do proximo especialista sobreposto ao GEMV atual.
+// Estado em blocos alinhados, sem GC; toda a matematica do GEMV e a mesma de
+// gemv.ax (kernel nativo __q_grupo_dot + acumulacao compensada por linha).
+
+// Layout do estado (4096 bytes via __reservar):
+// 0 E, 8 T, 16 linhas, 24 colunas, 32 K, 40 politica, 48 modo, 56 expertes,
+// 64 xs, 72 rotas, 80 saida, 88 maxb, 96 bufBase, 104 stride, 112 pctx,
+// 120 xbuf, 128 outobj, 136 comp, 144 cN, 152 tick, 160 hits, 168 misses,
+// 176 bytesExp, 184 bytesX, 192 groups, 200 evict, 208 pstart, 216 pcomp,
+// 224 pused, 232 syncLoads, 240 pactive, 248 pexp, 256 pbuf, 264 plen,
+// 272 ppiso, 280 phandle, 288 pinit.
+// Arrays de cache (64 slots) a partir de 1024:
+// exp[64] @1024, len[64] @1536, buf[64] @2048, last[64] @2560, freq[64] @3072.
+
+fn __m_texto_lista(lista: Inteiro, i: Inteiro) -> Inteiro {
+    retorne __ld(__ld(lista + 16) + i * 8);
+}
+
+fn __m_int_lista(lista: Inteiro, i: Inteiro) -> Inteiro {
+    retorne __ld(__ld(lista + 16) + i * 8);
+}
+
+fn __m_buf(st: Inteiro, idx: Inteiro) -> Inteiro {
+    retorne __ld(st + 96) + idx * __ld(st + 104);
+}
+
+// Leitura direta alinhada (4 KiB) com fallback bufferizado na cauda.
+fn __m_ler_disco(path: Inteiro, buf: Inteiro, cap: Inteiro) -> Inteiro {
+    let h: Inteiro = __arq_abrir(path, 1);
+    se h == 0 { retorne -2; }
+    let tam: Inteiro = __arq_tamanho(h);
+    se tam <= 0 || tam > cap { __arq_fechar(h); retorne -3; }
+    let piso: Inteiro = (tam / 4096) * 4096;
+    se piso > 0 {
+        let got: Inteiro = __arq_ler(h, buf, piso, 0);
+        se got != piso { __arq_fechar(h); retorne -2; }
+    }
+    se piso < tam {
+        let resto: Inteiro = tam - piso;
+        let g2: Inteiro = __arq_ler(h, buf + piso, resto, piso);
+        se g2 != resto { __arq_fechar(h); retorne -2; }
+    }
+    __arq_fechar(h);
+    retorne tam;
+}
+
+fn __m_validar_cart(buf: Inteiro, tam: Inteiro, linhas: Inteiro, colunas: Inteiro) -> Inteiro {
+    se buf <= 0 || tam < 128 { retorne -3; }
+    se __u32(buf) != 1129404481 || __u32(buf + 4) != 1 { retorne -3; }
+    let bits: Inteiro = __u32(buf + 8);
+    let grupo: Inteiro = __u32(buf + 12);
+    let n: Inteiro = __u32(buf + 16);
+    let outCount: Inteiro = __u32(buf + 20);
+    let frac: Inteiro = __u32(buf + 24);
+    let fp16: Inteiro = __u32(buf + 28);
+    let groups: Inteiro = __u32(buf + 32);
+    let zeros: Inteiro = __u32(buf + 36);
+    let scaleBytes: Inteiro = __u32(buf + 40);
+    let bitmapBytes: Inteiro = __u32(buf + 44);
+    let packedBytes: Inteiro = __u32(buf + 48);
+    let idxBytes: Inteiro = __u32(buf + 52);
+    let valBytes: Inteiro = __u32(buf + 56);
+    let payload: Inteiro = __u32(buf + 60);
+    let hdrTotal: Inteiro = __u32(buf + 64);
+    let checksum: Inteiro = __u32(buf + 72);
+    se bits != 4 && bits != 2 { retorne -3; }
+    se grupo != 32 && grupo != 64 && grupo != 128 { retorne -3; }
+    se linhas <= 0 || colunas <= 0 { retorne -4; }
+    se n != linhas * colunas { retorne -4; }
+    se frac > 1000 || (fp16 != 0 && fp16 != 1) { retorne -3; }
+    se groups != (n + grupo - 1) / grupo { retorne -3; }
+    se scaleBytes != groups * 4 || bitmapBytes != (groups + 7) / 8 { retorne -3; }
+    let kMax: Inteiro = (n * frac + 9999) / 10000;
+    se outCount > n || outCount > kMax { retorne -3; }
+    se idxBytes != outCount * 4 { retorne -3; }
+    let tamVal: Inteiro = __q_tam_valor(fp16);
+    se valBytes != outCount * tamVal { retorne -3; }
+    se payload != scaleBytes + bitmapBytes + packedBytes + idxBytes + valBytes { retorne -3; }
+    se hdrTotal != 128 + payload || tam != hdrTotal { retorne -3; }
+    se zeros > groups { retorne -3; }
+    let scales: Inteiro = buf + 128;
+    let bmp: Inteiro = scales + scaleBytes;
+    let packed: Inteiro = bmp + bitmapBytes;
+    let idxp: Inteiro = packed + packedBytes;
+    mut packExp: Inteiro = 0;
+    mut zc: Inteiro = 0;
+    mut g: Inteiro = 0;
+    enquanto g < groups {
+        se __q_bitmap_bit(bmp, g) != 0 {
+            zc = zc + 1;
+        } senao {
+            let inicio: Inteiro = g * grupo;
+            mut lg: Inteiro = grupo;
+            se n - inicio < grupo { lg = n - inicio; }
+            packExp = packExp + (lg * bits + 7) / 8;
+        }
+        g = g + 1;
+    }
+    se zc != zeros || packExp != packedBytes { retorne -3; }
+    mut ant: Inteiro = -1;
+    mut i: Inteiro = 0;
+    enquanto i < outCount {
+        let ix: Inteiro = __u32(idxp + i * 4);
+        se ix <= ant || ix >= n { retorne -3; }
+        ant = ix;
+        i = i + 1;
+    }
+    se __checksum(buf + 128, payload) != checksum { retorne -3; }
+    retorne 0;
+}
+
+// GEMV sobre um cartucho residente em RAM, com a mesma ordem de acumulacao do
+// __q_gemv nativo do M-01C. yd aponta para o inicio dos f64 (objeto+8).
+fn __m_gemv_mem(cbuf: Inteiro, xptr: Inteiro, linhas: Inteiro, colunas: Inteiro, yd: Inteiro, comp: Inteiro) -> Inteiro {
+    se cbuf <= 0 || xptr <= 0 || yd <= 0 || comp <= 0 { retorne -5; }
+    let bits: Inteiro = __u32(cbuf + 8);
+    let grupo: Inteiro = __u32(cbuf + 12);
+    let n: Inteiro = __u32(cbuf + 16);
+    let outCount: Inteiro = __u32(cbuf + 20);
+    let fp16: Inteiro = __u32(cbuf + 28);
+    let groups: Inteiro = __u32(cbuf + 32);
+    let scaleBytes: Inteiro = __u32(cbuf + 40);
+    let bitmapBytes: Inteiro = __u32(cbuf + 44);
+    let packedBytes: Inteiro = __u32(cbuf + 48);
+    let idxBytes: Inteiro = __u32(cbuf + 52);
+    let scales: Inteiro = cbuf + 128;
+    let bmp: Inteiro = scales + scaleBytes;
+    let packed: Inteiro = bmp + bitmapBytes;
+    let idxp: Inteiro = packed + packedBytes;
+    let valp: Inteiro = idxp + idxBytes;
+    mut zr: Inteiro = 0;
+    enquanto zr < linhas {
+        __st(yd + zr * 8, 0);
+        __st(comp + zr * 8, 0);
+        zr = zr + 1;
+    }
+    se colunas % grupo == 0 {
+        let gpl: Inteiro = colunas / grupo;
+        let lb: Inteiro = (grupo * bits + 7) / 8;
+        mut pp: Inteiro = packed;
+        mut r: Inteiro = 0;
+        enquanto r < linhas {
+            mut soma: f64 = 0.0;
+            mut corr: f64 = 0.0;
+            mut gi: Inteiro = 0;
+            enquanto gi < gpl {
+                let g: Inteiro = r * gpl + gi;
+                se __q_bitmap_bit(bmp, g) != 0 {
+                    // grupo zerado: nenhum byte empacotado
+                } senao {
+                    let sb: Inteiro = __u32(scales + g * 4);
+                    let xg: Inteiro = xptr + gi * grupo * 4;
+                    let parte: f64 = __q_grupo_dot(xg, pp, grupo, bits, sb);
+                    let t: f64 = soma + parte;
+                    mut mag_s: f64 = soma;
+                    se mag_s < 0.0 { mag_s = -mag_s; }
+                    mut mag_p: f64 = parte;
+                    se mag_p < 0.0 { mag_p = -mag_p; }
+                    se mag_s >= mag_p {
+                        corr = corr + ((soma - t) + parte);
+                    } senao {
+                        corr = corr + ((parte - t) + soma);
+                    }
+                    soma = t;
+                    pp = pp + lb;
+                }
+                gi = gi + 1;
+            }
+            __st(yd + r * 8, __bits(soma + corr));
+            r = r + 1;
+        }
+    } senao {
+        mut pp2: Inteiro = packed;
+        mut g2: Inteiro = 0;
+        enquanto g2 < groups {
+            let inicio: Inteiro = g2 * grupo;
+            mut lg: Inteiro = grupo;
+            se n - inicio < grupo { lg = n - inicio; }
+            se __q_bitmap_bit(bmp, g2) != 0 {
+                // grupo zerado
+            } senao {
+                let sb2: Inteiro = __u32(scales + g2 * 4);
+                let lb2: Inteiro = (lg * bits + 7) / 8;
+                __g_grupo_escalar(xptr, pp2, lg, bits, sb2, yd, comp, inicio, colunas);
+                pp2 = pp2 + lb2;
+            }
+            g2 = g2 + 1;
+        }
+    }
+    let tamVal: Inteiro = __q_tam_valor(fp16);
+    mut k: Inteiro = 0;
+    enquanto k < outCount {
+        let idx: Inteiro = __u32(idxp + k * 4);
+        let row: Inteiro = idx / colunas;
+        let col: Inteiro = idx - row * colunas;
+        mut vb: Inteiro = 0;
+        se fp16 == 1 {
+            vb = __q_f16_f32(__byte(valp + k * 2) + 256 * __byte(valp + k * 2 + 1));
+        } senao {
+            vb = __u32(valp + k * 4);
+        }
+        let val: f64 = __q_f32_f64(vb);
+        __g_somar(yd, comp, row, val * __g_x(xptr, col));
+        k = k + 1;
+    }
+    mut rr: Inteiro = 0;
+    enquanto rr < linhas {
+        let sf: f64 = __de_bits(__ld(yd + rr * 8));
+        let cf: f64 = __de_bits(__ld(comp + rr * 8));
+        __st(yd + rr * 8, __bits(sf + cf));
+        rr = rr + 1;
+    }
+    retorne 0;
+}
+
+fn __m_procurar(st: Inteiro, e: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(st + 144);
+    mut i: Inteiro = 0;
+    enquanto i < n {
+        se __ld(st + 1024 + i * 8) == e { retorne i; }
+        i = i + 1;
+    }
+    retorne -1;
+}
+
+fn __m_livre(st: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(st + 144);
+    let k: Inteiro = __ld(st + 32);
+    let pa: Inteiro = __ld(st + 240);
+    let pb: Inteiro = __ld(st + 256);
+    mut b: Inteiro = 0;
+    enquanto b <= k {
+        mut ocupado: Inteiro = 0;
+        mut i: Inteiro = 0;
+        enquanto i < n {
+            se __ld(st + 2048 + i * 8) == b { ocupado = 1; }
+            i = i + 1;
+        }
+        se pa != 0 && pb == b { ocupado = 1; }
+        se ocupado == 0 { retorne b; }
+        b = b + 1;
+    }
+    retorne -1;
+}
+
+fn __m_vitima(st: Inteiro) -> Inteiro {
+    let n: Inteiro = __ld(st + 144);
+    let pol: Inteiro = __ld(st + 40);
+    mut melhor: Inteiro = 0;
+    mut i: Inteiro = 1;
+    enquanto i < n {
+        mut ganha: Inteiro = 0;
+        se pol == 0 {
+            let li: Inteiro = __ld(st + 2560 + i * 8);
+            let lm: Inteiro = __ld(st + 2560 + melhor * 8);
+            se li < lm { ganha = 1; }
+            senao se li == lm && i < melhor { ganha = 1; }
+        } senao {
+            let fi: Inteiro = __ld(st + 3072 + i * 8);
+            let fm: Inteiro = __ld(st + 3072 + melhor * 8);
+            se fi < fm {
+                ganha = 1;
+            } senao se fi == fm {
+                let li2: Inteiro = __ld(st + 2560 + i * 8);
+                let lm2: Inteiro = __ld(st + 2560 + melhor * 8);
+                se li2 < lm2 { ganha = 1; }
+                senao se li2 == lm2 && i < melhor { ganha = 1; }
+            }
+        }
+        se ganha != 0 { melhor = i; }
+        i = i + 1;
+    }
+    retorne melhor;
+}
+
+fn __m_inserir(st: Inteiro, e: Inteiro, b: Inteiro, tam: Inteiro) -> Inteiro {
+    let tick: Inteiro = __ld(st + 152) + 1;
+    __st(st + 152, tick);
+    let n: Inteiro = __ld(st + 144);
+    mut slot: Inteiro = __m_procurar(st, e);
+    se slot >= 0 {
+        __st(st + 2560 + slot * 8, tick);
+        retorne slot;
+    }
+    se n < __ld(st + 32) {
+        slot = n;
+        __st(st + 144, n + 1);
+    } senao {
+        slot = __m_vitima(st);
+        __st(st + 200, __ld(st + 200) + 1);
+    }
+    __st(st + 1024 + slot * 8, e);
+    __st(st + 1536 + slot * 8, tam);
+    __st(st + 2048 + slot * 8, b);
+    __st(st + 2560 + slot * 8, tick);
+    __st(st + 3072 + slot * 8, 1);
+    retorne slot;
+}
+
+fn __m_tocar(st: Inteiro, slot: Inteiro) -> Unit {
+    let tick: Inteiro = __ld(st + 152) + 1;
+    __st(st + 152, tick);
+    __st(st + 2560 + slot * 8, tick);
+    __st(st + 3072 + slot * 8, __ld(st + 3072 + slot * 8) + 1);
+}
+
+fn __m_carregar_sync(st: Inteiro, e: Inteiro) -> Inteiro {
+    se __ld(st + 240) != 0 { retorne -6; }
+    let n: Inteiro = __ld(st + 144);
+    mut b: Inteiro = -1;
+    se n < __ld(st + 32) {
+        b = __m_livre(st);
+    } senao {
+        let v: Inteiro = __m_vitima(st);
+        b = __ld(st + 2048 + v * 8);
+    }
+    se b < 0 { retorne -5; }
+    let path: Inteiro = __m_texto_lista(__ld(st + 56), e);
+    let buf: Inteiro = __m_buf(st, b);
+    let tam: Inteiro = __m_ler_disco(path, buf, __ld(st + 88));
+    se tam < 0 { retorne tam; }
+    __st(st + 176, __ld(st + 176) + tam);
+    __st(st + 232, __ld(st + 232) + 1);
+    let vr: Inteiro = __m_validar_cart(buf, tam, __ld(st + 16), __ld(st + 24));
+    se vr != 0 { retorne vr; }
+    retorne __m_inserir(st, e, b, tam);
+}
+
+fn __m_prefetch_iniciar(st: Inteiro, e: Inteiro) -> Inteiro {
+    se __ld(st + 240) != 0 { retorne 0; }
+    let b: Inteiro = __m_livre(st);
+    se b < 0 { retorne 0; }
+    let path: Inteiro = __m_texto_lista(__ld(st + 56), e);
+    let h: Inteiro = __arq_abrir(path, 1);
+    se h == 0 { retorne -2; }
+    let tam: Inteiro = __arq_tamanho(h);
+    se tam <= 0 || tam > __ld(st + 88) { __arq_fechar(h); retorne -3; }
+    let piso: Inteiro = (tam / 4096) * 4096;
+    let buf: Inteiro = __m_buf(st, b);
+    mut r: Inteiro = 0;
+    se piso > 0 {
+        r = __arq_async_iniciar(h, __ld(st + 112), buf, piso, 0);
+        se r == -1 { __arq_fechar(h); retorne -2; }
+        se r == -2 { __st(st + 296, __ld(st + 296) + 1); }
+    }
+    __st(st + 208, __ld(st + 208) + 1);
+    __st(st + 240, 1);
+    __st(st + 248, e);
+    __st(st + 256, b);
+    __st(st + 264, tam);
+    __st(st + 272, piso);
+    __st(st + 280, h);
+    __st(st + 288, r);
+    retorne 1;
+}
+
+fn __m_prefetch_concluir(st: Inteiro) -> Inteiro {
+    se __ld(st + 240) == 0 { retorne -6; }
+    let h: Inteiro = __ld(st + 280);
+    let b: Inteiro = __ld(st + 256);
+    let tam: Inteiro = __ld(st + 264);
+    let piso: Inteiro = __ld(st + 272);
+    let buf: Inteiro = __m_buf(st, b);
+    se piso > 0 {
+        let got: Inteiro = __arq_async_concluir(h, __ld(st + 112), __ld(st + 288));
+        se got != piso {
+            __arq_fechar(h);
+            __st(st + 240, 0);
+            retorne -2;
+        }
+    }
+    se piso < tam {
+        let resto: Inteiro = tam - piso;
+        let g2: Inteiro = __arq_ler(h, buf + piso, resto, piso);
+        se g2 != resto {
+            __arq_fechar(h);
+            __st(st + 240, 0);
+            retorne -2;
+        }
+    }
+    __arq_fechar(h);
+    __st(st + 240, 0);
+    __st(st + 216, __ld(st + 216) + 1);
+    __st(st + 176, __ld(st + 176) + tam);
+    let vr: Inteiro = __m_validar_cart(buf, tam, __ld(st + 16), __ld(st + 24));
+    se vr != 0 { retorne vr; }
+    retorne b;
+}
+
+fn __m_abortar_prefetch(st: Inteiro) -> Unit {
+    se __ld(st + 240) != 0 {
+        let h: Inteiro = __ld(st + 280);
+        se __ld(st + 272) > 0 {
+            __arq_async_concluir(h, __ld(st + 112), __ld(st + 288));
+        }
+        __arq_fechar(h);
+        __st(st + 240, 0);
+    }
+}
+
+fn __m_token(st: Inteiro, cbuf: Inteiro, t: Inteiro, outbase: Inteiro) -> Inteiro {
+    let xp: Inteiro = __m_texto_lista(__ld(st + 64), t);
+    let xwant: Inteiro = __ld(st + 24) * 4;
+    let hx: Inteiro = __arq_abrir(xp, 0);
+    se hx == 0 { retorne -2; }
+    se __arq_tamanho(hx) != xwant { __arq_fechar(hx); retorne -4; }
+    let got: Inteiro = __arq_ler(hx, __ld(st + 120), xwant, 0);
+    __arq_fechar(hx);
+    se got != xwant { retorne -2; }
+    __st(st + 184, __ld(st + 184) + xwant);
+    let yd: Inteiro = outbase + t * __ld(st + 16) * 8;
+    retorne __m_gemv_mem(cbuf, __ld(st + 120), __ld(st + 16), __ld(st + 24), yd, __ld(st + 136));
+}
+
+fn __m_resultado(st: Inteiro, bufBase: Inteiro, bufBytes: Inteiro, xbuf: Inteiro, xsize: Inteiro, comp: Inteiro, csize: Inteiro) -> Inteiro {
+    let res: Inteiro = __lista();
+    __adicionar(res, 0);
+    __adicionar(res, __ld(st + 8));
+    __adicionar(res, __ld(st + 160));
+    __adicionar(res, __ld(st + 168));
+    __adicionar(res, __ld(st + 192));
+    __adicionar(res, __ld(st + 232));
+    __adicionar(res, __ld(st + 208));
+    __adicionar(res, __ld(st + 216));
+    __adicionar(res, __ld(st + 224));
+    __adicionar(res, __ld(st + 200));
+    __adicionar(res, __ld(st + 176));
+    __adicionar(res, __ld(st + 184));
+    __adicionar(res, __ld(st + 32));
+    __adicionar(res, __ld(st + 88));
+    __adicionar(res, __ld(st + 48));
+    __adicionar(res, __ld(st + 40));
+    __adicionar(res, __ld(st + 8) * __ld(st + 16) * 8);
+    __adicionar(res, __ld(st + 296));
+    se bufBase > 0 { __liberar(bufBase, bufBytes); }
+    se xbuf > 0 { __liberar(xbuf, xsize); }
+    se comp > 0 { __liberar(comp, csize); }
+    __liberar(st, 4096);
+    retorne res;
+}
+
+fn __moe_executar(expertes: Inteiro, xs: Inteiro, rotas: Inteiro, linhas: Inteiro, colunas: Inteiro, capacidade: Inteiro, politica: Inteiro, modo: Inteiro, lote: Inteiro, saida: Inteiro) -> Inteiro {
+    let err: Inteiro = __lista();
+    se expertes <= 0 || xs <= 0 || rotas <= 0 || saida <= 0 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    let E: Inteiro = __ld(expertes);
+    let T: Inteiro = __ld(rotas);
+    se E <= 1 || E > 64 || T <= 0 || T > 100000 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se __ld(xs) != T {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se linhas <= 0 || colunas <= 0 || linhas * colunas > 1073741824 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se capacidade <= 0 || capacidade >= E || capacidade > 64 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se politica != 0 && politica != 1 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se modo != 0 && modo != 1 && modo != 2 && modo != 3 {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se lote <= 0 || lote > T {
+        __adicionar(err, -1);
+        retorne err;
+    }
+    se T * linhas * 8 > 1073741824 {
+        __adicionar(err, -5);
+        retorne err;
+    }
+    // Descobrir o maior cartucho em disco para dimensionar o orcamento fixo.
+    mut maxb: Inteiro = 0;
+    mut ei: Inteiro = 0;
+    enquanto ei < E {
+        let p: Inteiro = __m_texto_lista(expertes, ei);
+        let h: Inteiro = __arq_abrir(p, 0);
+        se h == 0 {
+            __adicionar(err, -2);
+            retorne err;
+        }
+        let tam: Inteiro = __arq_tamanho(h);
+        __arq_fechar(h);
+        se tam <= 0 || tam > 536870912 {
+            __adicionar(err, -3);
+            retorne err;
+        }
+        se tam > maxb { maxb = tam; }
+        ei = ei + 1;
+    }
+    let stride: Inteiro = (maxb + 4095) / 4096 * 4096;
+    let nbuf: Inteiro = capacidade + 1;
+    mut bufsLong: Inteiro = stride * nbuf;
+    se modo == 2 { bufsLong = stride * E; }
+    se bufsLong > 1073741824 {
+        __adicionar(err, -5);
+        retorne err;
+    }
+    let state: Inteiro = __reservar(4096);
+    se state <= 0 {
+        __adicionar(err, -5);
+        retorne err;
+    }
+    let bufBase: Inteiro = __reservar(bufsLong);
+    let xsize: Inteiro = (colunas * 4 + 4095) / 4096 * 4096;
+    let xbuf: Inteiro = __reservar(xsize);
+    let csize: Inteiro = (linhas * 8 + 4095) / 4096 * 4096;
+    let comp: Inteiro = __reservar(csize);
+    let pctx: Inteiro = __alocar(64);
+    __arq_ctx_preparar(pctx);
+    se bufBase <= 0 || xbuf <= 0 || comp <= 0 || pctx <= 0 {
+        se bufBase > 0 { __liberar(bufBase, bufsLong); }
+        se xbuf > 0 { __liberar(xbuf, xsize); }
+        se comp > 0 { __liberar(comp, csize); }
+        __liberar(state, 4096);
+        __adicionar(err, -5);
+        retorne err;
+    }
+    let outobj: Inteiro = __novo(T * linhas * 8);
+    __st(state + 0, E);
+    __st(state + 8, T);
+    __st(state + 16, linhas);
+    __st(state + 24, colunas);
+    __st(state + 32, capacidade);
+    __st(state + 40, politica);
+    __st(state + 48, modo);
+    __st(state + 56, expertes);
+    __st(state + 64, xs);
+    __st(state + 72, rotas);
+    __st(state + 80, saida);
+    __st(state + 88, maxb);
+    __st(state + 96, bufBase);
+    __st(state + 104, stride);
+    __st(state + 112, pctx);
+    __st(state + 120, xbuf);
+    __st(state + 128, outobj);
+    __st(state + 136, comp);
+    let outbase: Inteiro = outobj + 8;
+    mut rc: Inteiro = 0;
+    se modo == 1 {
+        // Ingenuo: ordem crua dos tokens, sem cache, agrupamento ou prefetch.
+        mut t: Inteiro = 0;
+        enquanto t < T && rc == 0 {
+            let e: Inteiro = __m_int_lista(rotas, t);
+            se e < 0 || e >= E {
+                rc = -1;
+            } senao {
+                let path: Inteiro = __m_texto_lista(expertes, e);
+                let tam: Inteiro = __m_ler_disco(path, bufBase, maxb);
+                se tam < 0 {
+                    rc = tam;
+                } senao {
+                    __st(state + 176, __ld(state + 176) + tam);
+                    __st(state + 232, __ld(state + 232) + 1);
+                    __st(state + 168, __ld(state + 168) + 1);
+                    __st(state + 192, __ld(state + 192) + 1);
+                    let vr: Inteiro = __m_validar_cart(bufBase, tam, linhas, colunas);
+                    se vr != 0 {
+                        rc = vr;
+                    } senao {
+                        rc = __m_token(state, bufBase, t, outbase);
+                    }
+                }
+            }
+            t = t + 1;
+        }
+    } senao se modo == 2 {
+        // Referencia residente: todos os E shards carregados na RAM de uma vez.
+        mut ei2: Inteiro = 0;
+        enquanto ei2 < E && rc == 0 {
+            let ep: Inteiro = __m_texto_lista(expertes, ei2);
+            let eb: Inteiro = bufBase + ei2 * stride;
+            let et: Inteiro = __m_ler_disco(ep, eb, maxb);
+            se et < 0 {
+                rc = et;
+            } senao {
+                __st(state + 176, __ld(state + 176) + et);
+                __st(state + 232, __ld(state + 232) + 1);
+                __st(state + 1536 + ei2 * 8, et);
+                let vr2: Inteiro = __m_validar_cart(eb, et, linhas, colunas);
+                se vr2 != 0 { rc = vr2; }
+            }
+            ei2 = ei2 + 1;
+        }
+        mut t2: Inteiro = 0;
+        enquanto t2 < T && rc == 0 {
+            let e2: Inteiro = __m_int_lista(rotas, t2);
+            se e2 < 0 || e2 >= E {
+                rc = -1;
+            } senao {
+                let eb2: Inteiro = bufBase + e2 * stride;
+                __st(state + 168, __ld(state + 168) + 1);
+                __st(state + 192, __ld(state + 192) + 1);
+                rc = __m_token(state, eb2, t2, outbase);
+            }
+            t2 = t2 + 1;
+        }
+    } senao {
+        // Cache K<E com agrupamento por lote; modo 3 desliga o prefetch.
+        let seen: Inteiro = __alocar(E * 8);
+        let gcount: Inteiro = __alocar(E * 8);
+        let gstart: Inteiro = __alocar(E * 8);
+        let gcursor: Inteiro = __alocar(E * 8);
+        let gord: Inteiro = __alocar(E * 8);
+        let gtokens: Inteiro = __alocar(T * 8);
+        mut b0: Inteiro = 0;
+        enquanto b0 < T && rc == 0 {
+            mut b1: Inteiro = b0 + lote;
+            se b1 > T { b1 = T; }
+            mut e0: Inteiro = 0;
+            enquanto e0 < E {
+                __st(seen + e0 * 8, 0);
+                __st(gcount + e0 * 8, 0);
+                e0 = e0 + 1;
+            }
+            mut ng: Inteiro = 0;
+            mut t: Inteiro = b0;
+            enquanto t < b1 {
+                let e: Inteiro = __m_int_lista(rotas, t);
+                se e < 0 || e >= E {
+                    rc = -1;
+                } senao {
+                    se __ld(seen + e * 8) == 0 {
+                        __st(seen + e * 8, 1);
+                        __st(gord + ng * 8, e);
+                        ng = ng + 1;
+                    }
+                    __st(gcount + e * 8, __ld(gcount + e * 8) + 1);
+                }
+                t = t + 1;
+            }
+            let accm: Inteiro = 0;
+            mut acc: Inteiro = accm;
+            mut k: Inteiro = 0;
+            enquanto k < ng {
+                let eg: Inteiro = __ld(gord + k * 8);
+                __st(gstart + eg * 8, acc);
+                __st(gcursor + eg * 8, acc);
+                acc = acc + __ld(gcount + eg * 8);
+                k = k + 1;
+            }
+            t = b0;
+            enquanto t < b1 {
+                let e: Inteiro = __m_int_lista(rotas, t);
+                se e >= 0 && e < E {
+                    let pos: Inteiro = __ld(gcursor + e * 8);
+                    __st(gtokens + pos * 8, t);
+                    __st(gcursor + e * 8, pos + 1);
+                }
+                t = t + 1;
+            }
+            k = 0;
+            enquanto k < ng && rc == 0 {
+                let e: Inteiro = __ld(gord + k * 8);
+                let qt: Inteiro = __ld(gcount + e * 8);
+                let stt: Inteiro = __ld(gstart + e * 8);
+                let slot0: Inteiro = __m_procurar(state, e);
+                mut slot: Inteiro = slot0;
+                se slot >= 0 {
+                    __m_tocar(state, slot);
+                    __st(state + 160, __ld(state + 160) + qt);
+                } senao {
+                    se __ld(state + 240) != 0 {
+                        let pe: Inteiro = __ld(state + 248);
+                        se pe == e {
+                            let pb: Inteiro = __m_prefetch_concluir(state);
+                            se pb < 0 {
+                                rc = pb;
+                            } senao {
+                                let ptam: Inteiro = __ld(state + 264);
+                                __st(state + 224, __ld(state + 224) + 1);
+                                slot = __m_inserir(state, e, pb, ptam);
+                                se slot < 0 { rc = slot; }
+                            }
+                        } senao {
+                            let pb2: Inteiro = __m_prefetch_concluir(state);
+                            se pb2 < 0 {
+                                rc = pb2;
+                            } senao {
+                                let ptam2: Inteiro = __ld(state + 264);
+                                let s2: Inteiro = __m_inserir(state, pe, pb2, ptam2);
+                                se s2 < 0 {
+                                    rc = s2;
+                                } senao {
+                                    slot = __m_carregar_sync(state, e);
+                                    se slot < 0 { rc = slot; }
+                                }
+                            }
+                        }
+                    } senao {
+                        slot = __m_carregar_sync(state, e);
+                        se slot < 0 { rc = slot; }
+                    }
+                    se rc == 0 {
+                        __st(state + 168, __ld(state + 168) + qt);
+                    }
+                }
+                se rc == 0 {
+                    __st(state + 192, __ld(state + 192) + 1);
+                    se modo == 0 && __ld(state + 240) == 0 {
+                        mut temProx: Inteiro = 0;
+                        mut en: Inteiro = -1;
+                        se k + 1 < ng {
+                            en = __ld(gord + (k + 1) * 8);
+                            temProx = 1;
+                        } senao se b1 < T {
+                            en = __m_int_lista(rotas, b1);
+                            temProx = 1;
+                        }
+                        se temProx != 0 && en >= 0 && en < E {
+                            se __m_procurar(state, en) < 0 {
+                                let pr: Inteiro = __m_prefetch_iniciar(state, en);
+                                se pr < 0 { rc = pr; }
+                            }
+                        }
+                    }
+                }
+                se rc == 0 {
+                    let cbufidx: Inteiro = __ld(state + 2048 + slot * 8);
+                    let cbuf: Inteiro = __m_buf(state, cbufidx);
+                    mut q: Inteiro = 0;
+                    enquanto q < qt && rc == 0 {
+                        let tok: Inteiro = __ld(gtokens + (stt + q) * 8);
+                        rc = __m_token(state, cbuf, tok, outbase);
+                        q = q + 1;
+                    }
+                }
+                k = k + 1;
+            }
+            b0 = b1;
+        }
+    }
+    __m_abortar_prefetch(state);
+    se rc != 0 {
+        let er: Inteiro = __lista();
+        __adicionar(er, rc);
+        __liberar(bufBase, bufsLong);
+        __liberar(xbuf, xsize);
+        __liberar(comp, csize);
+        __arq_ctx_liberar(pctx);
+        __liberar(state, 4096);
+        retorne er;
+    }
+    se !__dados(saida, outobj) {
+        let er2: Inteiro = __lista();
+        __adicionar(er2, -2);
+        __liberar(bufBase, bufsLong);
+        __liberar(xbuf, xsize);
+        __liberar(comp, csize);
+        __arq_ctx_liberar(pctx);
+        __liberar(state, 4096);
+        retorne er2;
+    }
+    __arq_ctx_liberar(pctx);
+    retorne __m_resultado(state, bufBase, bufsLong, xbuf, xsize, comp, csize);
+}
