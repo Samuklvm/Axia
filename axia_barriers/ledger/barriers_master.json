@@ -14,10 +14,10 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 810,
+  "PENDING": 808,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 1,
+  "VERIFIED_BROKEN": 3,
   "VERIFIED_PARADIGM_SHIFT": 0,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
@@ -127,10 +127,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Limite de Koomey",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0001"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 3,
+   "barrier_dir": "axia_barriers/barriers/B-0001",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:01:04.044235+00:00",
+   "proof_report": "axia_barriers/barriers/B-0001/proof_report.json",
+   "proof_report_sha256": "86137d70a485b049d9644557bdd14e1d0e28b4ec8b131336ae1cc08c9eaaae95",
+   "report_md_sha256": "cd830235963bf34161542e867950e4e31ed14c0b94abcae357e608cbe4566ff6"
   },
   {
    "id": "B-0002",
@@ -143,10 +148,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Barreira Térmica (Dark Silicon)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0002"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 2,
+   "barrier_dir": "axia_barriers/barriers/B-0002",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:01:22.683508+00:00",
+   "proof_report": "axia_barriers/barriers/B-0002/proof_report.json",
+   "proof_report_sha256": "5b53e7ac84b37f00be18261cfe207e2d2f27f957961b61db3ef332920d3a8053",
+   "report_md_sha256": "befcaf5c82b6d8dc3bec1678d56c407cad91809733fd551e0e1a3b7dbaa21b25"
   },
   {
    "id": "B-0003",

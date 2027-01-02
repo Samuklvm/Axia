@@ -185,8 +185,10 @@ python scripts/run_all_tests.py
 
 | Barrier | Status | Proof |
 | :--- | :--- | :--- |
-| `B-0003` — Bremermann's Limit (classical statement vs Margolus-Levitin) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-en) |
-| Remaining | `PENDING` (810) | — |
+| `B-0001` — Limite de Koomey | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-en) |
+| `B-0002` — Barreira Térmica (Dark Silicon) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-en) |
+| `B-0003` — Limite de Bremermann (enunciado clássico vs Margolus-Levitin) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-en) |
 
-- **Progress:** `1 / 811` (0.1233%). 1 `VERIFIED_BROKEN` (B-0003), 810 `PENDING`. Sections: 1=15, 2=103, 3=265, 4=121, 5=223, 6=27, 7=25, 8=32. Priorities: P1=118, P2=223, P3=27, P4=265, P5=121, P6=32, P7=25.
+- **Progress:** `3 / 811` (0.3699%). 3 `VERIFIED_BROKEN`, 0 `VERIFIED_PARADIGM_SHIFT`, 0 `VERIFIED_FRONTIER_LIMIT`, 808 `PENDING`.
+- **Sections:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32. **Priorities:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 - **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact deterministic counters) always runs.

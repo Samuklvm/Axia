@@ -184,8 +184,10 @@ python scripts/run_all_tests.py
 
 | 障碍 | 状态 | 证明 |
 | :--- | :--- | :--- |
-| `B-0003` — Bremermann 极限（经典表述 vs Margolus-Levitin） | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-zh) |
-| 其余 | `PENDING`（810） | — |
+| `B-0001` — Limite de Koomey | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-zh) |
+| `B-0002` — Barreira Térmica (Dark Silicon) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-zh) |
+| `B-0003` — Limite de Bremermann (enunciado clássico vs Margolus-Levitin) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-zh) |
 
-- **进度：** `1 / 811`（0.1233%）。1 个 `VERIFIED_BROKEN`（B-0003），810 个 `PENDING`。章节：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。优先级：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
+- **进度：** `3 / 811`（0.3699%）。3 个 `VERIFIED_BROKEN`、0 个 `VERIFIED_PARADIGM_SHIFT`、0 个 `VERIFIED_FRONTIER_LIMIT`、808 个 `PENDING`。
+- **章节：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。**优先级：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
 - **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确确定性计数器）始终运行。

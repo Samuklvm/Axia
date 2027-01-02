@@ -1,0 +1,40 @@
+{
+ "label": "B-0001:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7001,
+ "started_at": "2027-01-02T02:00:48.593439+00:00",
+ "finished_at": "2027-01-02T02:00:49.293561+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61968384,
+ "min_system_available_bytes": 3621879808,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 20, \"records\": [{\"delta\": \"2.42036994678e-122\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Landauer energy kB*300*ln2: mp.log vs atanh(1/3)\", \"method_a\": \"2.87097888507872379450477633377733006161061355501305616903939e-21\", \"method_b\": \"2.87097888507872379450477633377733006161061355501305616903939e-21\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"4.21687917729e-81\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Landauer ceiling 1/(kB*300*ln2): mp.log vs atanh(1/3)\", \"method_a\": \"348313254826525642978.996274216423372251418464348526413818296\", \"method_b\": \"348313254826525642978.996274216423372251418464348526413818296\", \"passed\": true, \"tol\": \"1e-75\"}, {\"hi\": \"348313254826525642978.9962742164233722514\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval E_L(300K) [ops/J]\", \"lo\": \"348313254826525642978.9962742164233722514\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"348313254826525642978.996274216423372251418464348526413818296\", \"tol\": \"1e-50\", \"width\": \"1.83670992316e-40\"}, {\"delta\": \"3.63654971507e-92\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"n* = ln(E_L/E0)/ln2: mp.log vs atanh reduction\", \"method_a\": \"35.0196663236318552991961699709789490445035802822156897581997\", \"method_b\": \"35.0196663236318552991961699709789490445035802822156897581997\", \"passed\": true, \"tol\": \"1e-88\"}, {\"kind\": \"value\", \"label\": \"n* doublings (35 < n* < 36, so integer n=36)\", \"n_star_30dps\": \"35.019666323631855299196169971\", \"passed\": true}, {\"delta\": \"5.70938313496e-92\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t* = 1.57*log2(E_L/E0): mp.log vs atanh reduction\", \"method_a\": \"54.9808761281020128197379868544369499998706210430786329203735\", \"method_b\": \"54.9808761281020128197379868544369499998706210430786329203735\", \"passed\": true, \"tol\": \"1e-88\"}, {\"hi\": \"54.98087612810201281973798685443694999987\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval t* [years]\", \"lo\": \"54.98087612810201281973798685443694999987\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"54.9808761281020128197379868544369499998706210430786329203735\", \"tol\": \"1e-50\", \"width\": \"3.4848885556e-59\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"E0*2^36: exact integer doubling vs exp(36 ln2)\", \"method_a\": \"687194767360000000000.0\", \"method_b\": \"687194767360000000000.0\", \"passed\": true, \"tol\": \"1e-80\"}, {\"e35\": \"343597383680000000000.0\", \"e36\": \"687194767360000000000.0\", \"kind\": \"boundary_check\", \"label\": \"E0*2^35 < E_L(300K) < E0*2^36\", \"passed\": true}, {\"delta\": \"9.73485500974e-71\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"naive E(100y) = E0*2^(100/1.57): mp.power vs exp(ln2*.../...)\", \"method_a\": \"149239942877147030464109386519.124793751730322884571224766772\", \"method_b\": \"149239942877147030464109386519.124793751730322884571224766772\", \"passed\": true, \"tol\": \"1e-65\"}, {\"kind\": \"extrapolation\", \"label\": \"naive 100-year efficiency / Landauer ceiling > 1e8\", \"naive_ratio_30dps\": \"428464724.810644008097874880379\", \"passed\": true}, {\"hi\": \"1357064629194255751866.219250193857294486\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval E_L(77K) [ops/J]\", \"lo\": \"1357064629194255751866.219250193857294486\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1357064629194255751866.21925019385729448604596499425875513622\", \"tol\": \"1e-50\", \"width\": \"7.34683969264e-40\"}, {\"cap_1000\": \"1.0449397644795769289e+20\", \"cap_300\": \"3.4831325482652564298e+20\", \"cap_77\": \"1.3570646291942557519e+21\", \"kind\": \"temperature_ordering\", \"label\": \"E_L(77K) > E_L(300K) > E_L(1000K)\", \"passed\": true}, {\"axia_bits\": 4299562815902790697, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 e_land_300\", \"passed\": true, \"relative_error\": \"4.0826542e-17\"}, {\"axia_bits\": 4914238432316911405, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 cap_300\", \"passed\": true, \"relative_error\": \"3.4626887e-17\"}, {\"axia_bits\": 4632934687723343880, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 t_cross\", \"passed\": true, \"relative_error\": \"3.1641775e-17\"}, {\"axia_bits\": 4918670073461211136, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 e36\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 5044770863027585024, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 e64\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4737664858023475431, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ratio64\", \"passed\": true, \"relative_error\": \"5.506115e-17\"}, {\"E_L_1000_ops_per_J\": \"104493976447957692893.698882265\", \"E_L_300_ops_per_J\": \"348313254826525642978.996274216\", \"E_L_77_ops_per_J\": \"1357064629194255751866.21925019\", \"kind\": \"values\", \"label\": \"headline values (100 dps rounded to 30 digits)\", \"n_star\": \"35.019666323631855299196169971\", \"naive_100y_ratio\": \"428464724.810644008097874880379\", \"passed\": true, \"t_star_years\": \"54.9808761281020128197379868544\"}], \"suite\": \"B-0001:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "35310848abcc3314c3b570f5fafb70c2ff7cae66429256d42dc2528999ea1c08",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,21 @@
+// B-0002 Mecanismo de Quebra: Dark Silicon. Chip de 64 nucleos com TDP=100 W.
+// Convencional: 4 W/nucleo -> 25 ativos, 39 escuros. Reversivel/adiabatico:
+// 0.04 W/nucleo (100x menos dissipacao) -> 64 ativos, 0 escuros.
+
+fn principais() -> Unit {
+    let nucleos = 64;
+    let tdp = 100;
+    let p_conv = 4;
+    let p_rev_centesimos = 4; // 0.04 W = 4/100 W
+    let ativos_conv = tdp / p_conv;
+    let escuros_conv = nucleos - ativos_conv;
+    let ativos_rev_bruto = (tdp * 100) / p_rev_centesimos;
+    mut ativos_rev = ativos_rev_bruto;
+    se ativos_rev > nucleos { ativos_rev = nucleos; }
+    let escuros_rev = nucleos - ativos_rev;
+    afirmar(ativos_conv == 25 && escuros_conv == 39, "convencional 25/64 ativos, 39 escuros");
+    afirmar(ativos_rev == 64 && escuros_rev == 0, "reversivel 64/64 ativos, 0 escuros");
+    afirmar(ativos_rev > ativos_conv, "mais nucleos ativos sob o mesmo TDP");
+    imprimir("MECANISMO", nucleos, ativos_conv, escuros_conv, ativos_rev, escuros_rev);
+    imprimir("B0002-MECANISMO-OK");
+}

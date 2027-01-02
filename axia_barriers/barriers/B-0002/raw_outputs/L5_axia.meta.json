@@ -1,0 +1,40 @@
+{
+ "label": "B-0002:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.5875,
+ "started_at": "2027-01-02T02:01:07.003095+00:00",
+ "finished_at": "2027-01-02T02:01:08.590534+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 75350016,
+ "min_system_available_bytes": 3444736000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"binary_sha256\": \"b4e65748516b6d6f05cc9fcb02ba0691033cb08ca69ca1eafdf497b2a1e2ea31\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/dark_silicon_b2.ax compiled and returned AXIA-OK\", \"passed\": true, \"source\": \"axia/testes/dark_silicon_b2.ax\", \"source_sha256\": \"7af8877f8d8ac0aacbb76fce510f20b3bb41554b15623f7d927454cd6fdd3184\", \"stdout_tail\": [\"AXIA-OK\"]}, {\"compiler_exit_code\": 1, \"compiler_message\": \"Axia: D:\\\\Axia\\\\projeto\\\\axia_barriers\\\\barriers\\\\B-0002\\\\src\\\\colisao.ax:5 colapsar_silicio colisao x=0 e x=1 para y=0 [ { ]\", \"kind\": \"axia_negative_control\", \"label\": \"constant 4->1 'colapsar_silicio' rejected at compile time by @reversivel(4)\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0002/src/colisao.ax\", \"source_sha256\": \"cb5f9089dcd793f3644ccbdeda16768a4831765034510f57bd7ba34894350f32\"}, {\"binary_sha256\": \"f80fa14c7c6e092748958a24eb093d1964e21a3d7cf7c4ce851db409aeebcd4e\", \"kind\": \"axia_program\", \"label\": \"irreversivel.ax compiled and printed exact deterministic counters\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0002/src/irreversivel.ax\", \"source_sha256\": \"8660a57ff17b53ff1ece2a77ae85a4c65c911831aeaa0a2e77cfd306252f1ee5\", \"stdout_lines\": [\"IRREVERSIVEL 4643000109586448384 4639481672377565184 4646151749716305510 100\", \"B0002-IRREVERSIVEL-OK\"]}, {\"binary_sha256\": \"118126e83c4170166bf0ab035e5f37a0936ec2fd9450bbfdc4c1c7d0d11b9ce5\", \"kind\": \"axia_program\", \"label\": \"reversivel.ax compiled and printed exact deterministic counters\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0002/src/reversivel.ax\", \"source_sha256\": \"673d51a286b3a8c63f5997415303ff6b08a75c4d6c55ff202c481ef690d5ab1d\", \"stdout_lines\": [\"REVERSIVEL 4639481672377565184 4603579539098121011 4600877379321698714 4601924833115168887 60\", \"B0002-REVERSIVEL-OK\"]}, {\"kind\": \"axia_compiler\", \"label\": \"native Axia compiler used\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\", \"version\": \"Axia Core 0.26.0-dev\"}, {\"binary_sha256\": \"ada61a048153d65b7ee0483e5776376c3272dd8c016d1558ad58b8482326fa36\", \"kind\": \"mecanismo_quebra\", \"label\": \"chip reversivel/adiabatico: 64/64 nucleos ativos, 0 escuros (vs 25 ativos, 39 escuros)\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0002/src/mecanismo.ax\", \"source_sha256\": \"fece0abf9dc644d7ba4fdc58a0be31748af7dc9027fdd621c78eec60c5d8eaeb\", \"stdout_lines\": [\"MECANISMO 64 25 39 64 0\", \"B0002-MECANISMO-OK\"]}], \"suite\": \"B-0002:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cdeaf0c3cd98662081d761e5e66874f03c815c52961083eaa67f37b8a8af0d5d",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
