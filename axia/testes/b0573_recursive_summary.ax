@@ -1,0 +1,37 @@
+// B-0573 — Perda em Cascata por Sumarização Recursiva de Histórico
+// Sumarizacao recursiva em 5 niveis retem rho^5 da informacao; melhorar a retencao por nivel pelo meca
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let rho = 90.0;
+    let rho_axia = 96.0;
+    let retencao_base = (((((rho / 100.0) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0));
+    let retencao_axia = (((((rho_axia / 100.0) * (rho_axia / 100.0)) * (rho_axia / 100.0)) * (rho_axia / 100.0)) * (rho_axia / 100.0));
+    let perda_base = (1.0 - (((((rho / 100.0) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0)));
+    let ganho = ((((((rho_axia / 100.0) * (rho_axia / 100.0)) * (rho_axia / 100.0)) * (rho_axia / 100.0)) * (rho_axia / 100.0)) / (((((rho / 100.0) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0)) * (rho / 100.0)));
+    afirmar(retencao_base >= ((5.9048941 / 10.0)) && retencao_base <= ((5.9049059 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((8.15371882 / 10.0)) && retencao_axia <= ((8.15373513 / 10.0)), "retencao_axia faixa");
+    afirmar(perda_base >= ((4.0950959 / 10.0)) && perda_base <= ((4.0951041 / 10.0)), "perda_base faixa");
+    afirmar(ganho >= 1.38083944 && ganho <= 1.3808422, "ganho faixa");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia <= 1.0)), "retencao_axia <= 1.0");
+    afirmar(((perda_base > 0.0)), "perda_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(perda_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,7 +1,7 @@
 {
  "schema": "axia.barriers.manifest.v1",
  "id": "B-0001",
- "title": "Princípio de Landauer",
+ "title": "Limite de Koomey",
  "layers": {
   "L2_symbolic": {
    "script": "verify_symbolic.py",
@@ -27,7 +27,7 @@
    "timeout": 180,
    "heavy": false,
    "axia_sources": [
-    "axia/testes/landauer.ax",
+    "axia/testes/koomey_b1.ax",
     "axia_barriers/barriers/B-0001/src/colisao.ax",
     "axia_barriers/barriers/B-0001/src/irreversivel.ax",
     "axia_barriers/barriers/B-0001/src/mecanismo.ax",
@@ -47,5 +47,6 @@
    "timeout": 600,
    "heavy": false
   }
- }
+ },
+ "classification": "VERIFIED_BROKEN"
 }

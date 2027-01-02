@@ -1,0 +1,37 @@
+{
+ "label": "B-0033:L6:run:b0033_pagecache_stream:1",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0033_l6_xhkw1kg0\\b0033_pagecache_stream.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0603,
+ "started_at": "2027-01-02T03:11:09.523751+00:00",
+ "finished_at": "2027-01-02T03:11:09.584112+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\axia_l6\\b0033_pagecache_stream.run.1.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\axia_l6\\b0033_pagecache_stream.run.1.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 5855752192,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4594572339843380019 4604930618986332160 4622945017495814144 4634204016564240384\nCACHE 0 80 12 68 12 0\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "7c2b6e3de80dbbbbc2fed58656e6253e51c2b6f0199ece2bc90958785754b2d2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

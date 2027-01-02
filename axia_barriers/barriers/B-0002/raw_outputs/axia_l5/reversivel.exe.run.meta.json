@@ -1,18 +1,18 @@
 {
  "label": "B-0002:run:reversivel.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_8_v7mtw8\\reversivel.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0004_zkji0v6t\\reversivel.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0943,
- "started_at": "2027-01-02T00:16:17.123496+00:00",
- "finished_at": "2027-01-02T00:16:17.217850+00:00",
+ "elapsed_s": 0.0777,
+ "started_at": "2027-01-02T02:01:08.257652+00:00",
+ "finished_at": "2027-01-02T02:01:08.335377+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.err.txt",
- "max_child_rss_bytes": 2342912,
- "min_system_available_bytes": 1174564864,
+ "max_child_rss_bytes": 2347008,
+ "min_system_available_bytes": 3567845376,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -30,8 +30,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "REVERSIVEL 600 300 4602678819172646912 0\nB0002-REVERSIVEL-OK",
+ "stdout_tail": "REVERSIVEL 4639481672377565184 4603579539098121011 4600877379321698714 4601924833115168887 60\nB0002-REVERSIVEL-OK",
  "stderr_tail": "",
- "stdout_sha256": "04973b9a5701b2a9131506372eeedcf015549e78d18682e1a9274bd5152ca13a",
+ "stdout_sha256": "be0aeae844591fe313935363d41dc479ec2ad5e2595950a9f5ab836b128aa523",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

@@ -1,0 +1,38 @@
+// B-0754 — Desenrolamento de Fase (Phase Unwrapping)
+// Salto de fase salto acima do limite limite deixa cobertura min(1, limite/salto); o desdobramento mul
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let limite = 3.14;
+    let salto = 9.42;
+    let fator = 4.0;
+    let cobertura_base = minf(1.0, (limite / salto));
+    let cobertura_axia = minf(1.0, ((limite * fator) / salto));
+    let limite_axia = (limite * fator);
+    let ganho = (cobertura_axia / cobertura_base);
+    afirmar(cobertura_base >= ((3.33333 / 10.0)) && cobertura_base <= ((3.33333667 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((9.99999 / 10.0)) && cobertura_axia <= 1.000001, "cobertura_axia faixa");
+    afirmar(limite_axia >= (1.25599874 * 10.0) && limite_axia <= (1.25600126 * 10.0), "limite_axia faixa");
+    afirmar(ganho >= 2.999997 && ganho <= 3.000003, "ganho faixa");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((limite_axia > limite)), "limite_axia > limite");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(limite_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

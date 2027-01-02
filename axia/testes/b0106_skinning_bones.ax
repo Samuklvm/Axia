@@ -1,0 +1,114 @@
+// B-0106 (Custo de Skinning Acima de 4 Ossos por Vertice):
+// V=60.000 vertices/quadro; hardware base B=4 ossos/vertice.
+// Custo por vertice: c0=24 FLOP fixos + c1=36 FLOP por osso
+// (mat4xvec4 = 16 mult + 12 add = 28, acumulo ponderado = 8).
+// Baseline K=4: 60.000*(24+4*36) = 10.080.000 FLOP/quadro.
+// Acima de 4 ossos, split em passes p(K)=ceil(K/4) repete o vertex shader:
+// K=8 -> 60.000*2*168 = 20.160.000 FLOP (2x), 120.000 buscas de vertice.
+// GPU edge S=1.2 GFLOP/s: orcamento 60 fps = 20.000.000 FLOP/quadro.
+// Split K=8: 20.160.000 > 20.000.000 -> 59,5238 fps (abaixo de 60).
+// Mecanismo: passe unico com paleta em array uniforme:
+// FLOP(K) = 60.000*(24+36K); K=8 -> 18.720.000 FLOP -> 64,1026 fps.
+// Custo sobre K=4: 312/168 = 13/7 = 1,8571x (contra 2x do split);
+// ganho do passe unico sobre split: 14/13 = 1,0769x; K_max 4 -> 8 a 60 fps.
+
+fn passes_split(k: Inteiro) -> Inteiro {
+    retorne (k + 3) / 4;
+}
+
+fn flop_split(v: Inteiro, k: Inteiro) -> Inteiro {
+    retorne v * passes_split(k) * (24 + 4 * 36);
+}
+
+fn flop_single(v: Inteiro, k: Inteiro) -> Inteiro {
+    retorne v * (24 + k * 36);
+}
+
+fn principais() -> Unit {
+    let v = 60000;
+    let c0 = 24;
+    let c1 = 36;
+    let base_bones = 4;
+    let shader_flops = 1200000000.0;
+    let fps_alvo = 60.0;
+    let budget = 20000000;
+
+    // Custo por osso: mat4xvec4 + acumulo ponderado.
+    let mat_vec = 16 + 12;
+    let acumulo = 4 + 4;
+    afirmar(mat_vec == 28, "mat4xvec4 = 28 FLOP");
+    afirmar(acumulo == 8, "acumulo ponderado = 8 FLOP");
+    afirmar(mat_vec + acumulo == c1, "c1 = 36 FLOP por osso");
+    afirmar(c0 == 24, "c0 = 24 FLOP fixos por vertice");
+
+    let flop_base = v * (c0 + base_bones * c1);
+    let flop_s8 = flop_split(v, 8);
+    let flop_u8 = flop_single(v, 8);
+    afirmar(flop_base == 10080000, "baseline 10.080.000 FLOP/quadro");
+    afirmar(flop_s8 == 20160000, "split K=8 = 20.160.000 FLOP/quadro");
+    afirmar(flop_u8 == 18720000, "single K=8 = 18.720.000 FLOP/quadro");
+    afirmar(passes_split(4) == 1, "K=4 -> 1 passe");
+    afirmar(passes_split(5) == 2, "K=5 -> 2 passes");
+    afirmar(passes_split(8) == 2, "K=8 -> 2 passes");
+    afirmar(passes_split(9) == 3, "K=9 -> 3 passes");
+    afirmar(flop_split(v, 5) == flop_s8, "K=5..8 tem o mesmo custo no split (degrau)");
+
+    // Orcamento de 60 fps: S/60 = 20.000.000 FLOP por quadro.
+    afirmar(shader_flops / fps_alvo == f64(budget), "orcamento 20.000.000 FLOP/quadro");
+    afirmar(f64(flop_base) < shader_flops / fps_alvo, "baseline K=4 cabe em 60 fps");
+    afirmar(f64(flop_s8) > shader_flops / fps_alvo, "split K=8 excede orcamento de 60 fps");
+    afirmar(f64(flop_u8) < shader_flops / fps_alvo, "passe unico K=8 cabe em 60 fps");
+
+    // FPS sustentavel para cada modelo (S / FLOP por quadro).
+    let fps_base = shader_flops / f64(flop_base);
+    let fps_s8 = shader_flops / f64(flop_s8);
+    let fps_u8 = shader_flops / f64(flop_u8);
+    afirmar(fps_base > 119.0 && fps_base < 119.1, "fps baseline ~ 119,05");
+    afirmar(fps_s8 > 59.5 && fps_s8 < 59.6, "fps split K=8 ~ 59,52");
+    afirmar(fps_u8 > 64.1 && fps_u8 < 64.2, "fps single K=8 ~ 64,10");
+
+    // Varredura K=1..16: maior K que cabe em 20M FLOP/quadro.
+    mut kmax_split = 0;
+    mut kmax_single = 0;
+    mut soma_passes_split = 0;
+    mut soma_passes_single = 0;
+    mut k = 1;
+    enquanto k <= 16 {
+        let fs = flop_split(v, k);
+        let fu = flop_single(v, k);
+        se fs <= budget { kmax_split = k; }
+        se fu <= budget { kmax_single = k; }
+        soma_passes_split = soma_passes_split + passes_split(k);
+        soma_passes_single = soma_passes_single + 1;
+        k = k + 1;
+    }
+    afirmar(kmax_split == 4, "split suporta no maximo 4 ossos a 60 fps");
+    afirmar(kmax_single == 8, "passe unico suporta ate 8 ossos a 60 fps");
+    afirmar(soma_passes_split == 40, "soma de passes K=1..16 no split = 40");
+    afirmar(soma_passes_single == 16, "soma de passes K=1..16 no passe unico = 16");
+
+    // Vertices processados e bytes (stride 32 B: pos 12 + normal 12 + uv 8).
+    let stride = 32;
+    let verts_s8 = v * passes_split(8);
+    let verts_u8 = v;
+    let bytes_s8 = verts_s8 * stride;
+    let bytes_u8 = verts_u8 * stride;
+    afirmar(verts_s8 == 120000, "split K=8 busca 120.000 vertices");
+    afirmar(verts_u8 == 60000, "passe unico busca 60.000 vertices");
+    afirmar(bytes_s8 == 3840000, "split K=8 = 3.840.000 B/quadro");
+    afirmar(bytes_u8 == 1920000, "passe unico = 1.920.000 B/quadro");
+    afirmar(bytes_s8 == 2 * bytes_u8, "split remete o dobro de bytes");
+
+    // Razao de custo acima de 4 ossos e ganho do mecanismo.
+    let ratio_split = f64(flop_s8) / f64(flop_base);
+    let ratio_single = f64(flop_u8) / f64(flop_base);
+    let ganho_single = f64(flop_s8) / f64(flop_u8);
+    afirmar(ratio_split == 2.0, "split K=8 = 2x o baseline");
+    afirmar(ratio_single > 1.8571 && ratio_single < 1.8572, "passe unico K=8 = 13/7 do baseline");
+    afirmar(ganho_single > 1.0769 && ganho_single < 1.0770, "ganho single vs split = 14/13");
+    afirmar(ratio_split > ratio_single, "passe unico elimina o degrau de 2x");
+
+    imprimir("BITS", bits_f64(fps_base), bits_f64(fps_s8), bits_f64(fps_u8), bits_f64(ratio_split), bits_f64(ratio_single), bits_f64(ganho_single), bits_f64(f64(flop_base)), bits_f64(f64(flop_s8)), bits_f64(f64(flop_u8)), bits_f64(f64(bytes_s8)));
+    imprimir("SKIN", v, flop_base, flop_s8, flop_u8, kmax_split, kmax_single, soma_passes_split, soma_passes_single, bytes_s8, bytes_u8);
+    imprimir("AXIA-OK");
+}

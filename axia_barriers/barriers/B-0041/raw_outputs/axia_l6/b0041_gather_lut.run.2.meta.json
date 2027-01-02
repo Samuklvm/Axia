@@ -1,0 +1,37 @@
+{
+ "label": "B-0041:L6:run:b0041_gather_lut:2",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0041_l6_z3vj_oxv\\b0041_gather_lut.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0628,
+ "started_at": "2027-01-02T03:22:25.830566+00:00",
+ "finished_at": "2027-01-02T03:22:25.893367+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041\\raw_outputs\\axia_l6\\b0041_gather_lut.run.2.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041\\raw_outputs\\axia_l6\\b0041_gather_lut.run.2.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 5843263488,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4616752568008179712 4593671619917905920 4593601251173728256 4620693217682128896\nLUT 4096 4096 0 -4611686018427387904\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "25a27bfd746e8fe35c8dc0acf6a8fd3fecc436b1b19ea8f095d3271971c7420a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

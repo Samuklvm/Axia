@@ -1,0 +1,29 @@
+// B-0052 mecanismo: escalonador LPT move logic/submit/physics para workers e
+// reduz o quadro de 17.0 ms para 9.5 ms com 3 threads (limite de Amdahl 4.25x).
+fn max2(a: f64, b: f64) -> f64 {
+    se a >= b { retorne a; }
+    retorne b;
+}
+
+fn escala_lpt(w: Inteiro, a: f64, b: f64, c: f64) -> f64 {
+    se w <= 1 { retorne a + b + c; }
+    se w == 2 {
+        let menor = (a + b - max2(a, b));
+        let maior = max2(a, b);
+        retorne max2(maior, menor + c);
+    }
+    retorne max2(max2(a, b), c);
+}
+
+fn principais() -> Unit {
+    let serial = 3.0 + 0.5 + 0.5;
+    let t1 = serial + escala_lpt(1, 5.5, 4.0, 3.5);
+    let t2 = serial + escala_lpt(2, 5.5, 4.0, 3.5);
+    let t3 = serial + escala_lpt(3, 5.5, 4.0, 3.5);
+    let speedup = t1 / t3;
+    let amdahl = t1 / serial;
+    afirmar(t1 == 17.0 && t2 == 11.5 && t3 == 9.5, "quadros");
+    afirmar(speedup > 1.78 && speedup < 1.8, "ganho 1.789x");
+    imprimir("MECANISMO", bits_f64(t1), bits_f64(t2), bits_f64(t3), bits_f64(speedup), bits_f64(amdahl));
+    imprimir("B0052-MECANISMO-OK");
+}

@@ -1,0 +1,59 @@
+// B-0083 (Latencia de Saida de Estados APST em SSDs NVMe):
+// I/O de 4 KiB leva t_io=100 us em PS0; sair de PS4 custa L_exit=12 ms.
+// Sem lote (N=1): latencia=12.1 ms; imposto=L/(t_io+L)=0.9917355; 82.64 IOPS.
+// Lote de K I/Os por transicao: L(K)=t_io+L_exit/K. Ponto de equilibrio
+// L_exit/K=t_io => K*=L_exit/t_io=120; L(120)=200 us; imposto 50%;
+// ganho=12.1ms/0.2ms=60.5x; 5000 IOPS. K=119 ainda tem saida >50%.
+
+fn latencia_por_io(t_io: f64, l_exit: f64, lote: Inteiro) -> f64 {
+    retorne t_io + l_exit / f64(lote);
+}
+
+fn principais() -> Unit {
+    let t_io = 0.0001;
+    let l_exit = 0.012;
+
+    // Busca o menor lote K com saida de estado <= tempo de servico.
+    mut k = 1;
+    mut k_estrela = 0;
+    enquanto k <= 1000 && k_estrela == 0 {
+        let saida = l_exit / f64(k);
+        se saida <= t_io {
+            k_estrela = k;
+        }
+        k = k + 1;
+    }
+    afirmar(k_estrela == 120, "K* = L_exit/t_io = 120");
+    afirmar(l_exit / f64(k_estrela) == t_io, "K*=120 iguala saida ao servico");
+
+    let lat1 = latencia_por_io(t_io, l_exit, 1);
+    let lat120 = latencia_por_io(t_io, l_exit, k_estrela);
+    let lat119 = latencia_por_io(t_io, l_exit, 119);
+    afirmar(lat1 > 0.01209 && lat1 < 0.01211, "latencia sem lote ~ 12.1 ms");
+    afirmar(lat120 > 0.00019 && lat120 < 0.00021, "latencia com lote 120 ~ 200 us");
+    afirmar(lat119 > lat120, "lote 119 e mais lento");
+    let imposto1 = l_exit / lat1;
+    let imposto120 = (l_exit / f64(k_estrela)) / lat120;
+    afirmar(imposto1 > 0.99, "saida domina ~99.17% em N=1");
+    afirmar(imposto120 > 0.499 && imposto120 < 0.501, "saida ~ 50% em K*=120");
+    afirmar((l_exit / 119.0) / lat119 > 0.5, "K=119 ainda acima de 50%");
+    let ganho = lat1 / lat120;
+    afirmar(ganho > 60.49 && ganho < 60.51, "ganho ~ 60.5x com lote 120");
+    let iops1 = 1.0 / lat1;
+    let iops120 = 1.0 / lat120;
+    afirmar(iops120 > 4999.0 && iops120 < 5001.0, "lote 120 ~ 5000 IOPS");
+    afirmar(iops1 > 82.6 && iops1 < 82.7, "N=1 ~ 82.64 IOPS");
+
+    // Soma real de 120 I/Os do lote + uma saida de estado.
+    mut total_lote = 0.0;
+    para i em intervalo(0, 120) {
+        total_lote = total_lote + t_io;
+    }
+    total_lote = total_lote + l_exit;
+    let medio = total_lote / 120.0;
+    afirmar(medio > 0.00019 && medio < 0.00021, "media do lote ~ 200 us, coerente com a formula");
+    afirmar(total_lote > 0.0239 && total_lote < 0.0241, "lote total ~24 ms (12 ms de I/O + 12 ms de saida)");
+
+    imprimir("BITS", bits_f64(lat1), bits_f64(lat120), bits_f64(ganho), bits_f64(imposto1), bits_f64(imposto120), bits_f64(iops1), bits_f64(iops120), bits_f64(f64(k_estrela)));
+    imprimir("AXIA-OK");
+}

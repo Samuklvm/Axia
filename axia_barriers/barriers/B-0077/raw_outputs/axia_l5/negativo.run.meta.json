@@ -1,0 +1,37 @@
+{
+ "label": "B-0077:neg-run",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0077_uinssrxn\\negativo.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "ERROR",
+ "exit_code": 1,
+ "elapsed_s": 0.1032,
+ "started_at": "2027-01-02T04:04:08.642987+00:00",
+ "finished_at": "2027-01-02T04:04:08.746185+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0077\\raw_outputs\\axia_l5\\negativo.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0077\\raw_outputs\\axia_l5\\negativo.run.err.txt",
+ "max_child_rss_bytes": 2330624,
+ "min_system_available_bytes": 1654669312,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "",
+ "stderr_tail": "Axia: controle negativo: invariante violada",
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stderr_sha256": "9c78cfe249f5085c60641ac3f717d80f25e2870ec3926671e6098e5fb060b4b9"
+}

@@ -1,0 +1,48 @@
+{
+ "schema": "axia.barriers.manifest.v1",
+ "id": "B-0805",
+ "title": "Paradoxo de Levinthal, Enovelamento de Proteínas e Predição de Pseudoknots de RNA",
+ "layers": {
+  "L2_symbolic": {
+   "script": "verify_symbolic.py",
+   "marker": "L2_PASS",
+   "timeout": 180,
+   "heavy": false
+  },
+  "L3_numeric": {
+   "script": "verify_numeric.py",
+   "marker": "L3_PASS",
+   "timeout": 120,
+   "heavy": false
+  },
+  "L4_adversarial": {
+   "script": "verify_adversarial.py",
+   "marker": "L4_PASS",
+   "timeout": 240,
+   "heavy": false
+  },
+  "L5_axia": {
+   "script": "verify_axia.py",
+   "marker": "L5_PASS",
+   "timeout": 180,
+   "heavy": false,
+   "axia_sources": [
+    "axia/testes/b0805_paradoxo_levinthal_enovelamento.ax"
+   ]
+  },
+  "L6_benchmark": {
+   "script": "benchmark_axia.py",
+   "marker": "L6_PASS",
+   "timeout": 180,
+   "heavy": false,
+   "classification": "A"
+  },
+  "L7_regression": {
+   "script": "verify_regression.py",
+   "marker": "L7_PASS",
+   "timeout": 600,
+   "heavy": false
+  }
+ },
+ "classification": "VERIFIED_BROKEN"
+}

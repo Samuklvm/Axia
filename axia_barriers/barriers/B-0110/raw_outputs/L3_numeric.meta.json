@@ -1,0 +1,40 @@
+{
+ "label": "B-0110:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0110\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0110",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4827,
+ "started_at": "2027-01-02T04:19:37.892981+00:00",
+ "finished_at": "2027-01-02T04:19:39.375663+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0110\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0110\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62132224,
+ "min_system_available_bytes": 1923964928,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 19, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"max FP16 = 65504\", \"method_a\": \"65504.0\", \"method_b\": \"65504.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"u = 1/2048\", \"method_a\": \"0.00048828125\", \"method_b\": \"0.00048828125\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"passo em 4096 = 4\", \"method_a\": \"4.0\", \"method_b\": \"4.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"passo em 10000 = 8\", \"method_a\": \"8.0\", \"method_b\": \"8.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"passo local em 0,25 = 1/4096\", \"method_a\": \"0.000244140625\", \"method_b\": \"0.000244140625\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"razao 4096/0,25 = 16384\", \"method_a\": \"16384.0\", \"method_b\": \"16384.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"razao 10000/0,25 = 32768\", \"method_a\": \"32768.0\", \"method_b\": \"32768.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"erro maximo 4096 = 2\", \"method_a\": \"2.0\", \"method_b\": \"2.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"erro maximo local = 1/8192\", \"method_a\": \"0.0001220703125\", \"method_b\": \"0.0001220703125\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"256^2 = 65536\", \"method_a\": \"65536.0\", \"method_b\": \"65536.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"255,875^2 = 65472,015625\", \"method_a\": \"65472.015625\", \"method_b\": \"65472.015625\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"0.00048828125\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo u = 1/2048\", \"lo\": \"0.00048828125\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.00048828125\", \"tol\": \"1e-50\", \"width\": \"0.0\"}, {\"hi\": \"65504.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo max FP16 = 2047*32\", \"lo\": \"65504.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"65504.0\", \"tol\": \"1e-50\", \"width\": \"0.0\"}, {\"hi\": \"0.000244140625\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo passo local = 1/4096\", \"lo\": \"0.000244140625\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.000244140625\", \"tol\": \"1e-50\", \"width\": \"0.0\"}, {\"hi\": \"16384.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo razao 4096 = 16384\", \"lo\": \"16384.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"16384.0\", \"tol\": \"1e-50\", \"width\": \"0.0\"}, {\"hi\": \"65472.015625\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo 255,875^2 = 4190209/64\", \"lo\": \"65472.015625\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"65472.015625\", \"tol\": \"1e-50\", \"width\": \"0.0\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"255,875^2 via Fraction vs mpmath\", \"method_a\": \"65472.015625\", \"method_b\": \"65472.015625\", \"passed\": true, \"tol\": \"1e-95\"}, {\"kind\": \"inequalities\", \"label\": \"255,875^2=65472,015625 <= 65504 < 65536=256^2; razao 16384\", \"passed\": true}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia B-0110 conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"erro_4096\": \"0.0\", \"erro_local\": \"0.0\", \"max_fp16\": \"0.0\", \"passo_1\": \"0.0\", \"passo_10000\": \"0.0\", \"passo_4096\": \"0.0\", \"passo_local\": \"0.0\", \"q255\": \"0.0\", \"q256\": \"0.0\", \"razao_10000\": \"0.0\", \"razao_4096\": \"0.0\", \"u\": \"0.0\"}}], \"suite\": \"B-0110:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "676a22a51b22d5af2220a6f2a85fe08d1b95b73926d71a2921b6d38f11556396",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

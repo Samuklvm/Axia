@@ -1,0 +1,85 @@
+// B-0071 (Fragmentacao de Buffers de Ativacao sob Comprimentos Dinamicos):
+// 256 requisicoes dinamicas por passo, comprimento L_i = 1+((73*i+19) mod 512)
+// tokens, 32 B por token (hidden=8 f32). Soma util = 2.076.672 B.
+// Baseline buddy/potencia-de-2: cada requisicao arredonda para 2^ceil(log2 s)
+// => 2.798.944 B alocados (utilizacao 74,19%, desperdicio 722.272 B).
+// Mecanismo Axia: arena paginada de 64 KiB com empacotamento next-fit e reset
+// por passo => 34 paginas = 2.228.224 B (utilizacao 93,20%, desperdicio 151.552 B,
+// 4,766x menos desperdicio; 1,256x menos memoria; paginas nunca acumulam buracos).
+
+fn comprimento(i: Inteiro) -> Inteiro {
+    retorne 1 + ((i * 73 + 19) % 512);
+}
+
+fn principais() -> Unit {
+    let n = 256;
+    let bytes_token = 32;
+    let page = 65536;
+
+    // Baseline: arredondamento para potencia de dois.
+    mut util = 0;
+    mut base = 0;
+    mut maior_req = 0;
+    mut i = 0;
+    enquanto i < n {
+        let s = comprimento(i) * bytes_token;
+        util = util + s;
+        se s > maior_req { maior_req = s; }
+        mut p = 1;
+        enquanto p < s { p = p * 2; }
+        base = base + p;
+        i = i + 1;
+    }
+    afirmar(util == 2076672, "soma util = 2.076.672 B");
+    afirmar(base == 2798944, "baseline potencia-de-2 = 2.798.944 B");
+    afirmar(maior_req == 16384, "maior requisicao = 16 KiB (cabe na pagina)");
+    afirmar(base > util, "baseline desperdica memoria");
+
+    // Mecanismo Axia: arena paginada de 64 KiB, next-fit, reset por passo.
+    mut paginas = 0;
+    mut usado = 0;
+    mut soma_verif = 0;
+    i = 0;
+    enquanto i < n {
+        let s = comprimento(i) * bytes_token;
+        soma_verif = soma_verif + s;
+        se usado == 0 || usado + s > page {
+            paginas = paginas + 1;
+            usado = s;
+        } senao {
+            usado = usado + s;
+        }
+        afirmar(usado <= page, "pagina nunca transborda");
+        i = i + 1;
+    }
+    afirmar(soma_verif == util, "varredura confere soma util");
+    afirmar(paginas == 34, "34 paginas de 64 KiB");
+    let axia = paginas * page;
+    afirmar(axia == 2228224, "arena = 2.228.224 B");
+    afirmar(usado > 0 && usado <= page, "ultima pagina valida");
+
+    let util_base = f64(util) / f64(base);
+    let util_axia = f64(util) / f64(axia);
+    let ganho = f64(base) / f64(axia);
+    let lixo_base = base - util;
+    let lixo_axia = axia - util;
+    afirmar(lixo_base == 722272, "desperdicio baseline = 722.272 B");
+    afirmar(lixo_axia == 151552, "desperdicio Axia = 151.552 B");
+    let razao_lixo = f64(lixo_base) / f64(lixo_axia);
+    afirmar(util_base > 0.74 && util_base < 0.75, "utilizacao baseline 74,19%");
+    afirmar(util_axia > 0.93 && util_axia < 0.94, "utilizacao Axia 93,20%");
+    afirmar(ganho > 1.25 && ganho < 1.26, "ganho de memoria 1,256x");
+    afirmar(razao_lixo > 4.76 && razao_lixo < 4.77, "4,766x menos desperdicio");
+
+    // Reset por passo: 4 passos identicos nao acumulam fragmentacao.
+    let passos = 4;
+    let total_base = passos * base;
+    let total_axia = passos * paginas * page;
+    afirmar(total_base == 11195776, "4 passos baseline = 11.195.776 B");
+    afirmar(total_axia == 8912896, "4 passos Axia = 8.912.896 B");
+    afirmar(total_axia < total_base, "arena resetada vence em multiplos passos");
+
+    imprimir("BITS", bits_f64(f64(util)), bits_f64(f64(base)), bits_f64(f64(axia)), bits_f64(util_base), bits_f64(util_axia), bits_f64(ganho), bits_f64(razao_lixo), bits_f64(f64(lixo_axia)));
+    imprimir("FRAG", n, paginas, maior_req, lixo_base, lixo_axia, passos);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,37 @@
+{
+ "label": "B-0112:L6:run:b0112_island_sleep:2",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0112_l6_mgzigv1k\\b0112_island_sleep.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0699,
+ "started_at": "2027-01-02T04:21:45.286167+00:00",
+ "finished_at": "2027-01-02T04:21:45.356148+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0112\\raw_outputs\\axia_l6\\b0112_island_sleep.run.2.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0112\\raw_outputs\\axia_l6\\b0112_island_sleep.run.2.err.txt",
+ "max_child_rss_bytes": 2240512,
+ "min_system_available_bytes": 1782026240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4652218415073722368 4693524867906011136 4679354362047234048 4621336589057467538 4625196817309499392 4651655465120301056 4634204016564240384\nILHAS 64 16 60 30 600\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "443da8dcdeaf31f53074ec3b2363ef9a16c862008e4032d81f1f6ad25385e241",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

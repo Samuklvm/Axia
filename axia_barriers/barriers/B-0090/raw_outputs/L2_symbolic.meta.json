@@ -1,0 +1,40 @@
+{
+ "label": "B-0090:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.5383,
+ "started_at": "2027-01-02T04:10:09.745119+00:00",
+ "finished_at": "2027-01-02T04:10:11.283367+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86278144,
+ "min_system_available_bytes": 2002862080,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 17, \"records\": [{\"expr\": \"(C*R*h + 1000*S)/(K**2*R)\", \"kind\": \"sympy_positive\", \"label\": \"d(T0/K)/dK = -T0/K^2 < 0 (mais chunks, menor tarefa)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"derivada exata negativa\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"parse = 80 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"hidratacao = 120 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"total = 200 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"12 quadros de 60 fps bloqueados\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"chunk K=20 = 10 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"20/3\", \"kind\": \"sympy_ge_zero\", \"label\": \"chunk de 10 ms cabe em 16,6667 ms\", \"passed\": true}, {\"expr\": \"50/33\", \"kind\": \"sympy_positive\", \"label\": \"11 chunks nao bastam: 18,18 ms > 16,67 ms\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"11 chunks = 200/11 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"12 chunks = 16,6667 ms == orcamento\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lazy f=1/5: 80 + 24 = 104 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho TTI = 25/13\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"96 ms diferidos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 50K >= 600 e K>=1 => K >= 12 chunks\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 11 chunks falham, 12 chunks atingem o orcamento\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 200/104 = 25/13\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0090:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f9dc7155616a743d30956d4cf11358498d8701a52c30874ddcc65c8e26735047",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

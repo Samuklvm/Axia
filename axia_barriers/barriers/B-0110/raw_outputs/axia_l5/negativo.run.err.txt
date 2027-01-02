@@ -1,0 +1,1 @@
+Axia: detalhe de 0,25 m deveria sobreviver em coordenadas de mundo a 4096 m

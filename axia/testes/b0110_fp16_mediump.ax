@@ -1,0 +1,108 @@
+// B-0110 (Instabilidade de Precisao mediump (FP16) em Shaders Moveis):
+// Binary16: 1 sinal, 5 expoentes (bias 15), 10 bits de mantissa.
+// Passo em [1,2) = 2^-10 = 0.0009765625; erro de arredondamento unitario
+// u = 2^-11 = 0.00048828125. Maior finito = 65504.
+// Coordenadas de mundo grandes: passo = 2^(floor(log2 x) - 10).
+// Em 4096 (2^12): passo = 4 m -> um detalhe de 0,25 m colapsa (4096,25 -> 4096).
+// Em 10000: passo = 8 m -> 10000,25 e 10001 colapsam em 10000.
+// Renderizacao relativa a camera: subtrai a camera (base 4096) -> local 0..0,25;
+// passo em 0,25 = 2^-12 = 0,000244140625 m; razao 4 / 2^-12 = 16384x.
+// Erro absoluto maximo: u*4096 = 2,0 m contra u*0,25 = 0,0001220703125 m.
+// Overflow: 256^2 = 65536 > 65504 (infinito); 255,875^2 = 65472,015625 cabe.
+
+fn passo_fp16(x: f64) -> f64 {
+    mut p = 1.0 / 1024.0;
+    enquanto p * 1024.0 > x {
+        p = p * 0.5;
+    }
+    enquanto p * 2048.0 <= x {
+        p = p * 2.0;
+    }
+    retorne p;
+}
+
+fn quantiza(x: f64, passo: f64) -> f64 {
+    retorne passo * f64(inteiro(x / passo + 0.5));
+}
+
+fn principais() -> Unit {
+    let max_fp16 = 65504.0;
+    let passo_1 = passo_fp16(1.0);
+    let u = passo_1 * 0.5;
+    afirmar(passo_1 == 0.0009765625, "passo em [1,2) = 2^-10");
+    afirmar(u == 0.00048828125, "u = 2^-11 = 0.00048828125");
+
+    // Overflow e maior raiz quadrada finita representavel em FP16.
+    let q256 = 256.0 * 256.0;
+    let q255 = 255.875 * 255.875;
+    afirmar(q256 == 65536.0, "256^2 = 65536");
+    afirmar(q256 > max_fp16, "256^2 estoura FP16 (infinito)");
+    afirmar(q255 == 65472.015625, "255,875^2 = 65472,015625 exato");
+    afirmar(q255 <= max_fp16, "255,875^2 ainda finito");
+    afirmar(255.9375 * 255.9375 > max_fp16, "255,9375 ja estoura (nao representavel)");
+
+    // Base 4096: passo 4 m; base 10000: passo 8 m.
+    let passo_4096 = passo_fp16(4096.0);
+    let passo_10000 = passo_fp16(10000.0);
+    afirmar(passo_4096 == 4.0, "passo em 4096 = 4 m");
+    afirmar(passo_10000 == 8.0, "passo em 10000 = 8 m");
+
+    // Colapso em mundo: detalhe de 0,25 m em 4096,25 vira 4096.
+    let q_base = quantiza(4096.0, passo_4096);
+    let q_detalhe = quantiza(4096.25, passo_4096);
+    afirmar(q_base == 4096.0, "4096 quantiza em 4096");
+    afirmar(q_detalhe == 4096.0, "4096,25 colapsa em 4096 (passo 4 m)");
+    afirmar(q_base == q_detalhe, "detalhe de 0,25 m perdido em mundo");
+
+    // Colapso em 10000: 10000,25 e 10001 caem em 10000.
+    let q10 = quantiza(10000.0, passo_10000);
+    let q10b = quantiza(10001.0, passo_10000);
+    afirmar(q10 == 10000.0, "10000 quantiza em 10000");
+    afirmar(q10b == 10000.0, "10001 colapsa em 10000 (passo 8 m)");
+
+    // Relativo a camera: local 0..0,25 tem passo 2^-12 e nao colapsa.
+    let passo_local = passo_fp16(0.25);
+    afirmar(passo_local == 0.000244140625, "passo local em 0,25 = 2^-12");
+    let q_local_0 = quantiza(0.0, passo_local);
+    let q_local_1 = quantiza(0.25, passo_local);
+    afirmar(q_local_0 == 0.0 && q_local_1 == 0.25, "local preserva 0 e 0,25");
+    afirmar(q_local_0 != q_local_1, "detalhe sobrevive em espaco de camera");
+
+    let razao_4096 = passo_4096 / passo_local;
+    let razao_10000 = passo_10000 / passo_local;
+    afirmar(razao_4096 == 16384.0, "razao de passos 4 / 2^-12 = 16384x");
+    afirmar(razao_10000 == 32768.0, "razao em 10000 = 32768x");
+
+    // Erro absoluto maximo: u*x.
+    let erro_4096 = u * 4096.0;
+    let erro_local = u * 0.25;
+    afirmar(erro_4096 == 2.0, "erro maximo em 4096 = 2 m");
+    afirmar(erro_local == 0.0001220703125, "erro maximo local = 2^-13 m");
+    afirmar(erro_4096 / erro_local == 16384.0, "erro 16384x menor em camera-relative");
+
+    // Varredura de bases: mundo colapsa em todas; local nunca colapsa.
+    let bases = [1024.0, 2048.0, 4096.0, 8192.0, 10000.0, 16384.0];
+    mut colapsos_mundo = 0;
+    mut colapsos_local = 0;
+    mut soma_passos = 0.0;
+    para k em intervalo(0, lista_tamanho(bases)) {
+        let base = lista_obter(bases, k);
+        let p = passo_fp16(base);
+        let pw = quantiza(base, p);
+        let pd = quantiza(base + 0.25, p);
+        se pw == pd { colapsos_mundo = colapsos_mundo + 1; }
+        // Camera-relative: base removida -> deslocamento local 0,25.
+        let pl = passo_fp16(0.25);
+        let l0 = quantiza(0.0, pl);
+        let l1 = quantiza(0.25, pl);
+        se l0 == l1 { colapsos_local = colapsos_local + 1; }
+        soma_passos = soma_passos + p;
+    }
+    afirmar(colapsos_mundo == 6, "mundo colapsa em 6 de 6 bases");
+    afirmar(colapsos_local == 0, "camera-relative nunca colapsa");
+    afirmar(soma_passos == 39.0, "soma dos passos 1+2+4+8+8+16 = 39");
+
+    imprimir("BITS", bits_f64(max_fp16), bits_f64(u), bits_f64(passo_4096), bits_f64(passo_10000), bits_f64(passo_local), bits_f64(razao_4096), bits_f64(razao_10000), bits_f64(erro_4096), bits_f64(erro_local), bits_f64(q256), bits_f64(q255), bits_f64(passo_1));
+    imprimir("FP16", lista_tamanho(bases), colapsos_mundo, colapsos_local, inteiro(razao_4096), inteiro(razao_10000), inteiro(max_fp16));
+    imprimir("AXIA-OK");
+}

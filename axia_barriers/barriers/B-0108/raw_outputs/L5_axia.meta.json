@@ -1,0 +1,40 @@
+{
+ "label": "B-0108:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0401,
+ "started_at": "2027-01-02T04:19:39.438917+00:00",
+ "finished_at": "2027-01-02T04:19:41.479033+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 79360000,
+ "min_system_available_bytes": 1914949632,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"2de84a1fdbc3faba3c02bac4a1f0266b1c6ab964804c2a271251c59346939d93\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/b0108_occlusion_sync.ax compilou e retornou AXIA-OK com bits, Q_max=6 e varredura fixos\", \"passed\": true, \"source\": \"axia/testes/b0108_occlusion_sync.ax\", \"source_sha256\": \"4d7382f5fd34db2b2590630608a6185d15efa4867c6c880fcc085487fae4f4a4\", \"stdout_lines\": [\"BITS 4627448617123184640 4621256167635550208 4631060879324304725 4637519166289943666 4613187218303178069 4603804719079489536 4600427019358961664 4619942617744233812 4625384467293973163 4624633867356078080\", \"OCLUSION 12 6 6 0 9 15 24\", \"AXIA-OK\"]}, {\"binary_sha256\": \"4e1f8b94d45491d9bbf3564fb089cb1bf54125995ad91a339113b9ede3e27227\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax: varredura Q=0..64 confirma Q_max sincrono=6, 58 estouros e 0 no modelo assincrono\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0108/src/mecanismo.ax\", \"source_sha256\": \"3a9ecbe04fd2b216aedf74196c06fc861d06da5ae258f2fa02127fd03e77019c\", \"stdout_lines\": [\"MECANISMO 4627448617123184640 4631060879324304725 4637519166289943666 4613187218303178069 4600427019358961664 6 58 0\", \"B0108-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"afirmar que 24 ms sincronos cabem no orcamento de 16,67 ms e rejeitada\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0108:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cb3c8841a2f8f19dedfc668141aff7418d9427cf269f01ac4632b549fbdcf430",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

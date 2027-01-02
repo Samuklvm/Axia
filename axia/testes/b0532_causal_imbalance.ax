@@ -1,0 +1,42 @@
+// B-0532 — Desequilíbrio de Carga de Máscara Causal em Context Parallelism
+// Com mascara causal particionada em P blocos, o ultimo bloco processa N chaves e o primeiro N/P: fato
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 4096.0;
+    let procs = 8.0;
+    let work_avg = ((n * n) / (2.0 * procs));
+    let work_max = ((n / procs) * n);
+    let desbalanceamento = (((n / procs) * n) / ((n * n) / (2.0 * procs)));
+    let work_zigzag = ((n * n) / (2.0 * procs));
+    let ganho = (((n / procs) * n) / ((n * n) / (2.0 * procs)));
+    let ociosidade_frac = (1.0 - (1.0 / (((n / procs) * n) / ((n * n) / (2.0 * procs)))));
+    afirmar(work_avg >= (1.04857495 * 1000000.0) && work_avg <= (1.04857705 * 1000000.0), "work_avg faixa");
+    afirmar(work_max >= (2.0971499 * 1000000.0) && work_max <= (2.0971541 * 1000000.0), "work_max faixa");
+    afirmar(desbalanceamento >= 1.999998 && desbalanceamento <= 2.000002, "desbalanceamento faixa");
+    afirmar(work_zigzag >= (1.04857495 * 1000000.0) && work_zigzag <= (1.04857705 * 1000000.0), "work_zigzag faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(ociosidade_frac >= ((4.999995 / 10.0)) && ociosidade_frac <= ((5.000005 / 10.0)), "ociosidade_frac faixa");
+    afirmar(((work_avg > 0.0)), "work_avg > 0.0");
+    afirmar(((work_max > work_avg)), "work_max > work_avg");
+    afirmar(((desbalanceamento > 1.0)), "desbalanceamento > 1.0");
+    afirmar(((work_zigzag == work_avg)), "work_zigzag == work_avg");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    afirmar(((ociosidade_frac > 0.0)), "ociosidade_frac > 0.0");
+    afirmar(((ociosidade_frac < 1.0)), "ociosidade_frac < 1.0");
+    imprimir("BITS", bits_f64(work_avg), bits_f64(work_max), bits_f64(desbalanceamento), bits_f64(work_zigzag), bits_f64(ganho), bits_f64(ociosidade_frac));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,40 @@
+// B-0088 mecanismo: backdrop estatico cacheado por K=30 quadros.
+// Por ciclo: 30 composicoes de 1 tap + 1 refresh de blur com 98 taps = 128 taps/pixel.
+// Baseline sem cache: 30 * 98 = 2940 taps/pixel. Ganho = 2940/128 = 22,96875x.
+
+fn principais() -> Unit {
+    let w = 1920;
+    let h = 1080;
+    let px = w * h;
+    let fill = 8000000000.0;
+    let taps_blur = 98;
+    let k_cache = 30;
+
+    mut ops_cache = 0;
+    para q em intervalo(0, k_cache) {
+        ops_cache = ops_cache + px;
+    }
+    ops_cache = ops_cache + px * taps_blur;
+    afirmar(ops_cache == px * 128, "ciclo cacheado = 128 taps/pixel");
+
+    mut ops_naive = 0;
+    para q em intervalo(0, k_cache) {
+        ops_naive = ops_naive + px * taps_blur;
+    }
+    afirmar(ops_naive == px * 2940, "baseline = 2940 taps/pixel por ciclo");
+
+    let gain = f64(ops_naive) / f64(ops_cache);
+    afirmar(gain == 22.96875, "ganho exato 22,96875x");
+
+    let t_blur_ms = f64(px * taps_blur) / fill * 1000.0;
+    let t_amort_ms = f64(ops_cache) / 30.0 / fill * 1000.0;
+    let budget_ms = 1000.0 / 60.0;
+    afirmar(t_blur_ms > budget_ms, "baseline r=24 estoura 60 fps");
+    afirmar(t_amort_ms <= budget_ms, "cache amortizado cabe em 60 fps");
+    afirmar(bits_f64(t_blur_ms) == 4627843132450542295, "bits t_blur_ms");
+    afirmar(bits_f64(gain) == 4627158346053451776, "bits ganho");
+    afirmar(bits_f64(t_amort_ms) == 4607659440072548491, "bits t_amort_ms");
+
+    imprimir("MECANISMO", bits_f64(t_blur_ms), bits_f64(t_amort_ms), bits_f64(gain), ops_naive, ops_cache);
+    imprimir("B0088-MECANISMO-OK");
+}

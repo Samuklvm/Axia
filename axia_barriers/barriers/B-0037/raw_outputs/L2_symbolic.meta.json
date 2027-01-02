@@ -1,0 +1,40 @@
+{
+ "label": "B-0037:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0037\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0037",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9099,
+ "started_at": "2027-01-02T03:16:15.663953+00:00",
+ "finished_at": "2027-01-02T03:16:16.573799+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0037\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0037\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87851008,
+ "min_system_available_bytes": 5801472000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 29, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"S_l = S/L\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"u = S_l/R + o = S/(LR) + o\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_cold = L*u = S/R + L*o\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_cold = T_io + L*o\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"G = T_cold/T_first = L/k independente de S,R,o\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_first = k*u\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_cold - T_first = (L-k)u\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1\", \"kind\": \"sympy_positive\", \"label\": \"du/do = 1 > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"du/dR = -S_l/R^2 < 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"S/R**2\", \"kind\": \"sympy_positive\", \"label\": \"dT_cold/dR = -S/R^2 < 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"dT_cold/dL = o > 0 (mais camadas, mais overhead)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dT_cold/do = L > 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dT_cold/dS = 1/R\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"L*o\", \"kind\": \"sympy_positive\", \"label\": \"T_cold > T_io = S/R (piso fisico)\", \"passed\": true}, {\"expr\": \"delta*(R*o*(delta + k) + S)/(R*(delta + k))\", \"kind\": \"sympy_positive\", \"label\": \"T_first < T_cold para L = k + delta\", \"passed\": true}, {\"expr\": \"delta/k\", \"kind\": \"sympy_ge_zero\", \"label\": \"G = L/k >= 1 para L = k + delta\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"S_l = 234881024 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_io = 15.032385536 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"u = 0.481762048 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_cold = 15.416385536 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_first = 0.963524096 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"G = 16x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overhead total 0.384 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"15.416385536 = 15.032385536 + 0.384\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_first = 2 unidades (embedding + camada 0)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T_cold = L*u = S/R + L*o\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: k < L e u > 0 => T_first < T_cold\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: piso S/R <= S/R + L*o = T_cold\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: G = (L*u)/(k*u) = L/k\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0037:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d08db6a41808f1bd32f4de5e88a0d7f2628d6363ee1d94e28f57e0c60016a761",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

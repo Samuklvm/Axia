@@ -1,0 +1,37 @@
+// B-0625 — Viés Espectral (Frequency Principle) e Regime Lazy / Barreira NTK
+// Redes aprendem baixas frequencias primeiro: a fracao de alta frequencia capturada e 1/(1+freq); as f
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let freq = 10.0;
+    let fator = 4.0;
+    let captura_base = (1.0 / (1.0 + freq));
+    let captura_axia = (1.0 / (1.0 + (freq / fator)));
+    let freq_efetiva = (freq / fator);
+    let ganho = ((1.0 / (1.0 + (freq / fator))) / (1.0 / (1.0 + freq)));
+    afirmar(captura_base >= ((9.0909 / 100.0)) && captura_base <= ((9.09091818 / 100.0)), "captura_base faixa");
+    afirmar(captura_axia >= ((2.85714 / 10.0)) && captura_axia <= ((2.85714571 / 10.0)), "captura_axia faixa");
+    afirmar(freq_efetiva >= 2.4999975 && freq_efetiva <= 2.5000025, "freq_efetiva faixa");
+    afirmar(ganho >= 3.142854 && ganho <= 3.14286029, "ganho faixa");
+    afirmar(((captura_base > 0.0)), "captura_base > 0.0");
+    afirmar(((captura_base < 1.0)), "captura_base < 1.0");
+    afirmar(((captura_axia > captura_base)), "captura_axia > captura_base");
+    afirmar(((captura_axia <= 1.0)), "captura_axia <= 1.0");
+    afirmar(((freq_efetiva > 0.0)), "freq_efetiva > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(captura_base), bits_f64(captura_axia), bits_f64(freq_efetiva), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

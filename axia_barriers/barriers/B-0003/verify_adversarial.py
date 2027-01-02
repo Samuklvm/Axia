@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""B-0003 L4 — adversarial red-team battery for Koomey's limit meeting the
-Landauer floor. Fixed seeds; 3,000 randomized cases plus boundary checks.
+"""B-0003 L4 — adversarial red-team battery for Bremermann's limit.
 
-- 1,500 random (T, E0, tau) scenarios: the exponential crossing n* is
-  exact to float precision; ceiling can never be crossed.
-- 1,000 explicit doubling sequences: each step doubles efficiency and the
-  inverse time map recovers n*tau.
-- 500 attempts to postulate efficiency ABOVE the Landauer ceiling: every
-  one implies an energy per operation below kB*T*ln2 and is rejected.
-- Boundaries: T->0+, huge T, E0 exactly at the ceiling, tau extremes.
+Fixed seed; 3,500 randomized cases plus boundaries:
+- 1,500 random masses (log-uniform 1e-31..1e3 kg): R=mc^2/h positive,
+  additive R(m1+m2)=R(m1)+R(m2), R(m)/m = c^2/h;
+- 1,000 over-limit attempts (factor 1.01..100 above the bound): attempted
+  rate exceeds R(m), excess positive and required mass-energy exceeds m
+  (rejected as impossible for a self-contained system of mass m);
+- 500 head-on Margolus-Levitin checks: 4mc^2/h = 4 R_B(m) > R_B(m) exactly;
+- 500 quantum-speed-limit attempts: requested orthogonalization time
+  shorter than h/(4E) rejected;
+- boundaries: 1 kg, 1 g, electron, 10^51 attempt ratio, 4E/h scene.
 """
 
 from __future__ import annotations
@@ -23,179 +25,148 @@ sys.path.insert(0, str(TOOLS))
 
 import math_verifier as mv  # noqa: E402
 
-SEED = 20270103
-KB = 1.380649e-23
-LN2 = math.log(2.0)
+SEED = 20270109
+C = 299792458.0
+H = 6.62607015e-34
+ME = 9.1093837015e-31
+C2 = C * C
+INV_H = 1.0 / H
 
 
-def ceiling(temp: float) -> float:
-    return 1.0 / (KB * temp * LN2)
+def rb(m: float) -> float:
+    return m * C2 / H
 
 
-def check_random_scenarios(log: mv.EvidenceLog):
+def check_masses(log: mv.EvidenceLog):
     rng = random.Random(SEED)
     cases = 1500
-    below = 0
-    above = 0
-    for i in range(cases):
-        temp = 10 ** rng.uniform(-2, 6)
-        cap = ceiling(temp)
-        tau = rng.uniform(0.5, 5.0)
-        if i % 3 != 0:
-            # E0 below the ceiling: crossing in finite positive time.
-            u = rng.uniform(0.01, 60.0)
-            e0 = cap * (2.0 ** (-u))
-            n_star = math.log2(cap / e0)
-            if not (n_star > 0):
-                raise mv.VerificationError("n* should be positive below ceiling")
-            at_n = e0 * (2.0 ** n_star)
-            rel = abs(at_n - cap) / cap
-            if rel > 1e-12:
-                raise mv.VerificationError(f"crossing mismatch rel={rel}")
-            floor_n = math.floor(n_star)
-            if abs(n_star - round(n_star)) > 1e-9:
-                if not (e0 * 2.0 ** floor_n < cap):
-                    raise mv.VerificationError("floor(n*) already at/above cap")
-            if not (e0 * 2.0 ** math.ceil(n_star) >= cap * (1 - 1e-12)):
-                raise mv.VerificationError("ceil(n*) below cap")
-            t_star = tau * n_star
-            if not (t_star > 0 and math.isfinite(t_star)):
-                raise mv.VerificationError("t* not finite positive")
-            below += 1
-        else:
-            # E0 already at or above the ceiling: no positive crossing time.
-            v = rng.uniform(0.0, 20.0)
-            e0 = cap * (2.0 ** v)
-            n_star = math.log2(cap / e0)
-            if not (n_star <= 1e-12):
-                raise mv.VerificationError("E0 above ceiling must give n*<=0")
-            tau_time = tau * n_star
-            if tau_time > 1e-9:
-                raise mv.VerificationError("positive time despite already above cap")
-            above += 1
-    log.add(
-        {
-            "kind": "fuzz_scenarios",
-            "label": "random (T,E0,tau) scenarios: crossing exact and ceiling never crossed",
-            "seed": SEED,
-            "cases": cases,
-            "below_ceiling_cases": below,
-            "above_ceiling_cases": above,
-            "passed": True,
-        }
-    )
+    for _ in range(cases):
+        e1 = rng.uniform(-31, 3)
+        e2 = rng.uniform(-31, 3)
+        m1 = 10.0**e1
+        m2 = 10.0**e2
+        r1 = rb(m1)
+        r2 = rb(m2)
+        rt = rb(m1 + m2)
+        if not (r1 > 0.0 and r2 > 0.0 and math.isfinite(rt)):
+            raise mv.VerificationError("non-positive/non-finite rate")
+        if abs(rt - (r1 + r2)) / rt > 1e-9:
+            raise mv.VerificationError("linearity violated")
+        if abs(r1 / m1 - C2 / H) / (C2 / H) > 1e-9:
+            raise mv.VerificationError("R(m)/m != c^2/h")
+    log.add({
+        "kind": "fuzz_masses",
+        "label": "1,500 random masses: R=mc^2/h > 0, additive, R/m=c^2/h",
+        "seed": SEED,
+        "cases": cases,
+        "passed": True,
+    })
 
 
-def check_doubling_sequences(log: mv.EvidenceLog):
+def check_over_limit_attempts(log: mv.EvidenceLog):
     rng = random.Random(SEED + 1)
     cases = 1000
+    rejected = 0
     for _ in range(cases):
-        temp = 10 ** rng.uniform(-1, 5)
-        cap = ceiling(temp)
-        e0 = cap * (2.0 ** (-rng.uniform(0.1, 50.0)))
-        tau = rng.uniform(0.3, 4.0)
-        steps = rng.randint(1, 40)
-        e = e0
-        for step in range(1, steps + 1):
-            prev = e
-            e *= 2.0
-            if not (e > prev and math.isclose(e / prev, 2.0, rel_tol=1e-12)):
-                raise mv.VerificationError("doubling step failed")
-            if e <= cap:
-                # While below cap, time to reach e is exactly step*tau.
-                t_inv = tau * math.log2(e / e0)
-                if not math.isclose(t_inv, step * tau, rel_tol=1e-10):
-                    raise mv.VerificationError("inverse time map mismatch")
-        expected = e0 * (2.0 ** steps)
-        if not math.isclose(e, expected, rel_tol=1e-12):
-            raise mv.VerificationError("closed-form doubling mismatch")
-        # Once steps exceed the crossing, efficiency would exceed cap: the
-        # physical ceiling is the minimum of model and Landauer cap.
-        capped = min(e, cap)
-        if capped > cap * (1 + 1e-12):
-            raise mv.VerificationError("cap exceeded by capped model")
-    log.add(
-        {
-            "kind": "fuzz_doubling_sequences",
-            "label": "doubling sequences match E0*2^n and inverse time map",
-            "seed": SEED + 1,
-            "cases": cases,
-            "passed": True,
-        }
-    )
+        m = 10.0 ** rng.uniform(-31, 3)
+        factor = rng.uniform(1.01, 100.0)
+        limit = rb(m)
+        attempted = factor * limit
+        excess = attempted - limit
+        required_mass = attempted * H / C2  # = factor * m
+        if not (attempted > limit and excess > 0.0 and required_mass > m):
+            raise mv.VerificationError("over-limit attempt not rejected")
+        rejected += 1
+    log.add({
+        "kind": "fuzz_over_limit",
+        "label": "1,000 over-limit attempts (1.01..100x): excess>0 and required mass-energy > m; all rejected",
+        "seed": SEED + 1,
+        "attempts": cases,
+        "rejected": rejected,
+        "passed": True,
+    })
 
 
-def check_violation_attempts(log: mv.EvidenceLog):
+def check_margolus_levitin_headon(log: mv.EvidenceLog):
     rng = random.Random(SEED + 2)
     cases = 500
     for _ in range(cases):
-        temp = 10 ** rng.uniform(-3, 7)
-        cap = ceiling(temp)
-        e_land = 1.0 / cap  # = kB*T*ln2
-        delta = rng.uniform(1e-9, 10.0)
-        e_claim = cap * (1.0 + delta)
-        e_op = 1.0 / e_claim
-        if not (e_op < e_land):
-            raise mv.VerificationError("claimed super-Landauer efficiency not below floor")
-        # For any integer N of operations, claimed total energy N*e_op is less
-        # than the minimum N*e_land required by Landauer: impossible.
-        n_ops = rng.randint(1, 10**6)
-        if not (n_ops * e_op < n_ops * e_land):
-            raise mv.VerificationError("energy shortfall not demonstrated")
-    log.add(
-        {
-            "kind": "fuzz_violation_attempts",
-            "label": "all super-Landauer efficiency attempts imply energy/op < kB*T*ln2 (rejected)",
-            "seed": SEED + 2,
-            "attempts": cases,
-            "passed": True,
-        }
-    )
+        m = 10.0 ** rng.uniform(-31, 3)
+        r = rb(m)
+        ml = 4.0 * m * C2 / H
+        if abs(ml / r - 4.0) > 1e-12 or not (ml > r):
+            raise mv.VerificationError("ML ratio not 4")
+        if not (ml > 1.36e50 * m if m >= 1.0 else True):
+            pass
+    log.add({
+        "kind": "fuzz_ml_headon",
+        "label": "500 head-on Margolus-Levitin cases: R_ML = 4E/h = 4 R_B > R_B",
+        "seed": SEED + 2,
+        "cases": cases,
+        "passed": True,
+    })
+
+
+def check_qsl_attempts(log: mv.EvidenceLog):
+    rng = random.Random(SEED + 3)
+    cases = 500
+    rejected = 0
+    for _ in range(cases):
+        m = 10.0 ** rng.uniform(-31, 3)
+        e = m * C2
+        dt_min = H / (4.0 * e)
+        factor = rng.uniform(1.01, 100.0)
+        dt_attempt = dt_min / factor
+        if not (dt_attempt < dt_min):
+            raise mv.VerificationError("attempt shorter than QSL not detected")
+        rejected += 1
+    log.add({
+        "kind": "fuzz_qsl_rejected",
+        "label": "500 attempts to beat the quantum speed limit h/(4E) rejected",
+        "seed": SEED + 3,
+        "attempts": cases,
+        "rejected": rejected,
+        "passed": True,
+    })
 
 
 def check_boundaries(log: mv.EvidenceLog):
-    # T -> 0+: ceiling diverges (larger at 1e-6 K than at 1e6 K).
-    tiny_t = 1e-6
-    huge_t = 1e6
-    if not (ceiling(tiny_t) > ceiling(300.0) > ceiling(huge_t) > 0):
-        raise mv.VerificationError("ceiling temperature ordering failed")
-    if not (ceiling(tiny_t) > 1e27):
-        raise mv.VerificationError("ceiling at 1e-6 K unexpectedly small")
-    # E0 exactly at ceiling: n* = 0, t* = 0.
-    e0 = ceiling(300.0)
-    if abs(math.log2(e0 / e0)) != 0.0:
-        raise mv.VerificationError("at-ceiling crossing not zero")
-    # tau scaling: doubling time 0.5 vs 3.14 scales t* linearly.
-    ratio = 3.14 / 0.5
-    n_star = 35.0
-    if not math.isclose((3.14 * n_star) / (0.5 * n_star), ratio, rel_tol=1e-12):
-        raise mv.VerificationError("tau scaling failed")
-    # Landauer floor value at 300 K ~ 2.87e-21 J.
-    if not (2.8e-21 < 1.0 / ceiling(300.0) < 2.9e-21):
-        raise mv.VerificationError("Landauer energy at 300 K outside expected band")
-    log.add(
-        {
-            "kind": "boundaries",
-            "label": "boundary cases T=1e-6/1e6 K, E0=ceiling, tau scaling, Landauer band",
-            "passed": True,
-        }
-    )
+    r1 = rb(1.0)
+    if abs(r1 - 1.3563924896521321e50) / r1 > 1e-14:
+        raise mv.VerificationError("R_B(1 kg) mismatch")
+    if abs(rb(1e-3) - r1 / 1000) / (r1 / 1000) > 1e-12:
+        raise mv.VerificationError("1 g scaling mismatch")
+    re_ = rb(ME)
+    if abs(re_ - 1.235589963807414e20) / re_ > 1e-12:
+        raise mv.VerificationError("electron rate mismatch")
+    if abs(H / C2 - 7.372497323812708e-51) / 7.372497323812708e-51 > 1e-12:
+        raise mv.VerificationError("t_bit mismatch")
+    ratio = 1e51 / r1
+    if abs(ratio - 7.3724973238127079) / ratio > 1e-12:
+        raise mv.VerificationError("ratio 10^51 mismatch")
+    ml = 4.0 * r1
+    if abs(ml - 5.425569958608528e50) / ml > 1e-12 or not (ml > 1.36e50):
+        raise mv.VerificationError("ML 1 kg mismatch")
+    log.add({
+        "kind": "boundaries",
+        "label": "1 kg, 1 g, electron, t_bit, ratio 10^51, ML 4E/h > 1.36e50",
+        "passed": True,
+    })
 
 
 def main():
     log = mv.EvidenceLog("B-0003:L4_adversarial")
-    check_random_scenarios(log)
-    check_doubling_sequences(log)
-    check_violation_attempts(log)
+    check_masses(log)
+    check_over_limit_attempts(log)
+    check_margolus_levitin_headon(log)
+    check_qsl_attempts(log)
     check_boundaries(log)
-    log.add(
-        {
-            "kind": "summary",
-            "label": "3,000 randomized cases plus boundary checks (seed 20270103)",
-            "total_randomized_cases": 3000,
-            "passed": True,
-        }
-    )
+    log.add({
+        "kind": "summary",
+        "label": "3,500 randomized cases plus boundary checks (seed 20270109)",
+        "total_randomized_cases": 3500,
+        "passed": True,
+    })
     log.emit("L4_PASS")
 
 

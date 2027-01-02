@@ -1,0 +1,45 @@
+// B-0506 — Dilema Viés-Variância (Bias-Variance Tradeoff)
+// O erro de teste decompoe em vies^2 + variancia + ruido; regularizacao Axia troca aumento de vies por
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let vies = 2.0;
+    let variancia = 3.0;
+    let ruido = 1.0;
+    let up_vies = 11.0;
+    let down_var = 2.0;
+    let erro_treino = ((vies * vies) + ruido);
+    let erro_teste = (((vies * vies) + variancia) + ruido);
+    let vies_axia = ((vies * up_vies) / 10.0);
+    let var_axia = ((variancia * down_var) / 5.0);
+    let erro_axia = (((((vies * up_vies) / 10.0) * ((vies * up_vies) / 10.0)) + ((variancia * down_var) / 5.0)) + ruido);
+    let ganho = ((((vies * vies) + variancia) + ruido) / (((((vies * up_vies) / 10.0) * ((vies * up_vies) / 10.0)) + ((variancia * down_var) / 5.0)) + ruido));
+    afirmar(erro_treino >= 4.999995 && erro_treino <= 5.000005, "erro_treino faixa");
+    afirmar(erro_teste >= 7.999992 && erro_teste <= 8.000008, "erro_teste faixa");
+    afirmar(vies_axia >= 2.1999978 && vies_axia <= 2.2000022, "vies_axia faixa");
+    afirmar(var_axia >= 1.1999988 && var_axia <= 1.2000012, "var_axia faixa");
+    afirmar(erro_axia >= 7.03999296 && erro_axia <= 7.04000704, "erro_axia faixa");
+    afirmar(ganho >= 1.1363625 && ganho <= 1.13636477, "ganho faixa");
+    afirmar(((erro_treino > 0.0)), "erro_treino > 0.0");
+    afirmar(((erro_teste > erro_treino)), "erro_teste > erro_treino");
+    afirmar(((vies_axia > vies)), "vies_axia > vies");
+    afirmar(((var_axia < variancia)), "var_axia < variancia");
+    afirmar(((erro_axia < erro_teste)), "erro_axia < erro_teste");
+    afirmar(((erro_axia > ruido)), "erro_axia > ruido");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(erro_treino), bits_f64(erro_teste), bits_f64(vies_axia), bits_f64(var_axia), bits_f64(erro_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

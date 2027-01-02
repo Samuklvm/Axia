@@ -1,94 +1,27 @@
-// B-0005 Mecanismo de Quebra: com informacao lateral no receptor o limite de
-// Shannon cai para H(X|Y) < H(X) (Slepian-Wolf / coset coding). X em {0,1}^3
-// (8 mensagens), Y a distancia de Hamming <= 1 de X; o codigo de coset do
-// codigo {000,111} envia 2 bits de sindrome para 3 bits de fonte (taxa 2/3
-// bit/simbolo < H(X)=1 bit/simbolo): 33% abaixo de Shannon.
-// Via sem perda (referencia): codigo de prefixo dyadico atinge H=7/4=1,75 bit.
-
-fn xor3(a: Inteiro, b: Inteiro) -> Inteiro {
-    mut r = 0;
-    mut pow = 1;
-    mut aa = a;
-    mut bb = b;
-    mut i = 0;
-    enquanto i < 3 {
-        let xa = aa % 2;
-        let xb = bb % 2;
-        se xa != xb { r = r + pow; }
-        pow = pow * 2;
-        aa = aa / 2;
-        bb = bb / 2;
-        i = i + 1;
-    }
-    retorne r;
-}
-
-fn peso3(x: Inteiro) -> Inteiro {
-    mut n = x;
-    mut c = 0;
-    mut i = 0;
-    enquanto i < 3 {
-        se n % 2 == 1 { c = c + 1; }
-        n = n / 2;
-        i = i + 1;
-    }
-    retorne c;
-}
-
-fn sindrome(x: Inteiro) -> Inteiro {
-    let b2 = x / 4;
-    let b1 = (x / 2) % 2;
-    let b0 = x % 2;
-    let p1 = (b2 + b1) % 2;
-    let p0 = (b1 + b0) % 2;
-    retorne 2 * p1 + p0;
-}
-
-fn decodificar(y: Inteiro, s: Inteiro) -> Inteiro {
-    mut achado = -1;
-    mut qtd = 0;
-    para x em intervalo(0, 8) {
-        se sindrome(x) == s && peso3(xor3(x, y)) <= 1 {
-            achado = x;
-            qtd = qtd + 1;
-        }
-    }
-    se qtd != 1 { retorne -1; }
-    retorne achado;
+// B-0005 mecanismo: a fracao serial s e reduzida 10x (0.05 -> 0.005)
+// por reformulacao do algoritmo (reducao paralela substitui prefixo serial).
+// O teto 1/s sobe de 20x para 200x e S(16) sobe de 9,1429 para 14,8837.
+fn speedup(f: f64, p: Inteiro) -> f64 {
+    let s = 1.0 - f;
+    retorne 1.0 / (s + f / f64(p));
 }
 
 fn principais() -> Unit {
-    // 1) Via Slepian-Wolf: 8 fontes x, 4 erros de peso<=1 cada = 32 casos.
-    mut casos = 0;
-    mut ok = 0;
-    para x em intervalo(0, 8) {
-        let s = sindrome(x);
-        para e em intervalo(0, 8) {
-            se peso3(e) <= 1 {
-                let y = xor3(x, e);
-                let xd = decodificar(y, s);
-                casos = casos + 1;
-                se xd == x { ok = ok + 1; }
-            }
-        }
-    }
-    afirmar(casos == 32 && ok == 32, "32/32 casos decodificados com 2 bits de sindrome");
-    // Sem informacao lateral: 4 sindromes para 8 fontes => pares ambiguos.
-    mut ambiguos = 0;
-    para a em intervalo(0, 8) {
-        para b em intervalo(0, 8) {
-            se a < b && sindrome(a) == sindrome(b) { ambiguos = ambiguos + 1; }
-        }
-    }
-    afirmar(ambiguos == 4, "sem side info: 4 pares ambiguos (colisao)");
-    // 2) Codigo de prefixo dyadico atinge H exatamente: p=(1/2,1/4,1/8,1/8),
-    // comprimentos (1,2,3,3) -> media 1,75 = H; em oitavos: 14/8 e 14/8.
-    // p em oitavos: (4,2,1,1)/8; comprimentos (1,2,3,3):
-    // media*8 = 4*1 + 2*2 + 1*3 + 1*3 = 14; H*8 = 4*1 + 2*2 + 1*3 + 1*3 = 14.
-    let media_oitavos = 4 * 1 + 2 * 2 + 1 * 3 + 1 * 3;
-    let h_oitavos = 4 * 1 + 2 * 2 + 1 * 3 + 1 * 3;
-    afirmar(media_oitavos == 14 && h_oitavos == 14, "prefixo dyadico = H = 14/8 bits");
-    afirmar(2 * 3 < 3 * 3, "2 bits < 3 bits na fonte de 3 bits: abaixo de H(X)");
-    imprimir("MECANISMO", casos, ok, ambiguos, 2, 3, media_oitavos, h_oitavos);
+    let p = 16;
+    let s_velho = 0.05;
+    let s_novo = 0.005;
+    let f_velho = 1.0 - s_velho;
+    let f_novo = 1.0 - s_novo;
+    let sp_velho = 1.0 / (s_velho + f_velho / f64(p));
+    let sp_novo = 1.0 / (s_novo + f_novo / f64(p));
+    let lim_velho = 1.0 / s_velho;
+    let lim_novo = 1.0 / s_novo;
+    let ganho = sp_novo / sp_velho;
+    afirmar(sp_novo > sp_velho, "reduzir fracao serial aumenta o speedup");
+    afirmar(lim_novo > lim_velho, "teto 1/s cresce 10x");
+    afirmar(ganho > 1.6 && ganho < 1.63, "ganho ~ 1,628x em p=16");
+    afirmar(sp_velho > 9.0 && sp_velho < 9.2, "baseline ~ 9,1429");
+    afirmar(sp_novo > 14.8 && sp_novo < 14.9, "mecanismo ~ 14,8837");
+    imprimir("MECANISMO", bits_f64(sp_velho), bits_f64(sp_novo), bits_f64(lim_velho), bits_f64(lim_novo), bits_f64(ganho));
     imprimir("B0005-MECANISMO-OK");
 }

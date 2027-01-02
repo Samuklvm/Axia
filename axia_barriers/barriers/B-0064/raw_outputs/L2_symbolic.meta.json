@@ -1,0 +1,40 @@
+{
+ "label": "B-0064:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0064\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0064",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.9598,
+ "started_at": "2027-01-02T03:56:43.435685+00:00",
+ "finished_at": "2027-01-02T03:56:46.395456+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0064\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0064\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88244224,
+ "min_system_available_bytes": 1432702976,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 16, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"S(n,h)=4n+36h+24(n-h)=28n+12h\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"AoS-SoA = 100n-12h\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"com h=n a folga ainda e 88n\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"88*n\", \"kind\": \"sympy_positive\", \"label\": \"AoS > SoA para todo n>0 e 0<=h<=n\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"AoS(N)=256.000.000 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"SoA(N,H)=56.049.152 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"orcamento = 64 MiB\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"188891136\", \"kind\": \"sympy_ge_zero\", \"label\": \"AoS excede o orcamento\", \"passed\": true}, {\"expr\": \"11059712\", \"kind\": \"sympy_ge_zero\", \"label\": \"SoA cabe no orcamento\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"folga = 11.059.712 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"razao AoS/SoA = 500000/109471\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ocupacao = 109471/131072\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: erro de truncamento Q16.16 em [0, 1/65536)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cenario N=2e6, H=4096, orcamento 64 MiB\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: razao AoS/SoA > 4,56\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: razao AoS/SoA < 4,57\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0064:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "3b4fa2ba1ace33e3892fc60788ff09c4c6cc51fce5ac471287518d8a83456d0f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

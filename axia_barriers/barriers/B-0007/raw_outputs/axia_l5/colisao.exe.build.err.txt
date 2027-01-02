@@ -1,1 +1,0 @@
-Axia: D:\Axia\projeto\axia_barriers\barriers\B-0007\src\colisao.ax:5 medir_colapsando colisao x=0 e x=1 para y=0 [ { ]

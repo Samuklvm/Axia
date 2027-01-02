@@ -1,0 +1,56 @@
+// B-0107 mecanismo: ordenar instancias por material converte N draws em M
+// draws. Constroi a lista ordenada de materiais e conta runs reais.
+
+fn custo_us(r: Inteiro) -> Inteiro {
+    se r <= 0 { retorne 0; }
+    retorne 30 * r - 10;
+}
+
+fn principais() -> Unit {
+    let n = 2000;
+    let m = 8;
+
+    // Lista original: material = i % 8.
+    mut seq_orig: Lista[Inteiro] = [];
+    para i em intervalo(0, n) {
+        lista_adicionar(seq_orig, i % m);
+    }
+    afirmar(lista_tamanho(seq_orig) == 2000, "2000 instancias na sequencia original");
+
+    // Lista ordenada por material (counting sort real em 8 grupos).
+    mut seq_ord: Lista[Inteiro] = [];
+    para mat em intervalo(0, m) {
+        para i em intervalo(0, n) {
+            se lista_obter(seq_orig, i) == mat {
+                lista_adicionar(seq_ord, mat);
+            }
+        }
+    }
+    afirmar(lista_tamanho(seq_ord) == n, "ordenacao preserva o total");
+
+    // Conta runs (transicoes de material) nas duas sequencias.
+    mut runs_orig = 1;
+    mut runs_ord = 1;
+    mut i = 1;
+    enquanto i < n {
+        se lista_obter(seq_orig, i) != lista_obter(seq_orig, i - 1) { runs_orig = runs_orig + 1; }
+        se lista_obter(seq_ord, i) != lista_obter(seq_ord, i - 1) { runs_ord = runs_ord + 1; }
+        i = i + 1;
+    }
+    afirmar(runs_orig == 2000, "original: 2000 runs");
+    afirmar(runs_ord == 8, "ordenada: 8 runs");
+
+    let c_orig = custo_us(runs_orig);
+    let c_ord = custo_us(runs_ord);
+    afirmar(c_orig == 59990, "custo original 59.990 us");
+    afirmar(c_ord == 230, "custo ordenado 230 us");
+    let razao = f64(c_orig) / f64(c_ord);
+    let razao_draws = f64(runs_orig) / f64(runs_ord);
+    afirmar(razao > 260.8 && razao < 260.9, "razao ~260,826x");
+    afirmar(razao_draws == 250.0, "250x menos draws");
+    afirmar(c_ord * 60 <= 1000000, "ordenado cabe em 60 fps");
+
+    imprimir("BITS", bits_f64(f64(c_orig) / 1000.0), bits_f64(f64(c_ord) / 1000.0), bits_f64(razao), bits_f64(razao_draws));
+    imprimir("MECANISMO", runs_orig, runs_ord, c_orig, c_ord, lista_tamanho(seq_ord));
+    imprimir("B0107-MECANISMO-OK");
+}

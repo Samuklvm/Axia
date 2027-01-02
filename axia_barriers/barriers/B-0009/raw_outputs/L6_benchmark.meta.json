@@ -1,0 +1,40 @@
+{
+ "label": "B-0009:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0813,
+ "started_at": "2027-01-02T02:43:53.869684+00:00",
+ "finished_at": "2027-01-02T02:43:54.950988+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71790592,
+ "min_system_available_bytes": 1695178752,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Dennard k=0.7 sem redução de tensão: densidade 1.4286 (excesso 42.86%); tensão ideal restaura 1.0\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"150551e3fb90e38fbf3fee856f317dbb09f945b426f161923ecc98a78946c130\", \"density_ratio\": \"1.0\", \"excesso\": \"0.0\", \"f64_bits\": {\"area_ratio\": 4602498675187552091, \"densidade_ideal\": 4607182418800017408, \"density_ratio\": 4609112532926033335, \"excesso_densidade\": 4601392076421969628, \"freq_max_por_densidade\": 4604480259023595110, \"p_ratio\": 4604480259023595110}, \"f64_rel_errors\": {\"area_ratio\": \"1.1328806e-16\", \"densidade_ideal\": \"0.0\", \"density_ratio\": \"0.0\", \"excesso_densidade\": \"1.2952602e-16\", \"freq_max_por_densidade\": \"0.0\", \"p_ratio\": \"0.0\"}, \"mecanismo\": \"v_scale=k e f_scale=1/k\", \"valido\": true}, \"axia_values\": {\"area_ratio\": \"0.489999999999999935607064571741\", \"densidade_ideal\": \"1.0\", \"density_ratio\": \"1.428571428571428603149229275\", \"excesso_densidade\": \"0.428571428571428603149229275004\", \"freq_max_por_densidade\": \"0.699999999999999955591079014994\", \"p_ratio\": \"0.699999999999999955591079014994\"}, \"baseline\": {\"area_ratio\": \"0.49\", \"density_ratio\": \"1.4286\", \"excesso\": \"0.4286\", \"k\": \"0.7\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"area_ratio\": \"0.4899999999999999911182158029987476766109\", \"densidade_ideal\": \"1.0\", \"density_ratio\": \"1.428571428571428603149229275004472583532\", \"excesso_densidade\": \"0.4285714285714285476380780437466455623507\", \"freq_max_por_densidade\": \"0.6999999999999999555910790149937383830547\", \"p_ratio\": \"0.6999999999999999555910790149937383830547\"}, \"scenario\": \"Dennard k=0.7 sem redução de tensão: densidade 1.4286 (excesso 42.86%); tensão ideal restaura 1.0\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0009:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "044297d8bf4ec63e931250bf2f4339fb115d740c3a20a09cdf293b7f30b60e65",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

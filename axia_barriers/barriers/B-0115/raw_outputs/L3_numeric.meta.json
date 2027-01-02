@@ -1,0 +1,40 @@
+{
+ "label": "B-0115:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.3345,
+ "started_at": "2027-01-02T04:21:41.751025+00:00",
+ "finished_at": "2027-01-02T04:21:43.085522+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62832640,
+ "min_system_available_bytes": 1738907648,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 10, \"records\": [{\"delta\": \"1.14298739128e-100\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Wq baseline via 0.8*4/(2*0.2) vs 8\", \"method_a\": \"8.0\", \"method_b\": \"8.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"5.71493695641e-101\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"W balanceado via 4*(1+0.4/1.2) vs 16/3\", \"method_a\": \"5.33333333333333333333333333333333333333333333333333333333333\", \"method_b\": \"5.33333333333333333333333333333333333333333333333333333333333\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ganho mecanismo via Fraction(54,19) vs 12/W_mec\", \"method_a\": \"2.84210526315789473684210526315789473684210526315789473684211\", \"method_b\": \"2.84210526315789473684210526315789473684210526315789473684211\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"W coalescido 1 nucleo via 4*(1+0.2/1.6) vs 9/2\", \"method_a\": \"4.5\", \"method_b\": \"4.5\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"4.222222222222222222222222222222222222222\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"W_mec 38/9 em intervalo mpmath.iv\", \"lo\": \"4.222222222222222222222222222222222222222\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"4.22222222222222222222222222222222222222222222222222222222222\", \"tol\": \"1e-30\", \"width\": \"6.22301527786e-61\"}, {\"hi\": \"2.842105263157894736842105263157894736842\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"ganho 54/19 em intervalo mpmath.iv\", \"lo\": \"2.842105263157894736842105263157894736842\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"2.84210526315789473684210526315789473684210526315789473684211\", \"tol\": \"1e-30\", \"width\": \"6.22301527786e-61\"}, {\"delta\": \"1.78591779888e-102\", \"kind\": \"numeric_close\", \"label\": \"Wq_mec = 2/9\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"2.85746847821e-101\", \"kind\": \"numeric_close\", \"label\": \"ganho balanceado = 9/4\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"lambda_core = 25000\", \"passed\": true, \"tol\": \"1e-90\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste e do mecanismo Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"gain_bal\": \"1.269986e-101\", \"gain_mec\": \"1.3980586e-16\", \"lambda_core\": \"0.0\", \"rho_base\": \"5.5511151e-17\", \"rho_mec\": \"5.5511151e-17\", \"vec_per_core\": \"0.0\", \"w_bal\": \"1.110223e-16\", \"w_base\": \"1.4802974e-16\", \"w_coal1\": \"0.0\", \"w_mec\": \"2.3373116e-17\", \"wq_base\": \"2.220446e-16\", \"wq_mec\": \"6.9388939e-17\"}}], \"suite\": \"B-0115:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "1bef3f2765e898e8d48ef9117aad2522e14ed467b8c162dc5c87c23397f9400e",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0042:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0042\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0042",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4965,
+ "started_at": "2027-01-02T03:24:07.188813+00:00",
+ "finished_at": "2027-01-02T03:24:08.685267+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0042\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0042\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71827456,
+ "min_system_available_bytes": 5810524160,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: pegada 512 KiB -> 4 KiB, faltas 1024 -> 64, ganho 192/43 (4,465x) com 2 leituras\", \"passed\": true, \"table\": {\"axia\": {\"accesses\": 2048, \"axia_f64_bits\": {\"speedup\": 4616713292430034039, \"taxa_base\": 4607182418800017408, \"taxa_fac\": 4584664420663164928, \"tmax\": 4648805530981105664}, \"axia_f64_rel_errors\": {\"speedup\": \"1.3877788e-17\", \"taxa_base\": \"0.0\", \"taxa_fac\": \"0.0\", \"tmax\": \"0.0\"}, \"binary_sha256_mec\": \"5cca6dfdaa58a1558c75b41501283ca8fd34278c3c269f30aa83aea8ddba7b72\", \"binary_sha256_test\": \"4d0dee95600abeab12ae6117a25e02ffaf1634a3129575884de58334e679db64\", \"effective_latency_cycles\": \"12 -> 43/16\", \"miss_rate\": \"1/32\", \"misses\": 64, \"speedup\": \"192/43\", \"table_bytes\": 4096, \"valid\": true}, \"baseline\": {\"accesses\": 1024, \"miss_rate\": \"1.0\", \"misses\": 1024, \"table_bytes\": 524288, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"L1D 32 KiB (64 conjuntos x 8 vias, linha 64 B): LUT 512 KiB vs fatorada 2x2 KiB\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0042:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f792a3c98a13930d0c86f47f71d4f2513b52cb124a647529fcb0ac0eefec1d8f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

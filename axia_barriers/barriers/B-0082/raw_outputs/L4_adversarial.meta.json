@@ -1,0 +1,40 @@
+{
+ "label": "B-0082:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0082\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0082",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0444,
+ "started_at": "2027-01-02T04:06:20.458913+00:00",
+ "finished_at": "2027-01-02T04:06:22.503272+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0082\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0082\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61952000,
+ "min_system_available_bytes": 1523482624,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"cases\": 1200, \"kind\": \"fuzz_io\", \"label\": \"1200 cenarios aleatorios: T_buf>T_dir, 1<ganho<2, 0<imposto<1, B_dir>B_buf, trafego 2x\", \"passed\": true, \"seed\": 20270082}, {\"kind\": \"regimes\", \"label\": \"D/M->0 (disco domina) => ganho->1; D=M => 1.5; D/M->oo (copias dominam) => ganho->2\", \"passed\": true}, {\"kind\": \"scenario_boundary\", \"label\": \"cena: ganho 1.2, imposto 1/3, B_dir 2.56 GB/s, B_buf 2.1333 GB/s\", \"passed\": true}, {\"kind\": \"overclaim_rejected\", \"label\": \"300 tentativas de ganho>=2 ou buffered mais rapido rejeitadas\", \"passed\": true}], \"suite\": \"B-0082:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d05152760cc7640ea4d2fabfbfa3137278f0fe9c9325012ec52a5c201e73f87b",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

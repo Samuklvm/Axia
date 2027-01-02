@@ -1,0 +1,69 @@
+// B-0057 (Latencia de Despertar de Estados de Economia de Barramento
+// ASPM / L1 Substates):
+// Link PCIe com ASPM L1.2: latencia de saida Lw = 64 us, banda B = 8 GB/s.
+// Carga: N = 1024 pedidos de S = 8192 B (8 MiB no total).
+// Sem agrupamento cada pedido paga Lw: t_un = N*(Lw + S/B) = 66.584576 ms.
+// Agrupado num unico lote (um despertar): t_bat = Lw + N*S/B = 1.112576 ms.
+// Sobrecarga por pedido cai de 64 us para 62.5 ns; fracao de sobrecarga
+// alvo <= 10% exige lote >= S_min = 9*Lw*B = 4.608.000 B => 563 pedidos.
+
+fn tempo_sem_lote(n: Inteiro, s: f64, lat: f64, bw: f64) -> f64 {
+    mut total = 0.0;
+    mut i = 0;
+    enquanto i < n {
+        total = total + lat + s / bw;
+        i = i + 1;
+    }
+    retorne total;
+}
+
+fn tempo_lote(n: Inteiro, s: f64, lat: f64, bw: f64) -> f64 {
+    retorne lat + f64(n) * s / bw;
+}
+
+fn principais() -> Unit {
+    let n = 1024;
+    let s = 8192.0;
+    let lat = 64.0 * 0.000001;
+    let bw = 8000000000.0;
+    let alvo = 0.1;
+
+    let t_un = tempo_sem_lote(n, s, lat, bw);
+    let t_bat = tempo_lote(n, s, lat, bw);
+    let speedup = t_un / t_bat;
+    let over_un = lat / (lat + s / bw);
+    let over_bat = lat / t_bat;
+    let s_min = (1.0 - alvo) / alvo * lat * bw;
+
+    afirmar(t_un > 0.066 && t_un < 0.067, "t_un ~ 66.584576 ms");
+    afirmar(t_bat > 0.0011 && t_bat < 0.0012, "t_bat ~ 1.112576 ms");
+    afirmar(speedup > 59.0 && speedup < 61.0, "ganho ~ 59.85x");
+    afirmar(over_un > 0.98, "sem lote quase todo o tempo e espera de despertar");
+    afirmar(over_bat < alvo, "lote de 8 MiB fica abaixo de 10% de sobrecarga");
+    afirmar(s_min == 4608000.0, "S_min = 9*Lw*B = 4.608.000 B");
+
+    // Menor numero inteiro de pedidos que atinge sobrecarga <= 10%.
+    mut k = 1;
+    enquanto lat / (lat + f64(k) * s / bw) > alvo {
+        k = k + 1;
+    }
+    afirmar(k == 563, "563 pedidos de 8192 B atingem <= 10%");
+    afirmar(lat / (lat + f64(k - 1) * s / bw) > alvo, "562 pedidos ainda excedem 10%");
+    let s_lote_min = f64(k) * s;
+    afirmar(s_lote_min == 4612096.0, "4612096 B no limiar inteiro");
+    afirmar(f64(n) * s / bw == 0.001048576, "payload total leva 1.048576 ms");
+
+    // Contagem de despertares: 1024 individuais vs 1 agrupado.
+    mut despertares_un = 0;
+    mut i = 0;
+    enquanto i < n {
+        despertares_un = despertares_un + 1;
+        i = i + 1;
+    }
+    let despertares_bat = 1;
+    afirmar(despertares_un == 1024 && despertares_bat == 1, "1 despertar por lote");
+
+    imprimir("BITS", bits_f64(t_un), bits_f64(t_bat), bits_f64(speedup), bits_f64(over_un), bits_f64(over_bat), bits_f64(s_min), bits_f64(s_lote_min));
+    imprimir("WAKE", despertares_un, despertares_bat, k, n);
+    imprimir("AXIA-OK");
+}

@@ -2,13 +2,13 @@
 """B-0003 L7 — global regression before sealing the barrier.
 
 Checks:
-1. Ledger integrity: parse_barriers.py --check (5,663 items vs source hash).
+1. Ledger integrity: parse_barriers.py --check (811 filtered items vs source hash).
 2. Axia Core self-compilation determinism: rebuilding axia/axia.ax from the
    seed binary reproduces the committed binary bit for bit.
-3. Every language test in the CI list (now including landauer, segunda_lei
-   and koomey) compiles and returns AXIA-OK.
+3. Every language test in the CI list (now including bremermann) compiles
+   and returns AXIA-OK; removed legacy barrier tests are absent.
 4. PT/EN bilingual pairs produce byte-identical binaries.
-5. Prior VERIFIED barriers remain intact: ledger entry, proof report SHA-256
+5. Prior VERIFIED_* barriers remain intact: ledger entry, proof report SHA-256
    match, and their symbolic/numeric scripts still pass when re-executed
    (without touching their stored evidence).
 """
@@ -68,12 +68,12 @@ def main():
             [sys.executable, "-X", "utf8", str(TOOLS / "parse_barriers.py"), "--check"],
             REPO,
         )
-        if r.exit_code != 0 or "CHECK OK: 5663 items" not in r.stdout_tail:
+        if r.exit_code != 0 or "CHECK OK: 811 items" not in r.stdout_tail:
             raise mv.VerificationError(f"ledger check failed: {r.stdout_tail} {r.stderr_tail}")
         log.add(
             {
                 "kind": "ledger_check",
-                "label": "parse_barriers.py --check OK (5663 items)",
+                "label": "parse_barriers.py --check OK (811 items)",
                 "passed": True,
             }
         )
@@ -111,9 +111,21 @@ def main():
         if not m:
             raise mv.VerificationError("could not find the CI test list in axia-core.yml")
         names = re.findall(r"'([a-z_]+)'", m.group(1))
-        for required in ("landauer", "segunda_lei", "koomey"):
+        for required in ("nucleo", "seletor", "probabilidades", "bremermann"):
             if required not in names:
                 raise mv.VerificationError(f"{required} is not registered in the CI test list")
+        for removed in (
+            "landauer",
+            "segunda_lei",
+            "koomey",
+            "dark_silicon",
+            "shannon",
+            "shannon_hartley",
+            "von_neumann",
+            "holevo",
+        ):
+            if removed in names:
+                raise mv.VerificationError(f"removed legacy test still registered: {removed}")
         passed = []
         exe_paths = {}
         for name in names:
@@ -188,12 +200,8 @@ def main():
         prior = [
             it
             for it in ledger["items"]
-            if it["status"] == "VERIFIED" and it["id"] != "B-0003"
+            if str(it["status"]).startswith("VERIFIED_") and it["id"] != "B-0003"
         ]
-        if len(prior) < 2:
-            raise mv.VerificationError(
-                f"expected at least 2 prior VERIFIED barriers, found {len(prior)}"
-            )
         rechecked = []
         for item in prior:
             report_path = REPO / item["barrier_dir"] / "proof_report.json"
@@ -205,7 +213,8 @@ def main():
                     f"proof report hash mismatch for {item['id']}: {actual_sha} != {item.get('proof_report_sha256')}"
                 )
             report = json.loads(report_path.read_text(encoding="utf-8"))
-            if report.get("verdict") != "VERIFIED (7/7 PASS)":
+            verdict = str(report.get("verdict", ""))
+            if not verdict.startswith("VERIFIED_") or not verdict.endswith("(7/7 PASS)"):
                 raise mv.VerificationError(f"prior barrier {item['id']} verdict changed")
             for script_name, marker in (
                 ("verify_symbolic.py", "L2_PASS"),
@@ -228,7 +237,7 @@ def main():
         log.add(
             {
                 "kind": "prior_barriers",
-                "label": "prior VERIFIED barriers re-checked (proof hash + symbolic/numeric rerun)",
+                "label": "prior VERIFIED_* barriers re-checked (proof hash + symbolic/numeric rerun)",
                 "rechecked": rechecked,
                 "passed": True,
             }

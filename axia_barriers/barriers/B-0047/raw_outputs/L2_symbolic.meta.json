@@ -1,0 +1,40 @@
+{
+ "label": "B-0047:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.8241,
+ "started_at": "2027-01-02T03:32:45.378979+00:00",
+ "finished_at": "2027-01-02T03:32:46.203054+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 83804160,
+ "min_system_available_bytes": 5562785792,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 22, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"BVH principal tem 63 nos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"raiz da BVH principal indice 62\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"BVH do mecanismo tem 31 nos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"raiz da BVH do mecanismo indice 30\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"1024 raios primarios\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"256 raios no mecanismo\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"forca bruta = 262144 testes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"forca bruta mecanismo = 16384 testes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"testes economizados = 229902\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"testes economizados no mecanismo = 12378\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho principal = 131072/16121\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho mecanismo = 8192/2003\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2104/16121\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho principal > 8x\", \"passed\": true}, {\"expr\": \"5601/80605\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho principal < 8.2x\", \"passed\": true}, {\"expr\": \"180/2003\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho mecanismo > 4x\", \"passed\": true}, {\"expr\": \"203/20030\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho mecanismo < 4.1x\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"fracao de testes BVH/bruto\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: poda tn >= best nao descarta primitiva com tp >= tn\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: slab com dz=10 preserva ordem min<=max\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: slab com direcao negativa -2 inverte a ordem\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 262144 testes, 32242 BVH, ganho >8x\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: mecanismo 16384 -> 4006 testes, ganho >4x\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0047:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6e8a83fffdedcaedb6175cb983979339728473418641cf71335b53b53603ad7d",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

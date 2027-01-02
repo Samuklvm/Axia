@@ -1,0 +1,45 @@
+// B-0021 — Gargalo de Barramento Chipset-CPU (DMI / FCH Link Saturation)
+// Periféricos (NVMe, USB, LAN, áudio) compartilham o link DMI entre chipset e CPU; quando a demanda ag
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let link_gbps = 8.0;
+    let nvme = 3.5;
+    let usb = 2.0;
+    let lan = 1.2;
+    let audio = 0.5;
+    let nvme_axia = 1.5;
+    let demanda = (((nvme + usb) + lan) + audio);
+    let headroom = (link_gbps - (((nvme + usb) + lan) + audio));
+    let utilizacao = ((((nvme + usb) + lan) + audio) / link_gbps);
+    let demanda_axia = (((nvme_axia + usb) + lan) + audio);
+    let utilizacao_axia = ((((nvme_axia + usb) + lan) + audio) / link_gbps);
+    let ganho_folga = ((link_gbps - (((nvme_axia + usb) + lan) + audio)) / (link_gbps - (((nvme + usb) + lan) + audio)));
+    afirmar(demanda >= 7.1999928 && demanda <= 7.2000072, "demanda faixa");
+    afirmar(headroom >= ((7.999992 / 10.0)) && headroom <= ((8.000008 / 10.0)), "headroom faixa");
+    afirmar(utilizacao >= ((8.999991 / 10.0)) && utilizacao <= ((9.000009 / 10.0)), "utilizacao faixa");
+    afirmar(demanda_axia >= 5.1999948 && demanda_axia <= 5.2000052, "demanda_axia faixa");
+    afirmar(utilizacao_axia >= ((6.4999935 / 10.0)) && utilizacao_axia <= ((6.5000065 / 10.0)), "utilizacao_axia faixa");
+    afirmar(ganho_folga >= 3.4999965 && ganho_folga <= 3.5000035, "ganho_folga faixa");
+    afirmar(((demanda < link_gbps)), "demanda < link_gbps");
+    afirmar(((headroom > 0.0)), "headroom > 0.0");
+    afirmar((((utilizacao > 0.8)) && ((utilizacao < 1.0))), "utilizacao > 0.8 and utilizacao < 1.0");
+    afirmar(((utilizacao_axia < utilizacao)), "utilizacao_axia < utilizacao");
+    afirmar(((ganho_folga > 1.0)), "ganho_folga > 1.0");
+    afirmar(((demanda_axia < demanda)), "demanda_axia < demanda");
+    imprimir("BITS", bits_f64(demanda), bits_f64(headroom), bits_f64(utilizacao), bits_f64(demanda_axia), bits_f64(utilizacao_axia), bits_f64(ganho_folga));
+    imprimir("AXIA-OK");
+}

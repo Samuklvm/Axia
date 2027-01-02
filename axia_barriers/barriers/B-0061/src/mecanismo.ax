@@ -1,0 +1,44 @@
+// B-0061 mecanismo: ring de 4 slots de staging com lotes de 4 MiB.
+// 256 chunks de 4 MiB cobrem 1 GiB; handshake de 8 us por chunk;
+// overhead cai de 78.5% do tempo total (64 KiB) para 1.2%.
+
+fn principais() -> Unit {
+    let s = 1073741824;
+    let bw = 6400000000.0;
+    let lat = 8.0 * 0.000001;
+    let chunk = 4194304;
+    let slots = 4;
+
+    let n = (s + chunk - 1) / chunk;
+    afirmar(n == 256, "256 chunks de 4 MiB");
+    mut off = 0;
+    mut enviados = 0;
+    mut slot_atual = 0;
+    mut usos0 = 0;
+    mut usos1 = 0;
+    mut usos2 = 0;
+    mut usos3 = 0;
+    enquanto off < s {
+        enviados = enviados + 1;
+        se slot_atual == 0 { usos0 = usos0 + 1; }
+        se slot_atual == 1 { usos1 = usos1 + 1; }
+        se slot_atual == 2 { usos2 = usos2 + 1; }
+        se slot_atual == 3 { usos3 = usos3 + 1; }
+        slot_atual = (slot_atual + 1) % slots;
+        off = off + chunk;
+    }
+    afirmar(enviados == 256 && off >= s, "varredura completa");
+    afirmar(usos0 == 64 && usos1 == 64 && usos2 == 64 && usos3 == 64, "64 usos por slot");
+
+    let dma = f64(s) / bw;
+    let t4 = dma + f64(enviados) * lat;
+    let t64 = dma + f64(16384) * lat;
+    let ganho = t64 / t4;
+    let overhead = f64(enviados) * lat / t4;
+    let eff = dma / t4;
+    afirmar(overhead < 0.02, "overhead < 2%");
+    afirmar(ganho > 1.7 && ganho < 1.8, "ganho ~ 1.76x sobre 64 KiB");
+    afirmar(eff > 0.98, "eficiencia > 98%");
+    imprimir("MECANISMO", bits_f64(t64), bits_f64(t4), bits_f64(ganho), bits_f64(eff), enviados, slots);
+    imprimir("B0061-MECANISMO-OK");
+}

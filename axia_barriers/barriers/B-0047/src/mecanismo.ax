@@ -1,0 +1,247 @@
+// B-0047 mecanismo: BVH balanceada reduz os testes de AABB de 16384 para 4006
+// (ganho 4.089865x) em uma cena de 64 caixas e 256 raios, mantendo 138 hits
+// e as mesmas distancias da forca bruta.
+
+fn caixa(ox: f64, oy: f64, oz: f64, dx: f64, dy: f64, dz: f64, b: Lista[f64], base: Inteiro) -> f64 {
+    let minx = lista_obter(b, base);
+    let maxx = lista_obter(b, base + 1);
+    let miny = lista_obter(b, base + 2);
+    let maxy = lista_obter(b, base + 3);
+    let minz = lista_obter(b, base + 4);
+    let maxz = lista_obter(b, base + 5);
+    mut tmin = -1000000000.0;
+    mut tmax = 1000000000.0;
+    se dx == 0.0 {
+        se ox < minx || ox > maxx { retorne -1.0; }
+    } senao {
+        mut t1 = (minx - ox) / dx;
+        mut t2 = (maxx - ox) / dx;
+        se t1 > t2 {
+            let tmp = t1;
+            t1 = t2;
+            t2 = tmp;
+        }
+        se t1 > tmin { tmin = t1; }
+        se t2 < tmax { tmax = t2; }
+    }
+    se dy == 0.0 {
+        se oy < miny || oy > maxy { retorne -1.0; }
+    } senao {
+        mut t1 = (miny - oy) / dy;
+        mut t2 = (maxy - oy) / dy;
+        se t1 > t2 {
+            let tmp = t1;
+            t1 = t2;
+            t2 = tmp;
+        }
+        se t1 > tmin { tmin = t1; }
+        se t2 < tmax { tmax = t2; }
+    }
+    se dz == 0.0 {
+        se oz < minz || oz > maxz { retorne -1.0; }
+    } senao {
+        mut t1 = (minz - oz) / dz;
+        mut t2 = (maxz - oz) / dz;
+        se t1 > t2 {
+            let tmp = t1;
+            t1 = t2;
+            t2 = tmp;
+        }
+        se t1 > tmin { tmin = t1; }
+        se t2 < tmax { tmax = t2; }
+    }
+    se tmax < tmin { retorne -1.0; }
+    se tmax < 0.0 { retorne -1.0; }
+    se tmin > 0.0 { retorne tmin; }
+    retorne 0.0;
+}
+
+fn construir_caixas(n: Inteiro, grade: Inteiro, centro: Inteiro) -> Lista[f64] {
+    let b: Lista[f64] = [];
+    para p em intervalo(0, n) {
+        let gx = p / grade;
+        let gy = p % grade;
+        let cx = f64(gx * 2 - centro);
+        let cy = f64(gy * 2 - centro);
+        let cz = 10.0 + f64((p * 7) % 5) * 2.0;
+        let h = 0.9;
+        lista_adicionar(b, cx - h);
+        lista_adicionar(b, cx + h);
+        lista_adicionar(b, cy - h);
+        lista_adicionar(b, cy + h);
+        lista_adicionar(b, cz - h);
+        lista_adicionar(b, cz + h);
+    }
+    retorne b;
+}
+
+fn visita(no: Inteiro, tx: f64, ty: f64, best: f64, nb: Lista[f64], nm: Lista[Inteiro], boxes: Lista[f64]) -> Lista[f64] {
+    let out: Lista[f64] = [];
+    mut melhor = best;
+    mut testes = 1;
+    let tn = caixa(0.0, 0.0, 0.0, tx, ty, 10.0, nb, no * 6);
+    se tn >= 0.0 && tn < best {
+        let left = lista_obter(nm, no * 4);
+        se left < 0 {
+            let ini = lista_obter(nm, no * 4 + 2);
+            let cnt = lista_obter(nm, no * 4 + 3);
+            para k em intervalo(0, cnt) {
+                let p = ini + k;
+                let tp = caixa(0.0, 0.0, 0.0, tx, ty, 10.0, boxes, p * 6);
+                testes = testes + 1;
+                se tp >= 0.0 && tp < melhor { melhor = tp; }
+            }
+        } senao {
+            let r1 = visita(left, tx, ty, melhor, nb, nm, boxes);
+            melhor = lista_obter(r1, 0);
+            testes = testes + inteiro(lista_obter(r1, 1));
+            let right = lista_obter(nm, no * 4 + 1);
+            let r2 = visita(right, tx, ty, melhor, nb, nm, boxes);
+            melhor = lista_obter(r2, 0);
+            testes = testes + inteiro(lista_obter(r2, 1));
+        }
+    }
+    lista_adicionar(out, melhor);
+    lista_adicionar(out, f64(testes));
+    retorne out;
+}
+
+fn principais() -> Unit {
+    let n = 64;
+    let grade = 8;
+    let centro = 7;
+    let raios = 16;
+    let bloco = 4;
+    let boxes = construir_caixas(n, grade, centro);
+
+    let nb: Lista[f64] = [];
+    let nm: Lista[Inteiro] = [];
+    let folhas = n / bloco;
+    para l em intervalo(0, folhas) {
+        let p0 = l * bloco;
+        let b0 = p0 * 6;
+        mut mnx = lista_obter(boxes, b0);
+        mut mxx = lista_obter(boxes, b0 + 1);
+        mut mny = lista_obter(boxes, b0 + 2);
+        mut mxy = lista_obter(boxes, b0 + 3);
+        mut mnz = lista_obter(boxes, b0 + 4);
+        mut mxz = lista_obter(boxes, b0 + 5);
+        para q em intervalo(1, bloco) {
+            let base = (p0 + q) * 6;
+            let v0 = lista_obter(boxes, base);
+            let v1 = lista_obter(boxes, base + 1);
+            let v2 = lista_obter(boxes, base + 2);
+            let v3 = lista_obter(boxes, base + 3);
+            let v4 = lista_obter(boxes, base + 4);
+            let v5 = lista_obter(boxes, base + 5);
+            se v0 < mnx { mnx = v0; }
+            se v1 > mxx { mxx = v1; }
+            se v2 < mny { mny = v2; }
+            se v3 > mxy { mxy = v3; }
+            se v4 < mnz { mnz = v4; }
+            se v5 > mxz { mxz = v5; }
+        }
+        lista_adicionar(nb, mnx);
+        lista_adicionar(nb, mxx);
+        lista_adicionar(nb, mny);
+        lista_adicionar(nb, mxy);
+        lista_adicionar(nb, mnz);
+        lista_adicionar(nb, mxz);
+        lista_adicionar(nm, -1);
+        lista_adicionar(nm, -1);
+        lista_adicionar(nm, p0);
+        lista_adicionar(nm, bloco);
+    }
+    mut nivel: Lista[Inteiro] = [];
+    para l em intervalo(0, folhas) { lista_adicionar(nivel, l); }
+    enquanto lista_tamanho(nivel) > 1 {
+        let prox: Lista[Inteiro] = [];
+        let qtd = lista_tamanho(nivel);
+        mut k = 0;
+        enquanto k < qtd {
+            let l = lista_obter(nivel, k);
+            let r = lista_obter(nivel, k + 1);
+            let lb = l * 6;
+            let rb = r * 6;
+            mut mnx = lista_obter(nb, lb);
+            let bl1 = lista_obter(nb, rb);
+            se bl1 < mnx { mnx = bl1; }
+            mut mxx = lista_obter(nb, lb + 1);
+            let br1 = lista_obter(nb, rb + 1);
+            se br1 > mxx { mxx = br1; }
+            mut mny = lista_obter(nb, lb + 2);
+            let bl2 = lista_obter(nb, rb + 2);
+            se bl2 < mny { mny = bl2; }
+            mut mxy = lista_obter(nb, lb + 3);
+            let br3 = lista_obter(nb, rb + 3);
+            se br3 > mxy { mxy = br3; }
+            mut mnz = lista_obter(nb, lb + 4);
+            let bl4 = lista_obter(nb, rb + 4);
+            se bl4 < mnz { mnz = bl4; }
+            mut mxz = lista_obter(nb, lb + 5);
+            let br5 = lista_obter(nb, rb + 5);
+            se br5 > mxz { mxz = br5; }
+            lista_adicionar(nb, mnx);
+            lista_adicionar(nb, mxx);
+            lista_adicionar(nb, mny);
+            lista_adicionar(nb, mxy);
+            lista_adicionar(nb, mnz);
+            lista_adicionar(nb, mxz);
+            let novo = lista_tamanho(nm) / 4;
+            lista_adicionar(nm, l);
+            lista_adicionar(nm, r);
+            lista_adicionar(nm, -1);
+            lista_adicionar(nm, 0);
+            lista_adicionar(prox, novo);
+            k = k + 2;
+        }
+        nivel = prox;
+    }
+    let raiz = lista_obter(nivel, 0);
+    afirmar(lista_tamanho(nm) / 4 == 31, "BVH com 31 nos");
+    afirmar(raiz == 30, "raiz da BVH = 30");
+
+    mut brute_tests = 0;
+    mut bvh_tests = 0;
+    mut hits = 0;
+    mut divergencias = 0;
+    mut soma = 0.0;
+    mut compensacao = 0.0;
+    let origem = -7.5;
+    para iy em intervalo(0, raios) {
+        para ix em intervalo(0, raios) {
+            let tx = origem + f64(ix);
+            let ty = origem + f64(iy);
+            mut best_b = 1000000000.0;
+            para p em intervalo(0, n) {
+                let t = caixa(0.0, 0.0, 0.0, tx, ty, 10.0, boxes, p * 6);
+                brute_tests = brute_tests + 1;
+                se t >= 0.0 && t < best_b { best_b = t; }
+            }
+            let res = visita(raiz, tx, ty, 1000000000.0, nb, nm, boxes);
+            let best_v = lista_obter(res, 0);
+            bvh_tests = bvh_tests + inteiro(lista_obter(res, 1));
+            se best_b < 1000000000.0 {
+                se best_b != best_v { divergencias = divergencias + 1; }
+                hits = hits + 1;
+                let y = best_b - compensacao;
+                let tt = soma + y;
+                compensacao = (tt - soma) - y;
+                soma = tt;
+            } senao {
+                se best_v < 1000000000.0 { divergencias = divergencias + 1; }
+            }
+        }
+    }
+    afirmar(brute_tests == 16384, "forca bruta 16384 testes");
+    afirmar(bvh_tests == 4006, "BVH 4006 testes");
+    afirmar(hits == 138, "138 acertos");
+    afirmar(divergencias == 0, "BVH identica a forca bruta");
+    let speedup = f64(brute_tests) / f64(bvh_tests);
+    afirmar(brute_tests - bvh_tests == 12378, "12378 testes economizados");
+    afirmar(speedup > 4.0, "ganho > 4x");
+    afirmar(bits_f64(speedup) == 4616290797277540064, "bits speedup mecanismo");
+    afirmar(bits_f64(soma) == 4639763320483725801, "bits soma mecanismo");
+    imprimir("MECANISMO", bits_f64(speedup), bits_f64(soma), brute_tests, bvh_tests, hits);
+    imprimir("B0047-MECANISMO-OK");
+}

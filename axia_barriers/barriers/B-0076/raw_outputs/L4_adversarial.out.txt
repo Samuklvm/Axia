@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_inorder", "label": "1400 cenarios aleatorios (n,W,L,c): teto nL/W respeitado e ganho em [1,W]", "passed": true, "seed": 20270476}, {"kind": "boundaries", "label": "cenario 430080/122880/102400, speedup 3,5, eficiencia 5/6, soma 24570, W=1..16", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270476)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0076:L4_adversarial"}
+L4_PASS

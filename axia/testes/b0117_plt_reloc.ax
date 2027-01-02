@@ -1,0 +1,66 @@
+// B-0117 (Bloat de Memoria de Bibliotecas Dinamicas Nao-Paginadas e Relocacoes PIC/PLT):
+// Cada simbolo importado em PLT/GOT/Rela: PLT 16 B + GOT 8 B + RELA 24 B = 48 B.
+// Cabecalhos: PLT0 16 B + 3 slots GOT reservados 24 B = 40 B.
+// Baseline S=2048: 2048*48 + 40 = 98344 B -> ocupa 25 paginas de 4096 B (102400 B).
+// Mecanismo Axia (binding direto / visibilidade oculta para simbolos internos):
+//   mantem 512 imports externos: 512*48 + 40 = 24616 B -> 7 paginas (28672 B).
+//   elimina 1536*48 = 73728 B; paginas 25 -> 7 (3.5714x); simbolos 2048 -> 512 (4x).
+
+fn paginas(bytes: Inteiro) -> Inteiro {
+    retorne (bytes + 4095) / 4096;
+}
+
+fn principais() -> Unit {
+    let plt_stub = 16;
+    let got_slot = 8;
+    let rela_ent = 24;
+    let por_simbolo = plt_stub + got_slot + rela_ent;
+    afirmar(por_simbolo == 48, "48 B por simbolo importado");
+    let cabecalho = 3 * got_slot + 16;
+    afirmar(cabecalho == 40, "cabecalho PLT0+GOT = 40 B");
+
+    let total_baseline = 2048;
+    let externos_mec = 512;
+    let pag_base = 4096;
+
+    // Contagem real de simbolos: 2048 entradas, 512 externas e 1536 internalizadas.
+    mut externos = 0;
+    mut internos = 0;
+    mut bytes_base = cabecalho;
+    mut bytes_mec = cabecalho;
+    para s em intervalo(0, total_baseline) {
+        se s < externos_mec {
+            externos = externos + 1;
+            bytes_mec = bytes_mec + por_simbolo;
+        } senao {
+            internos = internos + 1;
+        }
+        bytes_base = bytes_base + por_simbolo;
+    }
+    afirmar(externos == 512 && internos == 1536, "512 externos + 1536 internalizados");
+    afirmar(bytes_base == 98344, "baseline = 98344 B");
+    afirmar(bytes_mec == 24616, "mecanismo = 24616 B");
+    afirmar(bytes_base - bytes_mec == 73728, "economia = 1536*48 = 73728 B");
+
+    let pg_base = paginas(bytes_base);
+    let pg_mec = paginas(bytes_mec);
+    afirmar(pg_base == 25, "baseline = 25 paginas");
+    afirmar(pg_mec == 7, "mecanismo = 7 paginas");
+    let res_base = f64(pg_base * pag_base);
+    let res_mec = f64(pg_mec * pag_base);
+    afirmar(res_base == 102400.0, "baseline nao-paginado = 102400 B");
+    afirmar(res_mec == 28672.0, "mecanismo nao-paginado = 28672 B");
+
+    let razao_bytes = f64(bytes_base) / f64(bytes_mec);
+    let razao_paginas = res_base / res_mec;
+    let razao_simbolos = f64(total_baseline) / f64(externos);
+    afirmar(razao_bytes > 3.99 && razao_bytes < 4.0, "razao de bytes ~3.995x");
+    afirmar(razao_paginas > 3.57 && razao_paginas < 3.58, "razao de paginas ~3.5714x");
+    afirmar(razao_simbolos == 4.0, "4x menos simbolos");
+    afirmar(bytes_base % pag_base == 40, "sobra de 40 B na 25a pagina");
+    afirmar(bytes_mec % pag_base == 40, "sobra de 40 B na 7a pagina");
+
+    imprimir("BITS", bits_f64(f64(por_simbolo)), bits_f64(f64(cabecalho)), bits_f64(f64(bytes_base)), bits_f64(f64(pg_base)), bits_f64(res_base), bits_f64(f64(bytes_mec)), bits_f64(f64(pg_mec)), bits_f64(res_mec), bits_f64(f64(bytes_base - bytes_mec)), bits_f64(razao_bytes), bits_f64(razao_paginas), bits_f64(razao_simbolos));
+    imprimir("PLT", externos, internos, pg_base, pg_mec, bytes_base);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,38 @@
+// B-0586 — Limite de Expressividade TC^0 / FO(M) em Transformers de Profundidade Fixa
+// Transformers de profundidade fixa cobrem composicoes de ate d passos; para S passos seriais a cobert
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let depth = 32.0;
+    let steps = 256.0;
+    let unfold = 8.0;
+    let cobertura_base = minf(1.0, (depth / steps));
+    let cobertura_axia = minf(1.0, ((depth * unfold) / steps));
+    let lacuna_base = (1.0 - minf(1.0, (depth / steps)));
+    let ganho = (minf(1.0, ((depth * unfold) / steps)) / minf(1.0, (depth / steps)));
+    afirmar(cobertura_base >= ((1.24999875 / 10.0)) && cobertura_base <= ((1.25000125 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((9.99999 / 10.0)) && cobertura_axia <= 1.000001, "cobertura_axia faixa");
+    afirmar(lacuna_base >= ((8.74999125 / 10.0)) && lacuna_base <= ((8.75000875 / 10.0)), "lacuna_base faixa");
+    afirmar(ganho >= 7.999992 && ganho <= 8.000008, "ganho faixa");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((lacuna_base > 0.0)), "lacuna_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(lacuna_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

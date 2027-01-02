@@ -1,0 +1,40 @@
+{
+ "label": "B-0025:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.6306,
+ "started_at": "2027-01-02T03:01:11.912191+00:00",
+ "finished_at": "2027-01-02T03:01:12.542791+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 60579840,
+ "min_system_available_bytes": 6294200320,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 11, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"512.0\", \"kind\": \"dual_output\", \"label\": \"tabela_mb = cap_gb * 1 (mpmath vs Fraction)\", \"mpmath\": \"512.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.125\", \"kind\": \"dual_output\", \"label\": \"hit_rate = min(1, sram_mb / (cap_gb * 1)) (mpmath vs Fraction)\", \"mpmath\": \"0.125\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.875\", \"kind\": \"dual_output\", \"label\": \"miss_rate = 1 - min(1, sram_mb / (cap_gb * 1)) (mpmath vs Fraction)\", \"mpmath\": \"0.875\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"170.0\", \"kind\": \"dual_output\", \"label\": \"lat_efetiva_us = base_us + (1 - min(1, sram_mb / (cap_gb * 1))) * miss_us (mpmath vs Fraction)\", \"mpmath\": \"170.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"5882.35294117647058823529411764705882352941176470588235294118\", \"kind\": \"dual_output\", \"label\": \"iops = 1000000 / (base_us + (1 - min(1, sram_mb / (cap_gb * 1))) * miss_us) (mpmath vs Fraction)\", \"mpmath\": \"5882.35294117647058823529411764705882352941176470588235294118\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"1.0\", \"kind\": \"dual_output\", \"label\": \"hit_axia = min(1, hmb_mb / (cap_gb * 1)) (mpmath vs Fraction)\", \"mpmath\": \"1\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"100.0\", \"kind\": \"dual_output\", \"label\": \"lat_axia_us = base_us + (1 - min(1, hmb_mb / (cap_gb * 1))) * miss_us (mpmath vs Fraction)\", \"mpmath\": \"100.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"10000.0\", \"kind\": \"dual_output\", \"label\": \"iops_axia = 1000000 / (base_us + (1 - min(1, hmb_mb / (cap_gb * 1))) * miss_us) (mpmath vs Fraction)\", \"mpmath\": \"10000.0\", \"passed\": true}, {\"delta\": \"1.936295957e-121\", \"fraction_path\": \"1.7\", \"kind\": \"dual_output\", \"label\": \"ganho = (1000000 / (base_us + (1 - min(1, hmb_mb / (cap_gb * 1))) * miss_us)) / (1000000 / (base_us + (1 - min(1, sram_mb / (cap_gb * 1))) * miss_us)) (mpmath vs Fraction)\", \"mpmath\": \"1.7\", \"passed\": true}, {\"hi\": \"512.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"tabela_mb em intervalo\", \"lo\": \"512.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"512.0\", \"tol\": \"1e-25\", \"width\": \"0.0\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"ganho\": \"1.7\", \"hit_axia\": \"1\", \"hit_rate\": \"0.125\", \"iops\": \"5882.3529411764705882352941176470588235294117647059\", \"iops_axia\": \"10000.0\", \"lat_axia_us\": \"100.0\", \"lat_efetiva_us\": \"170.0\", \"miss_rate\": \"0.875\", \"tabela_mb\": \"512.0\"}}], \"suite\": \"B-0025:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "4771c93e1a6bb23ff91a1036a96e022042ae9dec4743685dcee2b24d63c373dc",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

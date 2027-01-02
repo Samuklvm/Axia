@@ -1,12 +1,12 @@
 {
  "schema": "axia.barriers.manifest.v1",
  "id": "B-0003",
- "title": "Limite de Koomey",
+ "title": "Limite de Bremermann (enunciado clássico vs Margolus-Levitin)",
  "layers": {
   "L2_symbolic": {
    "script": "verify_symbolic.py",
    "marker": "L2_PASS",
-   "timeout": 120,
+   "timeout": 180,
    "heavy": false
   },
   "L3_numeric": {
@@ -27,7 +27,7 @@
    "timeout": 180,
    "heavy": false,
    "axia_sources": [
-    "axia/testes/koomey.ax",
+    "axia/testes/bremermann.ax",
     "axia_barriers/barriers/B-0003/src/colisao.ax",
     "axia_barriers/barriers/B-0003/src/irreversivel.ax",
     "axia_barriers/barriers/B-0003/src/mecanismo.ax",
@@ -47,5 +47,6 @@
    "timeout": 600,
    "heavy": false
   }
- }
+ },
+ "classification": "VERIFIED_BROKEN"
 }

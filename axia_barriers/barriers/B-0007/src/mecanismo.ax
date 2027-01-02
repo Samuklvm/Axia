@@ -1,85 +1,22 @@
-// B-0007 Mecanismo de Quebra: codigo quantico de 3 qubits (bit-flip code).
-// Qubit logico x -> 000 ou 111; cada qubit fisico flipa com p=0,1. A sindrome
-// reversivel de 2 bits identifica o erro de peso <=1 e corrige: sobrevivencia
-// logica 0,972 vs 0,900 sem codigo (ganho 7,2 pontos). A entropia do erro e
-// exportada pela medicao da sindrome; o qubit logico permanece intacto.
-
-fn xor3(a: Inteiro, b: Inteiro) -> Inteiro {
-    mut r = 0;
-    mut pow = 1;
-    mut aa = a;
-    mut bb = b;
-    mut i = 0;
-    enquanto i < 3 {
-        let xa = aa % 2;
-        let xb = bb % 2;
-        se xa != xb { r = r + pow; }
-        pow = pow * 2;
-        aa = aa / 2;
-        bb = bb / 2;
-        i = i + 1;
-    }
-    retorne r;
-}
-
-fn peso3(x: Inteiro) -> Inteiro {
-    mut n = x;
-    mut c = 0;
-    mut i = 0;
-    enquanto i < 3 {
-        se n % 2 == 1 { c = c + 1; }
-        n = n / 2;
-        i = i + 1;
-    }
-    retorne c;
-}
-
-fn sindrome(r: Inteiro) -> Inteiro {
-    let b2 = r / 4;
-    let b1 = (r / 2) % 2;
-    let b0 = r % 2;
-    let p1 = (b2 + b1) % 2;
-    let p0 = (b1 + b0) % 2;
-    retorne 2 * p1 + p0;
-}
-
-fn erro_estimado(s: Inteiro) -> Inteiro {
-    se s == 0 { retorne 0; }
-    se s == 1 { retorne 1; }
-    se s == 2 { retorne 4; }
-    retorne 2;
-}
-
+// B-0007 mecanismo: heterogeneidade no orcamento N=19 (s=0.1, f=0.9).
+// Simetrico 19x1: S=95/14=6.7857, tempo serial 0.1.
+// Assimetrico 1x4 + 15x1: S=152/11=13.8182, tempo serial 0.025,
+// ganho 2128/1045=2.03636x sem mais area de silicio.
 fn principais() -> Unit {
-    // Enumera os 2 estados logicos x 4 erros de peso <=1 = 8 casos.
-    mut casos = 0;
-    mut ok = 0;
-    para x em intervalo(0, 2) {
-        let cw = x * 7; // 000 ou 111
-        para e em intervalo(0, 8) {
-            se peso3(e) <= 1 {
-                let r = xor3(cw, e);
-                let s = sindrome(r);
-                let corrigido = xor3(r, erro_estimado(s));
-                let logico = corrigido / 7;
-                casos = casos + 1;
-                se logico == x { ok = ok + 1; }
-            }
-        }
-    }
-    afirmar(casos == 8 && ok == 8, "8/8 casos corrigidos (peso <=1)");
-    // Probabilidades em milionésimos: p=0,1 (100/1000), q=0,9 (900/1000).
-    let q = 900;
-    let p = 100;
-    let den = 1000 * 1000 * 1000;
-    let sem_erro = q * q * q;
-    let um_erro = 3 * p * q * q;
-    let sucesso = sem_erro + um_erro;
-    let base = 900 * 1000000; // qubit fisico unico sem codigo: 0,900
-    afirmar(sucesso == 972000000, "sucesso do codigo = 0,972");
-    afirmar(base == 900000000, "base sem codigo = 0,900");
-    afirmar(sucesso > base, "codigo quantico supera o qubit fisico unico");
-    afirmar(3 * p * q * q == um_erro, "3 posicoes de erro simples");
-    imprimir("MECANISMO", sucesso, base, den, casos, ok);
+    let s = 0.1;
+    let f = 0.9;
+    let n = 19.0;
+    let r = 4.0;
+    let pequenos = n - r;
+    let sim = 1.0 / (s + f / n);
+    let asim = 1.0 / (s / r + f / (r + pequenos));
+    let ganho = asim / sim;
+    let t_serial_sim = s;
+    let t_serial_asim = s / r;
+    afirmar(asim > sim, "assimetrico vence simetrico");
+    afirmar(ganho > 2.03 && ganho < 2.04, "ganho ~ 2.03636x");
+    afirmar(t_serial_asim < t_serial_sim, "nucleo rapido reduz a fase serial");
+    afirmar(asim / n <= 1.0, "eficiencia <= 1");
+    imprimir("MECANISMO", bits_f64(asim), bits_f64(sim), bits_f64(ganho), bits_f64(t_serial_asim), bits_f64(t_serial_sim));
     imprimir("B0007-MECANISMO-OK");
 }

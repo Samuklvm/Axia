@@ -1,0 +1,33 @@
+// B-0114 mecanismo: posicionamento ciente de regiao enche os 8 GB dual-channel
+// antes de derramar no single-channel. W=12 GB em 120 blocos de 100 MB:
+// 80 rapidos (1/51.2) + 40 lentos (1/25.6) -> tempo total 3.125 por 120 blocos
+// -> B_eff = 120/3.125 = 38.4 GB/s (vs 34.1333 do interleave 50/50; ganho 1.125x).
+
+fn principais() -> Unit {
+    let b_fast = 51.2;
+    let b_slow = 25.6;
+    let blocos = 120;
+    let cap_blocos = 80;
+
+    mut rapidos = 0;
+    mut lentos = 0;
+    mut peso = 0.0;
+    para i em intervalo(0, blocos) {
+        se i < cap_blocos {
+            rapidos = rapidos + 1;
+            peso = peso + 1.0 / b_fast;
+        } senao {
+            lentos = lentos + 1;
+            peso = peso + 1.0 / b_slow;
+        }
+    }
+    afirmar(rapidos == 80 && lentos == 40, "80 rapidos + 40 lentos");
+    let beff = f64(blocos) / peso;
+    afirmar(beff > 38.39 && beff < 38.41, "B_eff ~ 38.4 GB/s");
+    let beff_naive = 1.0 / (0.5 / b_fast + 0.5 / b_slow);
+    let ganho = beff / beff_naive;
+    afirmar(ganho > 1.124 && ganho < 1.126, "ganho 1.125x");
+
+    imprimir("MECANISMO", bits_f64(beff), bits_f64(ganho), rapidos, lentos, blocos);
+    imprimir("B0114-MECANISMO-OK");
+}

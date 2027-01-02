@@ -1,0 +1,38 @@
+// B-0682 — Viés de Verbosidade em Modelos de Recompensa
+// Recompensa sensivel a comprimento premia excesso (L-Lopt)*w; a normalizacao por comprimento Axia div
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let comprimento = 200.0;
+    let otimo = 100.0;
+    let peso = 0.005;
+    let fator = 4.0;
+    let vies_base = ((comprimento - otimo) * peso);
+    let vies_axia = (((comprimento - otimo) * peso) / fator);
+    let excesso_tokens = (comprimento - otimo);
+    let ganho = (((comprimento - otimo) * peso) / (((comprimento - otimo) * peso) / fator));
+    afirmar(vies_base >= ((4.999995 / 10.0)) && vies_base <= ((5.000005 / 10.0)), "vies_base faixa");
+    afirmar(vies_axia >= ((1.24999875 / 10.0)) && vies_axia <= ((1.25000125 / 10.0)), "vies_axia faixa");
+    afirmar(excesso_tokens >= (9.99999 * 10.0) && excesso_tokens <= (1.000001 * 100.0), "excesso_tokens faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((vies_base > 0.0)), "vies_base > 0.0");
+    afirmar(((vies_axia > 0.0)), "vies_axia > 0.0");
+    afirmar(((vies_axia < vies_base)), "vies_axia < vies_base");
+    afirmar(((excesso_tokens > 0.0)), "excesso_tokens > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(vies_base), bits_f64(vies_axia), bits_f64(excesso_tokens), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

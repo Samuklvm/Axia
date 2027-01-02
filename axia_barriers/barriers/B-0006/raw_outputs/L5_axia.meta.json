@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 2.0945,
- "started_at": "2027-01-02T00:19:02.206602+00:00",
- "finished_at": "2027-01-02T00:19:04.301035+00:00",
+ "elapsed_s": 0.8996,
+ "started_at": "2027-01-02T02:41:35.748526+00:00",
+ "finished_at": "2027-01-02T02:41:36.648095+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L5_axia.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L5_axia.err.txt",
- "max_child_rss_bytes": 82780160,
- "min_system_available_bytes": 1252823040,
+ "max_child_rss_bytes": 72065024,
+ "min_system_available_bytes": 1650417664,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"binary_sha256\": \"a8182d230391282d34d5e394af7e9d150bd33ed1eed2975348d6ff8dcc8e90f4\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/shannon_hartley.ax compiled and returned AXIA-OK\", \"passed\": true, \"source\": \"axia/testes/shannon_hartley.ax\", \"source_sha256\": \"1eb0f904621b69a914bfbd4574a0dd533ebed424bcca63448e36acd14416f2ea\", \"stdout_tail\": [\"AXIA-OK\"]}, {\"compiler_exit_code\": 1, \"compiler_message\": \"Axia: D:\\\\Axia\\\\projeto\\\\axia_barriers\\\\barriers\\\\B-0006\\\\src\\\\colisao.ax:4 codificar_sem_estado colisao x=0 e x=1 para y=0 [ { ]\", \"kind\": \"axia_negative_control\", \"label\": \"state-collapsing 'codificar_sem_estado' 4->1 rejected at compile time by @reversivel(4)\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0006/src/colisao.ax\", \"source_sha256\": \"39e7c4311d9420be5c7c77646f00bf4da3c15f33348d79a8c951d3fa1dc5130b\"}, {\"binary_sha256\": \"f947225e71f433e7951600b84c11da684f62f9af933f6cb77a86dfd5648002ac\", \"kind\": \"axia_program\", \"label\": \"irreversivel.ax compiled and printed exact deterministic counters\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0006/src/irreversivel.ax\", \"source_sha256\": \"787a74393124b47bf9f3d3b63df165de8861d23cd216249c1819b33bc82996f1\", \"stdout_lines\": [\"IRREVERSIVEL 4620693217682128896 4618441417868443648 4729644718231650304 4727825473164279808\", \"B0006-IRREVERSIVEL-OK\"]}, {\"binary_sha256\": \"47bfd2a4068a7a9ac460251ae65bbca42cc3ffb2db672867ab05eab9993487d6\", \"kind\": \"axia_program\", \"label\": \"reversivel.ax compiled and printed exact deterministic counters\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0006/src/reversivel.ax\", \"source_sha256\": \"fc5d9e2dd59db706f0d9714b9a7455420b4644490298937aba6963416e3d758b\", \"stdout_lines\": [\"REVERSIVEL 4727825473164279808 4725812207244279808 4618441417868443648\", \"B0006-REVERSIVEL-OK\"]}, {\"kind\": \"axia_compiler\", \"label\": \"native Axia compiler used\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\", \"version\": \"Axia Core 0.26.0-dev\"}, {\"binary_sha256\": \"322a0cd5ae15520d75d58e7bebcde71602ba6a45334ee99f1b5994bbfa376ca2\", \"kind\": \"mecanismo_quebra\", \"label\": \"MIMO 4x4: 7,229 bits/s/Hz vs 3,459 escalar com mesma banda e potencia total\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0006/src/mecanismo.ax\", \"source_sha256\": \"02989cb758c2f5c1e4002434ae0f500ac8357d7761cc737336009eba5daf7f20\", \"stdout_lines\": [\"MECANISMO 4614972366274321729 4617506836504895156 4619825621380892762 4 2\", \"B0006-MECANISMO-OK\"]}], \"suite\": \"B-0006:L5_axia\"}\nL5_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"binary_sha256\": \"76dd240a5f4deb4d06a5afb5f332cf36b3bf120e67e404d05d6675b6690fb6b8\", \"kind\": \"axia_positive\", \"label\": \"programa Axia compilado e executado com invariantes e bits f64 fixos\", \"passed\": true, \"source\": \"axia/testes/b0006_gustafson.ax\", \"source_sha256\": \"ee0c2e4b32f6d8f8409c4cead5c9caaa8404f2588a81f3bcf2c72479a2e068bf\", \"stdout_lines\": [\"BITS 4633317370387601818 4565635346327758915 4607166808402695500 4607182418800017408 4634115351946576527 4607624973564093503\", \"SIM 4633317370387601809\", \"AXIA-OK\"]}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia\\\\bin\\\\windows-x64\\\\axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0006:L5_axia\"}\nL5_PASS",
  "stderr_tail": "",
- "stdout_sha256": "834742473145102d7052603c3b4063ec6ab7c73f6666dbc043d7e1c5243af602",
+ "stdout_sha256": "e413c5d2dac39565e561ccb4fd970c479ef8b00657162e98acebefe57a3521c3",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

@@ -1,0 +1,72 @@
+// B-0094 (Amplificacao de Descompressao em Blocos Grandes sob Leituras Pontuais):
+// Bloco grande B=128 MiB = 134.217.728 B; leitura pontual r=4096 B.
+// Amplificacao A=B/r = 32768x; descompressao a D=500.000.000 B/s:
+// latencia = B/D = 268,435456 ms por leitura pontual.
+// Mecanismo: micro-blocos b=64 KiB = 65536 B => A=16x, latencia 0,131072 ms;
+// ganho 2048x. Arquivo de S=8 GiB: 64 blocos grandes viram 131.072 micro-blocos.
+// Custo honesto: taxa cai de 5,0x para 4,8x => 1.717.986.918,4 B -> 1.789.569.706,7 B
+// (+71.582.788,3 B = +4,1667%).
+
+fn contar_blocos(total: Inteiro, bloco: Inteiro) -> Inteiro {
+    mut n = 0;
+    enquanto n * bloco < total {
+        n = n + 1;
+    }
+    retorne n;
+}
+
+fn principais() -> Unit {
+    let big = 134217728;
+    let small = 65536;
+    let r = 4096;
+    let total = 8589934592;
+    let taxa_big = 500000000.0;
+
+    let nb = contar_blocos(total, big);
+    let ns = contar_blocos(total, small);
+    afirmar(nb == 64, "64 blocos de 128 MiB em 8 GiB");
+    afirmar(ns == 131072, "131.072 micro-blocos de 64 KiB");
+    afirmar(contar_blocos(total, big) * big == total, "divisao exata grande");
+    afirmar(ns / nb == 2048, "2048 micro-blocos por bloco grande");
+
+    let big_amp = f64(big) / f64(r);
+    let small_amp = f64(small) / f64(r);
+    let big_lat_ms = f64(big) / taxa_big * 1000.0;
+    let small_lat_ms = f64(small) / taxa_big * 1000.0;
+    let amp_gain = big_amp / small_amp;
+    afirmar(big_amp == 32768.0, "amplificacao grande 32768x");
+    afirmar(small_amp == 16.0, "amplificacao micro-bloco 16x");
+    afirmar(amp_gain == 2048.0, "ganho 2048x");
+
+    // 1000 leituras pontuais: trabalho total descomprimido.
+    mut lidas_big = 0;
+    mut lidas_small = 0;
+    para i em intervalo(0, 1000) {
+        lidas_big = lidas_big + big;
+        lidas_small = lidas_small + small;
+    }
+    afirmar(lidas_big == 134217728000, "1000 leituras grandes = 128 GB");
+    afirmar(lidas_small == 65536000, "1000 micro-leituras = 64 MB");
+    afirmar(lidas_big / lidas_small == 2048, "razao inteira 2048");
+
+    // Custo de armazenamento: compressao 5,0x vs 4,8x.
+    let s_f = f64(total);
+    let comp_big = s_f / 5.0;
+    let comp_small = s_f / 4.8;
+    let overhead = comp_small - comp_big;
+    let pct = overhead / comp_big * 100.0;
+    afirmar(overhead > 71582788.0 && overhead < 71582789.0, "overhead ~71,58 MB");
+    afirmar(pct > 4.166 && pct < 4.167, "overhead 4,1667%");
+
+    afirmar(bits_f64(big_lat_ms) == 4643429982674480526, "bits big_lat_ms");
+    afirmar(bits_f64(small_lat_ms) == 4593890386773405070, "bits small_lat_ms");
+    afirmar(bits_f64(amp_gain) == 4656722014701092864, "bits amp_gain");
+    afirmar(bits_f64(comp_big) == 4744992567397554586, "bits comp_big");
+    afirmar(bits_f64(comp_small) == 4745292807372712619, "bits comp_small");
+    afirmar(bits_f64(overhead) == 4724576249086808336, "bits overhead");
+    afirmar(bits_f64(pct) == 4616377268039232170, "bits pct");
+
+    imprimir("BITS", bits_f64(big_amp), bits_f64(small_amp), bits_f64(big_lat_ms), bits_f64(small_lat_ms), bits_f64(amp_gain), bits_f64(comp_big), bits_f64(comp_small), bits_f64(overhead), bits_f64(pct));
+    imprimir("BLOCOS", nb, ns, r);
+    imprimir("AXIA-OK");
+}

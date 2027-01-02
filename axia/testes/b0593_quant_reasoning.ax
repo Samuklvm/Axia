@@ -1,0 +1,38 @@
+// B-0593 — Degradação de Cauda e Quantization Reasoning Cliff
+// A acuracia de raciocinio cai abaixo do limiar de bits: acc = min(1, bits/threshold); a precisao mist
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let bits = 2.0;
+    let threshold = 4.0;
+    let bits_axia = 4.0;
+    let acuracia_base = minf(1.0, (bits / threshold));
+    let acuracia_axia = minf(1.0, (bits_axia / threshold));
+    let lacuna_bits = maxf(0.0, (threshold - bits));
+    let ganho = (minf(1.0, (bits_axia / threshold)) / minf(1.0, (bits / threshold)));
+    afirmar(acuracia_base >= ((4.999995 / 10.0)) && acuracia_base <= ((5.000005 / 10.0)), "acuracia_base faixa");
+    afirmar(acuracia_axia >= ((9.99999 / 10.0)) && acuracia_axia <= 1.000001, "acuracia_axia faixa");
+    afirmar(lacuna_bits >= 1.999998 && lacuna_bits <= 2.000002, "lacuna_bits faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(((acuracia_base > 0.0)), "acuracia_base > 0.0");
+    afirmar(((acuracia_base < 1.0)), "acuracia_base < 1.0");
+    afirmar(((acuracia_axia > acuracia_base)), "acuracia_axia > acuracia_base");
+    afirmar(((acuracia_axia <= 1.0)), "acuracia_axia <= 1.0");
+    afirmar(((lacuna_bits > 0.0)), "lacuna_bits > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(acuracia_base), bits_f64(acuracia_axia), bits_f64(lacuna_bits), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

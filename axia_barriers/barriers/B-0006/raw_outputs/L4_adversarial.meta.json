@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 1.1195,
- "started_at": "2027-01-02T00:19:01.076367+00:00",
- "finished_at": "2027-01-02T00:19:02.195848+00:00",
+ "elapsed_s": 0.8493,
+ "started_at": "2027-01-02T02:41:34.892364+00:00",
+ "finished_at": "2027-01-02T02:41:35.741677+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L4_adversarial.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\L4_adversarial.err.txt",
- "max_child_rss_bytes": 62709760,
- "min_system_available_bytes": 1277710336,
+ "max_child_rss_bytes": 61595648,
+ "min_system_available_bytes": 1651130368,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"kind\": \"fuzz_channels\", \"label\": \"1,500 random AWGN channels: C>=0, eta<=SNR/ln2, concave, monotone, linear in B\", \"passed\": true, \"seed\": 20270106}, {\"cases\": 1000, \"kind\": \"fuzz_inverse_energy\", \"label\": \"1,000 random spectral efficiencies: SNR=2^eta-1 inverse, Eb/N0>=ln2 and increasing\", \"passed\": true, \"seed\": 20270107}, {\"attempts\": 500, \"kind\": \"fuzz_capacity_violations\", \"label\": \"500 over-capacity attempts: R>C requires SNR_req>SNR_actual (impossible); R<C feasible\", \"passed\": true, \"rejected_over_capacity\": 500, \"seed\": 20270108}, {\"kind\": \"boundaries\", \"label\": \"SNR=0,1,3,15,63 exact points, scenes 1 MHz/20 MHz, Shannon ln2, log growth\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270106)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0006:L4_adversarial\"}\nL4_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"escalado >= 1.0 - 1e-9\", \"escalado <= n + 1e-9\", \"soma_norm > 0.999999 and soma_norm < 1.000001\", \"escalado_axia >= 1.0 - 1e-9\", \"escalado_axia <= n + 1e-9\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270006 + 3 fronteiras) contra 5 invariantes\", \"outputs_tested\": [\"escalado\", \"serial_norm\", \"paralelo_norm\", \"soma_norm\", \"escalado_axia\", \"ganho_relativo\"], \"passed\": true, \"seed\": 20270006, \"total_cases\": 1103}], \"suite\": \"B-0006:L4_adversarial\"}\nL4_PASS",
  "stderr_tail": "",
- "stdout_sha256": "22af4457f0a8cd25df4a9c2034f372718af004e0662ea7517e77577de5233397",
+ "stdout_sha256": "fe34b744e22559c186be4fb1684116020369ce6c1c620f0e0e0cac23d78eec63",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

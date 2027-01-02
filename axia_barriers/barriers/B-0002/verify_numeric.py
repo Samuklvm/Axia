@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """B-0002 L3 — arbitrary-precision numeric verification (mpmath >= 100 dps,
-two independent paths, mpmath.iv interval enclosure) for the Second Law.
+two independent paths, mpmath.iv interval enclosure) for the thermal barrier
+(Dark Silicon), plus exact check of the f64 bit patterns emitted by the real
+Axia programs.
 
-Checks the headline claims and the numbers emitted by the real Axia program
-axia/testes/segunda_lei.ax (exact IEEE-754 f64 bit patterns).
+Illustrative scene: A=1 cm^2, R_th_area=0.5 cm^2*K/W, T_amb=298.15 K,
+T_jmax=373.15 K, P_core=2.5 W, N=100 cores, C_th=1 J/K.
 """
 
 from __future__ import annotations
@@ -19,14 +21,23 @@ from mpmath import mp  # noqa: E402
 
 import math_verifier as mv  # noqa: E402
 
-KB = "1.380649e-23"
-# Exact f64 bits produced by axia/testes/segunda_lei.ax on the native compiler.
+T_AMB = "298.15"
+T_JMAX = "373.15"
+R_AREA = "0.5"
+A = "1"
+P_CORE = "2.5"
+N_CORES = 100
+C_TH = "1"
+
 AXIA_BITS = {
-    "ln330": 4618215216306816755,
-    "ln35": 4615188350902465477,
-    "ds_solidos_kB": 4612234882456427041,
-    "ds_calor_600_300": 4565328966262987599,
-    "ds_solidos_J_K": 4270179521073118558,
+    "delta_t": 4634978072750194688,
+    "q_max": 4639481672377565184,
+    "p_all": 4643000109586448384,
+    "t_j_all": 4646151749716305510,
+    "f_ativa": 4603579539098121011,
+    "f_escura": 4600877379321698714,
+    "t_j_60": 4645272140414084710,
+    "t_star": 4601924833115168887,
 }
 
 
@@ -34,213 +45,154 @@ def bits_to_float(bits: int) -> float:
     return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
-def ln360_path_a(r):
-    return mp.log(r)
-
-
-def ln360_path_b(r):
-    # ln(r) = 2*atanh((r-1)/(r+1)), independent series-free path in mpmath
-    return 2 * mp.atanh((r - 1) / (r + 1))
-
-
 def main():
     log = mv.EvidenceLog("B-0002:L3_numeric")
     with mp.workdps(100):
-        ratio = mp.mpf(330) / mp.mpf(35)
+        t_amb = mp.mpf(T_AMB)
+        t_jmax = mp.mpf(T_JMAX)
+        r_area = mp.mpf(R_AREA)
+        area = mp.mpf(A)
+        p_core = mp.mpf(P_CORE)
+        n_total = mp.mpf(N_CORES)
+        c_th = mp.mpf(C_TH)
+        d_t = t_jmax - t_amb
+        q_max = d_t / r_area
+        p_max = q_max * area
+        p_all = n_total * p_core
+        r_th = r_area / area
+        t_j_all = t_amb + p_all * r_th
+        f_ativa = p_max / p_all
+        f_dark = 1 - f_ativa
+        n_max = int(mp.floor(p_max / p_core))
+        t_j_60 = t_amb + n_max * p_core * r_th
+        tau = r_th * c_th
+        t_star = tau * mp.log(mp.mpf("2.5"))
 
-    # 1) ln(330/35) = ln(66/7) by two independent paths.
+    # 1) Heat flux ceiling q_max = dT / R_area by two paths.
     log.add(
         mv.dual_numeric(
-            "ln(330/35): mp.log vs 2*atanh((r-1)/(r+1))",
-            lambda: ln360_path_a(ratio),
-            lambda: ln360_path_b(ratio),
-            tol="1e-95",
-        )
-    )
-    # 2) Einstein solids entropy gain in J/K (kB SI exact).
-    log.add(
-        mv.dual_numeric(
-            "kB*ln(330/35) [J/K]: mp.log vs atanh path",
-            lambda: mp.mpf(KB) * mp.log(ratio),
-            lambda: mp.mpf(KB) * 2 * mp.atanh((ratio - 1) / (ratio + 1)),
-            tol="1e-95",
+            "q_max = (373.15-298.15)/0.5: direct vs 2*dT",
+            lambda: (mp.mpf(T_JMAX) - mp.mpf(T_AMB)) / mp.mpf(R_AREA),
+            lambda: 2 * (mp.mpf(T_JMAX) - mp.mpf(T_AMB)) / mp.mpf(A),
+            tol="1e-90",
         )
     )
     log.add(
         mv.interval_bracket(
-            "interval kB*ln(330/35) [J/K]",
-            lambda ctx: ctx.mpf(KB)
-            * (ctx.log(ctx.mpf(330)) - ctx.log(ctx.mpf(35))),
-            lambda: mp.mpf(KB) * mp.log(ratio),
+            "interval q_max [W/cm^2]",
+            lambda ctx: (ctx.mpf(T_JMAX) - ctx.mpf(T_AMB)) / ctx.mpf(R_AREA),
+            lambda: (mp.mpf(T_JMAX) - mp.mpf(T_AMB)) / mp.mpf(R_AREA),
             tol="1e-50",
             iv_dps=60,
         )
     )
 
-    # 3) Heat transfer Q=1 J from 600 K to 300 K: Delta S = 1/600 J/K.
+    # 2) P_max = q_max*A = dT/R_th by two paths.
     log.add(
         mv.dual_numeric(
-            "Delta S(600->300K, 1J): 1/300-1/600 vs Q*(Th-Tc)/(Th*Tc)",
-            lambda: mp.mpf(1) / 300 - mp.mpf(1) / 600,
-            lambda: mp.mpf(1) * (mp.mpf(600) - 300) / (mp.mpf(600) * 300),
-            tol="1e-95",
+            "P_max: q_max*A vs dT*A/R_area",
+            lambda: ((mp.mpf(T_JMAX) - mp.mpf(T_AMB)) / mp.mpf(R_AREA)) * mp.mpf(A),
+            lambda: ((mp.mpf(T_JMAX) - mp.mpf(T_AMB)) * mp.mpf(A)) / mp.mpf(R_AREA),
+            tol="1e-90",
+        )
+    )
+
+    # 3) Active and dark fractions by two paths.
+    log.add(
+        mv.dual_numeric(
+            "f_ativa = P_max/P_all: direct vs dT*A/(R_area*N*P_core)",
+            lambda: (((mp.mpf(T_JMAX) - mp.mpf(T_AMB)) / mp.mpf(R_AREA)) * mp.mpf(A))
+            / (mp.mpf(N_CORES) * mp.mpf(P_CORE)),
+            lambda: ((mp.mpf(T_JMAX) - mp.mpf(T_AMB)) * mp.mpf(A))
+            / (mp.mpf(R_AREA) * mp.mpf(N_CORES) * mp.mpf(P_CORE)),
+            tol="1e-90",
+        )
+    )
+    log.add(
+        mv.dual_numeric(
+            "f_dark = 1 - f_ativa vs (P_all-P_max)/P_all",
+            lambda: 1 - (mp.mpf("150") / mp.mpf("250")),
+            lambda: (mp.mpf("250") - mp.mpf("150")) / mp.mpf("250"),
+            tol="1e-90",
+        )
+    )
+
+    # 4) Transient crossing time t* = tau*ln(2.5), two paths + interval.
+    log.add(
+        mv.dual_numeric(
+            "t* = 0.5*ln(2.5): mp.log vs 0.5*2*atanh(3/7)",
+            lambda: mp.mpf("0.5") * mp.log(mp.mpf("2.5")),
+            lambda: mp.mpf("0.5") * 2 * mp.atanh(mp.mpf(3) / mp.mpf(7)),
+            tol="1e-90",
         )
     )
     log.add(
         mv.interval_bracket(
-            "interval Delta S 600->300K [J/K]",
-            lambda ctx: ctx.mpf(1) / ctx.mpf(300) - ctx.mpf(1) / ctx.mpf(600),
-            lambda: mp.mpf(1) / 300 - mp.mpf(1) / 600,
+            "interval t* [s]",
+            lambda ctx: ctx.mpf("0.5") * ctx.log(ctx.mpf("2.5")),
+            lambda: mp.mpf("0.5") * mp.log(mp.mpf("2.5")),
             tol="1e-50",
             iv_dps=60,
         )
     )
 
-    # 4) Carnot engine at 600/300 K with Qh = 1 J.
-    log.add(
-        mv.dual_numeric(
-            "Carnot eta(600,300): 1-Tc/Th vs (Th-Tc)/Th",
-            lambda: 1 - mp.mpf(300) / 600,
-            lambda: (mp.mpf(600) - 300) / mp.mpf(600),
-            tol="1e-95",
-        )
-    )
-    log.add(
-        mv.dual_numeric(
-            "Carnot W = Qh*eta = 0.5 J (two paths)",
-            lambda: mp.mpf(1) * (1 - mp.mpf(300) / 600),
-            lambda: mp.mpf(1) - mp.mpf(1) * mp.mpf(300) / 600,
-            tol="1e-95",
-        )
-    )
-    log.add(
-        mv.dual_numeric(
-            "Carnot Delta S universe = 0",
-            lambda: mp.mpf("0.5") / 300 - mp.mpf(1) / 600,
-            lambda: (mp.mpf(1) - mp.mpf("0.5")) / 300 - mp.mpf(1) / 600,
-            tol="1e-95",
-        )
-    )
-
-    # 5) Two-level thermalization at T=300 K with gap eps = kB*T*ln 2.
-    #    Initial: excited with probability 1 (pure state, entropy 0, E=eps).
-    #    Final Gibbs: p_g=2/3, p_e=1/3. Delta S_sys + Delta S_bath = kB ln 3.
+    # 5) Exact rational identities and inequalities of the scene.
     with mp.workdps(100):
-        kb = mp.mpf(KB)
-        T = mp.mpf(300)
-        beta = 1 / (kb * T)
-        eps = kb * T * mp.log(2)
-        p_e = 1 / (1 + mp.exp(beta * eps))  # = 1/3 exactly
-        p_g = 1 - p_e
-        if abs(p_e - mp.mpf(1) / 3) > mp.mpf("1e-90"):
-            raise mv.VerificationError("two-level Gibbs probability drifted")
-        ds_sys = -kb * (p_g * mp.log(p_g) + p_e * mp.log(p_e))
-        dE = p_e * eps - eps
-        ds_bath = -dE / T
-        sigma = ds_sys + ds_bath
-        target = kb * mp.log(3)
-        if abs(sigma - target) > mp.mpf("1e-90"):
-            raise mv.VerificationError("two-level entropy production != kB ln 3")
-        log.add(
-            mv.dual_numeric(
-                "two-level thermalization sigma: sum parts vs kB ln 3",
-                lambda: ds_sys + ds_bath,
-                lambda: kb * mp.log(3),
-                tol="1e-90",
-            )
-        )
-        log.add(
-            mv.interval_bracket(
-                "interval two-level sigma [J/K]",
-                lambda ctx: ctx.mpf(KB) * ctx.log(ctx.mpf(3)),
-                lambda: kb * mp.log(3),
-                tol="1e-50",
-                iv_dps=60,
-            )
-        )
-
-    # 6) Relative entropy numeric check (strictly positive).
-    with mp.workdps(100):
-        p = [mp.mpf("0.2"), mp.mpf("0.3"), mp.mpf("0.5")]
-        q = [mp.mpf("0.4"), mp.mpf("0.1"), mp.mpf("0.5")]
-        dkl = sum(pi * mp.log(pi / qi) for pi, qi in zip(p, q))
-    log.add(
-        mv.dual_numeric(
-            "D_KL(p||q) = sum p ln(p/q) >= 0",
-            lambda: dkl,
-            lambda: sum(pi * (mp.log(pi) - mp.log(qi)) for pi, qi in zip(p, q)),
-            tol="1e-95",
-        )
-    )
-    with mp.workdps(100):
-        if not (dkl > 0):
-            raise mv.VerificationError("example D_KL not positive")
+        checks = [
+            ("delta T = 75 K", abs(d_t - 75) < mp.mpf("1e-90")),
+            ("q_max = 150 W/cm^2", abs(q_max - 150) < mp.mpf("1e-90")),
+            ("P_max = 150 W", abs(p_max - 150) < mp.mpf("1e-90")),
+            ("P_all = 250 W", abs(p_all - 250) < mp.mpf("1e-90")),
+            ("P_all > P_max (100 W over budget)", p_all > p_max),
+            ("T_j(all-on) = 423.15 K", abs(t_j_all - mp.mpf("423.15")) < mp.mpf("1e-90")),
+            ("T_j(all-on) > T_jmax (50 K over)", t_j_all > t_jmax),
+            ("f_ativa = 0.6", abs(f_ativa - mp.mpf("0.6")) < mp.mpf("1e-90")),
+            ("f_dark = 0.4", abs(f_dark - mp.mpf("0.4")) < mp.mpf("1e-90")),
+            ("0 < f_ativa < 1", 0 < f_ativa < 1),
+            ("0 < f_dark < 1", 0 < f_dark < 1),
+            ("f_ativa + f_dark = 1", abs(f_ativa + f_dark - 1) < mp.mpf("1e-90")),
+            ("N_max = 60", n_max == 60),
+            ("60 cores fit budget", 60 * p_core <= p_max),
+            ("61 cores exceed budget", 61 * p_core > p_max),
+            ("T_j(60) = 373.15 K", abs(t_j_60 - t_jmax) < mp.mpf("1e-90")),
+            ("tau = 0.5 s", abs(tau - mp.mpf("0.5")) < mp.mpf("1e-90")),
+            ("t* < 1 s", 0 < t_star < 1),
+        ]
+        for label, ok in checks:
+            if not ok:
+                raise mv.VerificationError(f"scene check failed: {label}")
         log.add(
             {
-                "kind": "relative_entropy",
-                "label": "D_KL((0.2,0.3,0.5)||(0.4,0.1,0.5)) > 0",
-                "value_30dps": mp.nstr(dkl, 30),
+                "kind": "exact_scene_checks",
+                "label": "18 exact scene identities/inequalities",
+                "passed": True,
+            }
+        )
+        # Transient verification at t*: T(t*) = T_jmax exactly by construction.
+        t_at_star = t_amb + p_all * r_th * (1 - mp.exp(-t_star / tau))
+        if abs(t_at_star - t_jmax) > mp.mpf("1e-90"):
+            raise mv.VerificationError("transient T(t*) != T_jmax")
+        if not (t_amb < t_at_star <= t_j_all):
+            raise mv.VerificationError("transient ordering failed")
+        log.add(
+            {
+                "kind": "transient_crossing",
+                "label": "T(t*) = 373.15 K with all-on power; T(0)=298.15 < T(t*) < T_eq=423.15",
+                "t_star_30dps": mp.nstr(t_star, 30),
                 "passed": True,
             }
         )
 
-    # 7) Jarzynski/Crooks numeric identity with beta = 1 (natural units).
-    #    Forward distribution over W = +-w: pF(+-w) = e^{+-beta w}/(2 cosh(beta w)).
-    #    This fixes beta*DeltaF = ln cosh(beta w) and a normalized backward law.
-    with mp.workdps(100):
-        beta = mp.mpf(1)
-        w = mp.mpf(1)
-        x = beta * w
-        cosh_x = mp.cosh(x)
-        pf_plus = mp.exp(x) / (2 * cosh_x)
-        pf_minus = mp.exp(-x) / (2 * cosh_x)
-        if abs(pf_plus + pf_minus - 1) > mp.mpf("1e-90"):
-            raise mv.VerificationError("forward work distribution not normalized")
-        delta_f = mp.log(cosh_x) / beta
-        # Backward weights implied by Crooks: pR(-w) = e^{-beta(w - dF)} pF(w).
-        pr_minus = mp.exp(-beta * (w - delta_f)) * pf_plus
-        pr_plus = mp.exp(-beta * (-w - delta_f)) * pf_minus
-        if abs(pr_plus + pr_minus - 1) > mp.mpf("1e-90"):
-            raise mv.VerificationError("backward work distribution not normalized")
-        jarz = pf_plus * mp.exp(-beta * w) + pf_minus * mp.exp(beta * w)
-        mean_w = pf_plus * w + pf_minus * (-w)
-        if not (mean_w >= delta_f):
-            raise mv.VerificationError("Jarzynski inequality <W> >= DeltaF violated")
-        log.add(
-            mv.dual_numeric(
-                "Jarzynski <e^-betaW> = e^-betaDeltaF = 1/cosh(beta w)",
-                lambda: jarz,
-                lambda: 1 / mp.cosh(x),
-                tol="1e-90",
-            )
-        )
-        log.add(
-            mv.dual_numeric(
-                "Crooks backward law normalized (sum pR = 1)",
-                lambda: pr_plus + pr_minus,
-                lambda: mp.mpf(1),
-                tol="1e-90",
-            )
-        )
-        log.add(
-            {
-                "kind": "jarzynski",
-                "label": "<W> = w*tanh(beta w) >= DeltaF = kT ln cosh(beta w)",
-                "mean_work_30dps": mp.nstr(mean_w, 30),
-                "delta_f_30dps": mp.nstr(delta_f, 30),
-                "passed": True,
-            }
-        )
-
-    # 8) Axia f64 bit patterns versus 100-digit references.
-    with mp.workdps(100):
-        kb = mp.mpf(KB)
+        # 6) Axia f64 bit patterns versus 100-digit references.
         refs = {
-            "ln330": mp.log(330),
-            "ln35": mp.log(35),
-            "ds_solidos_kB": mp.log(330) - mp.log(35),
-            "ds_calor_600_300": mp.mpf(1) / 300 - mp.mpf(1) / 600,
-            "ds_solidos_J_K": kb * (mp.log(330) - mp.log(35)),
+            "delta_t": d_t,
+            "q_max": q_max,
+            "p_all": p_all,
+            "t_j_all": t_j_all,
+            "f_ativa": f_ativa,
+            "f_escura": f_dark,
+            "t_j_60": t_j_60,
+            "t_star": t_star,
         }
         for name, bits in AXIA_BITS.items():
             val = mp.mpf(bits_to_float(bits))
@@ -259,16 +211,19 @@ def main():
                     "passed": True,
                 }
             )
-
         log.add(
             {
                 "kind": "values",
                 "label": "headline values (100 dps rounded to 30 digits)",
-                "ln_330_over_35": mp.nstr(mp.log(ratio), 30),
-                "ds_solidos_J_per_K": mp.nstr(kb * mp.log(ratio), 30),
-                "ds_heat_600_300_J_per_K": mp.nstr(mp.mpf(1) / 300 - mp.mpf(1) / 600, 30),
-                "carnot_eta_600_300": mp.nstr(mp.mpf(1) / 2, 30),
-                "two_level_sigma_J_per_K": mp.nstr(kb * mp.log(3), 30),
+                "delta_T_K": mp.nstr(d_t, 30),
+                "q_max_W_per_cm2": mp.nstr(q_max, 30),
+                "P_max_W": mp.nstr(p_max, 30),
+                "P_all_W": mp.nstr(p_all, 30),
+                "T_j_all_on_K": mp.nstr(t_j_all, 30),
+                "f_ativa": mp.nstr(f_ativa, 30),
+                "f_dark": mp.nstr(f_dark, 30),
+                "N_max": n_max,
+                "t_star_s": mp.nstr(t_star, 30),
                 "passed": True,
             }
         )

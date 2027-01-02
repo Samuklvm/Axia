@@ -1,0 +1,37 @@
+{
+ "label": "B-0108:run:b0108_occlusion_sync",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0108_5fv6xykb\\b0108_occlusion_sync.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0923,
+ "started_at": "2027-01-02T04:19:40.751973+00:00",
+ "finished_at": "2027-01-02T04:19:40.844319+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108\\raw_outputs\\axia_l5\\b0108_occlusion_sync.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0108\\raw_outputs\\axia_l5\\b0108_occlusion_sync.run.err.txt",
+ "max_child_rss_bytes": 2342912,
+ "min_system_available_bytes": 1942151168,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4627448617123184640 4621256167635550208 4631060879324304725 4637519166289943666 4613187218303178069 4603804719079489536 4600427019358961664 4619942617744233812 4625384467293973163 4624633867356078080\nOCLUSION 12 6 6 0 9 15 24\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "01ee5fbf91a719eda6b2f2a8d99dcf3d4ce184a9d2f3d20d290f829bbaa70ac0",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

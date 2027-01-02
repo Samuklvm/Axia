@@ -1,0 +1,66 @@
+// B-0036 (Lei de Zipf no Carregamento de Especialistas MoE).
+// 64 especialistas com probabilidade p_r = (1/r)/H_64 (Zipf s=1).
+// Cada especialista ocupa 64 MiB. Em 1024 despachos, manter os 8 mais
+// quentes em cache cobre H_8/H_64 = 57.29%; os 56 da cauda longa ainda
+// geram 437.33 faltas e 29.35 GB de leitura, 6.84x uma passada completa
+// de 64 especialistas (4 GiB). A cauda domina o I/O mesmo com cache quente.
+
+fn harmonico(n: Inteiro) -> f64 {
+    mut s = 0.0;
+    mut i = 1;
+    enquanto i <= n {
+        s = s + 1.0 / f64(i);
+        i = i + 1;
+    }
+    retorne s;
+}
+
+fn principais() -> Unit {
+    let experts = 64;
+    let quentes = 8;
+    let despachos = 1024;
+    let expert_bytes = 67108864.0;
+    let h64 = harmonico(experts);
+    let h8 = harmonico(quentes);
+    let cobertura = h8 / h64;
+    let cauda = 1.0 - cobertura;
+    let faltas = f64(despachos) * cauda;
+    let bytes_cauda = faltas * expert_bytes;
+    let bytes_total = f64(experts) * expert_bytes;
+    let razao_total = bytes_cauda / bytes_total;
+
+    afirmar(h64 > 4.7438 && h64 < 4.7439, "H_64 ~ 4.74389");
+    afirmar(h8 > 2.7178 && h8 < 2.7179, "H_8 ~ 2.71786");
+    afirmar(cobertura > 0.5729 && cobertura < 0.5730, "cobertura top-8 ~ 57.29%");
+    afirmar(cauda > 0.4270 && cauda < 0.4272, "cauda ~ 42.71%");
+    afirmar(faltas > 437.3 && faltas < 437.4, "437.33 faltas em 1024");
+    afirmar(bytes_cauda > bytes_total, "cauda le mais que uma passada completa");
+
+    // Probabilidades monotonas e normalizadas.
+    let p1 = 1.0 / h64;
+    para r em intervalo(1, experts) {
+        let pr = (1.0 / f64(r)) / h64;
+        let pn = (1.0 / f64(r + 1)) / h64;
+        afirmar(pr >= pn && pr > 0.0, "Zipf decrescente");
+    }
+    afirmar(p1 > 0.21 && p1 < 0.22, "top-1 ~ 21.08%");
+
+    // Ocupacao esperada: soma_r (1 - (1-p_r)^T), via multiplicacao repetida.
+    mut distintos = 0.0;
+    para r em intervalo(1, experts + 1) {
+        let pr = (1.0 / f64(r)) / h64;
+        let q = 1.0 - pr;
+        mut pot = 1.0;
+        mut t = 0;
+        enquanto t < despachos {
+            pot = pot * q;
+            t = t + 1;
+        }
+        distintos = distintos + (1.0 - pot);
+    }
+    afirmar(distintos > 63.5 && distintos < 63.6, "~63.55 especialistas distintos");
+
+    imprimir("BITS", bits_f64(h64), bits_f64(h8), bits_f64(cobertura), bits_f64(cauda), bits_f64(faltas), bits_f64(bytes_cauda), bits_f64(bytes_total), bits_f64(razao_total), bits_f64(distintos));
+    imprimir("ZIPF", experts, quentes, despachos);
+    imprimir("AXIA-OK");
+}

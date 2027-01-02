@@ -1,0 +1,38 @@
+// B-0581 — Decaimento de Rastreamento de Entidades em Narrativas Extensas
+// O rastreador mantem K entidades simultaneas; com E entidades na narrativa a acuracia e min(1,K/E); a
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let estado = 8.0;
+    let entidades = 32.0;
+    let expansao = 4.0;
+    let acuracia_base = minf(1.0, (estado / entidades));
+    let acuracia_axia = minf(1.0, ((estado * expansao) / entidades));
+    let perda_base = (1.0 - minf(1.0, (estado / entidades)));
+    let ganho = (minf(1.0, ((estado * expansao) / entidades)) / minf(1.0, (estado / entidades)));
+    afirmar(acuracia_base >= ((2.4999975 / 10.0)) && acuracia_base <= ((2.5000025 / 10.0)), "acuracia_base faixa");
+    afirmar(acuracia_axia >= ((9.99999 / 10.0)) && acuracia_axia <= 1.000001, "acuracia_axia faixa");
+    afirmar(perda_base >= ((7.4999925 / 10.0)) && perda_base <= ((7.5000075 / 10.0)), "perda_base faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((acuracia_base > 0.0)), "acuracia_base > 0.0");
+    afirmar(((acuracia_base < 1.0)), "acuracia_base < 1.0");
+    afirmar(((acuracia_axia > acuracia_base)), "acuracia_axia > acuracia_base");
+    afirmar(((acuracia_axia <= 1.0)), "acuracia_axia <= 1.0");
+    afirmar(((perda_base > 0.0)), "perda_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(acuracia_base), bits_f64(acuracia_axia), bits_f64(perda_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

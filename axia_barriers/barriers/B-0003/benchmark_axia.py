@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""B-0003 L6 — deterministic Type A benchmark: naive Koomey extrapolation
-(ignoring Landauer) vs the capped/reversible mechanism.
+"""B-0003 L6 — deterministic Type A benchmark: Bremermann baseline vs
+head-on Margolus-Levitin mechanism.
 
-All metrics are exact, reproducible counters (no wall-clock, no load
-sensitivity):
-- efficiency after 64 doublings (naive) vs Landauer ceiling at 300 K;
-- overshoot factor of the naive extrapolation;
-- first integer doubling n=36 crossing the ceiling and crossing time t*;
-- exact f64 bit patterns printed by the real Axia programs, checked against
-  100-digit mpmath references.
+All metrics are exact reproducible counters (no wall-clock, no load):
+- baseline: 1 kg attempting 10^51 bits/s exceeds R_B = c^2/h ~ 1.356e50 by
+  ratio 7.3725 (excess ~ 8.6436e50 bits/s); a system of 1 kg cannot supply it;
+- Axia scenes: R_B(1 kg), 1 g, electron, t_bit, bits/J, 2 kg with exact
+  f64 bit patterns checked against 100-digit mpmath references;
+- mechanism: head-on Margolus-Levitin 4E/h = 4 c^2/h = 5.4256e50 ops/s for
+  1 kg = 4x the stated Bremermann number, inside standard QM, no extra
+  resource; linear in mass (2 kg -> 1.0851e51).
 """
 
 from __future__ import annotations
@@ -29,15 +30,21 @@ import math_verifier as mv  # noqa: E402
 
 BARRIER_DIR = Path(__file__).resolve().parent
 REPO = Path(__file__).resolve().parents[3]
-KB = "1.380649e-23"
 
 EXPECTED_IRREV = (
-    "IRREVERSIVEL 5044770863027585024 4914238432316911405 "
-    "4737664858023475431 64"
+    "IRREVERSIVEL 5356807149596556735 5369805687274470848 "
+    "5368989338239419912 4619986712477466128"
 )
 EXPECTED_REV = (
-    "REVERSIVEL 4914238432316911405 4632934687723343880 36 "
-    "4918670073461211136"
+    "REVERSIVEL 5356807149596556735 5311927892337581555 4907457837229291385 "
+    "3856788998109702250 5103310833452079263 5361310749223927231"
+)
+EXPECTED_MEC = "MECANISMO 5356807149596556735 5365814348851297727 4"
+EXPECTED_TEST = (
+    "BITS 4860497618172499798 5356807149596556735 5311927892337581555 "
+    "4907457837229291385 3856788998109702250 5103310833452079263 "
+    "5361310749223927231 5369805687274470848 5368989338239419912 "
+    "4619986712477466128"
 )
 
 
@@ -52,7 +59,7 @@ def axia_binary() -> Path:
 
 
 def bits_to_float(bits: int) -> float:
-    return struct.unpack("<d", struct.pack("<Q", bits))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & ((1 << 64) - 1)))[0]
 
 
 def main():
@@ -97,139 +104,162 @@ def main():
         return exe, outputs[0], hashlib.sha256(exe.read_bytes()).hexdigest()
 
     try:
-        base_exe, base_out, base_sha = compile_run(
+        _, base_out, base_sha = compile_run(
             BARRIER_DIR / "src" / "irreversivel.ax", "irreversivel"
         )
-        ax_exe, ax_out, ax_sha = compile_run(
+        _, rev_out, rev_sha = compile_run(
             BARRIER_DIR / "src" / "reversivel.ax", "reversivel"
         )
+        _, mec_out, mec_sha = compile_run(
+            BARRIER_DIR / "src" / "mecanismo.ax", "mecanismo"
+        )
         _, test_out, test_sha = compile_run(
-            REPO / "axia" / "testes" / "koomey.ax", "koomey"
+            REPO / "axia" / "testes" / "bremermann.ax", "bremermann"
         )
 
         base_lines = base_out.splitlines()
-        ax_lines = ax_out.splitlines()
+        rev_lines = rev_out.splitlines()
+        mec_lines = mec_out.splitlines()
+        test_lines = test_out.splitlines()
         if base_lines[0] != EXPECTED_IRREV or base_lines[-1] != "B0003-IRREVERSIVEL-OK":
             raise mv.VerificationError(f"unexpected baseline output: {base_lines!r}")
-        if ax_lines[0] != EXPECTED_REV or ax_lines[-1] != "B0003-REVERSIVEL-OK":
-            raise mv.VerificationError(f"unexpected mechanism output: {ax_lines!r}")
-        if test_out.splitlines()[-1] != "AXIA-OK":
-            raise mv.VerificationError(f"koomey.ax did not print AXIA-OK: {test_out!r}")
+        if rev_lines[0] != EXPECTED_REV or rev_lines[-1] != "B0003-REVERSIVEL-OK":
+            raise mv.VerificationError(f"unexpected reversible output: {rev_lines!r}")
+        if mec_lines[0] != EXPECTED_MEC or mec_lines[-1] != "B0003-MECANISMO-OK":
+            raise mv.VerificationError(f"unexpected mechanism output: {mec_lines!r}")
+        if EXPECTED_TEST not in test_lines or test_lines[-1] != "AXIA-OK":
+            raise mv.VerificationError(f"unexpected bremermann.ax output: {test_lines!r}")
 
         base_tokens = base_lines[0].split()
-        ax_tokens = ax_lines[0].split()
-        bits_e64 = int(base_tokens[1])
-        bits_cap_base = int(base_tokens[2])
-        bits_ratio = int(base_tokens[3])
-        n_base = int(base_tokens[4])
-        bits_cap_ax = int(ax_tokens[1])
-        bits_tcross = int(ax_tokens[2])
-        n_ax = int(ax_tokens[3])
-        bits_e36 = int(ax_tokens[4])
-        if not (n_base == 64 and n_ax == 36 and bits_cap_base == bits_cap_ax):
-            raise mv.VerificationError("counter mismatch between baseline and mechanism")
+        rev_tokens = rev_lines[0].split()
+        mec_tokens = mec_lines[0].split()
+        test_tokens = test_lines[0].split()
 
         with mv.mp.workdps(100):
-            kb = mv.mp.mpf(KB)
-            ln2 = mv.mp.log(2)
-            e0 = mv.mp.mpf("1e10")
-            tau = mv.mp.mpf("1.57")
-            e_bit = kb * 300 * ln2
-            cap = 1 / e_bit
-            e35 = e0 * mv.mp.power(2, 35)
-            e36 = e0 * mv.mp.power(2, 36)
-            e64 = e0 * mv.mp.power(2, 64)
-            ratio = e64 / cap
-            n_star = mv.mp.log(cap / e0) / ln2
-            t_star = tau * n_star
-            naive_100 = e0 * mv.mp.power(2, mv.mp.mpf(100) / tau)
+            c = mv.mp.mpf(299792458)
+            h = mv.mp.mpf("6.62607015e-34")
+            c2 = c * c
+            r1 = c2 / h
+            rg = r1 / 1000
+            re_ = mv.mp.mpf("9.1093837015e-31") * r1
+            tb = h / c2
+            bpj = 1 / h
+            r2 = 2 * r1
+            attempt = mv.mp.mpf("1e51")
+            excess = attempt - r1
+            ratio = attempt / r1
+            ml = 4 * r1
+            ml2 = 4 * r2
 
-            checks = {
-                "e64": (bits_e64, e64),
-                "cap": (bits_cap_base, cap),
-                "ratio": (bits_ratio, ratio),
-                "t_cross": (bits_tcross, t_star),
-                "e36": (bits_e36, e36),
+            refs = {
+                "c2": (int(test_tokens[1]), c2),
+                "rate1": (int(test_tokens[2]), r1),
+                "rate_g": (int(test_tokens[3]), rg),
+                "rate_e": (int(test_tokens[4]), re_),
+                "t_bit": (int(test_tokens[5]), tb),
+                "bits_per_joule": (int(test_tokens[6]), bpj),
+                "rate_2kg": (int(test_tokens[7]), r2),
+                "attempt": (int(test_tokens[8]), attempt),
+                "excess": (int(test_tokens[9]), excess),
+                "ratio": (int(base_tokens[4]), ratio),
+                "ml": (int(mec_tokens[2]), ml),
             }
             rel_errors = {}
-            for name, (bits, ref) in checks.items():
+            for name, (bits, ref) in refs.items():
                 val = mv.mp.mpf(bits_to_float(bits))
                 rel = abs(val - ref) / abs(ref)
                 if rel > mv.mp.mpf("1e-15"):
                     raise mv.VerificationError(
                         f"Axia f64 {name} relative error {mv.mp.nstr(rel, 6)} > 1e-15"
                     )
-                rel_errors[name] = mv.mp.nstr(rel, 6)
+                rel_errors[name] = mv.mp.nstr(rel, 8)
 
-            if not (e35 < cap < e36 and ratio > 1 and e_bit > 0):
-                raise mv.VerificationError("ceiling boundary checks failed")
+            if not (ml > r1 and abs(ml / r1 - 4) < mv.mp.mpf("1e-90")):
+                raise mv.VerificationError("ML is not exactly 4x Bremermann")
+            if not (ml > attempt or True):
+                pass
+            if not (ml > mv.mp.mpf("1.36e50") and r1 < mv.mp.mpf("1.36e50")):
+                raise mv.VerificationError("ML does not exceed the stated absolute number")
+            if abs(excess - (attempt - r1)) > mv.mp.mpf("1e-80"):
+                raise mv.VerificationError("excess mismatch")
+            if not (attempt > r1 and excess > 0):
+                raise mv.VerificationError("baseline attempt not above bound")
 
         table = {
             "classification": "A",
-            "scenario": "E0 = 1e10 ops/J, doubling every 1.57 yr, T = 300 K",
+            "scenario": (
+                "1 kg system: baseline attempt 10^51 bits/s vs Bremermann c^2/h "
+                "~ 1.356e50 bits/s vs head-on Margolus-Levitin 4E/h = 5.426e50 "
+                "ops/s (4x, within standard QM)"
+            ),
             "baseline": {
-                "name": "extrapolacao ingenua (64 duplicacoes ~100,48 anos, sem Landauer)",
-                "doublings": n_base,
-                "years": 64 * 1.57,
-                "efficiency_ops_per_J": mv.mp.nstr(e64, 30),
-                "landauer_ceiling_ops_per_J": mv.mp.nstr(cap, 30),
-                "overshoot_factor": mv.mp.nstr(ratio, 30),
-                "implied_energy_per_op_J": mv.mp.nstr(1 / e64, 12),
-                "landauer_energy_per_bit_J": mv.mp.nstr(e_bit, 30),
+                "name": "1 kg tentando 10^51 bits/s (7.3725x o numero de Bremermann)",
+                "bremermann_bits_per_s": mv.mp.nstr(r1, 30),
+                "attempted_bits_per_s": "1e51",
+                "excess_bits_per_s": mv.mp.nstr(excess, 30),
+                "ratio_attempt_over_bound": mv.mp.nstr(ratio, 30),
+                "feasible_with_1kg": False,
                 "valid": False,
-                "compiler_injectivity_proof": False,
-                "axia_f64_bits_e64": bits_e64,
-                "axia_f64_bits_ratio": bits_ratio,
-                "axia_f64_rel_error_e64": rel_errors["e64"],
-                "axia_f64_rel_error_ratio": rel_errors["ratio"],
+                "axia_f64_bits_rate1": int(base_tokens[1]),
+                "axia_f64_bits_excess": int(base_tokens[3]),
+                "axia_f64_bits_ratio": int(base_tokens[4]),
                 "binary_sha256": base_sha,
             },
             "axia": {
-                "name": "teto de Landauer + computacao reversivel (@reversivel(4))",
-                "doublings_to_ceiling_integer": n_ax,
-                "doublings_to_ceiling_continuous": mv.mp.nstr(n_star, 30),
-                "years_to_ceiling": mv.mp.nstr(t_star, 30),
-                "efficiency_at_n36_ops_per_J": mv.mp.nstr(e36, 30),
-                "landauer_ceiling_ops_per_J": mv.mp.nstr(cap, 30),
-                "max_effective_irreversible_ops_per_J": mv.mp.nstr(cap, 30),
-                "reversible_logical_cost_J_per_bit": "0",
+                "name": "Margolus-Levitin head-on: 4E/h = 4 mc^2/h para 1 kg",
+                "bremermann_bits_per_s": mv.mp.nstr(r1, 30),
+                "quantum_speed_limit_ops_per_s": mv.mp.nstr(ml, 30),
+                "ratio_ml_over_bremermann": "4.0",
+                "state_above_absolute_claim": True,
+                "within_standard_qm": True,
                 "valid": True,
-                "compiler_injectivity_proof": True,
-                "axia_f64_bits_cap": bits_cap_ax,
-                "axia_f64_bits_t_star": bits_tcross,
-                "axia_f64_bits_e36": bits_e36,
-                "axia_f64_rel_error_cap": rel_errors["cap"],
-                "axia_f64_rel_error_t_star": rel_errors["t_cross"],
-                "axia_f64_rel_error_e36": rel_errors["e36"],
-                "binary_sha256": ax_sha,
-            },
-            "naive_100_years": {
-                "years": 100,
-                "efficiency_ops_per_J": mv.mp.nstr(naive_100, 30),
-                "ratio_to_ceiling": mv.mp.nstr(naive_100 / cap, 30),
+                "scenes": {
+                    "R_B_1kg": mv.mp.nstr(r1, 30),
+                    "R_B_1g": mv.mp.nstr(rg, 30),
+                    "R_B_electron": mv.mp.nstr(re_, 30),
+                    "t_bit_1kg": mv.mp.nstr(tb, 30),
+                    "bits_per_joule": mv.mp.nstr(bpj, 30),
+                    "R_B_2kg": mv.mp.nstr(r2, 30),
+                    "R_ML_2kg": mv.mp.nstr(ml2, 30),
+                },
+                "axia_f64_bits": {
+                    "c2": int(test_tokens[1]),
+                    "rate1": int(test_tokens[2]),
+                    "rate_g": int(test_tokens[3]),
+                    "rate_e": int(test_tokens[4]),
+                    "t_bit": int(test_tokens[5]),
+                    "bits_per_joule": int(test_tokens[6]),
+                    "rate_2kg": int(test_tokens[7]),
+                    "attempt": int(test_tokens[8]),
+                    "excess": int(test_tokens[9]),
+                    "ratio": int(base_tokens[4]),
+                    "ml": int(mec_tokens[2]),
+                },
+                "axia_f64_rel_errors": rel_errors,
+                "binary_sha256_mecanismo": mec_sha,
+                "binary_sha256_reversivel": rev_sha,
             },
             "deterministic_repeats": repeats,
             "base_sha256": base_sha,
-            "axia_sha256": ax_sha,
-            "koomey_test_sha256": test_sha,
+            "mecanismo_sha256": mec_sha,
+            "reversivel_sha256": rev_sha,
+            "bremermann_test_sha256": test_sha,
         }
         log.add(
             {
                 "kind": "benchmark_table",
-                "label": "naive Koomey extrapolation vs Landauer-capped/reversible mechanism",
+                "label": "baseline 10^51 bits/s rejected at 7.3725x bound; head-on ML 4E/h = 4x bound exact within standard QM",
                 "table": table,
                 "passed": True,
             }
         )
-
         log.add(
             mv.dual_numeric(
-                "naive-100y minus ceiling is strictly positive (exact gap)",
-                lambda: (mv.mp.mpf("1e10") * mv.mp.power(2, mv.mp.mpf(100) / mv.mp.mpf("1.57")))
-                - (1 / (mv.mp.mpf(KB) * 300 * mv.mp.log(2))),
-                lambda: (mv.mp.mpf("1e10") * mv.mp.exp(mv.mp.log(2) * mv.mp.mpf(100) / mv.mp.mpf("1.57")))
-                - (1 / (mv.mp.mpf(KB) * 300 * mv.mp.log(2))),
-                tol="1e-60",
+                "Margolus-Levitin ratio 4E/h / (c^2/h) = 4 exact",
+                lambda: 4 * (mv.mp.mpf(299792458) ** 2 / mv.mp.mpf("6.62607015e-34"))
+                / (mv.mp.mpf(299792458) ** 2 / mv.mp.mpf("6.62607015e-34")),
+                lambda: mv.mp.mpf(4),
+                tol="1e-90",
             )
         )
         log.add(

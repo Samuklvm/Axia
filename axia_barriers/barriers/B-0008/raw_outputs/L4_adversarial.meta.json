@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 1.8862,
- "started_at": "2027-01-02T00:20:23.971230+00:00",
- "finished_at": "2027-01-02T00:20:25.857449+00:00",
+ "elapsed_s": 1.031,
+ "started_at": "2027-01-02T02:43:05.241201+00:00",
+ "finished_at": "2027-01-02T02:43:06.272239+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\L4_adversarial.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\L4_adversarial.err.txt",
- "max_child_rss_bytes": 70885376,
- "min_system_available_bytes": 1188966400,
+ "max_child_rss_bytes": 61956096,
+ "min_system_available_bytes": 1487876096,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"helstrom_checks\": 118, \"kind\": \"fuzz_qubit_ensembles\", \"label\": \"1,500 random qubit ensembles: 0 <= chi <= 1 bit; pure-pair Helstrom I_acc <= chi\", \"passed\": true, \"seed\": 20270108}, {\"cases\": 1000, \"kind\": \"fuzz_n_qubit_ensembles\", \"label\": \"1,000 random n-qubit product ensembles (n=1..4): S(rho_bar)<=n and chi<=n bits (<=1 bit/qubit)\", \"passed\": true, \"seed\": 20270109}, {\"attempts\": 500, \"kind\": \"fuzz_over_capacity_attempts\", \"label\": \"500 attempts to extract >=2 bits from 1 qubit (m=4,8,16 equatorial states): chi<=1 bit, all rejected\", \"passed\": true, \"rejected\": 500, \"seed\": 20270110}, {\"kind\": \"boundaries\", \"label\": \"orthogonal, 4 equatorial, |0>/|+> Helstrom, mixed 0.9/I2, biased 0.9, n=2,3 qubits\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270108)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0008:L4_adversarial\"}\nL4_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"n_eff > 0.0\", \"speedup > 0.0\", \"speedup <= 1.0 / s + 1e-9\", \"speedup <= n_eff + 1e-9\", \"potencia_usada > 0.999 * p_tdp and potencia_usada < 1.001 * p_tdp\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270008 + 3 fronteiras) contra 5 invariantes\", \"outputs_tested\": [\"n_eff\", \"speedup\", \"teto_serial\", \"potencia_usada\", \"eficiencia_termica\", \"perda_potencia\"], \"passed\": true, \"seed\": 20270008, \"total_cases\": 1103}], \"suite\": \"B-0008:L4_adversarial\"}\nL4_PASS",
  "stderr_tail": "",
- "stdout_sha256": "7077abe3f98ff829b3a7efc7c02b775d661f5dd3db4ed9a03ab839be03364259",
+ "stdout_sha256": "191a03f7614ec259c0c80043db561dcaccc4e1a00f6c76f0ec76382fd2442e8f",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

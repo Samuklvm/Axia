@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.98,
- "started_at": "2027-01-02T00:17:35.724002+00:00",
- "finished_at": "2027-01-02T00:17:36.704001+00:00",
+ "elapsed_s": 0.985,
+ "started_at": "2027-01-02T02:06:38.392238+00:00",
+ "finished_at": "2027-01-02T02:06:39.377203+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L4_adversarial.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L4_adversarial.err.txt",
- "max_child_rss_bytes": 62889984,
- "min_system_available_bytes": 1162285056,
+ "max_child_rss_bytes": 61755392,
+ "min_system_available_bytes": 797396992,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"kind\": \"fuzz_thermal_scenarios\", \"label\": \"random thermal scenes: fractions, junction limit and floor admission hold\", \"over_budget_cases\": 1291, \"passed\": true, \"seed\": 20270104, \"within_budget_cases\": 209}, {\"cases\": 1000, \"kind\": \"fuzz_admission_sequences\", \"label\": \"sequential core admission stops exactly at thermal budget\", \"passed\": true, \"seed\": 20270105}, {\"attempts\": 500, \"kind\": \"fuzz_violation_attempts\", \"label\": \"every super-budget power claim implies T_j > T_jmax (rejected)\", \"passed\": true, \"seed\": 20270106}, {\"kind\": \"boundaries\", \"label\": \"dT=0, P_all=P_max, strong cooling, transient ratios, tau scaling\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270104)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0004:L4_adversarial\"}\nL4_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"kind\": \"fuzz_ridge\", \"label\": \"1200 random scenarios: P=min(F,B*q*K/w), monotone and bounded\", \"passed\": true, \"seed\": 20270404}, {\"kind\": \"little_boundary\", \"label\": \"Little: 31 linhas < 25 GB/s <= 32 linhas (1..63 conferidos)\", \"passed\": true}, {\"kind\": \"overclaim_K\", \"label\": \"K=1..99: nunca excede F=100 GFLOP/s\", \"passed\": true}, {\"kind\": \"kstar_minimal\", \"label\": \"300 random parameter sets: K*=ceil(Fw/(Bq)) minimal\", \"passed\": true}], \"suite\": \"B-0004:L4_adversarial\"}\nL4_PASS",
  "stderr_tail": "",
- "stdout_sha256": "ab002829ae8229fb3fd973ea3599cdea012e28b31bb29d7eaa42c77b977ede51",
+ "stdout_sha256": "310e3b448efdc671b64a44f6dc9c5fed5faaa1a055fe489accf627ddc03ff24d",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

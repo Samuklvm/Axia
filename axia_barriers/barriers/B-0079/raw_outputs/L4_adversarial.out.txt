@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_dispatch", "label": "1400 cenarios aleatorios (N,g,d,s,c): fusao reduz overhead e respeita speedup em [1,g]", "passed": true, "seed": 20270479}, {"kind": "boundaries", "label": "cenario 38,4/16,4 ms, razao 96/41, overhead 5/8 -> 5/41, g=1..96 (g=N 1 despacho)", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270479)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0079:L4_adversarial"}
+L4_PASS

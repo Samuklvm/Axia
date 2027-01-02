@@ -1,0 +1,40 @@
+{
+ "label": "B-0071:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0071\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0071",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.9783,
+ "started_at": "2027-01-02T03:59:24.607359+00:00",
+ "finished_at": "2027-01-02T03:59:27.585605+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0071\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0071\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 82448384,
+ "min_system_available_bytes": 1829482496,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A deterministico: baseline vs mecanismo Axia, bits f64 conferidos contra mpmath 100 digs\", \"passed\": true, \"table\": {\"axia\": {\"allocated_bytes\": 2228224, \"allocator\": \"arena paginada 64 KiB, next-fit, reset por passo\", \"axia_f64_bits\": {\"axia\": 4702039485951508480, \"base\": 4703265097819095040, \"ganho\": 4608335935851863582, \"lixo_axia\": 4684447299907092480, \"razao_lixo\": 4617051872903178627, \"useful\": 4701670050044575744, \"util_axia\": 4606569796791882451, \"util_base\": 4604858096548439568}, \"axia_f64_rel_errors\": {\"axia\": \"0.0\", \"base\": \"0.0\", \"ganho\": \"2.0796293e-17\", \"lixo_axia\": \"0.0\", \"razao_lixo\": \"8.5626523e-17\", \"useful\": \"0.0\", \"util_axia\": \"2.1021974e-17\", \"util_base\": \"1.4507352e-18\"}, \"binary_sha256_mec\": \"07f4eebbd36eab9ad8157bc6547153458185c103f787afe404bb3c708a0ed647\", \"binary_sha256_test\": \"a4a6bfb0a7aa05471a9f927c2cfb32433972b55fdcf1d9b7534c978823fa0bc6\", \"four_step_total_axia_bytes\": 8912896, \"four_step_total_baseline_bytes\": 11195776, \"memory_gain\": \"1.25613223805147058823529411765\", \"pages\": 34, \"utilization\": \"0.931985294117647058823529411765\", \"valid\": true, \"waste_bytes\": 151552, \"waste_reduction\": \"4.76583614864864864864864864865\"}, \"baseline\": {\"allocated_bytes\": 2798944, \"allocator\": \"buddy/potencia-de-2\", \"requests\": 256, \"useful_bytes\": 2076672, \"utilization\": \"0.741948391964969645694947808888\", \"valid\": false, \"waste_bytes\": 722272}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"256 requisicoes dinamicas (comprimento 1+((73i+19) mod 512)), 32 B/token, pagina 64 KiB: buddy potencia-de-2 vs arena next-fit com reset por passo\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario (teste e mecanismo)\", \"passed\": true}], \"suite\": \"B-0071:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6d4e31d16060ccbb68e2401869fea67e45e769760e9275cc7dcf6480f0bc65bd",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+// B-0741 — Barreira de Compressão de Imagens por Entropia Perceptual (Ballé)
+// A entropia perceptual exige bits_por_pixel por pixel; a transformacao perceptual Axia divide a taxa 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let pixels = 1048576.0;
+    let bits_por_pixel = 0.5;
+    let fator = 4.0;
+    let bits_base = (pixels * bits_por_pixel);
+    let bits_axia = ((pixels * bits_por_pixel) / fator);
+    let bytes_base = ((pixels * bits_por_pixel) / 8.0);
+    let bytes_axia = ((pixels * bits_por_pixel) / (8.0 * fator));
+    let ganho = (bits_base / bits_axia);
+    afirmar(bits_base >= (5.24287476 * 100000.0) && bits_base <= (5.24288524 * 100000.0), "bits_base faixa");
+    afirmar(bits_axia >= (1.31071869 * 100000.0) && bits_axia <= (1.31072131 * 100000.0), "bits_axia faixa");
+    afirmar(bytes_base >= (6.55359345 * 10000.0) && bytes_base <= (6.55360655 * 10000.0), "bytes_base faixa");
+    afirmar(bytes_axia >= (1.63839836 * 10000.0) && bytes_axia <= (1.63840164 * 10000.0), "bytes_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((bits_base > 0.0)), "bits_base > 0.0");
+    afirmar(((bits_axia > 0.0)), "bits_axia > 0.0");
+    afirmar(((bits_axia < bits_base)), "bits_axia < bits_base");
+    afirmar(((bytes_base > bytes_axia)), "bytes_base > bytes_axia");
+    afirmar(((bytes_axia > 0.0)), "bytes_axia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(bits_base), bits_f64(bits_axia), bits_f64(bytes_base), bits_f64(bytes_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

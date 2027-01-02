@@ -1,15 +1,24 @@
-// B-0002 baseline: transferencia espontanea de Q = 1 J de 600 K para 300 K.
-// A entropia do universo cresce: Delta S = Q*(1/Tc - 1/Th) = 1/600 J/K.
-// O trabalho que poderia ter sido extraido (0.5 J) e perdido como calor.
+// B-0002 baseline: extrapolacao ingenua "tudo ligado" da barreira termica.
+// Cena: A=1 cm2, R_th_area=0.5 cm2*K/W, T_amb=298.15 K, T_jmax=373.15 K,
+// P_core=2.5 W, 100 nucleos -> P_all=250 W (250 W/cm2). O resfriamento so
+// extrai q_max=(T_jmax-T_amb)/R_th_area=150 W/cm2, logo T_j=423.15 K > limite.
 fn principais() -> Unit {
-    let th = 600.0;
-    let tc = 300.0;
-    let q = 1.0;
-    let ds = q / tc - q / th;
-    afirmar(ds > 0.0, "entropia produzida");
-    // Exergia destruida = Tc * Delta S = 0.5 J.
-    let exergia = tc * ds;
-    afirmar(exergia > 0.0 && exergia < q, "exergia perdida");
-    imprimir("IRREVERSIVEL", 600, 300, bits_f64(ds), bits_f64(exergia));
+    let area = 1.0;
+    let r_th_area = 0.5;
+    let t_amb = 298.15;
+    let t_jmax = 373.15;
+    let p_core = 2.5;
+    let n_total = 100;
+
+    let delta_t = t_jmax - t_amb;
+    let q_max = delta_t / r_th_area;
+    let p_all = f64(n_total) * p_core;
+    let r_th = r_th_area / area;
+    let t_j_all = t_amb + p_all * r_th;
+
+    afirmar(q_max > 0.0, "q_max positivo");
+    afirmar(p_all > q_max, "tudo ligado excede o fluxo extraivel");
+    afirmar(t_j_all > t_jmax, "temperatura de juncao acima do limite");
+    imprimir("IRREVERSIVEL", bits_f64(p_all), bits_f64(q_max), bits_f64(t_j_all), n_total);
     imprimir("B0002-IRREVERSIVEL-OK");
 }

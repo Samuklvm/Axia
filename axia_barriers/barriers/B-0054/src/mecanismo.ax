@@ -1,0 +1,18 @@
+// B-0054 mecanismo: isolamento de IRQ/MSI-X protege o audio (0.25 ms) e lotes
+// de 0.7 ms limitam a rajada GPU de 2.8 ms; prazo de 4.0 ms deixa de ser violado.
+fn principais() -> Unit {
+    let periodo = 4.0;
+    let audio = 0.25;
+    let espera = 2.8 + 0.6 + 0.45 + 0.3;
+    let conclusao_base = audio + espera;
+    let conclusao_ax = audio;
+    let util_base = conclusao_base / periodo;
+    let util_ax = conclusao_ax / periodo;
+    let maior_lote = 2.8 / 4.0;
+    let gain = conclusao_base / conclusao_ax;
+    afirmar(conclusao_base > periodo, "baseline perde prazo");
+    afirmar(conclusao_ax < periodo && util_ax == 0.0625, "audio isolado");
+    afirmar(maior_lote == 0.7, "lote GPU 0.7 ms");
+    imprimir("MECANISMO", bits_f64(conclusao_base), bits_f64(conclusao_ax), bits_f64(util_base), bits_f64(util_ax), bits_f64(maior_lote), bits_f64(gain));
+    imprimir("B0054-MECANISMO-OK");
+}

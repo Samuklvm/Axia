@@ -1,0 +1,45 @@
+// B-0091 mecanismo: lote de 50 mensagens e anel de memoria compartilhada.
+// Unidade inteira: deci-nanossegundos (1 ns = 10). c_f=25000, c_s=8/B.
+// Baseline: 3000*(25000+4096*8)=173.304.000 dns = 17,3304 ms.
+// Lote: 60*25000 + 3000*4096*8 = 99.804.000 dns = 9,9804 ms.
+// SHM: 60*(25000+5000) = 1.800.000 dns = 0,18 ms.
+
+fn principais() -> Unit {
+    let n = 3000;
+    let b = 4096;
+    let grupo = 50;
+    let lotes = n / grupo;
+    let c_f_dns = 25000;
+    let c_s_dns = 8;
+
+    mut base_dns = 0;
+    para i em intervalo(0, n) {
+        base_dns = base_dns + c_f_dns + b * c_s_dns;
+    }
+    afirmar(base_dns == 173304000, "baseline 17,3304 ms");
+
+    mut batch_dns = 0;
+    para l em intervalo(0, lotes) {
+        batch_dns = batch_dns + c_f_dns;
+        mut m = 0;
+        enquanto m < grupo {
+            batch_dns = batch_dns + b * c_s_dns;
+            m = m + 1;
+        }
+    }
+    afirmar(batch_dns == 99804000, "lote 9,9804 ms");
+
+    let shm_dns = lotes * (c_f_dns + 5000);
+    afirmar(shm_dns == 1800000, "shm 0,18 ms");
+
+    let base_ms = f64(base_dns) / 10000000.0;
+    let batch_ms = f64(batch_dns) / 10000000.0;
+    let shm_ms = f64(shm_dns) / 10000000.0;
+    let gain_batch = f64(base_dns) / f64(batch_dns);
+    let gain_shm = f64(base_dns) / f64(shm_dns);
+    afirmar(batch_ms < 1000.0 / 60.0, "lote cabe em 60 fps");
+    afirmar(gain_shm > 96.2 && gain_shm < 96.3, "ganho shm ~96,28x");
+
+    imprimir("MECANISMO", bits_f64(base_ms), bits_f64(batch_ms), bits_f64(shm_ms), bits_f64(gain_batch), bits_f64(gain_shm), lotes);
+    imprimir("B0091-MECANISMO-OK");
+}

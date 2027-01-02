@@ -1,7 +1,7 @@
 {
  "schema": "axia.barriers.manifest.v1",
  "id": "B-0006",
- "title": "Teorema de Shannon-Hartley",
+ "title": "Lei de Gustafson",
  "layers": {
   "L2_symbolic": {
    "script": "verify_symbolic.py",
@@ -27,11 +27,7 @@
    "timeout": 180,
    "heavy": false,
    "axia_sources": [
-    "axia/testes/shannon_hartley.ax",
-    "axia_barriers/barriers/B-0006/src/colisao.ax",
-    "axia_barriers/barriers/B-0006/src/irreversivel.ax",
-    "axia_barriers/barriers/B-0006/src/mecanismo.ax",
-    "axia_barriers/barriers/B-0006/src/reversivel.ax"
+    "axia/testes/b0006_gustafson.ax"
    ]
   },
   "L6_benchmark": {
@@ -47,5 +43,6 @@
    "timeout": 600,
    "heavy": false
   }
- }
+ },
+ "classification": "VERIFIED_BROKEN"
 }

@@ -1,0 +1,40 @@
+{
+ "label": "B-0111:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0913,
+ "started_at": "2027-01-02T04:19:43.635001+00:00",
+ "finished_at": "2027-01-02T04:19:45.726260+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75120640,
+ "min_system_available_bytes": 1896194048,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A deterministico: baseline vs mecanismo Axia com bits f64 conferidos contra referencias de 100 digitos\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"E\": 4676743021931266048, \"H\": 4659554356654243840, \"M\": 4670446118838992896, \"gain_em\": 4613398226117887037, \"ratio_eh\": 4624182967393385710, \"ratio_mh\": 4617477517948197085, \"triangulos\": 4647714815446351872, \"vertices\": 4643791757958447104}, \"axia_f64_rel_errors\": {\"E\": \"0.0\", \"H\": \"0.0\", \"M\": \"0.0\", \"gain_em\": \"5.9776913e-17\", \"ratio_eh\": \"2.4600787e-17\", \"ratio_mh\": \"1.2422076e-18\", \"triangulos\": \"0.0\", \"vertices\": \"0.0\"}, \"binary_sha256_mec\": \"6b3a80e4be12a85d86405aafc7281f316c1d6384f3adb3f605b389fbdc1cefd1\", \"binary_sha256_test\": \"3d188cbbf56452aad7888d875dc30860a7f6a7f5ca37d6557773299ca0648df6\", \"cycles_per_patch\": \"17160.0\", \"gain_vs_emulation\": \"2.76037296037296037296037296037\", \"mecanismo_f64_rel_errors\": {\"1\": \"0.0\", \"2\": \"0.0\"}, \"name\": \"template de topologia em cache + lote GS direto\", \"ratio_vs_hardware\": \"5.14388489208633093525179856115\", \"valid\": true}, \"baseline\": {\"cycles_per_patch\": \"47368.0\", \"hardware_reference_cycles\": \"3336.0\", \"name\": \"emulacao ingenua sem tessellator dedicado\", \"ratio_vs_hardware\": \"14.1990407673860911270983213429\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"Patch quad T=16 (V=289, Tri=512), G=4: emulacao sem hardware dedicado vs template de topologia em cache + lote GS direto\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0111:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ccb821308024c62bf05b8ce0989b34206e6669ef0d8d7ad55b5965e95a74a866",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

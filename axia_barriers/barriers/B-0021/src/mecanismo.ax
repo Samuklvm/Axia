@@ -1,0 +1,26 @@
+// B-0021 mecanismo: posicionamento ciente de topologia alivia o DMI 3.0 x4.
+// Cena: 4 SATA III (550 MB/s cada) + 2 x 10GbE (1.25 GB/s cada) = 4.7 GB/s
+// pelo chipset. Movendo 1 placa 10GbE para o root complex da CPU, o DMI passa
+// a carregar 3.45 GB/s (< 3.93846 GB/s): 8 GiB em 1.7137 s contra 2.1810 s
+// (ganho 1.193359x).
+
+fn principais() -> Unit {
+    let disp = [550000000.0, 550000000.0, 550000000.0, 550000000.0, 1250000000.0, 1250000000.0];
+    mut total = 0.0;
+    para i em intervalo(0, lista_tamanho(disp)) {
+        total = total + lista_obter(disp, i);
+    }
+    afirmar(total == 4700000000.0, "4.7 GB/s de demanda");
+    let direto = lista_obter(disp, 5);
+    let restante = total - direto;
+    afirmar(restante == 3450000000.0, "3.45 GB/s restantes no DMI");
+    let dmi = 4.0 * 8000000000.0 * 128.0 / 130.0 / 8.0;
+    let trabalho = 8.0 * 1073741824.0;
+    let t_ing = trabalho / dmi;
+    let t_mec = trabalho / total;
+    let ganho = t_ing / t_mec;
+    afirmar(restante < dmi, "DMI folgado com offload");
+    afirmar(ganho > 1.193358 && ganho < 1.193360, "ganho ~1.193359x");
+    imprimir("MECANISMO", bits_f64(dmi), bits_f64(restante), bits_f64(ganho));
+    imprimir("B0021-MECANISMO-OK");
+}

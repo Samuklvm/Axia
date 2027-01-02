@@ -1,0 +1,1 @@
+Axia: pagina grande nao pode usar mais PTEs

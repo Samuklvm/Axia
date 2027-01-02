@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\src\\colisao.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0003_z_599tcj\\colisao.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0003_uww1ln1d\\colisao.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "ERROR",
  "exit_code": 1,
- "elapsed_s": 0.0756,
- "started_at": "2027-01-02T00:16:57.385340+00:00",
- "finished_at": "2027-01-02T00:16:57.460941+00:00",
+ "elapsed_s": 0.065,
+ "started_at": "2027-01-02T01:55:49.526469+00:00",
+ "finished_at": "2027-01-02T01:55:49.591515+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\axia_l5\\colisao.exe.build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\axia_l5\\colisao.exe.build.err.txt",
- "max_child_rss_bytes": 2355200,
- "min_system_available_bytes": 1211535360,
+ "max_child_rss_bytes": 2240512,
+ "min_system_available_bytes": 3964891136,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -35,7 +35,7 @@
   "RAYON_NUM_THREADS": "4"
  },
  "stdout_tail": "",
- "stderr_tail": "Axia: D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\src\\colisao.ax:5 colapsar_tudo colisao x=0 e x=1 para y=0 [ { ]",
+ "stderr_tail": "Axia: D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\src\\colisao.ax:4 apagar_estado colisao x=0 e x=1 para y=0 [ { ]",
  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
- "stderr_sha256": "6eab946d24311b605b3a32ec7969bc30ea8f6931493f57b9abd80134152957a7"
+ "stderr_sha256": "f005f56a1d2e149fc87e8a011436754a33e75bedc7af8aa14099666ec12c2f76"
 }

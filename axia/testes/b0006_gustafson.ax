@@ -1,0 +1,50 @@
+// B-0006 — Lei de Gustafson
+// Gustafson: G=s+n(1-s); laço real soma 64 parcelas paralelas.
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let s = 0.1;
+    let n = 64.0;
+    let s2 = 0.01;
+    let escalado = (s + (n * (1.0 - s)));
+    let serial_norm = (s / (s + (n * (1.0 - s))));
+    let paralelo_norm = ((n * (1.0 - s)) / (s + (n * (1.0 - s))));
+    let soma_norm = (serial_norm + paralelo_norm);
+    let escalado_axia = (s2 + (n * (1.0 - s2)));
+    let ganho_relativo = (escalado_axia / (s + (n * (1.0 - s))));
+    afirmar(escalado >= (5.76999423 * 10.0) && escalado <= (5.77000577 * 10.0), "escalado faixa");
+    afirmar(serial_norm >= ((1.73310052 / 1000.0)) && serial_norm <= ((1.73310399 / 1000.0)), "serial_norm faixa");
+    afirmar(paralelo_norm >= ((9.98265899 / 10.0)) && paralelo_norm <= ((9.98267896 / 10.0)), "paralelo_norm faixa");
+    afirmar(soma_norm >= ((9.99999 / 10.0)) && soma_norm <= 1.000001, "soma_norm faixa");
+    afirmar(escalado_axia >= (6.33699366 * 10.0) && escalado_axia <= (6.33700634 * 10.0), "escalado_axia faixa");
+    afirmar(ganho_relativo >= 1.0982658 && ganho_relativo <= 1.098268, "ganho_relativo faixa");
+    afirmar(((escalado >= 1.0)), "escalado >= 1.0");
+    afirmar(((escalado <= n)), "escalado <= n");
+    afirmar((((soma_norm > 0.999999999)) && ((soma_norm < 1.000000001))), "soma_norm > 0.999999999 and soma_norm < 1.000000001");
+    afirmar(((escalado_axia > escalado)), "escalado_axia > escalado");
+    afirmar(((ganho_relativo > 1.0)), "ganho_relativo > 1.0");
+    mut estado = s;
+    mut i = 0;
+    enquanto i < 64 {
+        estado = (estado + (1.0 - s));
+        i = i + 1;
+    }
+    let soma_paralela = estado;
+    afirmar(soma_paralela >= (5.76999423 * 10.0) && soma_paralela <= (5.77000577 * 10.0), "soma_paralela faixa");
+    imprimir("BITS", bits_f64(escalado), bits_f64(serial_norm), bits_f64(paralelo_norm), bits_f64(soma_norm), bits_f64(escalado_axia), bits_f64(ganho_relativo));
+    imprimir("SIM", bits_f64(soma_paralela));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,38 @@
+// B-0539 — Redundância de Cabeças de Atenção (Head Collapse)
+// Cabecas redundantes concentram a atencao; o numero efetivo de cabecas cai para eff = 1+(H-1)(1-red);
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let heads = 32.0;
+    let redundancia = 75.0;
+    let redundancia_axia = 25.0;
+    let eff_base = (1.0 + ((heads - 1.0) * (1.0 - (redundancia / 100.0))));
+    let eff_axia = (1.0 + ((heads - 1.0) * (1.0 - (redundancia_axia / 100.0))));
+    let perda_diversidade = (1.0 - ((1.0 + ((heads - 1.0) * (1.0 - (redundancia / 100.0)))) / heads));
+    let ganho = ((1.0 + ((heads - 1.0) * (1.0 - (redundancia_axia / 100.0)))) / (1.0 + ((heads - 1.0) * (1.0 - (redundancia / 100.0)))));
+    afirmar(eff_base >= 8.74999125 && eff_base <= 8.75000875, "eff_base faixa");
+    afirmar(eff_axia >= (2.42499758 * 10.0) && eff_axia <= (2.42500242 * 10.0), "eff_axia faixa");
+    afirmar(perda_diversidade >= ((7.26561773 / 10.0)) && perda_diversidade <= ((7.26563227 / 10.0)), "perda_diversidade faixa");
+    afirmar(ganho >= 2.7714258 && ganho <= 2.77143134, "ganho faixa");
+    afirmar(((eff_base >= 1.0)), "eff_base >= 1.0");
+    afirmar(((eff_base <= heads)), "eff_base <= heads");
+    afirmar(((eff_axia > eff_base)), "eff_axia > eff_base");
+    afirmar(((eff_axia <= (heads + 0.000000001))), "eff_axia <= heads + 1e-9");
+    afirmar(((perda_diversidade > 0.0)), "perda_diversidade > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(eff_base), bits_f64(eff_axia), bits_f64(perda_diversidade), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,22 @@
+// B-0026 mecanismo: reblocar o GEMM n=4096 para a L3 de 4 MiB.
+// Achar T com 16*T^2 <= 3 MiB -> T=443, nb=ceil(4096/443)=10.
+// Trafego cai de 1024 GiB (thrash do tile de 16 MiB) para 2,5 GiB.
+fn principais() -> Unit {
+    let n = 4096;
+    let usable = 0.75 * 4.0 * 1048576.0;
+    mut t = 0;
+    enquanto f64(t + 1) * f64(t + 1) * 16.0 <= usable {
+        t = t + 1;
+    }
+    let nb = (n + t - 1) / t;
+    let n2 = f64(n) * f64(n);
+    let traf = 2.0 * f64(nb) * n2 * 8.0;
+    let traf_naive = 2.0 * f64(n) * n2 * 8.0;
+    let ganho = traf_naive / traf;
+    afirmar(t == 443 && nb == 10, "T=443 e nb=10");
+    afirmar(traf == 2684354560.0, "trafego reblocado = 2,5 GiB");
+    afirmar(ganho == 409.6, "ganho 409,6x contra o thrash");
+    afirmar(bits_f64(traf) == 4747919907155345408, "trafego f64 fixo");
+    imprimir("MECANISMO", t, nb, bits_f64(traf), bits_f64(ganho));
+    imprimir("B0026-MECANISMO-OK");
+}

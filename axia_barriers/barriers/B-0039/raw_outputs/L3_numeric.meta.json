@@ -1,0 +1,40 @@
+{
+ "label": "B-0039:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0039\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0039",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.6893,
+ "started_at": "2027-01-02T03:19:08.482737+00:00",
+ "finished_at": "2027-01-02T03:19:09.172072+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0039\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0039\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61878272,
+ "min_system_available_bytes": 6082932736,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 19, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"I = 1.5e9 instr/s\", \"method_a\": \"1500000000.0\", \"method_b\": \"1500000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"teto LZ4 = 1875 MB/s\", \"method_a\": \"1875.0\", \"method_b\": \"1875.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"teto Zstd = 750 MB/s\", \"method_a\": \"750.0\", \"method_b\": \"750.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"teto Oodle = 600 MB/s\", \"method_a\": \"600.0\", \"method_b\": \"600.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"comp LZ4 via fracao 900/(21/10) = 3000/7\", \"method_a\": \"428.571428571428571428571428571428571428571428571428571428571\", \"method_b\": \"428.571428571428571428571428571428571428571428571428571428571\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"comp Zstd via fracao 900/(35/10) = 1800/7\", \"method_a\": \"257.142857142857142857142857142857142857142857142857142857143\", \"method_b\": \"257.142857142857142857142857142857142857142857142857142857143\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"comp Oodle = 300\", \"method_a\": \"300.0\", \"method_b\": \"300.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"U LZ4 = 0.48\", \"method_a\": \"0.48\", \"method_b\": \"0.48\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"U Zstd = 1.2\", \"method_a\": \"1.2\", \"method_b\": \"1.2\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"U Oodle = 1.5\", \"method_a\": \"1.5\", \"method_b\": \"1.5\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"c_req Zstd = 2.4\", \"method_a\": \"2.4\", \"method_b\": \"2.4\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"1875.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"teto LZ4 em intervalo\", \"lo\": \"1875.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1875.0\", \"tol\": \"1e-30\", \"width\": \"3.18618382226e-58\"}, {\"hi\": \"1.5\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"U Oodle em intervalo\", \"lo\": \"1.5\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1.5\", \"tol\": \"1e-30\", \"width\": \"0.0\"}, {\"hi\": \"257.1428571428571428571428571428571428571\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"comp Zstd em intervalo\", \"lo\": \"257.1428571428571428571428571428571428571\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"257.142857142857142857142857142857142857142857142857142857143\", \"tol\": \"1e-30\", \"width\": \"3.98272977783e-59\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"comp_lz4\": \"3.7895613e-17\", \"comp_oodle\": \"0.0\", \"comp_zstd\": \"9.4739031e-17\", \"ips\": \"0.0\", \"ocup_oodle\": \"0.0\", \"ocup_zstd\": \"3.7007434e-17\", \"teto_lz4\": \"0.0\", \"teto_oodle\": \"0.0\", \"teto_zstd\": \"0.0\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"LZ4 passa (U<1)\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"Zstd falha (U>1)\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"Oodle falha (U>1)\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"apenas 1 codec passa em 900 MB/s\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0039:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ad185a9b0251fa498fc25f4c487fdf3db5f09ea557d37d548aed4871aebae172",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

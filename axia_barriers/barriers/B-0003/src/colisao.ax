@@ -1,8 +1,7 @@
-// B-0003 controle negativo: uma funcao constante anotada como @reversivel(4)
-// tenta colapsar os 4 estados em 1 ("eficiencia infinita" sem memoria).
-// O compilador deve rejeitar a compilacao por colisao.
-@reversivel(4)
-fn colapsar_tudo(s: Inteiro) -> Inteiro {
+// B-0003 controle negativo: apagamento de 8 estados em 1 resultado,
+// anotado @reversivel(8). O compilador deve rejeitar por colisao.
+@reversivel(8)
+fn apagar_estado(s: Inteiro) -> Inteiro {
     retorne 0;
 }
 

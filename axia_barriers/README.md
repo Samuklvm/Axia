@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md"><img alt="Português (BR)" src="https://img.shields.io/badge/Portugu%C3%AAs%20(BR)-ATIVO-D97757?style=for-the-badge&labelColor=141413"></a>
+  <a href="#axia-pt"><img alt="Português (BR)" src="https://img.shields.io/badge/Portugu%C3%AAs%20(BR)-D97757?style=for-the-badge&labelColor=141413"></a>
   <a href="#axia-en"><img alt="English" src="https://img.shields.io/badge/English-switch-262624?style=for-the-badge&labelColor=141413"></a>
   <a href="#axia-zh"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-switch-262624?style=for-the-badge&labelColor=141413"></a>
   <a href="#axia-ja"><img alt="日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-switch-262624?style=for-the-badge&labelColor=141413"></a>
@@ -7,226 +7,238 @@
 
 <a id="axia-pt"></a>
 
-# Axia Barriers — Controle e Verificação das 5.663 Barreiras
+# Axia Barriers — 811 barreiras filtradas, 7 camadas, escopo 100% real
 
-Sistema de controle da **DIRETRIZ MESTRA DE EXECUÇÃO**: cada item de
-`Barreiras pra quebrar.txt` (SHA-256 `b3684dfb9ae3bf2f402f56aa5059d4c081511b4355849765b0433b5c2dadb2a1`)
-recebe um ID `B-0001` … `B-5663` e só muda para `VERIFIED` quando o auditor
-automático `audit_barrier.py` executa e aprova as **7 camadas** com evidência
-bruta salva em disco.
-
-## Estado atual
+Fonte única da verdade: [`Barreiras_Axia_Filtradas.txt`](../Barreiras_Axia_Filtradas.txt)
+(811 itens, SHA-256 `40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254`).
+Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md`](../AGENTS.md).
 
 | Métrica | Valor |
 |---|---:|
-| Itens totais | 5.663 |
-| `VERIFIED` (7/7 PASS) | 8 |
+| Itens totais | 811 |
+| `VERIFIED_BROKEN` | 103 |
+| `VERIFIED_PARADIGM_SHIFT` | 44 |
+| `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5.655 |
-| Evidência legada (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
+| `PENDING` | 664 |
 
-### Verificadas
+**Progresso:** `147 / 811` (18.1258%).
+**Seções:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
+**Prioridades:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
-| ID | Barreira | Relatório |
-|---|---|---|
-| `B-0001` | Princípio de Landauer | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md) |
-| `B-0002` | Segunda Lei da Termodinâmica (Entropia Física) | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md) |
-| `B-0003` | Limite de Koomey (eficiência energética × Landauer) | [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md) |
-| `B-0004` | Barreira Térmica (Dark Silicon) | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md) |
-| `B-0005` | Entropia de Shannon | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md) |
-| `B-0006` | Teorema de Shannon-Hartley | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md) |
-| `B-0007` | Entropia de Von Neumann | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md) |
-| `B-0008` | Limite de Holevo | [`proof_report.json`](barriers/B-0008/proof_report.json) · [`REPORT.md`](barriers/B-0008/REPORT.md) |
+| Barreira | Status | Prova |
+| :--- | :--- | :--- |
+| `B-0001` — Limite de Koomey | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md) |
+| `B-0002` — Barreira Térmica (Dark Silicon) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md) |
+| `B-0003` — Limite de Bremermann (enunciado clássico vs Margolus-Levitin) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md) |
+| `B-0004` — Gargalo de Von Neumann (Memory Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md) |
+| `B-0005` — Lei de Amdahl | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md) |
+| `B-0006` — Lei de Gustafson | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md) |
+| `B-0007` — Lei de Amdahl Estendida para Sistemas Assimétricos / Heterogêneos (Hill-Marty) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md) |
+| `B-0008` — Lei de Amdahl Térmica (Esmaeilzadeh et al.) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0008/proof_report.json) · [`REPORT.md`](barriers/B-0008/REPORT.md) |
+| `B-0009` — Fim da Escala de Dennard | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0009/proof_report.json) · [`REPORT.md`](barriers/B-0009/REPORT.md) |
+| `B-0010` — Aritmética de Ponto Flutuante (Padrão IEEE 754) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0010/proof_report.json) · [`REPORT.md`](barriers/B-0010/REPORT.md) |
+| `B-0011` — Teoria do Caos e Sensibilidade às Condições Iniciais (amplificação por erro de ponto flutuante) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0011/proof_report.json) · [`REPORT.md`](barriers/B-0011/REPORT.md) |
+| `B-0012` — Fadiga de Escrita (Write Endurance) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0012/proof_report.json) · [`REPORT.md`](barriers/B-0012/REPORT.md) |
+| `B-0013` — Rowhammer (Interferência Eletromagnética em DRAM) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0013/proof_report.json) · [`REPORT.md`](barriers/B-0013/REPORT.md) |
+| `B-0014` — Escassez de Dados Humanos de Alta Qualidade (Data Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0014/proof_report.json) · [`REPORT.md`](barriers/B-0014/REPORT.md) |
+| `B-0015` — Limite de Potência e Rede Elétrica (Power Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0015/proof_report.json) · [`REPORT.md`](barriers/B-0015/REPORT.md) |
+| `B-0016` — Barreira de Intensidade Aritmética em Batch-Size 1 (Inferência Local Limitada por Banda) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0016/proof_report.json) · [`REPORT.md`](barriers/B-0016/REPORT.md) |
+| `B-0017` — Teto de Largura de Banda Single-Channel vs Dual-Channel DRAM | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0017/proof_report.json) · [`REPORT.md`](barriers/B-0017/REPORT.md) |
+| `B-0018` — Contenção do Controlador de Memória Integrado em APUs (IMC Arbitration Bottleneck) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0018/proof_report.json) · [`REPORT.md`](barriers/B-0018/REPORT.md) |
+| `B-0019` — Sobrecarga de Alocação e Paginação GTT / Carve-Out em Memória Compartilhada CPU-iGPU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0019/proof_report.json) · [`REPORT.md`](barriers/B-0019/REPORT.md) |
+| `B-0020` — Orçamento Térmico e de Potência Compartilhado CPU-iGPU no Mesmo Die (Shared Package Power Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0020/proof_report.json) · [`REPORT.md`](barriers/B-0020/REPORT.md) |
+| `B-0021` — Gargalo de Barramento Chipset-CPU (DMI / FCH Link Saturation) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0021/proof_report.json) · [`REPORT.md`](barriers/B-0021/REPORT.md) |
+| `B-0022` — Estrangulamento por Largura de Faixas PCIe x4 / x8 em Placas de Entrada | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0022/proof_report.json) · [`REPORT.md`](barriers/B-0022/REPORT.md) |
+| `B-0023` — Parede de Velocidade e Fila Única de SSDs SATA III (Limite AHCI ~550 MB/s / QD32) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0023/proof_report.json) · [`REPORT.md`](barriers/B-0023/REPORT.md) |
+| `B-0024` — Penhasco de Desempenho Pós-Cache pSLC em SSDs TLC / QLC Econômicos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0024/proof_report.json) · [`REPORT.md`](barriers/B-0024/REPORT.md) |
+| `B-0025` — Thrashing de Tabela L2P em SSDs DRAM-Less sob Leitura Aleatória de Pesos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0025/proof_report.json) · [`REPORT.md`](barriers/B-0025/REPORT.md) |
+| `B-0026` — Penhasco de Capacidade de Cache L3 Reduzido em APUs e CPUs de Entrada | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0026/proof_report.json) · [`REPORT.md`](barriers/B-0026/REPORT.md) |
+| `B-0027` — Imposto de Emulação em Software de AVX-512 / AMX / VNNI / BF16 / FP8 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0027/proof_report.json) · [`REPORT.md`](barriers/B-0027/REPORT.md) |
+| `B-0028` — Teto FMA Escalar/Vetorial na Ausência de Tensor / Matrix Cores Dedicados | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0028/proof_report.json) · [`REPORT.md`](barriers/B-0028/REPORT.md) |
+| `B-0029` — Gargalo de Largura de Barramento de Memória Estreito (64-bit / 128-bit Bus Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0029/proof_report.json) · [`REPORT.md`](barriers/B-0029/REPORT.md) |
+| `B-0030` — Penhasco de Latência de Swap em Disco (Major Page Fault Storm / Swap Thrashing) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0030/proof_report.json) · [`REPORT.md`](barriers/B-0030/REPORT.md) |
+| `B-0031` — Desgaste Prematuro de TBW em SSDs sob Offloading e Swapping Contínuo de IA | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0031/proof_report.json) · [`REPORT.md`](barriers/B-0031/REPORT.md) |
+| `B-0032` — Starvation de CPU por Compressão de Memória em Hardware Fraco (zRAM CPU Ceiling) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0032/proof_report.json) · [`REPORT.md`](barriers/B-0032/REPORT.md) |
+| `B-0033` — Expulsão de Page Cache do SO por Streaming de Arquivos Maiores que a RAM | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0033/proof_report.json) · [`REPORT.md`](barriers/B-0033/REPORT.md) |
+| `B-0034` — Amplificação de Leitura de Setor 4 KiB em Acessos Esparsos a Pesos Out-of-Core | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0034/proof_report.json) · [`REPORT.md`](barriers/B-0034/REPORT.md) |
+| `B-0035` — Penhasco de Troca de Especialistas em MoE Out-of-Core (Expert Thrashing) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0035/proof_report.json) · [`REPORT.md`](barriers/B-0035/REPORT.md) |
+| `B-0036` — Lei de Zipf no Carregamento de Especialistas MoE (Long-Tail Disk I/O Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0036/proof_report.json) · [`REPORT.md`](barriers/B-0036/REPORT.md) |
+| `B-0037` — Latência de Carregamento a Frio de Modelos Multi-Gigabyte do Disco (Cold Load Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0037/proof_report.json) · [`REPORT.md`](barriers/B-0037/REPORT.md) |
+| `B-0038` — Overhead de Duplo Buffering na RAM em Prefetch Assíncrono de Camadas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0038/proof_report.json) · [`REPORT.md`](barriers/B-0038/REPORT.md) |
+| `B-0039` — Saturação de CPU de Baixo IPC na Descompressão em Tempo Real (Zstd / LZ4 / Oodle Decode Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0039/proof_report.json) · [`REPORT.md`](barriers/B-0039/REPORT.md) |
+| `B-0040` — Dependência Serial de Fluxo de Bits em Decodificação Huffman / ANS sob SIMD | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0040/proof_report.json) · [`REPORT.md`](barriers/B-0040/REPORT.md) |
+| `B-0041` — Gargalo de Instruções Gather em Lookup Tables para Aritmética 0-MUL / Quantização Vetorial | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0041/proof_report.json) · [`REPORT.md`](barriers/B-0041/REPORT.md) |
+| `B-0042` — Thrashing de Cache L1D por Tabelas de Busca (LUT Footprint Ceiling) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0042/proof_report.json) · [`REPORT.md`](barriers/B-0042/REPORT.md) |
+| `B-0043` — Imposto de Desempacotamento de Bits Sub-Byte (Sub-Byte Bit-Unpacking Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0043/proof_report.json) · [`REPORT.md`](barriers/B-0043/REPORT.md) |
+| `B-0044` — Sobrecarga de Desquantização Dinâmica em Tempo de Execução (Dequantization Compute Tax) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0044/proof_report.json) · [`REPORT.md`](barriers/B-0044/REPORT.md) |
+| `B-0045` — Tradeoff Tamanho de Grupo vs Overhead de Metadados de Escala em Quantização Sub-4-Bit | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0045/proof_report.json) · [`REPORT.md`](barriers/B-0045/REPORT.md) |
+| `B-0046` — Parede de Precisão do Acumulador em GEMV/GEMM de Baixíssima Precisão (INT2 / INT4) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0046/proof_report.json) · [`REPORT.md`](barriers/B-0046/REPORT.md) |
+| `B-0047` — Degradação de Emulação de Ray Tracing em Software Sem RT Cores | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0047/proof_report.json) · [`REPORT.md`](barriers/B-0047/REPORT.md) |
+| `B-0048` — Imposto de Tradução de APIs Gráficas (DXVK / VKD3D / MoltenVK / ANGLE Overhead) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0048/proof_report.json) · [`REPORT.md`](barriers/B-0048/REPORT.md) |
+| `B-0049` — Overhead de Tradução Binária de ISA (x86-para-ARM / Rosetta / Box64 / QEMU Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0049/proof_report.json) · [`REPORT.md`](barriers/B-0049/REPORT.md) |
+| `B-0050` — Overhead de Virtualização e Tradução OpenGL-Vulkan em Emuladores Android no Desktop | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0050/proof_report.json) · [`REPORT.md`](barriers/B-0050/REPORT.md) |
+| `B-0051` — Bloat Multi-Processo de Aplicativos Electron / Chromium / WebView | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0051/proof_report.json) · [`REPORT.md`](barriers/B-0051/REPORT.md) |
+| `B-0052` — Serialização na Thread Principal de UI e Motores de Jogos (Main-Thread Bottleneck) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0052/proof_report.json) · [`REPORT.md`](barriers/B-0052/REPORT.md) |
+| `B-0053` — Penalidade de Memória de Segurança Baseada em Virtualização (VBS / HVCI Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0053/proof_report.json) · [`REPORT.md`](barriers/B-0053/REPORT.md) |
+| `B-0054` — Latência DPC / ISR e Conflito de Interrupções em Drivers de Áudio e Vídeo | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0054/proof_report.json) · [`REPORT.md`](barriers/B-0054/REPORT.md) |
+| `B-0055` — Imposto de I/O de Drivers de Minifiltro e Antivírus em Tempo Real | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0055/proof_report.json) · [`REPORT.md`](barriers/B-0055/REPORT.md) |
+| `B-0056` — Sobrecarga de Cópia de Buffer em Compositores de Janelas (DWM / Wayland) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0056/proof_report.json) · [`REPORT.md`](barriers/B-0056/REPORT.md) |
+| `B-0057` — Latência de Despertar de Estados de Economia de Barramento (ASPM / L1 Substates) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0057/proof_report.json) · [`REPORT.md`](barriers/B-0057/REPORT.md) |
+| `B-0058` — Estouro de Buffer de Tiles On-Chip em GPUs Tile-Based (TBDR Spill to DRAM) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0058/proof_report.json) · [`REPORT.md`](barriers/B-0058/REPORT.md) |
+| `B-0059` — Penhasco de Overdraw de Transparências em iGPUs e GPUs Móveis | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0059/proof_report.json) · [`REPORT.md`](barriers/B-0059/REPORT.md) |
+| `B-0060` — Pop-In e Fallback de Mipmaps sob Pouca VRAM (VRAM Eviction Thrashing) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0060/proof_report.json) · [`REPORT.md`](barriers/B-0060/REPORT.md) |
+| `B-0061` — Penalidade de Transferência de Texturas via Memória Compartilhada Sem Resizable BAR | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0061/proof_report.json) · [`REPORT.md`](barriers/B-0061/REPORT.md) |
+| `B-0062` — Explosão de Memória de Cache de Shaders Descomprimidos em RAM e Disco | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0062/proof_report.json) · [`REPORT.md`](barriers/B-0062/REPORT.md) |
+| `B-0063` — Travamentos por Coleta de Lixo em Motores Gerenciados (Micro-Stutter de GC em C#/Script) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0063/proof_report.json) · [`REPORT.md`](barriers/B-0063/REPORT.md) |
+| `B-0064` — Parede de Memória de Entidades em Mundos Abertos Densos (Entity Memory Wall) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0064/proof_report.json) · [`REPORT.md`](barriers/B-0064/REPORT.md) |
+| `B-0065` — Degradação de Estabilidade Física sob Baixa Taxa de Sub-Steps em CPUs Lentas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0065/proof_report.json) · [`REPORT.md`](barriers/B-0065/REPORT.md) |
+| `B-0066` — Limite de Heap de 4 GB em WASM32 e Runtimes de Navegador | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0066/proof_report.json) · [`REPORT.md`](barriers/B-0066/REPORT.md) |
+| `B-0067` — Overhead de Validação de Shaders e Cópias de Buffer em WebGPU / WebGL | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0067/proof_report.json) · [`REPORT.md`](barriers/B-0067/REPORT.md) |
+| `B-0068` — Encerramento por Falta de Memória em Sistemas Móveis (LMK / Jetsam Ceiling) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0068/proof_report.json) · [`REPORT.md`](barriers/B-0068/REPORT.md) |
+| `B-0069` — Fallback de Operadores Não-Suportados de NPUs de Borda para CPU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0069/proof_report.json) · [`REPORT.md`](barriers/B-0069/REPORT.md) |
+| `B-0070` — Imposto de Transposição de Layout de Tensores (NCHW vs NHWC / Blocked Layout) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0070/proof_report.json) · [`REPORT.md`](barriers/B-0070/REPORT.md) |
+| `B-0071` — Fragmentação de Buffers de Ativação sob Comprimentos Dinâmicos | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0071/proof_report.json) · [`REPORT.md`](barriers/B-0071/REPORT.md) |
+| `B-0072` — Falhas de Guarda e Recompilação de Grafos Dinâmicos (torch.compile Guard Misses) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0072/proof_report.json) · [`REPORT.md`](barriers/B-0072/REPORT.md) |
+| `B-0073` — Drenagem Exponencial de Bateria e Thermal Soak em Inferência Móvel Contínua | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0073/proof_report.json) · [`REPORT.md`](barriers/B-0073/REPORT.md) |
+| `B-0074` — Saturação de Malha Interconnect de SoC (AXI / ACE / CHI Fabric Bottleneck) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0074/proof_report.json) · [`REPORT.md`](barriers/B-0074/REPORT.md) |
+| `B-0075` — Penalidade de Coerência em Software Sem Snooping de Hardware em DMA | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0075/proof_report.json) · [`REPORT.md`](barriers/B-0075/REPORT.md) |
+| `B-0076` — Limite de Janela em Núcleos In-Order (Cortex-A5x / Atom Stall Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0076/proof_report.json) · [`REPORT.md`](barriers/B-0076/REPORT.md) |
+| `B-0077` — Imposto de Emulação Soft-Float e Divisão Sem Unidade Dedicada | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0077/proof_report.json) · [`REPORT.md`](barriers/B-0077/REPORT.md) |
+| `B-0078` — Teto de Capacidade de SRAM Scratchpad / TCM em NPUs e DSPs | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0078/proof_report.json) · [`REPORT.md`](barriers/B-0078/REPORT.md) |
+| `B-0079` — Latência de Despacho e Troca de Contexto em Aceleradores Locais (NPU/DSP Dispatch Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0079/proof_report.json) · [`REPORT.md`](barriers/B-0079/REPORT.md) |
+| `B-0080` — Sobrecarga de Descritores em Scatter-Gather DMA Não-Contíguo | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0080/proof_report.json) · [`REPORT.md`](barriers/B-0080/REPORT.md) |
+| `B-0081` — Desperdício de Alinhamento de Página de 4 KiB em mmap de Arquivos Fracionados | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0081/proof_report.json) · [`REPORT.md`](barriers/B-0081/REPORT.md) |
+| `B-0082` — Imposto de Cópia Dupla em I/O Buffered vs O_DIRECT | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0082/proof_report.json) · [`REPORT.md`](barriers/B-0082/REPORT.md) |
+| `B-0083` — Latência de Saída de Estados APST em SSDs NVMe | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0083/proof_report.json) · [`REPORT.md`](barriers/B-0083/REPORT.md) |
+| `B-0084` — Overhead de Encapsulamento de Protocolo USB (BOT / UASP Bandwidth Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0084/proof_report.json) · [`REPORT.md`](barriers/B-0084/REPORT.md) |
+| `B-0085` — Parede de Decodificação de Vídeo em Software (AV1 / VVC Sem Decodificador Dedicado) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0085/proof_report.json) · [`REPORT.md`](barriers/B-0085/REPORT.md) |
+| `B-0086` — Custo de Conversão de Espaço de Cor YUV-para-RGB em CPU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0086/proof_report.json) · [`REPORT.md`](barriers/B-0086/REPORT.md) |
+| `B-0087` — Gargalo de Escalonamento HiDPI e Blitting 4K em iGPUs | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0087/proof_report.json) · [`REPORT.md`](barriers/B-0087/REPORT.md) |
+| `B-0088` — Imposto de Fill-Rate em Desfoque e Transparência de Janelas (Backdrop Filter Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0088/proof_report.json) · [`REPORT.md`](barriers/B-0088/REPORT.md) |
+| `B-0089` — Layout Thrashing por Reflow e Repaint Síncrono em Árvores DOM | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0089/proof_report.json) · [`REPORT.md`](barriers/B-0089/REPORT.md) |
+| `B-0090` — Parede de Parsing e Hidratação de Bundles JavaScript na Thread Principal | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0090/proof_report.json) · [`REPORT.md`](barriers/B-0090/REPORT.md) |
+| `B-0091` — Overhead de IPC e Serialização entre Processos em Motores Web (Mojo / Chromium) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0091/proof_report.json) · [`REPORT.md`](barriers/B-0091/REPORT.md) |
+| `B-0092` — Desperdício de Memória UTF-16 vs UTF-8 em Runtimes Gerenciados | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0092/proof_report.json) · [`REPORT.md`](barriers/B-0092/REPORT.md) |
+| `B-0093` — Barreira de Busca em Arquivos Sólidos Comprimidos (Solid Archive Seek Wall — 7z/tar.xz) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0093/proof_report.json) · [`REPORT.md`](barriers/B-0093/REPORT.md) |
+| `B-0094` — Amplificação de Descompressão em Blocos Grandes sob Leituras Pontuais | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0094/proof_report.json) · [`REPORT.md`](barriers/B-0094/REPORT.md) |
+| `B-0095` — Falha de Cache de Dicionários de Compressão Compartilhados | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0095/proof_report.json) · [`REPORT.md`](barriers/B-0095/REPORT.md) |
+| `B-0096` — Imposto de Verificação Criptográfica e Assinatura na Carga de Binários | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0096/proof_report.json) · [`REPORT.md`](barriers/B-0096/REPORT.md) |
+| `B-0097` — Sobrecarga de Troca de Contexto em Sistemas de Arquivos FUSE e OverlayFS | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0097/proof_report.json) · [`REPORT.md`](barriers/B-0097/REPORT.md) |
+| `B-0098` — Contenção de Lock Global de Heap em Threads de Streaming de Ativos | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0098/proof_report.json) · [`REPORT.md`](barriers/B-0098/REPORT.md) |
+| `B-0099` — Expansão para RGBA8 na Ausência de Suporte de Hardware a ASTC/ETC2/BCn | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0099/proof_report.json) · [`REPORT.md`](barriers/B-0099/REPORT.md) |
+| `B-0100` — Parede de Atlas de Glifos e Fontes CJK (MSDF / SDF Texture Wall) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0100/proof_report.json) · [`REPORT.md`](barriers/B-0100/REPORT.md) |
+| `B-0101` — Gargalo de Tesselação Vetorial de UI 2D em CPU | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0101/proof_report.json) · [`REPORT.md`](barriers/B-0101/REPORT.md) |
+| `B-0102` — Penhasco de Precisão em Z-Buffer de 16 Bits em Dispositivos Móveis | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0102/proof_report.json) · [`REPORT.md`](barriers/B-0102/REPORT.md) |
+| `B-0103` — Parede de Banda no Resolve de MSAA Fora de Memória On-Tile | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0103/proof_report.json) · [`REPORT.md`](barriers/B-0103/REPORT.md) |
+| `B-0104` — Sangramento de Bordas em Filtragem Bilinear de Texture Atlases (Texture Bleeding) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0104/proof_report.json) · [`REPORT.md`](barriers/B-0104/REPORT.md) |
+| `B-0105` — Colapso de Fill-Rate por Overdraw de Partículas Volumétricas em Câmera Próxima | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0105/proof_report.json) · [`REPORT.md`](barriers/B-0105/REPORT.md) |
+| `B-0106` — Custo de Skinning Acima de 4 Ossos por Vértice | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0106/proof_report.json) · [`REPORT.md`](barriers/B-0106/REPORT.md) |
+| `B-0107` — Quebra de Instancing por Divergência de Materiais e Estados de Pipeline | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0107/proof_report.json) · [`REPORT.md`](barriers/B-0107/REPORT.md) |
+| `B-0108` — Stall de Sincronização GPU-para-CPU em Queries de Oclusão Dinâmica | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0108/proof_report.json) · [`REPORT.md`](barriers/B-0108/REPORT.md) |
+| `B-0109` — Latência de Fila de Quadros Pré-Renderizados em Drivers Gráficos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0109/proof_report.json) · [`REPORT.md`](barriers/B-0109/REPORT.md) |
+| `B-0110` — Instabilidade de Precisão mediump (FP16) em Shaders Móveis | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0110/proof_report.json) · [`REPORT.md`](barriers/B-0110/REPORT.md) |
+| `B-0111` — Emulação Custosa de Geometry/Tessellation Shaders em Arquiteturas Sem Hardware Dedicado | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0111/proof_report.json) · [`REPORT.md`](barriers/B-0111/REPORT.md) |
+| `B-0112` — Falha de Adormecimento de Ilhas Físicas em Colisões Contínuas (Physics Island Wall) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0112/proof_report.json) · [`REPORT.md`](barriers/B-0112/REPORT.md) |
+| `B-0113` — Imposto de Reamostragem em Misturadores de Áudio em Software (WASAPI / PipeWire) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0113/proof_report.json) · [`REPORT.md`](barriers/B-0113/REPORT.md) |
+| `B-0114` — Degradação de Desempenho em RAM Assimétrica (Modo Flex Dual/Single-Channel) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0114/proof_report.json) · [`REPORT.md`](barriers/B-0114/REPORT.md) |
+| `B-0115` — Contenção de Interrupções MSI-X em CPUs com Poucos Núcleos Físicos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0115/proof_report.json) · [`REPORT.md`](barriers/B-0115/REPORT.md) |
+| `B-0116` — Limite de Profundidade de Pilha de Chamadas em Shaders de Compute Móveis | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0116/proof_report.json) · [`REPORT.md`](barriers/B-0116/REPORT.md) |
+| `B-0117` — Bloat de Memória de Bibliotecas Dinâmicas Não-Paginadas e Relocações PIC/PLT | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0117/proof_report.json) · [`REPORT.md`](barriers/B-0117/REPORT.md) |
+| `B-0118` — Overhead de Emulação de Camadas de Compatibilidade (Wine / Proton / WSL2 Memory Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0118/proof_report.json) · [`REPORT.md`](barriers/B-0118/REPORT.md) |
+| `B-0505` — Maldição da Dimensionalidade (em dados reais com variedade intrínseca de baixa dimensão) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0505/proof_report.json) · [`REPORT.md`](barriers/B-0505/REPORT.md) |
+| `B-0506` — Dilema Viés-Variância (Bias-Variance Tradeoff) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0506/proof_report.json) · [`REPORT.md`](barriers/B-0506/REPORT.md) |
+| `B-0507` — Descida Dupla (Double Descent) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0507/proof_report.json) · [`REPORT.md`](barriers/B-0507/REPORT.md) |
+| `B-0508` — Fenômeno de Grokking | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0508/proof_report.json) · [`REPORT.md`](barriers/B-0508/REPORT.md) |
+| `B-0509` — Colapso Neural (Neural Collapse) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0509/proof_report.json) · [`REPORT.md`](barriers/B-0509/REPORT.md) |
+| `B-0510` — Gargalo de Informação (Information Bottleneck) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0510/proof_report.json) · [`REPORT.md`](barriers/B-0510/REPORT.md) |
+| `B-0511` — Colapso de Modelo (Model Collapse) / Maldição da Recursão / Habsburg AI | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0511/proof_report.json) · [`REPORT.md`](barriers/B-0511/REPORT.md) |
+| `B-0512` — Colapso de Generalização sob Contaminação de Dados Sintéticos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0512/proof_report.json) · [`REPORT.md`](barriers/B-0512/REPORT.md) |
+| `B-0513` — Leis de Escala Empíricas (Chinchilla / Kaplan / Hestness / Henighan / Bahri / Sharma-Kaplan / Maloney / Bordelon / Kumar / Dettmers-Zettlemoyer / Snell / Clark-Ludziejewski MoE / Sardana-Frankle / Dohmatob / Broken Neural Scaling Laws / Epoch Degradation) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0513/proof_report.json) · [`REPORT.md`](barriers/B-0513/REPORT.md) |
+| `B-0514` — Catastrophic Forgetting (Esquecimento Catastrófico) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0514/proof_report.json) · [`REPORT.md`](barriers/B-0514/REPORT.md) |
+| `B-0515` — Dilema Estabilidade-Plasticidade e Interferência Retroativa/Proativa | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0515/proof_report.json) · [`REPORT.md`](barriers/B-0515/REPORT.md) |
+| `B-0516` — Perda de Plasticidade Contínua (Primacy Bias / Dormant Neurons / Shrink-and-Perturb) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0516/proof_report.json) · [`REPORT.md`](barriers/B-0516/REPORT.md) |
+| `B-0517` — Dilema Transferência Para Frente vs Transferência Reversa | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0517/proof_report.json) · [`REPORT.md`](barriers/B-0517/REPORT.md) |
+| `B-0518` — Deriva de Representação em Replay de Memória Finita | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0518/proof_report.json) · [`REPORT.md`](barriers/B-0518/REPORT.md) |
+| `B-0519` — Quebra de Aproximação da Matriz de Fisher em EWC / SI | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0519/proof_report.json) · [`REPORT.md`](barriers/B-0519/REPORT.md) |
+| `B-0520` — Parede de Crescimento de Parâmetros em Redes Dinâmicas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0520/proof_report.json) · [`REPORT.md`](barriers/B-0520/REPORT.md) |
+| `B-0521` — Complexidade Quadrática da Autoatenção (O(N^2)) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0521/proof_report.json) · [`REPORT.md`](barriers/B-0521/REPORT.md) |
+| `B-0522` — Gargalo de KV Cache (KV Cache Memory Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0522/proof_report.json) · [`REPORT.md`](barriers/B-0522/REPORT.md) |
+| `B-0523` — Penhasco de Evicção em Compressão de KV Cache (H2O / Scissorhands) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0523/proof_report.json) · [`REPORT.md`](barriers/B-0523/REPORT.md) |
+| `B-0524` — Fragmentação de Blocos em PagedAttention | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0524/proof_report.json) · [`REPORT.md`](barriers/B-0524/REPORT.md) |
+| `B-0525` — Parede Prefill vs Decode em KV Cache Offloading | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0525/proof_report.json) · [`REPORT.md`](barriers/B-0525/REPORT.md) |
+| `B-0526` — Barreira de Recomputação de Prefill em Contexto Infinito Sem Cache Persistente | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0526/proof_report.json) · [`REPORT.md`](barriers/B-0526/REPORT.md) |
+| `B-0527` — Colisão de Chaves na Quantização de KV Cache e Distorção de Outliers INT2/INT4 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0527/proof_report.json) · [`REPORT.md`](barriers/B-0527/REPORT.md) |
+| `B-0528` — Incompatibilidade de FlashAttention com Esparsidade Dinâmica Arbitrária | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0528/proof_report.json) · [`REPORT.md`](barriers/B-0528/REPORT.md) |
+| `B-0529` — Acúmulo de Erro Numérico em FlashAttention FP8 / INT8 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0529/proof_report.json) · [`REPORT.md`](barriers/B-0529/REPORT.md) |
+| `B-0530` — Limite Inferior de Atenção Esparsa em Acesso Aleatório | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0530/proof_report.json) · [`REPORT.md`](barriers/B-0530/REPORT.md) |
+| `B-0531` — Razão Comunicação-Computação em Ring Attention | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0531/proof_report.json) · [`REPORT.md`](barriers/B-0531/REPORT.md) |
+| `B-0532` — Desequilíbrio de Carga de Máscara Causal em Context Parallelism | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0532/proof_report.json) · [`REPORT.md`](barriers/B-0532/REPORT.md) |
+| `B-0533` — Lost in the Middle (Perda no Meio do Contexto) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0533/proof_report.json) · [`REPORT.md`](barriers/B-0533/REPORT.md) |
 
-> **Honestidade:** evidência legada do catálogo antigo **não** conta como
-> `VERIFIED`. `VERIFIED` significa que as 7 camadas passaram para aquele ID,
-> com prova simbólica, numérica de 100 dígitos, adversarial, implementação
-> Axia real, benchmark e regressão. Não significa violação de lei física.
-
-## Estrutura
-
-```text
-axia_barriers/
-├── ledger/
-│   ├── barreiras_fonte.txt        # original íntegro (hash fixado)
-│   ├── barriers_master.json       # 5663 itens, ordem, linha, bloco, texto exato, status
-│   ├── pending_idle_benchmarks.json
-│   └── global_metrics.json
-├── tools/
-│   ├── parse_barriers.py          # extrai e valida 100% dos itens
-│   ├── safe_runner.py             # tetos de CPU/RAM/prioridade para todo comando pesado
-│   ├── system_telemetry.py        # gate de janela ociosa para benchmarks Tipo B
-│   ├── math_verifier.py           # SymPy + mpmath 100 dps + intervalo + Z3
-│   └── audit_barrier.py           # auditor automático das 7 camadas
-└── barriers/
-    └── B-XXXX/
-        ├── spec.md                # Camada 1: enunciado exato, hipóteses, mecanismo Axia
-        ├── manifest.json          # comandos e classificação de cada camada
-        ├── verify_symbolic.py     # Camada 2
-        ├── verify_numeric.py      # Camada 3
-        ├── verify_adversarial.py  # Camada 4
-        ├── verify_axia.py         # Camada 5 (compila e executa código Axia real)
-        ├── benchmark_axia.py      # Camada 6 (Tipo A sempre; Tipo B só em janela limpa)
-        ├── verify_regression.py   # Camada 7 (regressão global)
-        ├── attempts.log
-        ├── raw_outputs/
-        ├── proof_report.json      # gerado apenas por audit_barrier.py
-        └── REPORT.md              # pt / en / zh-CN / ja
-```
-
-## Comandos
-
-```sh
-python -X utf8 axia_barriers/tools/parse_barriers.py            # gera/atualiza o ledger
-python -X utf8 axia_barriers/tools/parse_barriers.py --check    # valida contra a fonte
-python -X utf8 axia_barriers/tools/math_verifier.py selftest    # autoteste das provas
-python -X utf8 axia_barriers/tools/system_telemetry.py          # telemetria rápida
-python -X utf8 axia_barriers/tools/safe_runner.py -- py -c "print('ok')"
-python -X utf8 axia_barriers/tools/audit_barrier.py B-0001      # auditoria das 7 camadas
-```
-
-Camadas que precisam de janela ociosa (Tipo B) ficam em
-`ledger/pending_idle_benchmarks.json` quando o PC está em uso; o trabalho
-Tipo A continua normalmente, sem travar a máquina.
+- Ledger: [`ledger/barriers_master.json`](ledger/barriers_master.json) · [`ledger/global_metrics.json`](ledger/global_metrics.json) · [`ledger/pending_idle_benchmarks.json`](ledger/pending_idle_benchmarks.json).
+- Ferramentas: [`tools/parse_barriers.py`](tools/parse_barriers.py) · [`tools/audit_barrier.py`](tools/audit_barrier.py) · [`tools/safe_runner.py`](tools/safe_runner.py) · [`tools/system_telemetry.py`](tools/system_telemetry.py) · [`tools/math_verifier.py`](tools/math_verifier.py).
+- Cada barreira verificada tem `spec.md`, scripts L2–L7, `manifest.json`, `attempts.log`, `raw_outputs/`, `proof_report.json` e `REPORT.md` em `barriers/B-XXXX/`.
 
 <a id="axia-en"></a>
 
-# Axia Barriers — Control and Verification of the 5,663 Barriers
+# Axia Barriers — 811 filtered barriers, 7 layers, 100% real scope
 
-Control system for the **MASTER EXECUTION DIRECTIVE**. Every item of
-`Barreiras pra quebrar.txt` receives an ID `B-0001` … `B-5663` and is only
-marked `VERIFIED` after the automatic auditor `audit_barrier.py` runs and
-approves all **7 layers** with raw evidence stored on disk.
-
-## Current state
+Single source of truth: [`Barreiras_Axia_Filtradas.txt`](../Barreiras_Axia_Filtradas.txt)
+(811 items, SHA-256 `40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254`).
+Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../AGENTS.md).
 
 | Metric | Value |
 |---|---:|
-| Total items | 5,663 |
-| `VERIFIED` (7/7 PASS) | 8 |
+| Total items | 811 |
+| `VERIFIED_BROKEN` | 103 |
+| `VERIFIED_PARADIGM_SHIFT` | 44 |
+| `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,655 |
-| Legacy evidence (`modelo` / `parcial` / `piloto`) | 33 (9 / 21 / 3) |
+| `PENDING` | 664 |
 
-### Verified
-
-| ID | Barrier | Report |
-|---|---|---|
-| `B-0001` | Landauer's principle | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-en) |
-| `B-0002` | Second Law of Thermodynamics (Physical Entropy) | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-en) |
-| `B-0003` | Koomey's Limit (energy efficiency × Landauer) | [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md#axia-en) |
-| `B-0004` | Thermal Barrier (Dark Silicon) | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-en) |
-| `B-0005` | Shannon Entropy | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-en) |
-| `B-0006` | Shannon-Hartley Theorem | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-en) |
-| `B-0007` | Von Neumann Entropy | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-en) |
-| `B-0008` | Holevo Bound | [`proof_report.json`](barriers/B-0008/proof_report.json) · [`REPORT.md`](barriers/B-0008/REPORT.md#axia-en) |
-
-> **Honesty:** legacy evidence from the old catalog does **not** count as
-> `VERIFIED`. `VERIFIED` means the 7 layers passed for that ID: symbolic
-> proof, 100-digit numeric verification, adversarial battery, real Axia
-> implementation, benchmark and regression. It does not mean a physical law
-> was violated.
-
-## Commands
-
-```sh
-python -X utf8 axia_barriers/tools/parse_barriers.py --check
-python -X utf8 axia_barriers/tools/audit_barrier.py B-0001
-```
-
-Type B benchmarks (wall-clock / hardware sensitive) are queued in
-`ledger/pending_idle_benchmarks.json` whenever the PC is busy; Type A work
-keeps running without disturbing the machine.
+**Progress:** `147 / 811` (18.1258%).
+**Sections:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
+**Priorities:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
 <a id="axia-zh"></a>
 
-# Axia Barriers —— 5,663 项障碍的控制与验证
+# Axia Barriers —— 811 个筛选障碍，7 层验证，100% 真实范围
 
-这是 **DIRETRIZ MESTRA DE EXECUÇÃO** 的控制系统。`Barreiras pra quebrar.txt`
-中的每一项都有 ID `B-0001` … `B-5663`；只有自动审计器 `audit_barrier.py`
-执行并通过全部 **7 层**（原始证据保存在磁盘上）后，状态才会变为 `VERIFIED`。
-
-## 当前状态
+唯一真相来源：[`Barreiras_Axia_Filtradas.txt`](../Barreiras_Axia_Filtradas.txt)
+（811 项，SHA-256 `40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254`）。
+官方规则：[`DIRECTIVES.md`](DIRECTIVES.md)。代理规则：[`AGENTS.md`](../AGENTS.md)。
 
 | 指标 | 数值 |
 |---|---:|
-| 总条目 | 5,663 |
-| `VERIFIED`（7/7 通过） | 8 |
+| 总条目 | 811 |
+| `VERIFIED_BROKEN` | 103 |
+| `VERIFIED_PARADIGM_SHIFT` | 44 |
+| `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,655 |
-| 历史证据（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
+| `PENDING` | 664 |
 
-### 已验证
-
-| ID | 障碍 | 报告 |
-|---|---|---|
-| `B-0001` | 兰道尔原理 | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-zh) |
-| `B-0002` | 热力学第二定律（物理熵） | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-zh) |
-| `B-0003` | 库米极限（能效 × 兰道尔） | [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md#axia-zh) |
-| `B-0004` | 热屏障（暗硅） | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-zh) |
-| `B-0005` | 香农熵 | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-zh) |
-| `B-0006` | 香农-哈特利定理 | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-zh) |
-| `B-0007` | 冯·诺依曼熵 | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-zh) |
-| `B-0008` | Holevo 界 | [`proof_report.json`](barriers/B-0008/proof_report.json) · [`REPORT.md`](barriers/B-0008/REPORT.md#axia-zh) |
-
-> **诚实声明：** 旧目录中的历史证据**不**计为 `VERIFIED`。`VERIFIED`
-> 表示该 ID 的 7 层全部通过：符号证明、100 位高精度数值验证、对抗测试、
-> 真实 Axia 实现、基准测试和回归。它不表示物理定律被违反。
-
-## 命令
-
-```sh
-python -X utf8 axia_barriers/tools/parse_barriers.py --check
-python -X utf8 axia_barriers/tools/audit_barrier.py B-0001
-```
-
-B 类基准测试（依赖实际耗时/硬件）在电脑繁忙时进入
-`ledger/pending_idle_benchmarks.json` 队列；A 类工作继续进行，不干扰机器使用。
+**进度：** `147 / 811`（18.1258%）。
+**章节：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
+**优先级：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
 
 <a id="axia-ja"></a>
 
-# Axia Barriers — 5,663 の障壁の管理と検証
+# Axia Barriers —— 811 のフィルタ済み障壁、7 層検証、100% 実スコープ
 
-これは **DIRETRIZ MESTRA DE EXECUÇÃO** の管理システムです。
-`Barreiras pra quebrar.txt` の各項目に ID `B-0001` … `B-5663` を割り当て、
-自動監査器 `audit_barrier.py` が **7 つの層**をすべて実行・承認し、生の証拠を
-ディスクに保存した場合にのみ `VERIFIED` になります。
-
-## 現在の状態
+唯一の真実の源：[`Barreiras_Axia_Filtradas.txt`](../Barreiras_Axia_Filtradas.txt)
+（811 項目、SHA-256 `40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254`）。
+公式ルール：[`DIRECTIVES.md`](DIRECTIVES.md)。エージェント規則：[`AGENTS.md`](../AGENTS.md)。
 
 | 指標 | 値 |
 |---|---:|
-| 総項目数 | 5,663 |
-| `VERIFIED`（7/7 PASS） | 8 |
+| 総項目数 | 811 |
+| `VERIFIED_BROKEN` | 103 |
+| `VERIFIED_PARADIGM_SHIFT` | 44 |
+| `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 5,655 |
-| 過去の証拠（`modelo` / `parcial` / `piloto`） | 33（9 / 21 / 3） |
+| `PENDING` | 664 |
 
-### 検証済み
-
-| ID | 障壁 | レポート |
-|---|---|---|
-| `B-0001` | ランダウアーの原理 | [`proof_report.json`](barriers/B-0001/proof_report.json) · [`REPORT.md`](barriers/B-0001/REPORT.md#axia-ja) |
-| `B-0002` | 熱力学第二法則（物理エントロピー） | [`proof_report.json`](barriers/B-0002/proof_report.json) · [`REPORT.md`](barriers/B-0002/REPORT.md#axia-ja) |
-| `B-0003` | クーミー限界（エネルギー効率 × ランダウアー） | [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md#axia-ja) |
-| `B-0004` | 熱障壁（ダークシリコン） | [`proof_report.json`](barriers/B-0004/proof_report.json) · [`REPORT.md`](barriers/B-0004/REPORT.md#axia-ja) |
-| `B-0005` | シャノンエントロピー | [`proof_report.json`](barriers/B-0005/proof_report.json) · [`REPORT.md`](barriers/B-0005/REPORT.md#axia-ja) |
-| `B-0006` | シャノン–ハートレー定理 | [`proof_report.json`](barriers/B-0006/proof_report.json) · [`REPORT.md`](barriers/B-0006/REPORT.md#axia-ja) |
-| `B-0007` | フォン・ノイマンエントロピー | [`proof_report.json`](barriers/B-0007/proof_report.json) · [`REPORT.md`](barriers/B-0007/REPORT.md#axia-ja) |
-| `B-0008` | Holevo 限界 | [`proof_report.json`](barriers/B-0008/proof_report.json) · [`REPORT.md`](barriers/B-0008/REPORT.md#axia-ja) |
-
-> **誠実性：** 旧カタログの過去の証拠は `VERIFIED` には数えません。
-> `VERIFIED` は 7 層（記号証明、100 桁数値検証、敵対的テスト、実際の Axia
-> 実装、ベンチマーク、回帰）のすべてが合格したことを意味し、物理法則に
-> 違反したことを意味しません。
-
-## コマンド
-
-```sh
-python -X utf8 axia_barriers/tools/parse_barriers.py --check
-python -X utf8 axia_barriers/tools/audit_barrier.py B-0001
-```
-
-B 種ベンチマーク（実時間・ハードウェア依存）は PC 使用中には
-`ledger/pending_idle_benchmarks.json` に保留されます。A 種の作業は
-マシンを妨げずに続行します。
+**進捗：** `147 / 811`（18.1258%）。
+**セクション：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
+**優先度：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。

@@ -1,0 +1,37 @@
+{
+ "label": "B-0552:run:b0552_pooling_granularity",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0552_1moq8l2q\\b0552_pooling_granularity.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0869,
+ "started_at": "2027-01-02T03:37:35.516361+00:00",
+ "finished_at": "2027-01-02T03:37:35.603245+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0552\\raw_outputs\\axia_l5\\b0552_pooling_granularity.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0552\\raw_outputs\\axia_l5\\b0552_pooling_granularity.run.err.txt",
+ "max_child_rss_bytes": 2396160,
+ "min_system_available_bytes": 5458333696,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4612811918334230528 0 4608308318706860032 4626322717216342016 0 4607182418800017408 0\nPOOL 16 4 4 0 1\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "16292180ed06a98caeb82ad859d3633a62b875b25d9769521db5a7b3596aa72c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,75 +1,47 @@
-// B-0003 mecanismo Axia: a eficiencia cresce ate o teto de Landauer
-// cap = 1/(kB*T*ln2) em 300 K e satura; alem disso, a computacao reversivel
-// com @reversivel(4) conserva o bit em memoria auxiliar (custo de apagamento 0).
-// E0 = 1e10 ops/J; t* = 1,57*ln(cap/E0)/ln2 ~ 54,98 anos; n = 36 duplicacoes.
-fn ln2_axia() -> f64 {
-    let z = 1.0 / 3.0;
-    let z2 = z * z;
-    mut termo = z;
-    mut soma = 0.0;
-    mut corr = 0.0;
-    mut k = 1;
-    enquanto k <= 75 {
-        let t = termo / f64(k) - corr;
-        let nova = soma + t;
-        corr = (nova - soma) - t;
-        soma = nova;
-        termo = termo * z2;
-        k = k + 2;
-    }
-    retorne 2.0 * soma;
+// B-0003 mecanismo Axia: processamento reversivel na taxa de Bremermann.
+// Um sistema de 1 kg processa ate R = c^2/h ~ 1,3563924896521321e50 bits/s
+// (1 g: 1,356e47 bits/s; eletron: 1,2356e20 bits/s; tempo por bit: 7,3725e-51 s;
+// 1 J de massa-energia: 1/h ~ 1,509e33 bits). Cada passo elementar e uma
+// permutacao reversivel @reversivel(8) sobre palavras de 3 bits, sem apagamento
+// (sem custo de Landauer): o limite e saturado, nunca ultrapassado.
+@reversivel(8)
+fn permutar_estado(s: Inteiro) -> Inteiro {
+    retorne (s * 3 + 1) % 8;
 }
 
-fn ln_f64(x: f64) -> f64 {
-    mut e = 0;
-    mut m = x;
-    enquanto m >= 2.0 {
-        m = m / 2.0;
-        e = e + 1;
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
     }
-    enquanto m < 1.0 {
-        m = m * 2.0;
-        e = e - 1;
-    }
-    let z = (m - 1.0) / (m + 1.0);
-    let z2 = z * z;
-    mut termo = z;
-    mut soma = 0.0;
-    mut corr = 0.0;
-    mut k = 1;
-    enquanto k <= 75 {
-        let t = termo / f64(k) - corr;
-        let nova = soma + t;
-        corr = (nova - soma) - t;
-        soma = nova;
-        termo = termo * z2;
-        k = k + 2;
-    }
-    retorne f64(e) * ln2_axia() + 2.0 * soma;
-}
-
-@reversivel(4)
-fn apagar_reversivel(s: Inteiro) -> Inteiro {
-    retorne 2 * (s % 2) + (s / 2 + s % 2) % 2;
+    retorne r;
 }
 
 fn principais() -> Unit {
-    let l2 = ln2_axia();
-    let kb = f64_de_bits(4265103352588559484);
-    let cap = 1.0 / (kb * 300.0 * l2);
-    let e0 = 10000000000.0;
-    let t_cross = 1.57 * (ln_f64(cap) - ln_f64(e0)) / l2;
-    mut e = e0;
-    mut n = 0;
-    enquanto e < cap && n < 200 {
-        e = e * 2.0;
-        n = n + 1;
+    let c = 299792458.0;
+    let hm = 6.62607015;
+    let e34 = escala10(34);
+    let e31 = escala10(31);
+    let c2 = c * c;
+    let rate1 = (c2 / hm) * e34;
+    let rate_g = rate1 / 1000.0;
+    let me = 9.1093837015 / e31;
+    let rate_e = rate1 * me;
+    let t_bit = 1.0 / rate1;
+    let bits_per_joule = e34 / hm;
+    let rate_2kg = rate1 * 2.0;
+
+    // Saturacao exata do limite: taxa x tempo por bit = 1 bit.
+    afirmar(rate1 * t_bit > 0.999999 && rate1 * t_bit < 1.000001, "taxa * t_bit = 1 bit");
+    afirmar(rate_2kg == 2.0 * rate1, "linearidade na massa");
+    afirmar(bits_per_joule > 1.5 * escala10(33), "bits por joule ~ 1,509e33");
+    afirmar(rate_e > 0.0 && rate_e < rate_g && rate_g < rate1, "ordem das massas");
+
+    para s em intervalo(0, 8) {
+        afirmar(inversa(permutar_estado, permutar_estado(s)) == s, "bijecao 3 bits");
     }
-    afirmar(n == 36 && e >= cap && e / 2.0 < cap, "saturacao em 36 duplicacoes");
-    afirmar(t_cross > 0.0 && t_cross < 100.0, "cruzamento em ~55 anos");
-    para s em intervalo(0, 4) {
-        afirmar(inversa(apagar_reversivel, apagar_reversivel(s)) == s, "bijecao");
-    }
-    imprimir("REVERSIVEL", bits_f64(cap), bits_f64(t_cross), n, bits_f64(e));
+    imprimir("REVERSIVEL", bits_f64(rate1), bits_f64(rate_g), bits_f64(rate_e), bits_f64(t_bit), bits_f64(bits_per_joule), bits_f64(rate_2kg));
     imprimir("B0003-REVERSIVEL-OK");
 }

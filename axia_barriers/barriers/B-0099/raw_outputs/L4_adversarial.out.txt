@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_expansion", "label": "1200 random textures/screens: ratios <=16/8/4, alignment exact, padding waste, upload/decode scaling", "passed": true, "seed": 20270099}, {"kind": "boundaries", "label": "1x1, 8x8, 7x9, 4096x4096, 8192x8192, 4095x4095 conferidos", "passed": true}, {"kind": "budget", "label": "16 texturas: 1 GiB vs 64 MiB (ASTC), 128 MiB (ETC2), 256 MiB (BC7); corte de 256 MiB", "passed": true}], "suite": "B-0099:L4_adversarial"}
+L4_PASS

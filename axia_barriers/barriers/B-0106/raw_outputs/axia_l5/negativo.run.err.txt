@@ -1,0 +1,1 @@
+Axia: split K=8 deveria caber no orcamento de 60 fps

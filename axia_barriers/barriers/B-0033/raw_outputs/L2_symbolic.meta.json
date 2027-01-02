@@ -1,0 +1,40 @@
+{
+ "label": "B-0033:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7998,
+ "started_at": "2027-01-02T03:11:05.505484+00:00",
+ "finished_at": "2027-01-02T03:11:06.305233+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88616960,
+ "min_system_available_bytes": 5785927680,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 21, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"baseline: 0 acertos + faltas = acessos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"bypass: acertos + faltas = acessos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa global = (R-1)H/(R(B+H))\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa quente = (R-1)/R\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"expulsoes quentes base = acertos recuperados\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"bypass nao expulsa paginas quentes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"80 acessos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"baseline 80 faltas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"baseline 12 expulsoes quentes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"bypass 68 faltas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"bypass 12 acertos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa global 0.15\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa quente 0.75\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"4\", \"kind\": \"sympy_ge_zero\", \"label\": \"conjunto quente cabe em C=8\", \"passed\": true}, {\"expr\": \"8\", \"kind\": \"sympy_positive\", \"label\": \"bloco frio B=16 supera o cache C=8\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo 28 acertos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo 260 faltas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo taxa global 28/288\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo taxa quente 0.875\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: acertos_bypass + faltas_bypass = R*(B+H)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: com B>C>=H>=1, acertos protegidos >= 0 e faltas > 0\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0033:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "80e188950ee95c356f73ca4383d1944559c6af6f0db2f55fed87a60c655e4122",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

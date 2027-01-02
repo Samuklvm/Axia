@@ -1,0 +1,40 @@
+{
+ "label": "B-0014:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.7037,
+ "started_at": "2027-01-02T02:48:35.333327+00:00",
+ "finished_at": "2027-01-02T02:48:37.036970+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74964992,
+ "min_system_available_bytes": 1341218816,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: fresco cobre 27% (2.7e24); 2 epocas curadas cobrem 100% de 1e25 (ganho 3.7037x); teto C_max(4)=4.32e25; 1e26 exige 6.086 epocas\", \"passed\": true, \"table\": {\"axia\": {\"C_max4_FLOPs\": \"4.32e25\", \"axia_f64_bits\": {\"C\": 4981134201117475472, \"C_max4\": 4990513929402062656, \"C_wall\": 4972499530892580672, \"D\": 4797742070278709512, \"D_far\": 4805511101934326154, \"E_far\": 4618538027054839797, \"E_req\": 4611346000696595759, \"H\": 4793470403894837248, \"N\": 4778545258417927174, \"alpha\": 4618441417868443648, \"ganho\": 4615522418109962770, \"k\": 4626322717216342016, \"util\": 4598535507515466056}, \"axia_f64_rel_errors\": {\"C\": \"1.241514e-16\", \"C_max4\": \"3.1068919e-18\", \"C_wall\": \"3.1068919e-18\", \"D\": \"2.8996005e-17\", \"D_far\": \"1.0665624e-16\", \"E_far\": \"1.2332017e-16\", \"E_req\": \"1.9478332e-17\", \"H\": \"0.0\", \"N\": \"5.5576788e-17\", \"alpha\": \"0.0\", \"ganho\": \"1.1546319e-16\", \"k\": \"0.0\", \"util\": \"6.5790994e-17\"}, \"binary_sha256_mec\": \"c9e7ad29be496c673529bd27545b744a901a97bedb8132d6c315711aab26ae47\", \"binary_sha256_test\": \"8031e911b6f5e844c001baadd1f997bb860a548532e926f5a91126ea040ff585\", \"data_regime\": \"reuso curado em epocas (E<=4)\", \"epoch_cap\": 4, \"epochs_required\": \"1.9245008972987525\", \"far_C_1e26_E_req\": \"6.0858061945018465\", \"far_feasible\": false, \"gain_vs_fresh\": \"3.7037037037037033\", \"integer_epochs\": 2, \"utilization_at_1e25\": \"1.0\", \"valid\": true}, \"baseline\": {\"C_wall_FLOPs\": \"2.7e24\", \"D_req_tokens\": \"5.773502691896258e12\", \"E_req\": \"1.9245008972987525\", \"H_tokens\": \"3e12\", \"data_regime\": \"fresco (E=1)\", \"feasible\": false, \"fresh_utilization\": \"0.27\"}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"C=1e25 FLOPs, C=6ND, D=20N, H=3e12 tokens humanos de alta qualidade; fresco vs reuso curado em epocas (teto 4)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0014:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "b49ca2c9077ea1a057242d634a818cd0c22394a8a32f4364ae1ead4d4b738fcd",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

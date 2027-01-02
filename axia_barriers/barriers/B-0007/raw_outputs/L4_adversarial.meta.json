@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 1.1104,
- "started_at": "2027-01-02T00:19:42.915839+00:00",
- "finished_at": "2027-01-02T00:19:44.026184+00:00",
+ "elapsed_s": 1.5684,
+ "started_at": "2027-01-02T02:42:15.613513+00:00",
+ "finished_at": "2027-01-02T02:42:17.181872+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\L4_adversarial.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\L4_adversarial.err.txt",
- "max_child_rss_bytes": 62824448,
- "min_system_available_bytes": 1197379584,
+ "max_child_rss_bytes": 61644800,
+ "min_system_available_bytes": 1464152064,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"kind\": \"fuzz_distributions\", \"label\": \"1,500 random eigenvalue distributions: S in [0,log2 k], purity, Renyi-2, concavity, subadditivity, additivity\", \"passed\": true, \"seed\": 20270107}, {\"cases\": 1000, \"kind\": \"fuzz_qubit_states\", \"label\": \"1,000 random qubit states (Bloch radius): S in [0,1], purity formula, unitary invariance\", \"passed\": true, \"seed\": 20270108}, {\"attempts\": 500, \"below_entropy_vectors_rejected\": 2, \"kind\": \"fuzz_compression_attempts\", \"label\": \"500 eigenvalue compression attempts: KL identity holds; L<S forces Kraft>1 (Schumacher bound respected)\", \"passed\": true, \"seed\": 20270109}, {\"kind\": \"boundaries\", \"label\": \"pure, I/2, I/3, dyadic 3-level, S(0.9), Bell entanglement, additivity, purities\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270107)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0007:L4_adversarial\"}\nL4_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"speedup > 0.0\", \"t_total > 0.0\", \"speedup * t_total > 0.999999 and speedup * t_total < 1.000001\", \"t_total >= ws - 1e-12\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270007 + 3 fronteiras) contra 4 invariantes\", \"outputs_tested\": [\"t_total\", \"speedup\", \"teto_serial\", \"ganho_classe1\", \"ganho_classe2\", \"frac_assintotica\"], \"passed\": true, \"seed\": 20270007, \"total_cases\": 1103}], \"suite\": \"B-0007:L4_adversarial\"}\nL4_PASS",
  "stderr_tail": "",
- "stdout_sha256": "071a5ef91c37e7f77c332a45ca240194d42494a31364517b794633563bc4df87",
+ "stdout_sha256": "8d8b0e1f7704e2e51a7c5db362fd33890c7b6f15153defbda2bf5f4e67654f26",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

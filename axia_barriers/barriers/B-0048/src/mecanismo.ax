@@ -1,0 +1,26 @@
+// B-0048 mecanismo: cache de estado/descritores + submissao em lotes de 8
+// desenhos e cache de pipelines 8:1 reduzem o imposto de traducao de APIs.
+fn conta_lotes(n: Inteiro, bloco: Inteiro) -> Inteiro {
+    mut lotes = 0;
+    para i em intervalo(0, n) {
+        se i % bloco == 0 { lotes = lotes + 1; }
+    }
+    retorne lotes;
+}
+
+fn principais() -> Unit {
+    let n = 2000;
+    let bloco = 8;
+    let oh_base = f64(n) * (0.8 + 1.2 + 0.5);
+    let oh_ax = f64(n) * 0.8 + f64(conta_lotes(n, bloco)) * (1.2 + 0.5);
+    let frame_base = 12.0 + oh_base / 1000.0;
+    let frame_ax = 12.0 + oh_ax / 1000.0;
+    let speedup = frame_base / frame_ax;
+    let reducao = oh_base / oh_ax;
+    let pipe_gain = 64.0 / 8.0;
+    afirmar(oh_base == 5000.0 && oh_ax == 2025.0, "imposto exato");
+    afirmar(frame_ax < 1000.0 / 60.0 && frame_base > 1000.0 / 60.0, "60 Hz");
+    afirmar(reducao > 2.4 && speedup > 1.2, "ganho real");
+    imprimir("MECANISMO", bits_f64(oh_base), bits_f64(oh_ax), bits_f64(speedup), bits_f64(reducao), bits_f64(pipe_gain));
+    imprimir("B0048-MECANISMO-OK");
+}

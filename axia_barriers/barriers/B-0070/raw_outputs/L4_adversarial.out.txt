@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_layout", "label": "1200 formas 4D: trafego (L-1)x, economia (L-2) transposicoes, decodificacao inversa bloqueada exata", "passed": true, "seed": 20270470}, {"kind": "pinned_layout", "label": "tensor [8,64,56,56] f32: 6.422.528 B, trafego 141.295.616 -> 12.845.056 B (11x, economia 128.450.560 B); [2,8,3,5] bijetivo em 240", "passed": true}], "suite": "B-0070:L4_adversarial"}
+L4_PASS

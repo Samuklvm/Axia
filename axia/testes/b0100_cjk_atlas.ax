@@ -1,0 +1,58 @@
+// B-0100 (Parede de Atlas de Glifos e Fontes CJK - MSDF / SDF Texture Wall):
+// Conjunto CJK com 20.000 glifos, celula 64x64, atlas 4096x4096 (4096 celulas
+// por pagina, 4 MiB/16 MiB por canal). MSDF RGB8 = 3 B/px = 12.288 B/glifo;
+// SDF 1 B/px = 4096 B/glifo. 20.000 glifos exigem 5 paginas: MSDF = 240 MiB
+// brutos / 251.658.240 B em atlas (5 * 48 MiB) > orcamento movel de 128 MiB;
+// SDF = 80 MiB brutos / 83.886.080 B em atlas, cabe. Geracao completa MSDF a
+// 150 us/glifo = 3,0 s. Mecanismo: cache SDF sob demanda com 1 pagina de 4096
+// glifos (16 MiB) para working set de 3000 glifos: 0,3 s a 100 us/glifo,
+// 10x mais rapido, 15x menos memoria que o atlas MSDF completo.
+
+fn principais() -> Unit {
+    let cell = 64.0;
+    let glyphs = 20000.0;
+    let page_dim = 4096.0;
+    let budget = 134217728.0;
+    let ws = 3000.0;
+    let us_msdf = 0.00015;
+    let us_sdf = 0.0001;
+
+    let slots_page = (page_dim / cell) * (page_dim / cell);
+    let sdf_glyph = cell * cell;
+    let msdf_glyph = cell * cell * 3.0;
+    let raw_sdf = glyphs * sdf_glyph;
+    let raw_msdf = glyphs * msdf_glyph;
+    let pages = inteiro((glyphs + slots_page - 1.0) / slots_page);
+    let sdf_page = page_dim * page_dim;
+    let msdf_page = page_dim * page_dim * 3.0;
+    let sdf_atlas = f64(pages) * sdf_page;
+    let msdf_atlas = f64(pages) * msdf_page;
+
+    let cache_bytes = sdf_page;
+    let cache_slots = slots_page;
+    let fill = ws / cache_slots;
+    let gen_msdf_s = glyphs * us_msdf;
+    let gen_cache_s = ws * us_sdf;
+    let time_speedup = gen_msdf_s / gen_cache_s;
+    let mem_reduction = msdf_atlas / cache_bytes;
+    let per_glyph_ratio = msdf_glyph / sdf_glyph;
+
+    afirmar(slots_page == 4096.0, "4096 celulas 64x64 por pagina 4096x4096");
+    afirmar(sdf_glyph == 4096.0 && msdf_glyph == 12288.0, "4096 B SDF / 12288 B MSDF");
+    afirmar(raw_sdf == 81920000.0 && raw_msdf == 245760000.0, "80 MiB SDF / 240 MiB MSDF brutos");
+    afirmar(pages == 5, "5 paginas para 20.000 glifos");
+    afirmar(msdf_atlas == 251658240.0, "atlas MSDF 240 MiB alinhado");
+    afirmar(sdf_atlas == 83886080.0, "atlas SDF 80 MiB alinhado");
+    afirmar(msdf_atlas > budget, "MSDF excede orcamento de 128 MiB");
+    afirmar(sdf_atlas <= budget, "SDF completo cabe em 128 MiB");
+    afirmar(cache_bytes == 16777216.0, "cache de 1 pagina = 16 MiB");
+    afirmar(fill > 0.73 && fill < 0.74, "working set ocupa 73,24% do cache");
+    afirmar(gen_msdf_s > 2.999 && gen_msdf_s < 3.001, "geracao MSDF completa 3,0 s");
+    afirmar(gen_cache_s > 0.299 && gen_cache_s < 0.301, "geracao sob demanda 0,3 s");
+    afirmar(time_speedup > 9.999 && time_speedup < 10.001, "10x mais rapido");
+    afirmar(mem_reduction == 15.0, "15x menos memoria");
+    afirmar(per_glyph_ratio == 3.0, "MSDF usa 3x mais bytes por glifo");
+
+    imprimir("BITS", bits_f64(raw_msdf), bits_f64(raw_sdf), bits_f64(msdf_atlas), bits_f64(sdf_atlas), bits_f64(cache_bytes), bits_f64(gen_msdf_s), bits_f64(gen_cache_s), bits_f64(mem_reduction), bits_f64(time_speedup), bits_f64(fill));
+    imprimir("AXIA-OK");
+}

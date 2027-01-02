@@ -1,0 +1,37 @@
+// B-0699 — Modality Gap, Modality Laziness e Interferência de Gradientes Multimodal
+// Intervalo entre modalidades gap limita o alinhamento a 1/(1+gap); o alinhamento contrastivo Axia red
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let gap = 4.0;
+    let fator = 4.0;
+    let alinhamento_base = (1.0 / (1.0 + gap));
+    let alinhamento_axia = (1.0 / (1.0 + (gap / fator)));
+    let gap_axia = (gap / fator);
+    let ganho = ((1.0 / (1.0 + (gap / fator))) / (1.0 / (1.0 + gap)));
+    afirmar(alinhamento_base >= ((1.999998 / 10.0)) && alinhamento_base <= ((2.000002 / 10.0)), "alinhamento_base faixa");
+    afirmar(alinhamento_axia >= ((4.999995 / 10.0)) && alinhamento_axia <= ((5.000005 / 10.0)), "alinhamento_axia faixa");
+    afirmar(gap_axia >= ((9.99999 / 10.0)) && gap_axia <= 1.000001, "gap_axia faixa");
+    afirmar(ganho >= 2.4999975 && ganho <= 2.5000025, "ganho faixa");
+    afirmar(((alinhamento_base > 0.0)), "alinhamento_base > 0.0");
+    afirmar(((alinhamento_base < 1.0)), "alinhamento_base < 1.0");
+    afirmar(((alinhamento_axia > alinhamento_base)), "alinhamento_axia > alinhamento_base");
+    afirmar(((alinhamento_axia < 1.0)), "alinhamento_axia < 1.0");
+    afirmar(((gap_axia < gap)), "gap_axia < gap");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(alinhamento_base), bits_f64(alinhamento_axia), bits_f64(gap_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

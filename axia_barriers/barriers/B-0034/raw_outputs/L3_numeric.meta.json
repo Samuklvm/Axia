@@ -1,0 +1,40 @@
+{
+ "label": "B-0034:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0034\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0034",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.6854,
+ "started_at": "2027-01-02T03:12:22.436489+00:00",
+ "finished_at": "2027-01-02T03:12:23.121882+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0034\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0034\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61640704,
+ "min_system_available_bytes": 6013677568,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 13, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"payload N*b vs 8192\", \"method_a\": \"8192.0\", \"method_b\": \"8192.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"lidos esparsos N*S vs 16777216\", \"method_a\": \"16777216.0\", \"method_b\": \"16777216.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"amplificacao S/b vs 2048\", \"method_a\": \"2048.0\", \"method_b\": \"2048.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"setores empacotados ceil vs 2\", \"method_a\": \"2.0\", \"method_b\": \"2.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"lidos empacotados vs 8192\", \"method_a\": \"8192.0\", \"method_b\": \"8192.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"amplificacao empacotada vs 1\", \"method_a\": \"1.0\", \"method_b\": \"1.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"S/b = setor/peso vs 2048\", \"method_a\": \"2048.0\", \"method_b\": \"2048.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"A_esparso via Fraction vs mpmath\", \"method_a\": \"2048.0\", \"method_b\": \"2048.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"2048.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"A_esparso 4096/2 em intervalo\", \"lo\": \"2048.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"2048.0\", \"tol\": \"1e-30\", \"width\": \"0.0\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"mecanismo N=2048 lidos 8388608\", \"method_a\": \"8388608.0\", \"method_b\": \"8388608.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"mecanismo reducao 8MiB/4KiB vs 2048\", \"method_a\": \"2048.0\", \"method_b\": \"2048.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"amp_emp\": \"0.0\", \"amp_esp\": \"0.0\", \"lidos_esp\": \"0.0\", \"payload\": \"0.0\", \"setor_por_peso\": \"0.0\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"ceil(Nb/S)=2 para U=2S\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0034:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "51825558c839d5140a2a10de5f839d569e3da59c2a9ea4d3ab433380958501ef",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

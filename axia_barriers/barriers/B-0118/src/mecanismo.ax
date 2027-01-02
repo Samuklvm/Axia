@@ -1,0 +1,30 @@
+// B-0118 mecanismo: caminho nativo elimina traducao de syscalls e duplicacao de cache.
+// 200.000 syscalls/s: WSL2 120 ns -> 24.000.000 ns; nativo 25 ns -> 5.000.000 ns.
+// Diferenca de 19.000.000 ns/s (19 ms/s) e taxa de memoria 2560 MB -> 128 MB (20x).
+
+fn principais() -> Unit {
+    let chamadas = 200000;
+    let ns_wsl = 120;
+    let ns_nativo = 25;
+    let mem_wsl = 2560;
+    let mem_nativo = 128;
+
+    mut total_wsl = 0;
+    mut total_nativo = 0;
+    mut i = 0;
+    enquanto i < chamadas {
+        total_wsl = total_wsl + ns_wsl;
+        total_nativo = total_nativo + ns_nativo;
+        i = i + 1;
+    }
+    afirmar(total_wsl == 24000000, "WSL2 = 24.000.000 ns/s");
+    afirmar(total_nativo == 5000000, "nativo = 5.000.000 ns/s");
+    afirmar(total_wsl - total_nativo == 19000000, "economia = 19 ms/s");
+    let razao_mem = f64(mem_wsl) / f64(mem_nativo);
+    afirmar(razao_mem == 20.0, "20x menos taxa de memoria");
+    let economia_pct = f64(total_wsl - total_nativo) * 100.0 / f64(total_wsl);
+    afirmar(economia_pct > 79.1 && economia_pct < 79.2, "79.1667% do tempo de syscall eliminado");
+
+    imprimir("MECANISMO", bits_f64(razao_mem), bits_f64(economia_pct), total_wsl, total_nativo, mem_nativo);
+    imprimir("B0118-MECANISMO-OK");
+}

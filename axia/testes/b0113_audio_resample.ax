@@ -1,0 +1,74 @@
+// B-0113 (Imposto de Reamostragem em Misturadores de Audio em Software):
+// WASAPI/PipeWire em 48000 Hz; fontes em 44100 Hz. Razao 48000/44100 = 160/147.
+// Verificacao real de fases: fase(k) = (k*147) mod 160 percorre todas as 160 fases
+// (gcd(147,160)=1, 25600 comparacoes sem colisao).
+// Custo ingenuo por amostra/canal: 32 avaliacoes de coeficiente * 16 FLOPs + 32 MAC * 2
+//   = 512 + 64 = 576 FLOPs. Polifase: 32 MAC * 2 = 64 FLOPs -> ganho 9x.
+// Estereo a 48000 Hz: ingenuo 55.296.000 FLOP/s; polifase 6.144.000 FLOP/s.
+// Tabela de 160 fases * 32 taps * 16 FLOPs = 81920 FLOPs (unica).
+// Buffers: WASAPI shared 10 ms = 480 frames; PipeWire quantum = 1024 frames (21.333 ms).
+
+fn principais() -> Unit {
+    let f_out = 48000;
+    let f_in = 44100;
+    let out_por_bloco = 160;
+    let in_por_bloco = 147;
+    let taps = 32;
+    let canais = 2;
+
+    afirmar(f_out == 300 * out_por_bloco, "48000 = 300*160");
+    afirmar(f_in == 300 * in_por_bloco, "44100 = 300*147");
+    afirmar(out_por_bloco * f_in == in_por_bloco * f_out, "razao exata 160/147");
+
+    // Caminhada de fases: cobre todos os 160 residuos sem colisao.
+    mut colisoes = 0;
+    para a em intervalo(0, out_por_bloco) {
+        para b em intervalo(0, out_por_bloco) {
+            se a != b {
+                se (a * in_por_bloco) % out_por_bloco == (b * in_por_bloco) % out_por_bloco {
+                    colisoes = colisoes + 1;
+                }
+            }
+        }
+    }
+    afirmar(colisoes == 0, "147 e coprime de 160: fases sem colisao");
+    mut soma_fases = 0;
+    para k em intervalo(0, out_por_bloco) {
+        soma_fases = soma_fases + (k * in_por_bloco) % out_por_bloco;
+    }
+    afirmar(soma_fases == 12720, "soma das 160 fases = 0+...+159 = 12720");
+
+    // Custo por amostra/canal (FLOPs).
+    let flop_aval = 16.0;
+    let naive_amostra = f64(taps) * flop_aval + f64(taps) * 2.0;
+    let poly_amostra = f64(taps) * 2.0;
+    afirmar(naive_amostra == 576.0, "ingenuo = 576 FLOPs/amostra/canal");
+    afirmar(poly_amostra == 64.0, "polifase = 64 FLOPs/amostra/canal");
+    let speedup = naive_amostra / poly_amostra;
+    afirmar(speedup == 9.0, "ganho 9x por amostra");
+
+    let naive_s = f64(f_out) * f64(canais) * naive_amostra;
+    let poly_s = f64(f_out) * f64(canais) * poly_amostra;
+    afirmar(naive_s == 55296000.0, "ingenuo stereo = 55.296M FLOP/s");
+    afirmar(poly_s == 6144000.0, "polifase stereo = 6.144M FLOP/s");
+
+    let tabela_flops = f64(out_por_bloco) * f64(taps) * flop_aval;
+    afirmar(tabela_flops == 81920.0, "tabela de fases = 81920 FLOPs");
+    let total_10s_naive = naive_s * 10.0;
+    let total_10s_poly = poly_s * 10.0 + tabela_flops;
+    afirmar(total_10s_naive == 552960000.0, "naive em 10 s");
+    afirmar(total_10s_poly == 61521920.0, "polifase + tabela em 10 s");
+    let ganho_10s = total_10s_naive / total_10s_poly;
+    afirmar(ganho_10s > 8.9 && ganho_10s < 9.0, "ganho efetivo ~8.988x em 10 s");
+
+    let wasapi_frames = 480;
+    let pipewire_frames = 1024;
+    let ratio_out_in = f64(f_out) / f64(f_in);
+    let latency_pw_ms = f64(pipewire_frames) * 1000.0 / f64(f_out);
+    afirmar(wasapi_frames * 100 == f_out, "WASAPI 10 ms = 480 frames");
+    afirmar(latency_pw_ms > 21.0 && latency_pw_ms < 22.0, "PipeWire 1024 frames ~21.33 ms");
+
+    imprimir("BITS", bits_f64(ratio_out_in), bits_f64(naive_amostra), bits_f64(poly_amostra), bits_f64(speedup), bits_f64(naive_s), bits_f64(poly_s), bits_f64(tabela_flops), bits_f64(total_10s_poly), bits_f64(ganho_10s), bits_f64(f64(wasapi_frames)), bits_f64(f64(pipewire_frames)), bits_f64(latency_pw_ms));
+    imprimir("RESAMPLE", colisoes, soma_fases, f_out, f_in, taps);
+    imprimir("AXIA-OK");
+}

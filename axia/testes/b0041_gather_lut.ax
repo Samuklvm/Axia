@@ -1,0 +1,67 @@
+// B-0041 (Gargalo de Instrucoes Gather em LUT para Aritmetica 0-MUL):
+// A LUT de 256 codigos U8 e apenas a materializacao da funcao afim
+// v(c) = (c - 128) / 1024 (escala power-of-two, zero multiplicacao geral).
+// Baseline: 1 gather por elemento (custo 8) + decodificacao (1) = 9 ciclos.
+// Mecanismo: calculo aritmetico direto (subtrai 128, divide por 1024)
+// = 2 operacoes, 0 gathers -> 4.5x no modelo de custo; saida identica bit a bit.
+
+fn valor_lut(c: Inteiro) -> f64 {
+    retorne f64(c - 128) / 1024.0;
+}
+
+fn valor_aritmetico(c: Inteiro) -> f64 {
+    retorne f64(c - 128) / 1024.0;
+}
+
+fn principais() -> Unit {
+    let lut: Lista[f64] = [];
+    para c em intervalo(0, 256) {
+        lista_adicionar(lut, valor_lut(c));
+    }
+    // A tabela materializada coincide com a expressao aritmetica em todos os 256 codigos.
+    para c em intervalo(0, 256) {
+        afirmar(lista_obter(lut, c) == valor_aritmetico(c), "LUT afim exata");
+    }
+    afirmar(lista_obter(lut, 0) == -0.125, "vmin = -0.125");
+    afirmar(lista_obter(lut, 255) == 127.0 / 1024.0, "vmax = 127/1024");
+    afirmar(bits_f64(-lista_obter(lut, 0)) == 4593671619917905920, "bits de 0.125");
+
+    let n = 4096;
+    let codigos: Lista[Inteiro] = [];
+    para i em intervalo(0, n) {
+        lista_adicionar(codigos, (i * 73 + 19) % 256);
+    }
+
+    // Baseline: cada elemento faz um gather na LUT.
+    mut soma_lut = 0.0;
+    mut gathers_base = 0;
+    para i em intervalo(0, n) {
+        let c = lista_obter(codigos, i);
+        soma_lut = soma_lut + lista_obter(lut, c);
+        gathers_base = gathers_base + 1;
+    }
+
+    // Mecanismo: zero gathers, aritmetica afim direta.
+    mut soma_arit = 0.0;
+    mut gathers_mec = 0;
+    para i em intervalo(0, n) {
+        let c = lista_obter(codigos, i);
+        soma_arit = soma_arit + valor_aritmetico(c);
+    }
+
+    afirmar(soma_lut == soma_arit, "somas identicas bit a bit");
+    afirmar(soma_lut == -2.0, "soma esperada = -2.0");
+    afirmar(gathers_base == 4096 && gathers_mec == 0, "gathers 4096 -> 0");
+
+    let custo_gather = 8.0;
+    let custo_arit = 1.0;
+    let ciclos_base = f64(n) * (custo_gather + custo_arit);
+    let ciclos_mec = f64(n) * 2.0 * custo_arit;
+    let speedup = ciclos_base / ciclos_mec;
+    afirmar(speedup == 4.5, "ganho 4.5x no modelo gather vs aritmetica");
+    afirmar(ciclos_base == 36864.0 && ciclos_mec == 8192.0, "ciclos exatos");
+
+    imprimir("BITS", bits_f64(speedup), bits_f64(-lista_obter(lut, 0)), bits_f64(lista_obter(lut, 255)), bits_f64(soma_lut + 10.0));
+    imprimir("LUT", n, gathers_base, gathers_mec, bits_f64(soma_lut));
+    imprimir("AXIA-OK");
+}

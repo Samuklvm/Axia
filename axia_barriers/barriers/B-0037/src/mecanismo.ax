@@ -1,0 +1,26 @@
+// B-0037 mecanismo: carregamento progressivo camada a camada. O modelo de
+// 7 GiB em 32 camadas continua custando 15.416385536 s para carregar inteiro,
+// mas embedding + primeira camada entregam o primeiro token em 0.963524096 s
+// (16x antes). O I/O puro de 7 GiB a 500 MB/s ja e 15.032385536 s: o teto de
+// banda do disco permanece e so a latencia percebida cai.
+
+fn principais() -> Unit {
+    let modelo = 7516192768.0;
+    let camadas = 32;
+    let banda = 500000000.0;
+    let overhead = 0.012;
+    let camada = modelo / f64(camadas);
+    let unidade = camada / banda + overhead;
+    let total = f64(camadas) * unidade;
+    let primeiro = 2.0 * unidade;
+    let ganho = total / primeiro;
+    let so_io = modelo / banda;
+    afirmar(camada == 234881024.0, "camada de 224 MiB");
+    afirmar(total == 15.416385536, "total de 32 camadas");
+    afirmar(primeiro == 0.963524096, "primeiro token em 0.9635 s");
+    afirmar(ganho == 16.0, "16x de ganho percebido");
+    afirmar(so_io == 15.032385536, "piso de banda do disco");
+    afirmar(primeiro < total && so_io <= total, "progressivo nao viola o total");
+    imprimir("MECANISMO", bits_f64(total), bits_f64(primeiro), bits_f64(ganho), bits_f64(so_io), camadas);
+    imprimir("B0037-MECANISMO-OK");
+}

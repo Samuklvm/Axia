@@ -1,0 +1,73 @@
+// B-0066 (Limite de Heap de 4 GB em WASM32 e Runtimes de Navegador):
+// Memoria linear wasm32: pagina de 64 KiB, no maximo 65.536 paginas =>
+// teto de 4.294.967.296 B (4 GiB). Modelo residente de 6.000.000.000 B excede
+// o teto em 1.705.032.704 B; em aritmetica u32 o tamanho faz wrap para esse
+// mesmo valor (1.705.032.704), corrompendo a alocacao.
+// Mecanismo Axia: streaming out-of-core em tiles de 16 MiB com anel de 4 tiles
+// (64 MiB) + 1 MiB de metadados = 68.157.440 B (65 MiB = 1.040 paginas), que
+// cabe no teto; o modelo de 6 GB e processado em 358 chunks sem nunca residir.
+
+fn principais() -> Unit {
+    let page = 65536;
+    let max_pages = 65536;
+    let teto = page * max_pages;
+    let modelo = 6000000000;
+    let excesso = modelo - teto;
+    let wrap_u32 = modelo % teto;
+
+    afirmar(teto == 4294967296, "teto wasm32 = 4 GiB");
+    afirmar(teto / page == 65536, "65.536 paginas de 64 KiB");
+    afirmar(modelo > teto, "modelo residente excede o teto");
+    afirmar(excesso == 1705032704, "excesso = 1.705.032.704 B");
+    afirmar(wrap_u32 == excesso, "u32 trunca 6 GB em 1.705.032.704 B");
+    afirmar(wrap_u32 < modelo, "wrap perde bytes do modelo");
+
+    // Mecanismo out-of-core: tiles de 16 MiB, anel de 4 tiles, 1 MiB de metadados.
+    let tile = 16 * 1024 * 1024;
+    let anel = 4 * tile;
+    let meta = 1024 * 1024;
+    let residente = anel + meta;
+    let paginas = residente / page;
+    afirmar(tile == 16777216, "tile = 16 MiB");
+    afirmar(anel == 67108864, "anel = 64 MiB");
+    afirmar(residente == 68157440, "residente = 65 MiB");
+    afirmar(paginas == 1040 && paginas * page == residente, "1.040 paginas exatas");
+    afirmar(residente < teto, "working set cabe no teto");
+
+    // Fatiamento deterministico do modelo em chunks de ate 16 MiB.
+    let chunks = (modelo + tile - 1) / tile;
+    afirmar(chunks == 358, "358 chunks");
+    let ultimo = modelo - (chunks - 1) * tile;
+    afirmar(ultimo == 10533888, "ultimo chunk = 10.533.888 B");
+    afirmar((chunks - 1) * tile + ultimo == modelo, "soma dos chunks = modelo");
+
+    // Varredura real dos chunks: bytes e slots do anel.
+    mut soma = 0;
+    mut slot = 0;
+    mut pico_anel = 0;
+    mut c = 0;
+    enquanto c < chunks {
+        mut tam = tile;
+        se c == chunks - 1 { tam = ultimo; }
+        afirmar(tam > 0 && tam <= tile, "chunk valido");
+        soma = soma + tam;
+        slot = slot % 4;
+        slot = slot + 1;
+        se slot > pico_anel { pico_anel = slot; }
+        c = c + 1;
+    }
+    afirmar(soma == modelo, "varredura cobre os 6 GB");
+    afirmar(pico_anel == 4, "anel nunca passa de 4 tiles");
+    afirmar(pico_anel * tile + meta == residente, "pico residente exato");
+
+    let razao_teto = f64(teto) / f64(residente);
+    let razao_modelo = f64(modelo) / f64(residente);
+    let ocupacao = f64(residente) / f64(teto);
+    afirmar(razao_teto > 63.0 && razao_teto < 64.0, "teto/residente ~ 63,0x");
+    afirmar(razao_modelo > 88.0 && razao_modelo < 89.0, "modelo/residente ~ 88,0x");
+    afirmar(ocupacao > 0.015 && ocupacao < 0.016, "ocupacao ~ 1,59%");
+
+    imprimir("BITS", bits_f64(f64(teto)), bits_f64(f64(modelo)), bits_f64(f64(excesso)), bits_f64(f64(residente)), bits_f64(razao_teto), bits_f64(razao_modelo), bits_f64(ocupacao));
+    imprimir("WASM", chunks, ultimo, paginas, pico_anel, soma);
+    imprimir("AXIA-OK");
+}

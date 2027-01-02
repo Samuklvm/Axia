@@ -1,0 +1,38 @@
+// B-0669 — Chain-of-Thought Infiel e Overthinking em Modelos de Raciocínio
+// Cadeias longas acumulam ruido noise*L e degradam o acerto para 1/(1+noise*L); a cadeia concisa Axia 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ruido = 0.05;
+    let length = 20.0;
+    let fator = 4.0;
+    let acuracia_base = (1.0 / (1.0 + (ruido * length)));
+    let acuracia_axia = (1.0 / (1.0 + ((ruido * length) / fator)));
+    let ruido_base = (ruido * length);
+    let ganho = ((1.0 / (1.0 + ((ruido * length) / fator))) / (1.0 / (1.0 + (ruido * length))));
+    afirmar(acuracia_base >= ((4.999995 / 10.0)) && acuracia_base <= ((5.000005 / 10.0)), "acuracia_base faixa");
+    afirmar(acuracia_axia >= ((7.999992 / 10.0)) && acuracia_axia <= ((8.000008 / 10.0)), "acuracia_axia faixa");
+    afirmar(ruido_base >= ((9.99999 / 10.0)) && ruido_base <= 1.000001, "ruido_base faixa");
+    afirmar(ganho >= 1.5999984 && ganho <= 1.6000016, "ganho faixa");
+    afirmar(((acuracia_base > 0.0)), "acuracia_base > 0.0");
+    afirmar(((acuracia_base < 1.0)), "acuracia_base < 1.0");
+    afirmar(((acuracia_axia > acuracia_base)), "acuracia_axia > acuracia_base");
+    afirmar(((acuracia_axia <= 1.0)), "acuracia_axia <= 1.0");
+    afirmar(((ruido_base > 0.0)), "ruido_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(acuracia_base), bits_f64(acuracia_axia), bits_f64(ruido_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

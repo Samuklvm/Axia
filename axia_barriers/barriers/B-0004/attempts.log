@@ -1,2 +1,4 @@
-2027-01-01T23:38:16.931557+00:00 B-0004 VERIFIED proof_report_sha256=4f6dbaace1cd544fd8bfaf9b6417271bda0e8ac88fb067c56378f5bf92d105bd
-2027-01-02T00:18:12.842763+00:00 B-0004 VERIFIED proof_report_sha256=84b64e48580213f6747c6442fdee1038f20925ab5e52272cbd721c5df770f71e
+2027-01-02T02:05:12.572251+00:00 B-0004 FAIL L2_symbolic: exit_code=1 status=ERROR; marker 'L2_PASS' not found on its own line | L5_axia: exit_code=1 status=ERROR; marker 'L5_PASS' not found on its own line | L6_benchmark: exit_code=1 status=ERROR; marker 'L6_PASS' not found on its own line
+2027-01-02T02:05:55.517883+00:00 B-0004 FAIL L2_symbolic: exit_code=1 status=ERROR; marker 'L2_PASS' not found on its own line | L6_benchmark: exit_code=1 status=ERROR; marker 'L6_PASS' not found on its own line
+2027-01-02T02:06:30.241353+00:00 B-0004 FAIL L6_benchmark: exit_code=1 status=ERROR; marker 'L6_PASS' not found on its own line
+2027-01-02T02:07:01.559172+00:00 B-0004 VERIFIED_BROKEN proof_report_sha256=5e50d52bf926143adc242478a64ddcd541de677f42eaaccafc9ff8f217f593d1

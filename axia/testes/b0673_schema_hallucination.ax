@@ -1,0 +1,40 @@
+// B-0673 — Alucinação de Esquemas em Tool Use e Slopsquatting
+// Ferramentas fora do catalogo geram nomes alucinados: lacuna = desconhecidos/catalogo; a validacao de
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let catalogo = 10000.0;
+    let desconhecidos = 2000.0;
+    let fator = 4.0;
+    let lacuna_base = (desconhecidos / catalogo);
+    let lacuna_axia = (desconhecidos / (catalogo * fator));
+    let cobertura_base = (1.0 - (desconhecidos / catalogo));
+    let cobertura_axia = (1.0 - (desconhecidos / (catalogo * fator)));
+    let ganho = ((desconhecidos / catalogo) / (desconhecidos / (catalogo * fator)));
+    afirmar(lacuna_base >= ((1.999998 / 10.0)) && lacuna_base <= ((2.000002 / 10.0)), "lacuna_base faixa");
+    afirmar(lacuna_axia >= ((4.999995 / 100.0)) && lacuna_axia <= ((5.000005 / 100.0)), "lacuna_axia faixa");
+    afirmar(cobertura_base >= ((7.999992 / 10.0)) && cobertura_base <= ((8.000008 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((9.4999905 / 10.0)) && cobertura_axia <= ((9.5000095 / 10.0)), "cobertura_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((lacuna_base > 0.0)), "lacuna_base > 0.0");
+    afirmar(((lacuna_axia > 0.0)), "lacuna_axia > 0.0");
+    afirmar(((lacuna_axia < lacuna_base)), "lacuna_axia < lacuna_base");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(lacuna_base), bits_f64(lacuna_axia), bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

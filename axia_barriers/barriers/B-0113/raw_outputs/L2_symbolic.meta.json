@@ -1,0 +1,40 @@
+{
+ "label": "B-0113:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.711,
+ "started_at": "2027-01-02T04:21:37.433388+00:00",
+ "finished_at": "2027-01-02T04:21:39.144335+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87908352,
+ "min_system_available_bytes": 1685016576,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 24, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"S = c_aval/2 + 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(16) = 9\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ingenuo = 576 FLOPs/amostra/canal\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"polifase = 64 FLOPs/amostra/canal\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"diferenca = L*c_aval\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"L*caval\", \"kind\": \"sympy_positive\", \"label\": \"ingenuo > polifase\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"48000/44100 = 160/147\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"gcd(147,160)=1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"produto cruzado exato\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"soma das 160 fases = 12720\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"48000 = 300*160\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"44100 = 300*147\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ingenuo stereo = 55.296M FLOP/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"polifase stereo = 6.144M FLOP/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tabela = 81920 FLOPs\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"polifase 10 s + tabela = 61521920\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho 10 s = 6750/751\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"742/751\", \"kind\": \"sympy_positive\", \"label\": \"ganho 10 s > 8\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: fase(k)=(147k mod 160) e injetiva em 0..159\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 48000=300*160\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 44100=300*147\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 55.296M/6.144M = 9\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: latencia PipeWire = 64/3 ms\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: WASAPI 480 frames = 10 ms\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0113:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7877c379cb7a5004b5a7a3a0eb2582a809d0dbe4470269ea479d6298cae40cc7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

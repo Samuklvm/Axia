@@ -1,0 +1,40 @@
+{
+ "label": "B-0516:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0516\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0516",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2662,
+ "started_at": "2027-01-02T04:29:49.451456+00:00",
+ "finished_at": "2027-01-02T04:29:50.717611+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0516\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0516\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61714432,
+ "min_system_available_bytes": 1699827712,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"delta\": \"9.681479787e-122\", \"fraction_path\": \"0.6561\", \"kind\": \"dual_output\", \"label\": \"ativos_base = ativos0 * (1 - dormencia / 100) * (1 - dormencia / 100) * (1 - dormencia / 100) * (1 - dormencia / 100) (mpmath vs Fraction)\", \"mpmath\": \"0.6561\", \"passed\": true}, {\"delta\": \"1.936295957e-121\", \"fraction_path\": \"0.903687890625\", \"kind\": \"dual_output\", \"label\": \"ativos_axia = ativos0 * (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) (mpmath vs Fraction)\", \"mpmath\": \"0.903687890625\", \"passed\": true}, {\"delta\": \"5.808887872e-121\", \"fraction_path\": \"1.37736304012345679012345679012345679012345679012345679012346\", \"kind\": \"dual_output\", \"label\": \"ganho = (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) * (1 - dormencia / reducao / 100) / ((1 - dormencia / 100) * (1 - dormencia / 100) * (1 - dormencia / 100) * (1 - dormencia / 100)) (mpmath vs Fraction)\", \"mpmath\": \"1.37736304012345679012345679012345679012345679012345679012346\", \"passed\": true}, {\"hi\": \"0.6561\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"ativos_base em intervalo\", \"lo\": \"0.6561\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.6561\", \"tol\": \"1e-25\", \"width\": \"3.11150763893e-61\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"ativos_axia\": \"0.903687890625\", \"ativos_base\": \"0.6561\", \"ganho\": \"1.3773630401234567901234567901234567901234567901235\"}}], \"suite\": \"B-0516:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7cfe7ce9598a9ddb3e623399883dd7df0aed158042928c3b59c4b3bd3087be60",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

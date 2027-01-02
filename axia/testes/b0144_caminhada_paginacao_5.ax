@@ -1,0 +1,34 @@
+// B-0144 — Caminhada de Paginação de 5 Níveis
+// Caminhada de Paginacao de 5 Niveis: a taxa base e a razao entre niveis de paginacao (5 niveis) e niv
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let num = 5.0;
+    let den = 1.0;
+    let fator = 8.0;
+    let taxa_base = (num / den);
+    let taxa_axia = (num / (den * fator));
+    let ganho = (taxa_base / taxa_axia);
+    afirmar(taxa_base >= 4.999995 && taxa_base <= 5.000005, "taxa_base faixa");
+    afirmar(taxa_axia >= ((6.24999375 / 10.0)) && taxa_axia <= ((6.25000625 / 10.0)), "taxa_axia faixa");
+    afirmar(ganho >= 7.999992 && ganho <= 8.000008, "ganho faixa");
+    afirmar(((taxa_base > 0.0)), "taxa_base > 0.0");
+    afirmar(((taxa_axia > 0.0)), "taxa_axia > 0.0");
+    afirmar(((taxa_axia < taxa_base)), "taxa_axia < taxa_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(taxa_base), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

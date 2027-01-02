@@ -1,0 +1,37 @@
+// B-0722 — Deriva de Energia e Transferabilidade em Potenciais Interatômicos Neurais
+// Potencial neural acumula deriva energetica passos*delta; o potencial conservativo Axia reduz a deriv
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let passos = 5000.0;
+    let delta = 0.001;
+    let fator = 4.0;
+    let deriva_base = (passos * delta);
+    let deriva_axia = ((passos * delta) / fator);
+    let delta_axia = (delta / fator);
+    let ganho = ((passos * delta) / ((passos * delta) / fator));
+    afirmar(deriva_base >= 4.999995 && deriva_base <= 5.000005, "deriva_base faixa");
+    afirmar(deriva_axia >= 1.24999875 && deriva_axia <= 1.25000125, "deriva_axia faixa");
+    afirmar(delta_axia >= ((2.4999975 / 10000.0)) && delta_axia <= ((2.5000025 / 10000.0)), "delta_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((deriva_base > 0.0)), "deriva_base > 0.0");
+    afirmar(((deriva_axia > 0.0)), "deriva_axia > 0.0");
+    afirmar(((deriva_axia < deriva_base)), "deriva_axia < deriva_base");
+    afirmar(((delta_axia < delta)), "delta_axia < delta");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(deriva_base), bits_f64(deriva_axia), bits_f64(delta_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

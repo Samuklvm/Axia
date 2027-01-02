@@ -1,0 +1,37 @@
+{
+ "label": "B-0528:L6:run:b0528_flash_sparse:0",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0528_l6_u5zxpmbq\\b0528_flash_sparse.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0751,
+ "started_at": "2027-01-02T03:35:15.236084+00:00",
+ "finished_at": "2027-01-02T03:35:15.311149+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0528\\raw_outputs\\axia_l6\\b0528_flash_sparse.run.0.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0528\\raw_outputs\\axia_l6\\b0528_flash_sparse.run.0.err.txt",
+ "max_child_rss_bytes": 2285568,
+ "min_system_available_bytes": 5508362240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4607182418800017408 4607032853948618901 4599726220245440106 4606495034533848367 4597308985704787388 4582942632160770208 4607182418800000003 4558322726853366272 4576315334224068064 4606274298407151989 4606310763710960146 4606269013218019098 4606292305442334675 4562332379159313666 4577394501975705528 4591870180066957722 4606281698874525904 4607182418800026111 4339335370606678819 4431822663395299404\nBLOCKS 16 64 4096\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "4394097403964b5a9c91bc6d51202fc9985da677119844c7972885a3c20ab0c8",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

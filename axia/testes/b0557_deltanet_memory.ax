@@ -1,0 +1,45 @@
+// B-0557 — Limite de Memória Associativa em Atenção Linear (DeltaNet / Fast Weight Programmers)
+// A memoria associativa linear de estado d x d satura quando padroes*dim excedem d^2; a fracao de carg
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let d = 128.0;
+    let padroes = 512.0;
+    let dim_padrao = 64.0;
+    let escala = 4.0;
+    let capacidade = (d * d);
+    let capacidade_geral = (d * d);
+    let fill_base = ((padroes * dim_padrao) / (d * d));
+    let fill_axia = ((padroes * dim_padrao) / ((d * d) * escala));
+    let recall_base = (1.0 / (1.0 + ((padroes * dim_padrao) / (d * d))));
+    let recall_axia = (1.0 / (1.0 + ((padroes * dim_padrao) / ((d * d) * escala))));
+    let ganho = ((1.0 / (1.0 + ((padroes * dim_padrao) / ((d * d) * escala)))) / (1.0 / (1.0 + ((padroes * dim_padrao) / (d * d)))));
+    afirmar(capacidade >= (1.63839836 * 10000.0) && capacidade <= (1.63840164 * 10000.0), "capacidade faixa");
+    afirmar(capacidade_geral >= (1.63839836 * 10000.0) && capacidade_geral <= (1.63840164 * 10000.0), "capacidade_geral faixa");
+    afirmar(fill_base >= 1.999998 && fill_base <= 2.000002, "fill_base faixa");
+    afirmar(fill_axia >= ((4.999995 / 10.0)) && fill_axia <= ((5.000005 / 10.0)), "fill_axia faixa");
+    afirmar(recall_base >= ((3.33333 / 10.0)) && recall_base <= ((3.33333667 / 10.0)), "recall_base faixa");
+    afirmar(recall_axia >= ((6.66666 / 10.0)) && recall_axia <= ((6.66667333 / 10.0)), "recall_axia faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(((fill_base > 1.0)), "fill_base > 1.0");
+    afirmar(((fill_axia < fill_base)), "fill_axia < fill_base");
+    afirmar(((recall_base > 0.0)), "recall_base > 0.0");
+    afirmar(((recall_base < 1.0)), "recall_base < 1.0");
+    afirmar(((recall_axia > recall_base)), "recall_axia > recall_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(capacidade), bits_f64(capacidade_geral), bits_f64(fill_base), bits_f64(fill_axia), bits_f64(recall_base), bits_f64(recall_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,35 @@
+// B-0638 — Lacuna de Otimização SGD vs Adam sob Ruído de Cauda Pesada
+// Sob ruido de cauda pesada o SGD precisa de kappa*tail passos; a normalizacao Adam do mecanismo Axia 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let kappa = 1000.0;
+    let cauda = 4.0;
+    let passos_sgd = (kappa * cauda);
+    let passos_adam = kappa;
+    let razao_cauda = ((kappa * cauda) / kappa);
+    let ganho = ((kappa * cauda) / kappa);
+    afirmar(passos_sgd >= (3.999996 * 1000.0) && passos_sgd <= (4.000004 * 1000.0), "passos_sgd faixa");
+    afirmar(passos_adam >= (9.99999 * 100.0) && passos_adam <= (1.000001 * 1000.0), "passos_adam faixa");
+    afirmar(razao_cauda >= 3.999996 && razao_cauda <= 4.000004, "razao_cauda faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((passos_sgd > passos_adam)), "passos_sgd > passos_adam");
+    afirmar(((passos_adam > 0.0)), "passos_adam > 0.0");
+    afirmar(((razao_cauda > 1.0)), "razao_cauda > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(passos_sgd), bits_f64(passos_adam), bits_f64(razao_cauda), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

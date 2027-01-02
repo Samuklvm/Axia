@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_block_amp", "label": "1200 cenarios aleatorios de potencias de 2: amp, latencia e contagem consistentes", "passed": true, "seed": 20270094}, {"cases": 27, "kind": "amp_sweep", "label": "varredura de blocos 8 KiB..4 MiB e leituras 1 B..64 KiB: amplificacao bem formada", "passed": true}, {"cases": 30, "kind": "storage_grid", "label": "30 pares de taxas x tamanhos: tradeoff de espaco coerente", "passed": true}], "suite": "B-0094:L4_adversarial"}
+L4_PASS

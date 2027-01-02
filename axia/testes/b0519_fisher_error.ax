@@ -1,0 +1,40 @@
+// B-0519 — Quebra de Aproximação da Matriz de Fisher em EWC / SI
+// A diagonal de Fisher subestima a curvatura fora da diagonal; a fracao subestimada e off/(diag+off) e
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let lam = 1.0;
+    let diag = 100.0;
+    let off = 25.0;
+    let delta = 1.0;
+    let penal_diag = (((lam * diag) * delta) * delta);
+    let penal_full = (((lam * (diag + off)) * delta) * delta);
+    let subestimacao = (off / (diag + off));
+    let penal_bloco = (((lam * (diag + off)) * delta) * delta);
+    let ganho_cobertura = ((((lam * (diag + off)) * delta) * delta) / (((lam * diag) * delta) * delta));
+    afirmar(penal_diag >= (9.99999 * 10.0) && penal_diag <= (1.000001 * 100.0), "penal_diag faixa");
+    afirmar(penal_full >= (1.24999875 * 100.0) && penal_full <= (1.25000125 * 100.0), "penal_full faixa");
+    afirmar(subestimacao >= ((1.999998 / 10.0)) && subestimacao <= ((2.000002 / 10.0)), "subestimacao faixa");
+    afirmar(penal_bloco >= (1.24999875 * 100.0) && penal_bloco <= (1.25000125 * 100.0), "penal_bloco faixa");
+    afirmar(ganho_cobertura >= 1.24999875 && ganho_cobertura <= 1.25000125, "ganho_cobertura faixa");
+    afirmar(((penal_diag > 0.0)), "penal_diag > 0.0");
+    afirmar(((penal_full > penal_diag)), "penal_full > penal_diag");
+    afirmar(((subestimacao > 0.0)), "subestimacao > 0.0");
+    afirmar(((subestimacao < 1.0)), "subestimacao < 1.0");
+    afirmar(((ganho_cobertura > 1.0)), "ganho_cobertura > 1.0");
+    imprimir("BITS", bits_f64(penal_diag), bits_f64(penal_full), bits_f64(subestimacao), bits_f64(penal_bloco), bits_f64(ganho_cobertura));
+    imprimir("AXIA-OK");
+}

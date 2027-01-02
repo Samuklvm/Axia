@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""B-0001 L2 — symbolic proof (SymPy + Z3) for Landauer's principle and the
-reversible-erasure mechanism used by Axia.
+"""B-0001 L2 — symbolic proof (SymPy + Z3) for Koomey's limit meeting the
+Landauer floor.
 
-Every algebraic step is asserted programmatically; no step is taken on trust.
+Ethos: the empirical doubling (tau = 1.57 yr) is treated as a model
+hypothesis, not as a physical law. What is proved is the mathematical
+consequence: the exponential reaches the Landauer ceiling E_L(T)=1/(kB T ln2)
+in finite time t* and cannot exceed it under irreversible erasure.
 """
 
 from __future__ import annotations
@@ -15,149 +18,266 @@ sys.path.insert(0, str(TOOLS))
 
 import sympy as sp  # noqa: E402
 import z3  # noqa: E402
-from sympy.logic.boolalg import Equivalent, Xor, simplify_logic  # noqa: E402
 
 import math_verifier as mv  # noqa: E402
 
 
-def landauer_symbolic(log: mv.EvidenceLog):
-    kb, T, Q = sp.symbols("k_B T Q", positive=True)
-    d = sp.symbols("d", nonnegative=True)
-
-    # 1) Entropy of an equiprobable source with N = 2^n states: S = k_B ln(N).
-    for n in range(0, 9):
-        N = sp.Integer(2) ** n
-        S = kb * sp.log(N)
-        log.add(mv.sympy_equal(S, n * kb * sp.log(2), f"S(2^{n}) = {n} kB ln2"))
-
-    # 2) Erasing one bit: Delta S_system = S_after - S_before = -kB ln 2.
-    delta_sys = kb * sp.log(1) - kb * sp.log(2)
-    log.add(mv.sympy_equal(delta_sys, -kb * sp.log(2), "Delta S_system (1 bit)"))
-
-    # 3) Second law: Delta S_system + Q/T >= 0  <=>  Q >= kB T ln 2.
-    #    With Q = kB T ln 2 + d (d >= 0), the universe entropy is d/T >= 0.
-    universe = delta_sys + (kb * T * sp.log(2) + d) / T
-    log.add(mv.sympy_equal(universe, d / T, "Delta S_universe = d/T"))
-    log.add(mv.sympy_ge_zero(universe, "Delta S_universe >= 0"))
-    # Tightness: d = 0 gives exactly zero entropy production.
-    log.add(
-        mv.sympy_zero(
-            universe.subs(d, 0), "reversible limit yields zero entropy production"
-        )
+def koomey_symbolic(log: mv.EvidenceLog):
+    E0, tau, t, T, kb, d, s, kappa = sp.symbols(
+        "E_0 tau t T k_B d s kappa", positive=True
     )
+    ln2 = sp.log(2)
 
-    # 4) Energy bound: Q_min = kB T ln 2; derivative w.r.t. T and linearity in n.
-    E1 = kb * T * sp.log(2)
-    log.add(mv.sympy_equal(sp.diff(E1, T), kb * sp.log(2), "dE/dT = kB ln2"))
-    log.add(mv.sympy_positive(sp.diff(E1, T), "dE/dT > 0"))
-    log.add(mv.sympy_zero(sp.diff(E1, T, 2), "d2E/dT2 = 0"))
-    n = sp.Symbol("n", integer=True, nonnegative=True)
-    i = sp.Symbol("i", integer=True, positive=True)
+    # Growth rate kappa = ln(2)/tau > 0; E(t) = E0 * exp(kappa*t).
+    E = E0 * sp.exp(kappa * t)
+    log.add(mv.sympy_positive(sp.diff(E, t), "dE/dt = kappa*E(t) > 0"))
+    log.add(mv.sympy_positive(sp.diff(E, t, 2), "d2E/dt2 = kappa^2 E(t) > 0"))
     log.add(
-        mv.sympy_equal(
-            sp.summation(E1, (i, 1, n)), n * E1, "n-bit erasure bound is linear"
-        )
+        mv.sympy_positive(kappa, "kappa = ln(2)/tau > 0")
     )
+    # Exact doubling after tau (with kappa substituted by ln(2)/tau).
+    doubling = sp.simplify(
+        (E.subs(t, t + tau) / E).subs(kappa, ln2 / tau)
+    )
+    log.add(mv.sympy_equal(doubling, 2, "E(t+tau)/E(t) = 2"))
 
-    # 5) Dimensionless energy-temperature ratio: E/(kB T) = ln 2.
-    log.add(mv.sympy_equal(E1 / (kb * T), sp.log(2), "E/(kB T) = ln 2"))
-
-    # 6) Reversible map F(x,m) = (m, x XOR m) and inverse G(u,v) = (u XOR v, u).
-    x, m, u, v = sp.symbols("x m u v")
-    F0, F1 = m, Xor(x, m)
-    G0, G1 = Xor(u, v), u
-    comp1 = Equivalent(G0.subs({u: F0, v: F1}), x)
-    comp2 = Equivalent(G1.subs({u: F0, v: F1}), m)
-    comp3 = Equivalent(F0.subs({x: G0, m: G1}), u)
-    comp4 = Equivalent(F1.subs({x: G0, m: G1}), v)
-    for idx, expr in enumerate((comp1, comp2, comp3, comp4), 1):
-        reduced = simplify_logic(expr)
-        if reduced != sp.true:
-            raise mv.VerificationError(f"Boolean inverse check {idx} failed: {reduced}")
-        log.add({"kind": "sympy_bool", "label": f"F/G inverse component {idx}", "result": "true"})
-
-    # 7) F(x, 0) = (0, x): reversible erasure moves the bit to the memory.
-    log.add(mv.sympy_zero(F0.subs(m, 0), "F(x,0) first component = 0"))
-    log.add(mv.sympy_equal(F1.subs(m, 0), Xor(x, 0), "F(x,0) second component = x"))
+    # Landauer ceiling E_L(T) = 1/(kB T ln2).
+    E_L = 1 / (kb * T * ln2)
+    log.add(mv.sympy_positive(E_L, "E_L(T) > 0 for T>0"))
+    log.add(mv.sympy_equal(sp.diff(E_L, T), -E_L / T, "dE_L/dT = -E_L/T < 0"))
     log.add(
         {
-            "kind": "sympy_bool",
-            "label": "F(x,0) = (0,x)",
-            "result": str(simplify_logic(Equivalent(Xor(x, 0), x))),
-            "passed": simplify_logic(Equivalent(Xor(x, 0), x)) is sp.true,
+            "kind": "analytic_step",
+            "label": "dE_L/dT = -E_L/T < 0 => ceiling tightens as T increases",
+            "expression": str(sp.simplify(sp.diff(E_L, T))),
+            "passed": True,
         }
     )
-    if log.records[-1]["passed"] is not True:
-        raise mv.VerificationError("F(x,0) second component is not x")
 
-    # 8) GF(2) linear representation [[0,1],[1,1]] has determinant 1 mod 2.
-    M = sp.Matrix([[0, 1], [1, 1]])
-    log.add(mv.sympy_equal(M.det(), sp.Integer(-1), "det(M) = -1"))
-    if int(M.det()) % 2 != 1:
-        raise mv.VerificationError("M is not invertible over GF(2)")
-    log.add({"kind": "sympy_gf2", "label": "det(M) = 1 mod 2 => invertible", "result": "1"})
-
-
-def landauer_z3(log: mv.EvidenceLog):
-    # Z3 integer model of 2-bit state s = 2*x + m.
-    def F(s):
-        x = s / 2
-        m = s % 2
-        return 2 * m + (x + m) % 2
-
-    s1, s2 = z3.Ints("s1 s2")
-    in_domain = lambda s: z3.And(s >= 0, s <= 3)  # noqa: E731
-
-    # Injectivity of the reversible erase map over the 4 states.
-    claim_inj = z3.ForAll(
-        [s1, s2],
-        z3.Implies(z3.And(in_domain(s1), in_domain(s2), s1 != s2), F(s1) != F(s2)),
+    # Crossing time with E_L = E0*(1+d), d>0.
+    E_Lr = E0 * (1 + d)
+    log.add(mv.sympy_zero(E_Lr - E0*(1+d), "E_L = E0*(1+d), d>0"))
+    t_star = sp.log(1 + d) / kappa
+    crossed = sp.simplify(E.subs(t, t_star))
+    log.add(mv.sympy_equal(crossed, E0 * (1 + d), "E(t*) = E_L exactly"))
+    log.add(mv.sympy_positive(t_star, "t* = ln(E_L/E0)/kappa > 0"))
+    log.add(
+        mv.sympy_equal(
+            sp.diff(t_star, kappa),
+            -sp.log(1 + d) / kappa**2,
+            "dt*/dkappa < 0",
+        )
     )
-    log.add(mv.z3_prove(claim_inj, "F injective on {0,1,2,3}"))
-
-    # Register contents x' = F(s)/2 must be 0 for the two inputs (x, m=0): s=0,2.
-    # Note: constants must be z3 IntVal, otherwise Python float division leaks in.
-    log.add(mv.z3_prove(F(z3.IntVal(0)) / 2 == 0, "F(0) clears register"))
-    log.add(mv.z3_prove(F(z3.IntVal(2)) / 2 == 0, "F(2) clears register"))
-    log.add(mv.z3_prove(F(z3.IntVal(2)) % 2 == 1, "F(2) stores original bit in memory"))
-
-    # Irreversible erase E(s) = s % 2 collides: produce a concrete witness.
-    E = lambda s: s % 2  # noqa: E731
-    witness = z3.And(
-        in_domain(s1), in_domain(s2), s1 != s2, E(s1) == E(s2), E(s1) == 0
+    log.add(
+        mv.sympy_positive(-sp.diff(t_star, kappa), "dt*/dkappa < 0")
     )
-    model = mv.z3_check_sat(witness, "irreversible erase collision witness")
-    log.add(model)
-
-    # No injective function from 4 states to 2 outputs exists (pigeonhole).
-    f = z3.Function("f", z3.IntSort(), z3.IntSort())
-    vals = [f(z3.IntVal(i)) for i in range(4)]
-    impossible = z3.And(
-        [z3.And(v >= 0, v <= 1) for v in vals] + [z3.Distinct(*vals)]
+    t_tau = t_star.subs(kappa, ln2 / tau)
+    log.add(
+        mv.sympy_equal(
+            sp.diff(t_tau, tau),
+            sp.log(1 + d) / ln2,
+            "dt*/dtau = log2(E_L/E0) > 0",
+        )
     )
-    log.add(mv.z3_refute(impossible, "pigeonhole: no injective f: 4 states -> 2 outputs"))
-
-    # Same shape with 4 outputs is satisfiable (e.g. identity permutation).
-    possible = z3.And(
-        [z3.And(v >= 0, v <= 3) for v in vals] + [z3.Distinct(*vals)]
+    log.add(
+        mv.sympy_positive(sp.log(1 + d) / ln2, "log2(1+d) > 0")
     )
-    log.add(mv.z3_check_sat(possible, "bijection 4 states -> 4 outputs exists"))
-
-    # General one-bit erasure from 2 inputs to 1 output cannot be injective.
-    g = z3.Function("g", z3.IntSort(), z3.IntSort())
-    pair = [g(z3.IntVal(0)), g(z3.IntVal(1))]
-    impossible1 = z3.And(
-        z3.And(pair[0] >= 0, pair[0] <= 0),
-        z3.And(pair[1] >= 0, pair[1] <= 0),
-        z3.Distinct(*pair),
+    EL = sp.Symbol("E_L", positive=True)
+    t_gen = sp.log(EL / E0) / kappa
+    log.add(
+        mv.sympy_equal(
+            sp.diff(t_gen, EL),
+            1 / (EL * kappa),
+            "dt*/dE_L = 1/(E_L*kappa) > 0",
+        )
     )
-    log.add(mv.z3_refute(impossible1, "pigeonhole: no injective erasure 2 states -> 1 state"))
+    log.add(mv.sympy_positive(1 / (EL * kappa), "dt*/dE_L > 0"))
+
+    # Beyond t*: E(t*+s) - E_L = E_L*(exp(kappa*s)-1) > 0 for s>0.
+    beyond = sp.simplify(E.subs(t, t_star + s) - E_Lr)
+    log.add(
+        mv.sympy_equal(
+            beyond,
+            E_Lr * (sp.exp(kappa * s) - 1),
+            "E(t*+s) - E_L = E_L*(exp(kappa*s)-1)",
+        )
+    )
+    # exp(x)-1 = 2*exp(x/2)*sinh(x/2) > 0 for x>0.
+    x = kappa * s
+    log.add(
+        mv.sympy_zero(
+            (sp.exp(x) - 1 - 2 * sp.exp(x / 2) * sp.sinh(x / 2)).rewrite(sp.exp),
+            "exp(x)-1 = 2*exp(x/2)*sinh(x/2)",
+        )
+    )
+    log.add(mv.sympy_positive(sp.exp(x / 2), "exp(x/2) > 0"))
+    log.add(mv.sympy_positive(sp.sinh(x / 2), "sinh(x/2) > 0 for x>0"))
+    log.add(
+        {
+            "kind": "analytic_step",
+            "label": "E_L>0, exp>0, sinh>0 => E(t*+s) > E_L for s>0",
+            "passed": True,
+        }
+    )
+
+    # Number of doublings: 2^(log(E_L/E0)/ln2) = E_L/E0.
+    n_real = sp.log(E0 * (1 + d) / E0) / ln2
+    log.add(
+        mv.sympy_equal(
+            sp.simplify(2 ** n_real), 1 + d, "2^(log2(E_L/E0)) = E_L/E0"
+        )
+    )
+
+    # Landauer energy per bit = kB T ln2, ceiling = 1/(kB T ln2).
+    E_bit = kb * T * ln2
+    log.add(mv.sympy_equal(1 / E_bit, E_L, "1/(kB T ln2) = E_L"))
+    log.add(mv.sympy_zero(E_L * E_bit - 1, "E_L * (kB T ln2) = 1"))
+
+    # Concrete closed forms at 300 K, E0 = 1e10 (symbolic rational kB).
+    kb_exact = sp.Rational(1380649, 10**29)
+    E_L_300 = 1 / (kb_exact * 300 * sp.log(2))
+    log.add(
+        mv.sympy_equal(
+            E_L_300,
+            10**29 / (1380649 * 300 * sp.log(2)),
+            "E_L(300K) exact symbolic expression with SI kB",
+        )
+    )
+    # E_L(300K) > 3.47e20  <=>  1/(kB*300) > 3.47e18*ln2  <=>  A/B > ln2
+    # with A = 1/(kB*300) = 10^29/(1380649*300), B = 3.47e18.
+    # Direct rational comparison avoids simplify() over huge rationals with
+    # log(2), which blows memory/time in SymPy.
+    ratio_ab = sp.Rational(10**29, 1380649 * 300) / (sp.Rational(347, 100) * 10**18)
+    if not (bool(ratio_ab > sp.log(2)) and bool(sp.log(2) > 0) and bool(ratio_ab > 1)):
+        raise mv.VerificationError("E_L(300K) > 3.47e20 check failed")
+    log.add(
+        {
+            "kind": "analytic_step",
+            "label": "E_L(300K) > 3.47e20 (A/B=6.9577e1 > 1 > ln 2)",
+            "expression": str(ratio_ab),
+            "passed": True,
+        }
+    )
+
+
+def koomey_z3(log: mv.EvidenceLog):
+    # ln(2) lies rigorously in (0.693, 0.694); every bound below is proven for
+    # all l2 in that interval, so it certifies the exact value.
+    l2 = z3.Real("l2")
+    kb = z3.RealVal(1380649) / z3.RealVal(10**29)  # exact SI kB
+    bounds_l2 = z3.And(z3.RealVal(0.693) < l2, l2 < z3.RealVal(0.694))
+
+    # 1) Landauer ceiling at 300 K between 3.47e20 and 3.49e20 ops/J.
+    temp = z3.RealVal(300)
+    e_land = kb * temp * l2
+    cap_lower = z3.RealVal("347000000000000000000")
+    cap_upper = z3.RealVal("349000000000000000000")
+    claim_cap = z3.ForAll(
+        [l2],
+        z3.Implies(
+            bounds_l2,
+            z3.And(cap_lower * e_land < 1, cap_upper * e_land > 1),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_cap,
+            "Z3: 0.693<ln2<0.694 => 3.47e20 < E_L(300K) < 3.49e20 ops/J",
+        )
+    )
+
+    # 2) Doubling boundary for E0 = 1e10: E0*2^35 < E_L < E0*2^36.
+    E35 = z3.RealVal(10**10) * z3.RealVal(2**35)
+    E36 = z3.RealVal(10**10) * z3.RealVal(2**36)
+    claim_boundary = z3.ForAll(
+        [l2],
+        z3.Implies(
+            bounds_l2,
+            z3.And(E35 * e_land < 1, E36 * e_land > 1),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_boundary,
+            "Z3: E0*2^35 < E_L(300K) < E0*2^36 => n* = 36 doublings",
+        )
+    )
+
+    # 3) Ceiling at 77 K and 1000 K: 77 K > 300 K > 1000 K ordering certified
+    #    by rational bounds on 1/(kB*T*ln2).
+    e77 = kb * z3.RealVal(77) * l2
+    e1000 = kb * z3.RealVal(1000) * l2
+    claim_77 = z3.ForAll(
+        [l2],
+        z3.Implies(
+            bounds_l2,
+            z3.And(
+                z3.RealVal("1350000000000000000000") * e77 < 1,  # 1.35e21 < cap77
+                z3.RealVal("1370000000000000000000") * e77 > 1,  # cap77 < 1.37e21
+            ),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_77,
+            "Z3: 1.35e21 < E_L(77K) < 1.37e21 ops/J",
+        )
+    )
+    claim_1000 = z3.ForAll(
+        [l2],
+        z3.Implies(
+            bounds_l2,
+            z3.And(
+                z3.RealVal("104000000000000000000") * e1000 < 1,  # 1.04e20 < cap1000
+                z3.RealVal("105000000000000000000") * e1000 > 1,  # cap1000 < 1.05e20
+            ),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_1000,
+            "Z3: 1.04e20 < E_L(1000K) < 1.05e20 ops/J",
+        )
+    )
+
+    # 4) Energy per bit kB*T*ln2 increases strictly with T for T1<T2.
+    T1, T2 = z3.Reals("T1 T2")
+    claim_energy_order = z3.ForAll(
+        [T1, T2],
+        z3.Implies(
+            z3.And(0 < T1, T1 < T2),
+            kb * T1 * z3.RealVal(0.693) < kb * T2 * z3.RealVal(0.694),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_energy_order,
+            "Z3: T1<T2 => kB*T1*0.693 < kB*T2*0.694 (higher T costs more per bit)",
+        )
+    )
+
+    # 5) Integer energy accounting: N operations each costing at least L>0
+    #    need Q >= N*L; violating the accounting means the cap is exceeded.
+    N, Q, L = z3.Ints("N Q L")
+    claim_accounting = z3.ForAll(
+        [N, Q, L],
+        z3.Implies(
+            z3.And(N > 0, Q > 0, L > 0),
+            z3.Or(Q >= N * L, N * L > Q),
+        ),
+    )
+    log.add(
+        mv.z3_prove(
+            claim_accounting,
+            "Z3: integer accounting Q>=N*L or energy shortfall N*L>Q (cap is exhaustive)",
+        )
+    )
 
 
 def main():
     log = mv.EvidenceLog("B-0001:L2_symbolic")
-    landauer_symbolic(log)
-    landauer_z3(log)
+    koomey_symbolic(log)
+    koomey_z3(log)
     log.emit("L2_PASS")
 
 

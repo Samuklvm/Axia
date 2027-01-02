@@ -1,0 +1,40 @@
+{
+ "label": "B-0038:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0038\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0038",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.6263,
+ "started_at": "2027-01-02T03:17:45.099099+00:00",
+ "finished_at": "2027-01-02T03:17:45.725368+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0038\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0038\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61157376,
+ "min_system_available_bytes": 5388443648,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 16, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_io = 0.201326592\", \"method_a\": \"0.201326592\", \"method_b\": \"0.201326592\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"T1 = 24*(t_io+t_cpu)\", \"method_a\": \"8.431838208\", \"method_b\": \"8.431838208\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"5.71493695641e-101\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"T2 = t_io+23*t_io+t_cpu\", \"method_a\": \"4.981838208\", \"method_b\": \"4.981838208\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"2.85746847821e-101\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"G = T1/T2\", \"method_a\": \"1.69251546436411288610037494015702888117558072251229560604791\", \"method_b\": \"1.69251546436411288610037494015702888117558072251229560604791\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"rho = t_cpu/t_io\", \"method_a\": \"0.7450580596923828125\", \"method_b\": \"0.7450580596923828125\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"RAM dupla = 201326592\", \"method_a\": \"201326592.0\", \"method_b\": \"201326592.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"folga = 67108864\", \"method_a\": \"67108864.0\", \"method_b\": \"67108864.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"RAM tripla = 301989888\", \"method_a\": \"301989888.0\", \"method_b\": \"301989888.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"8.431838208\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"T1 em intervalo\", \"lo\": \"8.431838208\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"8.431838208\", \"tol\": \"1e-30\", \"width\": \"1.24460305557e-60\"}, {\"hi\": \"4.981838208\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"T2 em intervalo\", \"lo\": \"4.981838208\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"4.981838208\", \"tol\": \"1e-30\", \"width\": \"1.86690458336e-60\"}, {\"hi\": \"1.692515464364112886100374940157028881176\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"ganho em intervalo\", \"lo\": \"1.692515464364112886100374940157028881176\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1.69251546436411288610037494015702888117558072251229560604791\", \"tol\": \"1e-30\", \"width\": \"1.08902767363e-60\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"camada\": \"0.0\", \"folga\": \"0.0\", \"ganho\": \"4.2040333e-16\", \"ocupacao\": \"0.0\", \"ram_dupla\": \"0.0\", \"t_base\": \"4.5440196e-16\", \"t_duplo\": \"2.0292596e-17\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"RAM dupla <= orcamento\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"RAM tripla > orcamento\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"G > 1 (pipeline ganha)\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"rho = 0.7450580596923828125 exato\", \"passed\": true, \"tol\": \"1e-95\"}], \"suite\": \"B-0038:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "4f5ad2bdba465f87455c497e128178ce3a026fe167b62af2b39b76646d000262",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

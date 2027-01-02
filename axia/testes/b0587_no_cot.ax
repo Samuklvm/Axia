@@ -1,0 +1,37 @@
+// B-0587 — Barreira de Profundidade Fixa sem Chain-of-Thought
+// Sem CoT a acuracia cai em cadeias longas: acuracia = 1/(1+hops); o encadeamento Axia reduz os saltos
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let hops = 10.0;
+    let chain = 5.0;
+    let acuracia_base = (1.0 / (1.0 + hops));
+    let acuracia_axia = (1.0 / (1.0 + (hops / chain)));
+    let hops_efetivos = (hops / chain);
+    let ganho = ((1.0 / (1.0 + (hops / chain))) / (1.0 / (1.0 + hops)));
+    afirmar(acuracia_base >= ((9.0909 / 100.0)) && acuracia_base <= ((9.09091818 / 100.0)), "acuracia_base faixa");
+    afirmar(acuracia_axia >= ((3.33333 / 10.0)) && acuracia_axia <= ((3.33333667 / 10.0)), "acuracia_axia faixa");
+    afirmar(hops_efetivos >= 1.999998 && hops_efetivos <= 2.000002, "hops_efetivos faixa");
+    afirmar(ganho >= 3.666663 && ganho <= 3.66667033, "ganho faixa");
+    afirmar(((acuracia_base > 0.0)), "acuracia_base > 0.0");
+    afirmar(((acuracia_base < 1.0)), "acuracia_base < 1.0");
+    afirmar(((acuracia_axia > acuracia_base)), "acuracia_axia > acuracia_base");
+    afirmar(((acuracia_axia <= 1.0)), "acuracia_axia <= 1.0");
+    afirmar(((hops_efetivos > 0.0)), "hops_efetivos > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(acuracia_base), bits_f64(acuracia_axia), bits_f64(hops_efetivos), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

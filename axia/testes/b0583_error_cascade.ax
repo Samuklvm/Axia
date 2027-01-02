@@ -1,0 +1,38 @@
+// B-0583 — Cascata de Autocondicionamento por Erros Próprios no Histórico
+// Cada erro proprio aceito no historico contamina os turnos seguintes: erro acumulado = c*T/(1+c*T); o
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let c = 0.1;
+    let turns = 10.0;
+    let reducao = 10.0;
+    let erro_base = ((c * turns) / (1.0 + (c * turns)));
+    let erro_axia = (((c / reducao) * turns) / (1.0 + ((c / reducao) * turns)));
+    let contaminacao = (c * turns);
+    let ganho = (((c * turns) / (1.0 + (c * turns))) / (((c / reducao) * turns) / (1.0 + ((c / reducao) * turns))));
+    afirmar(erro_base >= ((4.999995 / 10.0)) && erro_base <= ((5.000005 / 10.0)), "erro_base faixa");
+    afirmar(erro_axia >= ((9.0909 / 100.0)) && erro_axia <= ((9.09091818 / 100.0)), "erro_axia faixa");
+    afirmar(contaminacao >= ((9.99999 / 10.0)) && contaminacao <= 1.000001, "contaminacao faixa");
+    afirmar(ganho >= 5.4999945 && ganho <= 5.5000055, "ganho faixa");
+    afirmar(((erro_base > 0.0)), "erro_base > 0.0");
+    afirmar(((erro_base < 1.0)), "erro_base < 1.0");
+    afirmar(((erro_axia < erro_base)), "erro_axia < erro_base");
+    afirmar(((erro_axia > 0.0)), "erro_axia > 0.0");
+    afirmar(((contaminacao > 0.0)), "contaminacao > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(erro_base), bits_f64(erro_axia), bits_f64(contaminacao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

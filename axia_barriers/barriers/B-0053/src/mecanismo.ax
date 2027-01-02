@@ -1,0 +1,29 @@
+// B-0053 mecanismo: lotes de syscall, paginas gigantes e pool HVCI reduzem o
+// imposto de 154 para 32.6 ms/s sem desligar VBS/HVCI.
+fn agrupar(n: Inteiro, lote: Inteiro) -> Inteiro {
+    mut grupos = 0;
+    para i em intervalo(0, n) {
+        se i % lote == 0 { grupos = grupos + 1; }
+    }
+    retorne grupos;
+}
+
+fn principais() -> Unit {
+    let sys_base = f64(agrupar(80000, 1)) * 1.2 / 1000.0;
+    let sys_ax = f64(agrupar(80000, 4)) * 1.2 / 1000.0;
+    let mem_base = 2000000000.0 * 0.0005 * 40.0 / 1000000.0;
+    let mem_ax = mem_base / 8.0;
+    let code_base = 1500.0 * 12.0 / 1000.0;
+    let code_ax = code_base / 5.0;
+    let tax_base = sys_base + mem_base + code_base;
+    let tax_ax = sys_ax + mem_ax + code_ax;
+    let frame_base = 15.0 * (1.0 + tax_base / 1000.0);
+    let frame_ax = 15.0 * (1.0 + tax_ax / 1000.0);
+    let reduction = tax_base / tax_ax;
+    let speedup = frame_base / frame_ax;
+    afirmar(tax_base == 154.0, "imposto baseline");
+    afirmar(tax_ax > 32.5 && tax_ax < 32.7, "imposto mitigado");
+    afirmar(frame_base > 1000.0 / 60.0 && frame_ax < 1000.0 / 60.0, "60 Hz");
+    imprimir("MECANISMO", bits_f64(tax_base), bits_f64(tax_ax), bits_f64(reduction), bits_f64(speedup));
+    imprimir("B0053-MECANISMO-OK");
+}

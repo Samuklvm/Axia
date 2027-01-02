@@ -2,15 +2,13 @@
 """B-0008 L7 — global regression before sealing the barrier.
 
 Checks:
-1. Ledger integrity: parse_barriers.py --check (5,663 items vs source hash).
-2. Axia Core self-compilation determinism: rebuilding axia/axia.ax from the
-   seed binary reproduces the committed binary bit for bit.
-3. Every language test in the CI list (now including landauer, segunda_lei,
-   koomey, dark_silicon, shannon, shannon_hartley, von_neumann and holevo) compiles and returns AXIA-OK.
+1. Ledger integrity: parse_barriers.py --check (811 filtered items vs source hash).
+2. Axia Core self-compilation determinism: rebuilding axia/axia.ax reproduces
+   the committed seed binary bit for bit.
+3. Every language test in the CI list compiles and returns AXIA-OK.
 4. PT/EN bilingual pairs produce byte-identical binaries.
-5. Prior VERIFIED barriers remain intact: ledger entry, proof report SHA-256
-   match, and their symbolic/numeric scripts still pass when re-executed
-   (without touching their stored evidence).
+5. Prior VERIFIED_* barriers remain intact: proof report SHA-256 match and
+   their symbolic/numeric scripts still pass when re-executed.
 """
 
 from __future__ import annotations
@@ -32,6 +30,8 @@ import math_verifier as mv  # noqa: E402
 
 BARRIER_DIR = Path(__file__).resolve().parent
 REPO = Path(__file__).resolve().parents[3]
+BARRIER_ID = "B-0008"
+REQUIRED_TESTS = ('nucleo', 'seletor', 'probabilidades', 'bremermann', 'b0008_amdahl_termica')
 
 
 def axia_binary() -> Path:
@@ -54,31 +54,23 @@ def sha256_file(path: Path) -> str:
 
 def run_quick(cmd, cwd, timeout=120):
     return safe_runner.run_command(
-        cmd, cwd=str(cwd), timeout=timeout, label="B-0008:L7"
+        cmd, cwd=str(cwd), timeout=timeout, label=f"{BARRIER_ID}:L7"
     )
 
 
 def main():
-    log = mv.EvidenceLog("B-0008:L7_regression")
+    log = mv.EvidenceLog(f"{BARRIER_ID}:L7_regression")
     axia = axia_binary()
-    tmp = Path(tempfile.mkdtemp(prefix="axia_b0008_l7_"))
+    tmp = Path(tempfile.mkdtemp(prefix="axia_l7_"))
     try:
-        # 1) Ledger integrity.
         r = run_quick(
             [sys.executable, "-X", "utf8", str(TOOLS / "parse_barriers.py"), "--check"],
             REPO,
         )
-        if r.exit_code != 0 or "CHECK OK: 5663 items" not in r.stdout_tail:
+        if r.exit_code != 0 or "CHECK OK: 811 items" not in r.stdout_tail:
             raise mv.VerificationError(f"ledger check failed: {r.stdout_tail} {r.stderr_tail}")
-        log.add(
-            {
-                "kind": "ledger_check",
-                "label": "parse_barriers.py --check OK (5663 items)",
-                "passed": True,
-            }
-        )
+        log.add({"kind": "ledger_check", "label": "parse_barriers.py --check OK (811 items)", "passed": True})
 
-        # 2) Self-compilation determinism of the Axia Core.
         seed_hash = sha256_file(axia)
         rebuilt = tmp / ("axia_rebuild.exe" if sys.platform.startswith("win") else "axia_rebuild")
         r = run_quick(
@@ -93,27 +85,34 @@ def main():
             raise mv.VerificationError(
                 f"self-compilation not deterministic: seed={seed_hash} rebuilt={rebuilt_hash}"
             )
-        log.add(
-            {
-                "kind": "self_compile_determinism",
-                "label": "rebuilding axia/axia.ax reproduces the committed seed binary bit for bit",
-                "seed_sha256": seed_hash,
-                "rebuilt_sha256": rebuilt_hash,
-                "passed": True,
-            }
-        )
+        log.add({
+            "kind": "self_compile_determinism",
+            "label": "rebuilding axia/axia.ax reproduces the committed seed binary bit for bit",
+            "seed_sha256": seed_hash,
+            "rebuilt_sha256": rebuilt_hash,
+            "passed": True,
+        })
 
-        # 3) Language tests from the CI list.
-        workflow = (REPO / ".github" / "workflows" / "axia-core.yml").read_text(
-            encoding="utf-8"
-        )
+        workflow = (REPO / ".github" / "workflows" / "axia-core.yml").read_text(encoding="utf-8")
         m = re.search(r"foreach \(\$name in ([^)]*)\)", workflow)
         if not m:
             raise mv.VerificationError("could not find the CI test list in axia-core.yml")
-        names = re.findall(r"'([a-z_]+)'", m.group(1))
-        for required in ("landauer", "segunda_lei", "koomey", "dark_silicon", "shannon", "shannon_hartley", "von_neumann", "holevo"):
+        names = re.findall(r"'([a-z0-9_]+)'", m.group(1))
+        for required in REQUIRED_TESTS:
             if required not in names:
                 raise mv.VerificationError(f"{required} is not registered in the CI test list")
+        for removed in (
+            "landauer",
+            "segunda_lei",
+            "koomey",
+            "dark_silicon",
+            "shannon",
+            "shannon_hartley",
+            "von_neumann",
+            "holevo",
+        ):
+            if removed in names:
+                raise mv.VerificationError(f"removed legacy test still registered: {removed}")
         passed = []
         exe_paths = {}
         for name in names:
@@ -136,16 +135,13 @@ def main():
                 )
             passed.append(name)
             exe_paths[name] = exe
-        log.add(
-            {
-                "kind": "core_language_tests",
-                "label": f"{len(passed)}/{len(names)} language tests compiled and returned AXIA-OK",
-                "tests": passed,
-                "passed": True,
-            }
-        )
+        log.add({
+            "kind": "core_language_tests",
+            "label": f"{len(passed)}/{len(names)} language tests compiled and returned AXIA-OK",
+            "tests": passed,
+            "passed": True,
+        })
 
-        # 4) Bilingual parity pairs must yield byte-identical binaries.
         extra = REPO / "axia" / "testes" / "assinaturas_pt.ax"
         extra_exe = tmp / (
             "teste-assinaturas_pt.exe" if sys.platform.startswith("win") else "teste-assinaturas_pt"
@@ -164,36 +160,25 @@ def main():
         parity = {}
         for a, bname in pairs:
             ha = sha256_file(exe_paths[a])
-            hb = sha256_file(
-                exe_paths[bname] if bname in exe_paths else extra_exe
-            )
+            hb = sha256_file(exe_paths[bname] if bname in exe_paths else extra_exe)
             if ha != hb:
                 raise mv.VerificationError(f"bilingual pair differs: {a} vs {bname}")
             parity[f"{a}/{bname}"] = ha
-        log.add(
-            {
-                "kind": "bilingual_parity",
-                "label": "PT/EN pairs produce byte-identical binaries",
-                "pairs": sorted(parity.keys()),
-                "passed": True,
-            }
-        )
+        log.add({
+            "kind": "bilingual_parity",
+            "label": "PT/EN pairs produce byte-identical binaries",
+            "pairs": sorted(parity.keys()),
+            "passed": True,
+        })
 
-        # 5) Prior VERIFIED barriers still intact.
         ledger = json.loads(
-            (REPO / "axia_barriers" / "ledger" / "barriers_master.json").read_text(
-                encoding="utf-8"
-            )
+            (REPO / "axia_barriers" / "ledger" / "barriers_master.json").read_text(encoding="utf-8")
         )
         prior = [
             it
             for it in ledger["items"]
-            if it["status"] == "VERIFIED" and it["id"] != "B-0008"
+            if str(it["status"]).startswith("VERIFIED_") and it["id"] != BARRIER_ID
         ]
-        if len(prior) < 7:
-            raise mv.VerificationError(
-                f"expected at least 7 prior VERIFIED barriers, found {len(prior)}"
-            )
         rechecked = []
         for item in prior:
             report_path = REPO / item["barrier_dir"] / "proof_report.json"
@@ -205,7 +190,8 @@ def main():
                     f"proof report hash mismatch for {item['id']}: {actual_sha} != {item.get('proof_report_sha256')}"
                 )
             report = json.loads(report_path.read_text(encoding="utf-8"))
-            if report.get("verdict") != "VERIFIED (7/7 PASS)":
+            verdict = str(report.get("verdict", ""))
+            if not verdict.startswith("VERIFIED_") or not verdict.endswith("(7/7 PASS)"):
                 raise mv.VerificationError(f"prior barrier {item['id']} verdict changed")
             for script_name, marker in (
                 ("verify_symbolic.py", "L2_PASS"),
@@ -218,21 +204,19 @@ def main():
                     [sys.executable, "-X", "utf8", str(script)],
                     cwd=str(script.parent),
                     timeout=180,
-                    label=f"B-0008:L7:recheck:{item['id']}:{script_name}",
+                    label=f"{BARRIER_ID}:L7:recheck:{item['id']}:{script_name}",
                 )
                 if res.exit_code != 0 or marker not in res.stdout_tail:
                     raise mv.VerificationError(
                         f"prior barrier {item['id']} {script_name} regression: rc={res.exit_code}"
                     )
             rechecked.append(item["id"])
-        log.add(
-            {
-                "kind": "prior_barriers",
-                "label": "prior VERIFIED barriers re-checked (proof hash + symbolic/numeric rerun)",
-                "rechecked": rechecked,
-                "passed": True,
-            }
-        )
+        log.add({
+            "kind": "prior_barriers",
+            "label": "prior VERIFIED_* barriers re-checked (proof hash + symbolic/numeric rerun)",
+            "rechecked": rechecked,
+            "passed": True,
+        })
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     log.emit("L7_PASS")

@@ -1,0 +1,37 @@
+// B-0641 — Barreira de Sincronização de Pipeline Parallelism (Pipeline Bubble)
+// Pipeline com P estagios e M microbatches tem bolha (P-1)/(M+P-1); o mecanismo Axia multiplica microb
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let estagios = 8.0;
+    let microbatches = 16.0;
+    let fator = 4.0;
+    let bolha_base = ((estagios - 1.0) / ((microbatches + estagios) - 1.0));
+    let bolha_axia = ((estagios - 1.0) / (((microbatches * fator) + estagios) - 1.0));
+    let microbatches_axia = (microbatches * fator);
+    let ganho = (((estagios - 1.0) / ((microbatches + estagios) - 1.0)) / ((estagios - 1.0) / (((microbatches * fator) + estagios) - 1.0)));
+    afirmar(bolha_base >= ((3.04347522 / 10.0)) && bolha_base <= ((3.0434813 / 10.0)), "bolha_base faixa");
+    afirmar(bolha_axia >= ((9.85914507 / 100.0)) && bolha_axia <= ((9.85916479 / 100.0)), "bolha_axia faixa");
+    afirmar(microbatches_axia >= (6.3999936 * 10.0) && microbatches_axia <= (6.4000064 * 10.0), "microbatches_axia faixa");
+    afirmar(ganho >= 3.08695343 && ganho <= 3.08695961, "ganho faixa");
+    afirmar(((bolha_base > 0.0)), "bolha_base > 0.0");
+    afirmar(((bolha_base < 1.0)), "bolha_base < 1.0");
+    afirmar(((bolha_axia > 0.0)), "bolha_axia > 0.0");
+    afirmar(((bolha_axia < bolha_base)), "bolha_axia < bolha_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(bolha_base), bits_f64(bolha_axia), bits_f64(microbatches_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

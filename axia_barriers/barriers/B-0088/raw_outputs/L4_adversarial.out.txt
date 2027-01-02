@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1600, "kind": "fuzz_fill_rate", "label": "1600 cenarios aleatorios: k=4r+2, monotono, cache e fronteira 60fps", "passed": true, "seed": 20270088}, {"cases": 129, "kind": "boundary_grid", "label": "r=0..128: cabe em 60 fps sse r<=15 (r=15: 16.0704 ms, r=16: 17.1072 ms)", "passed": true}, {"cases": 84, "kind": "extremes", "label": "84 combinacoes extremas de raio e K sem custo invalido", "passed": true}], "suite": "B-0088:L4_adversarial"}
+L4_PASS

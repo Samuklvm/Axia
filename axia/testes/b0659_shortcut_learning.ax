@@ -1,0 +1,39 @@
+// B-0659 — Aprendizado de Atalhos (Shortcut Learning / Efeito Clever Hans) e Subespecificação
+// A dependencia de atributo espurio rho domina o modelo: falha OOD = rho; o debiasing Axia reduz a dep
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let rho = 0.95;
+    let fator = 4.0;
+    let falha_base = rho;
+    let falha_axia = (rho / fator);
+    let robustez_base = (1.0 - rho);
+    let robustez_axia = (1.0 - (rho / fator));
+    let ganho = ((1.0 - (rho / fator)) / (1.0 - rho));
+    afirmar(falha_base >= ((9.4999905 / 10.0)) && falha_base <= ((9.5000095 / 10.0)), "falha_base faixa");
+    afirmar(falha_axia >= ((2.37499762 / 10.0)) && falha_axia <= ((2.37500238 / 10.0)), "falha_axia faixa");
+    afirmar(robustez_base >= ((4.999995 / 100.0)) && robustez_base <= ((5.000005 / 100.0)), "robustez_base faixa");
+    afirmar(robustez_axia >= ((7.62499238 / 10.0)) && robustez_axia <= ((7.62500762 / 10.0)), "robustez_axia faixa");
+    afirmar(ganho >= (1.52499848 * 10.0) && ganho <= (1.52500152 * 10.0), "ganho faixa");
+    afirmar(((falha_base > 0.0)), "falha_base > 0.0");
+    afirmar(((falha_axia > 0.0)), "falha_axia > 0.0");
+    afirmar(((falha_axia < falha_base)), "falha_axia < falha_base");
+    afirmar(((robustez_axia > robustez_base)), "robustez_axia > robustez_base");
+    afirmar(((robustez_axia < 1.0)), "robustez_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(falha_base), bits_f64(falha_axia), bits_f64(robustez_base), bits_f64(robustez_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

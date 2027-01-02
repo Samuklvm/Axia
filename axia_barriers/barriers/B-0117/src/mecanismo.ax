@@ -1,0 +1,36 @@
+// B-0117 mecanismo: internaliza 1536 de 2048 simbolos via binding direto/hidden.
+// Restam 512 imports externos: 512*48 + 40 = 24616 B -> 7 paginas de 4096 B
+// (28672 B) contra 25 paginas (102400 B) do baseline; economia de 73728 B.
+
+fn principais() -> Unit {
+    let total = 2048;
+    let externos_alvo = 512;
+    let por_simbolo = 48;
+    let cabecalho = 40;
+
+    mut externos = 0;
+    mut bytes = cabecalho;
+    para s em intervalo(0, total) {
+        se s < externos_alvo {
+            externos = externos + 1;
+            bytes = bytes + por_simbolo;
+        }
+    }
+    afirmar(externos == 512, "512 simbolos externos");
+    afirmar(bytes == 24616, "24616 bytes");
+
+    mut paginas = 0;
+    enquanto paginas * 4096 < bytes {
+        paginas = paginas + 1;
+    }
+    afirmar(paginas == 7, "7 paginas de 4096 B");
+    afirmar(paginas * 4096 == 28672, "residente = 28672 B");
+    let baseline = 2048 * 48 + 40;
+    afirmar(baseline == 98344, "baseline 98344 B");
+    afirmar(baseline - bytes == 73728, "economia 73728 B");
+    let razao = 102400.0 / 28672.0;
+    afirmar(razao > 3.57 && razao < 3.58, "ganho de paginas ~3.5714x");
+
+    imprimir("MECANISMO", bits_f64(f64(bytes)), bits_f64(razao), externos, paginas, cabecalho);
+    imprimir("B0117-MECANISMO-OK");
+}

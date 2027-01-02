@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "fuzz_batching", "label": "1300 cenarios aleatorios: t_un>=t_bat, sobrecarga monotona e k* minimo", "passed": true, "seed": 20270457}, {"kind": "threshold_scan", "label": "k=1..3999: overhead<=10% exatamente para k>=563 (3999 checados)", "passed": true}, {"kind": "edges", "label": "fronteiras L=0, L=1ns, L=1ms com N=1..1e6 conferidas", "passed": true}, {"kind": "overhead_bounds", "label": "300 casos extremos: 0 < overhead < 1", "passed": true}], "suite": "B-0057:L4_adversarial"}
+L4_PASS

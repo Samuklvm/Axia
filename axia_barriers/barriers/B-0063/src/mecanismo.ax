@@ -1,0 +1,52 @@
+// B-0063 mecanismo: arena dupla (2 buffers de 1 MiB) alternada por
+// paridade do quadro; reset O(1) de 2 us, sem rastreamento de ponteiros.
+// Mantem o pico por quadro (768 KiB) dentro do buffer e elimina os 18
+// engasgos do GC gerido em 600 quadros.
+
+fn principais() -> Unit {
+    let frames = 600;
+    let a_frame = 786432;
+    let arena_bytes = 1048576;
+    let t_nom = 0.0145;
+    let t_reset = 2.0 * 0.000001;
+    let budget = 1.0 / 60.0;
+    let h0 = 25165824;
+    let t_gc = 0.003597152;
+
+    afirmar(a_frame <= arena_bytes, "768 KiB cabem em 1 MiB");
+    mut resets = 0;
+    mut engasgos_arena = 0;
+    mut engasgos_gc = 0;
+    mut max_arena = 0.0;
+    let t_gc_frame = t_nom + t_gc;
+    // GC gerido: uma coleta a cada 32 quadros => 18 em 600.
+    mut ciclo = 0;
+    mut q = 0;
+    enquanto q < frames {
+        ciclo = ciclo + 1;
+        se ciclo == 32 {
+            ciclo = 0;
+            se t_gc_frame > budget { engasgos_gc = engasgos_gc + 1; }
+        }
+        // Arena: alterna slot 0/1 por paridade e reseta o slot do quadro.
+        let slot = q % 2;
+        se slot == 0 || slot == 1 {
+            resets = resets + 1;
+        }
+        let t = t_nom + t_reset;
+        se t > budget { engasgos_arena = engasgos_arena + 1; }
+        se t > max_arena { max_arena = t; }
+        q = q + 1;
+    }
+    afirmar(resets == 600, "600 resets O(1)");
+    afirmar(engasgos_gc == 18, "GC gerido: 18 engasgos");
+    afirmar(engasgos_arena == 0, "arena: zero engasgos");
+    afirmar(max_arena < budget, "quadro maximo da arena sob orcamento");
+    let total_reset = f64(frames) * t_reset;
+    let mem_ratio = f64(h0) / f64(2 * arena_bytes);
+    afirmar(total_reset > 0.00119 && total_reset < 0.00121, "1,2 ms de resets");
+    afirmar(mem_ratio == 12.0, "arena dupla = 2 MiB, heap 12x maior");
+    afirmar(t_gc_frame > budget, "GC gerido perde vsync");
+    imprimir("MECANISMO", bits_f64(t_gc_frame), bits_f64(max_arena), bits_f64(total_reset), bits_f64(mem_ratio), resets, engasgos_gc);
+    imprimir("B0063-MECANISMO-OK");
+}

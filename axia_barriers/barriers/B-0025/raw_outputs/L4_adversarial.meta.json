@@ -1,0 +1,40 @@
+{
+ "label": "B-0025:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9131,
+ "started_at": "2027-01-02T03:01:12.551459+00:00",
+ "finished_at": "2027-01-02T03:01:13.464582+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0025\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62709760,
+ "min_system_available_bytes": 6256947200,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"tabela_mb > 0.0\", \"hit_rate > 0.0\", \"hit_rate <= 1.0\", \"miss_rate >= 0.0\", \"lat_efetiva_us >= base_us\", \"iops > 0.0\", \"lat_axia_us >= base_us\", \"iops_axia > 0.0\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270025 + 3 fronteiras) contra 8 invariantes\", \"outputs_tested\": [\"tabela_mb\", \"hit_rate\", \"miss_rate\", \"lat_efetiva_us\", \"iops\", \"hit_axia\", \"lat_axia_us\", \"iops_axia\", \"ganho\"], \"passed\": true, \"seed\": 20270025, \"total_cases\": 1103}], \"suite\": \"B-0025:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f8342269ba3b6541e29d1b0ca698f93c0b6c3f490644c7ff0912cd57f56301de",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

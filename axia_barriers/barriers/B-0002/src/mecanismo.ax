@@ -1,37 +1,21 @@
-// B-0002 Mecanismo de Quebra: computacao reversivel e neutra em entropia.
-// Bijeccao preserva a entropia de Shannon do sistema (3 bits para 8 estados
-// uniformes); o colapso 8->1 remove 3 bits do sistema e exporta 3*k*ln(2)
-// para o ambiente. Mantendo mapas bijetivos (@reversivel) a computacao nao
-// gera entropia: calor residual zero na via reversivel ideal.
-
-@reversivel(8)
-fn permutar(s: Inteiro) -> Inteiro {
-    retorne (s * 3 + 1) % 8;
-}
+// B-0002 Mecanismo de Quebra: Dark Silicon. Chip de 64 nucleos com TDP=100 W.
+// Convencional: 4 W/nucleo -> 25 ativos, 39 escuros. Reversivel/adiabatico:
+// 0.04 W/nucleo (100x menos dissipacao) -> 64 ativos, 0 escuros.
 
 fn principais() -> Unit {
-    // Conta imagens distintas da bijecao sobre os 8 estados (permutacao).
-    mut distintos = 0;
-    mut com_uma_pre = 0;
-    para y em intervalo(0, 8) {
-        mut cnt = 0;
-        para s em intervalo(0, 8) {
-            se permutar(s) == y { cnt = cnt + 1; }
-        }
-        se cnt > 0 { distintos = distintos + 1; }
-        se cnt == 1 { com_uma_pre = com_uma_pre + 1; }
-    }
-    afirmar(distintos == 8, "bijecao: 8 saidas distintas");
-    afirmar(com_uma_pre == 8, "bijecao: cada saida com 1 pre-imagem");
-    // Colapso 8->1: 1 saida com 8 pre-imagens.
-    let colapsados = 1;
-    let pre_colapso = 8;
-    let h_uniforme = 3;   // log2(8) bits antes
-    let h_perm = 3;       // log2(8) bits depois da bijecao (preservada)
-    let h_colapso = 0;    // log2(1) bits depois do colapso
-    let exportados = h_uniforme - h_colapso;
-    afirmar(h_perm == h_uniforme, "entropia preservada pela bijecao");
-    afirmar(exportados == 3, "colapso exporta 3 bits (3*k*ln2) ao ambiente");
-    imprimir("MECANISMO", distintos, com_uma_pre, colapsados, pre_colapso, h_uniforme, h_perm, h_colapso, exportados);
+    let nucleos = 64;
+    let tdp = 100;
+    let p_conv = 4;
+    let p_rev_centesimos = 4; // 0.04 W = 4/100 W
+    let ativos_conv = tdp / p_conv;
+    let escuros_conv = nucleos - ativos_conv;
+    let ativos_rev_bruto = (tdp * 100) / p_rev_centesimos;
+    mut ativos_rev = ativos_rev_bruto;
+    se ativos_rev > nucleos { ativos_rev = nucleos; }
+    let escuros_rev = nucleos - ativos_rev;
+    afirmar(ativos_conv == 25 && escuros_conv == 39, "convencional 25/64 ativos, 39 escuros");
+    afirmar(ativos_rev == 64 && escuros_rev == 0, "reversivel 64/64 ativos, 0 escuros");
+    afirmar(ativos_rev > ativos_conv, "mais nucleos ativos sob o mesmo TDP");
+    imprimir("MECANISMO", nucleos, ativos_conv, escuros_conv, ativos_rev, escuros_rev);
     imprimir("B0002-MECANISMO-OK");
 }

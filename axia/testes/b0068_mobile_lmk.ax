@@ -1,0 +1,78 @@
+// B-0068 (Encerramento por Falta de Memoria em Sistemas Moveis LMK/Jetsam):
+// Limite Jetsam do app em primeiro plano: 2048 MiB. Baseline: pesos 1400 MiB,
+// workspace 320 MiB, runtime 80 MiB (fixo 1800 MiB) + KV 0,12 MiB/token.
+// Em t=2066 a pegada e 2047,92 MiB (vivo); em t=2067 e 2048,04 MiB > teto =>
+// encerrado pelo LMK/Jetsam antes do contexto maximo de 4096 tokens.
+// Mecanismo Axia: pesos int4 350 MiB + workspace 160 + runtime 64 + KV paginado
+// limitado a 96 MiB (teto atingido em 800 tokens) => pico 670 MiB, folga 1378 MiB;
+// mesmo com workspace dobrado (830 MiB) permanece abaixo do teto.
+
+fn principais() -> Unit {
+    let limite = 2048.0;
+    let max_tokens = 4096;
+    let passo_kv = 0.12;
+
+    // Baseline: varredura ate o primeiro token que excede o limite Jetsam.
+    let fixo_base = 1400.0 + 320.0 + 80.0;
+    afirmar(fixo_base == 1800.0, "fixo baseline = 1800 MiB");
+    let t_2066 = fixo_base + passo_kv * 2066.0;
+    let t_2067 = fixo_base + passo_kv * 2067.0;
+    afirmar(t_2066 <= limite, "t=2066 ainda vive");
+    afirmar(t_2067 > limite, "t=2067 excede o teto");
+    afirmar(bits_f64(t_2066) == 4656721662857371976, "pegada t=2066");
+    afirmar(bits_f64(t_2067) == 4656722102662023086, "pegada t=2067");
+
+    mut token = 0;
+    mut morto = -1;
+    mut seguro = 0;
+    enquanto token <= max_tokens && morto < 0 {
+        let pegada = fixo_base + passo_kv * f64(token);
+        se pegada > limite {
+            morto = token;
+        } senao {
+            seguro = token;
+        }
+        token = token + 1;
+    }
+    afirmar(morto == 2067, "LMK mata no token 2067");
+    afirmar(seguro == 2066, "ultimo token seguro 2066");
+    afirmar(seguro < max_tokens, "morre antes do contexto de 4096");
+
+    // Mecanismo Axia: pesos int4, workspace enxuto, KV paginado limitado a 96 MiB.
+    let pesos = 350.0;
+    let workspace = 160.0;
+    let runtime = 64.0;
+    let kv_cap = 96.0;
+    let base_axia = pesos + workspace + runtime;
+    afirmar(base_axia == 574.0, "base Axia = 574 MiB");
+    mut pico = 0.0;
+    mut t_cap = -1;
+    token = 0;
+    enquanto token <= max_tokens {
+        mut kv = passo_kv * f64(token);
+        se kv >= kv_cap {
+            kv = kv_cap;
+            se t_cap < 0 { t_cap = token; }
+        }
+        let pegada = base_axia + kv;
+        afirmar(pegada <= limite, "Axia nunca cruza 2048 MiB");
+        se pegada > pico { pico = pegada; }
+        token = token + 1;
+    }
+    afirmar(t_cap == 800, "KV satura em 800 tokens");
+    afirmar(pico == 670.0, "pico Axia = 670 MiB");
+    afirmar(bits_f64(pico) == 4649104598143860736, "bits do pico");
+    let folga = limite - pico;
+    let ocupacao = pico / limite;
+    let estresse = pico + workspace;
+    afirmar(folga == 1378.0, "folga = 1378 MiB");
+    afirmar(ocupacao < 0.33, "ocupa ~32,7% do teto");
+    afirmar(estresse == 830.0 && estresse <= limite, "estresse 2x workspace cabe");
+    afirmar(bits_f64(folga) == 4653775323538653184, "bits da folga");
+    afirmar(bits_f64(ocupacao) == 4599565002242785280, "bits da ocupacao");
+    afirmar(bits_f64(estresse) == 4650511973027414016, "bits do estresse");
+
+    imprimir("BITS", bits_f64(limite), bits_f64(t_2066), bits_f64(t_2067), bits_f64(pico), bits_f64(folga), bits_f64(ocupacao), bits_f64(estresse));
+    imprimir("LMK", morto, seguro, t_cap, max_tokens);
+    imprimir("AXIA-OK");
+}

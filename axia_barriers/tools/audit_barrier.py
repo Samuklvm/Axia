@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Automatic 7-layer auditor for Axia barriers (DIRETRIZ sec. 4 and 7).
 
-A barrier is only marked VERIFIED after this script executes the evidence in
-its directory and every layer passes:
+A barrier is only marked VERIFIED_* after this script executes the evidence in
+its directory and every layer passes. The manifest must declare one honest
+classification: VERIFIED_BROKEN, VERIFIED_PARADIGM_SHIFT or
+VERIFIED_FRONTIER_LIMIT (see DIRECTIVES.md):
 
   L1  spec.md formalization (exact barrier text, ## L1, ## Mecanismo)
   L2  verify_symbolic.py     -> exit 0 + marker (default L2_PASS)
@@ -19,7 +21,7 @@ REPORT.md (pt/en/zh-CN/ja) are written only by this auditor.
 
 Usage:
   python audit_barrier.py B-0001 [--no-exec] [--verbose]
-Exit codes: 0 VERIFIED, 1 FAIL, 2 AWAITING_IDLE_BENCHMARK.
+Exit codes: 0 VERIFIED_* 7/7 PASS, 1 FAIL, 2 AWAITING_IDLE_BENCHMARK.
 """
 
 from __future__ import annotations
@@ -27,8 +29,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,7 +49,17 @@ from parse_barriers import compute_metrics, write_json  # noqa: E402
 MASTER_PATH = LEDGER_DIR / "barriers_master.json"
 PENDING_PATH = LEDGER_DIR / "pending_idle_benchmarks.json"
 METRICS_PATH = LEDGER_DIR / "global_metrics.json"
-AUDITOR_VERSION = "audit_barrier.py/1.0"
+AUDITOR_VERSION = "audit_barrier.py/2.0"
+VERDICT_CLASSES = (
+    "VERIFIED_BROKEN",
+    "VERIFIED_PARADIGM_SHIFT",
+    "VERIFIED_FRONTIER_LIMIT",
+)
+STATUS_VALUES = (
+    "PENDING",
+    "IN_PROGRESS",
+    "AWAITING_IDLE_BENCHMARK",
+) + VERDICT_CLASSES
 
 LAYER_SCRIPTS = {
     "L2_symbolic": ("verify_symbolic.py", "L2_PASS"),
@@ -75,15 +89,54 @@ def load_ledger():
     return json.loads(MASTER_PATH.read_text(encoding="utf-8"))
 
 
-def save_ledger(ledger):
-    counts = {"total": len(ledger["items"]), "PENDING": 0, "IN_PROGRESS": 0,
-              "AWAITING_IDLE_BENCHMARK": 0, "VERIFIED": 0}
-    for item in ledger["items"]:
-        counts[item["status"]] = counts.get(item["status"], 0) + 1
-    ledger["counts"] = counts
-    ledger["generated_at"] = ledger.get("generated_at") or now_iso()
-    write_json(MASTER_PATH, ledger)
-    write_json(METRICS_PATH, compute_metrics(ledger))
+def _acquire_ledger_lock(timeout_s: float = 30.0):
+    lock_path = LEDGER_DIR / ".ledger.lock"
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode("ascii"))
+            os.close(fd)
+            return lock_path
+        except FileExistsError:
+            try:
+                if time.time() - lock_path.stat().st_mtime > 120.0:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.time() > deadline:
+                raise RuntimeError(f"ledger lock timeout: {lock_path}")
+            time.sleep(0.05)
+
+
+def save_ledger(ledger, updated_id=None):
+    lock_path = _acquire_ledger_lock()
+    try:
+        if updated_id:
+            fresh = load_ledger()
+            current = next((it for it in ledger["items"] if it["id"] == updated_id), None)
+            target = next((it for it in fresh["items"] if it["id"] == updated_id), None)
+            if current is not None and target is not None:
+                target.clear()
+                target.update(current)
+            ledger = fresh
+        counts = {"total": len(ledger["items"])}
+        for status in STATUS_VALUES:
+            counts[status] = 0
+        for item in ledger["items"]:
+            counts[item["status"]] = counts.get(item["status"], 0) + 1
+        ledger["counts"] = counts
+        ledger["generated_at"] = ledger.get("generated_at") or now_iso()
+        tmp = MASTER_PATH.with_suffix(".json.tmp")
+        write_json(tmp, ledger)
+        os.replace(tmp, MASTER_PATH)
+        write_json(METRICS_PATH, compute_metrics(ledger))
+    finally:
+        try:
+            lock_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def load_pending():
@@ -366,6 +419,7 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
         reasons.append("L1: " + "; ".join(l1_info["reasons"]))
 
     manifest = {}
+    verdict_class = None
     if not manifest_path.exists():
         reasons.append("manifest.json missing")
         l1_info["passed"] = False
@@ -376,6 +430,12 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
             reasons.append(f"manifest.json invalid: {exc}")
         if manifest.get("id") != item["id"]:
             reasons.append("manifest id mismatch")
+        verdict_class = manifest.get("classification")
+        if verdict_class not in VERDICT_CLASSES:
+            reasons.append(
+                "manifest classification must be one of " + ", ".join(VERDICT_CLASSES)
+            )
+    report["classification"] = verdict_class
 
     all_layers_ok = l1_ok and manifest_path.exists() and not reasons
     awaiting = False
@@ -432,13 +492,12 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
     if awaiting and not reasons:
         # All non-deferred layers passed; only Type B is waiting for a clean window.
         item["status"] = "AWAITING_IDLE_BENCHMARK"
-        ledger_item_prefix = json.dumps(item["prior_evidence"], ensure_ascii=False)
         report["verdict"] = "AWAITING_IDLE_BENCHMARK"
         report["finished_at"] = now_iso()
         report["reasons"] = ["Type B benchmark deferred (idle window gate failed)"]
         item["pending_reason"] = "Type B benchmark deferred (idle window gate failed)"
-        save_ledger(ledger)
-        append_attempt(barrier_dir, f"{now_iso()} {item['id']} AWAITING_IDLE_BENCHMARK {ledger_item_prefix}")
+        save_ledger(ledger, item["id"])
+        append_attempt(barrier_dir, f"{now_iso()} {item['id']} AWAITING_IDLE_BENCHMARK")
         print("STATUS: AWAITING_IDLE_BENCHMARK")
         return 2
 
@@ -454,7 +513,7 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
         item["attempts"] = int(item.get("attempts", 0)) + 1
         item["last_failure_at"] = report["finished_at"]
         item["last_failure_reasons"] = reasons[:8]
-        save_ledger(ledger)
+        save_ledger(ledger, item["id"])
         append_attempt(barrier_dir, f"{now_iso()} {item['id']} FAIL " + " | ".join(reasons[:8]))
         for reason in reasons[:12]:
             print("FAIL:", reason)
@@ -479,13 +538,14 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
             files[str(err.relative_to(REPO_ROOT)).replace("\\", "/")] = sha256_file(err)
     report["files"] = files
     report["finished_at"] = now_iso()
-    report["verdict"] = "VERIFIED (7/7 PASS)"
+    report["verdict"] = f"{verdict_class} (7/7 PASS)"
     report["reasons"] = []
     write_json(barrier_dir / "proof_report.json", report)
     write_report_md(barrier_dir, item, report)
     report_sha = sha256_file(barrier_dir / "proof_report.json")
 
-    item["status"] = "VERIFIED"
+    item["status"] = verdict_class
+    item["verification_class"] = verdict_class
     item["verified"] = True
     item["verified_at"] = report["finished_at"]
     item["attempts"] = int(item.get("attempts", 0)) + 1
@@ -496,9 +556,12 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
     item.pop("last_failure_reasons", None)
     item.pop("pending_reason", None)
     remove_pending(item["id"])
-    save_ledger(ledger)
-    append_attempt(barrier_dir, f"{now_iso()} {item['id']} VERIFIED proof_report_sha256={report_sha}")
-    print(f"STATUS: VERIFIED (7/7 PASS) proof_report_sha256={report_sha}")
+    save_ledger(ledger, item["id"])
+    append_attempt(
+        barrier_dir,
+        f"{now_iso()} {item['id']} {verdict_class} proof_report_sha256={report_sha}",
+    )
+    print(f"STATUS: {verdict_class} (7/7 PASS) proof_report_sha256={report_sha}")
     return 0
 
 

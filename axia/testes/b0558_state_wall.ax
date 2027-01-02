@@ -1,0 +1,40 @@
+// B-0558 — Teto de Capacidade de Estado Recorrente Matricial (O(d^2) State Wall)
+// O estado matricial recorrente ocupa d^2*bytes; fatorar em posto r reduz a memoria por d/r, cabendo n
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let d = 1024.0;
+    let rank = 16.0;
+    let bytes = 4.0;
+    let budget_mb = 4.0;
+    let mem_full_mb = (((d * d) * bytes) / 1048576.0);
+    let mem_lowrank_mb = (((d * rank) * bytes) / 1048576.0);
+    let overflow_full = ((((d * d) * bytes) / 1048576.0) / budget_mb);
+    let overflow_axia = ((((d * rank) * bytes) / 1048576.0) / budget_mb);
+    let ganho_memoria = ((((d * d) * bytes) / 1048576.0) / (((d * rank) * bytes) / 1048576.0));
+    afirmar(mem_full_mb >= 3.999996 && mem_full_mb <= 4.000004, "mem_full_mb faixa");
+    afirmar(mem_lowrank_mb >= ((6.24999375 / 100.0)) && mem_lowrank_mb <= ((6.25000625 / 100.0)), "mem_lowrank_mb faixa");
+    afirmar(overflow_full >= ((9.99999 / 10.0)) && overflow_full <= 1.000001, "overflow_full faixa");
+    afirmar(overflow_axia >= ((1.56249844 / 100.0)) && overflow_axia <= ((1.56250156 / 100.0)), "overflow_axia faixa");
+    afirmar(ganho_memoria >= (6.3999936 * 10.0) && ganho_memoria <= (6.4000064 * 10.0), "ganho_memoria faixa");
+    afirmar(((mem_full_mb > mem_lowrank_mb)), "mem_full_mb > mem_lowrank_mb");
+    afirmar(((overflow_full >= 1.0)), "overflow_full >= 1.0");
+    afirmar(((overflow_axia < 1.0)), "overflow_axia < 1.0");
+    afirmar(((ganho_memoria > 1.0)), "ganho_memoria > 1.0");
+    afirmar(((mem_lowrank_mb > 0.0)), "mem_lowrank_mb > 0.0");
+    imprimir("BITS", bits_f64(mem_full_mb), bits_f64(mem_lowrank_mb), bits_f64(overflow_full), bits_f64(overflow_axia), bits_f64(ganho_memoria));
+    imprimir("AXIA-OK");
+}

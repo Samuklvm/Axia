@@ -1,0 +1,142 @@
+// B-0104 (Sangramento de Bordas em Filtragem Bilinear de Texture Atlases):
+// Atlas 4x4 telas de S=16 texels, RGBA8 (4 B/texel).
+// Sem gutter (G=0): amostra bilinear no centro do ultimo texel (x=15.5)
+// usa taps 15 e 16; o tap 16 cai na tela vizinha -> sangramento.
+// Fracao sangrada por eixo = 1/S; 2D = 1-(1-1/S)^2 = (2S-1)/S^2 = 31/256.
+// Com gutter G=1: stride P=S+2G=18; taps maximos 16 e 17 ficam dentro da
+// celula 0..17 (tap 17 e o gutter), sangramento entre telas = 0.
+// Custo: atlas 64x64=4096 -> 72x72=5184 texels; 20736/16384 = 81/64 = 1.265625.
+
+fn stride_celula(s: Inteiro, g: Inteiro) -> Inteiro {
+    retorne s + 2 * g;
+}
+
+fn contar_bleed_sem_gutter(s: Inteiro, cols: Inteiro, linhas: Inteiro) -> Inteiro {
+    mut bleed = 0;
+    para ty em intervalo(0, linhas) {
+        para tx em intervalo(0, cols) {
+            para j em intervalo(0, s) {
+                para i em intervalo(0, s) {
+                    // Coordenada local no centro do texel (i+0.5, j+0.5).
+                    let x = f64(i) + 0.5;
+                    let y = f64(j) + 0.5;
+                    let ix = inteiro(x);
+                    let iy = inteiro(y);
+                    let tap_x1 = ix + 1;
+                    let tap_y1 = iy + 1;
+                    se tap_x1 >= s || tap_y1 >= s {
+                        bleed = bleed + 1;
+                    }
+                }
+            }
+        }
+    }
+    retorne bleed;
+}
+
+fn contar_bleed_com_gutter(s: Inteiro, cols: Inteiro, linhas: Inteiro, g: Inteiro) -> Inteiro {
+    let p = stride_celula(s, g);
+    mut bleed = 0;
+    para ty em intervalo(0, linhas) {
+        para tx em intervalo(0, cols) {
+            para j em intervalo(0, s) {
+                para i em intervalo(0, s) {
+                    let x = f64(g) + f64(i) + 0.5;
+                    let y = f64(g) + f64(j) + 0.5;
+                    let ix = inteiro(x);
+                    let iy = inteiro(y);
+                    let x0 = ix;
+                    let x1 = ix + 1;
+                    let y0 = iy;
+                    let y1 = iy + 1;
+                    se x0 < 0 || x1 >= p || y0 < 0 || y1 >= p {
+                        bleed = bleed + 1;
+                    }
+                }
+            }
+        }
+    }
+    retorne bleed;
+}
+
+fn contar_gutter_tocado(s: Inteiro, cols: Inteiro, linhas: Inteiro, g: Inteiro) -> Inteiro {
+    mut tocados = 0;
+    para ty em intervalo(0, linhas) {
+        para tx em intervalo(0, cols) {
+            para j em intervalo(0, s) {
+                para i em intervalo(0, s) {
+                    let x1 = g + i + 1;
+                    let y1 = g + j + 1;
+                    // Interior da tela: indices g .. g+s-1.
+                    se x1 > g + s - 1 || y1 > g + s - 1 {
+                        tocados = tocados + 1;
+                    }
+                }
+            }
+        }
+    }
+    retorne tocados;
+}
+
+fn principais() -> Unit {
+    let s = 16;
+    let cols = 4;
+    let linhas = 4;
+    let g0 = 0;
+    let g1 = 1;
+    let bytes_texel = 4;
+
+    let p0 = stride_celula(s, g0);
+    let p1 = stride_celula(s, g1);
+    afirmar(p0 == 16, "stride sem gutter = 16");
+    afirmar(p1 == 18, "stride com gutter = 18");
+
+    let w0 = cols * p0;
+    let h0 = linhas * p0;
+    let w1 = cols * p1;
+    let h1 = linhas * p1;
+    afirmar(w0 == 64 && h0 == 64, "atlas sem gutter 64x64");
+    afirmar(w1 == 72 && h1 == 72, "atlas com gutter 72x72");
+
+    let texels0 = w0 * h0;
+    let texels1 = w1 * h1;
+    afirmar(texels0 == 4096, "4096 texels sem gutter");
+    afirmar(texels1 == 5184, "5184 texels com gutter");
+    let bytes0 = texels0 * bytes_texel;
+    let bytes1 = texels1 * bytes_texel;
+    afirmar(bytes0 == 16384, "16384 B sem gutter");
+    afirmar(bytes1 == 20736, "20736 B com gutter");
+
+    let total = cols * linhas * s * s;
+    afirmar(total == 4096, "16 telas x 256 centros = 4096 amostras");
+
+    let bleed0 = contar_bleed_sem_gutter(s, cols, linhas);
+    let bleed1 = contar_bleed_com_gutter(s, cols, linhas, g1);
+    let gutter1 = contar_gutter_tocado(s, cols, linhas, g1);
+    afirmar(bleed0 == 496, "496 amostras sangram sem gutter (16 x 31)");
+    afirmar(bleed1 == 0, "0 sangramentos entre telas com gutter G=1");
+    afirmar(gutter1 == 496, "gutter absorve exatamente as 496 amostras de borda");
+    afirmar(bleed0 + (total - bleed0) == total, "particao das amostras");
+
+    let frac_bleed = f64(bleed0) / f64(total);
+    let frac_segura = f64(total - bleed0) / f64(total);
+    let razao_mem = f64(bytes1) / f64(bytes0);
+    let overhead = razao_mem - 1.0;
+    afirmar(frac_bleed > 0.1210 && frac_bleed < 0.1212, "fracao sangrada ~31/256");
+    afirmar(frac_segura > 0.8789 && frac_segura < 0.8790, "fracao segura ~225/256");
+    afirmar(razao_mem > 1.2656 && razao_mem < 1.2657, "razao de memoria 81/64");
+    afirmar(overhead > 0.2656 && overhead < 0.2657, "overhead 17/64");
+    afirmar(frac_bleed * f64(total) == f64(bleed0), "fracao reconstroi contagem");
+    afirmar(overhead * f64(bytes0) == f64(bytes1 - bytes0), "overhead reconstroi bytes extras");
+
+    // Verificacao analitica exata: (2S-1)/S^2 com S=16.
+    let numerador = 2 * s - 1;
+    let denominador = s * s;
+    afirmar(numerador == 31 && denominador == 256, "(2S-1)/S^2 = 31/256");
+    afirmar(f64(numerador) / f64(denominador) == frac_bleed, "formula fechada coincide com a contagem");
+    afirmar(bleed0 == cols * linhas * numerador, "contagem por tela = 2S-1");
+
+    imprimir("BITS", bits_f64(frac_bleed), bits_f64(frac_segura), bits_f64(razao_mem), bits_f64(overhead), bits_f64(f64(bytes0)), bits_f64(f64(bytes1)));
+    imprimir("ATLAS", total, bleed0, bleed1, gutter1, texels0, texels1);
+    imprimir("AXIA-OK");
+}

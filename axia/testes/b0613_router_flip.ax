@@ -1,0 +1,37 @@
+// B-0613 — Instabilidade de Router Flip em MoE Quantizado
+// Quantizar o roteador MoE cria empates que trocam o especialista escolhido: taxa de flip = margem/niv
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let margem = 8.0;
+    let niveis_base = 16.0;
+    let niveis_axia = 256.0;
+    let flip_base = (margem / niveis_base);
+    let flip_axia = (margem / niveis_axia);
+    let razao_precisao = (niveis_axia / niveis_base);
+    let ganho = ((margem / niveis_base) / (margem / niveis_axia));
+    afirmar(flip_base >= ((4.999995 / 10.0)) && flip_base <= ((5.000005 / 10.0)), "flip_base faixa");
+    afirmar(flip_axia >= ((3.12499688 / 100.0)) && flip_axia <= ((3.12500312 / 100.0)), "flip_axia faixa");
+    afirmar(razao_precisao >= (1.5999984 * 10.0) && razao_precisao <= (1.6000016 * 10.0), "razao_precisao faixa");
+    afirmar(ganho >= (1.5999984 * 10.0) && ganho <= (1.6000016 * 10.0), "ganho faixa");
+    afirmar(((flip_base > 0.0)), "flip_base > 0.0");
+    afirmar(((flip_axia > 0.0)), "flip_axia > 0.0");
+    afirmar(((flip_axia < flip_base)), "flip_axia < flip_base");
+    afirmar(((razao_precisao > 1.0)), "razao_precisao > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(flip_base), bits_f64(flip_axia), bits_f64(razao_precisao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

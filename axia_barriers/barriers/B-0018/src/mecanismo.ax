@@ -1,0 +1,32 @@
+// B-0018 mecanismo: arbitragem por creditos no IMC da APU com teto de 70% para
+// a iGPU. Em 64 epocas de 100 creditos: CPU recebe 1920 creditos (30/epoca)
+// contra 640 (10/epoca) sem QoS => ganho 3x; C=43.52 GB/s respeitado.
+
+fn servido_cpu(epocas: Inteiro, dem_cpu: Inteiro, dem_gpu: Inteiro, cap: Inteiro, teto_gpu: Inteiro) -> Inteiro {
+    mut total = 0;
+    para e em intervalo(0, epocas) {
+        mut gpu = dem_gpu;
+        se gpu > teto_gpu { gpu = teto_gpu; }
+        mut restante = cap - gpu;
+        mut cpu = dem_cpu;
+        se cpu > restante { cpu = restante; }
+        total = total + cpu;
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let epocas = 64;
+    let sem_qos = servido_cpu(epocas, 30, 90, 100, 100);
+    let com_qos = servido_cpu(epocas, 30, 90, 100, 70);
+    afirmar(sem_qos == 640, "CPU 10 creditos/epoca sem QoS");
+    afirmar(com_qos == 1920, "CPU 30 creditos/epoca com teto de 70%");
+    afirmar(com_qos / sem_qos == 3, "ganho 3x");
+    let c = 43520000000.0;
+    let cpu_com_qos = 0.30 * c;
+    let ganho = f64(com_qos) / f64(sem_qos);
+    afirmar(ganho == 3.0, "razao exata 3");
+    afirmar(cpu_com_qos > 13000000000.0 && cpu_com_qos < 13100000000.0, "CPU ~13.056 GB/s");
+    imprimir("MECANISMO", bits_f64(c), bits_f64(cpu_com_qos), bits_f64(ganho));
+    imprimir("B0018-MECANISMO-OK");
+}

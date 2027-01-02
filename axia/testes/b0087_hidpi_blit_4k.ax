@@ -1,0 +1,57 @@
+// B-0087 (Gargalo de Escalonamento HiDPI e Blitting 4K em iGPUs):
+// Origem 1920x1080 RGBA8 = 8.2944 MB; saida 4K 3840x2160 RGBA8 = 33.1776 MB.
+// Caminho ingenuo em 2 passes (escala para FBO intermediario + composicao):
+// le origem + escreve intermediario + le intermediario + escreve saida
+// = 8.2944 + 3*33.1776 = 107.8272 MB/frame; a 60 fps = 6.469632 GB/s,
+// acima da banda acessivel da iGPU entry (6.4 GB/s) => 59.354 fps < 60.
+// Mecanismo: escala bilinear em passe unico direto para o framebuffer:
+// le origem + escreve saida = 41.472 MB/frame; 60 fps = 2.48832 GB/s;
+// 154.321 fps; ganho de trafego 2.6x.
+
+fn principais() -> Unit {
+    let bw = 6400000000.0;
+    // Loop sobre linhas: origem 1080 linhas de 1920*4 B; saida 2160 linhas de 3840*4 B.
+    mut src = 0.0;
+    para lin em intervalo(0, 1080) {
+        src = src + 1920.0 * 4.0;
+    }
+    mut out = 0.0;
+    para lin em intervalo(0, 2160) {
+        out = out + 3840.0 * 4.0;
+    }
+    afirmar(src == 8294400.0, "origem 1080p RGBA8 = 8.2944 MB");
+    afirmar(out == 33177600.0, "saida 4K RGBA8 = 33.1776 MB");
+    afirmar(out == 4.0 * src, "4x mais pixels na saida");
+
+    let trafego_2pass = src + 3.0 * out;
+    let trafego_1pass = src + out;
+    afirmar(trafego_2pass == 107827200.0, "2 passes trafegam 107.8272 MB/frame");
+    afirmar(trafego_1pass == 41472000.0, "1 passe trafega 41.472 MB/frame");
+    let bw_2pass = trafego_2pass * 60.0;
+    let bw_1pass = trafego_1pass * 60.0;
+    afirmar(bw_2pass > bw, "2 passes a 60 fps excedem 6.4 GB/s");
+    afirmar(bw_1pass < bw, "1 passe a 60 fps cabe em 6.4 GB/s");
+    let fps_2pass = bw / trafego_2pass;
+    let fps_1pass = bw / trafego_1pass;
+    afirmar(fps_2pass > 59.3 && fps_2pass < 59.4, "2 passes ~ 59.354 fps");
+    afirmar(fps_2pass < 60.0, "2 passes nao alcancam 60 fps");
+    afirmar(fps_1pass > 154.3 && fps_1pass < 154.4, "1 passe ~ 154.321 fps");
+    afirmar(fps_1pass >= 60.0, "1 passe alcanca 60 fps");
+    let ganho = trafego_2pass / trafego_1pass;
+    afirmar(ganho > 2.599 && ganho < 2.601, "ganho de trafego 2.6x");
+    afirmar(bw_2pass > 6469632000.0 - 1.0 && bw_2pass < 6469632000.0 + 1.0, "demanda 2 passes 6.469632 GB/s");
+    afirmar(bw_1pass > 2488319999.0 && bw_1pass < 2488320001.0, "demanda 1 passe 2.48832 GB/s");
+
+    // Contagem de tiles 64x64 que cobrem 4K: 34 linhas x 60 colunas = 2040.
+    mut tiles = 0;
+    para r em intervalo(0, 34) {
+        para c em intervalo(0, 60) {
+            tiles = tiles + 1;
+        }
+    }
+    afirmar(tiles == 2040, "2040 tiles 64x64 cobrem 4K");
+    afirmar(tiles * 64 * 64 >= 3840 * 2160, "area dos tiles cobre 4K");
+
+    imprimir("BITS", bits_f64(src), bits_f64(out), bits_f64(trafego_2pass), bits_f64(trafego_1pass), bits_f64(bw_2pass), bits_f64(bw_1pass), bits_f64(fps_2pass), bits_f64(fps_1pass), bits_f64(ganho), bits_f64(f64(tiles)));
+    imprimir("AXIA-OK");
+}

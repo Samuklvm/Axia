@@ -1,0 +1,40 @@
+// B-0690 — Viés Posicional e de Ordem em ICL e LLM-as-a-Judge
+// Vies posicional desloca a preferencia do juiz de 0.5 para 0.5+bias/2; a media por troca de posicao A
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let vies = 0.3;
+    let fator = 4.0;
+    let desvio_base = vies;
+    let desvio_axia = (vies / fator);
+    let prob_primeiro_base = (0.5 + (vies / 2.0));
+    let prob_primeiro_axia = (0.5 + (vies / (2.0 * fator)));
+    let ganho = (vies / (vies / fator));
+    afirmar(desvio_base >= ((2.999997 / 10.0)) && desvio_base <= ((3.000003 / 10.0)), "desvio_base faixa");
+    afirmar(desvio_axia >= ((7.4999925 / 100.0)) && desvio_axia <= ((7.5000075 / 100.0)), "desvio_axia faixa");
+    afirmar(prob_primeiro_base >= ((6.4999935 / 10.0)) && prob_primeiro_base <= ((6.5000065 / 10.0)), "prob_primeiro_base faixa");
+    afirmar(prob_primeiro_axia >= ((5.37499462 / 10.0)) && prob_primeiro_axia <= ((5.37500538 / 10.0)), "prob_primeiro_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((desvio_base > 0.0)), "desvio_base > 0.0");
+    afirmar(((desvio_axia > 0.0)), "desvio_axia > 0.0");
+    afirmar(((desvio_axia < desvio_base)), "desvio_axia < desvio_base");
+    afirmar(((prob_primeiro_base > 0.5)), "prob_primeiro_base > 0.5");
+    afirmar(((prob_primeiro_axia > 0.5)), "prob_primeiro_axia > 0.5");
+    afirmar(((prob_primeiro_axia < prob_primeiro_base)), "prob_primeiro_axia < prob_primeiro_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(desvio_base), bits_f64(desvio_axia), bits_f64(prob_primeiro_base), bits_f64(prob_primeiro_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

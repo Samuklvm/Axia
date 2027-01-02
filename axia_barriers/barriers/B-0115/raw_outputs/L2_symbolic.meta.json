@@ -1,0 +1,40 @@
+{
+ "label": "B-0115:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.7669,
+ "started_at": "2027-01-02T04:21:39.970292+00:00",
+ "finished_at": "2027-01-02T04:21:41.737129+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 89714688,
+ "min_system_available_bytes": 1711112192,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 27, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"W = s*(1 + rho/(2(1-rho)))\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"W - s = Wq >= 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dW/drho = s/(2(1-rho)^2)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2*s\", \"kind\": \"sympy_positive\", \"label\": \"dW/drho > 0 em rho=1/2\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"dWq/drho = s/(2(1-rho)^2)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"baseline W = 12 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"baseline Wq = 8 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"balanceado W = 16/3 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"coalescido K=4 W = 9/2 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo W = 38/9 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"mecanismo Wq = 2/9 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho balanceado = 9/4\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho coalescido K=4 = 8/3\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho mecanismo = 54/19\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"20/3\", \"kind\": \"sympy_positive\", \"label\": \"12 > 16/3\", \"passed\": true}, {\"expr\": \"5/6\", \"kind\": \"sympy_positive\", \"label\": \"16/3 > 9/2\", \"passed\": true}, {\"expr\": \"5/18\", \"kind\": \"sympy_positive\", \"label\": \"9/2 > 38/9\", \"passed\": true}, {\"expr\": \"2/9\", \"kind\": \"sympy_positive\", \"label\": \"W_mec > s = 4 us\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: rho_base = 0.8\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: rho_mec = 0.1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 500k/s em 1 nucleo -> rho=2 (sobrecarga)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: baseline estavel\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: W_base = 12 us\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: W_mec = 38/9 us\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ganho = 54/19\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: W monotonico em rho para rho em [0,1)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: W >= s sempre que estavel\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0115:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "83347665f007594cd0368501296bf19fc9002dc33b1dab96255c01ad5e08d4c4",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

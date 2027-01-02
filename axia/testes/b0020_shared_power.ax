@@ -1,0 +1,44 @@
+// B-0020 — Orçamento Térmico e de Potência Compartilhado CPU-iGPU no Mesmo Die (Shared Package Power Wall)
+// CPU e iGPU no mesmo die dividem o TDP do pacote: se a soma das potências P_cpu+P_igpu excede P_tdp, 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let tdp = 65.0;
+    let cpu_p = 50.0;
+    let igpu_p = 25.0;
+    let cpu_axia = 30.0;
+    let p_soma = (cpu_p + igpu_p);
+    let margem = (tdp - (cpu_p + igpu_p));
+    let carga = ((cpu_p + igpu_p) / tdp);
+    let throttle = minf(1.0, (tdp / (cpu_p + igpu_p)));
+    let p_soma_axia = (cpu_axia + igpu_p);
+    let throttle_axia = minf(1.0, (tdp / (cpu_axia + igpu_p)));
+    afirmar(p_soma >= (7.4999925 * 10.0) && p_soma <= (7.5000075 * 10.0), "p_soma faixa");
+    afirmar(margem >= (-1.000001 * 10.0) && margem <= -9.99999, "margem faixa");
+    afirmar(carga >= 1.153845 && carga <= 1.15384731, "carga faixa");
+    afirmar(throttle >= ((8.666658 / 10.0)) && throttle <= ((8.66667533 / 10.0)), "throttle faixa");
+    afirmar(p_soma_axia >= (5.4999945 * 10.0) && p_soma_axia <= (5.5000055 * 10.0), "p_soma_axia faixa");
+    afirmar(throttle_axia >= ((9.99999 / 10.0)) && throttle_axia <= 1.000001, "throttle_axia faixa");
+    afirmar(((p_soma > 0.0)), "p_soma > 0.0");
+    afirmar(((carga > 1.0)), "carga > 1.0");
+    afirmar(((margem < 0.0)), "margem < 0.0");
+    afirmar(((throttle > 0.0)), "throttle > 0.0");
+    afirmar(((throttle < 1.0)), "throttle < 1.0");
+    afirmar(((p_soma_axia < tdp)), "p_soma_axia < tdp");
+    afirmar(((throttle_axia == 1.0)), "throttle_axia == 1.0");
+    imprimir("BITS", bits_f64(p_soma), bits_f64(margem), bits_f64(carga), bits_f64(throttle), bits_f64(p_soma_axia), bits_f64(throttle_axia));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,1 @@
+Axia: atlas MSDF menor que cache SDF

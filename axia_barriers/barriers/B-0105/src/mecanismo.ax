@@ -1,0 +1,68 @@
+// B-0105 mecanismo: clamp do lado projetado do billboard a 128 px.
+// Sem clamp, F(d) = N*3*r^2*H^2/d^2 explode como 1/d^2 ao aproximar a camera.
+// Com clamp, F(d) <= N*128^2 = 32.768.000 < R/60, para todo d > 0.
+
+fn raiz_f64(a: f64) -> f64 {
+    mut g = a / 2.0;
+    mut i = 0;
+    enquanto i < 50 {
+        g = 0.5 * (g + a / g);
+        i = i + 1;
+    }
+    retorne g;
+}
+
+fn se_limite(x: f64, limite: f64) -> f64 {
+    mut y = x;
+    se y > limite { y = limite; }
+    retorne y;
+}
+
+fn principais() -> Unit {
+    let h = 1080.0;
+    let n = 2000.0;
+    let r = 0.0625;
+    let taxa = 2000000000.0;
+    let lado_max = 128.0;
+    let sqrt3 = raiz_f64(3.0);
+    let orcamento = taxa / 60.0;
+
+    // Varredura de 400 distancias entre 0.02 m e 1.0 m: clamp nunca excede.
+    mut pior_frag = 0.0;
+    mut clamp_ativos = 0;
+    mut sem_clamp_colapsam = 0;
+    mut i = 0;
+    enquanto i < 400 {
+        let d = 0.02 + f64(i) * (0.98 / 399.0);
+        let lado = r * h * sqrt3 / d;
+        let lado_efetivo = se_limite(lado, lado_max);
+        let frag_c = n * lado_efetivo * lado_efetivo;
+        let frag_b = n * lado * lado;
+        se frag_c > pior_frag { pior_frag = frag_c; }
+        se lado > lado_max { clamp_ativos = clamp_ativos + 1; }
+        se frag_b > orcamento { sem_clamp_colapsam = sem_clamp_colapsam + 1; }
+        i = i + 1;
+    }
+    afirmar(pior_frag == 32768000.0, "pior caso limitado = 32.768.000 fragmentos");
+    afirmar(pior_frag < orcamento, "pior caso cabe no orcamento de 60 fps");
+    afirmar(clamp_ativos > 0, "clamp atua nas distancias proximas");
+    afirmar(sem_clamp_colapsam > 0, "baseline colapsa em parte da varredura");
+
+    // Caso exato d=0.5 m: ganho 3.33709716796875 e tempo 16.384 ms.
+    let d = 0.5;
+    let lado = r * h * sqrt3 / d;
+    let lado_ef = se_limite(lado, lado_max);
+    let frag_b = n * lado * lado;
+    let frag_c = n * lado_ef * lado_ef;
+    let tempo_c = frag_c / taxa;
+    let fps_c = 1.0 / tempo_c;
+    let ganho = frag_b / frag_c;
+    afirmar(lado > lado_max, "lado sem clamp em d=0.5 m > 128 px");
+    afirmar(lado_ef == lado_max, "lado efetivo = 128 px");
+    afirmar(tempo_c > 0.016383 && tempo_c < 0.016385, "tempo limitado ~16.384 ms");
+    afirmar(fps_c > 61.03 && fps_c < 61.04, "fps limitado ~61.035");
+    afirmar(ganho > 3.337 && ganho < 3.338, "ganho ~3.337097");
+
+    imprimir("MECANISMO", bits_f64(frag_c), bits_f64(tempo_c), bits_f64(fps_c), bits_f64(ganho), clamp_ativos, sem_clamp_colapsam);
+    imprimir("B0105-MECANISMO-OK");
+}

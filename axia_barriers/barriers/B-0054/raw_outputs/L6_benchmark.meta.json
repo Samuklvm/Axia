@@ -1,0 +1,40 @@
+{
+ "label": "B-0054:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.2233,
+ "started_at": "2027-01-02T03:48:20.166642+00:00",
+ "finished_at": "2027-01-02T03:48:22.389938+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75022336,
+ "min_system_available_bytes": 2021376000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: conclusao audio 4.4 -> 0.25 ms (17.6x), utilizacao 110% -> 6.25%, folga -0.4 -> +3.75 ms; DPC max 2.8 -> 0.7 ms; 3 nucleos a 1.3833 ms\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"conclusao_axia\": 4598175219545276416, \"conclusao_base\": 4616639978017495450, \"espera_base\": 4616358503040784794, \"gain\": 4625647177272236442, \"gpu_ms\": 4613487458278336102, \"maior_lote\": 4604480259023595110, \"util_axia\": 4589168020290535424, \"util_base\": 4607632778762754458}, \"axia_f64_rel_errors\": {\"conclusao_axia\": \"0.0\", \"conclusao_base\": \"8.0743493e-17\", \"espera_base\": \"8.5607559e-17\", \"gain\": \"8.0743493e-17\", \"gpu_ms\": \"6.3441316e-17\", \"maior_lote\": \"6.3441316e-17\", \"util_axia\": \"0.0\", \"util_base\": \"8.0743493e-17\"}, \"binary_sha256_mec\": \"6043a9777488537cab552cc18a66ef4879e6d7e3b93c6d3b1deded58fe1c59fa\", \"binary_sha256_test\": \"ab5a977d18730ffa56c182b8769c66fbafb003bdbe24fb477164f00dd0076324\", \"completion_gain\": \"17.6\", \"completion_ms\": \"0.25\", \"dpc_burst_reduction\": \"4x (2.8 -> 0.7 ms)\", \"max_dpc_ms\": \"0.7\", \"meets_deadline\": true, \"other_dpcs_per_core_ms\": \"1.38333333333333333333333333333\", \"slack_ms\": \"3.75\", \"utilization\": \"0.0625\", \"valid\": true}, \"baseline\": {\"completion_ms\": \"4.4\", \"meets_deadline\": false, \"slack_ms\": \"-0.4\", \"utilization\": \"1.1\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"audio period T=4.0 ms (192 samples @48 kHz), service 0.25 ms; baseline same-core DPCs GPU 2.8 + NVMe 0.6 + net 0.45 + USB 0.3 = 4.15 ms; Axia IRQ affinity/MSI-X on 3 cores + GPU burst split into 4 chunks of 0.7 ms\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0054:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "edd4ad64d559dacf3e5d88d70f2b5ea8dab689a674943dee55699070cf017294",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

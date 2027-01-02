@@ -1,8 +1,9 @@
-// B-0001 controle negativo: apagar o registro sem guardar o bit colide.
-// O compilador deve rejeitar este arquivo por causa de @reversivel(4).
+// B-0001 controle negativo: uma funcao constante anotada como @reversivel(4)
+// tenta colapsar os 4 estados em 1 ("eficiencia infinita" sem memoria).
+// O compilador deve rejeitar a compilacao por colisao.
 @reversivel(4)
-fn apagar_irreversivel(s: Inteiro) -> Inteiro {
-    retorne s % 2;
+fn colapsar_tudo(s: Inteiro) -> Inteiro {
+    retorne 0;
 }
 
 fn principais() -> Unit {

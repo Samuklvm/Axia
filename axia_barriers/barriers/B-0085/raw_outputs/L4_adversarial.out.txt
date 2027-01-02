@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_amdahl", "label": "1200 cenarios aleatorios: S(T) crescente, 1<=S(T)<=min(T,1/(1-p)), T_min formula confere com busca bruta", "passed": true, "seed": 20270085}, {"kind": "scenario_boundary", "label": "cena: 2040 SB, 40.8 ms serial (24.51 fps); T=3 -> 59.298 fps (<60), T=4 -> 72.088 fps (>=60), T_min=6732/2207", "passed": true}, {"kind": "overclaim_rejected", "label": "300 tentativas de S(T)>T ou S(T)>1/(1-p) rejeitadas", "passed": true}], "suite": "B-0085:L4_adversarial"}
+L4_PASS

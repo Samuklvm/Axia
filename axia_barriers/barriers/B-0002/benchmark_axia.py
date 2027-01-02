@@ -1,14 +1,15 @@
-#!/usr/bin/env python3
-"""B-0002 L6 — deterministic Type A benchmark: spontaneous (irreversible)
-heat transfer vs the reversible Axia/Carnot mechanism.
+﻿#!/usr/bin/env python3
+"""B-0002 L6 — deterministic Type A benchmark: naive all-on chip (ignoring the
+thermal flux ceiling) vs the dark-silicon budget + reversible mechanism.
 
 All metrics are exact, reproducible counters (no wall-clock, no load
 sensitivity):
-- entropy produced (J/K and kB) on the irreversible path vs zero on the
-  reversible Carnot path;
-- exergy destroyed vs work extracted;
-- microstate counts of the Einstein-solid model (35 vs 330) and entropy gain;
-- f64 bit patterns printed by the real Axia programs.
+- all-on power density 250 W/cm^2 vs cooling ceiling 150 W/cm^2;
+- all-on junction 423.15 K vs limit 373.15 K (50 K over);
+- integer core admission 60/100 active (40% dark silicon);
+- transient crossing t* = 0.5*ln(2.5) s;
+- exact f64 bit patterns printed by the real Axia programs, checked against
+  100-digit mpmath references.
 """
 
 from __future__ import annotations
@@ -29,10 +30,15 @@ import math_verifier as mv  # noqa: E402
 
 BARRIER_DIR = Path(__file__).resolve().parent
 REPO = Path(__file__).resolve().parents[3]
-KB = "1.380649e-23"
 
-EXPECTED_IRREV = "IRREVERSIVEL 600 300 4565328966262987599 4602678819172646912"
-EXPECTED_REV = "REVERSIVEL 600 300 4602678819172646912 0"
+EXPECTED_IRREV = (
+    "IRREVERSIVEL 4643000109586448384 4639481672377565184 "
+    "4646151749716305510 100"
+)
+EXPECTED_REV = (
+    "REVERSIVEL 4639481672377565184 4603579539098121011 "
+    "4600877379321698714 4601924833115168887 60"
+)
 
 
 def axia_binary() -> Path:
@@ -46,7 +52,7 @@ def axia_binary() -> Path:
 
 
 def bits_to_float(bits: int) -> float:
-    return struct.unpack("<d", struct.pack("<Q", bits))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & ((1 << 64) - 1)))[0]
 
 
 def main():
@@ -54,7 +60,7 @@ def main():
     axia = axia_binary()
     log_dir = BARRIER_DIR / "raw_outputs" / "axia_l6"
     log_dir.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix="axia_b0002_l6_"))
+    tmp = Path(tempfile.mkdtemp(prefix="axia_b0004_l6_"))
     repeats = 3
 
     def compile_run(src: Path, name: str):
@@ -98,7 +104,7 @@ def main():
             BARRIER_DIR / "src" / "reversivel.ax", "reversivel"
         )
         _, test_out, test_sha = compile_run(
-            REPO / "axia" / "testes" / "segunda_lei.ax", "segunda_lei"
+            REPO / "axia" / "testes" / "dark_silicon_b2.ax", "dark_silicon"
         )
 
         base_lines = base_out.splitlines()
@@ -108,98 +114,133 @@ def main():
         if ax_lines[0] != EXPECTED_REV or ax_lines[-1] != "B0002-REVERSIVEL-OK":
             raise mv.VerificationError(f"unexpected mechanism output: {ax_lines!r}")
         if test_out.splitlines()[-1] != "AXIA-OK":
-            raise mv.VerificationError(f"segunda_lei.ax did not print AXIA-OK: {test_out!r}")
+            raise mv.VerificationError(f"dark_silicon_b2.ax did not print AXIA-OK: {test_out!r}")
 
-        base_bits_ds = int(base_lines[0].split()[3])
-        base_bits_ex = int(base_lines[0].split()[4])
-        ax_bits_w = int(ax_lines[0].split()[3])
-        ax_bits_ds = int(ax_lines[0].split()[4])
+        base_tokens = base_lines[0].split()
+        ax_tokens = ax_lines[0].split()
+        bits_p_all = int(base_tokens[1])
+        bits_q_max = int(base_tokens[2])
+        bits_tj_all = int(base_tokens[3])
+        n_all = int(base_tokens[4])
+        bits_p_max = int(ax_tokens[1])
+        bits_f_ativa = int(ax_tokens[2])
+        bits_f_dark = int(ax_tokens[3])
+        bits_t_star = int(ax_tokens[4])
+        n_active = int(ax_tokens[5])
+        if not (n_all == 100 and n_active == 60 and bits_q_max == bits_p_max):
+            raise mv.VerificationError("counter mismatch between baseline and mechanism")
 
         with mv.mp.workdps(100):
-            kb = mv.mp.mpf(KB)
-            ds_exact = mv.mp.mpf(1) / 300 - mv.mp.mpf(1) / 600
-            ex_exact = mv.mp.mpf(300) * ds_exact
-            w_exact = mv.mp.mpf(1) - mv.mp.mpf(300) / 600
-            ds_axia = mv.mp.mpf(bits_to_float(base_bits_ds))
-            ex_axia = mv.mp.mpf(bits_to_float(base_bits_ex))
-            w_axia = mv.mp.mpf(bits_to_float(ax_bits_w))
-            rel_ds = abs(ds_axia - ds_exact) / ds_exact
-            rel_ex = abs(ex_axia - ex_exact) / ex_exact
-            rel_w = abs(w_axia - w_exact) / w_exact
-            for label, rel in (
-                ("Delta S", rel_ds),
-                ("exergy", rel_ex),
-                ("Carnot W", rel_w),
-            ):
+            d_t = mv.mp.mpf("75")
+            r_area = mv.mp.mpf("0.5")
+            area = mv.mp.mpf("1")
+            p_core = mv.mp.mpf("2.5")
+            t_amb = mv.mp.mpf("298.15")
+            t_jmax = mv.mp.mpf("373.15")
+            q_max = d_t / r_area
+            p_max = q_max * area
+            p_all = mv.mp.mpf("100") * p_core
+            r_th = r_area / area
+            t_j_all = t_amb + p_all * r_th
+            f_ativa = p_max / p_all
+            f_dark = 1 - f_ativa
+            t_star = mv.mp.mpf("0.5") * mv.mp.log(mv.mp.mpf("2.5"))
+            tau = r_th * mv.mp.mpf("1")
+
+            checks = {
+                "p_all": (bits_p_all, p_all),
+                "q_max": (bits_q_max, q_max),
+                "t_j_all": (bits_tj_all, t_j_all),
+                "p_max": (bits_p_max, p_max),
+                "f_ativa": (bits_f_ativa, f_ativa),
+                "f_dark": (bits_f_dark, f_dark),
+                "t_star": (bits_t_star, t_star),
+            }
+            rel_errors = {}
+            for name, (bits, ref) in checks.items():
+                val = mv.mp.mpf(bits_to_float(bits))
+                rel = abs(val - ref) / abs(ref)
                 if rel > mv.mp.mpf("1e-15"):
-                    raise mv.VerificationError(f"Axia f64 {label} error {mv.mp.nstr(rel, 6)}")
-            ds_kb_units = ds_exact / kb
-            ds_solidos_kb = mv.mp.log(mv.mp.mpf(330) / mv.mp.mpf(35))
-            ds_solidos_jk = kb * ds_solidos_kb
-            two_level_sigma = kb * mv.mp.log(3)
+                    raise mv.VerificationError(
+                        f"Axia f64 {name} relative error {mv.mp.nstr(rel, 6)} > 1e-15"
+                    )
+                rel_errors[name] = mv.mp.nstr(rel, 6)
+
+            if not (p_all > p_max and t_j_all > t_jmax and 0 < f_dark < 1):
+                raise mv.VerificationError("thermal boundary checks failed")
+            # Transient: T(t_star) = T_jmax with all-on power.
+            t_at_star = t_amb + p_all * r_th * (1 - mv.mp.exp(-t_star / tau))
+            if abs(t_at_star - t_jmax) > mv.mp.mpf("1e-90"):
+                raise mv.VerificationError("transient T(t*) mismatch")
 
         table = {
             "classification": "A",
-            "scenario": "Q = 1 J transferred between Th = 600 K and Tc = 300 K",
+            "scenario": (
+                "A=1 cm^2, R_th_area=0.5 cm^2*K/W, T_amb=298.15 K, "
+                "T_jmax=373.15 K, P_core=2.5 W, N=100 cores, C_th=1 J/K"
+            ),
             "baseline": {
-                "name": "irreversivel (transferencia espontanea quente -> frio)",
-                "entropy_produced_J_per_K": mv.mp.nstr(ds_exact, 30),
-                "entropy_produced_kB": mv.mp.nstr(ds_kb_units, 20),
-                "exergy_destroyed_J": mv.mp.nstr(ex_exact, 30),
-                "work_extracted_J": "0",
-                "compiler_injectivity_proof": False,
-                "axia_f64_ds_bits": base_bits_ds,
-                "axia_f64_exergy_bits": base_bits_ex,
-                "axia_f64_rel_error_ds": mv.mp.nstr(rel_ds, 6),
-                "axia_f64_rel_error_exergy": mv.mp.nstr(rel_ex, 6),
+                "name": "tudo ligado (ignora o teto de fluxo termico)",
+                "active_cores": n_all,
+                "power_W": mv.mp.nstr(p_all, 30),
+                "power_density_W_per_cm2": mv.mp.nstr(p_all / area, 30),
+                "cooling_ceiling_W_per_cm2": mv.mp.nstr(q_max, 30),
+                "junction_K": mv.mp.nstr(t_j_all, 30),
+                "junction_limit_K": mv.mp.nstr(t_jmax, 30),
+                "junction_overshoot_K": mv.mp.nstr(t_j_all - t_jmax, 30),
+                "over_budget_W": mv.mp.nstr(p_all - p_max, 30),
+                "valid": False,
+                "dark_fraction_required": mv.mp.nstr(f_dark, 30),
+                "axia_f64_bits_power": bits_p_all,
+                "axia_f64_bits_q_max": bits_q_max,
+                "axia_f64_bits_junction": bits_tj_all,
+                "axia_f64_rel_error_power": rel_errors["p_all"],
+                "axia_f64_rel_error_junction": rel_errors["t_j_all"],
                 "binary_sha256": base_sha,
             },
             "axia": {
-                "name": "reversivel (Carnot + @reversivel(4))",
-                "entropy_produced_J_per_K": "0",
-                "entropy_produced_kB": "0",
-                "exergy_destroyed_J": "0",
-                "work_extracted_J": mv.mp.nstr(w_exact, 30),
+                "name": "orcamento termico dark silicon + computacao reversivel (@reversivel(4))",
+                "active_cores": n_active,
+                "dark_cores": n_all - n_active,
+                "active_fraction": mv.mp.nstr(f_ativa, 30),
+                "dark_fraction": mv.mp.nstr(f_dark, 30),
+                "power_W": mv.mp.nstr(n_active * p_core, 30),
+                "cooling_ceiling_W_per_cm2": mv.mp.nstr(q_max, 30),
+                "junction_K": mv.mp.nstr(t_amb + n_active * p_core * r_th, 30),
+                "junction_limit_K": mv.mp.nstr(t_jmax, 30),
+                "transient_crossing_all_on_s": mv.mp.nstr(t_star, 30),
+                "valid": True,
                 "compiler_injectivity_proof": True,
-                "axia_f64_work_bits": ax_bits_w,
-                "axia_f64_ds_bits": ax_bits_ds,
-                "axia_f64_rel_error_work": mv.mp.nstr(rel_w, 6),
+                "axia_f64_bits_p_max": bits_p_max,
+                "axia_f64_bits_active_fraction": bits_f_ativa,
+                "axia_f64_bits_dark_fraction": bits_f_dark,
+                "axia_f64_bits_t_star": bits_t_star,
+                "axia_f64_rel_error_p_max": rel_errors["p_max"],
+                "axia_f64_rel_error_f_dark": rel_errors["f_dark"],
+                "axia_f64_rel_error_t_star": rel_errors["t_star"],
                 "binary_sha256": ax_sha,
-            },
-            "einstein_solids": {
-                "oscillators_each": 4,
-                "total_quanta": 4,
-                "microstates_initial": 35,
-                "microstates_final": 330,
-                "delta_S_kB_units": mv.mp.nstr(ds_solidos_kb, 30),
-                "delta_S_J_per_K": mv.mp.nstr(ds_solidos_jk, 30),
-            },
-            "two_level_thermalization": {
-                "temperature_K": 300,
-                "gap": "kB*T*ln 2",
-                "sigma_entropy_produced_J_per_K": mv.mp.nstr(two_level_sigma, 30),
             },
             "deterministic_repeats": repeats,
             "base_sha256": base_sha,
             "axia_sha256": ax_sha,
-            "segunda_lei_test_sha256": test_sha,
+            "dark_silicon_test_sha256": test_sha,
         }
         log.add(
             {
                 "kind": "benchmark_table",
-                "label": "irreversible baseline vs reversible Axia/Carnot mechanism",
+                "label": "all-on naive chip vs dark-silicon thermal budget/reversible mechanism",
                 "table": table,
                 "passed": True,
             }
         )
 
-        # Cross-checks on the deterministic counters.
         log.add(
             mv.dual_numeric(
-                "entropy produced difference: irreversible - reversible = 1/600 J/K",
-                lambda: (mv.mp.mpf(1) / 300 - mv.mp.mpf(1) / 600) - mv.mp.mpf(0),
-                lambda: mv.mp.mpf(1) / 600,
-                tol="1e-95",
+                "all-on minus junction limit (exact gap 50 K)",
+                lambda: (mv.mp.mpf("298.15") + mv.mp.mpf("250") * mv.mp.mpf("0.5"))
+                - mv.mp.mpf("373.15"),
+                lambda: mv.mp.mpf("250") * mv.mp.mpf("0.5") - mv.mp.mpf("75"),
+                tol="1e-60",
             )
         )
         log.add(

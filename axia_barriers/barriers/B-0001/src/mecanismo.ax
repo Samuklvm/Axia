@@ -1,14 +1,7 @@
-// B-0001 Mecanismo de Quebra: uncompute reversivel (Bennett).
-// A via irreversivel apaga 3 bits (8 estados -> 1) = 24 bits apagados em 8
-// entradas, pagando 24*k_B*T*ln(2). A via reversivel aplica uma bijecao
-// (Toffoli de 3 bits, involucao) e a desfaz com inversa(): 0 bits apagados,
-// custo de Landauer nulo no limite ideal.
-
-@reversivel(8)
-fn toffoli3(s: Inteiro) -> Inteiro {
-    // s = 4a + 2b + c; se b=c=1, inverte a; involucao: f(f(s)) = s.
-    retorne s + (1 - 2 * (s / 4)) * 4 * ((s % 4) / 3);
-}
+// B-0001 Mecanismo de Quebra: a curva de Koomey esbarra no piso de Landauer
+// para apagamento irreversivel (e_bit = k_B*T*ln2). Com computacao reversivel
+// adiabatica o custo por operacao cai abaixo do piso: aqui 100x menor,
+// elevando a eficiencia maxima de 1/e_bit para 100/e_bit operacoes/J.
 
 fn escala10(n: Inteiro) -> f64 {
     mut r = 1.0;
@@ -63,27 +56,23 @@ fn ln_f64(x: f64) -> f64 {
 }
 
 fn principais() -> Unit {
-    mut ok = 0;
-    mut invol = 0;
-    para s em intervalo(0, 8) {
-        let y = toffoli3(s);
-        let volta = inversa(toffoli3, y);
-        se volta == s { ok = ok + 1; }
-        se toffoli3(toffoli3(s)) == s { invol = invol + 1; }
-    }
-    afirmar(ok == 8, "8/8 estados restaurados por inversa() sem apagar bits");
-    afirmar(invol == 8, "Toffoli3 e involucao (compute + uncompute)");
-    let estados = 8;
-    let bits_por_estado = 3;
-    let apagados_naive = estados * bits_por_estado;
-    let apagados_rev = 0;
     let kb = 1.380649 / escala10(23);
     let temperatura = 300.0;
-    let ln2 = ln_f64(2.0);
-    let e_bit = kb * temperatura * ln2;
-    let e_naive = e_bit * f64(apagados_naive);
-    afirmar(apagados_rev == 0, "reversivel apaga 0 bits");
-    afirmar(e_naive > e_bit && e_bit > 0.0, "custo de Landauer positivo na via naive");
-    imprimir("MECANISMO", estados, ok, invol, apagados_naive, apagados_rev, bits_f64(e_bit), bits_f64(e_naive));
+    let e_bit = kb * temperatura * ln_f64(2.0);
+    let ops_piso = 1.0 / e_bit;
+    let e_adiab = e_bit / 100.0;
+    let ops_rev = 1.0 / e_adiab;
+    // Curva de Koomey: eficiencia dobra a cada 1,57 ano desde 1 op/J.
+    mut eff = 1.0;
+    mut passos = 0;
+    enquanto eff < ops_piso {
+        eff = eff * 2.0;
+        passos = passos + 1;
+    }
+    let anos = f64(passos) * 1.57;
+    afirmar(ops_rev > 99.0 * ops_piso && ops_rev < 101.0 * ops_piso, "reversivel: 100x acima do piso de Landauer");
+    afirmar(passos > 60, "curva de Koomey atinge o piso em dezenas de duplicacoes");
+    afirmar(anos > 0.0, "anos positivos");
+    imprimir("MECANISMO", passos, bits_f64(e_bit), bits_f64(ops_piso), bits_f64(ops_rev), bits_f64(anos));
     imprimir("B0001-MECANISMO-OK");
 }

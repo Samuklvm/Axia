@@ -1,0 +1,32 @@
+// B-0079 mecanismo: fusao de 96 kernels em 8 super-kernels de 12 ops.
+// Despachos caem de 96 para 8; tempo total de 38,4 ms para 16,4 ms.
+fn principais() -> Unit {
+    let n = 96;
+    let group = 12;
+    let per_dispatch = 0.00025;
+    let compute = 0.00015;
+    let fusions = n / group;
+    mut t_base = 0.0;
+    mut t_axia = 0.0;
+    mut disp_base = 0.0;
+    mut disp_axia = 0.0;
+    para k em intervalo(0, n) {
+        t_base = t_base + per_dispatch + compute;
+        disp_base = disp_base + per_dispatch;
+        se k % group == 0 {
+            t_axia = t_axia + per_dispatch;
+            disp_axia = disp_axia + per_dispatch;
+        }
+        t_axia = t_axia + compute;
+    }
+    afirmar(fusions == 8, "8 super-kernels");
+    afirmar(t_base > 0.03839 && t_base < 0.03841, "38,4 ms baseline");
+    afirmar(t_axia > 0.01639 && t_axia < 0.01641, "16,4 ms fusionado");
+    afirmar(disp_base > 11.99 * disp_axia && disp_base < 12.01 * disp_axia, "12x menos despacho");
+    let speedup = t_base / t_axia;
+    afirmar(speedup > 2.341 && speedup < 2.342, "ganho 2,3415x");
+    let frac_axia = disp_axia / t_axia;
+    afirmar(frac_axia > 0.1219 && frac_axia < 0.1220, "overhead 12,2%");
+    imprimir("MECANISMO", bits_f64(t_base), bits_f64(t_axia), bits_f64(speedup), bits_f64(disp_base), bits_f64(disp_axia), bits_f64(frac_axia), fusions);
+    imprimir("B0079-MECANISMO-OK");
+}

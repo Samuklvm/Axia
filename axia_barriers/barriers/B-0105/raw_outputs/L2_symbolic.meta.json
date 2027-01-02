@@ -1,0 +1,40 @@
+{
+ "label": "B-0105:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6439,
+ "started_at": "2027-01-02T04:17:37.404238+00:00",
+ "finished_at": "2027-01-02T04:17:39.048089+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87670784,
+ "min_system_available_bytes": 1575624704,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 30, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"area(d) = 3 r^2 H^2 / d^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F(d) = 3 N r^2 H^2 / d^2 (lei do inverso do quadrado)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F(d)*d^2 constante\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"6*H**2*N*r**2/d**3\", \"kind\": \"sympy_positive\", \"label\": \"dF/dd = -2C/d^3 < 0: aproximar a camera aumenta fragmentos\", \"passed\": true}, {\"expression\": \"limit(3*N*r^2*H^2/d^2, d->0+) = oo\", \"kind\": \"analytic_step\", \"label\": \"lim d->0+ F(d) = +oo (colapso de fill-rate)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"C = 27.337.500 px*m^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F(0.5) = 109.350.000\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"orcamento = 100.000.000/3 fragmentos\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"228050000/3\", \"kind\": \"sympy_positive\", \"label\": \"F(0.5) > orcamento\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"F(1) = 27.337.500\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"17987500/3\", \"kind\": \"sympy_positive\", \"label\": \"F(1) < orcamento\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"d*^2 = 6561/8000 = 0.820125\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"d* = 81*sqrt(5)/200\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"11/10000\", \"kind\": \"sympy_positive\", \"label\": \"d* > 0.905\", \"passed\": true}, {\"expr\": \"711/1000000\", \"kind\": \"sympy_positive\", \"label\": \"d* < 0.906\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"F_clamp_max = 2000*128^2 = 32.768.000\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1696000/3\", \"kind\": \"sympy_positive\", \"label\": \"F_clamp_max < orcamento (margem 566.666,67)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"F_clamp*60 = 1.966.080.000 < R = 2e9\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tempo clamp = 16.384 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"53/187500\", \"kind\": \"sympy_ge_zero\", \"label\": \"16.384 ms <= 16.667 ms (60 fps)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"fps clamp = 61.03515625\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"d_c = 135*sqrt(3)/256\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"-81*sqrt(5)/200 + 135*sqrt(3)/256\", \"kind\": \"sympy_positive\", \"label\": \"d* < d_c (colapso antes do clamp engajar)\", \"passed\": true}, {\"expr\": \"-913/1000 + 135*sqrt(3)/256\", \"kind\": \"sympy_positive\", \"label\": \"d_c > 0.913\", \"passed\": true}, {\"expr\": \"457/500 - 135*sqrt(3)/256\", \"kind\": \"sympy_positive\", \"label\": \"d_c < 0.914\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"ganho(0.5) = 54675/16384 = 3.33709716796875\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overdraw(0.5) = 3375/64 = 52.734375\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho(0.25) = 4*ganho(0.5) = 13.348388671875\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: clamp 32.768M cabe em R/60; baseline 109.35M excede; d=1 cabe; 16.384ms < 1/60s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: F(d) positiva para todo d>0\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0105:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0e3300808a37690d9ecdf7d23f6bb8852e0add7ec1f0dcb71f806636505ecd0d",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

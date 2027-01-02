@@ -1,0 +1,39 @@
+// B-0648 — Limite de Aceitação em Decodificação Especulativa
+// Decodificacao especulativa com aceitacao p rende 1+p+p^2+p^3 tokens por verificacao; o rascunho Axia
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let p = 0.7;
+    let p_axia = 0.9;
+    let custo = 4.0;
+    let aceitos_base = (((1.0 + p) + (p * p)) + ((p * p) * p));
+    let aceitos_axia = (((1.0 + p_axia) + (p_axia * p_axia)) + ((p_axia * p_axia) * p_axia));
+    let rendimento_base = ((((1.0 + p) + (p * p)) + ((p * p) * p)) / custo);
+    let rendimento_axia = ((((1.0 + p_axia) + (p_axia * p_axia)) + ((p_axia * p_axia) * p_axia)) / custo);
+    let ganho = (((((1.0 + p_axia) + (p_axia * p_axia)) + ((p_axia * p_axia) * p_axia)) / custo) / ((((1.0 + p) + (p * p)) + ((p * p) * p)) / custo));
+    afirmar(aceitos_base >= 2.53299747 && aceitos_base <= 2.53300253, "aceitos_base faixa");
+    afirmar(aceitos_axia >= 3.43899656 && aceitos_axia <= 3.43900344, "aceitos_axia faixa");
+    afirmar(rendimento_base >= ((6.33249367 / 10.0)) && rendimento_base <= ((6.33250633 / 10.0)), "rendimento_base faixa");
+    afirmar(rendimento_axia >= ((8.5974914 / 10.0)) && rendimento_axia <= ((8.5975086 / 10.0)), "rendimento_axia faixa");
+    afirmar(ganho >= 1.35767728 && ganho <= 1.35768, "ganho faixa");
+    afirmar(((aceitos_base > 1.0)), "aceitos_base > 1.0");
+    afirmar(((aceitos_axia > aceitos_base)), "aceitos_axia > aceitos_base");
+    afirmar(((rendimento_base > 0.0)), "rendimento_base > 0.0");
+    afirmar(((rendimento_axia > rendimento_base)), "rendimento_axia > rendimento_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(aceitos_base), bits_f64(aceitos_axia), bits_f64(rendimento_base), bits_f64(rendimento_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,18 +1,18 @@
 {
  "label": "B-0001:L6:run:irreversivel:0",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0001_l6_ih76x7b9\\irreversivel.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0003_l6_tepsoxzk\\irreversivel.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0937,
- "started_at": "2027-01-02T00:15:47.856202+00:00",
- "finished_at": "2027-01-02T00:15:47.949947+00:00",
+ "elapsed_s": 0.0805,
+ "started_at": "2027-01-02T02:00:52.050358+00:00",
+ "finished_at": "2027-01-02T02:00:52.130879+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.run.0.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.run.0.err.txt",
- "max_child_rss_bytes": 2281472,
- "min_system_available_bytes": 1249476608,
+ "max_child_rss_bytes": 2260992,
+ "min_system_available_bytes": 3638333440,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -30,8 +30,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "IRREVERSIVEL 0 2 0 0 distintos 1\nIRREVERSIVEL-OK",
+ "stdout_tail": "IRREVERSIVEL 5044770863027585024 4914238432316911405 4737664858023475431 64\nB0001-IRREVERSIVEL-OK",
  "stderr_tail": "",
- "stdout_sha256": "fe26477da756fb72ef67f5386c48154d9cf716137a88f27c6441f1ed593b99ea",
+ "stdout_sha256": "6be09348506d7a6bddd3a9fe5d4b9d2a55354255269933146d990b6143d2bc07",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

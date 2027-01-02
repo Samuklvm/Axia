@@ -1,0 +1,40 @@
+{
+ "label": "B-0068:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0068\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0068",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.7746,
+ "started_at": "2027-01-02T03:59:20.235266+00:00",
+ "finished_at": "2027-01-02T03:59:23.009773+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0068\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0068\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78606336,
+ "min_system_available_bytes": 1864372224,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A deterministico: baseline vs mecanismo Axia, bits f64 conferidos contra mpmath 100 digs\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"estresse\": 4650511973027414016, \"folga\": 4653775323538653184, \"limite\": 4656722014701092864, \"ocupacao\": 4599565002242785280, \"pico\": 4649104598143860736, \"t2066\": 4656721662857371976, \"t2067\": 4656722102662023086}, \"axia_f64_rel_errors\": {\"estresse\": \"0.0\", \"folga\": \"0.0\", \"limite\": \"0.0\", \"ocupacao\": \"0.0\", \"pico\": \"0.0\", \"t2066\": \"3.5528525e-17\", \"t2067\": \"1.7763221e-17\"}, \"binary_sha256_mec\": \"afaeb27207b22beb6e66951c06ebacc517c7fb578a7ed92ab47bfb786d73e7fc\", \"binary_sha256_test\": \"dee8954dbc93fb7f3c2e71ed5233f307cb4298139d8f861c183453e5f8d2bc0b\", \"headroom_MiB\": 1378, \"kv_cap_MiB\": 96, \"kv_saturation_token\": 800, \"occupancy\": \"0.3271484375\", \"peak_MiB\": 670, \"runtime_MiB\": 64, \"stress_double_workspace_MiB\": 830, \"survives_4096\": true, \"weights_int4_MiB\": 350, \"workspace_MiB\": 160}, \"baseline\": {\"fixed_MiB\": 1800, \"footprint_t2066_MiB\": \"2047.92\", \"footprint_t2067_MiB\": \"2048.04\", \"killed_at_token\": 2067, \"kv_MiB_per_token\": 0.12, \"runtime_MiB\": 80, \"survives_4096\": false, \"weights_MiB\": 1400, \"workspace_MiB\": 320}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"Jetsam ceiling 2048 MiB, contexto 4096 tokens: baseline pesos fp16 1400 MiB + KV 0,12 MiB/token vs Axia int4 350 MiB + KV paginado cap 96 MiB\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario (teste e mecanismo)\", \"passed\": true}], \"suite\": \"B-0068:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d0c5d507ca67631cda44accb81e9d368fce20e10824ad87412a0d515007c9d6a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

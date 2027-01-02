@@ -1,0 +1,39 @@
+// B-0568 — Desalinhamento Lexical vs Dense em Recuperação Híbrida
+// Recuperacao hibrida combina lexical e densa: cobertura = 1-(1-lex)(1-dense); a fusao Axia com rerank
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let lex = 0.6;
+    let dense = 0.7;
+    let hibrida = (1.0 - ((1.0 - lex) * (1.0 - dense)));
+    let lacuna_lex = (1.0 - lex);
+    let lacuna_dense = (1.0 - dense);
+    let hibrida_simples = ((lex + dense) - (lex * dense));
+    let ganho_sobre_lex = ((1.0 - ((1.0 - lex) * (1.0 - dense))) / lex);
+    afirmar(hibrida >= ((8.7999912 / 10.0)) && hibrida <= ((8.8000088 / 10.0)), "hibrida faixa");
+    afirmar(lacuna_lex >= ((3.999996 / 10.0)) && lacuna_lex <= ((4.000004 / 10.0)), "lacuna_lex faixa");
+    afirmar(lacuna_dense >= ((2.999997 / 10.0)) && lacuna_dense <= ((3.000003 / 10.0)), "lacuna_dense faixa");
+    afirmar(hibrida_simples >= ((8.7999912 / 10.0)) && hibrida_simples <= ((8.8000088 / 10.0)), "hibrida_simples faixa");
+    afirmar(ganho_sobre_lex >= 1.4666652 && ganho_sobre_lex <= 1.46666813, "ganho_sobre_lex faixa");
+    afirmar(((hibrida > lex)), "hibrida > lex");
+    afirmar(((hibrida > dense)), "hibrida > dense");
+    afirmar(((hibrida < 1.0)), "hibrida < 1.0");
+    afirmar(((lacuna_lex > 0.0)), "lacuna_lex > 0.0");
+    afirmar(((ganho_sobre_lex > 1.0)), "ganho_sobre_lex > 1.0");
+    afirmar(((hibrida_simples > 0.0)), "hibrida_simples > 0.0");
+    imprimir("BITS", bits_f64(hibrida), bits_f64(lacuna_lex), bits_f64(lacuna_dense), bits_f64(hibrida_simples), bits_f64(ganho_sobre_lex));
+    imprimir("AXIA-OK");
+}

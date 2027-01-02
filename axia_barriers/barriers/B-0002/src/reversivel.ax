@@ -1,26 +1,86 @@
-// B-0002 mecanismo Axia: caminho reversivel de Carnot entre 600 K e 300 K.
-// Qh = 1 J do reservatorio quente; W = Qh*(1 - Tc/Th) = 0.5 J;
-// Qc = Qh - W = 0.5 J ao reservatorio frio. Delta S universo = Qc/Tc - Qh/Th = 0.
-// O mapa @reversivel(4) (x,m) -> (m, x xor m) preserva os 4 estados: entropia
-// conjunta constante, sem producao irreversivel.
+// B-0002 mecanismo Axia: orcamento termico respeitado (dark silicon) e
+// computacao reversivel @reversivel(4) sem apagamento irreversivel.
+// 150 W/cm2 de teto -> 60 nucleos ativos de 100 (40% escuro);
+// T_j(60)=373.15 K exatamente no limite; com tudo ligado o transiente
+// (C_th=1 J/K, tau=R_th*C_th=0.5 s) atinge o limite em t*=0.5*ln(2.5) s.
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
 @reversivel(4)
-fn apagar_reversivel(s: Inteiro) -> Inteiro {
+fn alternar_escuro(s: Inteiro) -> Inteiro {
     retorne 2 * (s % 2) + (s / 2 + s % 2) % 2;
 }
 
 fn principais() -> Unit {
-    let th = 600.0;
-    let tc = 300.0;
-    let qh = 1.0;
-    let w = qh * (1.0 - tc / th);
-    let qc = qh - w;
-    let ds = qc / tc - qh / th;
-    afirmar(w == 0.5 && qc == 0.5 && ds == 0.0, "Carnot sem producao");
-    // Eficiencia real nao pode superar 1 - Tc/Th.
-    afirmar(w / qh <= 1.0 - tc / th, "limite de Carnot");
-    para s em intervalo(0, 4) {
-        afirmar(inversa(apagar_reversivel, apagar_reversivel(s)) == s, "bijecao");
+    let area = 1.0;
+    let r_th_area = 0.5;
+    let t_amb = 298.15;
+    let t_jmax = 373.15;
+    let p_core = 2.5;
+    let n_total = 100;
+
+    let q_max = (t_jmax - t_amb) / r_th_area;
+    let p_max = q_max * area;
+    let p_all = f64(n_total) * p_core;
+    let f_ativa = p_max / p_all;
+    let f_escura = 1.0 - f_ativa;
+    afirmar(f_ativa > 0.0 && f_ativa < 1.0, "fracao ativa valida");
+    afirmar(f_escura > 0.0 && f_escura < 1.0, "fracao escura valida");
+
+    // Admissao inteira: maior n com n*P_core <= P_max.
+    mut n_max = 0;
+    enquanto f64(n_max + 1) * p_core <= p_max {
+        n_max = n_max + 1;
     }
-    imprimir("REVERSIVEL", 600, 300, bits_f64(w), bits_f64(ds));
+    afirmar(n_max == 60, "60 nucleos ativos");
+
+    // Tempo transiente ate o limite com tudo ligado: tau*ln(2.5).
+    let tau = r_th_area * 1.0;
+    let t_star = tau * ln_f64(2.5);
+    afirmar(t_star > 0.0 && t_star < 1.0, "cruzamento transiente");
+
+    para s em intervalo(0, 4) {
+        afirmar(inversa(alternar_escuro, alternar_escuro(s)) == s, "bijecao");
+    }
+    imprimir("REVERSIVEL", bits_f64(p_max), bits_f64(f_ativa), bits_f64(f_escura), bits_f64(t_star), n_max);
     imprimir("B0002-REVERSIVEL-OK");
 }

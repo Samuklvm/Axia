@@ -1,0 +1,59 @@
+// B-0077 (Imposto de Emulacao Soft-Float e Divisao Sem Unidade Dedicada):
+// MCU sem FPU/divisor: soft-float custa 40 ciclos (mul) + 120 (div) + 5 de
+// laco/uso = 165 ciclos por amostra. N=10.000 amostras: 1.650.000 ciclos.
+// Mecanismo Axia: ponto fixo inteiro com recriproco magico para dividir por 7:
+// M = floor(2^35/7)+1 = 4.908.534.053, piso(x*M/2^35) == piso(x/7) exato para
+// todo x em [0, 9999]. Custo: mul 3 + deslocamento 1 + add 1 + laco 4 = 9
+// ciclos/amostra => 90.000 ciclos, ganho 18,333x, zero soft-float.
+
+fn principais() -> Unit {
+    let n = 10000;
+    let soft_mul = 40;
+    let soft_div = 120;
+    let loop_cost = 5;
+    let int_mul = 3;
+    let int_shift = 1;
+    let int_add = 1;
+    let int_loop = 4;
+    let magic = 4908534053;
+    let pot35 = 34359738368;
+
+    // Verifica a identidade exata do recriproco magico no dominio de amostras.
+    mut x = 0;
+    mut ok = 0;
+    enquanto x < n {
+        let q_magic = (x * magic) / pot35;
+        let q_exato = x / 7;
+        afirmar(q_magic == q_exato, "divisao por 7 exata via multiplica e desloca");
+        ok = ok + 1;
+        x = x + 1;
+    }
+    afirmar(ok == n, "10000 amostras verificadas");
+
+    // Contagem de ciclos por laco (agregado por bloco de 100 amostras).
+    mut cycles_base = 0;
+    mut cycles_axia = 0;
+    let custo_base = soft_mul + soft_div + loop_cost;
+    let custo_axia = int_mul + int_shift + int_add + int_loop;
+    para bloco em intervalo(0, n / 100) {
+        cycles_base = cycles_base + 100 * custo_base;
+        cycles_axia = cycles_axia + 100 * custo_axia;
+    }
+    afirmar(custo_base == 165, "165 ciclos/amostra soft-float");
+    afirmar(custo_axia == 9, "9 ciclos/amostra em ponto fixo");
+    afirmar(cycles_base == 1650000, "1.650.000 ciclos baseline");
+    afirmar(cycles_axia == 90000, "90.000 ciclos mecanismo");
+
+    let speedup = f64(cycles_base) / f64(cycles_axia);
+    let saved = f64(cycles_base - cycles_axia);
+    let cycles_per_sample_base = f64(cycles_base) / f64(n);
+    let cycles_per_sample_axia = f64(cycles_axia) / f64(n);
+    let soft_div_share = 120.0 / 165.0;
+    afirmar(speedup > 18.33 && speedup < 18.34, "ganho 18,333x");
+    afirmar(saved == 1560000.0, "1.560.000 ciclos economizados");
+    afirmar(cycles_per_sample_base == 165.0 && cycles_per_sample_axia == 9.0, "ciclos por amostra");
+
+    imprimir("BITS", bits_f64(f64(cycles_base)), bits_f64(f64(cycles_axia)), bits_f64(speedup), bits_f64(saved), bits_f64(cycles_per_sample_base), bits_f64(cycles_per_sample_axia), bits_f64(soft_div_share));
+    imprimir("SOFTFLOAT", n, custo_base, custo_axia, magic, ok);
+    imprimir("AXIA-OK");
+}

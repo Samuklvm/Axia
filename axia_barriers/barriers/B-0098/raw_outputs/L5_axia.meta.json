@@ -1,0 +1,40 @@
+{
+ "label": "B-0098:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.8541,
+ "started_at": "2027-01-02T04:13:57.618208+00:00",
+ "finished_at": "2027-01-02T04:13:59.472263+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 74743808,
+ "min_system_available_bytes": 1637412864,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"6a55decf00415ab2fb61f9b6455f137f62abf0811ff24e2bb17c7a1bbbfc36a8\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/b0098_heap_lock.ax compilou e retornou AXIA-OK com bits fixos\", \"passed\": true, \"source\": \"axia/testes/b0098_heap_lock.ax\", \"source_sha256\": \"003b1107a7b34ee2ad40c231672facc2a6d2c2e2001570376138072d0b7e10ca\", \"stdout_lines\": [\"BITS 4586069543746904523 4627558461016535140 4578647611560997946 4599383502372131915 4562715677519212079 4651207664020988648 4630442487330016163 4622842662958828451\", \"AXIA-OK\"]}, {\"binary_sha256\": \"4455e4d4fec2e84463ebf97132b7d8f40ef61a46afe9e8cd96af53794b86db9e\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax: 8 threads x 1000 alocacoes, 8000 secoes criticas vs 2000 ns de arena (400x)\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0098/src/mecanismo.ax\", \"source_sha256\": \"8df007f4e6e8bff12f58fc934013657d382b75097124bba35280b58dfdb5b4a4\", \"stdout_lines\": [\"MECANISMO 8000 100 2 4695119159766286336 4656510908468559872 4645744490609377280\", \"B0098-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"asserção impossível de lock mais rápido é rejeitada\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0098:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0b61e31d2c4104fa91348ea78568e9b6f3aa305dc70adf0eb2f8ff858a77e48a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

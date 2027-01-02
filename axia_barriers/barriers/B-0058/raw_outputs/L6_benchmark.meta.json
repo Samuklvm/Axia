@@ -1,0 +1,40 @@
+{
+ "label": "B-0058:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.2995,
+ "started_at": "2027-01-02T03:52:07.766064+00:00",
+ "finished_at": "2027-01-02T03:52:10.065550+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74915840,
+ "min_system_available_bytes": 1275019264,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: spill 534.77 MB (21.39 ms, estoura 16.67 ms) -> 8.29 MB + setup (0.413 ms), zero spill\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"b_max\": 4638707616191610880, \"dram\": 4737751623621672960, \"gain\": 4634237376561480165, \"overflow\": 4683743612465315840, \"spill\": 4733248023994302464, \"t_dram_fit\": 4554755810606000020, \"t_fit_total\": 4556261064922414720, \"t_spill\": 4581822743088458545}, \"axia_f64_rel_errors\": {\"b_max\": \"0.0\", \"dram\": \"0.0\", \"gain\": \"9.959353603e-17\", \"overflow\": \"0.0\", \"spill\": \"0.0\", \"t_dram_fit\": \"3.218039207e-17\", \"t_fit_total\": \"5.129990118e-17\", \"t_spill\": \"3.389794299e-17\"}, \"b_max_bytes_px\": 128, \"binary_sha256_mec\": \"af295635f74e9b23dd128c6b2e07180b5e940ac31ae5c2805bda9993f6405a58\", \"binary_sha256_test\": \"2af280b6e1bad8fdba8540a0dbf4c264b5bc80f3ba3a51b3361c08772d77c26b\", \"bytes_per_pixel_per_pass\": 128, \"dram_bytes_frame\": 8294400, \"gain_dram\": \"64.47x\", \"passes\": 2, \"setup_tiles\": 4080, \"spill_bytes_frame\": 0, \"time_ms\": \"0.413376\", \"within_budget\": true}, \"baseline\": {\"bytes_per_pixel\": 256, \"dram_bytes_frame\": 534773760, \"overflow_per_tile\": 131072, \"passes\": 1, \"spill_bytes_frame\": 267386880, \"time_ms\": \"21.3909504\", \"within_budget\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"1920x1080, tiles 32x32 (2040 tiles), SRAM 128 KiB/tile, b=256 B/px, DRAM 25 GB/s, 60 Hz\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0058:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0e4bd473c676c1754161ec86ea28703035926d4f9160d962a19e8a291494fb45",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

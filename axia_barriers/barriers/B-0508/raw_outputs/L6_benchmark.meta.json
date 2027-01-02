@@ -1,0 +1,40 @@
+{
+ "label": "B-0508:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0508\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0508",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.9149,
+ "started_at": "2027-01-02T04:25:58.544935+00:00",
+ "finished_at": "2027-01-02T04:26:00.459799+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0508\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0508\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 76746752,
+ "min_system_available_bytes": 1748692992,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"S=10000, t_mem=200, t_gen=6000: val 0.667; Axia weight decay /5 -> val 1.0 (ganho 1.5x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"003da2988a52d1c5da895feb99c041c90765fdfc8779d1aeedd8ca142f69ea82\", \"f64_bits\": {\"ganho\": 4609434218613702656, \"gap_passos\": 0, \"mem_frac\": 4607182418800017408, \"t_gen_axia\": 4652992471259676672, \"val_axia\": 4607182418800017408, \"val_base\": 4604180019048437077}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"gap_passos\": \"0.0\", \"mem_frac\": \"0.0\", \"t_gen_axia\": \"0.0\", \"val_axia\": \"0.0\", \"val_base\": \"0.0\"}, \"ganho\": \"1.5\", \"mecanismo\": \"weight decay acelera grokking 5x\", \"val_axia\": \"1.0\", \"valido\": true}, \"axia_values\": {\"ganho\": \"1.5\", \"gap_passos\": \"0.0\", \"mem_frac\": \"1.0\", \"t_gen_axia\": \"1200.0\", \"val_axia\": \"1.0\", \"val_base\": \"0.666666666666666629659232512495\"}, \"baseline\": {\"mem_frac\": \"1.0\", \"val_base\": \"0.667\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"1.5\", \"gap_passos\": \"0.0\", \"mem_frac\": \"1.0\", \"t_gen_axia\": \"1200.0\", \"val_axia\": \"1.0\", \"val_base\": \"0.6666666666666666296592325124947819858789\"}, \"scenario\": \"S=10000, t_mem=200, t_gen=6000: val 0.667; Axia weight decay /5 -> val 1.0 (ganho 1.5x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0508:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "2a361d31e8286e9df3d40f17229058b3d3c16ffc35273c325e0244e0fa9e58ed",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

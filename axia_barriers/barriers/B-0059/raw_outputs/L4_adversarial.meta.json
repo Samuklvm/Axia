@@ -1,0 +1,40 @@
+{
+ "label": "B-0059:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0059\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0059",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0572,
+ "started_at": "2027-01-02T03:52:03.697705+00:00",
+ "finished_at": "2027-01-02T03:52:05.754877+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0059\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0059\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61919232,
+ "min_system_available_bytes": 1172492288,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"fuzz_overdraw\", \"label\": \"1300 cenarios aleatorios: penhasco por R_eff, L_max, serie fechada e early-Z\", \"passed\": true, \"seed\": 20270459}, {\"kind\": \"boundary_cliff\", \"label\": \"51 fronteiras de L e alpha conferidas (L<=7 cabe, L>=8 estoura)\", \"passed\": true}, {\"kind\": \"alpha_half_bounds\", \"label\": \"alpha=0.5: shaded < 2 para L=8,16,32; trans = 2^-L\", \"passed\": true}], \"suite\": \"B-0059:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "691cf4bbb764986dd4d96d00577aacac768c023be88461ee4ec7813baff8ff2a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

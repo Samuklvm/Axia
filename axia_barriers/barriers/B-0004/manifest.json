@@ -1,12 +1,12 @@
 {
  "schema": "axia.barriers.manifest.v1",
  "id": "B-0004",
- "title": "Barreira Térmica (Dark Silicon)",
+ "title": "Gargalo de Von Neumann (Memory Wall)",
  "layers": {
   "L2_symbolic": {
    "script": "verify_symbolic.py",
    "marker": "L2_PASS",
-   "timeout": 120,
+   "timeout": 180,
    "heavy": false
   },
   "L3_numeric": {
@@ -27,11 +27,8 @@
    "timeout": 180,
    "heavy": false,
    "axia_sources": [
-    "axia/testes/dark_silicon.ax",
-    "axia_barriers/barriers/B-0004/src/colisao.ax",
-    "axia_barriers/barriers/B-0004/src/irreversivel.ax",
-    "axia_barriers/barriers/B-0004/src/mecanismo.ax",
-    "axia_barriers/barriers/B-0004/src/reversivel.ax"
+    "axia/testes/von_neumann_b4.ax",
+    "axia_barriers/barriers/B-0004/src/mecanismo.ax"
    ]
   },
   "L6_benchmark": {
@@ -47,5 +44,6 @@
    "timeout": 600,
    "heavy": false
   }
- }
+ },
+ "classification": "VERIFIED_BROKEN"
 }

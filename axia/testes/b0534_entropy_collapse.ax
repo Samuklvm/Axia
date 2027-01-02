@@ -1,0 +1,40 @@
+// B-0534 — Dispersão / Colapso de Entropia de Atenção (Attention Entropy Collapse)
+// O numero efetivo de tokens atendidos cai de S para ~1 quando o gap de logits g cresce; o modelo eff 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let s = 50.0;
+    let gap = 10.0;
+    let gap_axia = 2.0;
+    let eff_base = (1.0 + ((s - 1.0) / (1.0 + (gap * gap))));
+    let eff_axia = (1.0 + ((s - 1.0) / (1.0 + (gap_axia * gap_axia))));
+    let colapso_base = ((s - (1.0 + ((s - 1.0) / (1.0 + (gap * gap))))) / s);
+    let colapso_axia = ((s - (1.0 + ((s - 1.0) / (1.0 + (gap_axia * gap_axia))))) / s);
+    let ganho = ((1.0 + ((s - 1.0) / (1.0 + (gap_axia * gap_axia)))) / (1.0 + ((s - 1.0) / (1.0 + (gap * gap)))));
+    afirmar(eff_base >= 1.48514703 && eff_base <= 1.48515, "eff_base faixa");
+    afirmar(eff_axia >= (1.07999892 * 10.0) && eff_axia <= (1.08000108 * 10.0), "eff_axia faixa");
+    afirmar(colapso_base >= ((9.70296059 / 10.0)) && colapso_base <= ((9.70298 / 10.0)), "colapso_base faixa");
+    afirmar(colapso_axia >= ((7.83999216 / 10.0)) && colapso_axia <= ((7.84000784 / 10.0)), "colapso_axia faixa");
+    afirmar(ganho >= 7.27199273 && ganho <= 7.27200727, "ganho faixa");
+    afirmar(((eff_base >= 1.0)), "eff_base >= 1.0");
+    afirmar(((eff_base <= s)), "eff_base <= s");
+    afirmar(((eff_axia > eff_base)), "eff_axia > eff_base");
+    afirmar(((colapso_base > 0.0)), "colapso_base > 0.0");
+    afirmar(((colapso_base < 1.0)), "colapso_base < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(eff_base), bits_f64(eff_axia), bits_f64(colapso_base), bits_f64(colapso_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,41 @@
+// B-0670 — Quebra de Coerência em Cadeias Longas de Planejamento (Error Snowballing)
+// Erro por passo cresce com o indice do passo: deriva = p*H*(H+1)/2; o mecanismo Axia divide p por fat
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let p = 0.01;
+    let horizonte = 20.0;
+    let fator = 4.0;
+    let deriva_base = (((p * horizonte) * (horizonte + 1.0)) / 2.0);
+    let deriva_axia = (((p * horizonte) * (horizonte + 1.0)) / (2.0 * fator));
+    let normalizada_base = ((((p * horizonte) * (horizonte + 1.0)) / 2.0) / (1.0 + (((p * horizonte) * (horizonte + 1.0)) / 2.0)));
+    let normalizada_axia = ((((p * horizonte) * (horizonte + 1.0)) / (2.0 * fator)) / (1.0 + (((p * horizonte) * (horizonte + 1.0)) / (2.0 * fator))));
+    let ganho = (((((p * horizonte) * (horizonte + 1.0)) / 2.0) / (1.0 + (((p * horizonte) * (horizonte + 1.0)) / 2.0))) / ((((p * horizonte) * (horizonte + 1.0)) / (2.0 * fator)) / (1.0 + (((p * horizonte) * (horizonte + 1.0)) / (2.0 * fator)))));
+    afirmar(deriva_base >= 2.0999979 && deriva_base <= 2.1000021, "deriva_base faixa");
+    afirmar(deriva_axia >= ((5.24999475 / 10.0)) && deriva_axia <= ((5.25000525 / 10.0)), "deriva_axia faixa");
+    afirmar(normalizada_base >= ((6.77418677 / 10.0)) && normalizada_base <= ((6.77420032 / 10.0)), "normalizada_base faixa");
+    afirmar(normalizada_axia >= ((3.44261951 / 10.0)) && normalizada_axia <= ((3.44262639 / 10.0)), "normalizada_axia faixa");
+    afirmar(ganho >= 1.96773997 && ganho <= 1.9677439, "ganho faixa");
+    afirmar(((deriva_base > 0.0)), "deriva_base > 0.0");
+    afirmar(((deriva_axia > 0.0)), "deriva_axia > 0.0");
+    afirmar(((deriva_axia < deriva_base)), "deriva_axia < deriva_base");
+    afirmar(((normalizada_base > 0.0)), "normalizada_base > 0.0");
+    afirmar(((normalizada_base < 1.0)), "normalizada_base < 1.0");
+    afirmar(((normalizada_axia < normalizada_base)), "normalizada_axia < normalizada_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(deriva_base), bits_f64(deriva_axia), bits_f64(normalizada_base), bits_f64(normalizada_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

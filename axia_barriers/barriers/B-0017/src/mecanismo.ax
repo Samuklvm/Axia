@@ -1,0 +1,34 @@
+// B-0017 mecanismo: layout entrelacado em faixas de 256 B sobre 2 canais DDR4-3200.
+// 4096 linhas de 256 B => 2048 linhas por canal, 512 KiB por canal, 1 MiB total.
+// Banda sustentada dobra de 21.76 GB/s (single) para 43.52 GB/s (dual).
+
+fn bytes_canal(linhas: Inteiro, canal: Inteiro) -> Inteiro {
+    mut total = 0;
+    para i em intervalo(0, linhas) {
+        se i % 2 == canal {
+            total = total + 256;
+        }
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let linhas = 4096;
+    let c0 = bytes_canal(linhas, 0);
+    let c1 = bytes_canal(linhas, 1);
+    afirmar(c0 == 524288 && c1 == 524288, "faixas balanceadas nos dois canais");
+    afirmar(c0 + c1 == linhas * 256, "integridade do buffer");
+    let taxa = 3200000000.0;
+    let barramento = 8.0;
+    let eficiencia = 0.85;
+    let simples = taxa * barramento * eficiencia;
+    let duplo = 2.0 * taxa * barramento * eficiencia;
+    let trabalho = 16.0 * 1048576.0;
+    let t_simples = trabalho / simples;
+    let t_duplo = trabalho / duplo;
+    let ganho = t_simples / t_duplo;
+    afirmar(ganho == 2.0, "ganho 2x");
+    afirmar(duplo == 43520000000.0, "dual 43.52 GB/s");
+    imprimir("MECANISMO", bits_f64(simples), bits_f64(duplo), bits_f64(ganho));
+    imprimir("B0017-MECANISMO-OK");
+}

@@ -1,0 +1,88 @@
+// B-0001 (Limite de Koomey): a eficiencia energetica (operacoes por joule)
+// dobra a cada 1,57 ano, mas esbarra no limite de Landauer.
+// Cenario ilustrativo: E0 = 1e10 ops/J em t0; T = 300 K.
+// Limite de Landauer: no maximo 1/(kB*T*ln2) ops/J por apagamento irreversivel.
+// ln(x) por reducao m*2^e e serie de atanh com soma compensada (Kahan).
+
+fn ln2_axia() -> f64 {
+    let z = 1.0 / 3.0;
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne 2.0 * soma;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let z2 = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let t = termo / f64(k) - corr;
+        let nova = soma + t;
+        corr = (nova - soma) - t;
+        soma = nova;
+        termo = termo * z2;
+        k = k + 2;
+    }
+    retorne f64(e) * ln2_axia() + 2.0 * soma;
+}
+
+@reversivel(4)
+fn apagar_reversivel(s: Inteiro) -> Inteiro {
+    retorne 2 * (s % 2) + (s / 2 + s % 2) % 2;
+}
+
+fn principais() -> Unit {
+    let l2 = ln2_axia();
+    afirmar(bits_f64(l2) == 4604418534313441775, "ln2 f64");
+    let kb = f64_de_bits(4265103352588559484);
+    let e_land = kb * 300.0 * l2;
+    afirmar(bits_f64(e_land) == 4299562815902790697, "energia de Landauer 300K");
+    let cap = 1.0 / e_land;
+    afirmar(bits_f64(cap) == 4914238432316911405, "tetos ops/J 300K");
+
+    let e0 = 10000000000.0;
+    // Duplicacoes inteiras: primeiro n com E0*2^n >= cap.
+    mut e = e0;
+    mut n = 0;
+    enquanto e < cap && n < 200 {
+        e = e * 2.0;
+        n = n + 1;
+    }
+    afirmar(n == 36, "36 duplicacoes ate o teto");
+    afirmar(e >= cap && e / 2.0 < cap, "cruzamento entre n-1 e n");
+    afirmar(bits_f64(e) == 4918670073461211136, "E0*2^36 f64");
+
+    // Tempo continuo ate o teto: t* = 1,57 * ln(cap/E0)/ln2.
+    let t_cross = 1.57 * (ln_f64(cap) - ln_f64(e0)) / l2;
+    afirmar(t_cross > 0.0 && t_cross < 100.0, "teto alcancado antes de 100 anos");
+    afirmar(bits_f64(t_cross) == 4632934687723343880, "tempo de cruzamento f64");
+    // Mecanismo reversivel: 4 estados preservados (entropia nao cobrada).
+    para s em intervalo(0, 4) {
+        afirmar(inversa(apagar_reversivel, apagar_reversivel(s)) == s, "bijecao");
+    }
+    imprimir("AXIA-OK");
+}

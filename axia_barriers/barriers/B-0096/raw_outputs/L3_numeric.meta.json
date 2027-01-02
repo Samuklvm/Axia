@@ -1,0 +1,40 @@
+{
+ "label": "B-0096:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0096\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0096",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2352,
+ "started_at": "2027-01-02T04:13:53.406978+00:00",
+ "finished_at": "2027-01-02T04:13:54.642187+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0096\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0096\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61673472,
+ "min_system_available_bytes": 1675804672,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 10, \"records\": [{\"delta\": \"1.82877982605e-99\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"base_ms via ciclos/f*1000 vs racional\", \"method_a\": \"223.729546666666666666666666666666666666666666666666666666667\", \"method_b\": \"223.729546666666666666666666666666666666666666666666666666667\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"tree_cycles via (S/P-1)*b*c vs 16383*640\", \"method_a\": \"10485120.0\", \"method_b\": \"10485120.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"speedup direto vs fracao\", \"method_a\": \"2460.36891495601173020527859237536656891495601173020527859238\", \"method_b\": \"2460.36891495601173020527859237536656891495601173020527859238\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"amortizado 1000 cargas\", \"method_a\": \"703.403861593264379025567109050068446797622169652816111188989\", \"method_b\": \"703.403861593264379025567109050068446797622169652816111188989\", \"passed\": true, \"tol\": \"1e-80\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"speedup Fraction vs mpmath\", \"method_a\": \"2460.36891495601173020527859237536656891495601173020527859238\", \"method_b\": \"2460.36891495601173020527859237536656891495601173020527859238\", \"passed\": true, \"tol\": \"1e-90\"}, {\"hi\": \"223.7295466666666666666666666666666666667\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"base_ms em intervalo\", \"lo\": \"223.7295466666666666666666666666666666667\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"223.729546666666666666666666666666666666666666666666666666667\", \"tol\": \"1e-30\", \"width\": \"5.97409466675e-59\"}, {\"hi\": \"2460.368914956011730205278592375366568915\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"speedup em intervalo\", \"lo\": \"2460.368914956011730205278592375366568915\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"2460.36891495601173020527859237536656891495601173020527859238\", \"tol\": \"1e-30\", \"width\": \"3.18618382226e-58\"}, {\"hi\": \"272800.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"reload_cycles em intervalo\", \"lo\": \"272800.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"272800.0\", \"tol\": \"1e-30\", \"width\": \"0.0\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"amort_speedup\": \"6.3072194e-17\", \"base_cycles\": \"0.0\", \"base_ms\": \"1.1368876e-17\", \"cold_cycles\": \"0.0\", \"reload_cycles\": \"0.0\", \"speedup\": \"4.8456617e-17\", \"tree_cycles\": \"0.0\", \"worst_reload\": \"0.0\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"limite honesto worst_reload > base_cycles\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0096:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "25b5da7ed18cbbaadeb60bec575018e405692c73d878a07e2888e9e9e1256b74",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

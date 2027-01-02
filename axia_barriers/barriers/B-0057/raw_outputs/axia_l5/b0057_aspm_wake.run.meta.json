@@ -1,0 +1,37 @@
+{
+ "label": "B-0057:run:b0057_aspm_wake",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0057_jm1jkjg_\\b0057_aspm_wake.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.099,
+ "started_at": "2027-01-02T03:50:25.022990+00:00",
+ "finished_at": "2027-01-02T03:50:25.122052+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0057\\raw_outputs\\axia_l5\\b0057_aspm_wake.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0057\\raw_outputs\\axia_l5\\b0057_aspm_wake.run.err.txt",
+ "max_child_rss_bytes": 2240512,
+ "min_system_available_bytes": 1486934016,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4589462345009760611 4562773674082579822 4633619564150564355 4607040573142462432 4588450926194322725 4706705813299789824 4706710211346300928\nWAKE 1024 1 563 1024\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "dd939d903403098e052815c6478a80bcf74cd6b6e22d60ac8e6850dac2774d3a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

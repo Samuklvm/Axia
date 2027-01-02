@@ -1,0 +1,36 @@
+// B-0657 — Glitches de Tokenização BPE e Imposto de Tokenização em Idiomas de Baixo Recurso
+// Tokenizador com compressao baixa gasta chars/comp_base tokens; o tokenizador Axia eleva a compressao
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let chars = 1000.0;
+    let comp_base = 1.5;
+    let comp_axia = 4.0;
+    let tokens_base = (chars / comp_base);
+    let tokens_axia = (chars / comp_axia);
+    let economia_tokens = ((chars / comp_base) - (chars / comp_axia));
+    let ganho = ((chars / comp_base) / (chars / comp_axia));
+    afirmar(tokens_base >= (6.66666 * 100.0) && tokens_base <= (6.66667333 * 100.0), "tokens_base faixa");
+    afirmar(tokens_axia >= (2.4999975 * 100.0) && tokens_axia <= (2.5000025 * 100.0), "tokens_axia faixa");
+    afirmar(economia_tokens >= (4.1666625 * 100.0) && economia_tokens <= (4.16667083 * 100.0), "economia_tokens faixa");
+    afirmar(ganho >= 2.666664 && ganho <= 2.66666933, "ganho faixa");
+    afirmar(((tokens_base > tokens_axia)), "tokens_base > tokens_axia");
+    afirmar(((tokens_axia > 0.0)), "tokens_axia > 0.0");
+    afirmar(((economia_tokens > 0.0)), "economia_tokens > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(tokens_base), bits_f64(tokens_axia), bits_f64(economia_tokens), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

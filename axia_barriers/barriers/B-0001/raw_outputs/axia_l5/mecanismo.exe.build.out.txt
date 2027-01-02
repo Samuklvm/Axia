@@ -1,1 +1,1 @@
-OK windows-x64 8192 bytes
+OK windows-x64 7680 bytes

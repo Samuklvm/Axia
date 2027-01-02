@@ -1,0 +1,17 @@
+// B-0031 mecanismo: pesos int4 (32 GiB / 16 = 2 GiB) residentes em 8 GiB de
+// RAM; inferencia somente leitura, zero swap. Offload escreveria 1.440.000 GiB
+// por hora = 720.000x a instalacao unica de 2 GiB.
+fn principais() -> Unit {
+    let gib = 1073741824.0;
+    let modelo = 32.0 * gib;
+    let modelo_q = modelo / 16.0;
+    let ram = 8.0 * gib;
+    let escrita_hora = 400.0 * gib * 3600.0;
+    let razao = escrita_hora / modelo_q;
+    afirmar(modelo_q == 2.0 * gib, "int4 = 2 GiB");
+    afirmar(modelo_q <= ram, "cabe em RAM de 8 GiB");
+    afirmar(razao == 720000.0, "720.000x a instalacao por hora");
+    afirmar(bits_f64(razao) == 4694431964998926336, "razao f64 fixa");
+    imprimir("MECANISMO", bits_f64(modelo_q), bits_f64(escrita_hora), bits_f64(razao), 0);
+    imprimir("B0031-MECANISMO-OK");
+}

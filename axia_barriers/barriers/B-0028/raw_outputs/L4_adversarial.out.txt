@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["fma_gflops > 0.0", "tensor_gflops >= fma_gflops - 1e-9", "razao >= 1.0 - 1e-9", "util_fma > 0.0", "util_fma <= 1.0"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270028 + 3 fronteiras) contra 5 invariantes", "outputs_tested": ["fma_gflops", "tensor_gflops", "razao", "util_fma"], "passed": true, "seed": 20270028, "total_cases": 1103}], "suite": "B-0028:L4_adversarial"}
+L4_PASS

@@ -1,0 +1,40 @@
+{
+ "label": "B-0090:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.265,
+ "started_at": "2027-01-02T04:10:12.935251+00:00",
+ "finished_at": "2027-01-02T04:10:14.200252+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0090\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61714432,
+ "min_system_available_bytes": 1827840000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"cases\": 1200, \"kind\": \"fuzz_hydration\", \"label\": \"1200 cenarios aleatorios: chunks minimos, orcamento 60fps e ganho lazy\", \"passed\": true, \"seed\": 20270090}, {\"cases\": 300, \"kind\": \"sweep_chunks\", \"label\": \"K=1..300: 200/K cabe em 16,6667 ms sse K>=12\", \"passed\": true}, {\"cases\": 21, \"kind\": \"lazy_grid\", \"label\": \"f=0..100%: trabalho lazy em [80,200] ms e diferido >= 0\", \"passed\": true}], \"suite\": \"B-0090:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7be7ed63ad8aa315c2e8d6c33dab3a70ffe0746fdada53148412ec1e448bd433",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

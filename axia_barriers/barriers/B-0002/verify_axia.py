@@ -2,13 +2,14 @@
 """B-0002 L5 — real Axia implementation check.
 
 Compiles and runs real Axia sources with the native Axia compiler:
-1. axia/testes/segunda_lei.ax (registered in the CI core test list):
-   Einstein solids 35 -> 330 microstates, Boltzmann entropy via Kahan ln,
-   heat transfer 600 -> 300 K, Carnot limit, @reversivel(4) bijection.
-2. Negative control src/demonio.ax: a collapsing map (4 states -> 2 outputs)
-   annotated @reversivel(4) MUST be rejected at compile time with a collision.
-3. Baseline src/irreversivel.ax and mechanism src/reversivel.ax compile, run
-   and print the exact deterministic f64 bit counters.
+1. axia/testes/dark_silicon_b2.ax (registered in the CI core test list):
+   computes q_max, P_max, active/dark fractions, integer core admission,
+   transient crossing t* and checks exact f64 bit patterns plus @reversivel(4).
+2. Negative control src/colisao.ax: a constant (4 states -> 1) map annotated
+   @reversivel(4) MUST be rejected at compile time with a collision.
+3. Baseline src/irreversivel.ax (all-on naive, exceeding thermal limit) and
+   mechanism src/reversivel.ax (dark-silicon budget + reversible state)
+   compile, run and print exact deterministic f64 bit counters.
 """
 
 from __future__ import annotations
@@ -32,11 +33,11 @@ REPO = Path(__file__).resolve().parents[3]
 EXPECTED = {
     "irreversivel.ax": {
         "marker": "B0002-IRREVERSIVEL-OK",
-        "counter": "IRREVERSIVEL 600 300 4565328966262987599 4602678819172646912",
+        "counter": "IRREVERSIVEL 4643000109586448384 4639481672377565184 4646151749716305510 100",
     },
     "reversivel.ax": {
         "marker": "B0002-REVERSIVEL-OK",
-        "counter": "REVERSIVEL 600 300 4602678819172646912 0",
+        "counter": "REVERSIVEL 4639481672377565184 4603579539098121011 4600877379321698714 4601924833115168887 60",
     },
 }
 
@@ -67,7 +68,7 @@ def main():
     axia = axia_binary()
     log_dir = BARRIER_DIR / "raw_outputs" / "axia_l5"
     log_dir.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix="axia_b0002_"))
+    tmp = Path(tempfile.mkdtemp(prefix="axia_b0004_"))
     try:
         def build(src: Path, name: str):
             out = tmp / name
@@ -98,24 +99,32 @@ def main():
             err_text = (log_dir / f"{name}.run.err.txt").read_text("utf-8", "replace")
             return res, out_text, err_text
 
-        # 1) Real Axia test integrated in the core test list.
-        src_test = REPO / "axia" / "testes" / "segunda_lei.ax"
+        # 1) Real Axia test integrated in the CI test list.
+        src_test = REPO / "axia" / "testes" / "dark_silicon_b2.ax"
         test_text = src_test.read_text(encoding="utf-8")
         if "@reversivel(4)" not in test_text:
-            raise mv.VerificationError("segunda_lei.ax lost its @reversivel(4) annotation")
-        res, exe, out, err = build(src_test, "segunda_lei.exe")
+            raise mv.VerificationError("dark_silicon_b2.ax should reference @reversivel(4)")
+        for needle in (
+            "4639481672377565184",
+            "4603579539098121011",
+            "4600877379321698714",
+            "4601924833115168887",
+        ):
+            if needle not in test_text:
+                raise mv.VerificationError(f"dark_silicon_b2.ax lost pinned constant {needle}")
+        res, exe, out, err = build(src_test, "dark_silicon.exe")
         if res.exit_code != 0:
-            raise mv.VerificationError(f"segunda_lei.ax build failed: {out} {err}")
-        res2, out2, err2 = run_exe(exe, "segunda_lei.exe")
+            raise mv.VerificationError(f"dark_silicon_b2.ax build failed: {out} {err}")
+        res2, out2, err2 = run_exe(exe, "dark_silicon.exe")
         if res2.exit_code != 0 or out2.strip().splitlines()[-1:] != ["AXIA-OK"]:
             raise mv.VerificationError(
-                f"segunda_lei.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}"
+                f"dark_silicon_b2.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}"
             )
         log.add(
             {
                 "kind": "axia_positive",
-                "label": "axia/testes/segunda_lei.ax compiled and returned AXIA-OK",
-                "source": "axia/testes/segunda_lei.ax",
+                "label": "axia/testes/dark_silicon_b2.ax compiled and returned AXIA-OK",
+                "source": "axia/testes/dark_silicon_b2.ax",
                 "source_sha256": sha256_file(src_test),
                 "binary_sha256": sha256_file(exe),
                 "stdout_tail": out2.strip().splitlines()[-3:],
@@ -124,8 +133,8 @@ def main():
         )
 
         # 2) Negative control: collapsing map rejected by @reversivel(4).
-        src_bad = BARRIER_DIR / "src" / "demonio.ax"
-        res, exe_bad, out, err = build(src_bad, "demonio.exe")
+        src_bad = BARRIER_DIR / "src" / "colisao.ax"
+        res, exe_bad, out, err = build(src_bad, "colisao.exe")
         combined = out + err
         if res.exit_code == 0 or "colisao" not in combined.lower():
             raise mv.VerificationError(
@@ -134,8 +143,8 @@ def main():
         log.add(
             {
                 "kind": "axia_negative_control",
-                "label": "collapsing 4->2 'demon' rejected at compile time by @reversivel(4)",
-                "source": "axia_barriers/barriers/B-0002/src/demonio.ax",
+                "label": "constant 4->1 'colapsar_silicio' rejected at compile time by @reversivel(4)",
+                "source": "axia_barriers/barriers/B-0002/src/colisao.ax",
                 "source_sha256": sha256_file(src_bad),
                 "compiler_exit_code": res.exit_code,
                 "compiler_message": " ".join(combined.split())[:240],
@@ -190,11 +199,11 @@ def main():
         mech_lines = out2.strip().splitlines()
         if res2.exit_code != 0 or not mech_lines or mech_lines[-1] != "B0002-MECANISMO-OK":
             raise mv.VerificationError(f"mecanismo.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
-        if 'MECANISMO 8 8 1 8 3 3 0 3' not in mech_lines:
+        if 'MECANISMO 64 25 39 64 0' not in mech_lines:
             raise mv.VerificationError(f"mecanismo.ax missing expected counters: {mech_lines!r}")
         log.add({
             "kind": "mecanismo_quebra",
-            "label": 'bijecao preserva 3 bits de entropia; colapso 8->1 exporta 3 bits ao ambiente',
+            "label": 'chip reversivel/adiabatico: 64/64 nucleos ativos, 0 escuros (vs 25 ativos, 39 escuros)',
             "source": 'axia_barriers/barriers/B-0002/src/mecanismo.ax',
             "source_sha256": sha256_file(src_mech),
             "binary_sha256": sha256_file(exe_mech),

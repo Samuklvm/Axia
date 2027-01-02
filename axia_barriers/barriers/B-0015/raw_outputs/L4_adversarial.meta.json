@@ -1,0 +1,40 @@
+{
+ "label": "B-0015:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.4389,
+ "started_at": "2027-01-02T02:49:40.814654+00:00",
+ "finished_at": "2027-01-02T02:49:43.253500+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62935040,
+ "min_system_available_bytes": 511995904,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"kind\": \"fuzz_electrical\", \"label\": \"1200 configs eletricos: P=IT*PUE, I=P/V, piso N_max exato e equivalencia potencia/corrente\", \"passed\": true, \"seed\": 20270115}, {\"kind\": \"fuzz_thermal\", \"label\": \"1200 configs termicos + 600 fronteiras: Tj<=Tjmax iff P<=Pmax, com margem exata\", \"passed\": true, \"seed\": 20270116}, {\"kind\": \"fuzz_upgrade\", \"label\": \"1000 pares baseline->mecanismo: menos potencia, Tj menor, piso de servidores nao diminui, fracao poupada em [0,1)\", \"passed\": true, \"seed\": 20270117}, {\"kind\": \"boundaries\", \"label\": \"cena fixa: 240 W, 360.65/313.15 K, 21000/31500/5040/5292 W, 131.25/22.05 A, pisos 13/79, ganho 79/13, economia 26208 W (0.832), razao 125/3\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \">=4.000 casos adversariais com seed fixa\", \"passed\": true, \"seed\": 20270115}], \"suite\": \"B-0015:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7d24703949d995fc80a4d5f2676077106d01a539525caba75d4e1c6b575332c4",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0095:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0095\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0095",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.1117,
+ "started_at": "2027-01-02T04:12:05.062728+00:00",
+ "finished_at": "2027-01-02T04:12:07.174366+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0095\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0095\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74297344,
+ "min_system_available_bytes": 1865269248,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 8.000 ms -> 2.006,4 ms (3,987x); falhas 30.000 -> 32; bytes 3,44 GB -> 3,67 MB (937,5x)\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"base_ms\": 4665518107723300864, \"hit\": 4598175219545276416, \"load_base\": 4749505952678412288, \"load_pin\": 4705135710695325696, \"load_ratio\": 4651457553027301376, \"misses\": 4673975551164153856, \"pin_ms\": 4656539055966230938, \"speedup\": 4616160886956657152}, \"axia_f64_rel_errors\": {\"base_ms\": \"0.0\", \"hit\": \"0.0\", \"load_base\": \"0.0\", \"load_pin\": \"0.0\", \"load_ratio\": \"0.0\", \"misses\": \"0.0\", \"pin_ms\": \"4.532968e-17\", \"speedup\": \"9.094947e-17\"}, \"binary_sha256_mec\": \"35cb7f035eb7a356e77ab013c960110ce381aea64a15a38bd2fef8edf7c21f86\", \"binary_sha256_test\": \"7d9838fb0b434ef26d68b562a595e3f9ce42c9ed84cb525b2e97490b0214cfcd\", \"dict_bytes_read\": 3670016, \"extra_memory_mib\": \"2.625 (pinned 3.5 MiB vs cache 896 KiB)\", \"load_ratio\": \"937.5x\", \"misses\": 32, \"pinned_dicts\": 32, \"speedup\": \"2500/627 (3.9873x)\", \"time_ms\": \"2006.4\", \"valid\": true}, \"baseline\": {\"cache_entries\": 8, \"dict_bytes_read\": 3440640000, \"hit_rate\": \"0.25\", \"misses\": 30000, \"time_ms\": \"8000\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"N=40,000 blocks, K=32 dictionaries x 112 KiB, LRU cache C=8, cb=0.05 ms, cl=0.2 ms\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0095:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "73e0639e4c389eec9f6912947335bdabcff396ca4f7dbaf678438ffac36dabc3",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

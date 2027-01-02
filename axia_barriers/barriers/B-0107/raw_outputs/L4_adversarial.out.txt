@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1207, "kind": "fuzz_instancing", "label": "1207 casos adversariais (seed 20270511): runs por material, ordenacao por grupos, custo C(R), fronteira de orcamento e sequencia ciclica", "passed": true, "seed": 20270511}], "suite": "B-0107:L4_adversarial"}
+L4_PASS

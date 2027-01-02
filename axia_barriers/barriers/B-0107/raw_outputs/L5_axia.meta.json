@@ -1,0 +1,40 @@
+{
+ "label": "B-0107:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0107\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0107",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.8861,
+ "started_at": "2027-01-02T04:17:43.404671+00:00",
+ "finished_at": "2027-01-02T04:17:45.290787+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0107\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0107\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 77926400,
+ "min_system_available_bytes": 1710346240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"1f1149d2852464d48ceeb7f0ab1c88b4c097e1e024ca37d4f505950362f98b82\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/b0107_instancing_divergence.ax compilou e retornou AXIA-OK com bits e contagem de runs fixos\", \"passed\": true, \"source\": \"axia/testes/b0107_instancing_divergence.ax\", \"source_sha256\": \"8295d9e9d95995979c8fe686f16c0b7befc5e245ec1a8985a8311b644fe5d391\", \"stdout_lines\": [\"BITS 4633639659235935519 4597454643604897137 4643296117238587036 4643000109586448384 4625385249299242682 4661502500039249386 4607182418800017408 4643000109586448384 4625319728049329712\", \"INSTANCING 2000 8 2000 8 59990 230 8 250\", \"AXIA-OK\"]}, {\"binary_sha256\": \"72b61bac067bad29c847d2dfa26e2a9bb0cbdb66aed36581cab4376aab4ba85d\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax: counting sort real de 2000 instancias em 8 grupos reduz 2000 runs para 8 (59990 us -> 230 us)\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0107/src/mecanismo.ax\", \"source_sha256\": \"5f0bb98602773bd5419600d1ed2894e25c698b14f656d3bcb5e62f2f6050246b\", \"stdout_lines\": [\"BITS 4633639659235935519 4597454643604897137 4643296117238587036 4643000109586448384\", \"MECANISMO 2000 8 59990 230 2000\", \"B0107-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"afirmar que 59990 us cabe no orcamento de 16666 us e rejeitada\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0107:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "aa5be7db7742e7d26d7fd22979b343ca7799a13c6ada4c69be3774ce5a04c871",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

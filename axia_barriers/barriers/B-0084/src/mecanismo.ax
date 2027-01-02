@@ -1,0 +1,25 @@
+// B-0084 mecanismo: UASP com fila de 32 tags elimina a serializacao do BOT.
+fn principais() -> Unit {
+    let s = 4096.0;
+    let r = 400000000.0;
+    let t_turn = 0.000025;
+    let t_bot = (s + 44.0) / r + t_turn;
+    mut melhor_t = 1.0;
+    mut melhor_q = 0;
+    para qi em intervalo(1, 33) {
+        let t = (s + 48.0) / r + t_turn / f64(qi);
+        se t < melhor_t {
+            melhor_t = t;
+            melhor_q = qi;
+        }
+    }
+    let b_bot = s / t_bot;
+    let b_uasp = s / melhor_t;
+    let ganho = t_bot / melhor_t;
+    let ef_uasp = s / (melhor_t * r);
+    afirmar(melhor_q == 32, "Q=32");
+    afirmar(ganho > 3.17 && ganho < 3.18, "ganho ~3.1729x");
+    afirmar(ef_uasp > 0.919, "eficiencia >91.9%");
+    imprimir("MECANISMO", bits_f64(ganho), bits_f64(b_bot), bits_f64(b_uasp), bits_f64(ef_uasp), melhor_q);
+    imprimir("B0084-MECANISMO-OK");
+}

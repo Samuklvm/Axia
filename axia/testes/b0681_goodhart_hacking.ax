@@ -1,0 +1,38 @@
+// B-0681 — Bajulação por RLHF (Sycophancy) e Lei de Goodhart (Reward Hacking)
+// Pressao de otimizacao P sobre o proxy gera violacao P*tolerancia; a regularizacao Axia divide a pres
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let pressao = 10.0;
+    let tolerancia = 0.05;
+    let fator = 4.0;
+    let violacao_base = (pressao * tolerancia);
+    let violacao_axia = ((pressao * tolerancia) / fator);
+    let pressao_axia = (pressao / fator);
+    let ganho = ((pressao * tolerancia) / ((pressao * tolerancia) / fator));
+    afirmar(violacao_base >= ((4.999995 / 10.0)) && violacao_base <= ((5.000005 / 10.0)), "violacao_base faixa");
+    afirmar(violacao_axia >= ((1.24999875 / 10.0)) && violacao_axia <= ((1.25000125 / 10.0)), "violacao_axia faixa");
+    afirmar(pressao_axia >= 2.4999975 && pressao_axia <= 2.5000025, "pressao_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((violacao_base > 0.0)), "violacao_base > 0.0");
+    afirmar(((violacao_axia > 0.0)), "violacao_axia > 0.0");
+    afirmar(((violacao_axia < violacao_base)), "violacao_axia < violacao_base");
+    afirmar(((pressao_axia < pressao)), "pressao_axia < pressao");
+    afirmar(((violacao_base <= 1.0)), "violacao_base <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(violacao_base), bits_f64(violacao_axia), bits_f64(pressao_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

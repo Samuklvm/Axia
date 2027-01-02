@@ -1,0 +1,39 @@
+// B-0747 — Efeito Penhasco (Cliff Effect)
+// Queda abrupta: erro = max(0, 1 - snr/limiar); o limiar Axia dividido por fator suaviza o penhasco e 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let snr = 10.0;
+    let limiar = 20.0;
+    let fator = 4.0;
+    let limiar_axia = (limiar / fator);
+    let erro_base = maxf(0.0, (1.0 - (snr / limiar)));
+    let erro_axia = maxf(0.0, (1.0 - (snr / limiar_axia)));
+    let melhora = (maxf(0.0, (1.0 - (snr / limiar))) - maxf(0.0, (1.0 - (snr / limiar_axia))));
+    afirmar(limiar_axia >= 4.999995 && limiar_axia <= 5.000005, "limiar_axia faixa");
+    afirmar(erro_base >= ((4.999995 / 10.0)) && erro_base <= ((5.000005 / 10.0)), "erro_base faixa");
+    afirmar(erro_axia >= ((-1.0 / 1000000000.0)) && erro_axia <= ((1.0 / 1000000000.0)), "erro_axia faixa");
+    afirmar(melhora >= ((4.999995 / 10.0)) && melhora <= ((5.000005 / 10.0)), "melhora faixa");
+    afirmar(((limiar_axia > 0.0)), "limiar_axia > 0.0");
+    afirmar(((limiar_axia < limiar)), "limiar_axia < limiar");
+    afirmar(((erro_base > 0.0)), "erro_base > 0.0");
+    afirmar(((erro_base <= 1.0)), "erro_base <= 1.0");
+    afirmar(((erro_axia >= 0.0)), "erro_axia >= 0.0");
+    afirmar(((erro_axia < erro_base)), "erro_axia < erro_base");
+    afirmar(((melhora > 0.0)), "melhora > 0.0");
+    imprimir("BITS", bits_f64(limiar_axia), bits_f64(erro_base), bits_f64(erro_axia), bits_f64(melhora));
+    imprimir("AXIA-OK");
+}

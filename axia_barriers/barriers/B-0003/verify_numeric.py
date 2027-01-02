@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """B-0003 L3 — arbitrary-precision numeric verification (mpmath >= 100 dps,
-two independent paths, mpmath.iv interval enclosure) for Koomey's limit
-meeting the Landauer floor.
-
-Illustrative baseline E0 = 1e10 operations/joule; T = 300 K unless stated.
-Also compares the exact f64 bit patterns emitted by the real Axia programs.
+two independent paths, mpmath.iv interval enclosure) for Bremermann's limit
+scenes, Margolus-Levitin head-on rate, and exact check of the f64 bit
+patterns emitted by the real Axia programs.
 """
 
 from __future__ import annotations
@@ -18,248 +16,185 @@ sys.path.insert(0, str(TOOLS))
 
 from mpmath import mp  # noqa: E402
 
+mp.dps = 100
+
 import math_verifier as mv  # noqa: E402
 
-KB = "1.380649e-23"
-TAU = "1.57"
-E0_TEXT = "1e10"
 AXIA_BITS = {
-    "e_land_300": 4299562815902790697,
-    "cap_300": 4914238432316911405,
-    "t_cross": 4632934687723343880,
-    "e36": 4918670073461211136,
-    "e64": 5044770863027585024,
-    "ratio64": 4737664858023475431,
+    "c2": 4860497618172499798,
+    "rate1": 5356807149596556735,
+    "rate_g": 5311927892337581555,
+    "rate_e": 4907457837229291385,
+    "t_bit": 3856788998109702250,
+    "bits_per_joule": 5103310833452079263,
+    "rate_2kg": 5361310749223927231,
+    "attempt": 5369805687274470848,
+    "excess": 5368989338239419912,
+    "ratio": 4619986712477466128,
+    "ml": 5365814348851297727,
 }
+
+C = mp.mpf(299792458)
+H = mp.mpf("6.62607015e-34")
+ME = mp.mpf("9.1093837015e-31")
 
 
 def bits_to_float(bits: int) -> float:
     return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
-def ln_atanh(r):
-    # ln(r) = 2 atanh((r-1)/(r+1)); independent of mp.log.
-    return 2 * mp.atanh((r - 1) / (r + 1))
+def rate1_direct():
+    return C * C / H
+
+
+def rate1_inverse():
+    return 1 / (H / (C * C))
+
+
+def rate_g_direct():
+    return (mp.mpf(1) / 1000) * C * C / H
+
+
+def rate_g_divide():
+    return rate1_direct() / 1000
+
+
+def rate_e_direct():
+    return ME * C * C / H
+
+
+def rate_e_product():
+    return rate1_direct() * ME
+
+
+def t_bit_direct():
+    return H / (C * C)
+
+
+def t_bit_inverse():
+    return 1 / rate1_direct()
+
+
+def bpj_direct():
+    return 1 / H
+
+
+def bpj_ratio():
+    return rate1_direct() / (C * C)
+
+
+def ratio_direct():
+    return mp.mpf("1e51") / rate1_direct()
+
+
+def ratio_exact():
+    return mp.mpf(662607015 * 10**9) / mp.mpf(299792458) ** 2
+
+
+def ml_direct():
+    return 4 * C * C / H
+
+
+def ml_four():
+    return 4 * rate1_direct()
 
 
 def main():
     log = mv.EvidenceLog("B-0003:L3_numeric")
-    with mp.workdps(100):
-        kb = mp.mpf(KB)
-        ln2 = mp.log(2)
-        e0 = mp.mpf(E0_TEXT)
-        tau = mp.mpf(TAU)
-        e_land_300 = kb * 300 * ln2
-        cap_300 = 1 / e_land_300
-        ratio = cap_300 / e0
-        n_star = mp.log(ratio) / ln2
-        n_star_alt = ln_atanh(ratio) / (2 * mp.atanh(mp.mpf(1) / 3))
-        t_star = tau * n_star
 
-    # 1) Landauer energy and ceiling at 300 K by two paths.
-    log.add(
-        mv.dual_numeric(
-            "Landauer energy kB*300*ln2: mp.log vs atanh(1/3)",
-            lambda: mp.mpf(KB) * 300 * mp.log(2),
-            lambda: mp.mpf(KB) * 300 * 2 * mp.atanh(mp.mpf(1) / 3),
-            tol="1e-95",
-        )
-    )
-    log.add(
-        mv.dual_numeric(
-            "Landauer ceiling 1/(kB*300*ln2): mp.log vs atanh(1/3)",
-            lambda: 1 / (mp.mpf(KB) * 300 * mp.log(2)),
-            lambda: 1 / (mp.mpf(KB) * 300 * 2 * mp.atanh(mp.mpf(1) / 3)),
-            tol="1e-75",
-        )
-    )
+    log.add(mv.dual_numeric("R_B(1 kg) = c^2/h: direct vs inverse of h/c^2", rate1_direct, rate1_inverse, tol="1e-35"))
     log.add(
         mv.interval_bracket(
-            "interval E_L(300K) [ops/J]",
-            lambda ctx: 1
-            / (ctx.mpf(KB) * ctx.mpf(300) * ctx.log(ctx.mpf(2))),
-            lambda: 1 / (mp.mpf(KB) * 300 * mp.log(2)),
-            tol="1e-50",
+            "interval R_B(1 kg) [bits/s]",
+            lambda ctx: (ctx.mpf(299792458) * ctx.mpf(299792458)) / ctx.mpf("6.62607015e-34"),
+            rate1_direct,
+            tol="1e-45",
+            iv_dps=60,
+        )
+    )
+    log.add(mv.dual_numeric("R_B(1 g): (m/1000)c^2/h vs R1/1000", rate_g_direct, rate_g_divide, tol="1e-35"))
+    log.add(mv.dual_numeric("R_B(electron): m_e c^2/h vs R1*m_e", rate_e_direct, rate_e_product, tol="1e-35"))
+    log.add(mv.dual_numeric("t_bit(1 kg) = h/c^2 vs 1/R1", t_bit_direct, t_bit_inverse, tol="1e-85"))
+    log.add(mv.dual_numeric("bits per joule = 1/h vs R1/c^2", bpj_direct, bpj_ratio, tol="1e-35"))
+    log.add(mv.dual_numeric("ratio 10^51/R1: direct vs exact rational", ratio_direct, ratio_exact, tol="1e-85"))
+    log.add(mv.dual_numeric("Margolus-Levitin 4c^2/h: direct vs 4*R1", ml_direct, ml_four, tol="1e-35"))
+    log.add(
+        mv.interval_bracket(
+            "interval R_ML(1 kg) [ops/s]",
+            lambda ctx: 4 * (ctx.mpf(299792458) * ctx.mpf(299792458)) / ctx.mpf("6.62607015e-34"),
+            ml_direct,
+            tol="1e-45",
             iv_dps=60,
         )
     )
 
-    # 2) Continuous doublings n* = log2(E_L/E0) by two paths.
-    log.add(
-        mv.dual_numeric(
-            "n* = ln(E_L/E0)/ln2: mp.log vs atanh reduction",
-            lambda: mp.log(
-                (1 / (mp.mpf(KB) * 300 * mp.log(2))) / mp.mpf(E0_TEXT)
-            )
-            / mp.log(2),
-            lambda: ln_atanh(
-                (1 / (mp.mpf(KB) * 300 * mp.log(2))) / mp.mpf(E0_TEXT)
-            )
-            / (2 * mp.atanh(mp.mpf(1) / 3)),
-            tol="1e-88",
-        )
-    )
     with mp.workdps(100):
-        log.add(
-            {
-                "kind": "value",
-                "label": "n* doublings (35 < n* < 36, so integer n=36)",
-                "n_star_30dps": mp.nstr(n_star, 30),
-                "passed": bool(35 < n_star < 36),
-            }
-        )
-        if not (35 < n_star < 36):
-            raise mv.VerificationError("n* not between 35 and 36")
+        r1 = rate1_direct()
+        rg = rate_g_direct()
+        re = rate_e_direct()
+        tb = t_bit_direct()
+        bpj = bpj_direct()
+        r2 = 2 * r1
+        attempt = mp.mpf("1e51")
+        exc = attempt - r1
+        ratio = ratio_direct()
+        ml = ml_direct()
+        c2 = C * C
+        def relclose(a, b, rel="1e-25"):
+            return abs(a - b) <= abs(b) * mp.mpf(rel)
 
-    # 3) Crossing time t* = tau * n* and its interval.
-    log.add(
-        mv.dual_numeric(
-            "t* = 1.57*log2(E_L/E0): mp.log vs atanh reduction",
-            lambda: mp.mpf(TAU)
-            * mp.log((1 / (mp.mpf(KB) * 300 * mp.log(2))) / mp.mpf(E0_TEXT))
-            / mp.log(2),
-            lambda: mp.mpf(TAU)
-            * ln_atanh((1 / (mp.mpf(KB) * 300 * mp.log(2))) / mp.mpf(E0_TEXT))
-            / (2 * mp.atanh(mp.mpf(1) / 3)),
-            tol="1e-88",
-        )
-    )
-    log.add(
-        mv.interval_bracket(
-            "interval t* [years]",
-            lambda ctx: ctx.mpf(TAU)
-            * ctx.log(
-                (1 / (ctx.mpf(KB) * ctx.mpf(300) * ctx.log(ctx.mpf(2))))
-                / ctx.mpf(E0_TEXT)
-            )
-            / ctx.log(ctx.mpf(2)),
-            lambda: mp.mpf(TAU)
-            * mp.log((1 / (mp.mpf(KB) * 300 * mp.log(2))) / mp.mpf(E0_TEXT))
-            / mp.log(2),
-            tol="1e-50",
-            iv_dps=60,
-        )
-    )
+        checks = [
+            ("c^2 = 89875517873681764", abs(c2 - mp.mpf(89875517873681764)) < mp.mpf("1e-50")),
+            ("R1 ~ 1.3563924896521321e50", relclose(r1, mp.mpf("1.356392489652132101257636096714128509491e50"), "1e-25")),
+            ("Rg ~ 1.3563924896521321e47", relclose(rg, mp.mpf("1.356392489652132101257636096714128509491e47"), "1e-25")),
+            ("Re ~ 1.235589963807414e20", relclose(re, mp.mpf("123558996380741395679.2125791182575994913"), "1e-25")),
+            ("t_bit ~ 7.372497323812708e-51", relclose(tb, mp.mpf("7.372497323812707892918537119493948292292e-51"), "1e-25")),
+            ("bpj ~ 1.5091901796421534e33", relclose(bpj, mp.mpf("1509190179642151841691564343006540.611405993"), "1e-25")),
+            ("r2 = 2*r1", abs(r2 - 2 * r1) < mp.mpf("1e-90")),
+            ("attempt 1e51 > R1", attempt > r1),
+            ("ratio ~ 7.372497323812708", relclose(ratio, mp.mpf("7.372497323812707892918537119493948292292"), "1e-25")),
+            ("excess ~ 8.643607510347868e50", relclose(exc, mp.mpf("8.643607510347867898742363903285871490509e50"), "1e-25")),
+            ("ML = 4 R1", abs(ml - 4 * r1) < mp.mpf("1e-90")),
+            ("ML > 1.36e50 (head-on win)", ml > mp.mpf("1.36e50")),
+            ("ML ~ 5.425569958608528e50", relclose(ml, mp.mpf("5.425569958608528405030544386856514037963e50"), "1e-25")),
+            ("ML > R1", ml > r1),
+        ]
+        for label, ok in checks:
+            if not ok:
+                raise mv.VerificationError(f"numeric scene check failed: {label}")
+        log.add({"kind": "exact_scene_checks", "label": f"{len(checks)} exact numeric scene identities/inequalities (100 dps)", "passed": True})
 
-    # 4) Doubling boundary: E0*2^35 < E_L < E0*2^36; 2^36 vs exp(36 ln2).
-    log.add(
-        mv.dual_numeric(
-            "E0*2^36: exact integer doubling vs exp(36 ln2)",
-            lambda: mp.mpf(E0_TEXT) * mp.power(2, 36),
-            lambda: mp.mpf(E0_TEXT) * mp.exp(36 * mp.log(2)),
-            tol="1e-80",
-        )
-    )
-    with mp.workdps(100):
-        e35 = e0 * mp.power(2, 35)
-        e36 = e0 * mp.power(2, 36)
-        if not (e35 < cap_300 < e36):
-            raise mv.VerificationError("ceiling not between E0*2^35 and E0*2^36")
-        log.add(
-            {
-                "kind": "boundary_check",
-                "label": "E0*2^35 < E_L(300K) < E0*2^36",
-                "e35": mp.nstr(e35, 30),
-                "e36": mp.nstr(e36, 30),
-                "passed": True,
-            }
-        )
-
-    # 5) Naive extrapolation at 100 years: E0*2^(100/1.57) exceeds E_L hugely.
-    log.add(
-        mv.dual_numeric(
-            "naive E(100y) = E0*2^(100/1.57): mp.power vs exp(ln2*.../...)",
-            lambda: mp.mpf(E0_TEXT) * mp.power(2, mp.mpf(100) / mp.mpf(TAU)),
-            lambda: mp.mpf(E0_TEXT)
-            * mp.exp(mp.log(2) * mp.mpf(100) / mp.mpf(TAU)),
-            tol="1e-65",
-        )
-    )
-    with mp.workdps(100):
-        naive_100 = e0 * mp.power(2, mp.mpf(100) / tau)
-        naive_ratio = naive_100 / cap_300
-        if not (naive_ratio > mp.mpf("1e8")):
-            raise mv.VerificationError("naive 100-year extrapolation not far above cap")
-        log.add(
-            {
-                "kind": "extrapolation",
-                "label": "naive 100-year efficiency / Landauer ceiling > 1e8",
-                "naive_ratio_30dps": mp.nstr(naive_ratio, 30),
-                "passed": True,
-            }
-        )
-
-    # 6) Temperature ordering of the ceiling: E_L(77) > E_L(300) > E_L(1000).
-    caps = {}
-    with mp.workdps(100):
-        for temp in (77, 300, 1000):
-            caps[temp] = 1 / (kb * temp * mp.log(2))
-        if not (caps[77] > caps[300] > caps[1000] > 0):
-            raise mv.VerificationError("ceiling ordering with temperature failed")
-        log.add(
-            mv.interval_bracket(
-                "interval E_L(77K) [ops/J]",
-                lambda ctx: 1
-                / (ctx.mpf(KB) * ctx.mpf(77) * ctx.log(ctx.mpf(2))),
-                lambda: 1 / (mp.mpf(KB) * 77 * mp.log(2)),
-                tol="1e-50",
-                iv_dps=60,
-            )
-        )
-        log.add(
-            {
-                "kind": "temperature_ordering",
-                "label": "E_L(77K) > E_L(300K) > E_L(1000K)",
-                "cap_77": mp.nstr(caps[77], 20),
-                "cap_300": mp.nstr(caps[300], 20),
-                "cap_1000": mp.nstr(caps[1000], 20),
-                "passed": True,
-            }
-        )
-
-    # 7) Axia f64 bit patterns versus 100-digit references.
-    with mp.workdps(100):
-        kb = mp.mpf(KB)
-        ln2 = mp.log(2)
-        e0 = mp.mpf(E0_TEXT)
-        cap = 1 / (kb * 300 * ln2)
         refs = {
-            "e_land_300": kb * 300 * ln2,
-            "cap_300": cap,
-            "t_cross": mp.mpf(TAU) * mp.log(cap / e0) / ln2,
-            "e36": e0 * mp.power(2, 36),
-            "e64": e0 * mp.power(2, 64),
-            "ratio64": e0 * mp.power(2, 64) / cap,
+            "c2": c2,
+            "rate1": r1,
+            "rate_g": rg,
+            "rate_e": re,
+            "t_bit": tb,
+            "bits_per_joule": bpj,
+            "rate_2kg": r2,
+            "attempt": attempt,
+            "excess": exc,
+            "ratio": ratio,
+            "ml": ml,
         }
         for name, bits in AXIA_BITS.items():
             val = mp.mpf(bits_to_float(bits))
             ref = refs[name]
             rel = abs(val - ref) / abs(ref)
             if rel > mp.mpf("1e-15"):
-                raise mv.VerificationError(
-                    f"Axia f64 {name} relative error {mp.nstr(rel, 6)} > 1e-15"
-                )
-            log.add(
-                {
-                    "kind": "axia_f64_vs_mpmath",
-                    "label": f"Axia f64 {name}",
-                    "axia_bits": bits,
-                    "relative_error": mp.nstr(rel, 8),
-                    "passed": True,
-                }
-            )
+                raise mv.VerificationError(f"Axia f64 {name} relative error {mp.nstr(rel, 6)} > 1e-15")
+            log.add({"kind": "axia_f64_vs_mpmath", "label": f"Axia f64 {name}", "axia_bits": bits, "relative_error": mp.nstr(rel, 8), "passed": True})
         log.add(
             {
                 "kind": "values",
                 "label": "headline values (100 dps rounded to 30 digits)",
-                "E_L_300_ops_per_J": mp.nstr(cap, 30),
-                "E_L_77_ops_per_J": mp.nstr(1 / (kb * 77 * ln2), 30),
-                "E_L_1000_ops_per_J": mp.nstr(1 / (kb * 1000 * ln2), 30),
-                "n_star": mp.nstr(mp.log(cap / e0) / ln2, 30),
-                "t_star_years": mp.nstr(mp.mpf(TAU) * mp.log(cap / e0) / ln2, 30),
-                "naive_100y_ratio": mp.nstr(
-                    e0 * mp.power(2, mp.mpf(100) / mp.mpf(TAU)) / cap, 30
-                ),
+                "R_B_1kg": mp.nstr(r1, 30),
+                "R_B_1g": mp.nstr(rg, 30),
+                "R_B_electron": mp.nstr(re, 30),
+                "t_bit": mp.nstr(tb, 30),
+                "bits_per_joule": mp.nstr(bpj, 30),
+                "ratio_1e51": mp.nstr(ratio, 30),
+                "R_ML_1kg": mp.nstr(ml, 30),
                 "passed": True,
             }
         )

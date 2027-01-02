@@ -9,13 +9,13 @@
  "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 1.2477,
- "started_at": "2027-01-02T00:16:14.349701+00:00",
- "finished_at": "2027-01-02T00:16:15.597412+00:00",
+ "elapsed_s": 0.7224,
+ "started_at": "2027-01-02T02:01:06.278516+00:00",
+ "finished_at": "2027-01-02T02:01:07.000903+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L4_adversarial.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\L4_adversarial.err.txt",
- "max_child_rss_bytes": 62091264,
- "min_system_available_bytes": 1196900352,
+ "max_child_rss_bytes": 62062592,
+ "min_system_available_bytes": 3696832512,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -33,8 +33,8 @@
   "VECLIB_MAXIMUM_THREADS": "4",
   "RAYON_NUM_THREADS": "4"
  },
- "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"equal_T_cases\": 150, \"kind\": \"fuzz_heat_transfers\", \"label\": \"seed heat-transfer battery (exact rational arithmetic)\", \"passed\": true, \"random_cases\": 1200, \"reversed_direction_attempts\": 200, \"seed\": 20270102, \"total\": 1700, \"zero_Q_cases\": 150}, {\"cases\": 1500, \"kind\": \"fuzz_doubly_stochastic\", \"label\": \"seed doubly stochastic (permutation-mixture) maps never decrease Shannon entropy\", \"passed\": true, \"seed\": 20270103, \"worst_entropy_change_bits\": 0.0}, {\"cases\": 1000, \"kind\": \"fuzz_erasure_record\", \"label\": \"collapsing maps 4..16 -> 2..n-1 + deterministic record are injective and preserve total information\", \"passed\": true, \"seed\": 20270104}, {\"cases\": 1000, \"kind\": \"fuzz_crooks_jarzynski\", \"label\": \"two-point Crooks ensembles: Jarzynski identity and <W> >= DeltaF\", \"passed\": true, \"seed\": 20270105, \"worst_identity_error\": 3.3306690738754696e-16}, {\"ds_tiny_Tc_rational\": \">100000000000\", \"kind\": \"boundary_cases\", \"label\": \"T->0+ divergence, equal-T zero, Q=0 zero, isolated two-body relaxation strictly increases entropy\", \"passed\": true, \"two_body_deltaS_over_C\": 0.06453852113757114}, {\"kind\": \"summary\", \"label\": \"5200 adversarial cases executed (plus exhaustive/boundary checks)\", \"passed\": true, \"total_randomized_cases\": 5200}], \"suite\": \"B-0002:L4_adversarial\"}\nL4_PASS",
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1500, \"kind\": \"fuzz_thermal_scenarios\", \"label\": \"random thermal scenes: fractions, junction limit and floor admission hold\", \"over_budget_cases\": 1291, \"passed\": true, \"seed\": 20270104, \"within_budget_cases\": 209}, {\"cases\": 1000, \"kind\": \"fuzz_admission_sequences\", \"label\": \"sequential core admission stops exactly at thermal budget\", \"passed\": true, \"seed\": 20270105}, {\"attempts\": 500, \"kind\": \"fuzz_violation_attempts\", \"label\": \"every super-budget power claim implies T_j > T_jmax (rejected)\", \"passed\": true, \"seed\": 20270106}, {\"kind\": \"boundaries\", \"label\": \"dT=0, P_all=P_max, strong cooling, transient ratios, tau scaling\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"3,000 randomized cases plus boundary checks (seed 20270104)\", \"passed\": true, \"total_randomized_cases\": 3000}], \"suite\": \"B-0002:L4_adversarial\"}\nL4_PASS",
  "stderr_tail": "",
- "stdout_sha256": "f3b27e20dbd80903f6d1287fee6aa8baddc8a5ebf66fbce22f8ed1e08d2b6337",
+ "stdout_sha256": "8a075e0d05436cd86e69ca99ad576d306135fcdef5c6c86b07dae763f08bc767",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

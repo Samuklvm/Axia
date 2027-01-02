@@ -1,0 +1,40 @@
+{
+ "label": "B-0097:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0097\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0097",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6662,
+ "started_at": "2027-01-02T04:13:51.933568+00:00",
+ "finished_at": "2027-01-02T04:13:53.599712+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0097\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0097\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88383488,
+ "min_system_available_bytes": 1590521856,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 23, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"N = F*q no custo por operacao\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"custo por operacao baseline\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2*tcs + tov + b/Bw\", \"kind\": \"sympy_positive\", \"label\": \"T_base cresce com N\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"dT_base/db = N/Bw\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"decomposicao aditiva do baseline\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"N = 400.000 operacoes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"trocas = 2,4 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"copia = 0,16384 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overlay = 0,6 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_base = 3,16384 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"6250 lotes de 64\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"12.500 trocas no mecanismo\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"reducao de 64x nas trocas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_mec = 0,0575 s\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"67/2875\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho >= 55\", \"passed\": true}, {\"expr\": \"441/5750\", \"kind\": \"sympy_positive\", \"label\": \"ganho < 55,1\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"soma baseline\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"155317/50000\", \"kind\": \"sympy_positive\", \"label\": \"ganho positivo\", \"passed\": true}, {\"expr\": \"388292500000/227401\", \"kind\": \"sympy_positive\", \"label\": \"mecanismo entrega mais arquivos/s\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(n/64) <= n para n>=1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 400.000 ops = 6250 lotes exatos\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: trocas em lote nunca excedem baseline\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: n<=64 cabe em 1 lote\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0097:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "59494dd1b7bac3dc51ffb0ef5d499afaa3890caee2b16c0ffc4447bb547a5b44",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

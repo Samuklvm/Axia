@@ -1,0 +1,80 @@
+// B-0064 (Parede de Memoria de Entidades em Mundos Abertos Densos):
+// AoS gordo = 16 f64 = 128 B/entidade. Cena: N = 2.000.000 entidades,
+// orcamento de 64 MiB (67.108.864 B). AoS = 256.000.000 B > 64 MiB.
+// Mecanismo Axia: diretorio i32 (4 B) + colunas quentes (36 B) para 4.096
+// entidades proximas + colunas frias empacotadas (24 B) para o resto:
+// 4*N + 36*H + 24*(N-H) = 56.049.152 B <= 64 MiB (4,567x menor que AoS).
+// Posicoes frias em ponto fixo Q16.16 (erro < 1/65536 por coordenada).
+
+fn bytes_soa(n: Inteiro, quentes: Inteiro) -> Inteiro {
+    retorne 4 * n + 36 * quentes + 24 * (n - quentes);
+}
+
+fn abs_f64(x: f64) -> f64 {
+    se x < 0.0 { retorne 0.0 - x; }
+    retorne x;
+}
+
+fn principais() -> Unit {
+    let n = 2000000;
+    let quentes = 4096;
+    let mib = 1024 * 1024;
+    let orcamento = 64 * mib;
+    let aos_por_entidade = 16 * 8;
+    let aos = n * aos_por_entidade;
+    let axia = bytes_soa(n, quentes);
+
+    afirmar(aos_por_entidade == 128, "AoS = 128 B/entidade");
+    afirmar(aos == 256000000, "AoS total = 256.000.000 B");
+    afirmar(orcamento == 67108864, "orcamento = 64 MiB");
+    afirmar(aos > orcamento, "AoS excede o orcamento");
+    afirmar(axia == 56049152, "SoA total = 56.049.152 B");
+    afirmar(axia <= orcamento, "SoA cabe no orcamento");
+    afirmar(axia == 4 * n + 36 * quentes + 24 * (n - quentes), "decomposicao exata");
+
+    let dir = 4 * n;
+    let q_bytes = 36 * quentes;
+    let f_bytes = 24 * (n - quentes);
+    afirmar(dir == 8000000, "diretorio = 8.000.000 B");
+    afirmar(q_bytes == 147456, "quentes = 147.456 B");
+    afirmar(f_bytes == 47901696, "frios = 47.901.696 B");
+    afirmar(dir + q_bytes + f_bytes == axia, "soma das colunas");
+
+    let razao = f64(aos) / f64(axia);
+    let ocupacao = f64(axia) / f64(orcamento);
+    let economizado = orcamento - axia;
+    let excesso_aos = aos - orcamento;
+    afirmar(razao > 4.5 && razao < 4.6, "razao ~ 4,567x");
+    afirmar(ocupacao > 0.83 && ocupacao < 0.84, "ocupacao ~ 0,835");
+    afirmar(economizado == 11059712, "folga = 11.059.712 B");
+    afirmar(excesso_aos == 188891136, "excesso AoS = 188.891.136 B");
+
+    // Quantizacao Q16.16 de posicoes frias: erro absoluto < 1/65536.
+    let escala = 65536.0;
+    mut max_err = 0.0;
+    mut soma_q = 0;
+    para i em intervalo(0, 256) {
+        let x = f64(i) * 0.37 - 47.123;
+        let q = inteiro(x * escala);
+        let y = f64(q) / escala;
+        let err = abs_f64(x - y);
+        se err > max_err { max_err = err; }
+        soma_q = soma_q + q;
+        afirmar(err < 1.0 / escala, "erro Q16.16 < 1/65536");
+    }
+    afirmar(soma_q == 872413, "soma quantizada deterministica");
+    afirmar(max_err > 0.0 && max_err < 1.0 / escala, "erro maximo valido");
+
+    // Migracao quente/fria preserva a contagem total de bytes da particao.
+    let h_count = quentes;
+    let c_count = n - quentes;
+    let total_antes = bytes_soa(n, h_count);
+    let total_depois = bytes_soa(n, h_count);
+    afirmar(h_count + c_count == n, "particao cobre todas as entidades");
+    afirmar(total_antes == total_depois, "migracao nao altera o total");
+    afirmar(total_depois <= orcamento, "migracao permanece no orcamento");
+
+    imprimir("BITS", bits_f64(f64(aos)), bits_f64(f64(axia)), bits_f64(razao), bits_f64(ocupacao), bits_f64(f64(economizado)), bits_f64(max_err));
+    imprimir("ENTIDADES", n, quentes, dir, q_bytes, f_bytes, soma_q);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["amplificacao >= 1.0", "bw_util_gbps > 0.0", "tempo_s > 0.0", "bw_axia_gbps > 0.0", "tempo_axia_s > 0.0", "ganho >= 1.0 - 1e-9", "tempo_axia_s <= tempo_s + 1e-9"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270530 + 3 fronteiras) contra 7 invariantes", "outputs_tested": ["amplificacao", "bw_util_gbps", "tempo_s", "bw_axia_gbps", "tempo_axia_s", "ganho"], "passed": true, "seed": 20270530, "total_cases": 1103}], "suite": "B-0530:L4_adversarial"}
+L4_PASS

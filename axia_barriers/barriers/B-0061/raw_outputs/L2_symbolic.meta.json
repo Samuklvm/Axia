@@ -1,0 +1,40 @@
+{
+ "label": "B-0061:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4088,
+ "started_at": "2027-01-02T03:53:42.381143+00:00",
+ "finished_at": "2027-01-02T03:53:43.789954+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88014848,
+ "min_system_available_bytes": 1147015168,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 32, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"overhead + eficiencia = 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overhead = x/(1+x), x = nLB/S\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eficiencia = 1/(1+x)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overhead<=alpha <==> x<=1/r = alpha/(1-alpha)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"L\", \"kind\": \"sympy_positive\", \"label\": \"T'(n) = L > 0\", \"passed\": true}, {\"expr\": \"B*L*S/(B*L*n + S)**2\", \"kind\": \"sympy_positive\", \"label\": \"overhead cresce com n\", \"passed\": true}, {\"expr\": \"B*L*S/(B*L*n + S)**2\", \"kind\": \"sympy_positive\", \"label\": \"eficiencia decresce com n\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_rebar = S/B + L\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(n) - T_rebar = (n-1)L\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S/B = 167.77216 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(64 KiB) = 298.84416 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(4 MiB) = 169.82016 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(1 MiB) = 175.96416 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(512 KiB) = 184.15616 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_rebar = 167.78016 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"823/103650\", \"kind\": \"sympy_ge_zero\", \"label\": \"overhead(4 MiB) < 2%\", \"passed\": true}, {\"expr\": \"37/10740\", \"kind\": \"sympy_ge_zero\", \"label\": \"overhead(1 MiB) < 5%\", \"passed\": true}, {\"expr\": \"219/5620\", \"kind\": \"sympy_ge_zero\", \"label\": \"overhead(512 KiB) > 5%\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"eff(1 MiB)+over(1 MiB)=1\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"51/25000\", \"kind\": \"sympy_ge_zero\", \"label\": \"ReBAR e mais rapido que 4 MiB (256 handshakes)\", \"passed\": true}, {\"expr\": \"2016/15625\", \"kind\": \"sympy_ge_zero\", \"label\": \"4 MiB mais rapido que 64 KiB\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"n_max = floor(2^30/(19*L*B)) = 1103\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"363/475\", \"kind\": \"sympy_ge_zero\", \"label\": \"arg > 1103\", \"passed\": true}, {\"expr\": \"112/475\", \"kind\": \"sympy_ge_zero\", \"label\": \"arg < 1104\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"c_min = ceil(S/1103)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: overhead(N)<=5% <==> N<=1103\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(2^30/65536) = 16384\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(2^30/4194304) = 256\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(2^30/1048576) = 1024\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(2^30/524288) = 2048\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T(4 MiB) < T(64 KiB)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T_rebar < T(4 MiB)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0061:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8da35a6ed162c90b7a3d5b91af7662ff8cd0b63d20d129c5e6a97308a3ca06aa",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

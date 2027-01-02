@@ -1,0 +1,111 @@
+// B-0107 (Quebra de Instancing por Divergencia de Materiais e Estados de Pipeline):
+// N=2000 instancias, M=8 materiais (variantes de pipeline). Custo por draw
+// call c_d=20 us; custo por troca de pipeline c_s=10 us.
+// Custo(R) = R*c_d + (R-1)*c_s = 30*R - 10 us (R execucoes maximas iguais).
+// Sem ordenacao (material = i % 8): cada instancia alterna material ->
+// R=N=2000 draws, 1999 trocas: 2000*20 + 1999*10 = 59.990 us = 59,99 ms.
+// Orcamento 60 fps = 16.666,67 us/quadro -> 59,99 ms excede 2,5994x
+// (fps limitado por CPU = 16,67).
+// Mecanismo: ordenar por material (batching) -> R=M=8 draws, 7 trocas:
+// 8*20 + 7*10 = 230 us = 0,23 ms; 250 instancias por lote; reducao de
+// draws 250x e de tempo 59990/230 = 5999/23 = 260,8261x.
+
+fn custo_us(r: Inteiro) -> Inteiro {
+    se r <= 0 { retorne 0; }
+    retorne r * 20 + (r - 1) * 10;
+}
+
+fn contar_runs_sequencia(n: Inteiro, m: Inteiro) -> Inteiro {
+    se n <= 0 { retorne 0; }
+    mut runs = 1;
+    mut i = 1;
+    enquanto i < n {
+        let atual = i % m;
+        let anterior = (i - 1) % m;
+        se atual != anterior { runs = runs + 1; }
+        i = i + 1;
+    }
+    retorne runs;
+}
+
+fn principais() -> Unit {
+    let n = 2000;
+    let m = 8;
+    let cd = 20;
+    let cs = 10;
+
+    // Sequencia original (sem ordenacao): material ciclico i % 8.
+    let runs_orig = contar_runs_sequencia(n, m);
+    afirmar(runs_orig == 2000, "sequencia ciclica tem 2000 runs (1 instancia por draw)");
+    afirmar(runs_orig == n, "todo draw tem lote de tamanho 1");
+
+    // Ordenacao real por material: agrupa em M lotes contiguos.
+    mut grupos = 0;
+    mut total_agrupado = 0;
+    mut maior_lote = 0;
+    mut menor_lote = n;
+    para mat em intervalo(0, m) {
+        mut lote = 0;
+        para i em intervalo(0, n) {
+            se i % m == mat { lote = lote + 1; }
+        }
+        se lote > 0 {
+            grupos = grupos + 1;
+            total_agrupado = total_agrupado + lote;
+            se lote > maior_lote { maior_lote = lote; }
+            se lote < menor_lote { menor_lote = lote; }
+        }
+    }
+    afirmar(grupos == 8, "8 grupos de material apos ordenacao");
+    afirmar(total_agrupado == n, "ordenacao preserva as 2000 instancias");
+    afirmar(maior_lote == 250 && menor_lote == 250, "cada grupo tem exatamente 250 instancias");
+    let runs_ord = grupos;
+
+    let custo_orig = custo_us(runs_orig);
+    let custo_ord = custo_us(runs_ord);
+    afirmar(cd == 20 && cs == 10, "custos por draw e troca de estado");
+    afirmar(custo_orig == 59990, "custo sem ordenacao = 59.990 us");
+    afirmar(custo_ord == 230, "custo ordenado = 230 us");
+    afirmar(custo_orig == runs_orig * cd + (runs_orig - 1) * cs, "formula do custo original");
+    afirmar(custo_ord == runs_ord * cd + (runs_ord - 1) * cs, "formula do custo ordenado");
+    afirmar(custo_us(0) == 0 && custo_us(1) == 20, "fronteiras da funcao de custo");
+
+    // Orcamento de 60 fps: 1.000.000/60 us por quadro. Compara sem arredondar:
+    // custo_us * 60 <= 1.000.000.
+    afirmar(custo_orig * 60 > 1000000, "59.990 us excede o orcamento de 60 fps");
+    afirmar(custo_orig * 60 == 3599400, "59.990*60 = 3.599.400");
+    afirmar(custo_ord * 60 <= 1000000, "230 us cabe no orcamento de 60 fps");
+    afirmar(custo_ord * 60 == 13800, "230*60 = 13.800");
+
+    let cpu_ms_orig = f64(custo_orig) / 1000.0;
+    let cpu_ms_ord = f64(custo_ord) / 1000.0;
+    let razao_tempo = f64(custo_orig) / f64(custo_ord);
+    let razao_draws = f64(runs_orig) / f64(runs_ord);
+    let fps_orig = 1000000.0 / f64(custo_orig);
+    let fps_ord = 1000000.0 / f64(custo_ord);
+    let lote_medio_orig = f64(n) / f64(runs_orig);
+    let lote_medio_ord = f64(n) / f64(runs_ord);
+    let budget_ms = 1000.0 / 60.0;
+    let folga_ms = budget_ms - cpu_ms_ord;
+
+    afirmar(cpu_ms_orig > 59.98 && cpu_ms_orig < 60.0, "custo original ~59,99 ms");
+    afirmar(cpu_ms_ord > 0.229 && cpu_ms_ord < 0.231, "custo ordenado = 0,23 ms");
+    afirmar(razao_tempo > 260.8 && razao_tempo < 260.9, "razao de tempo ~260,826x");
+    afirmar(razao_draws == 250.0, "reducao de draw calls = 250x");
+    afirmar(fps_orig > 16.66 && fps_orig < 16.68, "fps original limitado por CPU ~16,67");
+    afirmar(fps_ord > 4347.0 && fps_ord < 4348.0, "teto de CPU ordenado ~4347,8 fps");
+    afirmar(lote_medio_orig == 1.0, "lote medio original = 1");
+    afirmar(lote_medio_ord == 250.0, "lote medio ordenado = 250");
+    afirmar(folga_ms > 16.4 && folga_ms < 16.5, "folga de CPU ~16,44 ms");
+
+    // Custo cresce estritamente com R: 1..32 verificado.
+    mut r = 1;
+    enquanto r <= 32 {
+        afirmar(custo_us(r) > custo_us(r - 1), "custo monotono em R");
+        r = r + 1;
+    }
+
+    imprimir("BITS", bits_f64(cpu_ms_orig), bits_f64(cpu_ms_ord), bits_f64(razao_tempo), bits_f64(razao_draws), bits_f64(fps_orig), bits_f64(fps_ord), bits_f64(lote_medio_orig), bits_f64(lote_medio_ord), bits_f64(folga_ms));
+    imprimir("INSTANCING", n, m, runs_orig, runs_ord, custo_orig, custo_ord, grupos, maior_lote);
+    imprimir("AXIA-OK");
+}

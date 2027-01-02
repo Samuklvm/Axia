@@ -1,0 +1,47 @@
+// B-0024 — Penhasco de Desempenho Pós-Cache pSLC em SSDs TLC / QLC Econômicos
+// SSDs TLC/QLC econômicos usam parte da NAND como cache pSLC rápido; após esgotar S, a escrita cai par
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let file_gb = 256.0;
+    let slc_gb = 64.0;
+    let boost_mb = 1500.0;
+    let tlc_mb = 150.0;
+    let slc_axia_gb = 128.0;
+    let tempo_boost_s = ((slc_gb * 1000.0) / boost_mb);
+    let tempo_tlc_s = (((file_gb - slc_gb) * 1000.0) / tlc_mb);
+    let tempo_total_s = (((slc_gb * 1000.0) / boost_mb) + (((file_gb - slc_gb) * 1000.0) / tlc_mb));
+    let taxa_media_mb = ((file_gb / (((slc_gb * 1000.0) / boost_mb) + (((file_gb - slc_gb) * 1000.0) / tlc_mb))) * 1000.0);
+    let queda = (((file_gb / (((slc_gb * 1000.0) / boost_mb) + (((file_gb - slc_gb) * 1000.0) / tlc_mb))) * 1000.0) / boost_mb);
+    let taxa_axia_mb = ((file_gb / (((slc_axia_gb * 1000.0) / boost_mb) + (((file_gb - slc_axia_gb) * 1000.0) / tlc_mb))) * 1000.0);
+    let ganho_axia = ((file_gb / (((slc_axia_gb * 1000.0) / boost_mb) + (((file_gb - slc_axia_gb) * 1000.0) / tlc_mb))) / (file_gb / (((slc_gb * 1000.0) / boost_mb) + (((file_gb - slc_gb) * 1000.0) / tlc_mb))));
+    afirmar(tempo_boost_s >= (4.2666624 * 10.0) && tempo_boost_s <= (4.26667093 * 10.0), "tempo_boost_s faixa");
+    afirmar(tempo_tlc_s >= (1.27999872 * 1000.0) && tempo_tlc_s <= (1.28000128 * 1000.0), "tempo_tlc_s faixa");
+    afirmar(tempo_total_s >= (1.32266534 * 1000.0) && tempo_total_s <= (1.32266799 * 1000.0), "tempo_total_s faixa");
+    afirmar(taxa_media_mb >= (1.93548194 * 100.0) && taxa_media_mb <= (1.93548581 * 100.0), "taxa_media_mb faixa");
+    afirmar(queda >= ((1.29032129 / 10.0)) && queda <= ((1.29032387 / 10.0)), "queda faixa");
+    afirmar(taxa_axia_mb >= (2.72727 * 100.0) && taxa_axia_mb <= (2.72727545 * 100.0), "taxa_axia_mb faixa");
+    afirmar(ganho_axia >= 1.4090895 && ganho_axia <= 1.40909232, "ganho_axia faixa");
+    afirmar(((tempo_total_s > 0.0)), "tempo_total_s > 0.0");
+    afirmar(((taxa_media_mb > 0.0)), "taxa_media_mb > 0.0");
+    afirmar(((taxa_media_mb < boost_mb)), "taxa_media_mb < boost_mb");
+    afirmar(((taxa_media_mb > tlc_mb)), "taxa_media_mb > tlc_mb");
+    afirmar(((queda < 1.0)), "queda < 1.0");
+    afirmar(((taxa_axia_mb > taxa_media_mb)), "taxa_axia_mb > taxa_media_mb");
+    afirmar(((ganho_axia > 1.0)), "ganho_axia > 1.0");
+    imprimir("BITS", bits_f64(tempo_boost_s), bits_f64(tempo_tlc_s), bits_f64(tempo_total_s), bits_f64(taxa_media_mb), bits_f64(queda), bits_f64(taxa_axia_mb), bits_f64(ganho_axia));
+    imprimir("AXIA-OK");
+}

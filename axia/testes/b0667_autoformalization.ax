@@ -1,0 +1,37 @@
+// B-0667 — Lacuna de Autoformalização (Informal vs Provadores Formais)
+// Ambiguidade informal a limita a traducao formal: sucesso = 1/(1+a); o feedback do provador Axia redu
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ambiguidade = 4.0;
+    let fator = 4.0;
+    let sucesso_base = (1.0 / (1.0 + ambiguidade));
+    let sucesso_axia = (1.0 / (1.0 + (ambiguidade / fator)));
+    let ambiguidade_axia = (ambiguidade / fator);
+    let ganho = ((1.0 / (1.0 + (ambiguidade / fator))) / (1.0 / (1.0 + ambiguidade)));
+    afirmar(sucesso_base >= ((1.999998 / 10.0)) && sucesso_base <= ((2.000002 / 10.0)), "sucesso_base faixa");
+    afirmar(sucesso_axia >= ((4.999995 / 10.0)) && sucesso_axia <= ((5.000005 / 10.0)), "sucesso_axia faixa");
+    afirmar(ambiguidade_axia >= ((9.99999 / 10.0)) && ambiguidade_axia <= 1.000001, "ambiguidade_axia faixa");
+    afirmar(ganho >= 2.4999975 && ganho <= 2.5000025, "ganho faixa");
+    afirmar(((sucesso_base > 0.0)), "sucesso_base > 0.0");
+    afirmar(((sucesso_base < 1.0)), "sucesso_base < 1.0");
+    afirmar(((sucesso_axia > sucesso_base)), "sucesso_axia > sucesso_base");
+    afirmar(((sucesso_axia < 1.0)), "sucesso_axia < 1.0");
+    afirmar(((ambiguidade_axia < ambiguidade)), "ambiguidade_axia < ambiguidade");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(sucesso_base), bits_f64(sucesso_axia), bits_f64(ambiguidade_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

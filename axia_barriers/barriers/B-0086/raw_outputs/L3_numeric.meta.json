@@ -1,0 +1,40 @@
+{
+ "label": "B-0086:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0086\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0086",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.3168,
+ "started_at": "2027-01-02T04:08:16.585087+00:00",
+ "finished_at": "2027-01-02T04:08:17.901840+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0086\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0086\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62885888,
+ "min_system_available_bytes": 1851518976,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 24, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"px: 3840*2160 vs soma de 2160 linhas de 3840\", \"method_a\": \"8294400.0\", \"method_b\": \"8294400.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"bytes YUV: (3/2)px vs px+px/2\", \"method_a\": \"12441600.0\", \"method_b\": \"12441600.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ciclos float: px*12 vs 99532800\", \"method_a\": \"99532800.0\", \"method_b\": \"99532800.0\", \"passed\": true, \"tol\": \"1e-80\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_float: ciclos/clk vs 248832/6250000\", \"method_a\": \"0.03981312\", \"method_b\": \"0.03981312\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_fixo: ciclos/clk vs 31104/6250000\", \"method_a\": \"0.00497664\", \"method_b\": \"0.00497664\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"fps_float: 1/t vs 390625/15552\", \"method_a\": \"25.1173482510288065843621399176954732510288065843621399176955\", \"method_b\": \"25.1173482510288065843621399176954732510288065843621399176955\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"fps_fixo: 1/t vs 390625/1944\", \"method_a\": \"200.938786008230452674897119341563786008230452674897119341564\", \"method_b\": \"200.938786008230452674897119341563786008230452674897119341564\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ganho: fps_fixo/fps_float vs cf/ci = 8\", \"method_a\": \"8.0\", \"method_b\": \"8.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"cpp_budget: clk/(60*px) vs fracao exata\", \"method_a\": \"5.02346965020576131687242798353909465020576131687242798353909\", \"method_b\": \"5.02346965020576131687242798353909465020576131687242798353909\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"cpp_budget via Fraction 625000/124416 vs mpmath\", \"method_a\": \"5.02346965020576131687242798353909465020576131687242798353909\", \"method_b\": \"5.02346965020576131687242798353909465020576131687242798353909\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"0.03981312\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo t_float [s]\", \"lo\": \"0.03981312\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.03981312\", \"tol\": \"1e-30\", \"width\": \"4.86173068583e-63\"}, {\"hi\": \"200.9387860082304526748971193415637860082\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"intervalo fps_fixo [fps]\", \"lo\": \"200.9387860082304526748971193415637860082\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"200.938786008230452674897119341563786008230452674897119341564\", \"tol\": \"1e-25\", \"width\": \"1.99136488892e-59\"}, {\"kind\": \"exact_scene_checks\", \"label\": \"11 verificacoes numericas a 100 dps\", \"passed\": true}, {\"axia_bits\": 4710664055159783424, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 px\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4712941143740907520, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 bytes_yuv\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4717444743368278016, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 bytes_rgb\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4726451942623019008, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ciclos_float\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4712941143740907520, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ciclos_fixo\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"axia_bits\": 4585898496312481051, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 t_float\", \"passed\": true, \"relative_error\": \"1.1391262e-17\"}, {\"axia_bits\": 4572387697430369563, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 t_fixo\", \"passed\": true, \"relative_error\": \"1.1391262e-17\"}, {\"axia_bits\": 4627763122696120665, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 fps_float\", \"passed\": true, \"relative_error\": \"7.7416189e-17\"}, {\"axia_bits\": 4641273921578232153, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 fps_fixo\", \"passed\": true, \"relative_error\": \"7.7416189e-17\"}, {\"axia_bits\": 4620693217682128896, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 gain\", \"passed\": true, \"relative_error\": \"0.0\"}, {\"cpp_budget\": \"5.02346965020576131687242798354\", \"fps_fixo\": \"200.938786008230452674897119342\", \"fps_float\": \"25.1173482510288065843621399177\", \"kind\": \"values\", \"label\": \"valores principais (100 dps, 30 digitos)\", \"passed\": true, \"t_fixo\": \"0.00497664\", \"t_float\": \"0.03981312\"}], \"suite\": \"B-0086:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cb2ceec6e1386e08b22246ed12e395a7eb61bfc6f47db15257662a5fec69c01c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

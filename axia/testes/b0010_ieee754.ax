@@ -1,0 +1,89 @@
+// B-0010 (Aritmetica de Ponto Flutuante - Padrao IEEE 754):
+// binary64: eps = 2^-52, unit roundoff u = 2^-53, tie-to-even.
+// Cena: [2^53, 1 x 8, -2^53]. Soma sequencial IEEE arredonda cada parcela:
+// 2^53 + 1 volta a 2^53 (empate para par), resultado final 0.
+// Mecanismo Axia: soma_f64 usa acumulador exato de 72 digitos (base 2^30,
+// 600 bytes) e arredonda uma unica vez -> 8 exato, independente da ordem.
+// Custo honesto: 600 B de area fixa e normalizacao de 71 digitos.
+
+fn pot2(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 2.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn principais() -> Unit {
+    let alto = pot2(53);
+    afirmar(alto == pot2(53), "2^53 exato em binary64");
+    afirmar(inteiro(alto) == 9007199254740992, "2^53 inteiro exato");
+
+    // Soma sequencial: cada +1.0 e empate para par e volta a 2^53.
+    let termos = [alto, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -alto];
+    mut soma_ing = 0.0;
+    para i em intervalo(0, lista_tamanho(termos)) {
+        soma_ing = soma_ing + lista_obter(termos, i);
+    }
+    afirmar(soma_ing == 0.0, "soma sequencial IEEE perde as 8 unidades");
+    afirmar(bits_f64(soma_ing) == 0, "resultado sequencial +0.0");
+
+    // Mecanismo Axia: soma exata dos valores binary64 com arredondamento unico.
+    let soma_ex = soma_f64(termos);
+    afirmar(soma_ex == 8.0, "soma exata Axia = 8.0");
+    afirmar(bits_f64(soma_ex) == bits_f64(8.0), "bits de 8.0");
+    let partes = partes_soma_f64(termos);
+    afirmar(lista_tamanho(partes) == 72, "acumulador de 72 digitos");
+    let p0 = lista_obter(partes, 0);
+    afirmar(p0 == 1, "sinal positivo nas partes");
+    mut soma_dig = 0;
+    para i em intervalo(1, 72) {
+        let d = lista_obter(partes, i);
+        afirmar(d >= 0 && d < 1073741824, "digito base 2^30 valido");
+        soma_dig = soma_dig + d;
+    }
+    afirmar(soma_dig > 0, "digitos nao nulos para 8.0");
+    let tam_acum = 72 * 8 + 24;
+    afirmar(tam_acum == 600, "acumulador ocupa 600 bytes");
+
+    // Empates para par: 2^53 + 1 -> 2^53; 2^53 + 3 -> 2^53 + 4.
+    let empate1 = alto + 1.0;
+    let empate3 = alto + 3.0;
+    afirmar(empate1 == alto, "2^53 + 1 arredonda para 2^53 (par)");
+    afirmar(empate3 == alto + 4.0, "2^53 + 3 arredonda para 2^53 + 4 (par)");
+    afirmar(empate1 != empate3, "empates distintos");
+
+    // Espacamento e eps de maquina via bits_f64.
+    let um = 1.0;
+    let prox = f64_de_bits(bits_f64(1.0) + 1);
+    let eps = prox - um;
+    let u = 1.0 / alto;
+    afirmar(bits_f64(prox) == bits_f64(1.0) + 1, "proximo f64 de 1.0");
+    afirmar(eps > 0.0 && u > 0.0, "eps e u positivos");
+    afirmar(eps == 2.0 * u, "eps = 2u");
+
+    // Cota de Higham para n=10 termos: |erro| <= gamma_9 * soma|x_i|.
+    let n = 10;
+    let gamma = f64(n - 1) * u / (1.0 - f64(n - 1) * u);
+    let soma_abs = 2.0 * alto + 8.0;
+    let cota = gamma * soma_abs;
+    let erro = soma_ex - soma_ing;
+    afirmar(erro == 8.0, "erro da soma sequencial = 8.0");
+    afirmar(erro <= cota, "erro respeita a cota de Higham");
+    let razao_cota = cota / erro;
+
+    // Cancelamento com subnormal minimo preservado (EXP-109).
+    let maximo = f64_de_bits(9218868437227405311);
+    let minimo = f64_de_bits(1);
+    let extremos = [maximo, maximo, minimo, -maximo, -maximo];
+    let sub = soma_f64(extremos);
+    afirmar(bits_f64(sub) == 1, "subnormal minimo sobrevive");
+    let sub_partes = partes_soma_f64(extremos);
+    afirmar(lista_obter(sub_partes, 0) == 1 && lista_obter(sub_partes, 1) == 1, "uma unidade subnormal");
+
+    imprimir("BITS", bits_f64(soma_ing), bits_f64(soma_ex), bits_f64(empate1), bits_f64(empate3), bits_f64(um), bits_f64(prox), bits_f64(eps), bits_f64(u), bits_f64(gamma), bits_f64(cota), bits_f64(razao_cota), bits_f64(sub));
+    imprimir("PARTES", p0, soma_dig, tam_acum, lista_tamanho(partes), erro);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0074:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0074\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0074",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 3.7807,
+ "started_at": "2027-01-02T04:01:43.222111+00:00",
+ "finished_at": "2027-01-02T04:01:47.002738+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0074\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0074\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88674304,
+ "min_system_available_bytes": 1801347072,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 19, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"capB/cap1 = B(a+1)/(a+B)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"a=1: cap1 = b*f/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"a=1,B=4: capB = 4/5 b f\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"a=1: razao = 2B/(1+B)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"a*b*f/(B + a)**2\", \"kind\": \"sympy_positive\", \"label\": \"capB cresce com B\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"cap1 = 32 GB/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"capB = 51.2 GB/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"utilizacao baseline = 3/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"utilizacao Axia = 15/16\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tx_base = 750e6/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tx_axia = 187.5e6/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"4x menos transacoes\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"backlog 16 MB em 1 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"folga 3.2 GB/s\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3200000000\", \"kind\": \"sympy_positive\", \"label\": \"folga positiva\", \"passed\": true}, {\"expr\": \"16000000000\", \"kind\": \"sympy_positive\", \"label\": \"excesso baseline positivo\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: B>1 => capB > cap1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: capB < largura bruta b*f\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: capacidades e utilizacao 15/16 exatas\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0074:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "07edd4ea7293307216d7a0bb01c967f5ada2fb85c03e1adf23a6ec274babbc5c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,35 @@
+// B-0019 mecanismo: GTT dinamico com paginas de 2 MiB sobre buffer de 2 GiB.
+// 1024 paginas grandes equivalem a 524.288 paginas de 4 KiB (512x).
+// Tabela cai de 4 MiB para 8 KiB; faltas a 1.5 us caem de 0.786432 s para
+// 0.001536 s; sem carve-out estatico.
+
+fn contar_pequenas(grandes: Inteiro) -> Inteiro {
+    mut total = 0;
+    para g em intervalo(0, grandes) {
+        mut p = 0;
+        enquanto p < 512 {
+            total = total + 1;
+            p = p + 1;
+        }
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let grandes = 1024;
+    let pequenas = contar_pequenas(grandes);
+    afirmar(pequenas == 524288, "1024 x 512 = 524.288 paginas de 4 KiB");
+    let razao = f64(pequenas) / f64(grandes);
+    afirmar(razao == 512.0, "512x menos PTEs");
+    let t_pequenas = f64(pequenas) * 0.0000015;
+    let t_grandes = f64(grandes) * 0.0000015;
+    afirmar(t_pequenas > 0.7864 && t_pequenas < 0.7865, "faltas 4 KiB ~0.786432 s");
+    afirmar(t_grandes > 0.001535 && t_grandes < 0.001537, "faltas 2 MiB ~0.001536 s");
+    let pte_grande = f64(grandes) * 8.0;
+    let buffer = 2.0 * 1073741824.0;
+    let overhead = pte_grande / buffer;
+    afirmar(pte_grande == 8192.0, "tabela de 1024 PTEs = 8 KiB");
+    afirmar(overhead * 262144.0 == 1.0, "overhead 2^-18 = 3.8147e-6");
+    imprimir("MECANISMO", bits_f64(razao), bits_f64(t_grandes), bits_f64(overhead));
+    imprimir("B0019-MECANISMO-OK");
+}

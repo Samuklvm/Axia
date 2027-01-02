@@ -1,0 +1,43 @@
+// B-0533 — Lost in the Middle (Perda no Meio do Contexto)
+// A recuperacao tem formato em U: alta nas bordas e baixa no meio; o modelo recall = low + amp*((pos -
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 100.0;
+    let pos = 50.0;
+    let low = 5.0;
+    let amp = 4.0;
+    let dist_rel = ((pos - (n / 2.0)) / (n / 2.0));
+    let recall_base = ((low + ((amp * ((pos - (n / 2.0)) / (n / 2.0))) * ((pos - (n / 2.0)) / (n / 2.0)))) / 10.0);
+    let recall_meio = (low / 10.0);
+    let recall_borda = ((low + amp) / 10.0);
+    let recall_axia = (((low + ((amp * ((pos - (n / 2.0)) / (n / 2.0))) * ((pos - (n / 2.0)) / (n / 2.0)))) + (amp / 2.0)) / 10.0);
+    let ganho = ((((low + ((amp * ((pos - (n / 2.0)) / (n / 2.0))) * ((pos - (n / 2.0)) / (n / 2.0)))) + (amp / 2.0)) / 10.0) / ((low + ((amp * ((pos - (n / 2.0)) / (n / 2.0))) * ((pos - (n / 2.0)) / (n / 2.0)))) / 10.0));
+    afirmar(dist_rel >= ((-1.0 / 1000000000.0)) && dist_rel <= ((1.0 / 1000000000.0)), "dist_rel faixa");
+    afirmar(recall_base >= ((4.999995 / 10.0)) && recall_base <= ((5.000005 / 10.0)), "recall_base faixa");
+    afirmar(recall_meio >= ((4.999995 / 10.0)) && recall_meio <= ((5.000005 / 10.0)), "recall_meio faixa");
+    afirmar(recall_borda >= ((8.999991 / 10.0)) && recall_borda <= ((9.000009 / 10.0)), "recall_borda faixa");
+    afirmar(recall_axia >= ((6.999993 / 10.0)) && recall_axia <= ((7.000007 / 10.0)), "recall_axia faixa");
+    afirmar(ganho >= 1.3999986 && ganho <= 1.4000014, "ganho faixa");
+    afirmar(((recall_base > 0.0)), "recall_base > 0.0");
+    afirmar(((recall_meio < recall_borda)), "recall_meio < recall_borda");
+    afirmar(((recall_base >= recall_meio)), "recall_base >= recall_meio");
+    afirmar(((recall_base <= (recall_borda + 0.000000001))), "recall_base <= recall_borda + 1e-9");
+    afirmar(((recall_axia > recall_base)), "recall_axia > recall_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(dist_rel), bits_f64(recall_base), bits_f64(recall_meio), bits_f64(recall_borda), bits_f64(recall_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

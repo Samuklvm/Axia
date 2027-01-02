@@ -1,0 +1,84 @@
+// B-0086 (Custo de Conversao de Espaco de Cor YUV-para-RGB em CPU):
+// Frame 4K 3840x2160 = 8.2944M pixels; YUV420p = 1.5 B/px (12.4416 MB);
+// RGB24 = 3 B/px (24.8832 MB). Caminho escalar float: 12 ciclos/px =>
+// 99.5328M ciclos/frame; CPU 2.5 GHz => 39.81312 ms/frame => 25.117 fps < 60.
+// Mecanismo inteiro fixo 4-wide (BT.601): 1.5 ciclos/px => 12.4416M ciclos;
+// 4.97664 ms/frame => 200.939 fps; ganho 8x. Orcamento 60 fps = 41.667M ciclos
+// por frame => 5.023 ciclos/px: float nao cabe, inteiro cabe.
+
+fn converter_fixo(y: Inteiro, u: Inteiro, v: Inteiro) -> Inteiro {
+    // Coeficientes BT.601 limitado em ponto fixo Q8: 298, 409, 100, 208, 516.
+    let yp = y - 16;
+    let cb = u - 128;
+    let cr = v - 128;
+    let r = (298 * yp + 409 * cr + 128) / 256;
+    let g = (298 * yp - 100 * cb - 208 * cr + 128) / 256;
+    let b = (298 * yp + 516 * cb + 128) / 256;
+    mut rr = r;
+    mut gg = g;
+    mut bb = b;
+    se rr < 0 { rr = 0; }
+    se rr > 255 { rr = 255; }
+    se gg < 0 { gg = 0; }
+    se gg > 255 { gg = 255; }
+    se bb < 0 { bb = 0; }
+    se bb > 255 { bb = 255; }
+    retorne rr * 65536 + gg * 256 + bb;
+}
+
+fn principais() -> Unit {
+    // Loop sobre 2160 linhas de 3840 pixels.
+    mut px = 0.0;
+    para lin em intervalo(0, 2160) {
+        px = px + 3840.0;
+    }
+    afirmar(px == 8294400.0, "3840x2160 = 8.2944M pixels");
+    let bytes_yuv = px * 1.5;
+    let bytes_rgb = px * 3.0;
+    afirmar(bytes_yuv == 12441600.0, "YUV420p = 12.4416 MB por frame");
+    afirmar(bytes_rgb == 24883200.0, "RGB24 = 24.8832 MB por frame");
+
+    let c_float = 12.0;
+    let c_fixo = 1.5;
+    let clk = 2500000000.0;
+    let ciclos_float = px * c_float;
+    let ciclos_fixo = px * c_fixo;
+    afirmar(ciclos_float == 99532800.0, "99.5328M ciclos float");
+    afirmar(ciclos_fixo == 12441600.0, "12.4416M ciclos inteiro");
+    let t_float = ciclos_float / clk;
+    let t_fixo = ciclos_fixo / clk;
+    afirmar(t_float > 0.0398 && t_float < 0.0399, "float ~ 39.813 ms");
+    afirmar(t_fixo > 0.0049 && t_fixo < 0.0050, "inteiro ~ 4.9766 ms");
+    let fps_float = 1.0 / t_float;
+    let fps_fixo = 1.0 / t_fixo;
+    afirmar(fps_float > 25.1 && fps_float < 25.2, "float ~ 25.117 fps");
+    afirmar(fps_fixo > 200.9 && fps_fixo < 201.0, "inteiro ~ 200.939 fps");
+    let ganho = c_float / c_fixo;
+    afirmar(ganho == 8.0, "ganho 8x");
+    afirmar(fps_float < 60.0, "float escalar nao alcanca 60 fps em 4K");
+    afirmar(fps_fixo >= 60.0, "inteiro fixo alcanca 60 fps");
+
+    // Orcamento de 60 fps: 2.5e9/60 = 41.667M ciclos/frame; por pixel ~5.023.
+    let ciclos_orcamento = clk / 60.0;
+    let cpp_orcamento = ciclos_orcamento / px;
+    afirmar(c_float > cpp_orcamento, "12 ciclos/px excede orcamento");
+    afirmar(c_fixo < cpp_orcamento, "1.5 ciclos/px cabe no orcamento");
+    afirmar(cpp_orcamento > 5.02 && cpp_orcamento < 5.03, "orcamento ~ 5.023 ciclos/px");
+
+    // Amostras fixas BT.601: cinza Y=128,U=128,V=128 -> RGB(130,130,130);
+    // Y=200,U=128,V=128 -> RGB(214,214,214).
+    let g1 = converter_fixo(128, 128, 128);
+    let g2 = converter_fixo(200, 128, 128);
+    afirmar(g1 == 130 * 65536 + 130 * 256 + 130, "cinza Y=128 -> RGB 130");
+    afirmar(g2 == 214 * 65536 + 214 * 256 + 214, "cinza Y=200 -> RGB 214");
+    // Loop converte 16 amostras de cinza Y=128..143 e soma os canais R.
+    mut soma_r = 0;
+    para i em intervalo(0, 16) {
+        let rgb = converter_fixo(128 + i, 128, 128);
+        soma_r = soma_r + rgb / 65536;
+    }
+    afirmar(soma_r == 2227, "soma de R para Y=128..143 = 2227");
+
+    imprimir("BITS", bits_f64(px), bits_f64(bytes_yuv), bits_f64(bytes_rgb), bits_f64(ciclos_float), bits_f64(ciclos_fixo), bits_f64(t_float), bits_f64(t_fixo), bits_f64(fps_float), bits_f64(fps_fixo), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,1 @@
+Axia: amplificacao nao pode ser menor que 1

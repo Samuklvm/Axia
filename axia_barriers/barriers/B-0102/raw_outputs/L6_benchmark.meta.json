@@ -1,0 +1,40 @@
+{
+ "label": "B-0102:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.9857,
+ "started_at": "2027-01-02T04:15:50.049952+00:00",
+ "finished_at": "2027-01-02T04:15:52.035589+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75128832,
+ "min_system_available_bytes": 1557151744,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 16 bits 38,14 m em z=500 -> reversed-Z float32 1,82e-5 m (~2,1M x); limiar 1 mm em 2,56 m\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"r16_10\": 4579948969400313273, \"r16_100\": 4609550184500193656, \"r16_500\": 4630565071471645286, \"r24_500\": 4594536274452681318, \"ratio_16_24\": 4643211215818981376, \"ratio_16_rev\": 4701758079695323152, \"rrev_500\": 4535989397383806976, \"thresh\": 4612947270592214794}, \"axia_f64_rel_errors\": {\"r16_10\": \"1.7355562e-17\", \"r16_100\": \"5.9958039e-17\", \"r16_500\": \"1.3387964e-17\", \"r24_500\": \"1.3387964e-17\", \"ratio_16_24\": \"0.0\", \"ratio_16_rev\": \"5.4210109e-20\", \"rrev_500\": \"0.0\", \"thresh\": \"1.1530933e-16\"}, \"binary_sha256_mec\": \"1a07e779f0b8e9ac7252c796b4661d9a5caf3b64e177a2867145de775e33ad93\", \"binary_sha256_test\": \"ca27511b4955d3d4b80300815d6f4f3cd5bf55ad3447b579b70658b785bf1f7f\", \"format\": \"reversed-Z float32\", \"gain_vs_16bit_at_500m\": \"2097184.0004882887006942854963\", \"nominal_24bit_gain\": \"256\", \"resolution_500m_m\": \"0.000018188075046055018901824951171875\", \"valid\": true}, \"baseline\": {\"format\": \"16-bit UNORM\", \"one_mm_fails_after_m\": \"2.56010847729965422170776025706\", \"resolution_100m_m\": \"1.52574959945067521171892881666\", \"resolution_10m_m\": \"0.0152574959945067521171892881666\", \"resolution_500m_m\": \"38.1437399862668802929732204166\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"Perspective n=0.1 m f=1000 m; 16-bit UNORM Z-buffer resolution at z=10/100/500 m vs 24-bit nominal 256x and reversed-Z float32 ULP\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0102:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "5c19c637337aa1723daf2bc1b0f4514cfb1a4e9dd9a51a0881340c0a2dbb4cd2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

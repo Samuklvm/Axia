@@ -2,14 +2,15 @@
 """B-0003 L5 — real Axia implementation check.
 
 Compiles and runs real Axia sources with the native Axia compiler:
-1. axia/testes/koomey.ax (registered in the CI core test list):
-   computes E_L(300K), saturation in n=36 doublings, crossing time t* and
-   checks the exact f64 bit patterns, including @reversivel(4) bijection.
-2. Negative control src/colisao.ax: a constant (4 states -> 1) map annotated
-   @reversivel(4) MUST be rejected at compile time with a collision.
-3. Baseline src/irreversivel.ax (naive 64-doubling extrapolation exceeding
-   Landauer) and mechanism src/reversivel.ax (ceiling saturation at n=36)
-   compile, run and print exact deterministic f64 bit counters.
+1. axia/testes/bremermann.ax (registered in the CI core test list): computes
+   c^2, R_B(1 kg), R_B(1 g), R_B(electron), t_bit, bits/J, R_B(2 kg), the
+   10^51 attempt, excess and ratio with pinned f64 bits and @reversivel(8).
+2. Negative control src/colisao.ax: collapsing 8->1 map annotated
+   @reversivel(8) MUST be rejected at compile time with collision.
+3. Baseline src/irreversivel.ax (10^51 bits/s attempt) and mechanism
+   src/reversivel.ax (Bremermann-limit scenes with bijection).
+4. Head-on Mecanismo de Quebra src/mecanismo.ax: Margolus-Levitin 4E/h =
+   5.4255699586e50 ops/s for 1 kg = 4x the stated Bremermann number.
 """
 
 from __future__ import annotations
@@ -33,11 +34,15 @@ REPO = Path(__file__).resolve().parents[3]
 EXPECTED = {
     "irreversivel.ax": {
         "marker": "B0003-IRREVERSIVEL-OK",
-        "counter": "IRREVERSIVEL 5044770863027585024 4914238432316911405 4737664858023475431 64",
+        "counter": "IRREVERSIVEL 5356807149596556735 5369805687274470848 5368989338239419912 4619986712477466128",
     },
     "reversivel.ax": {
         "marker": "B0003-REVERSIVEL-OK",
-        "counter": "REVERSIVEL 4914238432316911405 4632934687723343880 36 4918670073461211136",
+        "counter": "REVERSIVEL 5356807149596556735 5311927892337581555 4907457837229291385 3856788998109702250 5103310833452079263 5361310749223927231",
+    },
+    "mecanismo.ax": {
+        "marker": "B0003-MECANISMO-OK",
+        "counter": "MECANISMO 5356807149596556735 5365814348851297727 4",
     },
 }
 
@@ -99,57 +104,51 @@ def main():
             err_text = (log_dir / f"{name}.run.err.txt").read_text("utf-8", "replace")
             return res, out_text, err_text
 
-        # 1) Real Axia test integrated in the core test list.
-        src_test = REPO / "axia" / "testes" / "koomey.ax"
+        # 1) Real Axia test integrated in the CI test list.
+        src_test = REPO / "axia" / "testes" / "bremermann.ax"
         test_text = src_test.read_text(encoding="utf-8")
-        if "@reversivel(4)" not in test_text:
-            raise mv.VerificationError("koomey.ax should reference the reversible mechanism")
-        # koomey.ax uses the mechanism via the shared kinematic core; verify
-        # its key constants are present.
-        for needle in ("4914238432316911405", "4632934687723343880", "4918670073461211136"):
+        if "@reversivel(8)" not in test_text:
+            raise mv.VerificationError("bremermann.ax should reference @reversivel(8)")
+        for needle in ("rate1", "t_bit", "bits_per_joule", "ratio", "BITS"):
             if needle not in test_text:
-                raise mv.VerificationError(f"koomey.ax lost pinned constant {needle}")
-        res, exe, out, err = build(src_test, "koomey.exe")
+                raise mv.VerificationError(f"bremermann.ax lost expected computation {needle}")
+        res, exe, out, err = build(src_test, "bremermann.exe")
         if res.exit_code != 0:
-            raise mv.VerificationError(f"koomey.ax build failed: {out} {err}")
-        res2, out2, err2 = run_exe(exe, "koomey.exe")
-        if res2.exit_code != 0 or out2.strip().splitlines()[-1:] != ["AXIA-OK"]:
-            raise mv.VerificationError(
-                f"koomey.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}"
-            )
-        log.add(
-            {
-                "kind": "axia_positive",
-                "label": "axia/testes/koomey.ax compiled and returned AXIA-OK",
-                "source": "axia/testes/koomey.ax",
-                "source_sha256": sha256_file(src_test),
-                "binary_sha256": sha256_file(exe),
-                "stdout_tail": out2.strip().splitlines()[-3:],
-                "passed": True,
-            }
-        )
+            raise mv.VerificationError(f"bremermann.ax build failed: {out} {err}")
+        res2, out2, err2 = run_exe(exe, "bremermann.exe")
+        lines2 = out2.strip().splitlines()
+        if res2.exit_code != 0 or not lines2 or lines2[-1] != "AXIA-OK":
+            raise mv.VerificationError(f"bremermann.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
+        expected_bits = "BITS 4860497618172499798 5356807149596556735 5311927892337581555 4907457837229291385 3856788998109702250 5103310833452079263 5361310749223927231 5369805687274470848 5368989338239419912 4619986712477466128"
+        if expected_bits not in lines2:
+            raise mv.VerificationError(f"bremermann.ax missing pinned BITS line: {lines2!r}")
+        log.add({
+            "kind": "axia_positive",
+            "label": "axia/testes/bremermann.ax compiled and returned AXIA-OK with pinned f64 bits",
+            "source": "axia/testes/bremermann.ax",
+            "source_sha256": sha256_file(src_test),
+            "binary_sha256": sha256_file(exe),
+            "stdout_lines": lines2,
+            "passed": True,
+        })
 
-        # 2) Negative control: collapsing map rejected by @reversivel(4).
+        # 2) Negative control: collapsing map rejected.
         src_bad = BARRIER_DIR / "src" / "colisao.ax"
         res, exe_bad, out, err = build(src_bad, "colisao.exe")
         combined = out + err
         if res.exit_code == 0 or "colisao" not in combined.lower():
-            raise mv.VerificationError(
-                f"negative control was not rejected with collision: rc={res.exit_code} out={combined!r}"
-            )
-        log.add(
-            {
-                "kind": "axia_negative_control",
-                "label": "constant 4->1 'colapsar_tudo' rejected at compile time by @reversivel(4)",
-                "source": "axia_barriers/barriers/B-0003/src/colisao.ax",
-                "source_sha256": sha256_file(src_bad),
-                "compiler_exit_code": res.exit_code,
-                "compiler_message": " ".join(combined.split())[:240],
-                "passed": True,
-            }
-        )
+            raise mv.VerificationError(f"negative control was not rejected with collision: rc={res.exit_code} out={combined!r}")
+        log.add({
+            "kind": "axia_negative_control",
+            "label": "collapsing map 'apagar_estado' 8->1 rejected at compile time by @reversivel(8)",
+            "source": "axia_barriers/barriers/B-0003/src/colisao.ax",
+            "source_sha256": sha256_file(src_bad),
+            "compiler_exit_code": res.exit_code,
+            "compiler_message": " ".join(combined.split())[:240],
+            "passed": True,
+        })
 
-        # 3) Baseline and mechanism programs compile, run and print exact counters.
+        # 3) Baseline, mechanism and head-on ML programs.
         for name, expected in EXPECTED.items():
             src = BARRIER_DIR / "src" / name
             res, exe, out, err = build(src, name.replace(".ax", ".exe"))
@@ -158,56 +157,27 @@ def main():
             res2, out2, err2 = run_exe(exe, name.replace(".ax", ".exe"))
             lines = out2.strip().splitlines()
             if res2.exit_code != 0 or not lines or lines[-1] != expected["marker"]:
-                raise mv.VerificationError(
-                    f"{name} run failed: rc={res2.exit_code} out={out2!r} err={err2!r}"
-                )
+                raise mv.VerificationError(f"{name} run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
             if expected["counter"] not in lines:
-                raise mv.VerificationError(
-                    f"{name} missing expected counter line {expected['counter']!r}: {lines!r}"
-                )
-            log.add(
-                {
-                    "kind": "axia_program",
-                    "label": f"{name} compiled and printed exact deterministic counters",
-                    "source": f"axia_barriers/barriers/B-0003/src/{name}",
-                    "source_sha256": sha256_file(src),
-                    "binary_sha256": sha256_file(exe),
-                    "stdout_lines": lines,
-                    "passed": True,
-                }
-            )
-
-        log.add(
-            {
-                "kind": "axia_compiler",
-                "label": "native Axia compiler used",
-                "path": str(axia.relative_to(REPO)).replace("\\", "/"),
-                "sha256": sha256_file(axia),
-                "version": "Axia Core 0.26.0-dev",
+                raise mv.VerificationError(f"{name} missing expected counter line {expected['counter']!r}: {lines!r}")
+            log.add({
+                "kind": "axia_program",
+                "label": f"{name} compiled and printed exact deterministic counters ({expected['marker']})",
+                "source": f"axia_barriers/barriers/B-0003/src/{name}",
+                "source_sha256": sha256_file(src),
+                "binary_sha256": sha256_file(exe),
+                "stdout_lines": lines,
                 "passed": True,
-            }
-        )
-        # 4) Deep mechanism (Mecanismo de Quebra): real Axia bypass protocol.
-        src_mech = BARRIER_DIR / "src" / "mecanismo.ax"
-        res, exe_mech, out_mech, err_mech = build(src_mech, "mecanismo.exe")
-        if res.exit_code != 0:
-            raise mv.VerificationError(f"mecanismo.ax build failed: {out_mech} {err_mech}")
-        res2, out2, err2 = run_exe(exe_mech, "mecanismo.exe")
-        mech_lines = out2.strip().splitlines()
-        if res2.exit_code != 0 or not mech_lines or mech_lines[-1] != "B0003-MECANISMO-OK":
-            raise mv.VerificationError(f"mecanismo.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
-        if 'MECANISMO 69 4299562815902790697 4914238432316911405 4944249626727861685 4637323462993636229' not in mech_lines:
-            raise mv.VerificationError(f"mecanismo.ax missing expected counters: {mech_lines!r}")
+            })
+
         log.add({
-            "kind": "mecanismo_quebra",
-            "label": 'reversivel adiabatico: 100x acima do piso de Landauer em ops/J',
-            "source": 'axia_barriers/barriers/B-0003/src/mecanismo.ax',
-            "source_sha256": sha256_file(src_mech),
-            "binary_sha256": sha256_file(exe_mech),
-            "stdout_lines": mech_lines,
+            "kind": "axia_compiler",
+            "label": "native Axia compiler used",
+            "path": str(axia.relative_to(REPO)).replace("\\", "/"),
+            "sha256": sha256_file(axia),
+            "version": "Axia Core 0.26.0-dev",
             "passed": True,
         })
-
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     log.emit("L5_PASS")

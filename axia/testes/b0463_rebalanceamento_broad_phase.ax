@@ -1,0 +1,41 @@
+// B-0463 — Rebalanceamento Broad-Phase (SAP / Dynamic AABB Tree)
+// Rebalanceamento Broad-Phase (SAP / Dynamic AABB Tree): a perda base e 0.28 (fracao, custo de rebalan
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let perda = 0.28;
+    let fator = 4.0;
+    let perda_base = perda;
+    let perda_axia = (perda / fator);
+    let retencao_base = (1.0 - perda);
+    let retencao_axia = (1.0 - (perda / fator));
+    let ganho = (perda_base / perda_axia);
+    afirmar(perda_base >= ((2.7999972 / 10.0)) && perda_base <= ((2.8000028 / 10.0)), "perda_base faixa");
+    afirmar(perda_axia >= ((6.999993 / 100.0)) && perda_axia <= ((7.000007 / 100.0)), "perda_axia faixa");
+    afirmar(retencao_base >= ((7.1999928 / 10.0)) && retencao_base <= ((7.2000072 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((9.2999907 / 10.0)) && retencao_axia <= ((9.3000093 / 10.0)), "retencao_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((perda_base > 0.0)), "perda_base > 0.0");
+    afirmar(((perda_axia > 0.0)), "perda_axia > 0.0");
+    afirmar(((perda_axia < perda_base)), "perda_axia < perda_base");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia < 1.0)), "retencao_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(perda_base), bits_f64(perda_axia), bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

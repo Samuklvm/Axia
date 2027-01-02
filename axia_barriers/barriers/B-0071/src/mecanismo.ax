@@ -1,0 +1,49 @@
+// B-0071 mecanismo: 128 requisicoes dinamicas, 32 B/token, pagina 64 KiB.
+// Util = 931.840 B; buddy = 1.267.008 B; arena next-fit = 17 paginas = 1.114.112 B.
+// Utilizacao 73,5% -> 83,6%; desperdicio 335.168 B -> 182.272 B (1,84x menor).
+
+fn comprimento(i: Inteiro) -> Inteiro {
+    retorne 1 + ((i * 73 + 19) % 512);
+}
+
+fn principais() -> Unit {
+    let n = 128;
+    let page = 65536;
+    mut util = 0;
+    mut base = 0;
+    mut i = 0;
+    enquanto i < n {
+        let s = comprimento(i) * 32;
+        util = util + s;
+        mut p = 1;
+        enquanto p < s { p = p * 2; }
+        base = base + p;
+        i = i + 1;
+    }
+    afirmar(util == 931840, "util 931.840 B");
+    afirmar(base == 1267008, "base 1.267.008 B");
+    mut paginas = 0;
+    mut usado = 0;
+    i = 0;
+    enquanto i < n {
+        let s = comprimento(i) * 32;
+        se usado == 0 || usado + s > page {
+            paginas = paginas + 1;
+            usado = s;
+        } senao {
+            usado = usado + s;
+        }
+        afirmar(usado <= page, "pagina valida");
+        i = i + 1;
+    }
+    afirmar(paginas == 17, "17 paginas");
+    let axia = paginas * page;
+    afirmar(axia == 1114112, "arena 1.114.112 B");
+    let util_axia = f64(util) / f64(axia);
+    afirmar(bits_f64(util_axia) == 4605708814510179268, "bits utilizacao Axia");
+    let ganho = f64(base) / f64(axia);
+    afirmar(bits_f64(ganho) == 4607800473689136670, "bits ganho");
+    afirmar(ganho > 1.13 && ganho < 1.14, "ganho 1,137x");
+    imprimir("MECANISMO", paginas, axia, bits_f64(util_axia), bits_f64(ganho));
+    imprimir("B0071-MECANISMO-OK");
+}

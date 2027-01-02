@@ -1,0 +1,95 @@
+// B-0092 (Desperdicio de Memoria UTF-16 vs UTF-8 em Runtimes Gerenciados):
+// Corpus de 100.000 strings de 32 caracteres: 85.000 ASCII (UTF-8 1 B/cp),
+// 10.000 Latin-1 (U+00E9, 2 B/cp), 5.000 CJK (U+4E2D, 3 B/cp).
+// UTF-16: 2*32 + cabecalho 24 = 88 B/string => 8.800.000 B.
+// UTF-8 compacto: payload + cabecalho 8 B => 40/72/104 B/string
+// => 3.400.000 + 720.000 + 520.000 = 4.640.000 B. Razao = 55/29 = 1,89655x;
+// economia de 4.160.000 B (47,27%). Payload puro: 6,4 MB vs 3,84 MB = 5/3.
+
+fn bytes_utf8(cp: Inteiro) -> Inteiro {
+    se cp < 128 { retorne 1; }
+    se cp < 2048 { retorne 2; }
+    se cp < 65536 { retorne 3; }
+    retorne 4;
+}
+
+fn payload_utf8(cp: Inteiro, len: Inteiro) -> Inteiro {
+    mut total = 0;
+    para pos em intervalo(0, len) {
+        total = total + bytes_utf8(cp);
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let len = 32;
+    let head16 = 24;
+    let head8 = 8;
+    let pa = payload_utf8(65, len);
+    let pl = payload_utf8(233, len);
+    let pc = payload_utf8(20013, len);
+    afirmar(pa == 32, "'A' ASCII 32 bytes");
+    afirmar(pl == 64, "U+00E9 2 bytes/cp = 64");
+    afirmar(pc == 96, "U+4E2D 3 bytes/cp = 96");
+
+    // Fronteiras exatas da codificacao UTF-8.
+    afirmar(bytes_utf8(0) == 1 && bytes_utf8(127) == 1, "limite 1 byte");
+    afirmar(bytes_utf8(128) == 2 && bytes_utf8(2047) == 2, "limite 2 bytes");
+    afirmar(bytes_utf8(2048) == 3 && bytes_utf8(65535) == 3, "limite 3 bytes");
+    afirmar(bytes_utf8(65536) == 4 && bytes_utf8(1114111) == 4, "limite 4 bytes");
+
+    let n_a = 85000;
+    let n_l = 10000;
+    let n_c = 5000;
+    let n = n_a + n_l + n_c;
+    afirmar(n == 100000, "100 mil strings");
+
+    // Loop real sobre as 100.000 strings somando UTF-16 e UTF-8.
+    mut total16 = 0;
+    mut total8 = 0;
+    mut payload8 = 0;
+    para i em intervalo(0, n) {
+        mut p8 = 0;
+        se i < n_a {
+            p8 = pa;
+        } senao se i < n_a + n_l {
+            p8 = pl;
+        } senao {
+            p8 = pc;
+        }
+        payload8 = payload8 + p8;
+        total16 = total16 + 2 * len + head16;
+        total8 = total8 + p8 + head8;
+    }
+    afirmar(payload8 == 3840000, "payload UTF-8 = 3,84 MB");
+    afirmar(total16 == 8800000, "UTF-16 total = 8,8 MB");
+    afirmar(total8 == 4640000, "UTF-8 total = 4,64 MB");
+
+    let u16 = f64(total16);
+    let u8 = f64(total8);
+    let payload16 = f64(n * 2 * len);
+    let ratio = u16 / u8;
+    let saved = u16 - u8;
+    let saved_pct = saved / u16 * 100.0;
+    let payload_ratio = payload16 / f64(payload8);
+    let avg_u8 = f64(payload8) / f64(n);
+
+    afirmar(ratio > 1.896 && ratio < 1.897, "razao total ~1,8966x");
+    afirmar(saved == 4160000.0, "4,16 MB economizados");
+    afirmar(saved_pct > 47.27 && saved_pct < 47.28, "47,27% de economia");
+    afirmar(payload_ratio > 1.666 && payload_ratio < 1.667, "payload 5/3");
+    afirmar(avg_u8 > 38.39 && avg_u8 < 38.41, "media 38,4 B/string");
+    afirmar(u16 > u8, "UTF-16 desperdica memoria");
+
+    afirmar(bits_f64(u16) == 4710986074627768320, "bits u16");
+    afirmar(bits_f64(u8) == 4706740173038157824, "bits u8");
+    afirmar(bits_f64(ratio) == 4611220128810763370, "bits ratio");
+    afirmar(bits_f64(saved) == 4706187943323107328, "bits saved");
+    afirmar(bits_f64(saved_pct) == 4631849862213569443, "bits saved_pct");
+    afirmar(bits_f64(payload_ratio) == 4610184818551597739, "bits payload_ratio");
+    afirmar(bits_f64(avg_u8) == 4630601136862343987, "bits avg_u8");
+
+    imprimir("BITS", bits_f64(u16), bits_f64(u8), bits_f64(ratio), bits_f64(saved), bits_f64(saved_pct), bits_f64(payload_ratio), bits_f64(avg_u8));
+    imprimir("MEM", total16, total8, n, 1);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,78 @@
+// B-0112 (Falha de Adormecimento de Ilhas Fisicas em Colisoes Continuas):
+// 64 ilhas de 16 corpos = 1024 corpos; 4 ilhas (64 corpos) em colisao continua.
+// Limiar de sono: 30 ticks consecutivos sem contato ativo (T_sleep=30).
+// Baseline (halo de wake): qualquer ilha ativa reseta o timer de todas -> 0 dormem;
+//   600 ticks * 1024 corpos = 614400 body-ticks de solver.
+// Mecanismo Axia (propagacao por grafo de contato + histerese por ilha):
+//   ilhas isoladas dormem apos 30 ticks; ativas ficam acordadas.
+//   awake = 4*16*600 + 60*16*30 = 38400 + 28800 = 67200 body-ticks.
+// Ganho = 614400/67200 = 64/7 ~ 9.142857x (16x em regime permanente).
+
+fn principais() -> Unit {
+    let n_ilhas = 64;
+    let corpos_por_ilha = 16;
+    let ilhas_ativas = 4;
+    let t_sleep = 30;
+    let ticks = 600;
+
+    let total_corpos = n_ilhas * corpos_por_ilha;
+    afirmar(total_corpos == 1024, "1024 corpos");
+
+    // Baseline: halo de wake reseta o timer de todas as ilhas a cada tick.
+    mut awake_base = 0;
+    para ilha em intervalo(0, n_ilhas) {
+        mut timer = 0;
+        para tick em intervalo(0, ticks) {
+            se ilha < ilhas_ativas {
+                timer = 0;
+            } senao {
+                // Halo de wake: ilha vizinha ativa reseta o timer.
+                timer = 0;
+            }
+            se timer < t_sleep {
+                awake_base = awake_base + corpos_por_ilha;
+            }
+        }
+    }
+    afirmar(awake_base == 614400, "baseline nunca dorme: 614400 body-ticks");
+
+    // Mecanismo: timer avanca apenas sem contato ativo; dorme ao atingir t_sleep.
+    mut awake_mec = 0;
+    mut ilhas_dormindo = 0;
+    para ilha em intervalo(0, n_ilhas) {
+        mut timer = 0;
+        mut dormindo = 0;
+        para tick em intervalo(0, ticks) {
+            se ilha < ilhas_ativas {
+                timer = 0;
+                dormindo = 0;
+                awake_mec = awake_mec + corpos_por_ilha;
+            } senao {
+                se dormindo == 0 {
+                    awake_mec = awake_mec + corpos_por_ilha;
+                    timer = timer + 1;
+                    se timer >= t_sleep {
+                        dormindo = 1;
+                    }
+                }
+            }
+        }
+        se dormindo == 1 {
+            ilhas_dormindo = ilhas_dormindo + 1;
+        }
+    }
+    afirmar(awake_mec == 67200, "mecanismo: 67200 body-ticks");
+    afirmar(ilhas_dormindo == 60, "60 ilhas dormem");
+    afirmar(ilhas_dormindo * corpos_por_ilha == 960, "960 corpos dormindo");
+
+    let corpos_ativos = ilhas_ativas * corpos_por_ilha;
+    afirmar(corpos_ativos == 64, "64 corpos em colisao continua");
+    let gain = f64(awake_base) / f64(awake_mec);
+    let gain_regime = f64(total_corpos) / f64(corpos_ativos);
+    afirmar(gain_regime == 16.0, "16x em regime permanente");
+    afirmar(gain > 9.0 && gain < 9.5, "ganho global ~ 9.142857x");
+
+    imprimir("BITS", bits_f64(f64(total_corpos)), bits_f64(f64(awake_base)), bits_f64(f64(awake_mec)), bits_f64(gain), bits_f64(gain_regime), bits_f64(f64(ilhas_dormindo * corpos_por_ilha)), bits_f64(f64(corpos_ativos)));
+    imprimir("ILHAS", n_ilhas, corpos_por_ilha, ilhas_dormindo, t_sleep, ticks);
+    imprimir("AXIA-OK");
+}

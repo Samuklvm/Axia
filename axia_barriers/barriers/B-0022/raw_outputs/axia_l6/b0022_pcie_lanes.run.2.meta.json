@@ -1,0 +1,37 @@
+{
+ "label": "B-0022:L6:run:b0022_pcie_lanes:2",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0022_l6_puq5x_4y\\b0022_pcie_lanes.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0683,
+ "started_at": "2027-01-02T02:23:52.920214+00:00",
+ "finished_at": "2027-01-02T02:23:52.988511+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022\\raw_outputs\\axia_l6\\b0022_pcie_lanes.run.2.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022\\raw_outputs\\axia_l6\\b0022_pcie_lanes.run.2.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1179836416,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4741542760858698988 4750549960113439980 4755053559740810476 4758637638875873280 4749630439621132288 4615186863450226688 4610683263822856192 4606179664195485696 4616189618054758400 4611686018427387904 4755053559740810476\nCARGA 32 16 2368 16\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "6bd7035541a0f5d4b2a8db831e9c07cc83f7b3b660009d4a7ea4673c42e48b6e",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0027:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0027\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0027",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2661,
+ "started_at": "2027-01-02T03:03:36.732231+00:00",
+ "finished_at": "2027-01-02T03:03:37.998345+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0027\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0027\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 81358848,
+ "min_system_available_bytes": 6345621504,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"656dda083dabab78dc9a261c89429b5e2cfb8566bdc9751721e8bbbd082a9f1a\", \"kind\": \"axia_positive\", \"label\": \"b0027_emulacao_tax.ax compilado e executado com invariantes e bits f64 fixos\", \"passed\": true, \"source\": \"axia/testes/b0027_emulacao_tax.ax\", \"source_sha256\": \"1cdfbcc35eb7c2f0a165ce954ea38dc6e898186263f00dc674ef83010444d675\", \"stdout_lines\": [\"BITS 4630343788312208530 4647714815446351872 4652218415073722368 4624070917402656768 4606539047424678766 4628574517030027264\", \"AXIA-OK\"]}, {\"binary_sha256\": \"ab20cc9f35ba56c3b77beeae0bb19c86749299bab74819b51dcbe89fcc7fbb73\", \"kind\": \"axia_mechanism\", \"label\": \"O programa Axia calcula 36.57 ops/ciclo emuladas contra 512 nativas: perda de 92.86% e razão de 14x; AMX entrega 1024 MACs/ciclo. O mecanismo Axia compila para instruções nativas AVX-512 e tiles AMX, recuperando 14x sobre a emulação e 28x com AMX.\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0027/src/mecanismo.ax\", \"source_sha256\": \"78f23d473f9ee3662a419b9294abfe872011a1ce062642a1d0bcaaf2ae78b3b5\", \"stdout_lines\": [\"MECANISMO 6144 4096 64 4609434218613702656\", \"B0027-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"afirmacao impossivel P>teto e rejeitada pelo programa Axia\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0027:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "bf8a42ae8375449f7b7c3c624f93449d260133d8e5a6baa7febcffe72619e6e1",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

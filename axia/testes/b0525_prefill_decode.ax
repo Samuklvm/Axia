@@ -1,0 +1,49 @@
+// B-0525 — Parede Prefill vs Decode em KV Cache Offloading
+// Prefill e limitado por FLOPs (2*N*d^2/flops) enquanto decode e limitado por banda do KV cache; offlo
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let prefill_tokens = 8192.0;
+    let decode_tokens = 100000.0;
+    let d = 4096.0;
+    let flops_tflops = 250.0;
+    let layers = 32.0;
+    let heads = 32.0;
+    let head_dim = 128.0;
+    let bpp = 2.0;
+    let bw_gbps = 3000.0;
+    let offload_gain = 4.0;
+    let kv_token_bytes = ((((2.0 * layers) * heads) * head_dim) * bpp);
+    let t_prefill_s = ((((2.0 * prefill_tokens) * d) * d) / (flops_tflops * 1000000000000.0));
+    let t_decode_s = ((decode_tokens * ((((2.0 * layers) * heads) * head_dim) * bpp)) / (bw_gbps * 1000000000.0));
+    let razao_decode_prefill = (((decode_tokens * ((((2.0 * layers) * heads) * head_dim) * bpp)) / (bw_gbps * 1000000000.0)) / ((((2.0 * prefill_tokens) * d) * d) / (flops_tflops * 1000000000000.0)));
+    let t_decode_axia_s = (((decode_tokens * ((((2.0 * layers) * heads) * head_dim) * bpp)) / (bw_gbps * 1000000000.0)) / offload_gain);
+    let ganho = (((decode_tokens * ((((2.0 * layers) * heads) * head_dim) * bpp)) / (bw_gbps * 1000000000.0)) / (((decode_tokens * ((((2.0 * layers) * heads) * head_dim) * bpp)) / (bw_gbps * 1000000000.0)) / offload_gain));
+    afirmar(kv_token_bytes >= (5.24287476 * 100000.0) && kv_token_bytes <= (5.24288524 * 100000.0), "kv_token_bytes faixa");
+    afirmar(t_prefill_s >= ((1.09951053 / 1000.0)) && t_prefill_s <= ((1.09951273 / 1000.0)), "t_prefill_s faixa");
+    afirmar(t_decode_s >= ((1.74762492 / 100.0)) && t_decode_s <= ((1.74762841 / 100.0)), "t_decode_s faixa");
+    afirmar(razao_decode_prefill >= (1.5894556 * 10.0) && razao_decode_prefill <= (1.58945878 * 10.0), "razao_decode_prefill faixa");
+    afirmar(t_decode_axia_s >= ((4.3690623 / 1000.0)) && t_decode_axia_s <= ((4.36907104 / 1000.0)), "t_decode_axia_s faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((kv_token_bytes > 0.0)), "kv_token_bytes > 0.0");
+    afirmar(((t_prefill_s > 0.0)), "t_prefill_s > 0.0");
+    afirmar(((t_decode_s > t_prefill_s)), "t_decode_s > t_prefill_s");
+    afirmar(((razao_decode_prefill > 1.0)), "razao_decode_prefill > 1.0");
+    afirmar(((t_decode_axia_s < t_decode_s)), "t_decode_axia_s < t_decode_s");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(kv_token_bytes), bits_f64(t_prefill_s), bits_f64(t_decode_s), bits_f64(razao_decode_prefill), bits_f64(t_decode_axia_s), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

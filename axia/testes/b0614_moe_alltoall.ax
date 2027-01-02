@@ -1,0 +1,39 @@
+// B-0614 — Custo de Comunicação All-to-All em MoE Esparso
+// Cada token e enviado a k especialistas remotos: volume = tokens*k*d*bytes; o agrupamento Axia por es
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let tokens = 4096.0;
+    let top_k = 2.0;
+    let dim = 4096.0;
+    let bytes = 2.0;
+    let agrupamento = 4.0;
+    let volume_base = (((tokens * top_k) * dim) * bytes);
+    let volume_axia = ((((tokens * top_k) * dim) * bytes) / agrupamento);
+    let volume_gb_base = ((((tokens * top_k) * dim) * bytes) / 1000000000.0);
+    let ganho = ((((tokens * top_k) * dim) * bytes) / ((((tokens * top_k) * dim) * bytes) / agrupamento));
+    afirmar(volume_base >= (6.71087969 * 10000000.0) && volume_base <= (6.71089311 * 10000000.0), "volume_base faixa");
+    afirmar(volume_axia >= (1.67771992 * 10000000.0) && volume_axia <= (1.67772328 * 10000000.0), "volume_axia faixa");
+    afirmar(volume_gb_base >= ((6.71087969 / 100.0)) && volume_gb_base <= ((6.71089311 / 100.0)), "volume_gb_base faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((volume_base > 0.0)), "volume_base > 0.0");
+    afirmar(((volume_axia > 0.0)), "volume_axia > 0.0");
+    afirmar(((volume_axia < volume_base)), "volume_axia < volume_base");
+    afirmar(((volume_gb_base > 0.0)), "volume_gb_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(volume_base), bits_f64(volume_axia), bits_f64(volume_gb_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

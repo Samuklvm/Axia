@@ -1,0 +1,40 @@
+{
+ "label": "B-0023:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0023\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0023",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7756,
+ "started_at": "2027-01-02T02:58:39.470063+00:00",
+ "finished_at": "2027-01-02T02:58:40.245688+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0023\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0023\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61931520,
+ "min_system_available_bytes": 4139941888,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 17, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"wire = 6e9*(8/10)/8 vs 600e6\", \"method_a\": \"600000000.0\", \"method_b\": \"600000000.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"fila = 32*4096/200us vs 655360000\", \"method_a\": \"655360000.0\", \"method_b\": \"655360000.0\", \"passed\": true, \"tol\": \"1e-85\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"efetivo = min(600e6,550e6,655.36e6) vs 550e6\", \"method_a\": \"550000000.0\", \"method_b\": \"550000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"lat_necessaria = 131072/550e6 vs 0.00023831272727272728\", \"method_a\": \"0.000238312727272727272727272727272727272727272727272727272727273\", \"method_b\": \"0.000238312727272727272727272727272727272727272727272727272727273\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"lat_necessaria < 200us\", \"method_a\": \"0.000238312727272727272727272727272727272727272727272727272727273\", \"method_b\": \"0.000238312727272727272727272727272727272727272727272727272727273\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"listrado = 4*550e6 vs 2.2e9\", \"method_a\": \"2200000000.0\", \"method_b\": \"2200000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_single = 64 MiB/550e6 vs 524288/4296875\", \"method_a\": \"0.122016116363636363636363636363636363636363636363636363636364\", \"method_b\": \"0.122016116363636363636363636363636363636363636363636363636364\", \"passed\": true, \"tol\": \"1e-80\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_striped = 64 MiB/2.2e9 vs 131072/4296875\", \"method_a\": \"0.0305040290909090909090909090909090909090909090909090909090909\", \"method_b\": \"0.0305040290909090909090909090909090909090909090909090909090909\", \"passed\": true, \"tol\": \"1e-80\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ganho = t_single/t_striped vs 4\", \"method_a\": \"4.0\", \"method_b\": \"4.0\", \"passed\": true, \"tol\": \"1e-80\"}, {\"hi\": \"600000000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"wire em intervalo\", \"lo\": \"600000000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"600000000.0\", \"tol\": \"1e-40\", \"width\": \"0.0\"}, {\"hi\": \"655360000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"fila em intervalo\", \"lo\": \"655360000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"655360000.0\", \"tol\": \"1e-30\", \"width\": \"1.67047794381e-52\"}, {\"hi\": \"0.0002383127272727272727272727272727272727273\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"latencia necessaria em intervalo\", \"lo\": \"0.0002383127272727272727272727272727272727273\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.000238312727272727272727272727272727272727272727272727272727273\", \"tol\": \"1e-35\", \"width\": \"1.89911354915e-65\"}, {\"hi\": \"0.1220161163636363636363636363636363636364\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"t_single em intervalo\", \"lo\": \"0.1220161163636363636363636363636363636364\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.122016116363636363636363636363636363636363636363636363636364\", \"tol\": \"1e-30\", \"width\": \"9.72346137166e-63\"}, {\"hi\": \"0.03050402909090909090909090909090909090909\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"t_striped em intervalo\", \"lo\": \"0.03050402909090909090909090909090909090909\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.0305040290909090909090909090909090909090909090909090909090909\", \"tol\": \"1e-30\", \"width\": \"2.43086534291e-63\"}, {\"hi\": \"4.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"ganho 4x em intervalo\", \"lo\": \"4.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"4.0\", \"tol\": \"1e-40\", \"width\": \"1.24460305557e-60\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia e do mecanismo conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"efetivo\": \"0.0\", \"fila\": \"0.0\", \"ganho\": \"0.0\", \"lat_necessaria\": \"1.0582803e-17\", \"listrado\": \"0.0\", \"mec_ganho\": \"0.0\", \"mec_t_single\": \"1.0582803e-17\", \"mec_t_striped\": \"1.0582803e-17\", \"sustentado\": \"0.0\", \"t_single\": \"1.0582803e-17\", \"t_striped\": \"1.0582803e-17\", \"wire\": \"0.0\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"efetivo = 550e6 = menor dos tres tetos; listrado = 4x; ganho 4x\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0023:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "e609566270417ecaf3615282c690c7efdbeca33fb605b7bcd9b7cdbff72942a0",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
