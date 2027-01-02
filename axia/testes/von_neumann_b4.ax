@@ -1,0 +1,84 @@
+// B-0004 (Gargalo de Von Neumann / Memory Wall):
+// Modelo ridge-point: P(K) = min(F, B * I(K)), I(K) = q*K/w.
+// Cena: F=100 GFLOP/s, B=25 GB/s, w=8 B, q=2 FLOPs por uso.
+// I(1)=0.25 FLOP/B; I*=F/B=4 FLOP/B; K*=16; P(1)=6.25 GFLOP/s;
+// P(16)=100 GFLOP/s (16x); Little: L=80 ns, linha=64 B => N=31.25 -> 32.
+// Mecanismo Axia: stencil com janela rolante reutiliza cada carga K vezes.
+
+fn stencil_ingenuo(x: Lista[Inteiro], n: Inteiro, k: Inteiro) -> Inteiro {
+    mut acc = 0;
+    mut i = 0;
+    enquanto i + k <= n {
+        mut j = 0;
+        enquanto j < k {
+            acc = acc + lista_obter(x, i + j);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    retorne acc;
+}
+
+fn stencil_rolante(x: Lista[Inteiro], n: Inteiro, k: Inteiro) -> Inteiro {
+    mut acc = 0;
+    mut janela = 0;
+    mut j = 0;
+    enquanto j < k {
+        janela = janela + lista_obter(x, j);
+        j = j + 1;
+    }
+    acc = acc + janela;
+    mut i = 1;
+    enquanto i + k <= n {
+        janela = janela - lista_obter(x, i - 1) + lista_obter(x, i + k - 1);
+        acc = acc + janela;
+        i = i + 1;
+    }
+    retorne acc;
+}
+
+fn principais() -> Unit {
+    // Lista 1..64.
+    let x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64];
+    let n = 64;
+    let k = 16;
+    let s1 = stencil_ingenuo(x, n, k);
+    let s2 = stencil_rolante(x, n, k);
+    afirmar(s1 == s2, "stencil ingenuo e rolante coincidem");
+    afirmar(lista_tamanho(x) == 64, "tamanho da lista");
+    let cargas_ing = k * (n - k + 1);
+    let cargas_rol = n;
+    afirmar(cargas_ing == 784, "cargas ingenuas = 784");
+    afirmar(cargas_rol == 64, "cargas rolantes = 64");
+
+    let f = 100.0 * 1000000000.0;
+    let b = 25.0 * 1000000000.0;
+    let w = 8.0;
+    let q = 2.0;
+    let i0 = q * 1.0 / w;
+    let ridge = f / b;
+    let i16 = q * f64(k) / w;
+    let p0 = b * i0;
+    let p16 = b * i16;
+    let speedup = p16 / p0;
+    let lat = 80.0 * 0.000000001;
+    let linha = 64.0;
+    let n_exato = b * lat / linha;
+    let n_linhas = 32;
+
+    afirmar(bits_f64(i0) == 4598175219545276416, "I(1) = 0.25 f64");
+    afirmar(bits_f64(ridge) == 4616189618054758400, "ridge = 4.0 f64");
+    afirmar(bits_f64(i16) == 4616189618054758400, "I(16) = 4.0 f64");
+    afirmar(bits_f64(p0) == 4753347607248502784, "P(1) = 6.25e9 f64");
+    afirmar(bits_f64(p16) == 4771362005757984768, "P(16) = 100e9 f64");
+    afirmar(bits_f64(speedup) == 4625196817309499392, "speedup = 16.0 f64");
+    afirmar(bits_f64(n_exato) == 4629489310704336896, "N = 31.25 f64");
+    afirmar(p16 <= f && p16 == f, "P(16) satura no pico F");
+    afirmar(p16 > p0 && speedup == 16.0, "ganho 16x por reuso em registradores");
+    afirmar(f64(n_linhas) * linha / lat >= b, "32 linhas cobrem 25 GB/s");
+    afirmar(f64(n_linhas - 1) * linha / lat < b, "31 linhas nao cobrem");
+
+    imprimir("BITS", bits_f64(i0), bits_f64(ridge), bits_f64(p0), bits_f64(p16), bits_f64(speedup), bits_f64(n_exato), bits_f64(i16));
+    imprimir("STENCIL", s1, s2, cargas_ing, cargas_rol, n_linhas);
+    imprimir("AXIA-OK");
+}

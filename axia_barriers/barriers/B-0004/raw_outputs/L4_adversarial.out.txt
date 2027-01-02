@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "fuzz_ridge", "label": "1200 random scenarios: P=min(F,B*q*K/w), monotone and bounded", "passed": true, "seed": 20270404}, {"kind": "little_boundary", "label": "Little: 31 linhas < 25 GB/s <= 32 linhas (1..63 conferidos)", "passed": true}, {"kind": "overclaim_K", "label": "K=1..99: nunca excede F=100 GFLOP/s", "passed": true}, {"kind": "kstar_minimal", "label": "300 random parameter sets: K*=ceil(Fw/(Bq)) minimal", "passed": true}], "suite": "B-0004:L4_adversarial"}
+L4_PASS

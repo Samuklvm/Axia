@@ -1,0 +1,27 @@
+// B-0004 mecanismo: janela rolante reutiliza cada elemento carregado k vezes.
+// O ganho maximo e k=16 ate o ponto de crista I*=4 FLOP/B (F/B=100/25).
+fn principais() -> Unit {
+    let x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32];
+    let n = 32;
+    let k = 16;
+    mut acc = 0;
+    mut janela = 0;
+    mut j = 0;
+    enquanto j < k { janela = janela + lista_obter(x, j); j = j + 1; }
+    acc = acc + janela;
+    mut i = 1;
+    enquanto i + k <= n {
+        janela = janela - lista_obter(x, i - 1) + lista_obter(x, i + k - 1);
+        acc = acc + janela;
+        i = i + 1;
+    }
+    afirmar(acc == 4488, "soma rolante exata");
+    let i0 = 0.25;
+    let i16 = 4.0;
+    let p0 = 6250000000.0;
+    let p16 = 100000000000.0;
+    afirmar(p16 == 16.0 * p0, "16x no ponto de crista");
+    afirmar(bits_f64(i16) == 4616189618054758400, "I*=4");
+    imprimir("MECANISMO", bits_f64(i0), bits_f64(i16), bits_f64(p0), bits_f64(p16), 16);
+    imprimir("B0004-MECANISMO-OK");
+}

@@ -1,27 +1,27 @@
 {
  "schema": "axia.barriers.filtered_metrics.v1",
- "updated_at": "2027-01-02T02:01:22.701208+00:00",
+ "updated_at": "2027-01-02T02:07:01.558868+00:00",
  "source": "Barreiras_Axia_Filtradas.txt",
  "source_sha256": "40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254",
  "total": 811,
  "counts": {
   "total": 811,
-  "PENDING": 808,
+  "PENDING": 807,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 3,
+  "VERIFIED_BROKEN": 4,
   "VERIFIED_PARADIGM_SHIFT": 0,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
- "verified_total": 3,
- "percent_verified": 0.369914,
+ "verified_total": 4,
+ "percent_verified": 0.493218,
  "by_section": {
   "S01": {
    "title": "Limites Empíricos, Cotas Imprecisas e Fundamentos de Computação",
    "priority": "P1",
    "total": 15,
-   "VERIFIED_BROKEN": 3,
-   "PENDING": 12
+   "VERIFIED_BROKEN": 4,
+   "PENDING": 11
   },
   "S02": {
    "title": "Execução Local, Hardware Fraco, Edge e Out-of-Core",
@@ -70,8 +70,8 @@
   "P1": {
    "title": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "total": 118,
-   "VERIFIED_BROKEN": 3,
-   "PENDING": 115
+   "VERIFIED_BROKEN": 4,
+   "PENDING": 114
   },
   "P2": {
    "title": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",

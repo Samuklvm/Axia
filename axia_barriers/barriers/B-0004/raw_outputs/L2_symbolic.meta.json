@@ -1,0 +1,40 @@
+{
+ "label": "B-0004:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0984,
+ "started_at": "2027-01-02T02:06:36.436124+00:00",
+ "finished_at": "2027-01-02T02:06:37.534533+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87928832,
+ "min_system_available_bytes": 773898240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 15, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"I(K+1)-I(K) = q/w\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"q/w\", \"kind\": \"sympy_positive\", \"label\": \"dI/dK = q/w > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"cruzamento em K* = Fw/(Bq)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"I* = 4 FLOP/B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"K* = 16\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P(1) = 6.25e9\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P(16) = 100e9\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho 16x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: P=min(F,B*q*K/w) <= F e <= B*I\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"sympy_equal\", \"label\": \"N = 31.25\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/4\", \"kind\": \"sympy_ge_zero\", \"label\": \"31 nao basta\", \"passed\": true}, {\"expr\": \"3/4\", \"kind\": \"sympy_ge_zero\", \"label\": \"32 basta\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: B*I(K) >= F => K >= 16\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: K=16 atinge exatamente F\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: saturar B exige >= 32 linhas em voo\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0004:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "fea61e3d2e6dc9027771c45d77d4f9ca37816d2c71aa831c048c9182e23fd8e1",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
