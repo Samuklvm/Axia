@@ -51,6 +51,23 @@
     "interleaved": true,
     "metric": "GB/s, ms por camada e RSS pico baseline FP32 residente vs Axia Q4/Q2 fundido out-of-core em 4096x4096 e 4096x11008"
    }
+  },
+  {
+   "id": "M-01D-type-b-moe",
+   "milestone": "M-01D",
+   "status": "AWAITING_IDLE_BENCHMARK",
+   "dataset": "tmp_bench_weights/M-01D/experts/exp_00.axq..exp_15.axq (16 shards reais Q4/Q2 AXQC v1, 3072x1536, mix group 32/64 e outliers fp32/fp16) + xs/x_000..159.f32, roteamento Zipf s=1.35 + rajada expert 0 (16) + varredura 0..15, seed 20270106",
+   "command": "python axia_barriers/tools/system_telemetry.py --idle-gate --json-out milestones/M-01D/raw/idle_gate.json && python -B milestones/M-01D/verify.py --repo D:\\Axia\\projeto --axia axia/bin/windows-x64/axia.exe --out milestones/M-01D/raw/type_b_evidence.json",
+   "reason": "PC em uso pelo usuario: telemetria real de 2027-01-02T18:07:34Z mediu CPU 24.7% (>= 15.0%), RAM disponivel 0.91 GiB (< 4 GiB exigidos) e processo pesado em primeiro plano RobloxPlayerBeta.exe; idle_clean=false, RAM 93.4% usada. Gate Tipo B exige janela limpa >=45 s, warmup e >=30 repeticoes A/B intercaladas sob safe_runner.",
+   "queued_at": "2027-01-02T18:08:00Z",
+   "requires": {
+    "idle_gate": true,
+    "window_seconds": 45,
+    "warmup": 1,
+    "reps": 30,
+    "interleaved": true,
+    "metric": "bytes de I/O do processo, tempo total, taxa de acerto LRU/LFU, RSS pico cache vs residente, zero swap e saídas bit-a-bit no corpus MoE"
+   }
   }
  ]
 }
