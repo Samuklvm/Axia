@@ -1,0 +1,40 @@
+{
+ "label": "B-0004:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4165,
+ "started_at": "2027-01-02T00:17:33.289233+00:00",
+ "finished_at": "2027-01-02T00:17:34.705745+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 90492928,
+ "min_system_available_bytes": 1133047808,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 48, \"records\": [{\"expr\": \"R_area/A\", \"kind\": \"sympy_positive\", \"label\": \"R_th = R_area/A > 0\", \"passed\": true}, {\"expr\": \"dT/R_area\", \"kind\": \"sympy_positive\", \"label\": \"q_max = dT/R_area > 0\", \"passed\": true}, {\"expr\": \"A*dT/R_area\", \"kind\": \"sympy_positive\", \"label\": \"P_max = q_max*A > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"q_max*A = dT/R_th = P_max\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P_max = dT*A/R_area\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"A/R_area\", \"kind\": \"sympy_positive\", \"label\": \"dP_max/ddT = A/R_area > 0\", \"passed\": true}, {\"expr\": \"A*dT/R_area**2\", \"kind\": \"sympy_positive\", \"label\": \"dP_max/dR_area = -dT*A/R_area^2 < 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_j_all - T_jmax = P_all*R_th - dT\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P_all > P_max => T_j_all - T_jmax = dT*u > 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"dT*u\", \"kind\": \"sympy_positive\", \"label\": \"dT*u > 0: all-on junction exceeds T_jmax\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"f_ativa = P_max/P_all = 1/(1+u)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_dark = 1 - f_ativa = u/(1+u)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/(u + 1)\", \"kind\": \"sympy_positive\", \"label\": \"f_ativa = 1/(1+u) > 0\", \"passed\": true}, {\"expr\": \"u/(u + 1)\", \"kind\": \"sympy_positive\", \"label\": \"f_dark = u/(1+u) > 0 when P_all > P_max\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"f_ativa + f_dark = 1\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"(u + 1)**(-2)\", \"kind\": \"sympy_positive\", \"label\": \"df_dark/du = 1/(1+u)^2 > 0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"T(t) solves C dT/dt = P - (T-T_amb)/R_th\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"T(0) = T_amb\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dT/dt = (P/C)*exp(-t/(R_th*C))\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"P*exp(-A*t/(C*R_area))/C\", \"kind\": \"sympy_positive\", \"label\": \"dT/dt > 0 for t>0: heating is monotone\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"lim_{t->oo} T(t) = T_amb + P*R_th\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"C*R_area*log(v + 1)/A\", \"kind\": \"sympy_positive\", \"label\": \"t* = tau*ln(1+v) > 0 for v>0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"T(t*) = T_jmax for t* = -tau*ln(1-q), q=dT/(P*R_th)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"delta T = 75 K\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"q_max = 150 W/cm^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P_max = 150 W\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"P_all = 100*2.5 = 250 W\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"100\", \"kind\": \"sympy_positive\", \"label\": \"all-on exceeds P_max by 100 W\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_j(all-on) = 423.15 K\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"50\", \"kind\": \"sympy_positive\", \"label\": \"all-on exceeds T_jmax by 50 K\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"f_ativa = 3/5 = 0.6\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_dark = 2/5 = 0.4\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"N_max = floor(150/2.5) = 60 cores\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/1000\", \"kind\": \"sympy_positive\", \"label\": \"60 cores fit budget\", \"passed\": true}, {\"expr\": \"150\", \"kind\": \"sympy_positive\", \"label\": \"active power 60*2.5 = 150 W > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"60 cores use exactly P_max = 150 W\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"5/2\", \"kind\": \"sympy_positive\", \"label\": \"61 cores exceed P_max by 2.5 W\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_j(60 cores) = 373.15 K = T_jmax\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tau = R_th*C_th = 0.5 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"exp(-t*/tau) = 2/5\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"transient T(t*) = 373.15 K at t* = 0.5*ln(5/2)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"125\", \"kind\": \"sympy_positive\", \"label\": \"T rise all-on = 125 K\", \"passed\": true}, {\"expr\": \"75\", \"kind\": \"sympy_positive\", \"label\": \"T rise limit = 75 K\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: scenario exact rationals (q_max=150, P_max=150, P_all=250, T_j=423.15>373.15, f=3/5, dark=2/5)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: for all integer n>=0, n<=60 => n*2.5<=150 and n>=61 => n*2.5>150\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: P>150 W => T_j = 298.15 + 0.5*P > 373.15 K (no over-budget all-on)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: generic linear thermal limit: P>P_max (P_max*R_area=dT) => T_j>T_jmax\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: for every u>0, 0 < u/(1+u) < 1 (dark fraction strictly between 0 and 1)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0004:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8ef3b0f3ce15df0086cdd38483c4b0692fbfe7d7c708df41a5b0dc1b841a3eae",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

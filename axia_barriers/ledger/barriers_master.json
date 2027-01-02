@@ -24,10 +24,10 @@
  ],
  "counts": {
   "total": 5663,
-  "PENDING": 5660,
+  "PENDING": 5655,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 3
+  "VERIFIED": 8
  },
  "legacy_evidence_counts": {
   "total": 33,
@@ -597,11 +597,11 @@
     "experiment": "experimentos/EXP-083-reversibilidade-finita/README.md",
     "scope": "Referência de Landauer no modelo de apagamento. Sem medição física de calor."
    },
-   "attempts": 1,
-   "verified_at": "2027-01-01T22:58:25.789048+00:00",
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:16:01.477462+00:00",
    "proof_report": "axia_barriers/barriers/B-0001/proof_report.json",
-   "proof_report_sha256": "f9c5b8d19476e1c6c728f4ef6ab0d8ddec071d76e4eb40591fe78dcaec1e95c9",
-   "report_md_sha256": "7811e6a4119ba940440f6de70202598274e542931ecbbd698acf40e5c1cf4112"
+   "proof_report_sha256": "460040d09c56d0b947b9f21804417f207ae56d3989be7a47573d14bfcf141876",
+   "report_md_sha256": "40c8dd9d0cab69482c8986a699758ceae71db10c4a10f80c2b7d57fa0a80c4e2"
   },
   {
    "id": "B-0002",
@@ -618,11 +618,11 @@
     "experiment": "experimentos/EXP-083-reversibilidade-finita/README.md",
     "scope": "Em 200.704 trajetórias simuladas a média não violou a segunda lei."
    },
-   "attempts": 1,
-   "verified_at": "2027-01-01T23:11:51.060741+00:00",
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:16:51.874958+00:00",
    "proof_report": "axia_barriers/barriers/B-0002/proof_report.json",
-   "proof_report_sha256": "1bf2e4b4318218fc02b81d10539d37639e6ed0129029dd3fd028c0946db61258",
-   "report_md_sha256": "54b698c6779bff0b3d4ea455d628b1257ebf10aa0a040d2a01d2337a4c1b8cc3"
+   "proof_report_sha256": "8173ca7a8fbb37a5c9778050f228690abf0ce6cf00db8dc027aea68f8f8f49e6",
+   "report_md_sha256": "8de7474687ee66985c625ff234b619b1e7bd28fcbbf80d6fea2975478f181695"
   },
   {
    "id": "B-0003",
@@ -635,11 +635,11 @@
    "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0003",
    "prior_evidence": null,
-   "attempts": 3,
-   "verified_at": "2027-01-01T23:27:16.383398+00:00",
+   "attempts": 4,
+   "verified_at": "2027-01-02T00:17:32.819996+00:00",
    "proof_report": "axia_barriers/barriers/B-0003/proof_report.json",
-   "proof_report_sha256": "cf1f8ffb0755b6516ad44454ee280859da82f8668d87cbdf6504a481b1f5be57",
-   "report_md_sha256": "a4304b846f62e3db07749166b2c4b3095685a6dc459737ba41ef5be028d403c3"
+   "proof_report_sha256": "b58582e23699619ea2a992c7b834559f7282f50021976749665e978c6ce22cd1",
+   "report_md_sha256": "6fe971091c19ed6ef50272bfef068a6896457de0ba83fa1b32acf8fcd8f98f15"
   },
   {
    "id": "B-0004",
@@ -648,11 +648,15 @@
    "block_id": "S01",
    "category": "Limites Termodinâmicos e Energéticos",
    "text": "Barreira Térmica (Dark Silicon): Densidades extremas de transistores geram calor concentrado que os sistemas de resfriamento não conseguem extrair. Isso obriga os chips modernos a manterem partes do silício desligadas a qualquer momento.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0004",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:18:12.755255+00:00",
+   "proof_report": "axia_barriers/barriers/B-0004/proof_report.json",
+   "proof_report_sha256": "84b64e48580213f6747c6442fdee1038f20925ab5e52272cbd721c5df770f71e",
+   "report_md_sha256": "75e5c794d39621b141f71932db304291796604ae9f97296caa441ce20c0ef9c1"
   },
   {
    "id": "B-0005",
@@ -661,15 +665,19 @@
    "block_id": "S02",
    "category": "Limites de Informação e Comunicação",
    "text": "Entropia de Shannon: Define o limite matemático máximo de compressão sem perdas de uma fonte de dados. Nenhuma técnica de compressão pode reduzir o tamanho médio de uma mensagem abaixo de sua entropia informacional.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0005",
    "prior_evidence": {
     "kind": "parcial",
     "experiment": "experimentos/EXP-084-matematica-nativa/README.md",
     "scope": "Duas matrizes ternárias de 512 para 282 B explorando dependências. Não ultrapassa o limite da fonte."
    },
-   "attempts": 0
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:18:57.417788+00:00",
+   "proof_report": "axia_barriers/barriers/B-0005/proof_report.json",
+   "proof_report_sha256": "1373f16c535f691c8cdb0cfa96a7a9c3e786e958cd050340cd64c28a8a975db0",
+   "report_md_sha256": "1b0dd23b2c0ce091b6cb3e0d824e8b61a561025934d7a41b46cb20b2eb981446"
   },
   {
    "id": "B-0006",
@@ -678,11 +686,15 @@
    "block_id": "S02",
    "category": "Limites de Informação e Comunicação",
    "text": "Teorema de Shannon-Hartley: Define a taxa máxima teórica (capacidade de canal) na qual dados podem ser transmitidos sem erros sobre um canal ruidoso: \\(C = B \\log_2(1 + S/N)\\), onde \\(B\\) é a largura de banda e \\(S/N\\) é a relação sinal-ruído.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0006",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:19:39.442861+00:00",
+   "proof_report": "axia_barriers/barriers/B-0006/proof_report.json",
+   "proof_report_sha256": "585168700691fed1320268de3ed5506e40af4e023a773734a7e991f74a3ea69a",
+   "report_md_sha256": "649578f7dd296f4a845ac7c587eb55c00d2717af47423150290c53f9104b7c2f"
   },
   {
    "id": "B-0007",
@@ -691,11 +703,15 @@
    "block_id": "S02",
    "category": "Limites de Informação e Comunicação",
    "text": "Entropia de Von Neumann: O análogo quântico da entropia de Shannon; mede a incerteza e o emaranhamento em sistemas quânticos, limitando o armazenamento e a transferência de informação em qubits.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0007",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:20:20.956146+00:00",
+   "proof_report": "axia_barriers/barriers/B-0007/proof_report.json",
+   "proof_report_sha256": "3397688e164b1b59f254a614af07c06b9dd434a9bbe74986c471dadbd8044161",
+   "report_md_sha256": "e5f1ec11c66fb5bdae50c7ed3234912aa0840824046b8c58f5ec31724af127a6"
   },
   {
    "id": "B-0008",
@@ -704,11 +720,15 @@
    "block_id": "S02",
    "category": "Limites de Informação e Comunicação",
    "text": "Limite de Holevo: Estabelece que, embora um qubit possa existir em superposição infinita, a quantidade máxima de informação clássica acessível que pode ser extraída dele é de apenas 1 bit clássico por qubit.",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0008",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 2,
+   "verified_at": "2027-01-02T00:21:04.221717+00:00",
+   "proof_report": "axia_barriers/barriers/B-0008/proof_report.json",
+   "proof_report_sha256": "20d26ce5fb3de97150d17ab41a434aafaa03776aeea7f2e734664ca172834311",
+   "report_md_sha256": "ca9b913065b39f7faaf5ce391064eac3a870f39d919653999f8053203285d5f5"
   },
   {
    "id": "B-0009",

@@ -89,3 +89,7 @@ hipótese de não injetividade não se aplica à operação implementada.
 - **EN:** Landauer's principle sets \(Q \ge k_B T \ln 2\) for irreversible erasure. Axia changes H2: a compile-time `@reversivel(N)` check proves the reversible erasure map \(F(x,m)=(m, x\oplus m)\) is injective over all states, keeping the bit in memory instead of erasing it. Honest scope: this bypasses irreversible erasure when an ancilla is available; it never violates thermodynamics.
 - **简体中文：** 兰道尔原理规定不可逆擦除每比特至少耗散 \(k_B T \ln 2\) 的热量。Axia 改变的是假设 H2：编译期 `@reversivel(N)` 检查在全部状态上证明可逆擦除映射 \(F(x,m)=(m, x\oplus m)\) 是双射，将比特保留在辅助内存中。范围诚实：有辅助位时绕过不可逆擦除，不违反热力学。
 - **日本語：** ランダウアーの原理は不可逆消去に \(Q \ge k_B T \ln 2\) を課します。Axia が変えるのは仮定 H2 です。コンパイル時の `@reversivel(N)` 検査が可逆消去写像 \(F(x,m)=(m, x\oplus m)\) の全状態での単射性を証明し、ビットを記憶域に保持します。範囲は正直で、補助記憶がある場合に不可逆消去を回避するもので、熱力学に違反しません。
+
+## Mecanismo de Quebra (Axia real)
+
+Mecanismo de quebra implementado em `src/mecanismo.ax`: porta Toffoli de 3 bits anotada `@reversivel(8)` (involucao sobre os 8 estados). O programa aplica `f`, restaura por `inversa()` e ainda executa `f(f(s)) == s` (compute + uncompute de Bennett) em 8/8 estados: 0 bits apagados contra 24 bits apagados (`8 x 3`) na via irreversivel, que pagaria `24 k_B T ln 2` (~6,89e-20 J a 300 K) contra custo reversivel nulo no limite ideal.

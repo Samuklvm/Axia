@@ -1,22 +1,22 @@
 {
  "label": "B-0002:build:demonio.exe",
  "cmd": [
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\bin\\windows-x64\\axia.exe",
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
   "build",
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_hlrk26ly\\demonio.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_8_v7mtw8\\demonio.exe"
  ],
- "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "cwd": "D:\\Axia\\projeto",
  "status": "ERROR",
  "exit_code": 1,
- "elapsed_s": 0.0706,
- "started_at": "2027-01-01T23:11:35.221131+00:00",
- "finished_at": "2027-01-01T23:11:35.291780+00:00",
- "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.out.txt",
- "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.err.txt",
- "max_child_rss_bytes": 2240512,
- "min_system_available_bytes": 857726976,
+ "elapsed_s": 0.075,
+ "started_at": "2027-01-02T00:16:16.801228+00:00",
+ "finished_at": "2027-01-02T00:16:16.876215+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\demonio.exe.build.err.txt",
+ "max_child_rss_bytes": 2285568,
+ "min_system_available_bytes": 1190772736,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
@@ -35,7 +35,7 @@
   "RAYON_NUM_THREADS": "4"
  },
  "stdout_tail": "",
- "stderr_tail": "Axia: C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax:5 ordenar_demonio colisao x=0 e x=1 para y=0 [ { ]",
+ "stderr_tail": "Axia: D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\src\\demonio.ax:5 ordenar_demonio colisao x=0 e x=1 para y=0 [ { ]",
  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
- "stderr_sha256": "0415ecf6fc287e6584acc34b298e38ce37bc6f70962f8fc416c431a71fb2d65b"
+ "stderr_sha256": "3ae3259faf94f7203eca1754fa8c5eecaedbe26dbc9a59abaa1b04b048cb81af"
 }

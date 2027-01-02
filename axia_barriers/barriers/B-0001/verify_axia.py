@@ -147,6 +147,27 @@ def main():
                 "passed": True,
             })
 
+        # 4) Deep mechanism (Mecanismo de Quebra): real Axia bypass protocol.
+        src_mech = BARRIER_DIR / "src" / "mecanismo.ax"
+        res, exe_mech, out_mech, err_mech = build(src_mech, "mecanismo.exe")
+        if res.exit_code != 0:
+            raise mv.VerificationError(f"mecanismo.ax build failed: {out_mech} {err_mech}")
+        res2, out2, err2 = run_exe(exe_mech, "mecanismo.exe")
+        mech_lines = out2.strip().splitlines()
+        if res2.exit_code != 0 or not mech_lines or mech_lines[-1] != "B0001-MECANISMO-OK":
+            raise mv.VerificationError(f"mecanismo.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
+        if 'MECANISMO 8 8 8 24 0 4299562815902790697 4320172721284966175' not in mech_lines:
+            raise mv.VerificationError(f"mecanismo.ax missing expected counters: {mech_lines!r}")
+        log.add({
+            "kind": "mecanismo_quebra",
+            "label": 'uncompute reversivel (Bennett): 0 bits apagados vs 24 bits na via irreversivel',
+            "source": 'axia_barriers/barriers/B-0001/src/mecanismo.ax',
+            "source_sha256": sha256_file(src_mech),
+            "binary_sha256": sha256_file(exe_mech),
+            "stdout_lines": mech_lines,
+            "passed": True,
+        })
+
         log.add({
             "kind": "axia_compiler",
             "label": "native Axia compiler used",

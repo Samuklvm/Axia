@@ -1,0 +1,50 @@
+// B-0007 mecanismo Axia: compressao de Schumacher — o estado de 3 niveis
+// diag(1/2,1/4,1/4) tem S = 1.5 bits e pode ser comprimido reversivelmente
+// para 1.5 qubits/estado (em vez de 2); estado puro comprime a 0; qubit
+// misto 0.9/0.1 a S ~ 0.4689956 bits. A base de 4 estados e permutada por
+// transformacao reversivel @reversivel(4) (unitario preserva estado).
+@reversivel(4)
+fn permutar_base(s: Inteiro) -> Inteiro {
+    retorne (s + 1) % 4;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 { m = m / 2.0; e = e + 1; }
+    enquanto m < 1.0 { m = m * 2.0; e = e - 1; }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0; mut soma2 = 0.0; mut corr2 = 0.0; mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2; let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2; soma2 = w2; termo2 = termo2 * z2; k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0); let zz = z * z;
+    mut termo = z; mut soma = 0.0; mut corr = 0.0; mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr; let w = soma + u;
+        corr = (w - soma) - u; soma = w; termo = termo * zz; k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    let l2 = ln_f64(2.0);
+    let s90 = -(0.9 * ln_f64(0.9) + 0.1 * ln_f64(0.1)) / l2;
+    let s_dy3 = -(0.5 * ln_f64(0.5) + 0.25 * ln_f64(0.25) + 0.25 * ln_f64(0.25)) / l2;
+    let s_max = -(0.5 * ln_f64(0.5) + 0.5 * ln_f64(0.5)) / l2;
+    let s_qutrit = ln_f64(3.0) / l2;
+    let s_puro = 0.0;
+    afirmar(bits_f64(s90) == 4602120293440014284, "S(0.9) bits");
+    afirmar(bits_f64(s_dy3) == 4609434218613702656, "S dyadico = 1.5 bits");
+    afirmar(bits_f64(s_max) == 4607182418800017408, "S(I/2) = 1 bit");
+    afirmar(bits_f64(s_qutrit) == 4609816855700290920, "S(I/3) = log2(3) bits");
+    afirmar(s_puro == 0.0, "S puro = 0");
+    afirmar(s_puro <= s90 && s90 <= s_dy3 && s_dy3 <= s_qutrit, "ordem das entropias");
+    para s em intervalo(0, 4) {
+        afirmar(inversa(permutar_base, permutar_base(s)) == s, "bijecao");
+    }
+    imprimir("REVERSIVEL", bits_f64(s_dy3), bits_f64(s90), bits_f64(s_max), bits_f64(s_qutrit), bits_f64(s_puro));
+    imprimir("B0007-REVERSIVEL-OK");
+}

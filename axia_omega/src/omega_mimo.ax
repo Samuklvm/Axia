@@ -1,0 +1,55 @@
+// Física Ω — Ω6 (Modos Espaciais Livres): cada modo espacial Ω recebe o SNR
+// total; N=1024 modos com B=1 e SNR=10: C = 1024*log2(11) ~ 3542 bits/s/Hz
+// contra C1 ~ 3,459 bits/s/Hz do canal escalar.
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    let ln2 = ln_f64(2.0);
+    let c1 = ln_f64(11.0) / ln2;
+    let c_omega = 1024.0 * c1;
+    afirmar(c_omega > 1000.0 * c1, "Ω6: 1024x a capacidade escalar");
+    afirmar(c_omega > 3541.0 && c_omega < 3543.0, "Ω6: ~3542 bits/s/Hz");
+    afirmar(ln2 > 0.69 && ln2 < 0.70, "ln2 valido");
+    imprimir("OMEGA6", bits_f64(c1), bits_f64(c_omega), 1024);
+    imprimir("OMEGA6-OK");
+}

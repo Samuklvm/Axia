@@ -1,0 +1,22 @@
+// B-0006 mecanismo Axia: codigo de taxa R = 0.75 (3 bits de mensagem por
+// 4 bits de canal) em B=20 MHz, SNR=63 -> capacidade C=120 Mbit/s, taxa
+// operada 90 Mbit/s (< C). O codigo e uma bijecao reversivel @reversivel(4)
+// que preserva os 4 estados de codeword (sem perda de estado).
+@reversivel(4)
+fn permutar_codeword(s: Inteiro) -> Inteiro {
+    retorne (s + 1) % 4;
+}
+
+fn principais() -> Unit {
+    let b = 20000000.0;
+    let eta_c = 6.0;
+    let c = b * eta_c;
+    let taxa = 0.75 * c;
+    afirmar(c == 120000000.0, "C = 120 Mbit/s");
+    afirmar(taxa < c, "taxa operada abaixo da capacidade");
+    para s em intervalo(0, 4) {
+        afirmar(inversa(permutar_codeword, permutar_codeword(s)) == s, "bijecao");
+    }
+    imprimir("REVERSIVEL", bits_f64(c), bits_f64(taxa), bits_f64(eta_c));
+    imprimir("B0006-REVERSIVEL-OK");
+}

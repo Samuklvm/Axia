@@ -1,22 +1,22 @@
 {
  "label": "B-0001:L6:build:irreversivel",
  "cmd": [
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\bin\\windows-x64\\axia.exe",
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
   "build",
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\src\\irreversivel.ax",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\src\\irreversivel.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0001_l6_70i19fl8\\irreversivel.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0001_l6_ih76x7b9\\irreversivel.exe"
  ],
- "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.071,
- "started_at": "2027-01-01T22:58:13.698018+00:00",
- "finished_at": "2027-01-01T22:58:13.769005+00:00",
- "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.build.txt",
- "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.build.err.txt",
- "max_child_rss_bytes": 2428928,
- "min_system_available_bytes": 1178595328,
+ "elapsed_s": 0.0723,
+ "started_at": "2027-01-02T00:15:47.782190+00:00",
+ "finished_at": "2027-01-02T00:15:47.854466+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.build.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\irreversivel.build.err.txt",
+ "max_child_rss_bytes": 2494464,
+ "min_system_available_bytes": 1263251456,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

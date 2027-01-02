@@ -1,22 +1,22 @@
 {
  "label": "B-0002:L6:build:segunda_lei",
  "cmd": [
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\bin\\windows-x64\\axia.exe",
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
   "build",
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\testes\\segunda_lei.ax",
+  "D:\\Axia\\projeto\\axia\\testes\\segunda_lei.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_l6_10nz6gyf\\segunda_lei.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_l6_2w6hg7ei\\segunda_lei.exe"
  ],
- "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0702,
- "started_at": "2027-01-01T23:11:37.331632+00:00",
- "finished_at": "2027-01-01T23:11:37.401847+00:00",
- "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l6\\segunda_lei.build.txt",
- "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l6\\segunda_lei.build.err.txt",
- "max_child_rss_bytes": 2240512,
- "min_system_available_bytes": 880259072,
+ "elapsed_s": 0.0732,
+ "started_at": "2027-01-02T00:16:19.506112+00:00",
+ "finished_at": "2027-01-02T00:16:19.579377+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l6\\segunda_lei.build.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l6\\segunda_lei.build.err.txt",
+ "max_child_rss_bytes": 2334720,
+ "min_system_available_bytes": 1222991872,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

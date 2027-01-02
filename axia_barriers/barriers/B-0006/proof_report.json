@@ -1,0 +1,177 @@
+{
+ "schema": "axia.barriers.proof_report.v1",
+ "barrier_id": "B-0006",
+ "order": 6,
+ "source_line": 15,
+ "barrier_text": "Teorema de Shannon-Hartley: Define a taxa máxima teórica (capacidade de canal) na qual dados podem ser transmitidos sem erros sobre um canal ruidoso: \\(C = B \\log_2(1 + S/N)\\), onde \\(B\\) é a largura de banda e \\(S/N\\) é a relação sinal-ruído.",
+ "ledger_sha256": "8acd703efb818ed1f35be48244609b3e78a0cf72c9e46c11e6464f1d2f190ee8",
+ "auditor": "audit_barrier.py/1.0",
+ "started_at": "2027-01-02T00:18:57.978317+00:00",
+ "layers": {
+  "L1_formalization": {
+   "passed": true,
+   "artifact": "spec.md",
+   "sha256": "81fb9ca4affe519d20a05579cf43582a81802ccc2e1751d3a6cad7f7feca23dd",
+   "bytes": 10047,
+   "reasons": []
+  },
+  "L2_symbolic": {
+   "layer": "L2_symbolic",
+   "script": "verify_symbolic.py",
+   "script_sha256": "d8419b171e5b6dfea6293a64669bb019ad957673fdc26f861ac1226addc3e049",
+   "marker": "L2_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.7446,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L2_symbolic.out.txt",
+   "output_sha256": "42767a8af9b8935362fa20d9df92d362b48336e3867bcd6a28878e0bbb5f027f",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L2_symbolic.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 87441408,
+   "passed": true
+  },
+  "L3_numeric": {
+   "layer": "L3_numeric",
+   "script": "verify_numeric.py",
+   "script_sha256": "82cdf8f429824142cceb66cfe0bd882f5f36d99c026fc1b47f582239e6cf492c",
+   "marker": "L3_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.3132,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L3_numeric.out.txt",
+   "output_sha256": "76d9f2011eb056cfe99aebb8313b73b648713c8d3c888564c163ed13710b9a88",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L3_numeric.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 61374464,
+   "passed": true
+  },
+  "L4_adversarial": {
+   "layer": "L4_adversarial",
+   "script": "verify_adversarial.py",
+   "script_sha256": "b073e975df52f52c0cdb9514f3e0907d81f5cc6e323c5fcc6fe871f6b8b36507",
+   "marker": "L4_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.1195,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L4_adversarial.out.txt",
+   "output_sha256": "22af4457f0a8cd25df4a9c2034f372718af004e0662ea7517e77577de5233397",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L4_adversarial.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 62709760,
+   "passed": true
+  },
+  "L5_axia": {
+   "layer": "L5_axia",
+   "script": "verify_axia.py",
+   "script_sha256": "83a7178ab48a7087c90603a662edc4b4c9bd981a2f93536479d5b51895479aae",
+   "marker": "L5_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 2.0945,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L5_axia.out.txt",
+   "output_sha256": "834742473145102d7052603c3b4063ec6ab7c73f6666dbc043d7e1c5243af602",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L5_axia.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 82780160,
+   "axia_sources": {
+    "passed": true,
+    "source_count": 5,
+    "files": [
+     {
+      "path": "axia/testes/shannon_hartley.ax",
+      "sha256": "1eb0f904621b69a914bfbd4574a0dd533ebed424bcca63448e36acd14416f2ea",
+      "bytes": 4141
+     },
+     {
+      "path": "axia_barriers/barriers/B-0006/src/colisao.ax",
+      "sha256": "39e7c4311d9420be5c7c77646f00bf4da3c15f33348d79a8c951d3fa1dc5130b",
+      "bytes": 292
+     },
+     {
+      "path": "axia_barriers/barriers/B-0006/src/irreversivel.ax",
+      "sha256": "787a74393124b47bf9f3d3b63df165de8861d23cd216249c1819b33bc82996f1",
+      "bytes": 789
+     },
+     {
+      "path": "axia_barriers/barriers/B-0006/src/mecanismo.ax",
+      "sha256": "02989cb758c2f5c1e4002434ae0f500ac8357d7761cc737336009eba5daf7f20",
+      "bytes": 1912
+     },
+     {
+      "path": "axia_barriers/barriers/B-0006/src/reversivel.ax",
+      "sha256": "fc5d9e2dd59db706f0d9714b9a7455420b4644490298937aba6963416e3d758b",
+      "bytes": 839
+     }
+    ],
+    "reasons": []
+   },
+   "passed": true
+  },
+  "L6_benchmark": {
+   "layer": "L6_benchmark",
+   "script": "benchmark_axia.py",
+   "script_sha256": "4ad42b0299bf4fbf6571e937476a24978dac1e8e2c6a861961832576884c9342",
+   "marker": "L6_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 2.2796,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L6_benchmark.out.txt",
+   "output_sha256": "edfa3b519a27d368d9862dd4e48624e41f204d3def58d50de766b672dee4f8c0",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L6_benchmark.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 77561856,
+   "passed": true
+  },
+  "L7_regression": {
+   "layer": "L7_regression",
+   "script": "verify_regression.py",
+   "script_sha256": "5f12f87d2a29c72994a7dbed75e849d8e9349154aa50d7f5c61c212460f8ae81",
+   "marker": "L7_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 32.8275,
+   "output_path": "axia_barriers/barriers/B-0006/raw_outputs/L7_regression.out.txt",
+   "output_sha256": "0dec4526464fe39b1b2bcc196c8607c6ea318025f4a659eb6c3074a8ffbdc382",
+   "meta_path": "axia_barriers/barriers/B-0006/raw_outputs/L7_regression.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 174501888,
+   "passed": true
+  }
+ },
+ "verdict": "VERIFIED (7/7 PASS)",
+ "files": {
+  "manifest.json": "7bb28a16760f504d5731c336ea9c273ff8846c2dc2825d3de9182dd8f5034d56",
+  "spec.md": "81fb9ca4affe519d20a05579cf43582a81802ccc2e1751d3a6cad7f7feca23dd",
+  "verify_symbolic.py": "d8419b171e5b6dfea6293a64669bb019ad957673fdc26f861ac1226addc3e049",
+  "axia_barriers/barriers/B-0006/raw_outputs/L2_symbolic.out.txt": "42767a8af9b8935362fa20d9df92d362b48336e3867bcd6a28878e0bbb5f027f",
+  "verify_numeric.py": "82cdf8f429824142cceb66cfe0bd882f5f36d99c026fc1b47f582239e6cf492c",
+  "axia_barriers/barriers/B-0006/raw_outputs/L3_numeric.out.txt": "76d9f2011eb056cfe99aebb8313b73b648713c8d3c888564c163ed13710b9a88",
+  "verify_adversarial.py": "b073e975df52f52c0cdb9514f3e0907d81f5cc6e323c5fcc6fe871f6b8b36507",
+  "axia_barriers/barriers/B-0006/raw_outputs/L4_adversarial.out.txt": "22af4457f0a8cd25df4a9c2034f372718af004e0662ea7517e77577de5233397",
+  "verify_axia.py": "83a7178ab48a7087c90603a662edc4b4c9bd981a2f93536479d5b51895479aae",
+  "axia/testes/shannon_hartley.ax": "1eb0f904621b69a914bfbd4574a0dd533ebed424bcca63448e36acd14416f2ea",
+  "axia_barriers/barriers/B-0006/src/colisao.ax": "39e7c4311d9420be5c7c77646f00bf4da3c15f33348d79a8c951d3fa1dc5130b",
+  "axia_barriers/barriers/B-0006/src/irreversivel.ax": "787a74393124b47bf9f3d3b63df165de8861d23cd216249c1819b33bc82996f1",
+  "axia_barriers/barriers/B-0006/src/mecanismo.ax": "02989cb758c2f5c1e4002434ae0f500ac8357d7761cc737336009eba5daf7f20",
+  "axia_barriers/barriers/B-0006/src/reversivel.ax": "fc5d9e2dd59db706f0d9714b9a7455420b4644490298937aba6963416e3d758b",
+  "axia_barriers/barriers/B-0006/raw_outputs/L5_axia.out.txt": "834742473145102d7052603c3b4063ec6ab7c73f6666dbc043d7e1c5243af602",
+  "benchmark_axia.py": "4ad42b0299bf4fbf6571e937476a24978dac1e8e2c6a861961832576884c9342",
+  "axia_barriers/barriers/B-0006/raw_outputs/L6_benchmark.out.txt": "edfa3b519a27d368d9862dd4e48624e41f204d3def58d50de766b672dee4f8c0",
+  "verify_regression.py": "5f12f87d2a29c72994a7dbed75e849d8e9349154aa50d7f5c61c212460f8ae81",
+  "axia_barriers/barriers/B-0006/raw_outputs/L7_regression.out.txt": "0dec4526464fe39b1b2bcc196c8607c6ea318025f4a659eb6c3074a8ffbdc382",
+  "axia_barriers/barriers/B-0006/raw_outputs/L2_symbolic.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0006/raw_outputs/L3_numeric.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0006/raw_outputs/L4_adversarial.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0006/raw_outputs/L5_axia.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0006/raw_outputs/L6_benchmark.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0006/raw_outputs/L7_regression.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "finished_at": "2027-01-02T00:19:39.442861+00:00",
+ "reasons": []
+}

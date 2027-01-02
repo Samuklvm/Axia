@@ -1,0 +1,10 @@
+// B-0006 controle negativo: codificador que colapsa 4 simbolos em 1 estado,
+// anotado @reversivel(4). O compilador deve rejeitar por colisao.
+@reversivel(4)
+fn codificar_sem_estado(s: Inteiro) -> Inteiro {
+    retorne 0;
+}
+
+fn principais() -> Unit {
+    imprimir("NAO-DEVERIA-COMPILAR");
+}

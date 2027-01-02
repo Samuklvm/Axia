@@ -1,1 +1,1 @@
-Axia: C:\Users\samue\Documents\ChatGPT\Axia\axia_barriers\barriers\B-0001\src\colisao.ax:4 apagar_irreversivel colisao x=0 e x=2 para y=0 [ { ]
+Axia: D:\Axia\projeto\axia_barriers\barriers\B-0001\src\colisao.ax:4 apagar_irreversivel colisao x=0 e x=2 para y=0 [ { ]

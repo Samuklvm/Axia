@@ -1,0 +1,41 @@
+{
+ "label": "B-0008:build:colisao.exe",
+ "cmd": [
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
+  "build",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\src\\colisao.ax",
+  "-o",
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0008_m6lhy_p6\\colisao.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "ERROR",
+ "exit_code": 1,
+ "elapsed_s": 0.0749,
+ "started_at": "2027-01-02T00:20:27.126598+00:00",
+ "finished_at": "2027-01-02T00:20:27.201516+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\axia_l5\\colisao.exe.build.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\axia_l5\\colisao.exe.build.err.txt",
+ "max_child_rss_bytes": 2252800,
+ "min_system_available_bytes": 1166643200,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "",
+ "stderr_tail": "Axia: D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\src\\colisao.ax:4 medir_colapsando colisao x=0 e x=1 para y=0 [ { ]",
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "stderr_sha256": "5259618c44520b044b906bc80bc9b9a1cb706b4f9f212dbd9613151b5ad06ce7"
+}

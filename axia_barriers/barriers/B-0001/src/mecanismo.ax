@@ -1,0 +1,89 @@
+// B-0001 Mecanismo de Quebra: uncompute reversivel (Bennett).
+// A via irreversivel apaga 3 bits (8 estados -> 1) = 24 bits apagados em 8
+// entradas, pagando 24*k_B*T*ln(2). A via reversivel aplica uma bijecao
+// (Toffoli de 3 bits, involucao) e a desfaz com inversa(): 0 bits apagados,
+// custo de Landauer nulo no limite ideal.
+
+@reversivel(8)
+fn toffoli3(s: Inteiro) -> Inteiro {
+    // s = 4a + 2b + c; se b=c=1, inverte a; involucao: f(f(s)) = s.
+    retorne s + (1 - 2 * (s / 4)) * 4 * ((s % 4) / 3);
+}
+
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    mut ok = 0;
+    mut invol = 0;
+    para s em intervalo(0, 8) {
+        let y = toffoli3(s);
+        let volta = inversa(toffoli3, y);
+        se volta == s { ok = ok + 1; }
+        se toffoli3(toffoli3(s)) == s { invol = invol + 1; }
+    }
+    afirmar(ok == 8, "8/8 estados restaurados por inversa() sem apagar bits");
+    afirmar(invol == 8, "Toffoli3 e involucao (compute + uncompute)");
+    let estados = 8;
+    let bits_por_estado = 3;
+    let apagados_naive = estados * bits_por_estado;
+    let apagados_rev = 0;
+    let kb = 1.380649 / escala10(23);
+    let temperatura = 300.0;
+    let ln2 = ln_f64(2.0);
+    let e_bit = kb * temperatura * ln2;
+    let e_naive = e_bit * f64(apagados_naive);
+    afirmar(apagados_rev == 0, "reversivel apaga 0 bits");
+    afirmar(e_naive > e_bit && e_bit > 0.0, "custo de Landauer positivo na via naive");
+    imprimir("MECANISMO", estados, ok, invol, apagados_naive, apagados_rev, bits_f64(e_bit), bits_f64(e_naive));
+    imprimir("B0001-MECANISMO-OK");
+}

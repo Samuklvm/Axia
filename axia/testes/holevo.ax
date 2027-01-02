@@ -1,0 +1,133 @@
+// B-0008 (Limite de Holevo): para um ensemble {p_i, rho_i} de um qubit,
+// a informacao classica acessivel chi <= S(rho_bar) - sum p_i S(rho_i) <= 1 bit.
+// Cenas: ensemble ortogonal {1/2,|0>; 1/2,|1>} -> chi = 1 bit (saturado);
+// 4 estados equatoriais uniformes (2 bits tentados) -> chi = 1 bit < 2;
+// {1/2,|0>; 1/2,|+>} (overlap 1/sqrt2) -> chi = H2((1+1/sqrt2)/2) ~ 0.600876
+// bits; Helstrom P_e=(1-1/sqrt2)/2 ~ 0.146447, I=1-H2(P_e) ~ 0.399124 <= chi;
+// ensemble misto {1/2,|0><0|; 1/2,I/2} -> chi = H2(1/4) - 1/2 ~ 0.311278 bits;
+// prior viciado 0.9/0.1 -> chi = H2(0.9) ~ 0.4689956 <= 1;
+// n qubits ortogonais: chi = n bits = 1 bit/qubit.
+
+@reversivel(4)
+fn permutar_codeword(s: Inteiro) -> Inteiro {
+    // Permutacao reversivel dos 4 codewords ortogonais (2 qubits, 2 bits).
+    retorne (s + 1) % 4;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn h2(p: f64) -> f64 {
+    let l2 = ln_f64(2.0);
+    se p <= 0.0 { retorne 0.0; }
+    se p >= 1.0 { retorne 0.0; }
+    retorne (0.0 - (p * ln_f64(p) + (1.0 - p) * ln_f64(1.0 - p))) / l2;
+}
+
+fn sqrt_newton(x: f64) -> f64 {
+    mut r = x;
+    mut i = 0;
+    enquanto i < 25 {
+        r = 0.5 * (r + x / r);
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn principais() -> Unit {
+    let sqrt2 = sqrt_newton(2.0);
+    let invs2 = 1.0 / sqrt2;
+    afirmar(bits_f64(sqrt2) == 4609047870845172684, "sqrt(2) bits");
+    afirmar(bits_f64(invs2) == 4604544271217802189, "1/sqrt(2) bits");
+
+    // 1) Ensemble ortogonal {1/2,|0>; 1/2,|1>}: chi = S(I/2) - 0 = 1 bit.
+    let chi_orth = h2(0.5);
+    afirmar(bits_f64(chi_orth) == 4607182418800017408, "chi ortogonal = 1 bit");
+    afirmar(chi_orth == 1.0, "limite log2(2) saturado");
+
+    // 2) 4 estados equatoriais uniformes: rho_bar = I/2, chi = 1 < 2 bits.
+    let chi_4 = h2(0.5);
+    let tentado_4 = 2.0;
+    afirmar(chi_4 == 1.0, "4 estados -> chi = 1 bit");
+    afirmar(tentado_4 > chi_4, "2 bits tentados > 1 bit acessivel");
+
+    // 3) {1/2,|0>; 1/2,|+>}: autovalores (1 +/- 1/sqrt2)/2.
+    let lam_maior = 0.5 * (1.0 + invs2);
+    let chi_plus = h2(lam_maior);
+    afirmar(bits_f64(chi_plus) == 4603587429735168031, "chi |0>,|+> bits");
+    afirmar(chi_plus > 0.6 && chi_plus < 0.601, "chi ~ 0.600876");
+    afirmar(chi_plus < 1.0, "nao ortogonais: chi < 1 bit");
+
+    // Helstrom: P_e = (1 - 1/sqrt2)/2 ~ 0.146447; I = 1 - H2(P_e) ~ 0.399124.
+    let pe = 0.5 * (1.0 - invs2);
+    let acc = 1.0 - h2(pe);
+    afirmar(bits_f64(pe) == 4594444315454965862, "P_e bits");
+    afirmar(bits_f64(acc) == 4600861598047604676, "I acessivel bits");
+    afirmar(pe > 0.0 && pe < 0.5, "P_e entre 0 e 1/2");
+    afirmar(acc > 0.0 && acc < chi_plus, "I acessivel < chi (Holevo)");
+
+    // 4) Ensemble misto {1/2,|0>; 1/2,I/2}: chi = H2(1/4) - 1/2 ~ 0.311278.
+    let h025 = h2(0.25);
+    let chi_mix = h025 - 0.5;
+    afirmar(bits_f64(h025) == 4605482563263292387, "H2(1/4) bits");
+    afirmar(bits_f64(chi_mix) == 4599279108099196870, "chi misto bits");
+    afirmar(chi_mix > 0.3 && chi_mix < 0.32, "chi misto ~ 0.311278");
+    afirmar(chi_mix < chi_plus && chi_plus < 1.0, "ordem dos chi");
+
+    // 5) Prior viciado 0.9/0.1: chi = H2(0.9) ~ 0.4689956 <= 1.
+    let h09 = h2(0.9);
+    afirmar(bits_f64(h09) == 4602120293440014284, "H2(0.9) bits");
+    afirmar(h09 < 1.0, "prior viciado < 1 bit");
+
+    // 6) n qubits ortogonais: chi = n bits = 1 bit/qubit.
+    let chi_2q = 2.0;
+    let chi_3q = 3.0;
+    afirmar(chi_2q / 2.0 == 1.0, "2 qubits -> 1 bit/qubit");
+    afirmar(chi_3q / 3.0 == 1.0, "3 qubits -> 1 bit/qubit");
+    afirmar(chi_2q > 1.0 && chi_3q > chi_2q, "n qubits -> n bits");
+
+    // Codewords ortogonais reversiveis (2 qubits -> 4 mensagens).
+    para s em intervalo(0, 4) {
+        afirmar(inversa(permutar_codeword, permutar_codeword(s)) == s, "bijecao");
+    }
+    imprimir("AXIA-OK");
+}

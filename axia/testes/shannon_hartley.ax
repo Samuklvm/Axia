@@ -1,0 +1,112 @@
+// B-0006 (Teorema de Shannon-Hartley): capacidade de canal AWGN
+// C = B * log2(1 + S/N). Cenas: B=1 MHz, SNR=3 -> C=2 Mbit/s;
+// B=20 MHz, SNR=63 -> C=120 Mbit/s; eficiencia espectral eta=C/B=log2(1+SNR).
+// Tambem: eta(1)=1, eta(3)=2, eta(15)=4; concavidade (inclinacoes
+// decrescentes), cota ln(1+x)<=x, e limite de energia por bit Eb/N0 >= ln2
+// (limite de Shannon, -1.59 dB), com Eb/N0=1.5 para eta=2.
+
+@reversivel(4)
+fn permutar_codeword(s: Inteiro) -> Inteiro {
+    // Renomeacao bijetiva dos 4 codewords (codigo sem perda, preserva estado).
+    retorne (s + 1) % 4;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z2 = (1.0 / 3.0) * (1.0 / 3.0);
+    mut termo2 = 1.0 / 3.0;
+    mut soma2 = 0.0;
+    mut corr2 = 0.0;
+    mut k2 = 1;
+    enquanto k2 <= 75 {
+        let u2 = termo2 / f64(k2) - corr2;
+        let w2 = soma2 + u2;
+        corr2 = (w2 - soma2) - u2;
+        soma2 = w2;
+        termo2 = termo2 * z2;
+        k2 = k2 + 2;
+    }
+    let l2 = 2.0 * soma2;
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * l2 + 2.0 * soma;
+}
+
+fn principais() -> Unit {
+    let l2 = ln_f64(2.0);
+    afirmar(bits_f64(l2) == 4604418534313441775, "ln(2) bits");
+
+    // Cena 1: B=1 MHz, SNR=3 -> eta = log2(4) = 2 bits/s/Hz, C=2 Mbit/s.
+    let eta1 = ln_f64(4.0) / l2;
+    afirmar(bits_f64(eta1) == 4611686018427387904, "eta(SNR=3) = 2");
+    let c1 = 1000000.0 * eta1;
+    afirmar(bits_f64(c1) == 4701340746312056832, "C(1MHz, SNR=3) = 2e6");
+
+    // Cena 2: B=20 MHz, SNR=63 -> eta = log2(64) = 6 bits/s/Hz, C=120 Mbit/s.
+    let eta2 = ln_f64(64.0) / l2;
+    afirmar(bits_f64(eta2) == 4618441417868443648, "eta(SNR=63) = 6");
+    let c2 = 20000000.0 * eta2;
+    afirmar(bits_f64(c2) == 4727825473164279808, "C(20MHz, SNR=63) = 1.2e8");
+
+    // Pontos de referencia: eta(SNR=1)=1 bit/s/Hz (0 dB -> Nyquist binario);
+    // eta(15)=4; eta(0)=0.
+    let eta_snr1 = ln_f64(2.0) / l2;
+    let eta_snr15 = ln_f64(16.0) / l2;
+    let eta_zero = ln_f64(1.0) / l2;
+    afirmar(bits_f64(eta_snr1) == 4607182418800017408, "eta(1) = 1");
+    afirmar(bits_f64(eta_snr15) == 4616189618054758400, "eta(15) = 4");
+    afirmar(eta_zero == 0.0, "eta(0) = 0");
+
+    // Monotonicidade e concavidade em SNR (inclinacoes decrescentes).
+    afirmar(eta_zero < eta_snr1 && eta_snr1 < eta1 && eta1 < eta_snr15, "eta crescente");
+    let slope_a = (eta1 - eta_snr1) / 2.0;
+    let slope_b = (eta_snr15 - eta1) / 12.0;
+    afirmar(bits_f64(slope_a) == 4602678819172646912, "inclinacao [1,3] = 0.5");
+    afirmar(bits_f64(slope_b) == 4595172819793696085, "inclinacao [3,15] = 1/6");
+    afirmar(slope_b < slope_a, "concavidade: inclinacao decresce");
+    let eta_half = ln_f64(1.5) / l2;
+    afirmar(eta_half > eta_snr1 / 2.0 && eta_half < 1.0, "concavidade eta(0.5) > eta(1)/2");
+
+    // Cota ln(1+x) <= x: ln(4) < 3 e eta(3) <= 3/ln2.
+    let ln4 = ln_f64(4.0);
+    afirmar(bits_f64(ln4) == 4608922133940812271, "ln(4) bits");
+    afirmar(ln4 < 3.0, "ln(4) < 3 = x");
+    let bound = 3.0 / l2;
+    afirmar(bits_f64(bound) == 4616559009063805503, "cota 3/ln2");
+    afirmar(eta1 <= bound, "eta(3) <= (S/N)/ln2");
+
+    // Limite de Shannon: Eb/N0 minimo = ln2 (limite quando eta->0);
+    // para eta=2, Eb/N0 = (2^2 - 1)/2 = 1.5 > ln2.
+    let eb_n0_inf = l2;
+    let eb_n0_eta2 = 3.0 / eta1;
+    afirmar(bits_f64(eb_n0_inf) == 4604418534313441775, "Eb/N0 limite = ln2");
+    afirmar(bits_f64(eb_n0_eta2) == 4609434218613702656, "Eb/N0(eta=2) = 1.5");
+    afirmar(eb_n0_inf < eb_n0_eta2, "ln2 < 1.5");
+
+    // Codigo reversivel nos 4 codewords (sem perda de estado).
+    para s em intervalo(0, 4) {
+        afirmar(inversa(permutar_codeword, permutar_codeword(s)) == s, "bijecao");
+    }
+    imprimir("AXIA-OK");
+}
