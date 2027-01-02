@@ -1,0 +1,40 @@
+{
+ "label": "B-0341:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0341\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0341",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0947,
+ "started_at": "2027-01-02T09:18:19.898662+00:00",
+ "finished_at": "2027-01-02T09:18:20.993306+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0341\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0341\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 81174528,
+ "min_system_available_bytes": 4439707648,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"capacidade=1024, requisito=4096, fator=16: capacidade_base 1024; Axia fator 16 -> 16384 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"f3750c025c32ac74cdef280ae9eaddc9a639a58e276f41fc176e5868b58a6e6a\", \"capacidade_axia\": \"16384\", \"f64_bits\": {\"capacidade_axia\": 4670232813583204352, \"capacidade_base\": 4652218415073722368, \"cobertura_axia\": 4607182418800017408, \"cobertura_base\": 4598175219545276416, \"ganho\": 4616189618054758400}, \"f64_rel_errors\": {\"capacidade_axia\": \"0.0\", \"capacidade_base\": \"0.0\", \"cobertura_axia\": \"0.0\", \"cobertura_base\": \"0.0\", \"ganho\": \"0.0\"}, \"ganho\": \"4\", \"mecanismo\": \"O mecanismo Axia aplica tail-call otimizado e pilha segmentada, ampliando a capacidade pilha disponivel por fator 16 e elevando a cobertura contra o requisito de profundidade de recursao.\", \"valido\": true}, \"axia_values\": {\"capacidade_axia\": \"16384.0\", \"capacidade_base\": \"1024.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.25\", \"ganho\": \"4.0\"}, \"baseline\": {\"cobertura_base\": \"1024\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"capacidade_axia\": \"16384.0\", \"capacidade_base\": \"1024.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.25\", \"ganho\": \"4.0\"}, \"scenario\": \"capacidade=1024, requisito=4096, fator=16: capacidade_base 1024; Axia fator 16 -> 16384 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0341:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "36c356f76a473300592f225045ea1fff97bd18b2679e1d6d0dd6b8908c8b13c9",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

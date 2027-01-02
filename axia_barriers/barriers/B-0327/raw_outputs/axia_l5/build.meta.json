@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0327_parede_evolucao_esquema.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_v_etmavk\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_niuggxdx\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.066,
- "started_at": "2027-01-02T04:15:19.749068+00:00",
- "finished_at": "2027-01-02T04:15:19.815102+00:00",
+ "elapsed_s": 0.0641,
+ "started_at": "2027-01-02T09:11:10.801975+00:00",
+ "finished_at": "2027-01-02T09:11:10.866111+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0327\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0327\\raw_outputs\\axia_l5\\build.err.txt",
  "max_child_rss_bytes": 2351104,
- "min_system_available_bytes": 1529421824,
+ "min_system_available_bytes": 4441169920,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

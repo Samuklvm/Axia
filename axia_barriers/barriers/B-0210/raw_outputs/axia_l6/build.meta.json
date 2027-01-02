@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0210_penalidade_troca_rank.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_8kgoxx5p\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_63l__45s\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0738,
- "started_at": "2027-01-02T03:58:36.503608+00:00",
- "finished_at": "2027-01-02T03:58:36.577409+00:00",
+ "elapsed_s": 0.0642,
+ "started_at": "2027-01-02T07:59:48.276288+00:00",
+ "finished_at": "2027-01-02T07:59:48.340516+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0210\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0210\\raw_outputs\\axia_l6\\build.err.txt",
  "max_child_rss_bytes": 2260992,
- "min_system_available_bytes": 1620496384,
+ "min_system_available_bytes": 4457746432,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

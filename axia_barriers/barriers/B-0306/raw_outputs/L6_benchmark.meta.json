@@ -1,0 +1,40 @@
+{
+ "label": "B-0306:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0306\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0306",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1657,
+ "started_at": "2027-01-02T08:57:04.734031+00:00",
+ "finished_at": "2027-01-02T08:57:05.899739+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0306\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0306\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75800576,
+ "min_system_available_bytes": 4399247360,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.31, fator=12: perda_base 0.31; Axia fator 12 -> 0.0258333 (ganho 12x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"26b586c18ea1c33333328470a77421e8d38ecf0fb41f1b4195bd6025131e549d\", \"f64_bits\": {\"ganho\": 4622945017495814144, \"perda_axia\": 4583103172792343156, \"perda_base\": 4599256083455845335, \"retencao_axia\": 4606949732819269932, \"retencao_base\": 4604390187031047700}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"0.0\"}, \"ganho\": \"12\", \"mecanismo\": \"O mecanismo Axia aplica compactacao causal e version vectors compactos, dividindo a perda tombstone bloat por fator 12 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.0258333\", \"valido\": true}, \"axia_values\": {\"ganho\": \"12.0\", \"perda_axia\": \"0.0258333333333333331482961625625\", \"perda_base\": \"0.30999999999999999777955395075\", \"retencao_axia\": \"0.974166666666666625218340413994\", \"retencao_base\": \"0.689999999999999946709294817992\"}, \"baseline\": {\"perda_base\": \"0.31\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"12.0\", \"perda_axia\": \"0.02583333333333333314829616256247390992939\", \"perda_base\": \"0.3099999999999999977795539507496869191527\", \"retencao_axia\": \"0.9741666666666666252183404139941558241844\", \"retencao_base\": \"0.6899999999999999467092948179924860596657\"}, \"scenario\": \"perda=0.31, fator=12: perda_base 0.31; Axia fator 12 -> 0.0258333 (ganho 12x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0306:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "985fcf5937d63a851d3ae864dba925082cccbcb9c9bb07b90c6340685d0be7cf",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0221:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0221\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0221",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.097,
+ "started_at": "2027-01-02T08:06:51.171034+00:00",
+ "finished_at": "2027-01-02T08:06:52.268001+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0221\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0221\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77590528,
+ "min_system_available_bytes": 4552146944,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"n=128, taxa=7, fator=16: custo_base 896; Axia fator 16 -> 56 (ganho 16x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"318f79abf6beff0714d0cc6b8761ba5dec8002269bcc9fea14b694144d3ab114\", \"custo_axia\": \"56\", \"f64_bits\": {\"custo_axia\": 4633078116657397760, \"custo_base\": 4651092515166879744, \"ganho\": 4625196817309499392}, \"f64_rel_errors\": {\"custo_axia\": \"0.0\", \"custo_base\": \"0.0\", \"ganho\": \"0.0\"}, \"ganho\": \"16\", \"mecanismo\": \"O mecanismo Axia aplica polls adaptativos e filas justas, cortando o custo de fila NVMe x latencia de cauda por fator 16 e preservando as invariantes de custo positivo e ganho 16x.\", \"valido\": true}, \"axia_values\": {\"custo_axia\": \"56.0\", \"custo_base\": \"896.0\", \"ganho\": \"16.0\"}, \"baseline\": {\"custo\": \"896\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"custo_axia\": \"56.0\", \"custo_base\": \"896.0\", \"ganho\": \"16.0\"}, \"scenario\": \"n=128, taxa=7, fator=16: custo_base 896; Axia fator 16 -> 56 (ganho 16x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0221:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "c3825f716268b17584449fec4b1971bcf41f4b693458ed7603bd32d574f58a9f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

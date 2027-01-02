@@ -1,0 +1,40 @@
+{
+ "label": "B-0237:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0237\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0237",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0956,
+ "started_at": "2027-01-02T08:16:16.504607+00:00",
+ "finished_at": "2027-01-02T08:16:17.600202+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0237\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0237\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74932224,
+ "min_system_available_bytes": 4442775552,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.2, fator=16: perda_base 0.2; Axia fator 16 -> 0.0125 (ganho 16x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"5406a92bf0112103ce89fe5393ba8890e1ca01e23796bb6f372e04b265e91a6a\", \"f64_bits\": {\"ganho\": 4625196817309499392, \"perda_axia\": 4578359381184846234, \"perda_base\": 4596373779694328218, \"retencao_axia\": 4607069828809333146, \"retencao_base\": 4605380978949069210}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"0.0\"}, \"ganho\": \"16\", \"mecanismo\": \"O mecanismo Axia aplica cache de atributos e operacoes em lote, dividindo a perda semantica POSIX estrita por fator 16 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.0125\", \"valido\": true}, \"axia_values\": {\"ganho\": \"16.0\", \"perda_axia\": \"0.0125000000000000006938893903907\", \"perda_base\": \"0.200000000000000011102230246252\", \"retencao_axia\": \"0.987500000000000044408920985006\", \"retencao_base\": \"0.800000000000000044408920985006\"}, \"baseline\": {\"perda_base\": \"0.2\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"16.0\", \"perda_axia\": \"0.01250000000000000069388939039072283776477\", \"perda_base\": \"0.2000000000000000111022302462515654042363\", \"retencao_axia\": \"0.9875000000000000444089209850062616169453\", \"retencao_base\": \"0.8000000000000000444089209850062616169453\"}, \"scenario\": \"perda=0.2, fator=16: perda_base 0.2; Axia fator 16 -> 0.0125 (ganho 16x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0237:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "2264c59250219fada13330dfdc9aceadbf8afee575029b4b1c0170929afe1c35",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
