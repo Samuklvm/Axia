@@ -16,13 +16,13 @@ Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md
 | Métrica | Valor |
 |---|---:|
 | Itens totais | 811 |
-| `VERIFIED_BROKEN` | 535 |
-| `VERIFIED_PARADIGM_SHIFT` | 73 |
+| `VERIFIED_BROKEN` | 605 |
+| `VERIFIED_PARADIGM_SHIFT` | 83 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 203 |
+| `PENDING` | 123 |
 
-**Progresso:** `608 / 811` (74.9692%).
+**Progresso:** `688 / 811` (84.8335%).
 **Seções:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Prioridades:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
@@ -386,6 +386,86 @@ Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md
 | `B-0356` — Explosão de Binário por Monomorfização de Genéricos | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0356/proof_report.json) · [`REPORT.md`](barriers/B-0356/REPORT.md) |
 | `B-0357` — Barreira de Determinismo em Compilação Paralela e Reprodutível | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0357/proof_report.json) · [`REPORT.md`](barriers/B-0357/REPORT.md) |
 | `B-0358` — Perda de Otimizações em Fronteiras ABI / FFI | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0358/proof_report.json) · [`REPORT.md`](barriers/B-0358/REPORT.md) |
+| `B-0359` — Incompatibilidade x87 (80-bit) vs IEEE 754 (64-bit) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0359/proof_report.json) · [`REPORT.md`](barriers/B-0359/REPORT.md) |
+| `B-0360` — Sobrecarga de Verificação de Limites e Segurança de Memória (Bounds Checking Tax) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0360/proof_report.json) · [`REPORT.md`](barriers/B-0360/REPORT.md) |
+| `B-0361` — Custo de Checagem de Nulidade e Tipo Dinâmico em Linguagens de Script | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0361/proof_report.json) · [`REPORT.md`](barriers/B-0361/REPORT.md) |
+| `B-0362` — Custo de Verificação de Contratos em Tempo de Execução | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0362/proof_report.json) · [`REPORT.md`](barriers/B-0362/REPORT.md) |
+| `B-0363` — Custo de Despacho Dinâmico e Polimorfismo (Vtable Miss / Devirtualization Failure) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0363/proof_report.json) · [`REPORT.md`](barriers/B-0363/REPORT.md) |
+| `B-0364` — Explosão de Tabelas de Despacho em Herança Múltipla | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0364/proof_report.json) · [`REPORT.md`](barriers/B-0364/REPORT.md) |
+| `B-0365` — Indireção por Boxing/Unboxing em Polimorfismo Paramétrico | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0365/proof_report.json) · [`REPORT.md`](barriers/B-0365/REPORT.md) |
+| `B-0366` — Falha de Escape Analysis em Runtimes Gerenciados | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0366/proof_report.json) · [`REPORT.md`](barriers/B-0366/REPORT.md) |
+| `B-0367` — Custo de Desenrolamento de Pilha em Exceções | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0367/proof_report.json) · [`REPORT.md`](barriers/B-0367/REPORT.md) |
+| `B-0368` — Sobrecarga de Reflexão e Metadados em Tempo de Execução (RTTI / Reflection Bloat) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0368/proof_report.json) · [`REPORT.md`](barriers/B-0368/REPORT.md) |
+| `B-0369` — Aquecimento de JIT, Desotimização (Bailouts), Megamorphic Call Sites e Fragmentação de I-Cache | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0369/proof_report.json) · [`REPORT.md`](barriers/B-0369/REPORT.md) |
+| `B-0370` — Stall de Time-to-Safepoint em Máquinas Virtuais | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0370/proof_report.json) · [`REPORT.md`](barriers/B-0370/REPORT.md) |
+| `B-0371` — Gargalo do Global Interpreter Lock (GIL) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0371/proof_report.json) · [`REPORT.md`](barriers/B-0371/REPORT.md) |
+| `B-0372` — Atraso de Inicialização Fria de Runtimes (Import / Startup Wall) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0372/proof_report.json) · [`REPORT.md`](barriers/B-0372/REPORT.md) |
+| `B-0373` — Gargalo de Vinculação Dinâmica e Carregamento de Bibliotecas (ld.so / ASLR) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0373/proof_report.json) · [`REPORT.md`](barriers/B-0373/REPORT.md) |
+| `B-0374` — Overhead de Tradução Binária Dinâmica (Translation Cache Miss) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0374/proof_report.json) · [`REPORT.md`](barriers/B-0374/REPORT.md) |
+| `B-0375` — Overhead de Sandboxing de Software (WASM / SFI) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0375/proof_report.json) · [`REPORT.md`](barriers/B-0375/REPORT.md) |
+| `B-0376` — Overhead de Conversão e Normalização Unicode | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0376/proof_report.json) · [`REPORT.md`](barriers/B-0376/REPORT.md) |
+| `B-0377` — Sobrecarga de Empacotamento, Dependency Bloat e Dependency Hell | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0377/proof_report.json) · [`REPORT.md`](barriers/B-0377/REPORT.md) |
+| `B-0378` — Sobrecarga de Anti-Cheat em Modo Kernel e DRM | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0378/proof_report.json) · [`REPORT.md`](barriers/B-0378/REPORT.md) |
+| `B-0379` — Overhead de Abstração e Virtualização | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0379/proof_report.json) · [`REPORT.md`](barriers/B-0379/REPORT.md) |
+| `B-0380` — Lei de Wirth | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0380/proof_report.json) · [`REPORT.md`](barriers/B-0380/REPORT.md) |
+| `B-0381` — Lei de Lehman (Entropia de Software) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0381/proof_report.json) · [`REPORT.md`](barriers/B-0381/REPORT.md) |
+| `B-0382` — Lei de Hyrum (Dependência de Comportamentos Implícitos de APIs) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0382/proof_report.json) · [`REPORT.md`](barriers/B-0382/REPORT.md) |
+| `B-0383` — Lei das Abstrações Vazadas (Spolsky) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0383/proof_report.json) · [`REPORT.md`](barriers/B-0383/REPORT.md) |
+| `B-0384` — Limite de Reconstrução Temporal (Ghosting / Disocclusion em TAA/DLSS/FSR) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0384/proof_report.json) · [`REPORT.md`](barriers/B-0384/REPORT.md) |
+| `B-0385` — Artefatos de Ringing e Borrão em Upscalers Neurais sob Transparência e Partículas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0385/proof_report.json) · [`REPORT.md`](barriers/B-0385/REPORT.md) |
+| `B-0386` — Artefatos de Desoclusão e Input Lag em Frame Generation por Fluxo Óptico (Flip Queue Tax) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0386/proof_report.json) · [`REPORT.md`](barriers/B-0386/REPORT.md) |
+| `B-0387` — Aliasing Geométrico, de Subpixel e de Specular (Shader Aliasing) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0387/proof_report.json) · [`REPORT.md`](barriers/B-0387/REPORT.md) |
+| `B-0388` — Efeito Moiré e Banda de Filtragem Anisotrópica | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0388/proof_report.json) · [`REPORT.md`](barriers/B-0388/REPORT.md) |
+| `B-0389` — Limite de Variância em Monte Carlo Path Tracing (Fireflies / Ruído em Caustics) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0389/proof_report.json) · [`REPORT.md`](barriers/B-0389/REPORT.md) |
+| `B-0390` — Explosão de Variância MIS sob Milhares de Luzes | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0390/proof_report.json) · [`REPORT.md`](barriers/B-0390/REPORT.md) |
+| `B-0391` — Limite de SPP em Ray Tracing em Tempo Real | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0391/proof_report.json) · [`REPORT.md`](barriers/B-0391/REPORT.md) |
+| `B-0392` — Problema da Iluminação Global Dinâmica em Tempo Real (Equação de Kajiya) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0392/proof_report.json) · [`REPORT.md`](barriers/B-0392/REPORT.md) |
+| `B-0393` — Atraso de Cache de Radiância em GI Dinâmico (DDGI / Lumen Lag) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0393/proof_report.json) · [`REPORT.md`](barriers/B-0393/REPORT.md) |
+| `B-0394` — Vazamento de Luz em Sondas de Irradiância (Light Leaking) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0394/proof_report.json) · [`REPORT.md`](barriers/B-0394/REPORT.md) |
+| `B-0395` — Desoclusão Fora de Tela em SSGI / SSR e Corte de Borda em SSAO / SSR | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0395/proof_report.json) · [`REPORT.md`](barriers/B-0395/REPORT.md) |
+| `B-0396` — Perda de Reflexos Fora do Frustum em Ray Tracing Híbrido | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0396/proof_report.json) · [`REPORT.md`](barriers/B-0396/REPORT.md) |
+| `B-0397` — Efeito Boiling e Lag em Denoisers Espaço-Temporais (SVGF / ReSTIR) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0397/proof_report.json) · [`REPORT.md`](barriers/B-0397/REPORT.md) |
+| `B-0398` — Degradação de Qualidade de ReSTIR em Materiais Altamente Especulares | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0398/proof_report.json) · [`REPORT.md`](barriers/B-0398/REPORT.md) |
+| `B-0399` — Divergência de Raios e Travessia de BVH em Ray Tracing | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0399/proof_report.json) · [`REPORT.md`](barriers/B-0399/REPORT.md) |
+| `B-0400` — Custo de Reconstrução e Atualização de BVH para Geometria Deformável | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0400/proof_report.json) · [`REPORT.md`](barriers/B-0400/REPORT.md) |
+| `B-0401` — Degradação SAH em BVHs de Partículas Dinâmicas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0401/proof_report.json) · [`REPORT.md`](barriers/B-0401/REPORT.md) |
+| `B-0402` — Auto-Interseção por Erro de Ponto Flutuante em Ray Tracing (Ray Bias) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0402/proof_report.json) · [`REPORT.md`](barriers/B-0402/REPORT.md) |
+| `B-0403` — Divergência de Materiais em Path Tracing (SER Overhead) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0403/proof_report.json) · [`REPORT.md`](barriers/B-0403/REPORT.md) |
+| `B-0404` — Overhead de Ordenação Wavefront vs Mega-Kernel em Path Tracing | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0404/proof_report.json) · [`REPORT.md`](barriers/B-0404/REPORT.md) |
+| `B-0405` — Limite de Profundidade de Pilha em Ray Tracing Recursivo | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0405/proof_report.json) · [`REPORT.md`](barriers/B-0405/REPORT.md) |
+| `B-0406` — Bloat de Registradores em Uber-Shaders de Path Tracing | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0406/proof_report.json) · [`REPORT.md`](barriers/B-0406/REPORT.md) |
+| `B-0407` — Incoerência de Acesso a Texturas em Raios Secundários Difusos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0407/proof_report.json) · [`REPORT.md`](barriers/B-0407/REPORT.md) |
+| `B-0408` — Gargalo de Draw Calls e Overhead de Driver Gráfico | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0408/proof_report.json) · [`REPORT.md`](barriers/B-0408/REPORT.md) |
+| `B-0409` — Falha de Batching por Estado de Pipeline Diferente (PSO Explosion) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0409/proof_report.json) · [`REPORT.md`](barriers/B-0409/REPORT.md) |
+| `B-0410` — Stutter por Compilação de Shaders (PSO Stutter / JIT DXIL-SPIR-V) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0410/proof_report.json) · [`REPORT.md`](barriers/B-0410/REPORT.md) |
+| `B-0411` — Bolhas de Sincronização em Command Buffers Vulkan / DX12 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0411/proof_report.json) · [`REPORT.md`](barriers/B-0411/REPORT.md) |
+| `B-0412` — Stall de GPU por Dependência entre Render Passes | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0412/proof_report.json) · [`REPORT.md`](barriers/B-0412/REPORT.md) |
+| `B-0413` — Lockstep entre Game Thread e Render Thread | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0413/proof_report.json) · [`REPORT.md`](barriers/B-0413/REPORT.md) |
+| `B-0414` — Pipeline Flush e Readback Stall CPU-GPU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0414/proof_report.json) · [`REPORT.md`](barriers/B-0414/REPORT.md) |
+| `B-0415` — Gargalo de Submissão em Filas Únicas de GPU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0415/proof_report.json) · [`REPORT.md`](barriers/B-0415/REPORT.md) |
+| `B-0416` — Thrashing de Bindings de Descriptor e Root Signature | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0416/proof_report.json) · [`REPORT.md`](barriers/B-0416/REPORT.md) |
+| `B-0417` — Estouro de Espaço de Endereçamento de Texturas Bindless | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0417/proof_report.json) · [`REPORT.md`](barriers/B-0417/REPORT.md) |
+| `B-0418` — Overdraw e Limite de Fill-Rate | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0418/proof_report.json) · [`REPORT.md`](barriers/B-0418/REPORT.md) |
+| `B-0419` — Parede de ROPs e Blending sob Alpha Overdraw | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0419/proof_report.json) · [`REPORT.md`](barriers/B-0419/REPORT.md) |
+| `B-0420` — Desabilitação de Early-Z por Discard / Alpha-Test | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0420/proof_report.json) · [`REPORT.md`](barriers/B-0420/REPORT.md) |
+| `B-0421` — Limite de Instanciação e Culling de Geometria Densa (Quad Overdraw / Helper Lanes 2x2) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0421/proof_report.json) · [`REPORT.md`](barriers/B-0421/REPORT.md) |
+| `B-0422` — Gargalo de Rasterização de Triângulos Sub-Pixel (Micropolygon Efficiency Drop) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0422/proof_report.json) · [`REPORT.md`](barriers/B-0422/REPORT.md) |
+| `B-0423` — Limite de Taxa de Triângulos por Clock do Frontend de Rasterização | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0423/proof_report.json) · [`REPORT.md`](barriers/B-0423/REPORT.md) |
+| `B-0424` — Saturação de Fila de Vértices em Primitivas Degeneradas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0424/proof_report.json) · [`REPORT.md`](barriers/B-0424/REPORT.md) |
+| `B-0425` — Gargalo de Geometry Shader e Explosão de Tesselação | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0425/proof_report.json) · [`REPORT.md`](barriers/B-0425/REPORT.md) |
+| `B-0426` — Miss de Cache Pós-Transformação de Vértices | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0426/proof_report.json) · [`REPORT.md`](barriers/B-0426/REPORT.md) |
+| `B-0427` — Limite de Payload em Mesh Shaders | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0427/proof_report.json) · [`REPORT.md`](barriers/B-0427/REPORT.md) |
+| `B-0428` — Overdraw e Streaming de Clusters em Geometria Virtualizada (Nanite) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0428/proof_report.json) · [`REPORT.md`](barriers/B-0428/REPORT.md) |
+| `B-0429` — Artefatos de Pop-In em LOD / HLOD | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0429/proof_report.json) · [`REPORT.md`](barriers/B-0429/REPORT.md) |
+| `B-0430` — Falsos Negativos em Culling Hi-Z | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0430/proof_report.json) · [`REPORT.md`](barriers/B-0430/REPORT.md) |
+| `B-0431` — Limite de Splatting de Camadas em Terrenos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0431/proof_report.json) · [`REPORT.md`](barriers/B-0431/REPORT.md) |
+| `B-0432` — Limite de Banda de Memória em Deferred Shading (G-Buffer Bandwidth Wall) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0432/proof_report.json) · [`REPORT.md`](barriers/B-0432/REPORT.md) |
+| `B-0433` — Estouro de Cache de Sombreamento por Material Complexo em Visibility Buffer | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0433/proof_report.json) · [`REPORT.md`](barriers/B-0433/REPORT.md) |
+| `B-0434` — Estouro de Lista de Luzes em Clustered / Tiled Shading | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0434/proof_report.json) · [`REPORT.md`](barriers/B-0434/REPORT.md) |
+| `B-0435` — Limite de Largura de Banda de Leitura-Escrita em Pós-Processamento Multi-Pass | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0435/proof_report.json) · [`REPORT.md`](barriers/B-0435/REPORT.md) |
+| `B-0436` — Limite de Transparência Independente de Ordem (OIT Memory/Sorting Wall) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0436/proof_report.json) · [`REPORT.md`](barriers/B-0436/REPORT.md) |
+| `B-0437` — Z-Fighting (Limite de Precisão do Z-Buffer) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0437/proof_report.json) · [`REPORT.md`](barriers/B-0437/REPORT.md) |
+| `B-0438` — Limites de Precisão de Depth Buffer Reverso e Logarítmico | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0438/proof_report.json) · [`REPORT.md`](barriers/B-0438/REPORT.md) |
 | `B-0505` — Maldição da Dimensionalidade (em dados reais com variedade intrínseca de baixa dimensão) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0505/proof_report.json) · [`REPORT.md`](barriers/B-0505/REPORT.md) |
 | `B-0506` — Dilema Viés-Variância (Bias-Variance Tradeoff) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0506/proof_report.json) · [`REPORT.md`](barriers/B-0506/REPORT.md) |
 | `B-0507` — Descida Dupla (Double Descent) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0507/proof_report.json) · [`REPORT.md`](barriers/B-0507/REPORT.md) |
@@ -652,13 +732,13 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | Metric | Value |
 |---|---:|
 | Total items | 811 |
-| `VERIFIED_BROKEN` | 535 |
-| `VERIFIED_PARADIGM_SHIFT` | 73 |
+| `VERIFIED_BROKEN` | 605 |
+| `VERIFIED_PARADIGM_SHIFT` | 83 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 203 |
+| `PENDING` | 123 |
 
-**Progress:** `608 / 811` (74.9692%).
+**Progress:** `688 / 811` (84.8335%).
 **Sections:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Priorities:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
@@ -673,13 +753,13 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指标 | 数值 |
 |---|---:|
 | 总条目 | 811 |
-| `VERIFIED_BROKEN` | 535 |
-| `VERIFIED_PARADIGM_SHIFT` | 73 |
+| `VERIFIED_BROKEN` | 605 |
+| `VERIFIED_PARADIGM_SHIFT` | 83 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 203 |
+| `PENDING` | 123 |
 
-**进度：** `608 / 811`（74.9692%）。
+**进度：** `688 / 811`（84.8335%）。
 **章节：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **优先级：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
 
@@ -694,12 +774,12 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指標 | 値 |
 |---|---:|
 | 総項目数 | 811 |
-| `VERIFIED_BROKEN` | 535 |
-| `VERIFIED_PARADIGM_SHIFT` | 73 |
+| `VERIFIED_BROKEN` | 605 |
+| `VERIFIED_PARADIGM_SHIFT` | 83 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 203 |
+| `PENDING` | 123 |
 
-**進捗：** `608 / 811`（74.9692%）。
+**進捗：** `688 / 811`（84.8335%）。
 **セクション：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **優先度：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。

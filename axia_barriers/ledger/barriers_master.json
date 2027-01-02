@@ -14,11 +14,11 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 203,
+  "PENDING": 123,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 535,
-  "VERIFIED_PARADIGM_SHIFT": 73,
+  "VERIFIED_BROKEN": 605,
+  "VERIFIED_PARADIGM_SHIFT": 83,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
  "priority_counts": {
@@ -7645,10 +7645,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Incompatibilidade x87 (80-bit) vs IEEE 754 (64-bit)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0359"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0359",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:32:41.800271+00:00",
+   "proof_report": "axia_barriers/barriers/B-0359/proof_report.json",
+   "proof_report_sha256": "cea8d44e544b08120cde8e64ef5baf8c84258be8e1b8d4d906e080b883582ce6",
+   "report_md_sha256": "3aa5305a68d2ff850af6b4796c96d3a0832d0bfaede912f0930cdf425675d5aa"
   },
   {
    "id": "B-0360",
@@ -7661,10 +7666,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Verificação de Limites e Segurança de Memória (Bounds Checking Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0360"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0360",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:32:42.032545+00:00",
+   "proof_report": "axia_barriers/barriers/B-0360/proof_report.json",
+   "proof_report_sha256": "f70982168404a9653682a51b4a3a39d74416f8913b1e7c8439dff9793a030340",
+   "report_md_sha256": "c91c310271c6ea5cb5dd00f977b54e56ec56a02d4b1c13715e2ce66b6de602c6"
   },
   {
    "id": "B-0361",
@@ -7677,10 +7687,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Custo de Checagem de Nulidade e Tipo Dinâmico em Linguagens de Script",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0361"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0361",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:32:41.800568+00:00",
+   "proof_report": "axia_barriers/barriers/B-0361/proof_report.json",
+   "proof_report_sha256": "a19a4a283509520780335eb10f9c524c0c55f06f41d1380bcbc29b21d5ec7dc1",
+   "report_md_sha256": "b94868ad6f6e38eec0e448281454647253f4cea42adc577db3d02d3c4e0b23a3"
   },
   {
    "id": "B-0362",
@@ -7693,10 +7708,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Custo de Verificação de Contratos em Tempo de Execução",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0362"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0362",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:32:42.150968+00:00",
+   "proof_report": "axia_barriers/barriers/B-0362/proof_report.json",
+   "proof_report_sha256": "5870a95daac2f3a5fe43f1adaa61a877fc7f1c15abe13858060d1a932f10437a",
+   "report_md_sha256": "1629055195110b6ae9bbeacc49366a089692ef13699476e82ab31bb3287d4d5e"
   },
   {
    "id": "B-0363",
@@ -7709,10 +7729,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Custo de Despacho Dinâmico e Polimorfismo (Vtable Miss / Devirtualization Failure)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0363"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0363",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:35:02.685892+00:00",
+   "proof_report": "axia_barriers/barriers/B-0363/proof_report.json",
+   "proof_report_sha256": "35ae9f8b9387104cda5bf8c71ea168fb43d9ddb4c14ad80b9bd173185d154a21",
+   "report_md_sha256": "a89a568cc8901ab122c8e810297e364122ae283170d30e5d7b4650a0aa94024e"
   },
   {
    "id": "B-0364",
@@ -7725,10 +7750,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Explosão de Tabelas de Despacho em Herança Múltipla",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0364"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0364",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:35:02.859897+00:00",
+   "proof_report": "axia_barriers/barriers/B-0364/proof_report.json",
+   "proof_report_sha256": "39a8e18f0d8fcbc0d8bfda0ae34592c8f7e55c56c691085e5988a0ffb06c1c7d",
+   "report_md_sha256": "f3b3a234d98a854da29b3d67cdb2ac06c8f7de9c6206dd0b08467ee2e59faeb0"
   },
   {
    "id": "B-0365",
@@ -7741,10 +7771,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Indireção por Boxing/Unboxing em Polimorfismo Paramétrico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0365"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0365",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:35:03.206315+00:00",
+   "proof_report": "axia_barriers/barriers/B-0365/proof_report.json",
+   "proof_report_sha256": "a0cd72af8bdba4301a39b232cb663f6e1be52627131cbdbf4b709b854261a712",
+   "report_md_sha256": "569fe139ae8a59bf98d35472618ce44d5406fde4df7a0191fc4f8077c771739e"
   },
   {
    "id": "B-0366",
@@ -7757,10 +7792,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Falha de Escape Analysis em Runtimes Gerenciados",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0366"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0366",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:35:03.206829+00:00",
+   "proof_report": "axia_barriers/barriers/B-0366/proof_report.json",
+   "proof_report_sha256": "c2c920fa6849f2ffee19b5e18a1d852ac28cf63bfb140380de85277d172eee8f",
+   "report_md_sha256": "0c48f081a163d222e76cf6d367c33cc2478159aaf84c8c40e0f0f0dfd4b4ae71"
   },
   {
    "id": "B-0367",
@@ -7773,10 +7813,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Custo de Desenrolamento de Pilha em Exceções",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0367"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0367",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:37:28.015519+00:00",
+   "proof_report": "axia_barriers/barriers/B-0367/proof_report.json",
+   "proof_report_sha256": "b488c58792bf5f4a6aea094bd48591e4205f05c9dee99d757a5b62150a0678d6",
+   "report_md_sha256": "06ee42240dd52a4ab2643bdf4a0beb6310d7fdcce8acc39fdc27a9ef916af268"
   },
   {
    "id": "B-0368",
@@ -7789,10 +7834,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Reflexão e Metadados em Tempo de Execução (RTTI / Reflection Bloat)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0368"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0368",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:37:28.074448+00:00",
+   "proof_report": "axia_barriers/barriers/B-0368/proof_report.json",
+   "proof_report_sha256": "b69361980f1384256c980ecd6a6d3117c8846dee7f3e6ec697ac99c69ed1273c",
+   "report_md_sha256": "b911ab5ffc62eab52fcce22af1edeed127ffc411a5513181801887c0e69eb6ee"
   },
   {
    "id": "B-0369",
@@ -7805,10 +7855,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Aquecimento de JIT, Desotimização (Bailouts), Megamorphic Call Sites e Fragmentação de I-Cache",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0369"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0369",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:37:28.243652+00:00",
+   "proof_report": "axia_barriers/barriers/B-0369/proof_report.json",
+   "proof_report_sha256": "fdf756e017a7ccf2c49dd4a989d8460905c087a8511c351bed4cd27678f42651",
+   "report_md_sha256": "106c8cb9f5922273df1403dca410e3cfb92ed0c3c62fa5caec87d43e031b9416"
   },
   {
    "id": "B-0370",
@@ -7821,10 +7876,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Stall de Time-to-Safepoint em Máquinas Virtuais",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0370"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0370",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:37:28.243547+00:00",
+   "proof_report": "axia_barriers/barriers/B-0370/proof_report.json",
+   "proof_report_sha256": "9973e5e824949511e0dbeb9e73949edf44facd1cda129d66defc26609dc99e55",
+   "report_md_sha256": "d04fe109aba5208e955f1128b2c1a80a0fb316581d49bb12fb3d9521c1a7c56d"
   },
   {
    "id": "B-0371",
@@ -7837,10 +7897,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Gargalo do Global Interpreter Lock (GIL)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0371"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0371",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:39:49.505473+00:00",
+   "proof_report": "axia_barriers/barriers/B-0371/proof_report.json",
+   "proof_report_sha256": "51bdcbd4e35502bfe0fc7b68b3b094f5a9e7e4c0d162c6917ea63e142c825261",
+   "report_md_sha256": "cc58d824da69eaa00ae451bace1e81558bb3319f493108b990de64b144d5709b"
   },
   {
    "id": "B-0372",
@@ -7853,10 +7918,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Atraso de Inicialização Fria de Runtimes (Import / Startup Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0372"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0372",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:39:49.156366+00:00",
+   "proof_report": "axia_barriers/barriers/B-0372/proof_report.json",
+   "proof_report_sha256": "85eb153cfaa0a712606f728a01ceb65818d80d9bceb6c524aad1631e44b2c2d8",
+   "report_md_sha256": "adceb6288346fed9b0993e891295e07291f2ea4853bd4a33cd0363b7256d50e6"
   },
   {
    "id": "B-0373",
@@ -7869,10 +7939,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Gargalo de Vinculação Dinâmica e Carregamento de Bibliotecas (ld.so / ASLR)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0373"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0373",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:39:49.501266+00:00",
+   "proof_report": "axia_barriers/barriers/B-0373/proof_report.json",
+   "proof_report_sha256": "62b241afaafb7026377cb5eda5642da7bbe22f242ec7c888e4aa4135705e6320",
+   "report_md_sha256": "12aa93d7010878e4873fcf0a985809bc8cf06451877bec39bc501e6ec14eb6cc"
   },
   {
    "id": "B-0374",
@@ -7885,10 +7960,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Overhead de Tradução Binária Dinâmica (Translation Cache Miss)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0374"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0374",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:39:49.676532+00:00",
+   "proof_report": "axia_barriers/barriers/B-0374/proof_report.json",
+   "proof_report_sha256": "536f885430905d9916e28ec7346bd2e9708bf0a67c5a65b76025ee2e562a1d9a",
+   "report_md_sha256": "af40eb975e58c506a803e9438bb915b13312b88a87ee514b9dbb3eef30c7f3c7"
   },
   {
    "id": "B-0375",
@@ -7901,10 +7981,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Overhead de Sandboxing de Software (WASM / SFI)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0375"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0375",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:42:10.342062+00:00",
+   "proof_report": "axia_barriers/barriers/B-0375/proof_report.json",
+   "proof_report_sha256": "4e7d3b0fbbb6c07991dff1d8d0c58afacf25a39c2f57f4c31234ed4d655defb0",
+   "report_md_sha256": "00af6b769c315bc3e2386e0aec5abd292edf46a4a464b003cbed53e5e9684abe"
   },
   {
    "id": "B-0376",
@@ -7917,10 +8002,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Overhead de Conversão e Normalização Unicode",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0376"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0376",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:42:10.428937+00:00",
+   "proof_report": "axia_barriers/barriers/B-0376/proof_report.json",
+   "proof_report_sha256": "43dbe6f65737f4f24836f207d6e23bd3eee8347ab546ac3de9450fbcca2335e0",
+   "report_md_sha256": "07251285866a6bc6bed9f87ee27339f7116af1c2cb12eb5c1d6cf0ae394e2fa5"
   },
   {
    "id": "B-0377",
@@ -7933,10 +8023,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Empacotamento, Dependency Bloat e Dependency Hell",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0377"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0377",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:42:10.600949+00:00",
+   "proof_report": "axia_barriers/barriers/B-0377/proof_report.json",
+   "proof_report_sha256": "05aa95dbe76a4e3102f47a236b302d41d52cb0e20e5abae4580286f658176241",
+   "report_md_sha256": "36cfc6782e116560be73626ce9347b71c8fc4a61d11e4759b0324bcede945cd4"
   },
   {
    "id": "B-0378",
@@ -7949,10 +8044,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Anti-Cheat em Modo Kernel e DRM",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0378"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0378",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:42:10.430764+00:00",
+   "proof_report": "axia_barriers/barriers/B-0378/proof_report.json",
+   "proof_report_sha256": "3dce38e86d506fab466ca045f3ca53f627b98d28acdd1233c88c7247799754b1",
+   "report_md_sha256": "5b2b94b56b3d5f7d3265d9f49658716257b8d787fe3025cdf9145bd8885b13d1"
   },
   {
    "id": "B-0379",
@@ -7965,10 +8065,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Overhead de Abstração e Virtualização",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0379"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0379",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:44:30.879892+00:00",
+   "proof_report": "axia_barriers/barriers/B-0379/proof_report.json",
+   "proof_report_sha256": "b3cec0476b00ab7b5c1431de0037ee08dce34f13f28609cb628ac2f433bbf9b1",
+   "report_md_sha256": "3ecf598350f262cee1b4724ee933ad20e2236505caaad4c353afb50ddb0c637d"
   },
   {
    "id": "B-0380",
@@ -7981,10 +8086,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Wirth",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0380"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0380",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:44:30.895800+00:00",
+   "proof_report": "axia_barriers/barriers/B-0380/proof_report.json",
+   "proof_report_sha256": "e60d2f2b3db98189c663cf7dd281774f933b205fc4522e2edebd12200fe7471b",
+   "report_md_sha256": "de4b8c19370f203a2f988b63ef1208fd2f5c78471c1a9424ecc2df617dc2de2e"
   },
   {
    "id": "B-0381",
@@ -7997,10 +8107,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Lehman (Entropia de Software)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0381"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0381",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:44:31.398551+00:00",
+   "proof_report": "axia_barriers/barriers/B-0381/proof_report.json",
+   "proof_report_sha256": "91c524902ad4643c0d3a6ae83f3032004efcdcf46517ac214882ba9a81e14b66",
+   "report_md_sha256": "e5077a9bc07df7871cdced724db5131bc2388b5e5d656d208dc3629f4678584a"
   },
   {
    "id": "B-0382",
@@ -8013,10 +8128,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Hyrum (Dependência de Comportamentos Implícitos de APIs)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0382"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0382",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:44:31.112731+00:00",
+   "proof_report": "axia_barriers/barriers/B-0382/proof_report.json",
+   "proof_report_sha256": "d93575c11dce338646bf6712891dd144cbb518b35df2bc71e35fe44fb0002f7b",
+   "report_md_sha256": "a6bc2da1206caef778c4161dbf024e25c49f8e73c7e6910a1e73a2dd71cde009"
   },
   {
    "id": "B-0383",
@@ -8029,10 +8149,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei das Abstrações Vazadas (Spolsky)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0383"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0383",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:46:50.910825+00:00",
+   "proof_report": "axia_barriers/barriers/B-0383/proof_report.json",
+   "proof_report_sha256": "5b29cfa02740cd904802e8cae8c67b7bf566dbdc246892189063747b4e7aab21",
+   "report_md_sha256": "482e1ef4d1673c5d8c7f020962adf21ca29435e51a00e3bedc68684f2ef9ad45"
   },
   {
    "id": "B-0384",
@@ -8045,10 +8170,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Reconstrução Temporal (Ghosting / Disocclusion em TAA/DLSS/FSR)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0384"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0384",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:46:50.679157+00:00",
+   "proof_report": "axia_barriers/barriers/B-0384/proof_report.json",
+   "proof_report_sha256": "22a7931db6510abc047de0c2cfc7cc181bf1da704bfa5e802e5ee5c62c012fcf",
+   "report_md_sha256": "2a264ab57029855a945ae4252aa3601f78aacd34b2681f5255cce1057d9acf07"
   },
   {
    "id": "B-0385",
@@ -8061,10 +8191,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Artefatos de Ringing e Borrão em Upscalers Neurais sob Transparência e Partículas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0385"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0385",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:46:51.606494+00:00",
+   "proof_report": "axia_barriers/barriers/B-0385/proof_report.json",
+   "proof_report_sha256": "6b69c8ba82374de89036a89530282322301cf72706d1f43d0511177324fee796",
+   "report_md_sha256": "1171fdc7e4c79b08a121af9f763c697b09de3b8b2b9894f4b2874702aa622777"
   },
   {
    "id": "B-0386",
@@ -8077,10 +8212,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Artefatos de Desoclusão e Input Lag em Frame Generation por Fluxo Óptico (Flip Queue Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0386"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0386",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:46:51.607707+00:00",
+   "proof_report": "axia_barriers/barriers/B-0386/proof_report.json",
+   "proof_report_sha256": "368d7750cdf2078491dae5f81be969113c02661cd3db66bd104d2e964a7a9383",
+   "report_md_sha256": "9f3d0d74384b84cffb85cafbf6dbbaed23073642e4f0c049e443953976e6ffb1"
   },
   {
    "id": "B-0387",
@@ -8093,10 +8233,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Aliasing Geométrico, de Subpixel e de Specular (Shader Aliasing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0387"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0387",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:49:11.621302+00:00",
+   "proof_report": "axia_barriers/barriers/B-0387/proof_report.json",
+   "proof_report_sha256": "3a2083dcc5dec6d073c88871a03e15e5cbdee250075eb30831c4451d7a51f996",
+   "report_md_sha256": "cca5eca2e77862176260c64a972f4580fb83cf39c1e49550229a645efe5c3097"
   },
   {
    "id": "B-0388",
@@ -8109,10 +8254,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Efeito Moiré e Banda de Filtragem Anisotrópica",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0388"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0388",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:49:11.676357+00:00",
+   "proof_report": "axia_barriers/barriers/B-0388/proof_report.json",
+   "proof_report_sha256": "cb67a05aa55f215519475e58f6fb93f5f573348fb57bc70c247959071da1ad7a",
+   "report_md_sha256": "ec80b35bcb2236dfe171880c12ea7946b0b9b6df1f1797cd449f5c82aab29778"
   },
   {
    "id": "B-0389",
@@ -8125,10 +8275,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Variância em Monte Carlo Path Tracing (Fireflies / Ruído em Caustics)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0389"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0389",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:49:12.462068+00:00",
+   "proof_report": "axia_barriers/barriers/B-0389/proof_report.json",
+   "proof_report_sha256": "8d324e9f7ea0861a9d8b2f4b7c7c990e477ebd392e88154a52d629690e78f235",
+   "report_md_sha256": "2af5558e3bacd8dd85acc9311d19900c4ad1b6498a68179c5cb9c467e59e09ab"
   },
   {
    "id": "B-0390",
@@ -8141,10 +8296,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Explosão de Variância MIS sob Milhares de Luzes",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0390"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0390",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:49:12.378648+00:00",
+   "proof_report": "axia_barriers/barriers/B-0390/proof_report.json",
+   "proof_report_sha256": "e6426d21ff5f1eb194d01c32c929e5c9bc4339ccc0352916777709b0c75c7f8a",
+   "report_md_sha256": "233c584e60e8a5e158105c587959eddc4ae65abd01ef684000c12880349b9304"
   },
   {
    "id": "B-0391",
@@ -8157,10 +8317,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de SPP em Ray Tracing em Tempo Real",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0391"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0391",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:51:31.574404+00:00",
+   "proof_report": "axia_barriers/barriers/B-0391/proof_report.json",
+   "proof_report_sha256": "52b5b5b2d796ee838f6aabacd87b026d72c5736ecb778074a50e7316931d45d7",
+   "report_md_sha256": "4a318d9e7f9395b5d8835280af37c72c831df5c8ca0c9015394ce025b04d0062"
   },
   {
    "id": "B-0392",
@@ -8173,10 +8338,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Problema da Iluminação Global Dinâmica em Tempo Real (Equação de Kajiya)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0392"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0392",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:51:31.574539+00:00",
+   "proof_report": "axia_barriers/barriers/B-0392/proof_report.json",
+   "proof_report_sha256": "5d3b008012a9cd12785b3c9867c41c3353865ab0d7e2c73da1cc14ab4e7c4edf",
+   "report_md_sha256": "3b91b816292f6da068b5ddd21cbdcfb7332a137ca200bcdaedbc44c6bf0833d5"
   },
   {
    "id": "B-0393",
@@ -8189,10 +8359,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Atraso de Cache de Radiância em GI Dinâmico (DDGI / Lumen Lag)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0393"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0393",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:51:32.326937+00:00",
+   "proof_report": "axia_barriers/barriers/B-0393/proof_report.json",
+   "proof_report_sha256": "4fa0feb43318d70cd2b6a5a79426f63c529590bbd34a182f2d04065f85e866fe",
+   "report_md_sha256": "e5878cabc83a289bd037af12cc2206953ac2f11ca19736933ad2029e438cae23"
   },
   {
    "id": "B-0394",
@@ -8205,10 +8380,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Vazamento de Luz em Sondas de Irradiância (Light Leaking)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0394"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0394",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:51:32.325938+00:00",
+   "proof_report": "axia_barriers/barriers/B-0394/proof_report.json",
+   "proof_report_sha256": "9681904b8dea909efc92e65dab0603cd958ff6a8b9a36b4b4d5b5fd8af69e75e",
+   "report_md_sha256": "f79860f944abf049047a6dd936ebb56d7224cf3e5abce82700fee6b10bab87e7"
   },
   {
    "id": "B-0395",
@@ -8221,10 +8401,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Desoclusão Fora de Tela em SSGI / SSR e Corte de Borda em SSAO / SSR",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0395"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0395",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:53:52.219939+00:00",
+   "proof_report": "axia_barriers/barriers/B-0395/proof_report.json",
+   "proof_report_sha256": "8eaf40f386f20d75b97c2e86f7b03c56554e293c71ab38bf53f39e1cbea9026e",
+   "report_md_sha256": "2aa7c8e8410965491b7622843c16f2e539d66a86efcc32e8f3917fd167ff6589"
   },
   {
    "id": "B-0396",
@@ -8237,10 +8422,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Perda de Reflexos Fora do Frustum em Ray Tracing Híbrido",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0396"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0396",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:53:52.217929+00:00",
+   "proof_report": "axia_barriers/barriers/B-0396/proof_report.json",
+   "proof_report_sha256": "0daff49d381e92306df197e642a8c5c85566279f9ff85253625cc9eb85bc7863",
+   "report_md_sha256": "b0437e415ee8386064c0eb45cc6b23247459f68138f461c373000e1e02066495"
   },
   {
    "id": "B-0397",
@@ -8253,10 +8443,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Efeito Boiling e Lag em Denoisers Espaço-Temporais (SVGF / ReSTIR)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0397"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0397",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:53:53.320916+00:00",
+   "proof_report": "axia_barriers/barriers/B-0397/proof_report.json",
+   "proof_report_sha256": "903ea6111d59f0e160b9fe4d6396cd74cdf461847341f8738b0f7e09b18bacd5",
+   "report_md_sha256": "36077356804e3449a23c65890b644e5f59c708b338511c01e99ce9fed42c080f"
   },
   {
    "id": "B-0398",
@@ -8269,10 +8464,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Degradação de Qualidade de ReSTIR em Materiais Altamente Especulares",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0398"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0398",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:53:52.974394+00:00",
+   "proof_report": "axia_barriers/barriers/B-0398/proof_report.json",
+   "proof_report_sha256": "1ec13ff8c88ea7494666f16f5228ae14542b44ed838bf51234d91b565e4dfd5d",
+   "report_md_sha256": "dcf1d4ae4816f7a78616280814f52baa87a98bc9b7a749db912ab6d955c79f42"
   },
   {
    "id": "B-0399",
@@ -8285,10 +8485,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Divergência de Raios e Travessia de BVH em Ray Tracing",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0399"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0399",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:56:12.624930+00:00",
+   "proof_report": "axia_barriers/barriers/B-0399/proof_report.json",
+   "proof_report_sha256": "d8cb900f6ffbb45157d16dc6b38299a9f1b08ad4456e2a674e9ca390247bdfae",
+   "report_md_sha256": "8caf42c19c6928541a4981602a0afc89d24641173751f2a2f31b49672d13a2a1"
   },
   {
    "id": "B-0400",
@@ -8301,10 +8506,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Custo de Reconstrução e Atualização de BVH para Geometria Deformável",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0400"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0400",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:56:12.464756+00:00",
+   "proof_report": "axia_barriers/barriers/B-0400/proof_report.json",
+   "proof_report_sha256": "ca2b02c3d0500828c3fc7aa453b9911288451940d8f0c290f4c29a9242e6fc4a",
+   "report_md_sha256": "530b7bad5d473f1a48678899bcdd796a94b344055865f88fd76e6a5c45795059"
   },
   {
    "id": "B-0401",
@@ -8317,10 +8527,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Degradação SAH em BVHs de Partículas Dinâmicas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0401"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0401",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:56:13.336605+00:00",
+   "proof_report": "axia_barriers/barriers/B-0401/proof_report.json",
+   "proof_report_sha256": "a3a5aba6d9effac8ab048a1f2132683202f1862f4d8468808786f92b74b8a040",
+   "report_md_sha256": "dfe20caa6f660f5322f7300592ed97a34993b0c9e9f399321685a22c90ad3bf5"
   },
   {
    "id": "B-0402",
@@ -8333,10 +8548,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Auto-Interseção por Erro de Ponto Flutuante em Ray Tracing (Ray Bias)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0402"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0402",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:56:14.092914+00:00",
+   "proof_report": "axia_barriers/barriers/B-0402/proof_report.json",
+   "proof_report_sha256": "1ddd2c66066b052de520e0ac8f398315d5578460f02be73f1d7dd58bf8d7d285",
+   "report_md_sha256": "36dd1337806687611322245d633c93084358cdfaf0c4667d2dd3d87f9b9337a3"
   },
   {
    "id": "B-0403",
@@ -8349,10 +8569,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Divergência de Materiais em Path Tracing (SER Overhead)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0403"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0403",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:58:32.465965+00:00",
+   "proof_report": "axia_barriers/barriers/B-0403/proof_report.json",
+   "proof_report_sha256": "e9d193acd3c0032efc8b90d8605071efff45b371d854de8a34cd4abfeb17160b",
+   "report_md_sha256": "77203430f8fd8d29d96d158e768caefc1b9a373e629dcb93946201e4f9ecc572"
   },
   {
    "id": "B-0404",
@@ -8365,10 +8590,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Overhead de Ordenação Wavefront vs Mega-Kernel em Path Tracing",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0404"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0404",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T09:58:32.584053+00:00",
+   "proof_report": "axia_barriers/barriers/B-0404/proof_report.json",
+   "proof_report_sha256": "6c5f51023283e05e0b864673984f8145a7aaede441c45a938a41ad11cf57724a",
+   "report_md_sha256": "de4814f99bc0a9bb7eee8e72e9cb8fc73ac510087ba88a7fc61adc97efef1be2"
   },
   {
    "id": "B-0405",
@@ -8381,10 +8611,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Profundidade de Pilha em Ray Tracing Recursivo",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0405"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0405",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:58:33.398635+00:00",
+   "proof_report": "axia_barriers/barriers/B-0405/proof_report.json",
+   "proof_report_sha256": "28ea722b95dfad31e238d83745278743c30e60002f5ae05d88c1f2d78334679e",
+   "report_md_sha256": "cc33fc8e66e76484e6a0691cca28209379cd967e7f4a00da490934984ba97baf"
   },
   {
    "id": "B-0406",
@@ -8397,10 +8632,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Bloat de Registradores em Uber-Shaders de Path Tracing",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0406"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0406",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T09:58:34.086961+00:00",
+   "proof_report": "axia_barriers/barriers/B-0406/proof_report.json",
+   "proof_report_sha256": "a26b07a2c9c717e9172a27720986c2d71f702da746e1cc4eb736adf498e28830",
+   "report_md_sha256": "fc6a673baf77061e1c6f41c46b815a2e55684355d8608ba3a478edfec8b7b2bf"
   },
   {
    "id": "B-0407",
@@ -8413,10 +8653,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Incoerência de Acesso a Texturas em Raios Secundários Difusos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0407"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0407",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:00:56.672251+00:00",
+   "proof_report": "axia_barriers/barriers/B-0407/proof_report.json",
+   "proof_report_sha256": "cd6f17af09f717b95a8534243af1493ba8fdbe14021167d06b3cea266b213c3e",
+   "report_md_sha256": "8f9a0458cf47c7773ba469b9fc91c30cad1bd9b5709dea02a5f816a3f01bc58a"
   },
   {
    "id": "B-0408",
@@ -8429,10 +8674,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Gargalo de Draw Calls e Overhead de Driver Gráfico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0408"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0408",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:00:56.672883+00:00",
+   "proof_report": "axia_barriers/barriers/B-0408/proof_report.json",
+   "proof_report_sha256": "7d15273bc82ee39e392814da32eeb0dc84ef1e7d07c3556957c888e04f4d4234",
+   "report_md_sha256": "1f19db3bc42d3ee2c3d5a2bf92fe59d2d0ddfc71b241055ad2dbcaac810b92aa"
   },
   {
    "id": "B-0409",
@@ -8445,10 +8695,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Falha de Batching por Estado de Pipeline Diferente (PSO Explosion)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0409"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0409",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:00:57.517299+00:00",
+   "proof_report": "axia_barriers/barriers/B-0409/proof_report.json",
+   "proof_report_sha256": "f1e2272f3e774e028fa2daa4153e3254995e2925f7caa691f7fdebab22d2d870",
+   "report_md_sha256": "20f73af75040550b2f4abfddaa44c3a84caf7f8eae76edc3a5dfb880fc957914"
   },
   {
    "id": "B-0410",
@@ -8461,10 +8716,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Stutter por Compilação de Shaders (PSO Stutter / JIT DXIL-SPIR-V)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0410"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0410",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:00:58.243882+00:00",
+   "proof_report": "axia_barriers/barriers/B-0410/proof_report.json",
+   "proof_report_sha256": "38165c368c81f9264f65d86143aaa1a9db2d71c48deaff371d00788bf7aa6561",
+   "report_md_sha256": "0bb3e2e5889860347b47d3d172fb5c75eae95a0b01ddfa21a579e9c7ab55032f"
   },
   {
    "id": "B-0411",
@@ -8477,10 +8737,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Bolhas de Sincronização em Command Buffers Vulkan / DX12",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0411"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0411",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:03:18.276893+00:00",
+   "proof_report": "axia_barriers/barriers/B-0411/proof_report.json",
+   "proof_report_sha256": "1539973ccb55fe64a85c4139989c9eafe0373e198c40560f60ea8ddf5d88e5f3",
+   "report_md_sha256": "20d7e50aa73e543afa3be0d03768d8b99c6faa81cf978fcb0b1169fa0e71ca9b"
   },
   {
    "id": "B-0412",
@@ -8493,10 +8758,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Stall de GPU por Dependência entre Render Passes",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0412"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0412",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:03:18.271545+00:00",
+   "proof_report": "axia_barriers/barriers/B-0412/proof_report.json",
+   "proof_report_sha256": "ad7356ddb0214d05827fe57f6630f93744900019e7e5392cc9249d04e8577555",
+   "report_md_sha256": "f4bc2813a27d401d389d77acc2bb532b832570b7106a1fa2833c698e82a11743"
   },
   {
    "id": "B-0413",
@@ -8509,10 +8779,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Lockstep entre Game Thread e Render Thread",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0413"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0413",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:03:18.404687+00:00",
+   "proof_report": "axia_barriers/barriers/B-0413/proof_report.json",
+   "proof_report_sha256": "4945fd97a417fa0e05c4f3b02db8f3e0e0aafbd2b19693448a63b26f0320bd94",
+   "report_md_sha256": "2a8e3fe71d631df94bb6087f673b3ea845c34d7280e910f639a8d7ddedc3027e"
   },
   {
    "id": "B-0414",
@@ -8525,10 +8800,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Pipeline Flush e Readback Stall CPU-GPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0414"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0414",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:03:19.837034+00:00",
+   "proof_report": "axia_barriers/barriers/B-0414/proof_report.json",
+   "proof_report_sha256": "5e414d19e7b750dd4130a4dcdfcf0561104c887b9b6f5897c1e9d228d124e67f",
+   "report_md_sha256": "c8911eb76353f217c3d6132bdfcc71b1d1cf6b1f19375593e12152861991e535"
   },
   {
    "id": "B-0415",
@@ -8541,10 +8821,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Gargalo de Submissão em Filas Únicas de GPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0415"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0415",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:05:38.586680+00:00",
+   "proof_report": "axia_barriers/barriers/B-0415/proof_report.json",
+   "proof_report_sha256": "5e72ace9b37c70653663dcaaad9f13a23432ad44607527c65c67cd32c8de314a",
+   "report_md_sha256": "fbf0040f3ccaaf32575a924980a1bf02fbd928c62dc9586732a04d22db276017"
   },
   {
    "id": "B-0416",
@@ -8557,10 +8842,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Thrashing de Bindings de Descriptor e Root Signature",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0416"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0416",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:05:38.875904+00:00",
+   "proof_report": "axia_barriers/barriers/B-0416/proof_report.json",
+   "proof_report_sha256": "39eae66ffc83e4495fb198e98804b819edc7f343f3c32ab1239d2396434a4659",
+   "report_md_sha256": "fdf36763ea30225b697120f1954018db039a0ef7a65cc8b3e41cce095eafcd1c"
   },
   {
    "id": "B-0417",
@@ -8573,10 +8863,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Estouro de Espaço de Endereçamento de Texturas Bindless",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0417"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0417",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:05:38.883255+00:00",
+   "proof_report": "axia_barriers/barriers/B-0417/proof_report.json",
+   "proof_report_sha256": "1ac1ac78afac57f5f9b023512075db03d436bffb1bc61c04f8c26c6e9549c35f",
+   "report_md_sha256": "6107caee4b34e0a1c1f50b7683801a3935c11e5c0e604c65532025780016df49"
   },
   {
    "id": "B-0418",
@@ -8589,10 +8884,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Overdraw e Limite de Fill-Rate",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0418"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0418",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:05:40.256109+00:00",
+   "proof_report": "axia_barriers/barriers/B-0418/proof_report.json",
+   "proof_report_sha256": "2eac06ceca83492f74a783f5a8bac86daf0c6994e51c5dd6d737ec5532156b31",
+   "report_md_sha256": "906a855894e9fae1a0c629bf88147f4931356a10e93f9f9615f207c8e6cd187f"
   },
   {
    "id": "B-0419",
@@ -8605,10 +8905,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Parede de ROPs e Blending sob Alpha Overdraw",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0419"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0419",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:08:06.926894+00:00",
+   "proof_report": "axia_barriers/barriers/B-0419/proof_report.json",
+   "proof_report_sha256": "3f9bc928f5dd77acd28c74f07f4eea90a370a55c2d54bb8a26c789550c9c22bb",
+   "report_md_sha256": "1536b8af0361c7f83f38e2ae12f28663f4e9f161decdd4deba79e490c15b615d"
   },
   {
    "id": "B-0420",
@@ -8621,10 +8926,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Desabilitação de Early-Z por Discard / Alpha-Test",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0420"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0420",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:08:07.159806+00:00",
+   "proof_report": "axia_barriers/barriers/B-0420/proof_report.json",
+   "proof_report_sha256": "f053bedd458a5a1508faeeee91da70b950fb52a9f94d3727464abae6c5fc7ff2",
+   "report_md_sha256": "677bb09dbc7b635dab11493b57757433d877fdc92b679a9bf5d72d3ca73f8584"
   },
   {
    "id": "B-0421",
@@ -8637,10 +8947,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Instanciação e Culling de Geometria Densa (Quad Overdraw / Helper Lanes 2x2)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0421"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0421",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:08:07.748492+00:00",
+   "proof_report": "axia_barriers/barriers/B-0421/proof_report.json",
+   "proof_report_sha256": "50cef0a273329042b7f180af2985ac1af448f9724b5cfd466439002a6c7523b2",
+   "report_md_sha256": "d01f8ea66569d55569883ae34880d0d9a0d69ffb74232bf9cb42eb72010b342f"
   },
   {
    "id": "B-0422",
@@ -8653,10 +8968,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Gargalo de Rasterização de Triângulos Sub-Pixel (Micropolygon Efficiency Drop)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0422"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0422",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:08:08.731023+00:00",
+   "proof_report": "axia_barriers/barriers/B-0422/proof_report.json",
+   "proof_report_sha256": "ef6f57d1b54d6c4e1ccfe102d2a13588026345e1d3552e25db28618f1ae4cc9b",
+   "report_md_sha256": "3374d396f260dd1274aac507b702265f3d684602c4c93b629a3169e41958a6a9"
   },
   {
    "id": "B-0423",
@@ -8669,10 +8989,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Taxa de Triângulos por Clock do Frontend de Rasterização",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0423"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0423",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:10:28.508712+00:00",
+   "proof_report": "axia_barriers/barriers/B-0423/proof_report.json",
+   "proof_report_sha256": "59c8b59cbe8bced0e2b9d522631b654780ff661f9886d27532f4dc5760bf23eb",
+   "report_md_sha256": "739d52dae086fb4f597e543716360dce32b4c729acdb0ead74196927560ca9f1"
   },
   {
    "id": "B-0424",
@@ -8685,10 +9010,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Saturação de Fila de Vértices em Primitivas Degeneradas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0424"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0424",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:10:28.605388+00:00",
+   "proof_report": "axia_barriers/barriers/B-0424/proof_report.json",
+   "proof_report_sha256": "85857cd34407a03c9a1d9df95333802ca4b2e62cde10979c308b407eb8a13120",
+   "report_md_sha256": "b025dd972c77ae30cb8d74154f2fe042102a39f2bd349ed29a26ef4162fb10c6"
   },
   {
    "id": "B-0425",
@@ -8701,10 +9031,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Gargalo de Geometry Shader e Explosão de Tesselação",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0425"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0425",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:10:29.317785+00:00",
+   "proof_report": "axia_barriers/barriers/B-0425/proof_report.json",
+   "proof_report_sha256": "c5c8c58d3e63e5ead1f78a0c8ae9d64ae77447150fc69160936bde2f0c6496f2",
+   "report_md_sha256": "069e656c55d57297d32eefa844c4c1f5ee7831250aa243928612a9bca158fb0c"
   },
   {
    "id": "B-0426",
@@ -8717,10 +9052,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Miss de Cache Pós-Transformação de Vértices",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0426"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0426",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:10:30.333401+00:00",
+   "proof_report": "axia_barriers/barriers/B-0426/proof_report.json",
+   "proof_report_sha256": "e2007bed95505a2a3dd38e8fa6ae193c4ba3565756ca0442624a823ef700dfa0",
+   "report_md_sha256": "25cb4bb80c83b69e798a34431640a80334beafbf73365d681c84839560829b73"
   },
   {
    "id": "B-0427",
@@ -8733,10 +9073,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Payload em Mesh Shaders",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0427"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0427",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:12:49.710727+00:00",
+   "proof_report": "axia_barriers/barriers/B-0427/proof_report.json",
+   "proof_report_sha256": "6e5d0ec417ba7d84377e89276c629b57e263788ab31c36487d2ab65367be1d92",
+   "report_md_sha256": "ecc7ea44d770fbfc9032a20ed4afda3bbdf8fce41460cfe752f61479c664b388"
   },
   {
    "id": "B-0428",
@@ -8749,10 +9094,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Overdraw e Streaming de Clusters em Geometria Virtualizada (Nanite)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0428"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0428",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T10:12:49.360029+00:00",
+   "proof_report": "axia_barriers/barriers/B-0428/proof_report.json",
+   "proof_report_sha256": "26122b463f32d4b3443640a04ff2b07a824bc262b0626c598d13341faff0c0d9",
+   "report_md_sha256": "d389669588dc22d8628f3ee4f1eb073cb476931947d78c7a2afd3f31fb2ea5e8"
   },
   {
    "id": "B-0429",
@@ -8765,10 +9115,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Artefatos de Pop-In em LOD / HLOD",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0429"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0429",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:12:50.176533+00:00",
+   "proof_report": "axia_barriers/barriers/B-0429/proof_report.json",
+   "proof_report_sha256": "71bcdf917e6df319f07f2afbb9e01a82498f3694a8a4643dd9b603076216a7c8",
+   "report_md_sha256": "167de4ee2d1c3ca46dbe6eaa74e6a1b88686b1e7cbdf21d5e7a8a3fdea885671"
   },
   {
    "id": "B-0430",
@@ -8781,10 +9136,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Falsos Negativos em Culling Hi-Z",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0430"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0430",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:12:50.995584+00:00",
+   "proof_report": "axia_barriers/barriers/B-0430/proof_report.json",
+   "proof_report_sha256": "08c4c4ab417fdad4b89060a2a94b61fe094a3cf78dc4a5686f48555a5cbe6493",
+   "report_md_sha256": "422f6a46d8744085d10986e8bae7805c3dfebcbfe9abeebda1ae2be53dde5ca1"
   },
   {
    "id": "B-0431",
@@ -8797,10 +9157,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Splatting de Camadas em Terrenos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0431"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0431",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:15:10.567603+00:00",
+   "proof_report": "axia_barriers/barriers/B-0431/proof_report.json",
+   "proof_report_sha256": "23610e3c9ff792c0137ee3b1eaba7fc697ef6ad1d501ffffe973d442c445e3fe",
+   "report_md_sha256": "e53b2fd74660bf6620ee5c8ae8fa5dbf71823d37872f29c511f1fa292cb2fbff"
   },
   {
    "id": "B-0432",
@@ -8813,10 +9178,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Banda de Memória em Deferred Shading (G-Buffer Bandwidth Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0432"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0432",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T10:15:10.567602+00:00",
+   "proof_report": "axia_barriers/barriers/B-0432/proof_report.json",
+   "proof_report_sha256": "fbd6534698386bf5025f21da26e97cf4f6ca9b6ada7deeb86a833f6993bbfdaa",
+   "report_md_sha256": "ab0bf3e0cf3f50f56e18794315cea5694869050768d76bd661ab682cfd350c13"
   },
   {
    "id": "B-0433",
@@ -8829,10 +9199,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Estouro de Cache de Sombreamento por Material Complexo em Visibility Buffer",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0433"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0433",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:15:10.978396+00:00",
+   "proof_report": "axia_barriers/barriers/B-0433/proof_report.json",
+   "proof_report_sha256": "aef7ba5095cbaa232dc6c5f2b195a04e33973750d5bff37e7405c6934378365f",
+   "report_md_sha256": "6d7370439a0ab4a7ac98d7d600295b80156570e91b8afd1dac0907dff992f173"
   },
   {
    "id": "B-0434",
@@ -8845,10 +9220,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Estouro de Lista de Luzes em Clustered / Tiled Shading",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0434"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0434",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:15:11.779878+00:00",
+   "proof_report": "axia_barriers/barriers/B-0434/proof_report.json",
+   "proof_report_sha256": "134fff799db60e275ccd7a6b325b2c517bd5af8e0775ce31e13a28c508f9dbbd",
+   "report_md_sha256": "24cbad2d82c01f8ce495a9c05869f3c0fc5413d48dff876d39bc7194218a149b"
   },
   {
    "id": "B-0435",
@@ -8861,10 +9241,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Largura de Banda de Leitura-Escrita em Pós-Processamento Multi-Pass",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0435"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0435",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:17:30.751068+00:00",
+   "proof_report": "axia_barriers/barriers/B-0435/proof_report.json",
+   "proof_report_sha256": "aad336120aad7f497afd462dbd32930fa1d51d786dfc54b7be2506ab32c352d5",
+   "report_md_sha256": "6ff8b29c6a3cf8eb1f1e2f520c4c6c659fd8bfd2ea363e3852277823e4b4bb75"
   },
   {
    "id": "B-0436",
@@ -8877,10 +9262,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limite de Transparência Independente de Ordem (OIT Memory/Sorting Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0436"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0436",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T10:17:30.919591+00:00",
+   "proof_report": "axia_barriers/barriers/B-0436/proof_report.json",
+   "proof_report_sha256": "4b1b7663d1e32358c55c397ca5dbb7954c69fab448b60d43d44fe8df1a1cd3a6",
+   "report_md_sha256": "cd333e630ee33322ec5f824dbc18a63a1529fbd8e47d17edcb389e46e492c533"
   },
   {
    "id": "B-0437",
@@ -8893,10 +9283,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Z-Fighting (Limite de Precisão do Z-Buffer)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0437"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0437",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:17:31.252304+00:00",
+   "proof_report": "axia_barriers/barriers/B-0437/proof_report.json",
+   "proof_report_sha256": "799d3212398e2a4eac69b2568aaa2ca7077b0629084d5c382c2908f7aa3a3974",
+   "report_md_sha256": "df3ad5c73daf7bda5d9242eeeac34f437bc3e7c6579d3ed663b4b9fd9d4a9c9a"
   },
   {
    "id": "B-0438",
@@ -8909,10 +9304,15 @@
    "priority_rank": 5,
    "priority_name": "Jogos, Gráficos em Tempo Real, Áudio e Física",
    "text": "Limites de Precisão de Depth Buffer Reverso e Logarítmico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0438"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0438",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T10:17:31.764649+00:00",
+   "proof_report": "axia_barriers/barriers/B-0438/proof_report.json",
+   "proof_report_sha256": "b56d21218bb8578e0a193c2235b44cf2484ecf43594a836d9a122e23c5b0e3ac",
+   "report_md_sha256": "0b58c822c08315f88fd3b49cad9e431fc0f542d3bb2f88a1bbf841cc586ff287"
   },
   {
    "id": "B-0439",
