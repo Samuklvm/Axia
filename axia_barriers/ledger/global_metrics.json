@@ -1,20 +1,20 @@
 {
  "schema": "axia.barriers.filtered_metrics.v1",
- "updated_at": "2027-01-02T07:54:34.129594+00:00",
+ "updated_at": "2027-01-02T08:42:14.191530+00:00",
  "source": "Barreiras_Axia_Filtradas.txt",
  "source_sha256": "40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254",
  "total": 811,
  "counts": {
   "total": 811,
-  "PENDING": 363,
+  "PENDING": 283,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 388,
-  "VERIFIED_PARADIGM_SHIFT": 60,
+  "VERIFIED_BROKEN": 462,
+  "VERIFIED_PARADIGM_SHIFT": 66,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
- "verified_total": 448,
- "percent_verified": 55.240444,
+ "verified_total": 528,
+ "percent_verified": 65.104809,
  "by_section": {
   "S01": {
    "title": "Limites Empíricos, Cotas Imprecisas e Fundamentos de Computação",
@@ -34,9 +34,9 @@
    "title": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "priority": "P4",
    "total": 265,
-   "VERIFIED_BROKEN": 74,
-   "VERIFIED_PARADIGM_SHIFT": 6,
-   "PENDING": 185
+   "VERIFIED_BROKEN": 148,
+   "VERIFIED_PARADIGM_SHIFT": 12,
+   "PENDING": 105
   },
   "S04": {
    "title": "Jogos, Gráficos em Tempo Real, Áudio, Física e Simulação",
@@ -91,9 +91,9 @@
   "P4": {
    "title": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "total": 265,
-   "VERIFIED_BROKEN": 74,
-   "VERIFIED_PARADIGM_SHIFT": 6,
-   "PENDING": 185
+   "VERIFIED_BROKEN": 148,
+   "VERIFIED_PARADIGM_SHIFT": 12,
+   "PENDING": 105
   },
   "P5": {
    "title": "Jogos, Gráficos em Tempo Real, Áudio e Física",
