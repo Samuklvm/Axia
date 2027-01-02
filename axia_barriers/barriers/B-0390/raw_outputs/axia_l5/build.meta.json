@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0390_explosao_variancia_mis.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_v5s0vhft\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_a27hs4of\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0722,
- "started_at": "2027-01-02T04:23:37.137876+00:00",
- "finished_at": "2027-01-02T04:23:37.210082+00:00",
+ "elapsed_s": 0.064,
+ "started_at": "2027-01-02T09:46:54.883916+00:00",
+ "finished_at": "2027-01-02T09:46:54.947896+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0390\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0390\\raw_outputs\\axia_l5\\build.err.txt",
  "max_child_rss_bytes": 2396160,
- "min_system_available_bytes": 1585262592,
+ "min_system_available_bytes": 3979190272,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
