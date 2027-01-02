@@ -2,7 +2,7 @@
   "schema": "axia.milestone.evidence.v1",
   "milestone": "M-01A",
   "status": "PASS",
-  "generated_at": "2027-01-02T15:27:44Z",
+  "generated_at": "2027-01-02T16:09:04Z",
   "gates": {
     "arena": {
       "passed": true,
@@ -41,10 +41,10 @@
       "buffer_budget_bytes": 8388608,
       "usado_bytes": 8388736,
       "pico_bytes": 8388736,
-      "rss_peak_bytes": 14213120,
+      "rss_peak_bytes": 14217216,
       "rss_ceiling_bytes": 67108864,
-      "us": 1478693,
-      "mb_s": 346.2517,
+      "us": 1513545,
+      "mb_s": 338.2787,
       "checksum": 2467152157,
       "reference_checksum": 2467152157,
       "bit_exact": true,
@@ -62,8 +62,8 @@
       "usado_bytes": 16781312,
       "pico_bytes": 16781312,
       "rss_peak_bytes": 18534400,
-      "us": 91780,
-      "mb_s": 261.5042,
+      "us": 88414,
+      "mb_s": 271.4599,
       "checksums": [
         1492760316,
         2750903003,
@@ -88,14 +88,14 @@
       "passed": true,
       "naive_checksum": 2467152157,
       "reference_checksum": 2467152157,
-      "naive_us": 2482524,
-      "naive_mb_s": 206.2417,
-      "naive_rss_peak_bytes": 10018816,
+      "naive_us": 2623848,
+      "naive_mb_s": 195.1333,
+      "naive_rss_peak_bytes": 10022912,
       "naive_direct": 1,
       "stream_direct": 1,
-      "stream_us": 1478693,
-      "stream_mb_s": 346.2517,
-      "speed_ratio_stream_vs_naive": 1.6789,
+      "stream_us": 1513545,
+      "stream_mb_s": 338.2787,
+      "speed_ratio_stream_vs_naive": 1.7336,
       "naive_allocations": 128
     },
     "adversarial": {
@@ -134,7 +134,7 @@
           "passed": true,
           "bytes": 536870912,
           "budget": 8388608,
-          "rss": 14213120
+          "rss": 14217216
         },
         {
           "name": "shards_mixed_empty_and_non_multiple",
@@ -177,7 +177,7 @@
     "stream_bytes": 536870912,
     "stream_block_bytes": 4194304,
     "buffer_budget_bytes": 8388608,
-    "rss_peak_bytes": 14213120,
+    "rss_peak_bytes": 14217216,
     "rss_ceiling_bytes": 67108864,
     "shard_count": 4,
     "shard_total_bytes": 25166724,

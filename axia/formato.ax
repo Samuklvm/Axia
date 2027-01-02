@@ -66,6 +66,14 @@ fn elf(corpo: Texto, maquina: Inteiro, pagina: Inteiro) -> Texto {
 }
 
 // PE32+. A IAT e enderecada via RIP ou ADRP. Nao ha CRT.
+fn api_win_base() -> Lista[Texto] {
+    retorne ["ExitProcess", "GetStdHandle", "ReadFile", "WriteFile", "CreateFileW",
+             "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
+             "WideCharToMultiByte", "MultiByteToWideChar", "GetFileAttributesW",
+             "GetCurrentProcessId", "GetTickCount64", "CreateDirectoryW",
+             "QueryPerformanceFrequency", "QueryPerformanceCounter"];
+}
+
 fn api_win() -> Lista[Texto] {
     retorne ["ExitProcess", "GetStdHandle", "ReadFile", "WriteFile", "CreateFileW",
              "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
@@ -76,8 +84,9 @@ fn api_win() -> Lista[Texto] {
              "VirtualFree"];
 }
 
-fn importacoes() -> Texto {
-    let nomes: Lista[Texto] = api_win();
+fn importacoes(extras: Booleano) -> Texto {
+    mut nomes: Lista[Texto] = api_win_base();
+    se extras { nomes = api_win(); }
     let desc: Texto = b32(4352) + b64(0) + b32(4192) + b32(4864)
         + b32(4608) + b64(0) + b32(4224) + b32(5120) + b32(0) + b64(0) + b64(0);
     mut dados: Texto = preencher(desc, 96) + "KERNEL32.dll" + b8(0);
@@ -105,7 +114,7 @@ fn secao(nome: Texto, usado: Inteiro, inicio: Inteiro, n: Inteiro, off: Inteiro,
         + b64(0) + b32(0) + b32(flags);
 }
 
-fn pe(corpo: Texto, maquina: Inteiro) -> Texto {
+fn pe(corpo: Texto, maquina: Inteiro, extras: Booleano) -> Texto {
     let n: Inteiro = tamanho_texto(corpo);
     let disco: Inteiro = alinhar(n, 512);
     let tam: Inteiro = alinhar(8192 + n, 4096);
@@ -122,5 +131,5 @@ fn pe(corpo: Texto, maquina: Inteiro) -> Texto {
     let secoes: Texto = secao(".idata", 2048, 4096, 2048, 512, 3221225536)
         + secao(".text", n, 8192, disco, 2560, 1610612768);
     retorne preencher(dos + coff + opc + preencher(dirs, 128) + secoes, 512)
-        + importacoes() + preencher(corpo, disco);
+        + importacoes(extras) + preencher(corpo, disco);
 }

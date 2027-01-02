@@ -17,7 +17,7 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     mut e: Lista[Lista[Texto]] = [];
     mut m: Lista[Lista[Inteiro]] = [];
     para i em intervalo(0, 272) {
-        se i < 16 {
+        se i < 17 {
             let coluna: Lista[Texto] = [];
             lista_adicionar(e, coluna);
         }

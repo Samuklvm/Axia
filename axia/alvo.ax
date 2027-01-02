@@ -98,6 +98,7 @@ fn chamar_win(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], api: Texto, n: I
     mut rva: Inteiro = 4864 + i * 8;
     se api == "CommandLineToArgvW" { rva = 5120; }
     senao se i < 0 { falhar("API desconhecida " + api); }
+    se i >= 17 && buscar(ts(e, 16), api) < 0 { at(e, 16, api); }
     se arm(m) { arm_windows(e,m,api,rva,n); retorne; }
     op(e, m, "4989e34883e4f04883ec504c895c2448");
     para a em intervalo(0, n) {
