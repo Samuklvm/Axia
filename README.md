@@ -267,30 +267,20 @@ python scripts/run_all_tests.py
 | [`mako/`](mako/) | **Mako Studio (`v0.7.5`, 100% `.ax`):** [`mako_desktop.ax`](mako/app/mako_desktop.ax), [`mako_studio.ax`](mako/ui/mako_studio.ax), [`agente_mako.ax`](mako/core/agente_mako.ax), Threads, Duet, Mesh, plugins e suítes de teste. |
 | [`axia_research/`](axia_research/) · [`axia_connectors/`](axia_connectors/) · [`axia_mesh/`](axia_mesh/) | Mako Browser Study (CDP + Chrome Companion HUD Manifest V3), `KnowledgeStore`, Cofre Windows DPAPI (`Segredo<T>`), GitHub/SonarCloud e `MLS-Diode`. |
 | [`experimentos/`](experimentos/README.md) · [`docs/`](docs/manifesto.md) · [`scripts/`](scripts/) | Acervo científico (`EXP-001`–`EXP-099`), Release Notes, [`build_all_native_dlls.py`](scripts/build_all_native_dlls.py), [`run_all_tests.py`](scripts/run_all_tests.py) e [`check_readme_links.py`](scripts/check_readme_links.py). |
-| [`axia_barriers/`](axia_barriers/README.md) | Controle das 5.663 barreiras com auditoria de 7 camadas (L1–L7): B-0001 (Landauer), B-0002 (Segunda Lei), B-0003 (Limite de Koomey), B-0004 (Dark Silicon), B-0005 (Entropia de Shannon), B-0006 (Teorema de Shannon-Hartley), B-0007 (Entropia de Von Neumann), B-0008 (Limite de Holevo) e B-0009 (Limite de Bremermann) `VERIFIED (7/7 PASS)`; `9/5.663` verificadas. |
+| [`axia_barriers/`](axia_barriers/README.md) | Controle das **811** barreiras filtradas (`Barreiras_Axia_Filtradas.txt`) com auditoria de 7 camadas (L1–L7), prioridade estratégica P1–P7 e classificação honesta (`VERIFIED_BROKEN`, `VERIFIED_PARADIGM_SHIFT`, `VERIFIED_FRONTIER_LIMIT`). Fonte única da verdade; regras em `axia_barriers/DIRECTIVES.md`. |
 
 ---
 
 ## 🧱 Barreiras — Controle e Verificação
 
-[`axia_barriers/`](axia_barriers/README.md) acompanha os **5.663** itens de `Barreiras pra quebrar.txt` (`B-0001`…`B-5663`). Cada item só muda para `VERIFIED` quando `audit_barrier.py` executa e aprova as **7 camadas** com evidência bruta em disco (especificação L1, simbólica L2 SymPy/Z3, numérica L3 mpmath 100 dps + intervalo, adversarial L4 ≥1000 casos com seed, implementação Axia real L5, benchmark L6, regressão global L7).
+[`axia_barriers/`](axia_barriers/README.md) acompanha os **811** itens de `Barreiras_Axia_Filtradas.txt` (`B-0001`…`B-0811`) em 8 seções e 7 prioridades (P1 Seções 1–2 → P2 Seção 5 → P3 Seção 6 → P4 Seção 3 → P5 Seção 4 → P6 Seção 8 → P7 Seção 7). Cada item só muda para `VERIFIED_BROKEN`, `VERIFIED_PARADIGM_SHIFT` ou `VERIFIED_FRONTIER_LIMIT` quando `audit_barrier.py` executa e aprova as **7 camadas** com evidência bruta em disco (L1 especificação, L2 simbólica SymPy/Z3, L3 mpmath 100 dps + intervalo + dupla via, L4 adversarial ≥1.000 casos com seed, L5 implementação real no núcleo Axia, L6 benchmark Tipo A/B, L7 regressão global). Regras oficiais em [`axia_barriers/DIRECTIVES.md`](axia_barriers/DIRECTIVES.md) e [`AGENTS.md`](AGENTS.md).
 
 | Barreira | Status | Prova |
 | :--- | :--- | :--- |
-| `B-0001` — Princípio de Landauer | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md) |
-| `B-0002` — Segunda Lei da Termodinâmica (Entropia Física) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md) |
-| `B-0003` — Limite de Koomey (eficiência energética × Landauer) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md) |
-| `B-0004` — Barreira Térmica (Dark Silicon) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md) |
-| `B-0005` — Entropia de Shannon | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md) |
-| `B-0006` — Teorema de Shannon-Hartley | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md) |
-| `B-0007` — Entropia de Von Neumann | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md) |
-| `B-0008` — Limite de Holevo | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md) |
-| `B-0009` — Limite de Bremermann | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md) |
-| Demais | `PENDING` (5.654) | — |
+| Todas | `PENDING` (811) | — |
 
-- **Progresso:** `9 / 5.663` (0,1589%). Evidência legada do catálogo (`modelo`/`parcial`/`piloto`) não conta como `VERIFIED`.
-- **Mecanismo Axia (B-0001):** `@reversivel(4)` prova a bijeção da erosão reversível `(x,m) → (m, x⊕m)` em tempo de compilação; o apagamento sem memória é rejeitado com colisão. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) está na suíte de testes do Core.
-- **Benchmarks Tipo B** (dependem de tempo de parede/hardware) ficam em [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) quando o PC está em uso; Tipo A (contadores exatos) roda sempre.
+- **Progresso:** `0 / 811` (0%). Seções: 1=15, 2=103, 3=265, 4=121, 5=223, 6=27, 7=25, 8=32. Prioridades: P1=118, P2=223, P3=27, P4=265, P5=121, P6=32, P7=25.
+- **Benchmarks Tipo B** (dependem de tempo de parede/hardware) ficam em [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) quando o PC está em uso; Tipo A (contadores exatos determinísticos) roda sempre.
 
 ---
 

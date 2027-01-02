@@ -180,21 +180,11 @@ python scripts/run_all_tests.py
 
 ## 🧱 障壁 —— 管理と検証
 
-[`axia_barriers/`](axia_barriers/README.md#axia-ja) は `Barreiras pra quebrar.txt` の全 **5,663** 項目（`B-0001`…`B-5663`）を追跡します。`audit_barrier.py` が **7 層**すべてを実行・承認し、生の証拠をディスクに保存した場合にのみ `VERIFIED` になります（L1 仕様、L2 記号 SymPy/Z3、L3 100 桁 mpmath + 区間、L4 敵対的 ≥1000 固定シード、L5 実 Axia 実装、L6 ベンチマーク、L7 全体回帰）。
+[`axia_barriers/`](axia_barriers/README.md#axia-ja) は `Barreiras_Axia_Filtradas.txt` の全 **811** 項目（`B-0001`…`B-0811`）を 8 セクション・7 優先度で追跡します（P1 第 1–2 節 → P2 第 5 節 → P3 第 6 節 → P4 第 3 節 → P5 第 4 節 → P6 第 8 節 → P7 第 7 節）。`audit_barrier.py` が **7 層**すべてを実行・承認し、生の証拠をディスクに保存した場合にのみ `VERIFIED_BROKEN`、`VERIFIED_PARADIGM_SHIFT`、`VERIFIED_FRONTIER_LIMIT` になります（L1 仕様、L2 記号 SymPy/Z3、L3 100 桁 mpmath + 区間 + 二経路、L4 敵対的 ≥1,000 固定シード、L5 実 Axia コア実装、L6 A/B 種ベンチマーク、L7 全体回帰）。公式ルールは [`axia_barriers/DIRECTIVES.md`](axia_barriers/DIRECTIVES.md) と [`AGENTS.md`](AGENTS.md) を参照。
 
 | 障壁 | 状態 | 証明 |
 | :--- | :--- | :--- |
-| `B-0001` — ランダウアーの原理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-ja) |
-| `B-0002` — 熱力学第二法則（物理エントロピー） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-ja) |
-| `B-0003` — クーミー限界（エネルギー効率 × ランダウアー） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-ja) |
-| `B-0004` — 熱障壁（ダークシリコン） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md#axia-ja) |
-| `B-0005` — シャノンエントロピー | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md#axia-ja) |
-| `B-0006` — シャノン–ハートレー定理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-ja) |
-| `B-0007` — フォン・ノイマンエントロピー | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-ja) |
-| `B-0008` — Holevo 限界 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md#axia-ja) |
-| `B-0009` — ブレーマーマン限界 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md#axia-ja) |
-| その他 | `PENDING`（5,654） | — |
+| すべて | `PENDING`（811） | — |
 
-- **進捗：** `9 / 5,663`（0.1589%）。旧カタログの過去の証拠（`modelo`/`parcial`/`piloto`）は `VERIFIED` に数えません。
-- **Axia 機構（B-0001）：** `@reversivel(4)` は可逆消去 `(x,m) → (m, x⊕m)` が全単射であることをコンパイル時に証明します。記憶域を残さない消去は衝突として拒否されます。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) は Core テストスイートに登録済みです。
-- **B 種ベンチマーク**（実時間・ハードウェア依存）は PC 使用中には [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) に保留されます。A 種（厳密カウンタ）は常に実行されます。
+- **進捗：** `0 / 811`（0%）。セクション：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。優先度：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
+- **B 種ベンチマーク**（実時間・ハードウェア依存）は PC 使用中には [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) に保留されます。A 種（厳密な決定論的カウンタ）は常に実行されます。

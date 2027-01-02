@@ -181,21 +181,11 @@ python scripts/run_all_tests.py
 
 ## 🧱 Barriers — Control & Verification
 
-[`axia_barriers/`](axia_barriers/README.md#axia-en) tracks all **5,663** items of `Barreiras pra quebrar.txt` (`B-0001`…`B-5663`). An item only becomes `VERIFIED` after `audit_barrier.py` runs and approves all **7 layers** with raw evidence on disk (L1 spec, L2 symbolic SymPy/Z3, L3 100-digit mpmath + interval, L4 adversarial ≥1000 seeded cases, L5 real Axia implementation, L6 benchmark, L7 global regression).
+[`axia_barriers/`](axia_barriers/README.md#axia-en) tracks the **811** items of `Barreiras_Axia_Filtradas.txt` (`B-0001`…`B-0811`) across 8 sections and 7 priorities (P1 Sections 1–2 → P2 Section 5 → P3 Section 6 → P4 Section 3 → P5 Section 4 → P6 Section 8 → P7 Section 7). An item only becomes `VERIFIED_BROKEN`, `VERIFIED_PARADIGM_SHIFT` or `VERIFIED_FRONTIER_LIMIT` after `audit_barrier.py` runs and approves all **7 layers** with raw evidence on disk (L1 spec, L2 symbolic SymPy/Z3, L3 100-digit mpmath + interval + dual path, L4 adversarial ≥1,000 seeded cases, L5 real Axia core implementation, L6 Type A/B benchmark, L7 global regression). Official rules in [`axia_barriers/DIRECTIVES.md`](axia_barriers/DIRECTIVES.md) and [`AGENTS.md`](AGENTS.md).
 
 | Barrier | Status | Proof |
 | :--- | :--- | :--- |
-| `B-0001` — Landauer's principle | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-en) |
-| `B-0002` — Second Law of Thermodynamics (Physical Entropy) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-en) |
-| `B-0003` — Koomey's Limit (energy efficiency × Landauer) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-en) |
-| `B-0004` — Thermal Barrier (Dark Silicon) | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md#axia-en) |
-| `B-0005` — Shannon Entropy | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md#axia-en) |
-| `B-0006` — Shannon-Hartley Theorem | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-en) |
-| `B-0007` — Von Neumann Entropy | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-en) |
-| `B-0008` — Holevo Bound | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md#axia-en) |
-| `B-0009` — Bremermann's Limit | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md#axia-en) |
-| Remaining | `PENDING` (5,654) | — |
+| All | `PENDING` (811) | — |
 
-- **Progress:** `9 / 5,663` (0.1589%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
-- **Axia mechanism (B-0001):** `@reversivel(4)` proves at compile time that the reversible erasure `(x,m) → (m, x⊕m)` is a bijection; erasure without memory is rejected with a collision. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) is in the Core test suite.
-- **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact counters) always runs.
+- **Progress:** `0 / 811` (0%). Sections: 1=15, 2=103, 3=265, 4=121, 5=223, 6=27, 7=25, 8=32. Priorities: P1=118, P2=223, P3=27, P4=265, P5=121, P6=32, P7=25.
+- **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact deterministic counters) always runs.

@@ -180,21 +180,11 @@ python scripts/run_all_tests.py
 
 ## 🧱 障碍 —— 控制与验证
 
-[`axia_barriers/`](axia_barriers/README.md#axia-zh) 管理 `Barreiras pra quebrar.txt` 的全部 **5,663** 项（`B-0001`…`B-5663`）。只有 `audit_barrier.py` 运行并通过全部 **7 层**且原始证据保存在磁盘后，条目才会变为 `VERIFIED`（L1 规格、L2 符号 SymPy/Z3、L3 100 位 mpmath + 区间、L4 对抗 ≥1000 个固定种子用例、L5 真实 Axia 实现、L6 基准、L7 全局回归）。
+[`axia_barriers/`](axia_barriers/README.md#axia-zh) 管理 `Barreiras_Axia_Filtradas.txt` 的全部 **811** 项（`B-0001`…`B-0811`），分为 8 个章节和 7 个优先级（P1 第 1–2 节 → P2 第 5 节 → P3 第 6 节 → P4 第 3 节 → P5 第 4 节 → P6 第 8 节 → P7 第 7 节）。只有 `audit_barrier.py` 运行并通过全部 **7 层**且原始证据保存在磁盘后，条目才会变为 `VERIFIED_BROKEN`、`VERIFIED_PARADIGM_SHIFT` 或 `VERIFIED_FRONTIER_LIMIT`（L1 规格、L2 符号 SymPy/Z3、L3 100 位 mpmath + 区间 + 双路径、L4 对抗 ≥1,000 个固定种子用例、L5 真实 Axia 核心实现、L6 A/B 类基准、L7 全局回归）。官方规则见 [`axia_barriers/DIRECTIVES.md`](axia_barriers/DIRECTIVES.md) 和 [`AGENTS.md`](AGENTS.md)。
 
 | 障碍 | 状态 | 证明 |
 | :--- | :--- | :--- |
-| `B-0001` — 兰道尔原理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0001/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0001/REPORT.md#axia-zh) |
-| `B-0002` — 热力学第二定律（物理熵） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0002/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0002/REPORT.md#axia-zh) |
-| `B-0003` — 库米极限（能效 × 兰道尔） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-zh) |
-| `B-0004` — 热屏障（暗硅） | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0004/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0004/REPORT.md#axia-zh) |
-| `B-0005` — 香农熵 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0005/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0005/REPORT.md#axia-zh) |
-| `B-0006` — 香农-哈特利定理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-zh) |
-| `B-0007` — 冯·诺依曼熵 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-zh) |
-| `B-0008` — Holevo 界 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md#axia-zh) |
-| `B-0009` — Bremermann 极限 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md#axia-zh) |
-| 其余 | `PENDING`（5,654） | — |
+| 全部 | `PENDING`（811） | — |
 
-- **进度：** `9 / 5,663`（0.1589%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
-- **Axia 机制（B-0001）：** `@reversivel(4)` 在编译期证明可逆擦除 `(x,m) → (m, x⊕m)` 是双射；没有记忆的擦除会因碰撞被拒绝。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) 已加入 Core 测试套件。
-- **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确计数器）始终运行。
+- **进度：** `0 / 811`（0%）。章节：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。优先级：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
+- **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确确定性计数器）始终运行。

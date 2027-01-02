@@ -1,4 +1,4 @@
-// B-0009 (Limite de Bremermann): para um sistema autocontido de massa m,
+// B-0003 (Limite de Bremermann): para um sistema autocontido de massa m,
 // a taxa maxima de processamento de informacao e R <= m*c^2/h
 // (~ 1,3563924896521321e50 bits/s por quilograma).
 // Cenas: 1 kg -> 1,356e50 bits/s; 1 g -> 1,356e47 bits/s;

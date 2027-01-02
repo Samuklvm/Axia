@@ -1,1 +1,0 @@
-Axia: D:\Axia\projeto\axia_barriers\barriers\B-0004\src\colisao.ax:5 colapsar_silicio colisao x=0 e x=1 para y=0 [ { ]

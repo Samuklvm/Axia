@@ -1,0 +1,826 @@
+### 1. Limites Empíricos, Cotas Imprecisas e Fundamentos de Computação
+Limite de Koomey
+Barreira Térmica (Dark Silicon)
+Limite de Bremermann (enunciado clássico vs Margolus-Levitin)
+Gargalo de Von Neumann (Memory Wall)
+Lei de Amdahl
+Lei de Gustafson
+Lei de Amdahl Estendida para Sistemas Assimétricos / Heterogêneos (Hill-Marty)
+Lei de Amdahl Térmica (Esmaeilzadeh et al.)
+Fim da Escala de Dennard
+Aritmética de Ponto Flutuante (Padrão IEEE 754)
+Teoria do Caos e Sensibilidade às Condições Iniciais (amplificação por erro de ponto flutuante)
+Fadiga de Escrita (Write Endurance)
+Rowhammer (Interferência Eletromagnética em DRAM)
+Escassez de Dados Humanos de Alta Qualidade (Data Wall)
+Limite de Potência e Rede Elétrica (Power Wall)
+
+### 2. Execução Local, Hardware Fraco, Edge e Out-of-Core
+Barreira de Intensidade Aritmética em Batch-Size 1 (Inferência Local Limitada por Banda)
+Teto de Largura de Banda Single-Channel vs Dual-Channel DRAM
+Contenção do Controlador de Memória Integrado em APUs (IMC Arbitration Bottleneck)
+Sobrecarga de Alocação e Paginação GTT / Carve-Out em Memória Compartilhada CPU-iGPU
+Orçamento Térmico e de Potência Compartilhado CPU-iGPU no Mesmo Die (Shared Package Power Wall)
+Gargalo de Barramento Chipset-CPU (DMI / FCH Link Saturation)
+Estrangulamento por Largura de Faixas PCIe x4 / x8 em Placas de Entrada
+Parede de Velocidade e Fila Única de SSDs SATA III (Limite AHCI ~550 MB/s / QD32)
+Penhasco de Desempenho Pós-Cache pSLC em SSDs TLC / QLC Econômicos
+Thrashing de Tabela L2P em SSDs DRAM-Less sob Leitura Aleatória de Pesos
+Penhasco de Capacidade de Cache L3 Reduzido em APUs e CPUs de Entrada
+Imposto de Emulação em Software de AVX-512 / AMX / VNNI / BF16 / FP8
+Teto FMA Escalar/Vetorial na Ausência de Tensor / Matrix Cores Dedicados
+Gargalo de Largura de Barramento de Memória Estreito (64-bit / 128-bit Bus Wall)
+Penhasco de Latência de Swap em Disco (Major Page Fault Storm / Swap Thrashing)
+Desgaste Prematuro de TBW em SSDs sob Offloading e Swapping Contínuo de IA
+Starvation de CPU por Compressão de Memória em Hardware Fraco (zRAM CPU Ceiling)
+Expulsão de Page Cache do SO por Streaming de Arquivos Maiores que a RAM
+Amplificação de Leitura de Setor 4 KiB em Acessos Esparsos a Pesos Out-of-Core
+Penhasco de Troca de Especialistas em MoE Out-of-Core (Expert Thrashing)
+Lei de Zipf no Carregamento de Especialistas MoE (Long-Tail Disk I/O Wall)
+Latência de Carregamento a Frio de Modelos Multi-Gigabyte do Disco (Cold Load Wall)
+Overhead de Duplo Buffering na RAM em Prefetch Assíncrono de Camadas
+Saturação de CPU de Baixo IPC na Descompressão em Tempo Real (Zstd / LZ4 / Oodle Decode Wall)
+Dependência Serial de Fluxo de Bits em Decodificação Huffman / ANS sob SIMD
+Gargalo de Instruções Gather em Lookup Tables para Aritmética 0-MUL / Quantização Vetorial
+Thrashing de Cache L1D por Tabelas de Busca (LUT Footprint Ceiling)
+Imposto de Desempacotamento de Bits Sub-Byte (Sub-Byte Bit-Unpacking Tax)
+Sobrecarga de Desquantização Dinâmica em Tempo de Execução (Dequantization Compute Tax)
+Tradeoff Tamanho de Grupo vs Overhead de Metadados de Escala em Quantização Sub-4-Bit
+Parede de Precisão do Acumulador em GEMV/GEMM de Baixíssima Precisão (INT2 / INT4)
+Degradação de Emulação de Ray Tracing em Software Sem RT Cores
+Imposto de Tradução de APIs Gráficas (DXVK / VKD3D / MoltenVK / ANGLE Overhead)
+Overhead de Tradução Binária de ISA (x86-para-ARM / Rosetta / Box64 / QEMU Tax)
+Overhead de Virtualização e Tradução OpenGL-Vulkan em Emuladores Android no Desktop
+Bloat Multi-Processo de Aplicativos Electron / Chromium / WebView
+Serialização na Thread Principal de UI e Motores de Jogos (Main-Thread Bottleneck)
+Penalidade de Memória de Segurança Baseada em Virtualização (VBS / HVCI Tax)
+Latência DPC / ISR e Conflito de Interrupções em Drivers de Áudio e Vídeo
+Imposto de I/O de Drivers de Minifiltro e Antivírus em Tempo Real
+Sobrecarga de Cópia de Buffer em Compositores de Janelas (DWM / Wayland)
+Latência de Despertar de Estados de Economia de Barramento (ASPM / L1 Substates)
+Estouro de Buffer de Tiles On-Chip em GPUs Tile-Based (TBDR Spill to DRAM)
+Penhasco de Overdraw de Transparências em iGPUs e GPUs Móveis
+Pop-In e Fallback de Mipmaps sob Pouca VRAM (VRAM Eviction Thrashing)
+Penalidade de Transferência de Texturas via Memória Compartilhada Sem Resizable BAR
+Explosão de Memória de Cache de Shaders Descomprimidos em RAM e Disco
+Travamentos por Coleta de Lixo em Motores Gerenciados (Micro-Stutter de GC em C#/Script)
+Parede de Memória de Entidades em Mundos Abertos Densos (Entity Memory Wall)
+Degradação de Estabilidade Física sob Baixa Taxa de Sub-Steps em CPUs Lentas
+Limite de Heap de 4 GB em WASM32 e Runtimes de Navegador
+Overhead de Validação de Shaders e Cópias de Buffer em WebGPU / WebGL
+Encerramento por Falta de Memória em Sistemas Móveis (LMK / Jetsam Ceiling)
+Fallback de Operadores Não-Suportados de NPUs de Borda para CPU
+Imposto de Transposição de Layout de Tensores (NCHW vs NHWC / Blocked Layout)
+Fragmentação de Buffers de Ativação sob Comprimentos Dinâmicos
+Falhas de Guarda e Recompilação de Grafos Dinâmicos (torch.compile Guard Misses)
+Drenagem Exponencial de Bateria e Thermal Soak em Inferência Móvel Contínua
+Saturação de Malha Interconnect de SoC (AXI / ACE / CHI Fabric Bottleneck)
+Penalidade de Coerência em Software Sem Snooping de Hardware em DMA
+Limite de Janela em Núcleos In-Order (Cortex-A5x / Atom Stall Wall)
+Imposto de Emulação Soft-Float e Divisão Sem Unidade Dedicada
+Teto de Capacidade de SRAM Scratchpad / TCM em NPUs e DSPs
+Latência de Despacho e Troca de Contexto em Aceleradores Locais (NPU/DSP Dispatch Tax)
+Sobrecarga de Descritores em Scatter-Gather DMA Não-Contíguo
+Desperdício de Alinhamento de Página de 4 KiB em mmap de Arquivos Fracionados
+Imposto de Cópia Dupla em I/O Buffered vs O_DIRECT
+Latência de Saída de Estados APST em SSDs NVMe
+Overhead de Encapsulamento de Protocolo USB (BOT / UASP Bandwidth Tax)
+Parede de Decodificação de Vídeo em Software (AV1 / VVC Sem Decodificador Dedicado)
+Custo de Conversão de Espaço de Cor YUV-para-RGB em CPU
+Gargalo de Escalonamento HiDPI e Blitting 4K em iGPUs
+Imposto de Fill-Rate em Desfoque e Transparência de Janelas (Backdrop Filter Wall)
+Layout Thrashing por Reflow e Repaint Síncrono em Árvores DOM
+Parede de Parsing e Hidratação de Bundles JavaScript na Thread Principal
+Overhead de IPC e Serialização entre Processos em Motores Web (Mojo / Chromium)
+Desperdício de Memória UTF-16 vs UTF-8 em Runtimes Gerenciados
+Barreira de Busca em Arquivos Sólidos Comprimidos (Solid Archive Seek Wall — 7z/tar.xz)
+Amplificação de Descompressão em Blocos Grandes sob Leituras Pontuais
+Falha de Cache de Dicionários de Compressão Compartilhados
+Imposto de Verificação Criptográfica e Assinatura na Carga de Binários
+Sobrecarga de Troca de Contexto em Sistemas de Arquivos FUSE e OverlayFS
+Contenção de Lock Global de Heap em Threads de Streaming de Ativos
+Expansão para RGBA8 na Ausência de Suporte de Hardware a ASTC/ETC2/BCn
+Parede de Atlas de Glifos e Fontes CJK (MSDF / SDF Texture Wall)
+Gargalo de Tesselação Vetorial de UI 2D em CPU
+Penhasco de Precisão em Z-Buffer de 16 Bits em Dispositivos Móveis
+Parede de Banda no Resolve de MSAA Fora de Memória On-Tile
+Sangramento de Bordas em Filtragem Bilinear de Texture Atlases (Texture Bleeding)
+Colapso de Fill-Rate por Overdraw de Partículas Volumétricas em Câmera Próxima
+Custo de Skinning Acima de 4 Ossos por Vértice
+Quebra de Instancing por Divergência de Materiais e Estados de Pipeline
+Stall de Sincronização GPU-para-CPU em Queries de Oclusão Dinâmica
+Latência de Fila de Quadros Pré-Renderizados em Drivers Gráficos
+Instabilidade de Precisão mediump (FP16) em Shaders Móveis
+Emulação Custosa de Geometry/Tessellation Shaders em Arquiteturas Sem Hardware Dedicado
+Falha de Adormecimento de Ilhas Físicas em Colisões Contínuas (Physics Island Wall)
+Imposto de Reamostragem em Misturadores de Áudio em Software (WASAPI / PipeWire)
+Degradação de Desempenho em RAM Assimétrica (Modo Flex Dual/Single-Channel)
+Contenção de Interrupções MSI-X em CPUs com Poucos Núcleos Físicos
+Limite de Profundidade de Pilha de Chamadas em Shaders de Compute Móveis
+Bloat de Memória de Bibliotecas Dinâmicas Não-Paginadas e Relocações PIC/PLT
+Overhead de Emulação de Camadas de Compatibilidade (Wine / Proton / WSL2 Memory Tax)
+
+### 3. Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores
+Modelo Roofline (Intensidade Aritmética vs Largura de Banda)
+Parede de ILP (Instruction-Level Parallelism Wall)
+Parede de Frequência (Frequency Wall)
+Regra de Pollack (Pollack's Rule)
+Regra de Rent (Rent's Rule)
+Lei de Grosch / Lei de Grosch Invertida
+Lei de Kryder
+Lei de Edholm
+Lei de Nielsen
+Lei de Joy
+Lei de Patterson (Latência vs Largura de Banda)
+Lei de Huang
+Regra I/O-CPU de Amdahl
+Lei de Memória-por-MIPS de Amdahl
+Regra dos 5 Minutos de Gray
+Hierarquia de Memória e Latência de Cache (L1/L2/L3/DRAM/NVM)
+Tráfego de Coerência de Cache (MESI / MOESI / Directory Overhead)
+Falso Compartilhamento (False Sharing)
+Cache Thrashing e Conflitos de Associatividade
+Conflito de Conjunto em Cache de Potência de 2
+Poluição de Banda por Prefetcher
+Poluição de Cache por Streaming
+Tráfego Read-For-Ownership (RFO / Write-Allocate)
+Desperdício de Granularidade de Linha de 64 Bytes
+TLB Miss / TLB Thrashing / Page Walk Overhead
+Caminhada de Paginação de 5 Níveis
+Caminhada de Página 2D em Virtualização Aninhada
+Tempestade de IPI de TLB Shootdown Multi-Core
+Thrashing de TLB em IOMMU / SMMU
+Sobrecarga de Page Fault e Swapping
+Modelo de Conjunto de Trabalho de Denning (Working Set Thrashing)
+Fragmentação de Memória Interna e Externa
+Stalls de Desfragmentação e Divisão de Transparent Huge Pages (THP)
+Stalls de Compactação de Memória Física
+Direct Reclaim e OOM Thrashing
+Pausas e Sobrecarga de Garbage Collection
+Taxa de Barreira de Escrita em GC Concorrente
+Overhead de Barreiras de Leitura em GC Compactador
+Falha de Promoção em GC Generacional (Tenuring Failure)
+Contenção de Locks, Mutexes e Spinlocks
+Inversão de Prioridade (Priority Inversion)
+Deadlock, Livelock e Starvation
+Efeito Comboio em Locks (Lock Convoy)
+Latência de Acordar Futexes sob Alta Contenção
+Contenção de Lock de Tabela de Páginas (mmap_lock)
+Contenção de Lock Global do Alocador de Páginas (Zone Lock)
+Contenção de Fila de Execução em Escalonadores Globais (Runqueue Lock)
+Contenção de Locks em VFS / Inode / Dentry
+Problema ABA em Algoritmos Lock-Free
+Sobrecarga de Barreiras de Memória e Ordenação Fraca (Memory Barriers / Fences / SC vs TSO / RMO)
+Sobrecarga de Troca de Contexto (Context Switch Overhead)
+Custo de Frio de Cache em Migração de Threads
+Penalidade de Erro de Predição de Desvio (Branch Misprediction Penalty)
+Colapso de Preditor de Desvio (BTB / TAGE Capacity e Aliasing)
+Misprediction de Desvio Indireto em Interpretadores de Bytecode
+Conflitos de Pipeline (RAW, WAR, WAW Hazards)
+Gargalo de Front-End (Fetch / Decode / Rename Width)
+Contenção de Portas de Execução e Loop Wakeup-Select
+Limite de Janela de Reordenamento (ROB / Issue Queue / LSQ Wall)
+Pressão de Registradores e Custo de Spill/Fill
+Saturação de Buffer de Reordenação em Misses Encadeados (MLP Wall)
+Saturação de Anel Coerente (Ring Bus Saturation)
+Desequilíbrio de Tráfego em Malha 2D Mesh (Center Congestion)
+Latência Cross-CCX / Cross-CCD em Interconexões de Chiplets
+Contenção de Diretório, Snoop Broadcast Storm e Snoop Filter Overflow
+Falha de Store-to-Load Forwarding e 4K Aliasing
+Conflito de Banco em Cache L1D
+Exaustão de MSHR / Line Fill Buffer
+Stall de Drenagem de Write Combining Buffer
+Penalidade de Transição SSE-AVX
+Queda de Clock em Instruções Vetoriais Largas (AVX-512 Downclocking)
+Thrashing de Micro-Op Cache (DSB)
+Estouro de Return Stack Buffer (RSB)
+Penalidade de Ponto Flutuante Subnormal (Denormal Microcode Assist)
+Machine Clear por Código Automodificável (SMC)
+Penalidade de Split-Lock (Bus Lock)
+Stall de Frontend por Alinhamento de Macro-Fusão (JCC Erratum)
+Latência NUMA e NUMA Balancing (Page Fault Migration)
+Mau Posicionamento em Escalonamento Heterogêneo (P-Core / E-Core)
+Oversubscription Thrashing em Escalonadores CFS / EEVDF
+Degradação de SMT / Hyper-Threading sob Pressão de Cache L1/L2
+Throttling de Burst em Cgroups CFS
+Gargalo de Interrupção e Tempestade de Interrupções (Interrupt Storm)
+Sobrecarga de Chamada de Sistema e Transição Usuário-Kernel (Syscall / Ring Transition)
+Mitigações de Execução Especulativa (Spectre / Meltdown / KPTI Overhead)
+Overhead de Tradução em Virtio / SR-IOV
+Overhead de Emulação de Modelo de Memória (TSO em ARM)
+Latência de Saída de Estados C-State / P-State e DVFS Hysteresis
+Colapso da Razão Bytes-por-FLOP em Memórias DDR5
+Conflito de Banco e Row Buffer Miss em DRAM
+Conflito de Canal e Sub-Canal em DDR5 / LPDDR5X
+Penalidade de Troca de Rank em DRAM
+Latência de Invalidação de Cache em DMA Coerente (CXL.cache Overhead)
+Penalidade de Compressão de Memória em Hardware (CXL Memory Pooling Latency)
+Gargalo de Interconexão (PCIe, NVLink, CXL, Bus Contention)
+Gargalo de Transferência DMA PCIe Host-Device
+Overhead de Flush e Invalidação em DMA Não-Coerente
+Saturação de PCIe por Tráfego GPUDirect Peer-to-Peer
+Parede de I/O e Armazenamento (I/O Wall / Storage Wall)
+Amplificação de Escrita e Leitura (Write / Read Amplification)
+Pausas de FTL Garbage Collection em SSDs
+Penhasco de Exaustão de Cache SLC
+Saturação de Profundidade de Fila NVMe vs Latência de Cauda
+Gargalo de Tabela L2P em SSDs DRAM-less (HMB Penalty)
+Degradação por Envelhecimento de Extents em Sistemas de Arquivos
+Amplificação de Journaling Duplo
+Barreira de Durabilidade fsync() e Cache de Disco (FUA / FLUSH CACHE)
+Anomalias de Crash Consistency por Reordenação de Escritas
+Fragmentação e Amplificação de Metadados Copy-on-Write (CoW)
+Degradação de Desempenho em Sistemas de Arquivos Acima de 80% de Ocupação
+Penalidade Read-Modify-Write e Write Hole em RAID-5/6
+Gargalo de RAM de Tabela de Hash em Deduplicação Inline
+Degradação de Readahead sob Acesso Aleatório
+Overhead de Escalonadores de I/O (MQ-Deadline / BFQ)
+Estrangulamento por Páginas Sujas (Dirty Page Writeback Stall)
+Amplificação de Nivelamento de Desgaste em SSDs (Wear Leveling)
+Restrições de Escrita Sequencial em ZNS / SMR
+Gargalo de Metadados em Sistemas de Arquivos Distribuídos (MDS Wall)
+Sobrecarga de Semântica POSIX Estrita
+Sobrecarga de Criptografia de Disco em Software (dm-crypt CPU Tax)
+Overhead de CPU em Memória Comprimida (zRAM / zswap)
+Latência de Criptografia de Memória Total (SEV / TDX / AES-XTS)
+Divergência de Warp / Wavefront (SIMD / SIMT Divergence)
+Subutilização de Wavefronts por Grupos de Trabalho Desbalanceados
+Quantização de Ondas em GPU (Wave Quantization / Tail Effect)
+Conflitos de Banco de Memória Compartilhada (Bank Conflicts)
+Register Spilling e Limite de Ocupação de SM (GPU Occupancy Wall)
+Penhasco de Ocupação por Pressão de LDS / Shared Memory
+Acesso Global Não-Coalescente em GPU
+Penalidade de Esparsidade Não-Estruturada em Tensor Cores
+Subutilização de Tensor Cores em Matrizes Pequenas ou Não-Múltiplas de 16/32
+Latência de Lançamento de Kernel em GPU
+Barreira de Sincronização de Grid e Coerência L2 Flush em GPU
+Saturação de Unidades de Funções Especiais em GPU (SFU Bottleneck)
+Penalidade de Divisão e Módulo Inteiro em Shaders / Kernels GPU
+Contenção de Operações Atômicas Globais em GPU (Atomic Contention Cliff)
+Pressão de Cache de Constantes e Texturas em GPU
+Thrashing de Migração de Página em Memória Unificada
+Penhasco de Escalabilidade Multi-GPU (AFR / SFR)
+Parede de Comunicação em Clusters (Communication Wall)
+Limites de Comunicação Coletiva (All-Reduce / All-to-All / All-Gather / Reduce-Scatter)
+Congestão e Bloqueio Head-of-Line (HoL Blocking) em Switches e HTTP/2
+Incast TCP em Data Centers
+Bufferbloat
+Limite de Produto Largura de Banda-Atraso (BDP)
+Limite de Throughput TCP de Mathis
+Sincronização Global de Fluxos TCP
+Injustiça de RTT em Controle de Congestionamento (CUBIC / BBR)
+Efeito Parking Lot em Controle de Congestionamento
+Polarização de Fluxos Elefantes em ECMP
+Descartes por Microburst em Switches de Buffer Raso
+Tempestade de Pause Frames PFC e Deadlock em RoCEv2
+Queda de Vazão em RoCE sob Perda de Pacotes (Go-Back-N Penalty)
+Sobrecarga de Protocolo RDMA por Exaustão de Cache de QPs na NIC
+Bloqueio de Crédito de Controle de Fluxo em InfiniBand / Omni-Path
+Parede de Pacotes Por Segundo (PPS Wall em 64 Bytes)
+Saturação de SoftIRQ e NAPI em 100GbE / 400GbE+
+Sobrecarga de SKB e Coalescência de Interrupções
+Colisão de Hash em RSS de Placas de Rede
+Reordenação de Pacotes em Links Multipath
+Gargalo de CPU por Criptografia por Pacote em QUIC
+Overhead de Handshake TLS / Slow Start em Conexões Curtas
+Redução de MTU por Encapsulamento e Fragmentação IP
+Esgotamento de Cache DNS
+Saturação de Tabelas NAT / Conntrack / ARP / NDP
+Oscilação e Convergência Lenta de BGP
+Assimetria de Caminho em Sincronização PTP / NTP
+Exaustão de Pool de Conexões e Portas Efêmeras (TIME_WAIT)
+Sobrecarga de Criptografia de Transporte em Proxies L7 / Service Mesh
+Amplificação de Latência em Microsserviços (Fan-Out Tail Latency)
+Amplificação de Latência de Cauda (Tail Latency / P99 Amplification)
+Efeito Retardatário (Straggler Effect)
+Problema da Metástase de Falhas (Metastable Failures)
+Degradação por Dependência Transitiva (Cascading Failure)
+Efeito Rebanho Trovejante (Thundering Herd)
+Invalidação em Cascata de Cache Distribuído (Cache Stampede)
+Tempestade de Retentativas (Retry Storm)
+Cascata de Backpressure em Streaming de Eventos
+Expiração de Lease por Pausa de GC
+Anomalia de Split-Brain
+Gargalo de Líder em Consenso Raft / Paxos
+Livelock de Eleição por Voto Dividido (Split Vote)
+Bloqueio do Commit em Duas Fases (2PC)
+Pontos Quentes em Particionamento (Hot Key / Partition Skew)
+Tempestade de Rebalanceamento de Shards
+Amplificação de Log de Replicação em Escritas Intensivas
+Contenção de Contadores Monotônicos Distribuídos
+Tombstone Bloat e Limite de Tamanho de Estado em CRDTs
+Teorema RUM (Read, Update, Memory Overhead)
+Teorema PDQ (Performance, Durability, Queryability)
+Amplificação de Espaço e Write Stall em Árvores LSM e B-Trees
+Degradação de Índices B-Tree sob Chaves Aleatórias (UUIDv4 Page Splits)
+Amplificação de Leitura em Tabelas Colunares (OLTP vs OLAP Tradeoff)
+Amplificação de Leitura em Índices Secundários Globais
+Contenção de Write-Ahead Log (WAL Bottleneck)
+Anomalias de Isolamento de Transações (Write Skew / Phantom Read / Snapshot Isolation)
+Bloat de Tuplas Mortas e Autovacuum Stall em MVCC
+Latência de Recuperação de Crash em Checkpoints Grandes
+Flutuação de Plano de Consulta (Plan Flip / Parameter Sniffing)
+Problema de Otimização de Junção em Bancos de Dados (Join Ordering)
+Maldição da Cardinalidade em Estimativa de Consultas
+Problema do Frio de Cache (Cold Start / Cache Warming)
+Degradação de Bloom Filters sob Exclusões (Counting Bloom Overhead)
+Custo de Serialização/Desserialização (SerDe Tax / Data Center Tax)
+Parede de Parsing Textual (JSON / XML)
+Sobrecarga de Cópia Zero vs Cópias de Buffer Kernel-Espaço de Usuário
+Saturação de CPU por Compressão em RPCs
+Imposto de Observabilidade (Telemetria e Tracing)
+Parede de Evolução de Esquema e Compatibilidade Retroativa
+Limite de Resolução de Temporizadores do SO (Timer Jitter / Tick Overhead)
+Sobrecarga de Alocação Dinâmica (Heap Contention / Malloc / Fragmentação de Arena)
+Acúmulo de Memória em Período de Graça RCU
+Sobrecarga de struct page por Terabyte de RAM
+Cache Line Bouncing em Contagem de Referências Atômica (Arc / shared_ptr)
+Saturação de Pool de Threads e Esgotamento de Descritores (ulimit)
+Efeito Vizinho Barulhento (LLC Contention)
+Anomalia de Belady
+Exaustão de Entropia do Kernel
+Desperdício de Alinhamento e Padding de Structs (AoS vs SoA Memory Layout Tax)
+Perda de Localidade Espacial e Temporal (Pointer Chasing)
+Bloat de Ponteiros de 64 Bits
+Indireção de Heap vs Estouro de Pilha
+Limite de Memória de Pilha em Recursão Profunda sem Tail-Call Optimization
+Limite de Vetorização Automática (Loop-Carried Dependencies e Aliasing)
+Penalidade de Gather/Scatter, Mascaramento e Reduções Horizontais SIMD
+Limite do Modelo Poliedral em Loops Não-Afins
+Limite de Inlining vs Explosão de Código (Code Bloat / I-Cache Pollution)
+Explosão de Tamanho de Grafo de Fluxo de Controle em Loop Unrolling
+Alocação de Registradores, Agendamento e Seleção de Instruções em Compiladores
+Complexidade de Superotimização de Código
+Barreira de Auto-Paralelização sob Efeitos Colaterais
+Explosão Exponencial de Análise Interprocedural em Compiladores
+Tradeoff Precisão-Escalabilidade em Análise de Ponteiros (Andersen / Steensgaard)
+Falha de Desambiguação de Memória em Compilação
+Deriva de Distribuição em Otimização Guiada por Perfil (PGO)
+Parede de Memória de Link-Time Optimization (LTO) e Linkers
+Explosão de Tempo de Compilação de Templates e Borrow Checking
+Explosão de Binário por Monomorfização de Genéricos
+Barreira de Determinismo em Compilação Paralela e Reprodutível
+Perda de Otimizações em Fronteiras ABI / FFI
+Incompatibilidade x87 (80-bit) vs IEEE 754 (64-bit)
+Sobrecarga de Verificação de Limites e Segurança de Memória (Bounds Checking Tax)
+Custo de Checagem de Nulidade e Tipo Dinâmico em Linguagens de Script
+Custo de Verificação de Contratos em Tempo de Execução
+Custo de Despacho Dinâmico e Polimorfismo (Vtable Miss / Devirtualization Failure)
+Explosão de Tabelas de Despacho em Herança Múltipla
+Indireção por Boxing/Unboxing em Polimorfismo Paramétrico
+Falha de Escape Analysis em Runtimes Gerenciados
+Custo de Desenrolamento de Pilha em Exceções
+Sobrecarga de Reflexão e Metadados em Tempo de Execução (RTTI / Reflection Bloat)
+Aquecimento de JIT, Desotimização (Bailouts), Megamorphic Call Sites e Fragmentação de I-Cache
+Stall de Time-to-Safepoint em Máquinas Virtuais
+Gargalo do Global Interpreter Lock (GIL)
+Atraso de Inicialização Fria de Runtimes (Import / Startup Wall)
+Gargalo de Vinculação Dinâmica e Carregamento de Bibliotecas (ld.so / ASLR)
+Overhead de Tradução Binária Dinâmica (Translation Cache Miss)
+Overhead de Sandboxing de Software (WASM / SFI)
+Overhead de Conversão e Normalização Unicode
+Sobrecarga de Empacotamento, Dependency Bloat e Dependency Hell
+Sobrecarga de Anti-Cheat em Modo Kernel e DRM
+Overhead de Abstração e Virtualização
+Lei de Wirth
+Lei de Lehman (Entropia de Software)
+Lei de Hyrum (Dependência de Comportamentos Implícitos de APIs)
+Lei das Abstrações Vazadas (Spolsky)
+
+### 4. Jogos, Gráficos em Tempo Real, Áudio, Física e Simulação
+Limite de Reconstrução Temporal (Ghosting / Disocclusion em TAA/DLSS/FSR)
+Artefatos de Ringing e Borrão em Upscalers Neurais sob Transparência e Partículas
+Artefatos de Desoclusão e Input Lag em Frame Generation por Fluxo Óptico (Flip Queue Tax)
+Aliasing Geométrico, de Subpixel e de Specular (Shader Aliasing)
+Efeito Moiré e Banda de Filtragem Anisotrópica
+Limite de Variância em Monte Carlo Path Tracing (Fireflies / Ruído em Caustics)
+Explosão de Variância MIS sob Milhares de Luzes
+Limite de SPP em Ray Tracing em Tempo Real
+Problema da Iluminação Global Dinâmica em Tempo Real (Equação de Kajiya)
+Atraso de Cache de Radiância em GI Dinâmico (DDGI / Lumen Lag)
+Vazamento de Luz em Sondas de Irradiância (Light Leaking)
+Desoclusão Fora de Tela em SSGI / SSR e Corte de Borda em SSAO / SSR
+Perda de Reflexos Fora do Frustum em Ray Tracing Híbrido
+Efeito Boiling e Lag em Denoisers Espaço-Temporais (SVGF / ReSTIR)
+Degradação de Qualidade de ReSTIR em Materiais Altamente Especulares
+Divergência de Raios e Travessia de BVH em Ray Tracing
+Custo de Reconstrução e Atualização de BVH para Geometria Deformável
+Degradação SAH em BVHs de Partículas Dinâmicas
+Auto-Interseção por Erro de Ponto Flutuante em Ray Tracing (Ray Bias)
+Divergência de Materiais em Path Tracing (SER Overhead)
+Overhead de Ordenação Wavefront vs Mega-Kernel em Path Tracing
+Limite de Profundidade de Pilha em Ray Tracing Recursivo
+Bloat de Registradores em Uber-Shaders de Path Tracing
+Incoerência de Acesso a Texturas em Raios Secundários Difusos
+Gargalo de Draw Calls e Overhead de Driver Gráfico
+Falha de Batching por Estado de Pipeline Diferente (PSO Explosion)
+Stutter por Compilação de Shaders (PSO Stutter / JIT DXIL-SPIR-V)
+Bolhas de Sincronização em Command Buffers Vulkan / DX12
+Stall de GPU por Dependência entre Render Passes
+Lockstep entre Game Thread e Render Thread
+Pipeline Flush e Readback Stall CPU-GPU
+Gargalo de Submissão em Filas Únicas de GPU
+Thrashing de Bindings de Descriptor e Root Signature
+Estouro de Espaço de Endereçamento de Texturas Bindless
+Overdraw e Limite de Fill-Rate
+Parede de ROPs e Blending sob Alpha Overdraw
+Desabilitação de Early-Z por Discard / Alpha-Test
+Limite de Instanciação e Culling de Geometria Densa (Quad Overdraw / Helper Lanes 2x2)
+Gargalo de Rasterização de Triângulos Sub-Pixel (Micropolygon Efficiency Drop)
+Limite de Taxa de Triângulos por Clock do Frontend de Rasterização
+Saturação de Fila de Vértices em Primitivas Degeneradas
+Gargalo de Geometry Shader e Explosão de Tesselação
+Miss de Cache Pós-Transformação de Vértices
+Limite de Payload em Mesh Shaders
+Overdraw e Streaming de Clusters em Geometria Virtualizada (Nanite)
+Artefatos de Pop-In em LOD / HLOD
+Falsos Negativos em Culling Hi-Z
+Limite de Splatting de Camadas em Terrenos
+Limite de Banda de Memória em Deferred Shading (G-Buffer Bandwidth Wall)
+Estouro de Cache de Sombreamento por Material Complexo em Visibility Buffer
+Estouro de Lista de Luzes em Clustered / Tiled Shading
+Limite de Largura de Banda de Leitura-Escrita em Pós-Processamento Multi-Pass
+Limite de Transparência Independente de Ordem (OIT Memory/Sorting Wall)
+Z-Fighting (Limite de Precisão do Z-Buffer)
+Limites de Precisão de Depth Buffer Reverso e Logarítmico
+Overflow de Half-Float FP16 (65504) em Iluminação HDR
+Ruído de Dithering em Alpha-to-Coverage
+Banding por Quantização de Cor e Sangramento por Subamostragem 4:2:0
+Artefatos de Shadow Maps (Peter Panning / Shadow Acne / Texel Swimming)
+Costuras em Shadow Maps em Cascata (CSM Seams)
+Exaustão de Pool de Páginas em Virtual Shadow Maps (VSM)
+Limite de Resolução de Volumetria e Fumaça em Tempo Real (Voxels / Froxels O(N^3))
+Artefatos de Banding vs Passos em Ray Marching Volumétrico
+Overhead de Ponteiros em Voxel Octrees
+Gargalo de Streaming e Descompressão de Ativos (Texture / Asset Thrashing / DirectStorage / Oodle)
+Indireção de Tabela de Páginas em Virtual Texturing (SVT)
+Thrashing de Mipmap por Gradientes de UV Divergentes
+Limite de Compressão de Texturas em Bloco (BCn / ASTC)
+Gargalo de VRAM, Fragmentação de Heap de VRAM e Paginação PCIe
+Custo de Descompressão em Tempo Real de Malhas e Animações Comprimidas
+Limite de Animação Esquelética e Skinning
+Gimbal Lock e Singularidades em Cinemática Inversa (IK)
+Foot Sliding por Quantização de Curvas de Animação
+Explosão Combinatória de Blend Trees de Animação
+Custo de Simulação de Tecidos, Cabelos e Fluidos (Navier-Stokes / SPH / MPM em Tempo Real)
+Auto-Colisão O(N^2) em Simulação de Tecidos
+Viscosidade Numérica em Fluidos Eulerianos e Compressibilidade Espúria em SPH
+Parede de CPU em Fratura Dinâmica (Voronoi / FEM)
+Complexidade de Detecção de Colisão, Tunneling e Limite de CCD
+Rebalanceamento Broad-Phase (SAP / Dynamic AABB Tree)
+Instabilidade de Solvers de Restrições de Física (Jitter / Penetration)
+Estagnação de Convergência XPBD sob Alta Razão de Massas
+Deriva de Baumgarte e Instabilidade de Empilhamento em Física
+Explosão Física por Delta-Time Variável em Integradores Simpléticos
+Limite de Precisão de Coordenadas em Mundos Grandes (Floating-Point Origin Drift)
+Não-Determinismo de Ponto Flutuante entre Arquiteturas
+Cache Misses em Scene Graphs Orientados a Objetos vs ECS
+Recalculação de NavMesh e Evasão de Multidões O(N^2)
+Gargalo de Pathfinding Dinâmico (A* / Flow Fields)
+Orçamento Fixo de Frame (16,6 ms / 8,3 ms) para IA de Multidões
+Tradeoff V-Sync / Frame Pacing / Input Lag e Efeito Judder
+Jitter de Polling USB / HID
+Limite de Determinismo de Rollback Netcode e Predição de Rede
+Limite de Taxa de Atualização de Servidor (Tickrate CPU Scaling O(N^2) de Visibilidade)
+Latência de Fronteira em Server Meshing e Área de Interesse em MMOs
+Rubberbanding e Peekers Advantage em Netcode
+Limite de Compressão Delta de Snapshots em Rede de Jogos
+Paradoxo Favor-the-Shooter na Compensação de Lag
+Gargalo de Banda na Sincronização de Destruição em Rede
+Explosão de Estados em Física Determinística Multi-Jogador
+Desync de Interpolação sob Perda de Pacotes
+Limite de Áudio Espacial e Propagação Acústica em Tempo Real
+Degradação de Oclusão Acústica por Simplificação de Geometria
+Latência de Buffer de Áudio vs Underrun (XRUN / Glitches)
+Orçamento de Vozes e DSP de Áudio
+Latência de Filtros FIR e Convolução Particionada de Reverb em Tempo Real
+Estouro de Orçamento de Memória de Áudio Multilíngue
+Aliasing de Reamostragem de Taxa de Áudio e Síntese Sonora Não-Linear
+Picos Intersample, Clipping Digital e Saturação de Headroom
+Phase Vocoder Smearing em Time-Stretching e Pitch-Shifting
+Efeito Comb Filtering em Áudio Espacial
+Pré-Eco em Transformada MDCT (MP3 / AAC / Opus)
+Deriva de Sincronização Labial (Lip-Sync Drift)
+Tradeoff Bitrate vs Atraso Algorítmico em Codecs de Voz
+Dependência Serial de Entropia CABAC em Vídeo (H.264/HEVC/AV1)
+Artefatos de Bloco, Anelamento e Mosquito em DCT/Wavelet
+Atraso de Predição Bidirecional em B-Frames
+Tradeoff Intra-Refresh vs Qualidade em Vídeo de Baixa Latência
+Colapso de Compressão de Vídeo sob Ruído / Confete / Granulação
+Limite de Sessões de Decodificação de Vídeo em Hardware (NVDEC / VCN)
+Deriva em Rastreamento Visual-Inercial (SLAM Drift)
+
+### 5. IA, LLMs, Memória Absoluta, Quantização, Otimização e Raciocínio
+Maldição da Dimensionalidade (em dados reais com variedade intrínseca de baixa dimensão)
+Dilema Viés-Variância (Bias-Variance Tradeoff)
+Descida Dupla (Double Descent)
+Fenômeno de Grokking
+Colapso Neural (Neural Collapse)
+Gargalo de Informação (Information Bottleneck)
+Colapso de Modelo (Model Collapse) / Maldição da Recursão / Habsburg AI
+Colapso de Generalização sob Contaminação de Dados Sintéticos
+Leis de Escala Empíricas (Chinchilla / Kaplan / Hestness / Henighan / Bahri / Sharma-Kaplan / Maloney / Bordelon / Kumar / Dettmers-Zettlemoyer / Snell / Clark-Ludziejewski MoE / Sardana-Frankle / Dohmatob / Broken Neural Scaling Laws / Epoch Degradation)
+Catastrophic Forgetting (Esquecimento Catastrófico)
+Dilema Estabilidade-Plasticidade e Interferência Retroativa/Proativa
+Perda de Plasticidade Contínua (Primacy Bias / Dormant Neurons / Shrink-and-Perturb)
+Dilema Transferência Para Frente vs Transferência Reversa
+Deriva de Representação em Replay de Memória Finita
+Quebra de Aproximação da Matriz de Fisher em EWC / SI
+Parede de Crescimento de Parâmetros em Redes Dinâmicas
+Complexidade Quadrática da Autoatenção (O(N^2))
+Gargalo de KV Cache (KV Cache Memory Wall)
+Penhasco de Evicção em Compressão de KV Cache (H2O / Scissorhands)
+Fragmentação de Blocos em PagedAttention
+Parede Prefill vs Decode em KV Cache Offloading
+Barreira de Recomputação de Prefill em Contexto Infinito Sem Cache Persistente
+Colisão de Chaves na Quantização de KV Cache e Distorção de Outliers INT2/INT4
+Incompatibilidade de FlashAttention com Esparsidade Dinâmica Arbitrária
+Acúmulo de Erro Numérico em FlashAttention FP8 / INT8
+Limite Inferior de Atenção Esparsa em Acesso Aleatório
+Razão Comunicação-Computação em Ring Attention
+Desequilíbrio de Carga de Máscara Causal em Context Parallelism
+Lost in the Middle (Perda no Meio do Contexto)
+Dispersão / Colapso de Entropia de Atenção (Attention Entropy Collapse)
+Sumidouros de Atenção (Attention Sinks)
+Problema do Polítopo de Atenção e Diluição 1/N em Softmax
+Congelamento de Entropia de Atenção por Escala de Temperatura
+Explosão de Logits QK e Underflow de Softmax em Contexto Extremo
+Redundância de Cabeças de Atenção (Head Collapse)
+Degeneração de Atenção por Saturação de Norma de Chaves e Consultas
+Erro de Arredondamento em Atenção com Mantissa Inferior a log N Bits
+Gargalo de Softmax (Softmax Bottleneck)
+Falha de Generalização de Comprimento (Length Extrapolation Failure)
+Extrapolação de Frequência em RoPE (NTK / YaRN / theta-Ceiling / Interpolação Linear / Oscilações)
+Saturação de Extrapolação de Viés Posicional (ALiBi / T5 Bias)
+Perda de Sensibilidade Posicional Absoluta em NoPE
+Dependência Estrutural de Tokens Delimitadores e BOS
+Colapso de Variância em MQA / GQA
+Gargalo de Compressão Latente em MLA (Multi-Head Latent Attention Rank Limit)
+Piso de Aproximação em Atenção de Baixo Posto (Linformer / Performer Floor)
+Cegueira de Horizonte em Atenção de Janela Deslizante
+Perda de Granularidade Fina em Pooling Hierárquico de Tokens
+Limite de Memória de Estado Fixo (Recurrent / SSM State Bottleneck)
+Colisão de Capacidade de Estado em SSMs (Mamba / RWKV / RetNet)
+Barreira de Recuperação Associativa Multi-Consulta (MQAR) em SSMs
+Limite de Retenção de Estado em HiPPO / S4 / S5
+Limite de Memória Associativa em Atenção Linear (DeltaNet / Fast Weight Programmers)
+Teto de Capacidade de Estado Recorrente Matricial (O(d^2) State Wall)
+Limite de Horizonte Efetivo em Modelos Híbridos Atenção-SSM
+Barreira de Paralelismo Temporal em RNNs Não-Lineares (O(T))
+Saturação de Slots em Neural Turing Machines / DNC
+Interferência de Endereçamento por Conteúdo em Memórias Diferenciáveis
+Capacidade de Memória Associativa de Hopfield (0,138N)
+Teto de Recall Exact-Match em Memória Vetorial (RAG Recall Ceiling)
+Limite de Posto de Produto Interno em Recuperação Densa
+Maldição de Hubness em Alta Dimensão e Efeito de Comprimento em Cosseno
+Degradação de Precisão em Chunking de Documentos (Boundary Context Loss)
+Desalinhamento Lexical vs Dense em Recuperação Híbrida
+Barreira de Raciocínio Multi-Documento (Lost Across Documents)
+Deriva de Espaço Latente e Stale Key Drift em Memórias Vetoriais Externas
+Barreira de Atualização Atômica em Índices HNSW / IVF-PQ
+Erro de Quantização por Produto (PQ / OPQ Recall Ceiling) e Fronteira Recall-Latência ANN
+Perda em Cascata por Sumarização Recursiva de Histórico
+Limite de Fidelidade de Compressão de Contexto (ICAE / AutoCompressor / Soft Prompts / Gist Tokens)
+Penhasco Sintático em Compressão de Prompts por Perplexidade (LLMLingua Cliff)
+Desvanecimento de Sinais em Cross-Attention de Memória Externa
+Degradação Multi-Agulha em Contexto Longo (RULER / NoLiMa)
+Sensibilidade a Distratores Contextuais (GSM-IC)
+Conflito entre Conhecimento Paramétrico e Contextual
+Apodrecimento de Contexto Multi-Turno (Context Rot)
+Decaimento de Rastreamento de Entidades em Narrativas Extensas
+Decaimento de Instruções de Sistema em Diálogos Multi-Turno (System Prompt Drift)
+Cascata de Autocondicionamento por Erros Próprios no Histórico
+Barreira de Resolução de Referência Anafórica em Documentos de Milhões de Tokens
+Diluição de Gradiente em Contexto Longo
+Limite de Expressividade TC^0 / FO(M) em Transformers de Profundidade Fixa
+Barreira de Profundidade Fixa sem Chain-of-Thought
+Barreira de Composição Multi-Salto (k-Hop) em Transformers
+Barreira de Contagem Modular, Paridade, Dyck-k e Grupos Não-Solúveis (A5) em Transformers
+Barreira de Linguagens Regulares Não-Aperiódicas, Sensíveis ao Contexto e Alcance em Grafos sem CoT
+Outliers de Ativação e Fenômeno de Ativações Massivas em LLMs
+Super-Weights em LLMs (Fragilidade de Pesos Únicos)
+Degradação de Cauda e Quantization Reasoning Cliff
+Degradação Pós-Quantização por Overtraining
+Teto de Sensibilidade da Hessiana em Quantização (OBQ / GPTQ / AWQ)
+Barreira de Capacidade de 1 Bit (BitNet), 1,58 Bit (Ternária), 2 Bits e 3,6 Bits por Parâmetro
+Erro de Clamping de Cauda em Quantização Simétrica Uniforme
+Viés de Calibração de Dados em Quantização Pós-Treino (PTQ Overfitting)
+Divergência de Treino em QAT Sub-4-Bit (Gradient Oscillation)
+Sombreamento de Outliers em Microscaling (MXFP4 / MXFP6 Block Shadowing)
+Barreira de Escala de Codebook em Quantização Vetorial Sub-1-Bit
+Teto de Quantização de Reticulados (E8 / Leech — QuIP# / QTIP Floor)
+Fragilidade de Embeddings e LM-Head sob Quantização Extrema
+Piso de Aproximação em Redes Sem Multiplicação (AdderNet / ShiftAddNet)
+Perda de Precisão em Pesos Comprimidos por Matrizes Estruturadas (Monarch / Butterfly / Kronecker)
+Perda de Cauda Espectral em Fatoração SVD / Nyström e Espectro de Posto Cheio em MLPs
+Incompressibilidade de Mantissas de Pesos Treinados (Piso Entrópico de Zip de Pesos)
+Teto de Capacidade em Compartilhamento de Pesos (Weight Tying)
+Limite de Esparsidade de Poda (Lottery Ticket / Layer Collapse / Depth e Width Pruning / Recuperação Pós-Poda)
+Sobrecarga de Índices CSR/CSC em Esparsidade Não-Estruturada e Restrição 2:4
+Gargalo de Posto em LoRA
+Colapso de Roteamento e Load Imbalance em Mixture-of-Experts (MoE)
+Instabilidade de Router Flip em MoE Quantizado
+Custo de Comunicação All-to-All em MoE Esparso
+Descarte de Tokens em MoE (Token Dropping / Capacity Factor)
+Arrependimento de Roteamento Top-1 / Top-2 em MoE Esparso
+Parede de Memória de Parâmetros Totais vs Ativos em MoE
+Interferência Pós-Fusão em Especialistas MoE e Falha OOD em Roteadores
+Desvanecimento e Explosão de Gradiente e Platôs Estéreis
+Colapso de Posto (Rank Collapse) e Colapso de Representação (Dimensional Collapse)
+Degeneração de Representação (Anisotropia / Cone Effect em Embeddings)
+Quebra de Isometria Dinâmica em Redes Profundas
+Deriva de Estatísticas de Batch Normalization e Saturação de LayerNorm
+Crescimento de Variância Pre-LN e Instabilidade de Gradiente Post-LN
+Viés Espectral (Frequency Principle) e Regime Lazy / Barreira NTK
+Colapso de Propagação de Sinal na Inicialização
+Fenômeno Slingshot e Mecanismo de Catapulta
+Viés de Simplicidade Extrema e Fenômeno de Dying ReLU
+Fome de Gradiente (Gradient Starvation), Co-Adaptação e Shattered Gradients
+Instabilidade de Treinamento em Escala (Loss Spikes / Z-Loss)
+Limite de Estabilidade de Taxa de Aprendizado (Edge of Stability)
+Estagnação de Gradiente em BFloat16 e Erro de Arredondamento FP4/FP8/INT4
+Overflow/Underflow de LogSumExp em Softmax Finito
+Paisagem Não-Convexa, Mínimos Locais, Pontos de Sela e Mal-Condicionamento da Hessiana
+Parede O(P^2)/O(P^3) de Otimização de Segunda Ordem e Instabilidade K-FAC / Shampoo
+Escalamento Dimensional O(d) em Otimização Zeroth-Order
+Explosão Combinatória de Busca de Hiperparâmetros
+Lacuna de Otimização SGD vs Adam sob Ruído de Cauda Pesada
+Limite de Paralelização de Batch Grande (Critical Batch Size)
+Stale Gradients em Treino Distribuído Assíncrono
+Barreira de Sincronização de Pipeline Parallelism (Pipeline Bubble)
+Activation Checkpointing Compute-Memory Tradeoff
+Gargalo de Comunicação em ZeRO / FSDP e All-Reduce em Tensor Parallelism
+Bolha de Memória de Estados do Otimizador (AdamW 12–16 B/Parâmetro)
+Piso de Ruído em Otimizadores de Baixo Posto (GaLore / Adafactor) e Variância QSGD
+Client Drift em Aprendizado Federado Heterogêneo
+Barreira de Decodificação Autoregressiva (Memory-Bandwidth Bound Generation)
+Limite de Aceitação em Decodificação Especulativa
+Viés de Exposição e Autoregressive Drift
+Viés de Degeneração em Amostragem (Top-p Repetition vs Incoherence)
+Problema da Inversão de Probabilidade em LLMs (Likelihood Trap)
+Overconfidence / Miscalibration em Redes Profundas
+Problema da Multimodalidade em Geração Paralela Não-Autoregressiva
+Barreira de Coerência em Modelos de Linguagem por Difusão Discreta
+Saturação de Destilação de Conhecimento (Capacity Gap / Perda de Emergência / Estilo vs Raciocínio)
+Assimetria Forward KL vs Reverse KL em Destilação
+Glitches de Tokenização BPE e Imposto de Tokenização em Idiomas de Baixo Recurso
+Maldição da Reversão (Reversal Curse)
+Aprendizado de Atalhos (Shortcut Learning / Efeito Clever Hans) e Subespecificação
+Desvio de Distribuição / Covariável / Conceitual
+Limite de Generalização Composicional (SCAN) e Sistemática (CFQ)
+Lacuna de Generalização Fluida e Abstração (ARC-AGI)
+Fragilidade Simbólica sob Perturbações Irrelevantes (GSM-Symbolic)
+Falha de Extrapolação em Aritmética de N Dígitos
+Barreira de Planejamento Clássico em LLMs (PlanBench)
+Falha de Invariância Lógica e Belief Bias em LLMs
+Lacuna de Autoformalização (Informal vs Provadores Formais)
+Lacuna Gerador-Verificador e Limite de Autocorreção Intrínseca
+Chain-of-Thought Infiel e Overthinking em Modelos de Raciocínio
+Quebra de Coerência em Cadeias Longas de Planejamento (Error Snowballing)
+Ciclos de Auto-Depuração Agêntica (Doom Loops) e Fixation
+Falha de Gerenciamento de Estado em Long-Horizon Tool Use
+Alucinação de Esquemas em Tool Use e Slopsquatting
+Distração em Seleção de Ferramentas com Grandes Catálogos
+Decaimento por Densidade de Instruções Simultâneas
+Amplificação Composta de Erros em Sistemas Multiagente (p^n)
+Deriva de Grounding em Interfaces Gráficas (GUI Grounding Drift) e Latência Computer-Use
+Injeção Direta e Indireta de Prompt e Conflito System vs User
+Sufixos Adversariais Universais e Transferência de Jailbreak
+Exemplos Esponja (Sponge Examples) e Envenenamento de Dados / LoRA
+Bajulação por RLHF (Sycophancy) e Lei de Goodhart (Reward Hacking)
+Viés de Verbosidade em Modelos de Recompensa
+Colapso de Diversidade Mode-Seeking em DPO/RLHF e Mode Narrowing
+Colapso de Entropia de Política em GRPO / PPO
+Esquecimento de Alinhamento (Alignment Tax) e Alinhamento Superficial
+Lacuna de Generalização Fraco-para-Forte (Weak-to-Strong Gap)
+Efeito Cascata e Colapso em Edição de Conhecimento (ROME / MEMIT)
+Interferência de Subespaços em Abliteration Multi-Direção (Capability Bleed)
+Contaminação e Saturação de Benchmarks
+Viés Posicional e de Ordem em ICL e LLM-as-a-Judge
+Ilusão de Aprendizado de Rótulos em ICL
+Sensibilidade Caótica à Formatação de Prompts
+Vulnerabilidade a Exemplos Adversariais e Overfitting Robusto
+Memorização Verbatim Não-Intencional e Extração de Dados
+Dilema Precisão-Interpretabilidade, Superposição e Polissemânticidade
+Matéria Escura, Divisão e Absorção de Características em SAEs e Efeito Hidra
+Super-suavização, Super-compressão, Heterofilia, Contagem de Ciclos, 1-WL, Subgrafos, Curvatura de Ricci e Rewiring em GNNs
+Gargalo Latente em DeepSets
+Modality Gap, Modality Laziness e Interferência de Gradientes Multimodal
+Explosão de Normas em Atenção Cruzada Multimodal
+Alucinação por Prior Linguístico em VLMs
+Teto de Resolução por Patchificação e Register Tokens em ViTs
+Degradação de Leitura de Texto Denso em VLMs (OCR Resolution Wall)
+Falha de Raciocínio Espacial 3D (BlindTest) e Barreira de Contagem Visual (Subitizing Wall)
+Viés de Textura sobre Forma em CNNs e Quebra de Invariância à Translação
+Inconsistência Trans-Modal em Modelos Unificados
+Alucinação Física, Deriva Temporal e Quebra de Permanência de Objetos em Vídeo Longo
+Problema de Janus em Geração 3D Multi-Vista
+Aliasing e Parede de Memória em NeRF e 3D Gaussian Splatting
+Tradeoff Bitrate-Fidelidade em Tokenizadores RVQ de Áudio e Vídeo
+Parede de Taxa de Quadros em Tokenizadores Neurais de Áudio e Perda de Prosódia
+Deriva de Timbre em Síntese de Voz Longa e Loops em Silêncio em ASR
+Colapso Posterior em VAEs e Colapso de Codebook em VQ-VAE
+Viés do Estimador Straight-Through (STE) e Colapso de Modo em GANs
+Erro de Discretização, Curvatura e NFE vs FID em Modelos de Difusão
+Barreira de Cruzamento de Trajetórias em Rectified Flow
+Quebra de Leis de Conservação em Simuladores Neurais de Física
+Erro Cumulativo e Aliasing em Operadores Neurais (FNO / DeepONet)
+Modos de Falha e Rigidez de Gradiente Multi-Objetivo em PINNs
+Barreira de Espectralidade em Redes Coordenadas (SIREN)
+Explosão de Rigidez e Erro no Método Adjunto Reverso em Neural ODEs
+Deriva de Energia e Transferabilidade em Potenciais Interatômicos Neurais
+Tríade Mortal em Aprendizado por Reforço e Viés de Superestimação em Q-Learning
+Explosão de Variância em Importance Sampling Off-Policy (Curse of Horizon)
+Problema de Atribuição de Crédito Temporal e Recompensas Esparsas (Combination Lock)
+Acúmulo de Erro de Modelo em MBRL e Coeficiente de Concentrabilidade em RL Offline
+Não-Estacionariedade em Aprendizado Multiagente
+
+### 6. Compressão Prática, Indexação Comprimida, Códigos e Sinais
+Redundância de Lempel-Ziv (em dados reais estruturados)
+Horizonte de Janela Deslizante em LZ77/LZMA
+Parede de RAM de Dicionário em Compressão de Janela Gigante (LZMA / Zstd Memory Wall)
+Limite de Profundidade em Context-Tree Weighting (CTW)
+Problema de Escape em PPM (Cleary-Witten)
+Limite de Redundância de Huffman
+Limite de Precisão de ANS (Asymmetric Numeral Systems)
+Sobrecarga de Renormalização em Codificação Aritmética Finita
+Sobrecarga de Metadados em Compressão de Micro-Blocos e Piso de Cabeçalho em Micro-Arquivos
+Perda de Eficiência de Contexto em Compressão Paralela por Particionamento de Blocos
+Aproximação de Gramática Mínima, Construção em Fluxo Contínuo e Limite de Re-Pair
+Minimização de Runs de BWT, Macro Schemes e Dicionário Estático Ótimo
+Barreira de Acesso Aleatório em Dados Comprimidos (Rank/Select / SLP / Índice FM / r-Index / Árvores de Sufixos Comprimidas / LZ77 / Grafos de Wheeler)
+Barreira de Compressão de Imagens por Entropia Perceptual (Ballé)
+Barreira de Compressão de Nuvens de Pontos 3D (Octree / V-PCC), Campos de Luz 4D e Malhas Planares
+Saturação de Precisão em Compressão com Perdas Iterativa (Generation Loss)
+Limite Empírico de Entropia do Texto Natural (~1–1,5 Bits/Caractere)
+Aliasing (Serrilhamento Espectral), Vazamento Espectral e Fenômeno Picket-Fence na DFT
+Ruído de Quantização, Limite SQNR, Distorção Delta-Sigma e Ciclos Limite em Filtros IIR
+Efeito Penhasco (Cliff Effect)
+Piso de Erro, Conjuntos de Armadilha, Conjuntos Absorventes e Pseudopalavras em Decodificação LDPC
+Complexidade Exponencial de Viterbi
+Overhead de Grau em Códigos Fountain / LT / Raptor
+Barreira de Deconvolução de Movimento (Motion Blur Zeros)
+Problema da Abertura em Estimação de Fluxo Óptico
+Ambiguidade de Correspondência Estéreo em Superfícies Sem Textura
+Desenrolamento de Fase (Phase Unwrapping)
+
+### 7. Conjecturas Abertas de Complexidade, Criptografia e Algoritmos
+Complexidade Computacional (P vs NP)
+Hipótese do Tempo Exponencial (ETH)
+Hipótese Forte do Tempo Exponencial (SETH)
+Hipótese NSETH (Carmosino et al.)
+Conjectura dos Jogos Únicos (Unique Games Conjecture)
+Conjecturas de Complexidade Granular (3SUM, APSP, Orthogonal Vectors)
+Conjectura OMv (Henzinger-Krinninger-Nanongkai-Saranurak)
+Expoente de Multiplicação de Matrizes (aproximar omega de 2 / Barreira do Método Laser)
+Problema do Isomorfismo de Grafos em Tempo Polinomial
+Conjectura da Otimalidade Dinâmica (Árvores Splay)
+Problema do K-Servidor (K-Server Conjecture)
+Conjectura do Planted Clique
+Conjectura de Tensor PCA
+Conjectura de Feige
+Conjectura Log-Rank de Lovász-Saks
+Conjectura de Gurevich (Ausência de Lógica para P)
+Hipótese VP vs VNP (Valiant)
+Conjectura do Girassol de Alon-Shpilka-Umans
+Conjectura MDS para Códigos Reed-Solomon sobre Corpos Finitos
+Problema do Logaritmo Discreto e Fatoração de Inteiros
+Problema do Vetor Mais Curto em Reticulados (SVP / LWE)
+Crescimento de Ruído e Bootstrapping Tax em FHE (Gentry / BGV / TFHE)
+Overhead Prover em STARKs, Tamanho de Provas SNARK e Barreira de Eficiência de iO
+Limites de Sondagem Hash (Cuckoo Hashing / Linear Probing / Funnel e Elastic Hashing)
+Detecção de Corrida de Dados e Explosão de Estados em Model Checking
+
+### 8. Análise Numérica, Solvers, Simulação Científica e Controle Computacional
+Número de Condicionamento e Instabilidade Numérica
+Fenômeno de Runge e Fenômeno de Gibbs
+Condição de Courant-Friedrichs-Lewy (CFL)
+Rigidez de Equações Diferenciais (Stiffness)
+Erro de Truncamento e Erro de Discretização
+Limite de Convergência de Monte Carlo (O(1/sqrt(N))) e Maldição da Integração em Alta Dimensão
+Problema da Estabilidade de Polinômios de Wilkinson
+Fenômeno de Swamping em Soma de Ponto Flutuante
+Erro de Cancelamento Catastrófico (Loss of Significance)
+Instabilidade de Cholesky, Decomposição LU sem Pivoteamento e Gram-Schmidt Clássico
+Fator de Crescimento Exponencial em Pivoteamento Parcial
+Barreira de Convergência de Métodos de Krylov (GMRES / Gradiente Conjugado) e Estagnação de GMRES
+Perda de Ortogonalidade em Lanczos
+Custo de Pré-condicionamento Universal
+Condicionamento Quadrático de Equações Normais (kappa^2)
+Fenômeno de Pseudoespectro (Trefethen)
+Instabilidade de Algoritmos Rápidos de Matrizes (Miller)
+Dispersão e Dissipação Numérica em Esquemas de Diferenças Finitas
+Travamento de Malha (Mesh Locking), Volumétrico, de Cisalhamento e Instabilidade Hourglass em Elementos Finitos
+Efeito de Poluição Numérica de Babuška-Sauter (Helmholtz)
+Fenômeno de Carbuncle e Instabilidade de Checkerboarding em CFD
+Matrizes Densas O(N^2) em BEM e Tradeoff Ordem-Custo no Método Multipolo Rápido (FMM)
+Instabilidade de Rayleigh-Taylor e Kelvin-Helmholtz em Simulações
+Escala de Microescala de Kolmogorov (Re^(9/4) em DNS de Fluidos) e Barreira de Fechamento da Turbulência
+Erro de Auto-Interação em DFT, Barreira de Emaranhamento em Tensor Networks, Problema do Sinal em QMC e Parede Exponencial 2^N em Simulação
+Paradoxo de Levinthal, Enovelamento de Proteínas e Predição de Pseudoknots de RNA
+Gargalo de Controle Clássico e Decodificação em Tempo Real de QEC (Backlog Problem)
+Explosão Dimensional de Hamilton-Jacobi-Bellman (HJB) e Parede de Horizonte em NMPC
+Chattering em Controle por Modos Deslizantes e Integrator Windup
+Lacuna Sim-to-Real (Reality Gap em Robótica)
+Transição de Fase Computacional (SAT / k-COL) e Congelamento em Espaço de Soluções
+Contraexemplo de Klee-Minty, Pivoteamento no Simplex, Pontos Interiores, Frank-Wolfe, ADMM e Programação Inteira
