@@ -1,1 +1,0 @@
-Axia: blur r=24 nao cabe em 60fps

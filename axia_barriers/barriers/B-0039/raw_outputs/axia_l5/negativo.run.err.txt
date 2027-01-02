@@ -1,1 +1,0 @@
-Axia: LZ4 usa 48% da CPU, nao mais que 100%

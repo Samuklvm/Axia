@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_layout_thrash", "label": "1200 cenarios aleatorios: identidade (N-1)L, lote<=intercalado, fronteira de quadro", "passed": true, "seed": 20270089}, {"cases": 200, "kind": "sweep_N", "label": "N=1..200: diferenca = (N-1)*500000 ns exata", "passed": true}, {"cases": 6, "kind": "edges", "label": "6 fronteiras degeneradas (N=1, custos nulos/grandes) consistentes", "passed": true}], "suite": "B-0089:L4_adversarial"}
-L4_PASS

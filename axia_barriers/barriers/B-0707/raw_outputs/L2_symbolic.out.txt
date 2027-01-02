@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "retencao de memoria visual", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: retencao Axia", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: retencao Axia", "passed": true, "sympy": "duracao*Min(1, fator*horizonte/duracao) - Min(duracao, fator*horizonte)"}], "suite": "B-0707:L2_symbolic"}
-L2_PASS

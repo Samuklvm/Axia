@@ -1,1 +1,0 @@
-Axia: agregado nao pode ser menor que uma porta

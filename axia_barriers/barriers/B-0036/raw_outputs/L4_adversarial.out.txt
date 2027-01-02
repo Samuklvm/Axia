@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "fuzz_zipf", "label": "1400 distribuicoes Zipf aleatorias (E<=128, s em [0.5,1.6], k, T)", "passed": true, "seed": 20270436}, {"kind": "occupancy", "label": "400 casos: 1 <= D_esp(T) <= min(E,T); T=1 => 1", "passed": true}, {"kind": "scenario_boundary", "label": "E=64, s=1, T=1024: p1~0.2108, C8~0.5729, F8~437.33, C32~0.8555", "passed": true}, {"kind": "edge_e1", "label": "E=1: p=[1], cobertura total, cauda 0", "passed": true}], "suite": "B-0036:L4_adversarial"}
-L4_PASS

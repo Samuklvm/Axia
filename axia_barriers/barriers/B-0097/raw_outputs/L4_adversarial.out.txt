@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "fuzz_batching", "label": "1200 random workloads: ceil batches, switches, times, monotone gain", "passed": true, "seed": 20270097}, {"kind": "boundary_batch1", "label": "L=1 com mesma copia/overlay degenera ao baseline", "passed": true}, {"kind": "boundary_large_batch", "label": "lote maior que ops colapsa para 1 lote e 2 trocas", "passed": true}, {"kind": "exact_multiples", "label": "2048 multiplos exatos de lote conferidos", "passed": true}], "suite": "B-0097:L4_adversarial"}
-L4_PASS

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_fabric", "label": "1400 cenarios aleatorios (masters, beat, freq, addr, burst): capacidades, saturacao e coalescencia", "passed": true, "seed": 20270474}, {"kind": "boundaries", "label": "32/51,2 GB/s, rho 1,5/0,9375, backlog 16 MB, burst 1..64 monotono < 2", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270474)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0074:L4_adversarial"}
-L4_PASS

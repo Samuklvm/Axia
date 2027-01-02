@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_apst", "label": "1200 cenarios aleatorios: lat estritamente decrescente, imposto em (0,1), K*=L/t_io com imposto 1/2, K_min=ceil(K*)", "passed": true, "seed": 20270083}, {"kind": "scenario_boundary", "label": "cena: K*=120; K=119 imposto>50%, K=120 =50%, K=121 <50%; ganho 60.5x; 5000 IOPS", "passed": true}, {"kind": "overclaim_rejected", "label": "1500 tentativas de imposto>=1 ou K<K* com imposto<=50% rejeitadas", "passed": true}], "suite": "B-0083:L4_adversarial"}
-L4_PASS

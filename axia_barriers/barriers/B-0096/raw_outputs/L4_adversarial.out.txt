@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_merkle_tax", "label": "1200 random binaries/pages: formulas, monotonicity, honest boundary, amortization", "passed": true, "seed": 20270096}, {"kind": "full_page_sweep", "label": "16385 valores de m: ganho vale para m=0..16383; m=16384 e mais lento", "passed": true}, {"kind": "boundary_cache", "label": "fronteiras de tamanho 4 KiB..1 GiB sempre pagam hash do conteudo sujo + assinatura", "passed": true}], "suite": "B-0096:L4_adversarial"}
-L4_PASS

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_group_quant", "label": "1200 casos aleatorios: MSE finito/nao-negativo, codigos de escala em [1,255], erro <= 1 LSB e formulas de bpe", "passed": true, "seed": 20270445}, {"kind": "boundary_selection", "label": "512 pesos deterministicos: viaveis base={64,128}, dqt={8,16,32,64,128}; escolhas g=64/3.0 e g=8/3.125; razao MSE >2; clamps code=1/255", "passed": true}], "suite": "B-0045:L4_adversarial"}
-L4_PASS

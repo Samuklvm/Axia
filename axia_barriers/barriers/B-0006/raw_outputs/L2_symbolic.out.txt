@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "sympy_equal", "label": "Gustafson = n - s(n-1)", "passed": true, "residual": "0"}, {"kind": "sympy_equal", "label": "partes normalizadas somam 1", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: Gustafson expandido", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: Gustafson expandido", "passed": true, "sympy": "n*(1 - s) - n + s*(n - 1) + s"}], "suite": "B-0006:L2_symbolic"}
-L2_PASS

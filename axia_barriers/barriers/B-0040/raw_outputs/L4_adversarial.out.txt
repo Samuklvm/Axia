@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_rans_interleaved", "label": "1200 sequencias aleatorias: roundtrip serial e lanes 1/2/4/8, profundidade e passos", "passed": true, "seed": 20270440}, {"kind": "boundary_patterns", "label": "padroes constantes, alternados, N=128, lane vazio, simbolo unico", "passed": true}], "suite": "B-0040:L4_adversarial"}
-L4_PASS

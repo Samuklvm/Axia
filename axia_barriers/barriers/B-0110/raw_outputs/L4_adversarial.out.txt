@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1249, "kind": "fuzz_fp16_mediump", "label": "1249 casos adversariais (seed 20270514): valores representaveis binary16, ulp 2^(e-10), colapso de 0,25 m em mundo vs camera-relative, fronteira de overflow 255,875/256 e razoes 16384/32768", "passed": true, "seed": 20270514}], "suite": "B-0110:L4_adversarial"}
-L4_PASS

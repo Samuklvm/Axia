@@ -1,1 +1,0 @@
-Axia: tres workers nao podem custar mais que a thread principal

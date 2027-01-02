@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "capacidade representacional", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: ganho = razao de niveis", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: ganho = razao de niveis", "passed": true, "sympy": "0"}], "suite": "B-0596:L2_symbolic"}
-L2_PASS

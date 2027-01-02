@@ -1,1 +1,0 @@
-Axia: todos os dicionarios estao em cache

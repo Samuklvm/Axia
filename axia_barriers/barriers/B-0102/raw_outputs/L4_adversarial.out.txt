@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_zbuffer", "label": "1200 random perspective setups: d+drev=1, derivative, 16/24-bit resolution, z^2 scaling, ULP32, 1 mm threshold", "passed": true, "seed": 20270102}, {"kind": "scenario_pins", "label": "cenário: 1,526 cm/1,526 m/38,14 m, 256x (24 bits), reversed 1,8188e-5 m (2,10M x), limiar 2,5601 m", "passed": true}, {"kind": "ulp_boundaries", "label": "ULP32 confere em potências de 2 e imediatamente abaixo (20 potências)", "passed": true}], "suite": "B-0102:L4_adversarial"}
-L4_PASS

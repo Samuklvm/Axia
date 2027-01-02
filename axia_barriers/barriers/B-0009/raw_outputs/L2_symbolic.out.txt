@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "sympy_equal", "label": "densidade simplificada", "passed": true, "residual": "0"}, {"kind": "sympy_equal", "label": "Dennard ideal constante", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: cancelamento de k na densidade", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: cancelamento de k na densidade", "passed": true, "sympy": "0"}], "suite": "B-0009:L2_symbolic"}
-L2_PASS

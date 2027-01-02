@@ -1,1 +1,0 @@
-Axia: UTF-16 nao desperdica memoria no corpus

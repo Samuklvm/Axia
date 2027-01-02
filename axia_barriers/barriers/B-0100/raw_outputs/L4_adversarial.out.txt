@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_atlas", "label": "1200 random fonts/atlases: ceil pages, byte channels, cache capacity, fill, generation speedup, budget flags", "passed": true, "seed": 20270100}, {"kind": "page_boundaries", "label": "G=1..65536 nas fronteiras de 4096 slots: paginas exatas", "passed": true}, {"kind": "scenario_checks", "label": "cenário: 5 páginas (251,66 MB MSDF > 128 MiB >= 83,89 MB SDF), cache 16 MiB, razões 15x e 5x", "passed": true}], "suite": "B-0100:L4_adversarial"}
-L4_PASS

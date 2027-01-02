@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1213, "kind": "fuzz_particle_overdraw", "label": "1213 casos adversariais (seed 20270509): lei 1/d^2, orcamento de fill-rate, clamp limitado, fronteira d* e d_c", "passed": true, "seed": 20270509}], "suite": "B-0105:L4_adversarial"}
-L4_PASS

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "cobertura apos ampliar a janela", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: ampliacao da janela comuta com a razao", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: ampliacao da janela comuta com a razao", "passed": true, "sympy": "0"}], "suite": "B-0729:L2_symbolic"}
-L2_PASS

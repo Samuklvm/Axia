@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "sympy_equal", "label": "n_eff = P_tdp/P_core", "passed": true, "residual": "0"}, {"kind": "sympy_equal", "label": "speedup térmico", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: n_eff consome o TDP", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: n_eff consome o TDP", "passed": true, "sympy": "0"}], "suite": "B-0008:L2_symbolic"}
-L2_PASS

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 4, "records": [{"kind": "fuzz_zram", "label": "1500 cenarios aleatorios: custo, vazao, U, Rmax e monotonicidade", "passed": true, "seed": 20270432}, {"kind": "boundary_scenario", "label": "cena 256 MiB/640 MiB: U=7/6, taxa=120 MB/s, Rmax=25/14", "passed": true}, {"kind": "batch_backlog", "label": "500 razoes r>=2.5: lote de 256 paginas sempre atrasa", "passed": true}, {"kind": "threshold_sweep", "label": "199 pontos em r=1.00..2.99 conferem contra Rmax", "passed": true}], "suite": "B-0032:L4_adversarial"}
-L4_PASS

@@ -1,123 +1,60 @@
-# Directives officielles — Axia Barriers (v2, pós-faxina)
+# Directives — Axia Milestones (pós-faxina, 2026-01-02)
 
-> Cópia canônica das Novas Ordens Oficiais (Fases 2 a 6). Este arquivo substitui
-> qualquer instrução antiga sobre escopos fictícios, listas revogadas ou
-> carimbos em lote. Em caso de conflito, `Barreiras_Axia_Filtradas.txt` e este
-> documento vencem.
+> Este documento substitui as ordens antigas de 811 barreiras. `AGENTS.md` e este arquivo vencem qualquer instrução legada.
 
-## Fonte única da verdade
+## 1. Fonte de referência
 
-- `Barreiras_Axia_Filtradas.txt` (raiz do repositório) é a **única** fonte
-  oficial de barreiras: 811 itens em 8 seções.
-- `axia_barriers/tools/parse_barriers.py` gera `axia_barriers/ledger/barriers_master.json`
-  com IDs `B-0001`..`B-0811`, categoria exata (título da seção) e prioridade
-  estratégica. Nenhum item pode ser descartado, fundido ou reescrito.
-- `--check` valida que 100% dos itens do arquivo foram indexados sem perdas.
+- `Barreiras_Axia_Filtradas.txt` é **apenas catálogo de referência** de problemas. Não existe mais pasta `barriers/`, ledger de status ou carimbo por barreira.
+- Ficam preservadas somente as ferramentas reais em `axia_barriers/tools/`: `safe_runner.py`, `system_telemetry.py`, `math_verifier.py` e o auditor `audit_milestone.py`.
+- A fila de benchmarks de hardware em espera fica em `axia_barriers/ledger/pending_idle_benchmarks.json`.
 
-## Escopo real (sem teatro)
+## 2. Antiteatro permanente
 
-- Nada de universos fictícios, axiomas especulativos, ledgers paralelos ou
-  alegações contra leis físicas/tautologias matemáticas.
-- Toda solução nasce no **núcleo real da linguagem Axia** (primitivas, tipos,
-  IR, passes do compilador, alocador, memória, runtime out-of-core, kernels
-  SIMD/quantização, codecs, solvers). Proibido script isolado que só imprime
-  fórmula pronta, mock, stub ou "solução conceitual".
-- Evidência reproduzível sempre; nunca fabricar prova de teorema aberto.
+- Proibido gerar templates em lote, pastas `B-XXXX`, `proof_report.json` sintéticos, 7/7 PASS fabricado, mocks, stubs ou scripts que só imprimem fórmula.
+- Proibido teste que só usa calculadora simbólica: todo marco precisa de dados reais, dimensões não triviais, comparação numérica independente e código real da Axia.
+- Proibido afirmar verificação sem:
+  1. diff real no núcleo (`axia/axia.ax`, IR, codegen, runtime nativo, stdlib), excluindo `testes/` e `axia_barriers/`;
+  2. `axia.exe`/`axia` nativo recompilado e bootstrap stage-1/stage-2 bit-idêntico;
+  3. testes reais passando (núcleo + regressão + adversariais + referenciais NumPy FP64 e `mpmath.dps >= 100` amostrado);
+  4. benchmark real de hardware no mesmo dataset (Tipo B), ou `AWAITING_IDLE_BENCHMARK` registrado na fila quando o PC estiver ocupado.
+- `audit_milestone.py` deve retornar `FAIL` automático quando faltar qualquer gate acima, quando o diff for vazio/substantivo demais para o alegado, ou quando o benchmark Tipo B não tiver sido executado ou enfileirado formalmente.
 
-## Ordem estratégica de ataque
+## 3. Ordem estrita
 
-| Prioridade | Seções | Domínio |
-|---|---|---|
-| **P1** | 1 e 2 | Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas |
-| **P2** | 5 | IA Local, Memória, KV Cache, Quantização Extrema e Otimização |
-| **P3** | 6 | Compressão Prática, Indexação Comprimida e Sinais |
-| **P4** | 3 | Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores |
-| **P5** | 4 | Jogos, Gráficos em Tempo Real, Áudio e Física |
-| **P6** | 8 | Análise Numérica, Solvers e Simulação Científica |
-| **P7** | 7 | Conjecturas Abertas de Complexidade, Criptografia e Algoritmos |
+Faxina → Auditor → M-01A → M-01B → M-01C → M-01D.
 
-## Rigor matemático absoluto
+Nenhum sub-marco começa antes de o anterior compilar no núcleo, passar todos os testes, ser commitado e empurrado (`git push`). Cada sub-marco gera `milestones/M-01X/REPORT.md` factual com `git diff --stat`, uso em Axia, erros reais e resultados de hardware ou `AWAITING_IDLE_BENCHMARK`.
 
-- **Zero cálculo mental.** Toda expressão algébrica, desigualdade, derivada,
-  integral, cota assintótica ou conversão é executada e provada por código real:
-  SymPy + mpmath (`mp.dps >= 100`) + aritmética intervalar `mpmath.iv` + Z3.
-- **Dupla via independente.** Todo cálculo crítico é obtido por >= 2 métodos
-  independentes (forma fechada simbólica vs. avaliação numérica 100 dígitos;
-  prova SMT/Z3 vs. força bruta/fuzzing). Divergência acima da tolerância formal
-  rejeita o resultado automaticamente.
-- **7 camadas obrigatórias por barreira:**
-  1. **L1 — Formalização exata:** enunciado, hipóteses, unidades/domínios e
-     mecanismo exato no núcleo da Axia (`spec.md` com texto exato e seções `## L1` e `## Mecanismo`).
-  2. **L2 — Derivação simbólica:** `verify_symbolic.py` valida cada passo com
-     SymPy/Z3 (`simplify(a-b)==0`, `unsat`).
-  3. **L3 — Precisão arbitrária + dupla via:** `verify_numeric.py`, mpmath >= 100
-     dígitos + `mpmath.iv` + segunda via independente.
-  4. **L4 — Adversarial / red-team:** `verify_adversarial.py`, mínimo 1.000
-     casos adversariais/fronteira com seed fixa tentando derrubar a solução.
-     Se 1 caso falhar, corrige a raiz e reitera.
-  5. **L5 — Implementação real no núcleo da Axia:** código compilável e
-     integrado à linguagem Axia, zero TODO/pass/mock/valor hardcoded, com testes
-     nativos em Axia passando (`verify_axia.py` + fontes `.ax` no manifesto).
-  6. **L6 — Benchmark empírico baseline vs. Axia:** `benchmark_axia.py`,
-     separado em **Tipo A** (determinístico: operações, bytes, taxa de erro,
-     compressão, alocações) e **Tipo B** (sensível a PC parado: latência,
-     throughput, banda, FPS, térmica).
-  7. **L7 — Regressão global + auditoria independente:**
-     `verify_regression.py` + `audit_barrier.py`; toda a suíte anterior da Axia
-     continua passando; saídas brutas, `exit_code == 0` e hashes SHA-256 em
-     `proof_report.json` e `REPORT.md`.
+## 4. M-01 — Núcleo de inferência local
 
-## Classificação honesta no ledger
+### M-01A — Arena e I/O de blocos alinhados
+- Arena sem GC alinhada a 64 B / 4 KiB, reuso determinístico de buffers.
+- I/O de blocos binários alinhados com caminho direto/sequencial e fallback limpo.
+- Leitura multiarquivo/shard em tiras/paralela com buffers duplos de tamanho fixo (MB fixo).
+- Prova real de stream maior que o orçamento de buffers (512 MB–1 GB em disco temporário, apagado ao fim) com RSS OS < 64 MB (teto configurado), checksum bit-exato e MB/s real baseline (alocação ingênua) vs streaming Axia alinhado.
 
-- `VERIFIED_BROKEN`: teto empírico, gargalo de engenharia, cota imprecisa ou
-  barreira quebrada de frente com prova e ganho real medido na Axia.
-- `VERIFIED_PARADIGM_SHIFT`: barreira superada na prática mudando o
-  paradigma/representação nativa dentro da Axia (ex.: aritmética exata no lugar
-  de IEEE 754, layout SoA/out-of-core nativo, exploração de estrutura real dos
-  dados), com ganho verificado e sem esconder custo.
-- `VERIFIED_FRONTIER_LIMIT`: exclusivamente para conjecturas abertas da Seção 7
-  quando a tentativa de refutação/algoritmo não derrubar a conjectura após
-  ataque exaustivo — exige implementação real do melhor algoritmo/primitiva de
-  fronteira na Axia, prova formal de limites atingidos e bateria 7/7 completa,
-  sem falsificar solução de problema aberto.
-- Qualquer carimbo genérico de verificação sem classe, ou fora dessas três
-  classes, é inválido.
+### M-01B — Quantização Q4/Q2 empacotada
+- Pack/unpack nativo Q4 (2 pesos/byte) e Q2 (4 pesos/byte), escalas por grupo 32/64/128.
+- Proteção esparsa FP32/FP16 de outliers/super-pesos no top 0.1%–0.5%, blocos quantizados zerados, cartuchos binários reais (`.axpkg` se compatível).
+- Prova em matriz real 4096×4096 heavy-tail + 500 super-pesos: bytes em disco (FP32 vs Q4 vs Q2+outliers), RMSE, L∞ e similaridade de cosseno contra quantização uniforme ingênua.
 
-## Coexistência com uso ativo do PC
+### M-01C — GEMV fundido dequantizado
+- GEMV fundido `batch=1` sobre Q4/Q2 empacotado + correção esparsa de super-pesos, sem materializar a matriz dequantizada inteira.
+- Acumulação estável por tile/grupo; otimização real no compilador/backend (eliminação de checagem de limites, unroll/vectorização ou emissão nativa x86-64/SSE/AVX2 com fallback escalar determinístico).
+- Prova contra NumPy FP64 e `mpmath` 100 dígitos (amostrado) em 4096×4096 e 4096×11008; erro vs FP64 dequantizado < 1e-6 além do limite de quantização; Tipo B: GB/s, ms/camada, RSS pico baseline FP32 residente vs Axia Q4/Q2 fundido out-of-core.
 
-- Wrapper obrigatório: `axia_barriers/tools/safe_runner.py`.
-- **CPU:** máximo `max(1, floor(logical_cores * 0.40))` threads
-  (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`,
-  `RAYON_NUM_THREADS`, `-j`), sempre em prioridade baixa (BELOW_NORMAL/IDLE no
-  Windows; `nice -n 15` e `ionice -c 3` no Linux).
-- **RAM:** máximo 35% da RAM física total, preservando sempre pelo menos 4 GB
-  livres. Abaixo da margem, reduzir lotes ou usar streaming out-of-core; nunca
-  causar swap thrashing.
-- **GPU:** se usada, dispatches curtos (< 50 ms) com pausa entre fatias.
-- **Disco:** limpar temporários grandes ao encerrar cada barreira.
-- **Gate Tipo B:** `system_telemetry.py` exige CPU externa < 15% sustentada por
-  >= 45 s, I/O baixo e RAM folgada. Se o PC estiver em uso, concluir L1–L5 + 6A,
-  enfileirar 6B em `pending_idle_benchmarks.json` (`AWAITING_IDLE_BENCHMARK`) e
-  avançar para a próxima barreira. Em janela limpa, drenar com warm-up + mínimo
-  30 amostras intercaladas A/B, abortando e reenfileirando se o usuário voltar a
-  gerar carga. Reportar mediana, IQR, P95, P99, IC 95% bootstrap e
-  Mann-Whitney U / Welch t-test.
+### M-01D — Agendador MoE out-of-core
+- `E` especialistas reais como shards Q4/Q2 em disco; cache RAM LRU/LFU com orçamento fixo `K < E` (ex.: K=4).
+- Agrupamento de especialistas + prefetch do próximo especialista sobrepondo computação; executa o GEMV real do M-01C.
+- Prova com roteamento Zipf + rajadas adversariais sobre arquivos reais em disco: bytes de I/O do processo, tempo total, taxa de acerto, RSS pico vs roteamento ingênuo, mesmas saídas bit-a-bit, redução real de I/O e zero swap.
 
-## Continuidade e GitHub
+## 5. Coexistência com o PC
 
-- PROIBIDO parar até 100% das barreiras de `Barreiras_Axia_Filtradas.txt`
-  concluídas e auditadas (7/7 PASS) no `barriers_master.json`, com
-  `pending_idle_benchmarks.json` vazio e regressão global 100% verde.
-- PROIBIDO pedir permissão ou encerrar com trabalho pendente. Em falha,
-  diagnosticar causa raiz, registrar em `attempts.log`, corrigir e reiterar.
-- Commits claros e `git push` no GitHub a cada marco real verificado (faxina/
-  reorganização + cada barreira ou bloco verificado), histórico limpo e auditável.
-- READMEs (pt, en, zh-CN, ja) sempre atualizados com o estado real e links
-  verificados por `scripts/check_readme_links.py`.
+- `safe_runner.py`: CPU `max(1, floor(logical_cores * 0.40))` threads, prioridade baixa (`BELOW_NORMAL` / `nice -n 15`); RAM até 35% da física mantendo ≥ 4 GB livres.
+- `system_telemetry.py --idle-gate`: Tipo B só com CPU externa < 15% por ≥ 45 s, sem jogos/renderizadores pesados, RAM folgada. Warmup + ≥ 30 repetições A/B intercaladas; abortar/reenfileirar se o usuário voltar a usar o PC.
+- Temporários de pesos em `tmp_bench_weights/` (ignorado no git), 256 MB–1 GB por teste, apagados automaticamente.
 
-## Segurança de limpeza no PC
+## 6. Limites de disco
 
-- A limpeza em disco é estritamente restrita ao diretório do repositório Axia e
-  a temporários/caches criados por execuções anteriores do agente Axia.
-- PROIBIDO apagar, mover ou modificar arquivos pessoais, pastas do SO ou outros
-  projetos fora do escopo do Axia.
+- Limpeza restrita ao repositório `D:\Axia\projeto` e a temporários criados pela Axia em `%TEMP%`/`/tmp`.
+- Proibido apagar, mover ou editar arquivos fora desse escopo.

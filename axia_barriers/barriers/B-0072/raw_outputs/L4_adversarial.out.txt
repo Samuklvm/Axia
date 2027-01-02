@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1300, "kind": "fuzz_guard_cache", "label": "1300 cenarios aleatorios (N,K,G,cg,Cr): cache reduz compilacoes e tempo", "passed": true, "seed": 20270472}, {"kind": "boundaries", "label": "N=1200 K=6, K=N, K=1, overclaim speedup>N/K rejeitado", "passed": true}, {"kind": "summary", "label": "1300 casos aleatorios + fronteiras (seed 20270472)", "passed": true, "total_randomized_cases": 1300}], "suite": "B-0072:L4_adversarial"}
-L4_PASS

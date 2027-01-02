@@ -1,1 +1,0 @@
-Axia: agrupamento de exits nao pode aumentar o overhead

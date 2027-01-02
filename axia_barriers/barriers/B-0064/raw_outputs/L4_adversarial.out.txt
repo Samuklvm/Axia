@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_accounting", "label": "1200 casos: SoA=28N+12H < 128N=AoS, orcamento 64 MiB e erro Q16.16 < 1/65536", "overclaims_rejected": 1177, "passed": true, "seed": 20270464}, {"kind": "budget_boundaries", "label": "N maximo cabe em H=0: 2396745; em H=N: 1677721; cenario fixo cabe e AoS nao", "passed": true}], "suite": "B-0064:L4_adversarial"}
-L4_PASS

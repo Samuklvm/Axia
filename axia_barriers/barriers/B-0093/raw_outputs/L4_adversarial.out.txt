@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_solid_seek", "label": "1200 cenarios aleatorios: pior/media/bloco, monotonicidade e soma exata", "passed": true, "seed": 20270093}, {"cases": 400, "kind": "sweep_n", "label": "n=1..400: pior>=media>=bloco e ganho nao decrescente; n=100 exato 5,005/2,53/0,055", "passed": true}, {"cases": 40, "kind": "storage_grid", "label": "grade de taxas 2,0x..8,0x x 4 unidades: penalidade de blocos bem formada", "passed": true}], "suite": "B-0093:L4_adversarial"}
-L4_PASS

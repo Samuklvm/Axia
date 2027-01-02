@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1213, "kind": "fuzz_skinning", "label": "1213 casos adversariais (seed 20270510): custo linear vs passes ceil(K/4), orcamento, K_max, razoes 13/7 e 14/13", "passed": true, "seed": 20270510}], "suite": "B-0106:L4_adversarial"}
-L4_PASS

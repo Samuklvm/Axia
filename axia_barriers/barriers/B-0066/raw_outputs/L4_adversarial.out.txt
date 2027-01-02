@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_streaming", "label": "1200 casos: chunks=ceil(W/tile), ultimo em (0,tile], working set <= 2^32; 1200 modelos > 4 GiB rejeitados como residentes", "passed": true, "seed": 20270466}, {"kind": "ceiling_boundaries", "label": "fronteiras 2^32-1, 2^32, 2^32+1 e 6e9 conferidas; cenario fixo 358 chunks, ultimo 10.533.888 B, residente 68.157.440 B", "passed": true}], "suite": "B-0066:L4_adversarial"}
-L4_PASS

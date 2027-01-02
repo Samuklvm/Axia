@@ -1,1 +1,0 @@
-Axia: 3000 mensagens nao cabem em 60fps

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_gc", "label": "1300 cenarios: simulacao quadro-a-quadro == floor(F/ceil(H0/A)), pausas e fracoes consistentes, monotonia", "passed": true, "seed": 20270463}, {"kind": "period_boundaries", "label": "24 fronteiras de P=ceil(H0/A) e K=floor(F/P) conferidas (600/32=18)", "passed": true}, {"kind": "frame_boundary", "label": "14.5 ms cabe; 14.5+3.597152=18.097152 ms estoura; arena 14.502 ms cabe", "passed": true}], "suite": "B-0063:L4_adversarial"}
-L4_PASS

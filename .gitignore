@@ -60,3 +60,6 @@ dist/
 _upstream_sources/
 node_modules/
 
+
+# Benchmarks M-01: pesos temporarios
+tmp_bench_weights/

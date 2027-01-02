@@ -1,1 +1,0 @@
-Axia: WA baseline deveria ser <= 1

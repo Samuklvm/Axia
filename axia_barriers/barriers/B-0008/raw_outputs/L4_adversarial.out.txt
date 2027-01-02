@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["n_eff > 0.0", "speedup > 0.0", "speedup <= 1.0 / s + 1e-9", "speedup <= n_eff + 1e-9", "potencia_usada > 0.999 * p_tdp and potencia_usada < 1.001 * p_tdp"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270008 + 3 fronteiras) contra 5 invariantes", "outputs_tested": ["n_eff", "speedup", "teto_serial", "potencia_usada", "eficiencia_termica", "perda_potencia"], "passed": true, "seed": 20270008, "total_cases": 1103}], "suite": "B-0008:L4_adversarial"}
-L4_PASS

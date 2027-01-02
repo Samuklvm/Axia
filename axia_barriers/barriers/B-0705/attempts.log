@@ -1,2 +1,0 @@
-﻿[2027-01-02T04:04:48] B-0705 falha transitoria rc=1 PermissionError ao ler ledger durante replace concorrente (workers paralelos). Corrigido audit_barrier.py com retry em load_ledger/os.replace; reexecutando.
-2027-01-02T07:07:06.859429+00:00 B-0705 VERIFIED_BROKEN proof_report_sha256=33bec7b0b1d185c139d465c23d1c7edce60ead036434491fc71b7cbc42883425
