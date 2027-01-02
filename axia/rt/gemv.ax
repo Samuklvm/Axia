@@ -1,0 +1,478 @@
+// Runtime de GEMV fundido batch=1 sobre cartuchos AXQC v1 (Q4/Q2), sem
+// materializar a matriz dequantizada. O payload empacotado e lido em blocos
+// fixos de 128 KiB pelo arquivo; escalas, bitmap e indices ficam limitados ao
+// tamanho do cartucho. A soma por grupo usa o kernel nativo vetorizado
+// emitido pelo backend (SSE2/x86-64 e AArch64 escalar); o caminho escalar
+// deterministico cobre caudas, dimensoes nao alinhadas e comparacao.
+
+fn __g_alinhar(v: Inteiro) -> Inteiro {
+    retorne (v + 63) / 64 * 64;
+}
+
+fn __g_sair(h: Inteiro, hdr: Inteiro, base: Inteiro, tam: Inteiro, rc: Inteiro) -> Inteiro {
+    se h > 0 { __arq_fechar(h); }
+    se hdr > 0 { __liberar(hdr, 128); }
+    se base > 0 { __liberar(base, tam); }
+    retorne rc;
+}
+
+// Estado do leitor sequencial: 0 arquivo, 8 offset lido, 16 buffer,
+// 24 bytes disponiveis, 32 cursor, 40 Adler-32, 48 consumidos, 56 capacidade,
+// 64 tamanho do arquivo.
+fn __g_st_init(st: Inteiro, h: Inteiro, buf: Inteiro, cap: Inteiro, total: Inteiro) -> Unit {
+    __st(st, h);
+    __st(st + 8, 128);
+    __st(st + 16, buf);
+    __st(st + 24, 0);
+    __st(st + 32, 0);
+    __st(st + 40, 4294967296);
+    __st(st + 48, 0);
+    __st(st + 56, cap);
+    __st(st + 64, total);
+}
+
+fn __g_recarregar(st: Inteiro) -> Inteiro {
+    let buf: Inteiro = __ld(st + 16);
+    let cap: Inteiro = __ld(st + 56);
+    let pos: Inteiro = __ld(st + 32);
+    let len: Inteiro = __ld(st + 24);
+    let resto: Inteiro = len - pos;
+    se resto > 0 && pos > 0 { __copy(buf, buf + pos, resto); }
+    let off: Inteiro = __ld(st + 8);
+    let total: Inteiro = __ld(st + 64);
+    mut want: Inteiro = cap - resto;
+    se off + want > total { want = total - off; }
+    se want <= 0 {
+        __st(st + 24, resto);
+        __st(st + 32, 0);
+        retorne 0;
+    }
+    let got: Inteiro = __arq_ler(__ld(st), buf + resto, want, off);
+    se got != want {
+        __st(st + 24, resto);
+        __st(st + 32, 0);
+        retorne 0;
+    }
+    __st(st + 8, off + want);
+    __st(st + 24, resto + got);
+    __st(st + 32, 0);
+    retorne 1;
+}
+
+fn __g_garantir(st: Inteiro, k: Inteiro) -> Inteiro {
+    se __ld(st + 24) - __ld(st + 32) >= k { retorne 1; }
+    se __g_recarregar(st) == 0 { retorne 0; }
+    se __ld(st + 24) - __ld(st + 32) >= k { retorne 1; }
+    retorne 0;
+}
+
+// Copia n bytes do fluxo para dst, atualizando Adler-32 na ordem do arquivo.
+fn __g_ler(st: Inteiro, dst: Inteiro, n: Inteiro) -> Inteiro {
+    mut falta: Inteiro = n;
+    mut d: Inteiro = dst;
+    enquanto falta > 0 {
+        se __ld(st + 24) - __ld(st + 32) <= 0 {
+            se __g_recarregar(st) == 0 { retorne 0; }
+        }
+        let disp: Inteiro = __ld(st + 24) - __ld(st + 32);
+        mut take: Inteiro = disp;
+        se take > falta { take = falta; }
+        let src: Inteiro = __ld(st + 16) + __ld(st + 32);
+        __copy(d, src, take);
+        __st(st + 40, __adler_continua(__ld(st + 40), src, take));
+        __st(st + 32, __ld(st + 32) + take);
+        __st(st + 48, __ld(st + 48) + take);
+        d = d + take;
+        falta = falta - take;
+    }
+    retorne 1;
+}
+
+// Aponta para n bytes contiguos no buffer atual sem consumir.
+fn __g_ptr(st: Inteiro, n: Inteiro) -> Inteiro {
+    se __g_garantir(st, n) == 0 { retorne 0; }
+    retorne __ld(st + 16) + __ld(st + 32);
+}
+
+fn __g_avancar(st: Inteiro, n: Inteiro) -> Inteiro {
+    mut falta: Inteiro = n;
+    enquanto falta > 0 {
+        se __ld(st + 24) - __ld(st + 32) <= 0 {
+            se __g_recarregar(st) == 0 { retorne 0; }
+        }
+        let disp: Inteiro = __ld(st + 24) - __ld(st + 32);
+        mut take: Inteiro = disp;
+        se take > falta { take = falta; }
+        let src: Inteiro = __ld(st + 16) + __ld(st + 32);
+        __st(st + 40, __adler_continua(__ld(st + 40), src, take));
+        __st(st + 32, __ld(st + 32) + take);
+        __st(st + 48, __ld(st + 48) + take);
+        falta = falta - take;
+    }
+    retorne 1;
+}
+
+// Valor dequantizado f32->f64 de um codigo assinado, identico a __q_tabela:
+// o produto inteiro x escala e arredondado para f32 (RNE) e entao para f64.
+fn __g_peso(sb: Inteiro, q: Inteiro) -> f64 {
+    let s: f64 = __q_f32_f64(sb);
+    let prod: f64 = f64(q) * s;
+    retorne __q_f32_f64(__q_f64_f32_bits(prod));
+}
+
+// Somar termo a linha r com compensacao de Neumaier em y/c.
+fn __g_somar(y: Inteiro, c: Inteiro, r: Inteiro, termo: f64) -> Unit {
+    let off: Inteiro = r * 8;
+    let s: f64 = __de_bits(__ld(y + off));
+    let t: f64 = s + termo;
+    mut comp: f64 = __de_bits(__ld(c + off));
+    mut as: f64 = s;
+    se as < 0.0 { as = -as; }
+    mut at: f64 = termo;
+    se at < 0.0 { at = -at; }
+    se as >= at {
+        comp = comp + ((s - t) + termo);
+    } senao {
+        comp = comp + ((termo - t) + s);
+    }
+    __st(y + off, __bits(t));
+    __st(c + off, __bits(comp));
+}
+
+fn __g_x(xptr: Inteiro, col: Inteiro) -> f64 {
+    retorne __q_f32_f64(__u32(xptr + col * 4));
+}
+
+// Decodifica e acumula um grupo inteiro pelo caminho escalar deterministico.
+// Usado em dimensoes nao alinhadas ao grupo e no modo de comparacao escalar.
+fn __g_grupo_escalar(xptr: Inteiro, p: Inteiro, lg: Inteiro, bits: Inteiro, sb: Inteiro, y: Inteiro, c: Inteiro, inicioFlat: Inteiro, colunas: Inteiro) -> Unit {
+    mut j: Inteiro = 0;
+    enquanto j < lg {
+        let flat: Inteiro = inicioFlat + j;
+        let row: Inteiro = flat / colunas;
+        let col: Inteiro = flat - row * colunas;
+        mut bo: Inteiro = j / 4;
+        se bits == 4 { bo = j / 2; }
+        let code: Inteiro = __q_ler_codigo(p + bo, j, bits);
+        mut q: Inteiro = code;
+        se bits == 4 {
+            se q >= 8 { q = q - 16; }
+        } senao {
+            se q >= 2 { q = q - 4; }
+        }
+        let w: f64 = __g_peso(sb, q);
+        __g_somar(y, c, row, w * __g_x(xptr, col));
+        j = j + 1;
+    }
+}
+
+// GEMV Q4/Q2 fundido. modo=0 usa o kernel nativo por grupo; modo=1 forca o
+// fallback escalar deterministico para medicao de otimizacao.
+fn __q_gemv(cart_path: Inteiro, x_path: Inteiro, linhas: Inteiro, colunas: Inteiro, y_path: Inteiro, modo: Inteiro) -> Inteiro {
+    se linhas <= 0 || colunas <= 0 { retorne -1; }
+    se linhas > 1073741824 / colunas { retorne -1; }
+    let n: Inteiro = linhas * colunas;
+    se n <= 0 || n > 1073741824 { retorne -1; }
+    let h: Inteiro = __arq_abrir(cart_path, 0);
+    se h == 0 { retorne -2; }
+    let total: Inteiro = __arq_tamanho(h);
+    se total < 128 || total > 1073741824 {
+        __arq_fechar(h);
+        retorne -3;
+    }
+    mut hdr: Inteiro = __reservar(128);
+    se hdr <= 0 {
+        __arq_fechar(h);
+        retorne -5;
+    }
+    se __arq_ler(h, hdr, 128, 0) != 128 {
+        retorne __g_sair(h, hdr, 0, 0, -2);
+    }
+    se (__u32(hdr) != 1129404481) || (__u32(hdr + 4) != 1) {
+        retorne __g_sair(h, hdr, 0, 0, -3);
+    }
+    let bits: Inteiro = __u32(hdr + 8);
+    let grupo: Inteiro = __u32(hdr + 12);
+    let cartN: Inteiro = __u32(hdr + 16);
+    let outCount: Inteiro = __u32(hdr + 20);
+    let frac: Inteiro = __u32(hdr + 24);
+    let fp16: Inteiro = __u32(hdr + 28);
+    let groups: Inteiro = __u32(hdr + 32);
+    let zeros: Inteiro = __u32(hdr + 36);
+    let scaleBytes: Inteiro = __u32(hdr + 40);
+    let bitmapBytes: Inteiro = __u32(hdr + 44);
+    let packedBytes: Inteiro = __u32(hdr + 48);
+    let idxBytes: Inteiro = __u32(hdr + 52);
+    let valBytes: Inteiro = __u32(hdr + 56);
+    let payload: Inteiro = __u32(hdr + 60);
+    let hdrTotal: Inteiro = __u32(hdr + 64);
+    let checksum: Inteiro = __u32(hdr + 72);
+    se (bits != 4) && (bits != 2) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se (grupo != 32) && (grupo != 64) && (grupo != 128) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se (cartN <= 0) || (frac > 1000) || ((fp16 != 0) && (fp16 != 1)) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se groups != (cartN + grupo - 1) / grupo { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se (scaleBytes != groups * 4) || (bitmapBytes != (groups + 7) / 8) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    let kMax: Inteiro = (cartN * frac + 9999) / 10000;
+    se (outCount > cartN) || (outCount > kMax) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se idxBytes != outCount * 4 { retorne __g_sair(h, hdr, 0, 0, -3); }
+    let tamVal: Inteiro = __q_tam_valor(fp16);
+    se valBytes != outCount * tamVal { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se payload != scaleBytes + bitmapBytes + packedBytes + idxBytes + valBytes { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se (hdrTotal != 128 + payload) || (total != hdrTotal) { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se zeros > groups { retorne __g_sair(h, hdr, 0, 0, -3); }
+    se cartN != n { retorne __g_sair(h, hdr, 0, 0, -4); }
+    // Layout unico de memoria temporaria, alinhado a 64 bytes e liberado ao fim.
+    let xbytes: Inteiro = colunas * 4;
+    let CAP: Inteiro = 131072;
+    let xOff: Inteiro = 128;
+    let scalesOff: Inteiro = __g_alinhar(xOff + xbytes);
+    let bmpOff: Inteiro = __g_alinhar(scalesOff + scaleBytes);
+    let bufOff: Inteiro = __g_alinhar(bmpOff + bitmapBytes);
+    let idxOff: Inteiro = __g_alinhar(bufOff + CAP);
+    let tmpOff: Inteiro = __g_alinhar(idxOff + idxBytes);
+    let compOff: Inteiro = __g_alinhar(tmpOff + 4096);
+    let memtot: Inteiro = __g_alinhar(compOff + linhas * 8);
+    se memtot > 1073741824 { retorne __g_sair(h, hdr, 0, 0, -5); }
+    let base: Inteiro = __reservar(memtot);
+    se base <= 0 { retorne __g_sair(h, hdr, 0, 0, -5); }
+    __liberar(hdr, 128);
+    hdr = 0;
+    let st: Inteiro = base;
+    let xbuf: Inteiro = base + xOff;
+    let scales: Inteiro = base + scalesOff;
+    let bmp: Inteiro = base + bmpOff;
+    let sbuf: Inteiro = base + bufOff;
+    let idxPtr: Inteiro = base + idxOff;
+    let tmpVal: Inteiro = base + tmpOff;
+    let comp: Inteiro = base + compOff;
+    // Vetor de entrada f32.
+    let hx: Inteiro = __arq_abrir(x_path, 0);
+    se hx == 0 { retorne __g_sair(h, 0, base, memtot, -2); }
+    se __arq_tamanho(hx) != xbytes {
+        __arq_fechar(hx);
+        retorne __g_sair(h, 0, base, memtot, -4);
+    }
+    se __arq_ler(hx, xbuf, xbytes, 0) != xbytes {
+        __arq_fechar(hx);
+        retorne __g_sair(h, 0, base, memtot, -2);
+    }
+    __arq_fechar(hx);
+    // Saida f64 e vetor de compensacao.
+    let y: Inteiro = __novo(linhas * 8);
+    let yd: Inteiro = y + 8;
+    mut r0: Inteiro = 0;
+    enquanto r0 < linhas {
+        __st(yd + r0 * 8, 0);
+        __st(comp + r0 * 8, 0);
+        r0 = r0 + 1;
+    }
+    __g_st_init(st, h, sbuf, CAP, total);
+    se (scaleBytes > 0) && (__g_ler(st, scales, scaleBytes) == 0) {
+        retorne __g_sair(h, 0, base, memtot, -2);
+    }
+    se (bitmapBytes > 0) && (__g_ler(st, bmp, bitmapBytes) == 0) {
+        retorne __g_sair(h, 0, base, memtot, -2);
+    }
+    mut packSeen: Inteiro = 0;
+    mut zerosSeen: Inteiro = 0;
+    let alinhado: Booleano = (colunas % grupo) == 0;
+    se alinhado && (modo == 0) {
+        let gpl: Inteiro = colunas / grupo;
+        let lb: Inteiro = (grupo * bits + 7) / 8;
+        mut r: Inteiro = 0;
+        enquanto r < linhas {
+            mut soma: f64 = 0.0;
+            mut corr: f64 = 0.0;
+            mut gi: Inteiro = 0;
+            enquanto gi < gpl {
+                let g: Inteiro = r * gpl + gi;
+                se __q_bitmap_bit(bmp, g) != 0 {
+                    zerosSeen = zerosSeen + 1;
+                } senao {
+                    let sb: Inteiro = __u32(scales + g * 4);
+                    let p: Inteiro = __g_ptr(st, lb);
+                    se p <= 0 { retorne __g_sair(h, 0, base, memtot, -3); }
+                    let xg: Inteiro = xbuf + gi * grupo * 4;
+                    let parte: f64 = __q_grupo_dot(xg, p, grupo, bits, sb);
+                    let t: f64 = soma + parte;
+                    mut as: f64 = soma;
+                    se as < 0.0 { as = -as; }
+                    mut ap: f64 = parte;
+                    se ap < 0.0 { ap = -ap; }
+                    se as >= ap {
+                        corr = corr + ((soma - t) + parte);
+                    } senao {
+                        corr = corr + ((parte - t) + soma);
+                    }
+                    soma = t;
+                    se __g_avancar(st, lb) == 0 { retorne __g_sair(h, 0, base, memtot, -2); }
+                    packSeen = packSeen + lb;
+                }
+                gi = gi + 1;
+            }
+            __st(yd + r * 8, __bits(soma + corr));
+            r = r + 1;
+        }
+    } senao {
+        mut g: Inteiro = 0;
+        enquanto g < groups {
+            let inicio: Inteiro = g * grupo;
+            mut lg: Inteiro = grupo;
+            se cartN - inicio < grupo { lg = cartN - inicio; }
+            se __q_bitmap_bit(bmp, g) != 0 {
+                zerosSeen = zerosSeen + 1;
+            } senao {
+                let sb: Inteiro = __u32(scales + g * 4);
+                let lb: Inteiro = (lg * bits + 7) / 8;
+                let p: Inteiro = __g_ptr(st, lb);
+                se p <= 0 { retorne __g_sair(h, 0, base, memtot, -3); }
+                __g_grupo_escalar(xbuf, p, lg, bits, sb, yd, comp, inicio, colunas);
+                se __g_avancar(st, lb) == 0 { retorne __g_sair(h, 0, base, memtot, -2); }
+                packSeen = packSeen + lb;
+            }
+            g = g + 1;
+        }
+    }
+    se (packSeen != packedBytes) || (zerosSeen != zeros) {
+        retorne __g_sair(h, 0, base, memtot, -3);
+    }
+    // Correcao esparsa de outliers, lida em sequencia do arquivo.
+    se outCount > 0 {
+        se __g_ler(st, idxPtr, idxBytes) == 0 { retorne __g_sair(h, 0, base, memtot, -2); }
+        mut anterior: Inteiro = -1;
+        mut i: Inteiro = 0;
+        enquanto i < outCount {
+            let idx: Inteiro = __u32(idxPtr + i * 4);
+            se (idx <= anterior) || (idx >= cartN) {
+                retorne __g_sair(h, 0, base, memtot, -3);
+            }
+            anterior = idx;
+            i = i + 1;
+        }
+        let maxLote: Inteiro = 4096 / tamVal;
+        mut feito: Inteiro = 0;
+        enquanto feito < outCount {
+            mut lote: Inteiro = outCount - feito;
+            se lote > maxLote { lote = maxLote; }
+            let bytesLote: Inteiro = lote * tamVal;
+            se __g_ler(st, tmpVal, bytesLote) == 0 { retorne __g_sair(h, 0, base, memtot, -2); }
+            mut k: Inteiro = 0;
+            enquanto k < lote {
+                let pos: Inteiro = feito + k;
+                let idx: Inteiro = __u32(idxPtr + pos * 4);
+                let row: Inteiro = idx / colunas;
+                let col: Inteiro = idx - row * colunas;
+                mut vb: Inteiro = 0;
+                se fp16 == 1 {
+                    vb = __q_f16_f32(__byte(tmpVal + k * 2) + 256 * __byte(tmpVal + k * 2 + 1));
+                } senao {
+                    vb = __u32(tmpVal + k * 4);
+                }
+                let val: f64 = __q_f32_f64(vb);
+                __g_somar(yd, comp, row, val * __g_x(xbuf, col));
+                k = k + 1;
+            }
+            feito = feito + lote;
+        }
+    }
+    // Consumo completo, checksum e finalizacao compensada por linha.
+    se (__ld(st + 48) != payload) || (__adler_final(__ld(st + 40)) != checksum) {
+        retorne __g_sair(h, 0, base, memtot, -3);
+    }
+    mut rr: Inteiro = 0;
+    enquanto rr < linhas {
+        let sf: f64 = __de_bits(__ld(yd + rr * 8));
+        let cf: f64 = __de_bits(__ld(comp + rr * 8));
+        __st(yd + rr * 8, __bits(sf + cf));
+        rr = rr + 1;
+    }
+    se !__dados(y_path, y) { retorne __g_sair(h, 0, base, memtot, -2); }
+    retorne __g_sair(h, 0, base, memtot, linhas * 8);
+}
+
+fn __q_gemv_nativo(cart_path: Inteiro, x_path: Inteiro, linhas: Inteiro, colunas: Inteiro, y_path: Inteiro) -> Inteiro {
+    retorne __q_gemv(cart_path, x_path, linhas, colunas, y_path, 0);
+}
+
+fn __q_gemv_escalar(cart_path: Inteiro, x_path: Inteiro, linhas: Inteiro, colunas: Inteiro, y_path: Inteiro) -> Inteiro {
+    retorne __q_gemv(cart_path, x_path, linhas, colunas, y_path, 1);
+}
+
+// Baseline FP32 residente: carrega a matriz inteira em RAM e executa o mesmo
+// GEMV com acumulacao f64, para comparacao de RSS pico e tempo no Tipo B.
+fn __q_gemv_fp32(w_path: Inteiro, x_path: Inteiro, linhas: Inteiro, colunas: Inteiro, y_path: Inteiro) -> Inteiro {
+    se linhas <= 0 || colunas <= 0 { retorne -1; }
+    se linhas > 1073741824 / colunas { retorne -1; }
+    let n: Inteiro = linhas * colunas;
+    se n <= 0 || n > 1073741824 { retorne -1; }
+    let xbytes: Inteiro = colunas * 4;
+    let wbytes: Inteiro = n * 4;
+    let memtot: Inteiro = __g_alinhar(xbytes) + __g_alinhar(wbytes) + 64;
+    se memtot > 1610612736 { retorne -5; }
+    let hw: Inteiro = __arq_abrir(w_path, 0);
+    se hw == 0 { retorne -2; }
+    se __arq_tamanho(hw) != wbytes {
+        __arq_fechar(hw);
+        retorne -4;
+    }
+    let hx: Inteiro = __arq_abrir(x_path, 0);
+    se hx == 0 {
+        __arq_fechar(hw);
+        retorne -2;
+    }
+    se __arq_tamanho(hx) != xbytes {
+        __arq_fechar(hx);
+        __arq_fechar(hw);
+        retorne -4;
+    }
+    let base: Inteiro = __reservar(memtot);
+    se base <= 0 {
+        __arq_fechar(hx);
+        __arq_fechar(hw);
+        retorne -5;
+    }
+    let xbuf: Inteiro = base;
+    let wbuf: Inteiro = base + __g_alinhar(xbytes);
+    se __arq_ler(hx, xbuf, xbytes, 0) != xbytes {
+        __arq_fechar(hx);
+        __g_sair(hw, 0, base, memtot, -2);
+        retorne -2;
+    }
+    __arq_fechar(hx);
+    mut off: Inteiro = 0;
+    enquanto off < wbytes {
+        mut pedido: Inteiro = wbytes - off;
+        se pedido > 1048576 { pedido = 1048576; }
+        let got: Inteiro = __arq_ler(hw, wbuf + off, pedido, off);
+        se got != pedido {
+            __g_sair(hw, 0, base, memtot, -2);
+            retorne -2;
+        }
+        off = off + pedido;
+    }
+    __arq_fechar(hw);
+    let y: Inteiro = __novo(linhas * 8);
+    let yd: Inteiro = y + 8;
+    let cabeca: Inteiro = (colunas / 8) * 8;
+    mut r: Inteiro = 0;
+    enquanto r < linhas {
+        let wrow: Inteiro = wbuf + r * colunas * 4;
+        mut soma: f64 = 0.0;
+        se cabeca > 0 {
+            soma = __q_dot_fp32(xbuf, wrow, cabeca);
+        }
+        mut j: Inteiro = cabeca;
+        enquanto j < colunas {
+            soma = soma + __g_x(xbuf, j) * __g_x(wrow, j);
+            j = j + 1;
+        }
+        __st(yd + r * 8, __bits(soma));
+        r = r + 1;
+    }
+    se !__dados(y_path, y) {
+        __liberar(base, memtot);
+        retorne -2;
+    }
+    __liberar(base, memtot);
+    retorne linhas * 8;
+}

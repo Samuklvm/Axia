@@ -228,6 +228,9 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "sistema.quant_desempacotar" && args == "ss" { rt(e, m, "__q_desempacotar"); retorne "i"; }
     se nome == "sistema.quant_medir" && args == "ss" { rt(e, m, "__q_medir"); retorne "s"; }
     se nome == "sistema.quant_info" && args == "s" { rt(e, m, "__q_info"); retorne "s"; }
+    se nome == "sistema.quant_gemv" && args == "ssiis" { rt(e, m, "__q_gemv_nativo"); retorne "i"; }
+    se nome == "sistema.quant_gemv_escalar" && args == "ssiis" { rt(e, m, "__q_gemv_escalar"); retorne "i"; }
+    se nome == "sistema.gemv_fp32" && args == "ssiis" { rt(e, m, "__q_gemv_fp32"); retorne "i"; }
     se nome == "salvar_executavel" && args == "ss" { rt(e, m, "__executavel"); retorne "b"; }
     se nome == "sistema.contador_uj" && args == "s" { rt(e,m,"__contador_uj"); retorne "i"; }
     se nome == "sistema.pid" && args == "" { rt(e, m, "__pid"); retorne "i"; }
