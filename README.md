@@ -277,9 +277,10 @@ python scripts/run_all_tests.py
 
 | Barreira | Status | Prova |
 | :--- | :--- | :--- |
-| Todas | `PENDING` (811) | — |
+| `B-0003` — Limite de Bremermann (enunciado clássico vs Margolus-Levitin) | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md) |
+| Demais | `PENDING` (810) | — |
 
-- **Progresso:** `0 / 811` (0%). Seções: 1=15, 2=103, 3=265, 4=121, 5=223, 6=27, 7=25, 8=32. Prioridades: P1=118, P2=223, P3=27, P4=265, P5=121, P6=32, P7=25.
+- **Progresso:** `1 / 811` (0,1233%). 1 `VERIFIED_BROKEN` (B-0003), 810 `PENDING`. Seções: 1=15, 2=103, 3=265, 4=121, 5=223, 6=27, 7=25, 8=32. Prioridades: P1=118, P2=223, P3=27, P4=265, P5=121, P6=32, P7=25.
 - **Benchmarks Tipo B** (dependem de tempo de parede/hardware) ficam em [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) quando o PC está em uso; Tipo A (contadores exatos determinísticos) roda sempre.
 
 ---

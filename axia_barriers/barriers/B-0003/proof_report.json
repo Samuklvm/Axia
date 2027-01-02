@@ -1,0 +1,178 @@
+{
+ "schema": "axia.barriers.proof_report.v1",
+ "barrier_id": "B-0003",
+ "order": 3,
+ "source_line": 4,
+ "barrier_text": "Limite de Bremermann (enunciado clássico vs Margolus-Levitin)",
+ "ledger_sha256": "9f78af81d1c947bd3276a448ebe1c5ca2d32c4ef9824b27612fafad46ec2bc3f",
+ "auditor": "audit_barrier.py/2.0",
+ "started_at": "2027-01-02T01:55:46.045994+00:00",
+ "layers": {
+  "L1_formalization": {
+   "passed": true,
+   "artifact": "spec.md",
+   "sha256": "5d60e880346639d3531e3c8da55b9b4ae5399b347b826b3b580bee42a91471df",
+   "bytes": 9680,
+   "reasons": []
+  },
+  "L2_symbolic": {
+   "layer": "L2_symbolic",
+   "script": "verify_symbolic.py",
+   "script_sha256": "8c1b54bd6ea1329354f06e2f2c7c595a5d5d4ac75ac7e98fa17036b930c4b8a3",
+   "marker": "L2_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.0087,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L2_symbolic.out.txt",
+   "output_sha256": "6d65628d39abc2930ac2601a66e5840f197542ae086fa654c82d634b9317d470",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L2_symbolic.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 68472832,
+   "passed": true
+  },
+  "L3_numeric": {
+   "layer": "L3_numeric",
+   "script": "verify_numeric.py",
+   "script_sha256": "4b07c81f7dcf6a5a0872bf2d423aa265db07fdc758d8e4426fcfa97ab49a53a4",
+   "marker": "L3_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 0.7726,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L3_numeric.out.txt",
+   "output_sha256": "162516954d710a4ac9deaded834f0c4c74adc40da576929b282c73ab6212dff2",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L3_numeric.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 62083072,
+   "passed": true
+  },
+  "L4_adversarial": {
+   "layer": "L4_adversarial",
+   "script": "verify_adversarial.py",
+   "script_sha256": "1029f510b243b864849ff9e3d7ef92994b40215c12e6a59b65faee9c07a14cbd",
+   "marker": "L4_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 0.7794,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L4_adversarial.out.txt",
+   "output_sha256": "0505d5b7babc8a501d2f0006ec2c366c59123465a4a1c79c7ef4c7bddb8332bc",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L4_adversarial.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 61005824,
+   "passed": true
+  },
+  "L5_axia": {
+   "layer": "L5_axia",
+   "script": "verify_axia.py",
+   "script_sha256": "57b24fb8fa7232c6666e44d6821a0e6653069130f78f6cc77b0aabf3f7a00fc7",
+   "marker": "L5_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.5927,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L5_axia.out.txt",
+   "output_sha256": "8a900a2e2a1b7b221d4c86cebcbae13d4b5fe74b782d02d3cfc05a17209604cb",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L5_axia.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 75636736,
+   "axia_sources": {
+    "passed": true,
+    "source_count": 5,
+    "files": [
+     {
+      "path": "axia/testes/bremermann.ax",
+      "sha256": "658b8386a26e1807331c4ddba4c95e4fdd7a6aae4adb0434e5051e6970dddaa6",
+      "bytes": 2844
+     },
+     {
+      "path": "axia_barriers/barriers/B-0003/src/colisao.ax",
+      "sha256": "b4134e3f4ab1a1c175a01216d770d4751333b54fca7914ade22844c63dc200e2",
+      "bytes": 277
+     },
+     {
+      "path": "axia_barriers/barriers/B-0003/src/irreversivel.ax",
+      "sha256": "165994e40ea97e5d14d1ee577bf27e2a7a5dce50fd9be6c7c3a6a51b0be4ce11",
+      "bytes": 1080
+     },
+     {
+      "path": "axia_barriers/barriers/B-0003/src/mecanismo.ax",
+      "sha256": "8b3edfad3b323b559d1301be5a6bf7c8a6400819e1960a8de05a5bec73d32923",
+      "bytes": 1092
+     },
+     {
+      "path": "axia_barriers/barriers/B-0003/src/reversivel.ax",
+      "sha256": "99d46e3ec6dc81b4c4d4505d8e3e4d61972e4331564be2e7deee8beaf076aa00",
+      "bytes": 1763
+     }
+    ],
+    "reasons": []
+   },
+   "passed": true
+  },
+  "L6_benchmark": {
+   "layer": "L6_benchmark",
+   "script": "benchmark_axia.py",
+   "script_sha256": "4f44db1d5e47a3d27d21ce8320d3cb75b0d98878d58965bd7df4825f90b08d99",
+   "marker": "L6_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 1.9386,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L6_benchmark.out.txt",
+   "output_sha256": "a34932214c1972798740adf8bd133cadf3547e6f03ff2ed288350de207df6372",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L6_benchmark.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 77729792,
+   "passed": true
+  },
+  "L7_regression": {
+   "layer": "L7_regression",
+   "script": "verify_regression.py",
+   "script_sha256": "d487fad367df58128b5307f3986744ed650c96c54eb1315221b795d0d07d675a",
+   "marker": "L7_PASS",
+   "marker_found": true,
+   "exit_code": 0,
+   "status": "OK",
+   "elapsed_s": 9.4474,
+   "output_path": "axia_barriers/barriers/B-0003/raw_outputs/L7_regression.out.txt",
+   "output_sha256": "7523a6ae212697ac0a506220d6fbfef75024500751b35d60ada08e58d12afdf9",
+   "meta_path": "axia_barriers/barriers/B-0003/raw_outputs/L7_regression.meta.json",
+   "reasons": [],
+   "max_child_rss_bytes": 90013696,
+   "passed": true
+  }
+ },
+ "verdict": "VERIFIED_BROKEN (7/7 PASS)",
+ "classification": "VERIFIED_BROKEN",
+ "files": {
+  "manifest.json": "8ec52eb408400c0c1c0aa36e19e957bf6c30f0e1801484c62334d6c26ac82e67",
+  "spec.md": "5d60e880346639d3531e3c8da55b9b4ae5399b347b826b3b580bee42a91471df",
+  "verify_symbolic.py": "8c1b54bd6ea1329354f06e2f2c7c595a5d5d4ac75ac7e98fa17036b930c4b8a3",
+  "axia_barriers/barriers/B-0003/raw_outputs/L2_symbolic.out.txt": "6d65628d39abc2930ac2601a66e5840f197542ae086fa654c82d634b9317d470",
+  "verify_numeric.py": "4b07c81f7dcf6a5a0872bf2d423aa265db07fdc758d8e4426fcfa97ab49a53a4",
+  "axia_barriers/barriers/B-0003/raw_outputs/L3_numeric.out.txt": "162516954d710a4ac9deaded834f0c4c74adc40da576929b282c73ab6212dff2",
+  "verify_adversarial.py": "1029f510b243b864849ff9e3d7ef92994b40215c12e6a59b65faee9c07a14cbd",
+  "axia_barriers/barriers/B-0003/raw_outputs/L4_adversarial.out.txt": "0505d5b7babc8a501d2f0006ec2c366c59123465a4a1c79c7ef4c7bddb8332bc",
+  "verify_axia.py": "57b24fb8fa7232c6666e44d6821a0e6653069130f78f6cc77b0aabf3f7a00fc7",
+  "axia/testes/bremermann.ax": "658b8386a26e1807331c4ddba4c95e4fdd7a6aae4adb0434e5051e6970dddaa6",
+  "axia_barriers/barriers/B-0003/src/colisao.ax": "b4134e3f4ab1a1c175a01216d770d4751333b54fca7914ade22844c63dc200e2",
+  "axia_barriers/barriers/B-0003/src/irreversivel.ax": "165994e40ea97e5d14d1ee577bf27e2a7a5dce50fd9be6c7c3a6a51b0be4ce11",
+  "axia_barriers/barriers/B-0003/src/mecanismo.ax": "8b3edfad3b323b559d1301be5a6bf7c8a6400819e1960a8de05a5bec73d32923",
+  "axia_barriers/barriers/B-0003/src/reversivel.ax": "99d46e3ec6dc81b4c4d4505d8e3e4d61972e4331564be2e7deee8beaf076aa00",
+  "axia_barriers/barriers/B-0003/raw_outputs/L5_axia.out.txt": "8a900a2e2a1b7b221d4c86cebcbae13d4b5fe74b782d02d3cfc05a17209604cb",
+  "benchmark_axia.py": "4f44db1d5e47a3d27d21ce8320d3cb75b0d98878d58965bd7df4825f90b08d99",
+  "axia_barriers/barriers/B-0003/raw_outputs/L6_benchmark.out.txt": "a34932214c1972798740adf8bd133cadf3547e6f03ff2ed288350de207df6372",
+  "verify_regression.py": "d487fad367df58128b5307f3986744ed650c96c54eb1315221b795d0d07d675a",
+  "axia_barriers/barriers/B-0003/raw_outputs/L7_regression.out.txt": "7523a6ae212697ac0a506220d6fbfef75024500751b35d60ada08e58d12afdf9",
+  "axia_barriers/barriers/B-0003/raw_outputs/L2_symbolic.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0003/raw_outputs/L3_numeric.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0003/raw_outputs/L4_adversarial.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0003/raw_outputs/L5_axia.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0003/raw_outputs/L6_benchmark.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "axia_barriers/barriers/B-0003/raw_outputs/L7_regression.err.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "finished_at": "2027-01-02T01:56:01.641273+00:00",
+ "reasons": []
+}

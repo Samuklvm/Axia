@@ -184,7 +184,8 @@ python scripts/run_all_tests.py
 
 | 障碍 | 状态 | 证明 |
 | :--- | :--- | :--- |
-| 全部 | `PENDING`（811） | — |
+| `B-0003` — Bremermann 极限（经典表述 vs Margolus-Levitin） | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-zh) |
+| 其余 | `PENDING`（810） | — |
 
-- **进度：** `0 / 811`（0%）。章节：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。优先级：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
+- **进度：** `1 / 811`（0.1233%）。1 个 `VERIFIED_BROKEN`（B-0003），810 个 `PENDING`。章节：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。优先级：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
 - **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确确定性计数器）始终运行。

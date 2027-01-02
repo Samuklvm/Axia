@@ -1,0 +1,40 @@
+{
+ "label": "B-0003:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7726,
+ "started_at": "2027-01-02T01:55:47.064091+00:00",
+ "finished_at": "2027-01-02T01:55:47.836647+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62083072,
+ "min_system_available_bytes": 3992973312,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 22, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"R_B(1 kg) = c^2/h: direct vs inverse of h/c^2\", \"method_a\": \"135639248965213210125763609671412850949065186096769.591248593\", \"method_b\": \"135639248965213210125763609671412850949065186096769.591248593\", \"passed\": true, \"tol\": \"1e-35\"}, {\"hi\": \"1.356392489652132101257636096714128509491e+50\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval R_B(1 kg) [bits/s]\", \"lo\": \"1.356392489652132101257636096714128509491e+50\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"135639248965213210125763609671412850949065186096769.591248593\", \"tol\": \"1e-45\", \"width\": \"2.91038304567e-11\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"R_B(1 g): (m/1000)c^2/h vs R1/1000\", \"method_a\": \"135639248965213210125763609671412850949065186096.769591248593\", \"method_b\": \"135639248965213210125763609671412850949065186096.769591248593\", \"passed\": true, \"tol\": \"1e-35\"}, {\"delta\": \"1.05421979432e-81\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"R_B(electron): m_e c^2/h vs R1*m_e\", \"method_a\": \"123558996380741395679.212579118257599491306321289097731632075\", \"method_b\": \"123558996380741395679.212579118257599491306321289097731632075\", \"passed\": true, \"tol\": \"1e-35\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_bit(1 kg) = h/c^2 vs 1/R1\", \"method_a\": \"7.37249732381270789291853711949394829229242117923137911182384e-51\", \"method_b\": \"7.37249732381270789291853711949394829229242117923137911182384e-51\", \"passed\": true, \"tol\": \"1e-85\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"bits per joule = 1/h vs R1/c^2\", \"method_a\": \"1509190179642151841691564343006540.61140599303796987419458576\", \"method_b\": \"1509190179642151841691564343006540.61140599303796987419458576\", \"passed\": true, \"tol\": \"1e-35\"}, {\"delta\": \"5.71493695641e-101\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ratio 10^51/R1: direct vs exact rational\", \"method_a\": \"7.37249732381270789291853711949394829229242117923137911182384\", \"method_b\": \"7.37249732381270789291853711949394829229242117923137911182384\", \"passed\": true, \"tol\": \"1e-85\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Margolus-Levitin 4c^2/h: direct vs 4*R1\", \"method_a\": \"542556995860852840503054438685651403796260744387078.36499437\", \"method_b\": \"542556995860852840503054438685651403796260744387078.36499437\", \"passed\": true, \"tol\": \"1e-35\"}, {\"hi\": \"5.425569958608528405030544386856514037963e+50\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"interval R_ML(1 kg) [ops/s]\", \"lo\": \"5.425569958608528405030544386856514037963e+50\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"542556995860852840503054438685651403796260744387078.36499437\", \"tol\": \"1e-45\", \"width\": \"1.16415321827e-10\"}, {\"kind\": \"exact_scene_checks\", \"label\": \"14 exact numeric scene identities/inequalities (100 dps)\", \"passed\": true}, {\"axia_bits\": 4860497618172499798, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 c2\", \"passed\": true, \"relative_error\": \"4.4506002e-17\"}, {\"axia_bits\": 5356807149596556735, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 rate1\", \"passed\": true, \"relative_error\": \"1.3783354e-16\"}, {\"axia_bits\": 5311927892337581555, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 rate_g\", \"passed\": true, \"relative_error\": \"9.1179552e-17\"}, {\"axia_bits\": 4907457837229291385, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 rate_e\", \"passed\": true, \"relative_error\": \"1.8880687e-16\"}, {\"axia_bits\": 3856788998109702250, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 t_bit\", \"passed\": true, \"relative_error\": \"7.3590596e-17\"}, {\"axia_bits\": 5103310833452079263, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 bits_per_joule\", \"passed\": true, \"relative_error\": \"2.8108222e-17\"}, {\"axia_bits\": 5361310749223927231, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 rate_2kg\", \"passed\": true, \"relative_error\": \"1.3783354e-16\"}, {\"axia_bits\": 5369805687274470848, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 attempt\", \"passed\": true, \"relative_error\": \"6.7790513e-18\"}, {\"axia_bits\": 5368989338239419912, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 excess\", \"passed\": true, \"relative_error\": \"1.024179e-17\"}, {\"axia_bits\": 4619986712477466128, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ratio\", \"passed\": true, \"relative_error\": \"1.7309121e-16\"}, {\"axia_bits\": 5365814348851297727, \"kind\": \"axia_f64_vs_mpmath\", \"label\": \"Axia f64 ml\", \"passed\": true, \"relative_error\": \"1.3783354e-16\"}, {\"R_B_1g\": \"1.35639248965213210125763609671e+47\", \"R_B_1kg\": \"1.35639248965213210125763609671e+50\", \"R_B_electron\": \"123558996380741395679.212579118\", \"R_ML_1kg\": \"5.42556995860852840503054438686e+50\", \"bits_per_joule\": \"1.50919017964215184169156434301e+33\", \"kind\": \"values\", \"label\": \"headline values (100 dps rounded to 30 digits)\", \"passed\": true, \"ratio_1e51\": \"7.37249732381270789291853711949\", \"t_bit\": \"7.37249732381270789291853711949e-51\"}], \"suite\": \"B-0003:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "162516954d710a4ac9deaded834f0c4c74adc40da576929b282c73ab6212dff2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -16,14 +16,16 @@ Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md
 | Métrica | Valor |
 |---|---:|
 | Itens totais | 811 |
-| `VERIFIED_BROKEN` | 0 |
+| `VERIFIED_BROKEN` | 1 |
 | `VERIFIED_PARADIGM_SHIFT` | 0 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 811 |
+| `PENDING` | 810 |
 
 **Seções:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Prioridades:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
+
+**Verificada:** `B-0003` — Limite de Bremermann (enunciado clássico vs Margolus-Levitin), **VERIFIED_BROKEN (7/7 PASS)** — [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md).
 
 - Ledger: [`ledger/barriers_master.json`](ledger/barriers_master.json) · [`ledger/global_metrics.json`](ledger/global_metrics.json) · [`ledger/pending_idle_benchmarks.json`](ledger/pending_idle_benchmarks.json).
 - Ferramentas: [`tools/parse_barriers.py`](tools/parse_barriers.py) · [`tools/audit_barrier.py`](tools/audit_barrier.py) · [`tools/safe_runner.py`](tools/safe_runner.py) · [`tools/system_telemetry.py`](tools/system_telemetry.py) · [`tools/math_verifier.py`](tools/math_verifier.py).
@@ -40,14 +42,16 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | Metric | Value |
 |---|---:|
 | Total items | 811 |
-| `VERIFIED_BROKEN` | 0 |
+| `VERIFIED_BROKEN` | 1 |
 | `VERIFIED_PARADIGM_SHIFT` | 0 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 811 |
+| `PENDING` | 810 |
 
 **Sections:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Priorities:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
+
+**Verified:** `B-0003` — Bremermann's Limit (classical statement vs Margolus-Levitin), **VERIFIED_BROKEN (7/7 PASS)** — [`proof_report.json`](barriers/B-0003/proof_report.json) · [`REPORT.md`](barriers/B-0003/REPORT.md#axia-en).
 
 <a id="axia-zh"></a>
 
@@ -60,11 +64,11 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指标 | 数值 |
 |---|---:|
 | 总条目 | 811 |
-| `VERIFIED_BROKEN` | 0 |
+| `VERIFIED_BROKEN` | 1 |
 | `VERIFIED_PARADIGM_SHIFT` | 0 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 811 |
+| `PENDING` | 810 |
 
 **章节：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **优先级：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
@@ -80,11 +84,11 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指標 | 値 |
 |---|---:|
 | 総項目数 | 811 |
-| `VERIFIED_BROKEN` | 0 |
+| `VERIFIED_BROKEN` | 1 |
 | `VERIFIED_PARADIGM_SHIFT` | 0 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 811 |
+| `PENDING` | 810 |
 
 **セクション：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **優先度：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。

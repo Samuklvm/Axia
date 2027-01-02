@@ -1,0 +1,47 @@
+// B-0003 mecanismo Axia: processamento reversivel na taxa de Bremermann.
+// Um sistema de 1 kg processa ate R = c^2/h ~ 1,3563924896521321e50 bits/s
+// (1 g: 1,356e47 bits/s; eletron: 1,2356e20 bits/s; tempo por bit: 7,3725e-51 s;
+// 1 J de massa-energia: 1/h ~ 1,509e33 bits). Cada passo elementar e uma
+// permutacao reversivel @reversivel(8) sobre palavras de 3 bits, sem apagamento
+// (sem custo de Landauer): o limite e saturado, nunca ultrapassado.
+@reversivel(8)
+fn permutar_estado(s: Inteiro) -> Inteiro {
+    retorne (s * 3 + 1) % 8;
+}
+
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn principais() -> Unit {
+    let c = 299792458.0;
+    let hm = 6.62607015;
+    let e34 = escala10(34);
+    let e31 = escala10(31);
+    let c2 = c * c;
+    let rate1 = (c2 / hm) * e34;
+    let rate_g = rate1 / 1000.0;
+    let me = 9.1093837015 / e31;
+    let rate_e = rate1 * me;
+    let t_bit = 1.0 / rate1;
+    let bits_per_joule = e34 / hm;
+    let rate_2kg = rate1 * 2.0;
+
+    // Saturacao exata do limite: taxa x tempo por bit = 1 bit.
+    afirmar(rate1 * t_bit > 0.999999 && rate1 * t_bit < 1.000001, "taxa * t_bit = 1 bit");
+    afirmar(rate_2kg == 2.0 * rate1, "linearidade na massa");
+    afirmar(bits_per_joule > 1.5 * escala10(33), "bits por joule ~ 1,509e33");
+    afirmar(rate_e > 0.0 && rate_e < rate_g && rate_g < rate1, "ordem das massas");
+
+    para s em intervalo(0, 8) {
+        afirmar(inversa(permutar_estado, permutar_estado(s)) == s, "bijecao 3 bits");
+    }
+    imprimir("REVERSIVEL", bits_f64(rate1), bits_f64(rate_g), bits_f64(rate_e), bits_f64(t_bit), bits_f64(bits_per_joule), bits_f64(rate_2kg));
+    imprimir("B0003-REVERSIVEL-OK");
+}

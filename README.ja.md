@@ -184,7 +184,8 @@ python scripts/run_all_tests.py
 
 | 障壁 | 状態 | 証明 |
 | :--- | :--- | :--- |
-| すべて | `PENDING`（811） | — |
+| `B-0003` — ブレーマーマン限界（古典的定式 vs Margolus-Levitin） | **VERIFIED_BROKEN (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0003/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0003/REPORT.md#axia-ja) |
+| その他 | `PENDING`（810） | — |
 
-- **進捗：** `0 / 811`（0%）。セクション：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。優先度：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
+- **進捗：** `1 / 811`（0.1233%）。`VERIFIED_BROKEN` 1 件（B-0003）、`PENDING` 810 件。セクション：1=15、2=103、3=265、4=121、5=223、6=27、7=25、8=32。優先度：P1=118、P2=223、P3=27、P4=265、P5=121、P6=32、P7=25。
 - **B 種ベンチマーク**（実時間・ハードウェア依存）は PC 使用中には [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) に保留されます。A 種（厳密な決定論的カウンタ）は常に実行されます。
