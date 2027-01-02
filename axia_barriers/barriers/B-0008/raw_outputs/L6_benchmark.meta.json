@@ -1,0 +1,40 @@
+{
+ "label": "B-0008:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.852,
+ "started_at": "2027-01-02T00:00:00.483952+00:00",
+ "finished_at": "2027-01-02T00:00:03.335855+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78671872,
+ "min_system_available_bytes": 1232896000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"2 bits attempted in 1 qubit (chi=1 < 2) vs 2 bits in 2 orthogonal qubits (chi=2, 1 bit/qubit)\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits_chi_2q\": 4611686018427387904, \"axia_f64_bits_chi_orth\": 4607182418800017408, \"axia_f64_bits_chi_per_qubit\": 4607182418800017408, \"axia_f64_bits_chi_plus\": 4603587429735168030, \"axia_f64_rel_error_chi_2q\": \"0.0\", \"axia_f64_rel_error_chi_plus\": \"8.0339594e-17\", \"biased_prior_chi_bits\": \"0.468995593589281221253589330383\", \"binary_sha256\": \"10d9f2a1d3e3882cddd2a367ddaf43a189f8c3dc9ddaaecd1dc48299568facc2\", \"bits_per_qubit\": \"1.0\", \"classical_bits_transmitted\": \"2.0\", \"compiler_injectivity_proof\": true, \"holevo_chi_bits\": \"2.0\", \"messages\": 4, \"mixed_ensemble_chi_bits\": \"0.311278124459132863909695792039\", \"name\": \"4 codewords ortogonais em 2 qubits (chi=2 bits = 1 bit/qubit) + permutacao reversivel (@reversivel(4))\", \"non_orthogonal_scene\": {\"accessible_fraction_of_chi_percent\": \"66.423677919304372839\", \"accessible_info_bits\": \"0.39912396330714389915797295614\", \"helstrom_pe\": \"0.146446609406726237799577818948\", \"holevo_chi_bits\": \"0.60087603669285610084202704386\", \"states\": \"{|0>,|+>} uniform\"}, \"qubits_used\": \"2\", \"saturates_bound\": true, \"valid\": true}, \"axia_sha256\": \"10d9f2a1d3e3882cddd2a367ddaf43a189f8c3dc9ddaaecd1dc48299568facc2\", \"base_sha256\": \"16fa4f8453f6dd2f429d10d5fe3a621903af42d3837495ab11c5791eccb063f4\", \"baseline\": {\"accessible_bits_upper_bound\": \"1.0\", \"axia_f64_bits_attempted\": 4611686018427387904, \"axia_f64_bits_chi\": 4607182418800017408, \"axia_f64_bits_excess\": 4607182418800017408, \"axia_f64_rel_error_attempted\": \"0.0\", \"binary_sha256\": \"16fa4f8453f6dd2f429d10d5fe3a621903af42d3837495ab11c5791eccb063f4\", \"classical_bits_attempted\": \"2.0\", \"excess_over_holevo_bits\": \"1.0\", \"excess_percent\": \"100.0\", \"holevo_chi_bits\": \"1.0\", \"messages_attempted\": 4, \"name\": \"4 estados equatoriais uniformes em 1 qubit (2 bits tentados)\", \"reliable_extraction_possible\": false, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"holevo_test_sha256\": \"945eb2e354ff4fd5d0033dafb9e0d2b643c8ba07762765fb50a8d37632eb9940\", \"scenario\": \"1 qubit carrying 4 equatorial states (2 classical bits attempted) vs 2 qubits carrying 4 orthogonal codewords (2 classical bits at 1 bit/qubit); secondary scenes {|0>,|+>}, mixed ensemble and biased prior\"}}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Holevo excess: 2 - 1 = 1 bit exact\", \"method_a\": \"1.0\", \"method_b\": \"1.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"kind\": \"determinism\", \"label\": \"each Axia program produced identical output across 3 runs\", \"passed\": true}], \"suite\": \"B-0008:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6b7f9a26cbf8fdbcb76a4aeaff7304b2846f972382fe1baca73b309d07e675e9",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
