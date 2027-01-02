@@ -446,7 +446,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         fresh_path = tmp_root / "fresh-evidence.json"
         if audit.check("milestone.verify_script", verify.is_file(), str(verify)):
             safe_runner = repo / "axia_barriers" / "tools" / "safe_runner.py"
-            cmd = [sys.executable, "-B", str(safe_runner), "--cwd", str(repo), "--timeout", "900", "--heavy", "--label", f"audit-{milestone}", "--", sys.executable, "-B", str(verify), "--repo", str(repo), "--axia", str(stage2), "--out", str(fresh_path)]
+            cmd = [sys.executable, "-B", str(safe_runner), "--cwd", str(repo), "--timeout", "900", "--label", f"audit-{milestone}", "--", sys.executable, "-B", str(verify), "--repo", str(repo), "--axia", str(stage2), "--out", str(fresh_path)]
             rc, out, err = run(cmd, repo, 960.0)
             ok = rc == 0 and fresh_path.is_file()
             audit.require("milestone.verify_run", ok, f"rc={rc} {(out+err).strip()[-400:]}")
