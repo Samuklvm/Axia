@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0634_ill_conditioned.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_hqh7ms25\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_j_tl0j4z\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0663,
- "started_at": "2027-01-02T03:31:19.444695+00:00",
- "finished_at": "2027-01-02T03:31:19.511037+00:00",
+ "elapsed_s": 0.0641,
+ "started_at": "2027-01-02T05:49:37.636052+00:00",
+ "finished_at": "2027-01-02T05:49:37.700195+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0634\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0634\\raw_outputs\\axia_l6\\build.err.txt",
  "max_child_rss_bytes": 2240512,
- "min_system_available_bytes": 5624971264,
+ "min_system_available_bytes": 4218380288,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

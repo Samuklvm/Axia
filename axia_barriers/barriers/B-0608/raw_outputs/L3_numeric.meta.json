@@ -1,0 +1,40 @@
+{
+ "label": "B-0608:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0608\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0608",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7596,
+ "started_at": "2027-01-02T05:32:38.532979+00:00",
+ "finished_at": "2027-01-02T05:32:39.292571+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0608\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0608\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62406656,
+ "min_system_available_bytes": 3835412480,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 7, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"25600000.0\", \"kind\": \"dual_output\", \"label\": \"param_tied = vocab * dim (mpmath vs Fraction)\", \"mpmath\": \"25600000.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"102400000.0\", \"kind\": \"dual_output\", \"label\": \"param_axia = vocab * dim * fator (mpmath vs Fraction)\", \"mpmath\": \"102400000.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"1.0\", \"kind\": \"dual_output\", \"label\": \"capacidade_base = vocab * dim / (vocab * dim) (mpmath vs Fraction)\", \"mpmath\": \"1.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"4.0\", \"kind\": \"dual_output\", \"label\": \"capacidade_relativa = fator (mpmath vs Fraction)\", \"mpmath\": \"4.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"4.0\", \"kind\": \"dual_output\", \"label\": \"ganho = (vocab * dim * fator) / (vocab * dim) (mpmath vs Fraction)\", \"mpmath\": \"4.0\", \"passed\": true}, {\"hi\": \"25600000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"param_tied em intervalo\", \"lo\": \"25600000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"25600000.0\", \"tol\": \"1e-25\", \"width\": \"0.0\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"capacidade_base\": \"1.0\", \"capacidade_relativa\": \"4.0\", \"ganho\": \"4.0\", \"param_axia\": \"102400000.0\", \"param_tied\": \"25600000.0\"}}], \"suite\": \"B-0608:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d1db887105d03f19ebc8a46b1df25d570f0da4ac41ff0e913438ea6456583799",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

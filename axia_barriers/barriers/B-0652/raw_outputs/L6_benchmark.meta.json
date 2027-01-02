@@ -1,0 +1,40 @@
+{
+ "label": "B-0652:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0652\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0652",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.102,
+ "started_at": "2027-01-02T05:59:05.461580+00:00",
+ "finished_at": "2027-01-02T05:59:06.563598+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0652\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0652\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 72441856,
+ "min_system_available_bytes": 4221489152,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"conf=0.95, acc=0.7: ECE 0.25; Axia conf=0.72 -> ECE 0.02 (ganho 12.5x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"0c5b763fd3563356d1cf19b387f41be6f5c7ad82adbae448cff9a4128cfcfb1f\", \"ece_axia\": \"0.02\", \"f64_bits\": {\"ece_axia\": 4581421828931458176, \"ece_base\": 4598175219545276416, \"excesso_confianca\": 4598175219545276416, \"ganho\": 4623226492472524794}, \"f64_rel_errors\": {\"ece_axia\": \"8.6736174e-16\", \"ece_base\": \"0.0\", \"excesso_confianca\": \"0.0\", \"ganho\": \"8.5265128e-16\"}, \"ganho\": \"12.5\", \"mecanismo\": \"calibracao Axia\", \"valido\": true}, \"axia_values\": {\"ece_axia\": \"0.0200000000000000177635683940025\", \"ece_base\": \"0.25\", \"excesso_confianca\": \"0.25\", \"ganho\": \"12.4999999999999893418589635985\"}, \"baseline\": {\"ece\": \"0.25\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ece_axia\": \"0.02000000000000000041633363423443370265886\", \"ece_base\": \"0.25\", \"excesso_confianca\": \"0.25\", \"ganho\": \"12.5\"}, \"scenario\": \"conf=0.95, acc=0.7: ECE 0.25; Axia conf=0.72 -> ECE 0.02 (ganho 12.5x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0652:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "27dc3551354d3153f28da4139e3aa4969bbf6f3dc9fdc0efd90363b8882c99ec",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

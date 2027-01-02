@@ -1,20 +1,20 @@
 {
  "schema": "axia.barriers.filtered_metrics.v1",
- "updated_at": "2027-01-02T05:29:02.199859+00:00",
+ "updated_at": "2027-01-02T06:17:52.392764+00:00",
  "source": "Barreiras_Axia_Filtradas.txt",
  "source_sha256": "40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254",
  "total": 811,
  "counts": {
   "total": 811,
-  "PENDING": 597,
+  "PENDING": 517,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 163,
-  "VERIFIED_PARADIGM_SHIFT": 51,
+  "VERIFIED_BROKEN": 240,
+  "VERIFIED_PARADIGM_SHIFT": 54,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
- "verified_total": 214,
- "percent_verified": 26.387176,
+ "verified_total": 294,
+ "percent_verified": 36.251541,
  "by_section": {
   "S01": {
    "title": "Limites Empíricos, Cotas Imprecisas e Fundamentos de Computação",
@@ -46,9 +46,9 @@
    "title": "IA, LLMs, Memória Absoluta, Quantização, Otimização e Raciocínio",
    "priority": "P2",
    "total": 223,
-   "VERIFIED_BROKEN": 84,
-   "VERIFIED_PARADIGM_SHIFT": 12,
-   "PENDING": 127
+   "VERIFIED_BROKEN": 161,
+   "VERIFIED_PARADIGM_SHIFT": 15,
+   "PENDING": 47
   },
   "S06": {
    "title": "Compressão Prática, Indexação Comprimida, Códigos e Sinais",
@@ -79,9 +79,9 @@
   "P2": {
    "title": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "total": 223,
-   "VERIFIED_BROKEN": 84,
-   "VERIFIED_PARADIGM_SHIFT": 12,
-   "PENDING": 127
+   "VERIFIED_BROKEN": 161,
+   "VERIFIED_PARADIGM_SHIFT": 15,
+   "PENDING": 47
   },
   "P3": {
    "title": "Compressão Prática, Indexação Comprimida e Sinais",

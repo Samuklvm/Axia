@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0678_prompt_injection.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_4zdhhis2\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_sxv6p737\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0634,
- "started_at": "2027-01-02T03:39:17.014469+00:00",
- "finished_at": "2027-01-02T03:39:17.077908+00:00",
+ "elapsed_s": 0.0677,
+ "started_at": "2027-01-02T06:15:34.572854+00:00",
+ "finished_at": "2027-01-02T06:15:34.640528+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0678\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0678\\raw_outputs\\axia_l5\\build.err.txt",
  "max_child_rss_bytes": 2347008,
- "min_system_available_bytes": 5732450304,
+ "min_system_available_bytes": 4125593600,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

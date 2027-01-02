@@ -1,0 +1,40 @@
+{
+ "label": "B-0645:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0645\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0645",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0953,
+ "started_at": "2027-01-02T05:56:37.041662+00:00",
+ "finished_at": "2027-01-02T05:56:38.136990+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0645\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0645\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74756096,
+ "min_system_available_bytes": 4092747776,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"d=4096, rank=64: cobertura 0.0156; Axia rank=256 -> 0.0625 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"325fcbc9b8711cd24e4ecc47ffc486c9253c018ca02407cb9d4ee2c8bdc57849\", \"cobertura_axia\": \"0.0625\", \"f64_bits\": {\"cobertura_axia\": 4589168020290535424, \"cobertura_base\": 4580160821035794432, \"ganho\": 4616189618054758400, \"razao_posto\": 4616189618054758400}, \"f64_rel_errors\": {\"cobertura_axia\": \"0.0\", \"cobertura_base\": \"0.0\", \"ganho\": \"0.0\", \"razao_posto\": \"0.0\"}, \"ganho\": \"4\", \"mecanismo\": \"posto 256 no otimizador\", \"valido\": true}, \"axia_values\": {\"cobertura_axia\": \"0.0625\", \"cobertura_base\": \"0.015625\", \"ganho\": \"4.0\", \"razao_posto\": \"4.0\"}, \"baseline\": {\"cobertura\": \"0.015625\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"cobertura_axia\": \"0.0625\", \"cobertura_base\": \"0.015625\", \"ganho\": \"4.0\", \"razao_posto\": \"4.0\"}, \"scenario\": \"d=4096, rank=64: cobertura 0.0156; Axia rank=256 -> 0.0625 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0645:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8869e0bdff0e8f33c5c3daac570207b9b1f163e2fc1ce609c9459b0d363236ac",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

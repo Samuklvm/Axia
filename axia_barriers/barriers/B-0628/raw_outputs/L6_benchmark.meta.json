@@ -1,0 +1,40 @@
+{
+ "label": "B-0628:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0628\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0628",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1784,
+ "started_at": "2027-01-02T05:44:48.123781+00:00",
+ "finished_at": "2027-01-02T05:44:49.302187+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0628\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0628\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75718656,
+ "min_system_available_bytes": 4133842944,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"dead=40%: ativa 0.6; Axia reducao 4 -> ativa 0.9 (ganho 1.5x)\", \"passed\": true, \"table\": {\"axia\": {\"ativa_axia\": \"0.9\", \"binary_sha256\": \"c445309974c1f371cc58c366028b8b2a5492c220e5dd8d47d6901bae82a4007a\", \"f64_bits\": {\"ativa_axia\": 4606281698874543309, \"ativa_base\": 4603579539098121011, \"ganho\": 4609434218613702656, \"morta_axia\": 4591870180066957722, \"morta_base\": 4600877379321698714}, \"f64_rel_errors\": {\"ativa_axia\": \"0.0\", \"ativa_base\": \"0.0\", \"ganho\": \"0.0\", \"morta_axia\": \"0.0\", \"morta_base\": \"0.0\"}, \"ganho\": \"1.5\", \"mecanismo\": \"init/leaky reduz ReLU mortas\", \"valido\": true}, \"axia_values\": {\"ativa_axia\": \"0.900000000000000022204460492503\", \"ativa_base\": \"0.599999999999999977795539507497\", \"ganho\": \"1.5\", \"morta_axia\": \"0.100000000000000005551115123126\", \"morta_base\": \"0.400000000000000022204460492503\"}, \"baseline\": {\"ativa\": \"0.6\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ativa_axia\": \"0.9000000000000000222044604925031308084726\", \"ativa_base\": \"0.5999999999999999777955395074968691915274\", \"ganho\": \"1.5\", \"morta_axia\": \"0.1000000000000000055511151231257827021182\", \"morta_base\": \"0.4000000000000000222044604925031308084726\"}, \"scenario\": \"dead=40%: ativa 0.6; Axia reducao 4 -> ativa 0.9 (ganho 1.5x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0628:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cbb1bf453311a2a24a730eefcaa40bbf1839ac03c6da59470ad646c4c7523419",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

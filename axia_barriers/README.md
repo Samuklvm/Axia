@@ -16,13 +16,13 @@ Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md
 | Métrica | Valor |
 |---|---:|
 | Itens totais | 811 |
-| `VERIFIED_BROKEN` | 163 |
-| `VERIFIED_PARADIGM_SHIFT` | 51 |
+| `VERIFIED_BROKEN` | 240 |
+| `VERIFIED_PARADIGM_SHIFT` | 54 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 597 |
+| `PENDING` | 517 |
 
-**Progresso:** `214 / 811` (26.3872%).
+**Progresso:** `294 / 811` (36.2515%).
 **Seções:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Prioridades:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
@@ -242,6 +242,86 @@ Regras oficiais: [`DIRECTIVES.md`](DIRECTIVES.md). Regras do agente: [`AGENTS.md
 | `B-0598` — Viés de Calibração de Dados em Quantização Pós-Treino (PTQ Overfitting) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0598/proof_report.json) · [`REPORT.md`](barriers/B-0598/REPORT.md) |
 | `B-0599` — Divergência de Treino em QAT Sub-4-Bit (Gradient Oscillation) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0599/proof_report.json) · [`REPORT.md`](barriers/B-0599/REPORT.md) |
 | `B-0600` — Sombreamento de Outliers em Microscaling (MXFP4 / MXFP6 Block Shadowing) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0600/proof_report.json) · [`REPORT.md`](barriers/B-0600/REPORT.md) |
+| `B-0601` — Barreira de Escala de Codebook em Quantização Vetorial Sub-1-Bit | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0601/proof_report.json) · [`REPORT.md`](barriers/B-0601/REPORT.md) |
+| `B-0602` — Teto de Quantização de Reticulados (E8 / Leech — QuIP# / QTIP Floor) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0602/proof_report.json) · [`REPORT.md`](barriers/B-0602/REPORT.md) |
+| `B-0603` — Fragilidade de Embeddings e LM-Head sob Quantização Extrema | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0603/proof_report.json) · [`REPORT.md`](barriers/B-0603/REPORT.md) |
+| `B-0604` — Piso de Aproximação em Redes Sem Multiplicação (AdderNet / ShiftAddNet) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0604/proof_report.json) · [`REPORT.md`](barriers/B-0604/REPORT.md) |
+| `B-0605` — Perda de Precisão em Pesos Comprimidos por Matrizes Estruturadas (Monarch / Butterfly / Kronecker) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0605/proof_report.json) · [`REPORT.md`](barriers/B-0605/REPORT.md) |
+| `B-0606` — Perda de Cauda Espectral em Fatoração SVD / Nyström e Espectro de Posto Cheio em MLPs | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0606/proof_report.json) · [`REPORT.md`](barriers/B-0606/REPORT.md) |
+| `B-0607` — Incompressibilidade de Mantissas de Pesos Treinados (Piso Entrópico de Zip de Pesos) | VERIFIED_PARADIGM_SHIFT | [`proof_report.json`](barriers/B-0607/proof_report.json) · [`REPORT.md`](barriers/B-0607/REPORT.md) |
+| `B-0608` — Teto de Capacidade em Compartilhamento de Pesos (Weight Tying) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0608/proof_report.json) · [`REPORT.md`](barriers/B-0608/REPORT.md) |
+| `B-0609` — Limite de Esparsidade de Poda (Lottery Ticket / Layer Collapse / Depth e Width Pruning / Recuperação Pós-Poda) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0609/proof_report.json) · [`REPORT.md`](barriers/B-0609/REPORT.md) |
+| `B-0610` — Sobrecarga de Índices CSR/CSC em Esparsidade Não-Estruturada e Restrição 2:4 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0610/proof_report.json) · [`REPORT.md`](barriers/B-0610/REPORT.md) |
+| `B-0611` — Gargalo de Posto em LoRA | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0611/proof_report.json) · [`REPORT.md`](barriers/B-0611/REPORT.md) |
+| `B-0612` — Colapso de Roteamento e Load Imbalance em Mixture-of-Experts (MoE) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0612/proof_report.json) · [`REPORT.md`](barriers/B-0612/REPORT.md) |
+| `B-0613` — Instabilidade de Router Flip em MoE Quantizado | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0613/proof_report.json) · [`REPORT.md`](barriers/B-0613/REPORT.md) |
+| `B-0614` — Custo de Comunicação All-to-All em MoE Esparso | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0614/proof_report.json) · [`REPORT.md`](barriers/B-0614/REPORT.md) |
+| `B-0615` — Descarte de Tokens em MoE (Token Dropping / Capacity Factor) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0615/proof_report.json) · [`REPORT.md`](barriers/B-0615/REPORT.md) |
+| `B-0616` — Arrependimento de Roteamento Top-1 / Top-2 em MoE Esparso | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0616/proof_report.json) · [`REPORT.md`](barriers/B-0616/REPORT.md) |
+| `B-0617` — Parede de Memória de Parâmetros Totais vs Ativos em MoE | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0617/proof_report.json) · [`REPORT.md`](barriers/B-0617/REPORT.md) |
+| `B-0618` — Interferência Pós-Fusão em Especialistas MoE e Falha OOD em Roteadores | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0618/proof_report.json) · [`REPORT.md`](barriers/B-0618/REPORT.md) |
+| `B-0619` — Desvanecimento e Explosão de Gradiente e Platôs Estéreis | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0619/proof_report.json) · [`REPORT.md`](barriers/B-0619/REPORT.md) |
+| `B-0620` — Colapso de Posto (Rank Collapse) e Colapso de Representação (Dimensional Collapse) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0620/proof_report.json) · [`REPORT.md`](barriers/B-0620/REPORT.md) |
+| `B-0621` — Degeneração de Representação (Anisotropia / Cone Effect em Embeddings) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0621/proof_report.json) · [`REPORT.md`](barriers/B-0621/REPORT.md) |
+| `B-0622` — Quebra de Isometria Dinâmica em Redes Profundas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0622/proof_report.json) · [`REPORT.md`](barriers/B-0622/REPORT.md) |
+| `B-0623` — Deriva de Estatísticas de Batch Normalization e Saturação de LayerNorm | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0623/proof_report.json) · [`REPORT.md`](barriers/B-0623/REPORT.md) |
+| `B-0624` — Crescimento de Variância Pre-LN e Instabilidade de Gradiente Post-LN | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0624/proof_report.json) · [`REPORT.md`](barriers/B-0624/REPORT.md) |
+| `B-0625` — Viés Espectral (Frequency Principle) e Regime Lazy / Barreira NTK | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0625/proof_report.json) · [`REPORT.md`](barriers/B-0625/REPORT.md) |
+| `B-0626` — Colapso de Propagação de Sinal na Inicialização | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0626/proof_report.json) · [`REPORT.md`](barriers/B-0626/REPORT.md) |
+| `B-0627` — Fenômeno Slingshot e Mecanismo de Catapulta | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0627/proof_report.json) · [`REPORT.md`](barriers/B-0627/REPORT.md) |
+| `B-0628` — Viés de Simplicidade Extrema e Fenômeno de Dying ReLU | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0628/proof_report.json) · [`REPORT.md`](barriers/B-0628/REPORT.md) |
+| `B-0629` — Fome de Gradiente (Gradient Starvation), Co-Adaptação e Shattered Gradients | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0629/proof_report.json) · [`REPORT.md`](barriers/B-0629/REPORT.md) |
+| `B-0630` — Instabilidade de Treinamento em Escala (Loss Spikes / Z-Loss) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0630/proof_report.json) · [`REPORT.md`](barriers/B-0630/REPORT.md) |
+| `B-0631` — Limite de Estabilidade de Taxa de Aprendizado (Edge of Stability) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0631/proof_report.json) · [`REPORT.md`](barriers/B-0631/REPORT.md) |
+| `B-0632` — Estagnação de Gradiente em BFloat16 e Erro de Arredondamento FP4/FP8/INT4 | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0632/proof_report.json) · [`REPORT.md`](barriers/B-0632/REPORT.md) |
+| `B-0633` — Overflow/Underflow de LogSumExp em Softmax Finito | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0633/proof_report.json) · [`REPORT.md`](barriers/B-0633/REPORT.md) |
+| `B-0634` — Paisagem Não-Convexa, Mínimos Locais, Pontos de Sela e Mal-Condicionamento da Hessiana | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0634/proof_report.json) · [`REPORT.md`](barriers/B-0634/REPORT.md) |
+| `B-0635` — Parede O(P^2)/O(P^3) de Otimização de Segunda Ordem e Instabilidade K-FAC / Shampoo | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0635/proof_report.json) · [`REPORT.md`](barriers/B-0635/REPORT.md) |
+| `B-0636` — Escalamento Dimensional O(d) em Otimização Zeroth-Order | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0636/proof_report.json) · [`REPORT.md`](barriers/B-0636/REPORT.md) |
+| `B-0637` — Explosão Combinatória de Busca de Hiperparâmetros | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0637/proof_report.json) · [`REPORT.md`](barriers/B-0637/REPORT.md) |
+| `B-0638` — Lacuna de Otimização SGD vs Adam sob Ruído de Cauda Pesada | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0638/proof_report.json) · [`REPORT.md`](barriers/B-0638/REPORT.md) |
+| `B-0639` — Limite de Paralelização de Batch Grande (Critical Batch Size) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0639/proof_report.json) · [`REPORT.md`](barriers/B-0639/REPORT.md) |
+| `B-0640` — Stale Gradients em Treino Distribuído Assíncrono | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0640/proof_report.json) · [`REPORT.md`](barriers/B-0640/REPORT.md) |
+| `B-0641` — Barreira de Sincronização de Pipeline Parallelism (Pipeline Bubble) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0641/proof_report.json) · [`REPORT.md`](barriers/B-0641/REPORT.md) |
+| `B-0642` — Activation Checkpointing Compute-Memory Tradeoff | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0642/proof_report.json) · [`REPORT.md`](barriers/B-0642/REPORT.md) |
+| `B-0643` — Gargalo de Comunicação em ZeRO / FSDP e All-Reduce em Tensor Parallelism | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0643/proof_report.json) · [`REPORT.md`](barriers/B-0643/REPORT.md) |
+| `B-0644` — Bolha de Memória de Estados do Otimizador (AdamW 12–16 B/Parâmetro) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0644/proof_report.json) · [`REPORT.md`](barriers/B-0644/REPORT.md) |
+| `B-0645` — Piso de Ruído em Otimizadores de Baixo Posto (GaLore / Adafactor) e Variância QSGD | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0645/proof_report.json) · [`REPORT.md`](barriers/B-0645/REPORT.md) |
+| `B-0646` — Client Drift em Aprendizado Federado Heterogêneo | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0646/proof_report.json) · [`REPORT.md`](barriers/B-0646/REPORT.md) |
+| `B-0647` — Barreira de Decodificação Autoregressiva (Memory-Bandwidth Bound Generation) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0647/proof_report.json) · [`REPORT.md`](barriers/B-0647/REPORT.md) |
+| `B-0648` — Limite de Aceitação em Decodificação Especulativa | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0648/proof_report.json) · [`REPORT.md`](barriers/B-0648/REPORT.md) |
+| `B-0649` — Viés de Exposição e Autoregressive Drift | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0649/proof_report.json) · [`REPORT.md`](barriers/B-0649/REPORT.md) |
+| `B-0650` — Viés de Degeneração em Amostragem (Top-p Repetition vs Incoherence) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0650/proof_report.json) · [`REPORT.md`](barriers/B-0650/REPORT.md) |
+| `B-0651` — Problema da Inversão de Probabilidade em LLMs (Likelihood Trap) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0651/proof_report.json) · [`REPORT.md`](barriers/B-0651/REPORT.md) |
+| `B-0652` — Overconfidence / Miscalibration em Redes Profundas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0652/proof_report.json) · [`REPORT.md`](barriers/B-0652/REPORT.md) |
+| `B-0653` — Problema da Multimodalidade em Geração Paralela Não-Autoregressiva | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0653/proof_report.json) · [`REPORT.md`](barriers/B-0653/REPORT.md) |
+| `B-0654` — Barreira de Coerência em Modelos de Linguagem por Difusão Discreta | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0654/proof_report.json) · [`REPORT.md`](barriers/B-0654/REPORT.md) |
+| `B-0655` — Saturação de Destilação de Conhecimento (Capacity Gap / Perda de Emergência / Estilo vs Raciocínio) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0655/proof_report.json) · [`REPORT.md`](barriers/B-0655/REPORT.md) |
+| `B-0656` — Assimetria Forward KL vs Reverse KL em Destilação | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0656/proof_report.json) · [`REPORT.md`](barriers/B-0656/REPORT.md) |
+| `B-0657` — Glitches de Tokenização BPE e Imposto de Tokenização em Idiomas de Baixo Recurso | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0657/proof_report.json) · [`REPORT.md`](barriers/B-0657/REPORT.md) |
+| `B-0658` — Maldição da Reversão (Reversal Curse) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0658/proof_report.json) · [`REPORT.md`](barriers/B-0658/REPORT.md) |
+| `B-0659` — Aprendizado de Atalhos (Shortcut Learning / Efeito Clever Hans) e Subespecificação | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0659/proof_report.json) · [`REPORT.md`](barriers/B-0659/REPORT.md) |
+| `B-0660` — Desvio de Distribuição / Covariável / Conceitual | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0660/proof_report.json) · [`REPORT.md`](barriers/B-0660/REPORT.md) |
+| `B-0661` — Limite de Generalização Composicional (SCAN) e Sistemática (CFQ) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0661/proof_report.json) · [`REPORT.md`](barriers/B-0661/REPORT.md) |
+| `B-0662` — Lacuna de Generalização Fluida e Abstração (ARC-AGI) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0662/proof_report.json) · [`REPORT.md`](barriers/B-0662/REPORT.md) |
+| `B-0663` — Fragilidade Simbólica sob Perturbações Irrelevantes (GSM-Symbolic) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0663/proof_report.json) · [`REPORT.md`](barriers/B-0663/REPORT.md) |
+| `B-0664` — Falha de Extrapolação em Aritmética de N Dígitos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0664/proof_report.json) · [`REPORT.md`](barriers/B-0664/REPORT.md) |
+| `B-0665` — Barreira de Planejamento Clássico em LLMs (PlanBench) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0665/proof_report.json) · [`REPORT.md`](barriers/B-0665/REPORT.md) |
+| `B-0666` — Falha de Invariância Lógica e Belief Bias em LLMs | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0666/proof_report.json) · [`REPORT.md`](barriers/B-0666/REPORT.md) |
+| `B-0667` — Lacuna de Autoformalização (Informal vs Provadores Formais) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0667/proof_report.json) · [`REPORT.md`](barriers/B-0667/REPORT.md) |
+| `B-0668` — Lacuna Gerador-Verificador e Limite de Autocorreção Intrínseca | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0668/proof_report.json) · [`REPORT.md`](barriers/B-0668/REPORT.md) |
+| `B-0669` — Chain-of-Thought Infiel e Overthinking em Modelos de Raciocínio | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0669/proof_report.json) · [`REPORT.md`](barriers/B-0669/REPORT.md) |
+| `B-0670` — Quebra de Coerência em Cadeias Longas de Planejamento (Error Snowballing) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0670/proof_report.json) · [`REPORT.md`](barriers/B-0670/REPORT.md) |
+| `B-0671` — Ciclos de Auto-Depuração Agêntica (Doom Loops) e Fixation | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0671/proof_report.json) · [`REPORT.md`](barriers/B-0671/REPORT.md) |
+| `B-0672` — Falha de Gerenciamento de Estado em Long-Horizon Tool Use | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0672/proof_report.json) · [`REPORT.md`](barriers/B-0672/REPORT.md) |
+| `B-0673` — Alucinação de Esquemas em Tool Use e Slopsquatting | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0673/proof_report.json) · [`REPORT.md`](barriers/B-0673/REPORT.md) |
+| `B-0674` — Distração em Seleção de Ferramentas com Grandes Catálogos | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0674/proof_report.json) · [`REPORT.md`](barriers/B-0674/REPORT.md) |
+| `B-0675` — Decaimento por Densidade de Instruções Simultâneas | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0675/proof_report.json) · [`REPORT.md`](barriers/B-0675/REPORT.md) |
+| `B-0676` — Amplificação Composta de Erros em Sistemas Multiagente (p^n) | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0676/proof_report.json) · [`REPORT.md`](barriers/B-0676/REPORT.md) |
+| `B-0677` — Deriva de Grounding em Interfaces Gráficas (GUI Grounding Drift) e Latência Computer-Use | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0677/proof_report.json) · [`REPORT.md`](barriers/B-0677/REPORT.md) |
+| `B-0678` — Injeção Direta e Indireta de Prompt e Conflito System vs User | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0678/proof_report.json) · [`REPORT.md`](barriers/B-0678/REPORT.md) |
+| `B-0679` — Sufixos Adversariais Universais e Transferência de Jailbreak | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0679/proof_report.json) · [`REPORT.md`](barriers/B-0679/REPORT.md) |
+| `B-0680` — Exemplos Esponja (Sponge Examples) e Envenenamento de Dados / LoRA | VERIFIED_BROKEN | [`proof_report.json`](barriers/B-0680/proof_report.json) · [`REPORT.md`](barriers/B-0680/REPORT.md) |
 
 - Ledger: [`ledger/barriers_master.json`](ledger/barriers_master.json) · [`ledger/global_metrics.json`](ledger/global_metrics.json) · [`ledger/pending_idle_benchmarks.json`](ledger/pending_idle_benchmarks.json).
 - Ferramentas: [`tools/parse_barriers.py`](tools/parse_barriers.py) · [`tools/audit_barrier.py`](tools/audit_barrier.py) · [`tools/safe_runner.py`](tools/safe_runner.py) · [`tools/system_telemetry.py`](tools/system_telemetry.py) · [`tools/math_verifier.py`](tools/math_verifier.py).
@@ -258,13 +338,13 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | Metric | Value |
 |---|---:|
 | Total items | 811 |
-| `VERIFIED_BROKEN` | 163 |
-| `VERIFIED_PARADIGM_SHIFT` | 51 |
+| `VERIFIED_BROKEN` | 240 |
+| `VERIFIED_PARADIGM_SHIFT` | 54 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 597 |
+| `PENDING` | 517 |
 
-**Progress:** `214 / 811` (26.3872%).
+**Progress:** `294 / 811` (36.2515%).
 **Sections:** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32.
 **Priorities:** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25.
 
@@ -279,13 +359,13 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指标 | 数值 |
 |---|---:|
 | 总条目 | 811 |
-| `VERIFIED_BROKEN` | 163 |
-| `VERIFIED_PARADIGM_SHIFT` | 51 |
+| `VERIFIED_BROKEN` | 240 |
+| `VERIFIED_PARADIGM_SHIFT` | 54 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 597 |
+| `PENDING` | 517 |
 
-**进度：** `214 / 811`（26.3872%）。
+**进度：** `294 / 811`（36.2515%）。
 **章节：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **优先级：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
 
@@ -300,12 +380,12 @@ Official rules: [`DIRECTIVES.md`](DIRECTIVES.md). Agent rules: [`AGENTS.md`](../
 | 指標 | 値 |
 |---|---:|
 | 総項目数 | 811 |
-| `VERIFIED_BROKEN` | 163 |
-| `VERIFIED_PARADIGM_SHIFT` | 51 |
+| `VERIFIED_BROKEN` | 240 |
+| `VERIFIED_PARADIGM_SHIFT` | 54 |
 | `VERIFIED_FRONTIER_LIMIT` | 0 |
 | `AWAITING_IDLE_BENCHMARK` | 0 |
-| `PENDING` | 597 |
+| `PENDING` | 517 |
 
-**進捗：** `214 / 811`（26.3872%）。
+**進捗：** `294 / 811`（36.2515%）。
 **セクション：** 1=15 · 2=103 · 3=265 · 4=121 · 5=223 · 6=27 · 7=25 · 8=32。
 **優先度：** P1=118 · P2=223 · P3=27 · P4=265 · P5=121 · P6=32 · P7=25。
