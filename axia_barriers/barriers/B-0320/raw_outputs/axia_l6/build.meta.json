@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0320_problema_frio_cache.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_2_bi999g\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_0m3ry0ea\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0693,
- "started_at": "2027-01-02T04:14:19.116919+00:00",
- "finished_at": "2027-01-02T04:14:19.186214+00:00",
+ "elapsed_s": 0.0647,
+ "started_at": "2027-01-02T09:06:29.227022+00:00",
+ "finished_at": "2027-01-02T09:06:29.291689+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0320\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0320\\raw_outputs\\axia_l6\\build.err.txt",
  "max_child_rss_bytes": 2240512,
- "min_system_available_bytes": 1627111424,
+ "min_system_available_bytes": 4377624576,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

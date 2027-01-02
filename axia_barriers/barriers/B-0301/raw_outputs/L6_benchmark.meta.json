@@ -1,0 +1,40 @@
+{
+ "label": "B-0301:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0301\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0301",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0937,
+ "started_at": "2027-01-02T08:54:44.207571+00:00",
+ "finished_at": "2027-01-02T08:54:45.301258+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0301\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0301\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77332480,
+ "min_system_available_bytes": 4525654016,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.35, fator=16: perda_base 0.35; Axia fator 16 -> 0.021875 (ganho 16x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"ee092c0d7af169e4b6a0a895eeeacc3aad0184d5674a00ae70bdbc87584fe3f0\", \"f64_bits\": {\"ganho\": 4625196817309499392, \"perda_axia\": 4581962260886742630, \"perda_base\": 4599976659396224614, \"retencao_axia\": 4606985386316319949, \"retencao_base\": 4604029899060858061}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"0.0\"}, \"ganho\": \"16\", \"mecanismo\": \"O mecanismo Axia aplica commit em uma fase com coordenador de recuperacao, dividindo a perda bloqueio 2PC por fator 16 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.021875\", \"valido\": true}, \"axia_values\": {\"ganho\": \"16.0\", \"perda_axia\": \"0.0218749999999999986122212192186\", \"perda_base\": \"0.349999999999999977795539507497\", \"retencao_axia\": \"0.978125000000000022204460492503\", \"retencao_base\": \"0.650000000000000022204460492503\"}, \"baseline\": {\"perda_base\": \"0.35\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"16.0\", \"perda_axia\": \"0.02187499999999999861222121921855432447046\", \"perda_base\": \"0.3499999999999999777955395074968691915274\", \"retencao_axia\": \"0.9781250000000000222044604925031308084726\", \"retencao_base\": \"0.6500000000000000222044604925031308084726\"}, \"scenario\": \"perda=0.35, fator=16: perda_base 0.35; Axia fator 16 -> 0.021875 (ganho 16x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0301:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "5d6e5d15f873521958ba9830858730a0021e967a1c7a18cb53f8d3198a4b7b8e",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
