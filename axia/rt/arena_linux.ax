@@ -1,0 +1,93 @@
+// I/O binario alinhado no Linux (x64 e ARM64).
+// O_DIRECT (040000 octal = 16384) e tentado para pedidos alinhados a 4096;
+// falha de abertura ou leitura cai no descritor bufferizado (fallback limpo).
+
+fn __arq_ctx_preparar(ctx: Inteiro) -> Unit { }
+fn __arq_ctx_liberar(ctx: Inteiro) -> Unit { }
+
+fn __arq_abrir(path: Inteiro, direto: Inteiro) -> Inteiro {
+    let fdb = __abrir_fd(path + 8, 0, 0);
+    se fdb < 0 { retorne 0; }
+    let h = __alocar(128);
+    __st(h, -1);
+    __st(h + 8, fdb);
+    __st(h + 16, 0);
+    let tam = __posicionar(fdb, 2);
+    se tam < 0 {
+        __fechar_fd(fdb);
+        retorne 0;
+    }
+    __st(h + 24, tam);
+    se direto != 0 {
+        let fdd = __abrir_fd(path + 8, 16384, 0);
+        se fdd >= 0 {
+            __st(h, fdd);
+            __st(h + 16, 1);
+        }
+    }
+    retorne h;
+}
+
+fn __arq_tamanho(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 24);
+}
+
+fn __arq_direto(h: Inteiro) -> Booleano {
+    se h <= 0 { retorne falso; }
+    retorne __ld(h + 16) != 0;
+}
+
+fn __arq_fechar(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne 0; }
+    se __ld(h) >= 0 { __fechar_fd(__ld(h)); __st(h, -1); }
+    se __ld(h + 8) >= 0 { __fechar_fd(__ld(h + 8)); __st(h + 8, -1); }
+    retorne 1;
+}
+
+fn __arq_async_iniciar(h: Inteiro, ctx: Inteiro, buf: Inteiro, n: Inteiro, off: Inteiro) -> Inteiro {
+    se h <= 0 || n <= 0 || off < 0 { retorne -1; }
+    let tam = __ld(h + 24);
+    se off >= tam { retorne 0; }
+    mut pedido = n;
+    se off + pedido > tam { pedido = tam - off; }
+    mut fd = __ld(h + 8);
+    mut usar_dir = 0;
+    se __ld(h + 16) != 0 && __ld(h) >= 0 {
+        let piso = (tam / 4096) * 4096;
+        se off % 4096 == 0 && pedido % 4096 == 0 && buf % 4096 == 0 && off + pedido <= piso {
+            fd = __ld(h);
+            usar_dir = 1;
+        }
+    }
+    let r = __ler_fd_em(fd, buf, pedido, off);
+    se r >= 0 { retorne r; }
+    se usar_dir != 0 {
+        __st(h + 16, 0);
+        let r2 = __ler_fd_em(__ld(h + 8), buf, pedido, off);
+        se r2 >= 0 { retorne r2; }
+    }
+    retorne -1;
+}
+
+fn __arq_async_concluir(h: Inteiro, ctx: Inteiro, inicio: Inteiro) -> Inteiro {
+    retorne inicio;
+}
+
+fn __arq_ler(h: Inteiro, buf: Inteiro, bytes: Inteiro, off: Inteiro) -> Inteiro {
+    se h <= 0 || bytes <= 0 || off < 0 { retorne 0; }
+    let tam = __ld(h + 24);
+    se off >= tam { retorne 0; }
+    mut total = bytes;
+    se off + total > tam { total = tam - off; }
+    mut feito = 0;
+    enquanto feito < total {
+        let r = __arq_async_iniciar(h, h + 64, buf + feito, total - feito, off + feito);
+        se r <= 0 {
+            se feito > 0 { retorne feito; }
+            retorne -1;
+        }
+        feito = feito + r;
+    }
+    retorne feito;
+}

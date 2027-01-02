@@ -1,9 +1,11 @@
 // Linux x64. __linux recebe o numero da chamada e seis argumentos.
 fn __reservar(n: Inteiro) -> Inteiro { retorne __linux(9, 0, n, 3, 34, -1, 0); }
+fn __liberar(p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(11, p, ((n + 4095) / 4096) * 4096, 0, 0, 0, 0); }
 fn __sair(codigo: Inteiro) -> Unit { __linux(60, codigo, 0, 0, 0, 0, 0); }
 fn __pid() -> Inteiro { retorne __linux(39, 0, 0, 0, 0, 0, 0); }
 fn __escrever_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(1, fd, p, n, 0, 0, 0); }
 fn __ler_fd(fd: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro { retorne __linux(0, fd, p, n, 0, 0, 0); }
+fn __ler_fd_em(fd: Inteiro, p: Inteiro, n: Inteiro, off: Inteiro) -> Inteiro { retorne __linux(17, fd, p, n, off, 0, 0); }
 fn __acesso(p: Inteiro) -> Inteiro { retorne __linux(21, p, 0, 0, 0, 0, 0); }
 fn __abrir_fd(p: Inteiro, flags: Inteiro, modo: Inteiro) -> Inteiro { retorne __linux(2, p, flags, modo, 0, 0, 0); }
 fn __fechar_fd(fd: Inteiro) -> Inteiro { retorne __linux(3, fd, 0, 0, 0, 0, 0); }

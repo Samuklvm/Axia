@@ -1,0 +1,367 @@
+// Arena alinhada sem GC e I/O de blocos com buffers duplos.
+// Enderecos sao inteiros de 64 bits; alinhamentos potenciais de dois entre 64 e 4096.
+
+fn __potencia_alinhamento(a: Inteiro) -> Booleano {
+    retorne a == 64 || a == 128 || a == 256 || a == 512 || a == 1024 || a == 2048 || a == 4096;
+}
+
+fn __alinha_valor(v: Inteiro, a: Inteiro) -> Inteiro {
+    mut r = v % a;
+    se r < 0 { r = r + a; }
+    se r != 0 { retorne v + (a - r); }
+    retorne v;
+}
+
+// Estrutura da arena: base, capacidade, deslocamento atual, pico, alinhamento e reserva bruta.
+fn __arena_criar(cap: Inteiro, alinhamento: Inteiro) -> Inteiro {
+    se cap <= 0 || cap > 1073741824 { retorne 0; }
+    se !__potencia_alinhamento(alinhamento) { retorne 0; }
+    let bruto = __reservar(cap + alinhamento);
+    se bruto <= 0 { retorne 0; }
+    let base = __alinha_valor(bruto, alinhamento);
+    let h = __alocar(64);
+    __st(h, base);
+    __st(h + 8, cap);
+    __st(h + 16, 0);
+    __st(h + 24, 0);
+    __st(h + 32, alinhamento);
+    __st(h + 40, bruto);
+    retorne h;
+}
+
+fn __arena_alocar(h: Inteiro, n: Inteiro, alinhamento: Inteiro) -> Inteiro {
+    se h <= 0 || n < 0 { retorne 0; }
+    mut al = alinhamento;
+    se al == 0 { al = __ld(h + 32); }
+    se !__potencia_alinhamento(al) { retorne 0; }
+    let off = __alinha_valor(__ld(h + 16), al);
+    se n > __ld(h + 8) - off { retorne 0; }
+    let fim = off + n;
+    __st(h + 16, fim);
+    se fim > __ld(h + 24) { __st(h + 24, fim); }
+    retorne __ld(h) + off;
+}
+
+fn __arena_reiniciar(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne 0; }
+    __st(h + 16, 0);
+    retorne __ld(h);
+}
+
+fn __arena_marcar(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 16);
+}
+
+fn __arena_restaurar(h: Inteiro, marca: Inteiro) -> Inteiro {
+    se h <= 0 || marca < 0 || marca > __ld(h + 16) || marca > __ld(h + 8) { retorne 0; }
+    __st(h + 16, marca);
+    retorne marca;
+}
+
+fn __arena_base(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne 0; }
+    retorne __ld(h);
+}
+
+fn __arena_usado(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 16);
+}
+
+fn __arena_pico(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 24);
+}
+
+fn __arena_capacidade(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 8);
+}
+
+fn __mem_ler_i64(p: Inteiro, off: Inteiro) -> Inteiro {
+    se p <= 0 { retorne 0; }
+    retorne __ld(p + off);
+}
+
+fn __mem_escrever_i64(p: Inteiro, off: Inteiro, v: Inteiro) -> Inteiro {
+    se p <= 0 { retorne 0; }
+    __st(p + off, v);
+    retorne v;
+}
+
+fn __mem_ler_u8(p: Inteiro, off: Inteiro) -> Inteiro {
+    se p <= 0 { retorne -1; }
+    retorne __byte(p + off);
+}
+
+fn __mem_escrever_u8(p: Inteiro, off: Inteiro, v: Inteiro) -> Inteiro {
+    se p <= 0 { retorne -1; }
+    __put(p + off, v);
+    retorne v;
+}
+
+fn __mem_preencher(p: Inteiro, n: Inteiro, v: Inteiro) -> Inteiro {
+    se p <= 0 || n < 0 { retorne -1; }
+    mut i = 0;
+    enquanto i < n {
+        __put(p + i, v);
+        i = i + 1;
+    }
+    retorne n;
+}
+
+// Adler-32 incremental: estado = a * 2^32 + b, com a,b < 65521.
+// Independe do particionamento em blocos e coincide com zlib.adler32.
+fn __adler_continua(estado: Inteiro, p: Inteiro, n: Inteiro) -> Inteiro {
+    mut a = estado / 4294967296;
+    mut b = estado % 4294967296;
+    mut i = 0;
+    enquanto i < n {
+        a = a + __byte(p + i);
+        se a >= 65521 { a = a - 65521; }
+        b = b + a;
+        se b >= 65521 { b = b - 65521; }
+        i = i + 1;
+    }
+    retorne a * 4294967296 + b;
+}
+
+fn __adler_final(estado: Inteiro) -> Inteiro {
+    retorne (estado % 4294967296) * 65536 + (estado / 4294967296);
+}
+
+fn __checksum(p: Inteiro, n: Inteiro) -> Inteiro {
+    se p <= 0 || n < 0 { retorne -1; }
+    retorne __adler_final(__adler_continua(4294967296, p, n));
+}
+
+fn __stream_checksum(arena: Inteiro, path: Inteiro, bloco: Inteiro, direto: Inteiro) -> Inteiro {
+    se arena <= 0 || bloco <= 0 { retorne -1; }
+    let h = __arq_abrir(path, direto);
+    se h == 0 { retorne -1; }
+    let total = __arq_tamanho(h);
+    se total <= 0 {
+        __arq_fechar(h);
+        retorne 1;
+    }
+    // Dois buffers alinhados (buffers duplos) e dois contextos de operacao assincrona.
+    let b0 = __arena_alocar(arena, bloco, 4096);
+    let b1 = __arena_alocar(arena, bloco, 4096);
+    let c0 = __arena_alocar(arena, 64, 64);
+    let c1 = __arena_alocar(arena, 64, 64);
+    se b0 == 0 || b1 == 0 || c0 == 0 || c1 == 0 {
+        __arq_fechar(h);
+        retorne -1;
+    }
+    __arq_ctx_preparar(c0);
+    __arq_ctx_preparar(c1);
+    let nblocos = (total + bloco - 1) / bloco;
+    mut cur_b = b0;
+    mut cur_c = c0;
+    mut nxt_b = b1;
+    mut nxt_c = c1;
+    mut len_cur = bloco;
+    se total < bloco { len_cur = total; }
+    mut r = __arq_async_iniciar(h, cur_c, cur_b, len_cur, 0);
+    mut idx = 0;
+    mut soma = 4294967296;
+    enquanto idx < nblocos {
+        mut r_prox = 0;
+        mut len_prox = 0;
+        se idx + 1 < nblocos {
+            let off_prox = (idx + 1) * bloco;
+            len_prox = total - off_prox;
+            se len_prox > bloco { len_prox = bloco; }
+            r_prox = __arq_async_iniciar(h, nxt_c, nxt_b, len_prox, off_prox);
+        }
+        let got = __arq_async_concluir(h, cur_c, r);
+        se got != len_cur {
+            __arq_ctx_liberar(c0);
+            __arq_ctx_liberar(c1);
+            __arq_fechar(h);
+            retorne -1;
+        }
+        soma = __adler_continua(soma, cur_b, got);
+        idx = idx + 1;
+        se idx < nblocos {
+            let tb = cur_b; cur_b = nxt_b; nxt_b = tb;
+            let tc = cur_c; cur_c = nxt_c; nxt_c = tc;
+            len_cur = len_prox;
+            r = r_prox;
+        }
+    }
+    __arq_ctx_liberar(c0);
+    __arq_ctx_liberar(c1);
+    __arq_fechar(h);
+    retorne __adler_final(soma);
+}
+
+// Baseline ingenuo: cada bloco recebe uma alocacao nova do sistema (sem arena)
+// e e liberado ao final da leitura, sem reuso de buffer entre blocos.
+fn __naive_checksum(path: Inteiro, bloco: Inteiro) -> Inteiro {
+    se bloco <= 0 { retorne -1; }
+    let h = __arq_abrir(path, 1);
+    se h == 0 { retorne -1; }
+    let total = __arq_tamanho(h);
+    se total < 0 { __arq_fechar(h); retorne -1; }
+    mut off = 0;
+    mut soma = 4294967296;
+    enquanto off < total {
+        mut n = total - off;
+        se n > bloco { n = bloco; }
+        let buf = __reservar(n);
+        se buf <= 0 { __arq_fechar(h); retorne -1; }
+        let got = __arq_ler(h, buf, n, off);
+        se got != n {
+            __liberar(buf, n);
+            __arq_fechar(h);
+            retorne -1;
+        }
+        soma = __adler_continua(soma, buf, got);
+        __liberar(buf, n);
+        off = off + n;
+    }
+    __arq_fechar(h);
+    retorne __adler_final(soma);
+}
+
+// Leitura multiarquivo/shard em tiras, com prefetch e buffers duplos por shard.
+// Devolve Lista[Inteiro] com um checksum por arquivo; lista vazia em falha.
+fn __shards_checksum(arena: Inteiro, arquivos: Inteiro, bloco: Inteiro, direto: Inteiro) -> Inteiro {
+    let saida = __lista();
+    se arena <= 0 || arquivos <= 0 || bloco <= 0 { retorne saida; }
+    let n = __ld(arquivos);
+    se n <= 0 || n > 256 { retorne saida; }
+    let dados = __ld(arquivos + 16);
+    // Cabecalhos por shard (todos em 8 bytes).
+    let hs = __arena_alocar(arena, n * 8, 64);
+    let tamanhos = __arena_alocar(arena, n * 8, 64);
+    let proximo = __arena_alocar(arena, n * 8, 64);
+    let atual = __arena_alocar(arena, n * 8, 64);
+    let restante = __arena_alocar(arena, n * 8, 64);
+    let par = __arena_alocar(arena, n * 8, 64);
+    let ativo = __arena_alocar(arena, n * 8, 64);
+    let resultados = __arena_alocar(arena, n * 8, 64);
+    let checks = __arena_alocar(arena, n * 8, 64);
+    let rprox = __arena_alocar(arena, n * 8, 64);
+    let lenprox = __arena_alocar(arena, n * 8, 64);
+    let temprox = __arena_alocar(arena, n * 8, 64);
+    let bufs = __arena_alocar(arena, n * 16, 64);
+    let ctxs = __arena_alocar(arena, n * 128, 64);
+    se hs == 0 || tamanhos == 0 || proximo == 0 || atual == 0 || restante == 0 || par == 0 || ativo == 0 || resultados == 0 || checks == 0 || rprox == 0 || lenprox == 0 || temprox == 0 || bufs == 0 || ctxs == 0 {
+        retorne saida;
+    }
+    mut i = 0;
+    enquanto i < n {
+        let s = __ld(dados + i * 8);
+        let h = __arq_abrir(s, direto);
+        __st(hs + i * 8, h);
+        __st(checks + i * 8, 4294967296);
+        __st(ativo + i * 8, 0);
+        __st(par + i * 8, 0);
+        __st(proximo + i * 8, 0);
+        __st(temprox + i * 8, 0);
+        se h == 0 {
+            mut j = 0;
+            enquanto j <= i { __arq_fechar(__ld(hs + j * 8)); j = j + 1; }
+            retorne saida;
+        }
+        let tam = __arq_tamanho(h);
+        __st(tamanhos + i * 8, tam);
+        let b0 = __arena_alocar(arena, bloco, 4096);
+        let b1 = __arena_alocar(arena, bloco, 4096);
+        se b0 == 0 || b1 == 0 {
+            mut j = 0;
+            enquanto j <= i { __arq_fechar(__ld(hs + j * 8)); j = j + 1; }
+            retorne saida;
+        }
+        __st(bufs + i * 16, b0);
+        __st(bufs + i * 16 + 8, b1);
+        i = i + 1;
+    }
+    i = 0;
+    enquanto i < n * 2 {
+        __arq_ctx_preparar(ctxs + i * 64);
+        i = i + 1;
+    }
+    // Iniciar a primeira leitura de todos os shards antes de consumir: I/O em paralelo.
+    i = 0;
+    enquanto i < n {
+        let tam = __ld(tamanhos + i * 8);
+        se tam > 0 {
+            let h = __ld(hs + i * 8);
+            let b = __ld(bufs + i * 16);
+            let c = ctxs + i * 128;
+            mut len = bloco;
+            se tam < len { len = tam; }
+            let r = __arq_async_iniciar(h, c, b, len, 0);
+            __st(atual + i * 8, r);
+            __st(restante + i * 8, len);
+            __st(proximo + i * 8, len);
+            __st(ativo + i * 8, 1);
+        }
+        i = i + 1;
+    }
+    // Rodadas em tiras: cada shard ativo prefeta o proximo bloco no buffer alternativo
+    // antes de concluir o bloco atual e atualizar seu checksum.
+    mut continuar = 1;
+    enquanto continuar != 0 {
+        mut vivos = 0;
+        i = 0;
+        enquanto i < n {
+            se __ld(ativo + i * 8) != 0 {
+                let tam = __ld(tamanhos + i * 8);
+                let prox = __ld(proximo + i * 8);
+                se prox < tam {
+                    mut lenp = bloco;
+                    let disp = tam - prox;
+                    se disp < lenp { lenp = disp; }
+                    let npar = 1 - __ld(par + i * 8);
+                    let bn = __ld(bufs + i * 16 + npar * 8);
+                    let cn = ctxs + i * 128 + npar * 64;
+                    __st(rprox + i * 8, __arq_async_iniciar(__ld(hs + i * 8), cn, bn, lenp, prox));
+                    __st(lenprox + i * 8, lenp);
+                    __st(temprox + i * 8, 1);
+                    __st(proximo + i * 8, prox + lenp);
+                } senao {
+                    __st(temprox + i * 8, 0);
+                }
+                let p = __ld(par + i * 8);
+                let bc = __ld(bufs + i * 16 + p * 8);
+                let cc = ctxs + i * 128 + p * 64;
+                let got = __arq_async_concluir(__ld(hs + i * 8), cc, __ld(atual + i * 8));
+                se got != __ld(restante + i * 8) {
+                    mut j = 0;
+                    enquanto j < n { __arq_fechar(__ld(hs + j * 8)); j = j + 1; }
+                    j = 0;
+                    enquanto j < n * 2 { __arq_ctx_liberar(ctxs + j * 64); j = j + 1; }
+                    retorne saida;
+                }
+                __st(checks + i * 8, __adler_continua(__ld(checks + i * 8), bc, got));
+                se __ld(temprox + i * 8) != 0 {
+                    __st(par + i * 8, 1 - p);
+                    __st(atual + i * 8, __ld(rprox + i * 8));
+                    __st(restante + i * 8, __ld(lenprox + i * 8));
+                    vivos = vivos + 1;
+                } senao {
+                    __st(ativo + i * 8, 0);
+                }
+            }
+            i = i + 1;
+        }
+        se vivos == 0 { continuar = 0; }
+    }
+    i = 0;
+    enquanto i < n {
+        __arq_fechar(__ld(hs + i * 8));
+        __adicionar(saida, __adler_final(__ld(checks + i * 8)));
+        i = i + 1;
+    }
+    i = 0;
+    enquanto i < n * 2 {
+        __arq_ctx_liberar(ctxs + i * 64);
+        i = i + 1;
+    }
+    retorne saida;
+}

@@ -198,6 +198,29 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "bytes_indice_l1" && args == "P" { rt(e,m,"__bytes_l1"); retorne "i"; }
     se nome == "unicos_indice_l1" && args == "P" { rt(e,m,"__unicas_l1"); retorne "i"; }
     se nome == "falhar" && args == "s" { rt(e, m, "__erro"); retorne "u"; }
+    se nome == "sistema.arena_criar" && args == "ii" { rt(e, m, "__arena_criar"); retorne "i"; }
+    se nome == "sistema.arena_alocar" && args == "iii" { rt(e, m, "__arena_alocar"); retorne "i"; }
+    se nome == "sistema.arena_reiniciar" && args == "i" { rt(e, m, "__arena_reiniciar"); retorne "i"; }
+    se nome == "sistema.arena_marcar" && args == "i" { rt(e, m, "__arena_marcar"); retorne "i"; }
+    se nome == "sistema.arena_restaurar" && args == "ii" { rt(e, m, "__arena_restaurar"); retorne "i"; }
+    se nome == "sistema.arena_base" && args == "i" { rt(e, m, "__arena_base"); retorne "i"; }
+    se nome == "sistema.arena_usado" && args == "i" { rt(e, m, "__arena_usado"); retorne "i"; }
+    se nome == "sistema.arena_pico" && args == "i" { rt(e, m, "__arena_pico"); retorne "i"; }
+    se nome == "sistema.arena_capacidade" && args == "i" { rt(e, m, "__arena_capacidade"); retorne "i"; }
+    se nome == "sistema.mem_ler_i64" && args == "ii" { rt(e, m, "__mem_ler_i64"); retorne "i"; }
+    se nome == "sistema.mem_escrever_i64" && args == "iii" { rt(e, m, "__mem_escrever_i64"); retorne "i"; }
+    se nome == "sistema.mem_ler_u8" && args == "ii" { rt(e, m, "__mem_ler_u8"); retorne "i"; }
+    se nome == "sistema.mem_escrever_u8" && args == "iii" { rt(e, m, "__mem_escrever_u8"); retorne "i"; }
+    se nome == "sistema.mem_preencher" && args == "iii" { rt(e, m, "__mem_preencher"); retorne "i"; }
+    se nome == "sistema.checksum" && args == "ii" { rt(e, m, "__checksum"); retorne "i"; }
+    se nome == "sistema.arquivo_abrir" && args == "sb" { rt(e, m, "__arq_abrir"); retorne "i"; }
+    se nome == "sistema.arquivo_tamanho" && args == "i" { rt(e, m, "__arq_tamanho"); retorne "i"; }
+    se nome == "sistema.arquivo_direto" && args == "i" { rt(e, m, "__arq_direto"); retorne "b"; }
+    se nome == "sistema.arquivo_ler" && args == "iiii" { rt(e, m, "__arq_ler"); retorne "i"; }
+    se nome == "sistema.arquivo_fechar" && args == "i" { rt(e, m, "__arq_fechar"); retorne "i"; }
+    se nome == "sistema.stream_checksum" && args == "isib" { rt(e, m, "__stream_checksum"); retorne "i"; }
+    se nome == "sistema.naive_checksum" && args == "si" { rt(e, m, "__naive_checksum"); retorne "i"; }
+    se nome == "sistema.shards_checksum" && args == "iSib" { rt(e, m, "__shards_checksum"); retorne "I"; }
     se nome == "sistema.ler_texto" && args == "s" { rt(e, m, "__ler"); retorne "s"; }
     se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }
     se nome == "sistema.arquivo_existe" && args == "s" { rt(e, m, "__existe"); retorne "b"; }

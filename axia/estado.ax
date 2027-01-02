@@ -147,8 +147,9 @@ fn fechar(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]]) -> Texto {
     let corpo: Texto = juntar(e, m, 0, lista_tamanho(ts(e, 4)));
     se tamanho_texto(corpo) != ult(m, 1) { falhar("imagem inconsistente"); }
     se win(m) {
-        se arm(m) { retorne pe(corpo,43620); }
-        retorne pe(corpo,34404);
+        let extras: Booleano = lista_tamanho(ts(e, 16)) > 0;
+        se arm(m) { retorne pe(corpo,43620,extras); }
+        retorne pe(corpo,34404,extras);
     }
     se arm(m) { retorne elf(corpo,183,65536); }
     retorne elf(corpo,62,4096);

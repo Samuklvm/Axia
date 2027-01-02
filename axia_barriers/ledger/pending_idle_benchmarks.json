@@ -1,4 +1,22 @@
 {
  "schema": "axia.barriers.pending_idle.v1",
- "items": []
+ "items": [
+  {
+   "id": "M-01A-type-b-stream-io",
+   "milestone": "M-01A",
+   "status": "AWAITING_IDLE_BENCHMARK",
+   "dataset": "tmp_bench_weights/M-01A/stream_512.bin (536870912 bytes, deterministic seed 20270102)",
+   "command": "python axia_barriers/tools/system_telemetry.py --idle-gate --json-out milestones/M-01A/raw/idle_gate.json && python -B milestones/M-01A/verify.py --repo D:\\Axia\\projeto --axia axia/bin/windows-x64/axia.exe --out milestones/M-01A/raw/type_b_evidence.json",
+   "reason": "PC em uso pelo usuario (RAM disponivel < 4 GiB e CPU externa acima de 15%); gate Tipo B exige janela limpa >=45 s, warmup e >=30 repeticoes A/B intercaladas com safe_runner.",
+   "queued_at": "2027-01-02T15:26:44Z",
+   "requires": {
+    "idle_gate": true,
+    "window_seconds": 45,
+    "warmup": 1,
+    "reps": 30,
+    "interleaved": true,
+    "metric": "MB/s streaming alinhado Axia vs baseline ingenuo no mesmo arquivo de 512 MiB"
+   }
+  }
+ ]
 }
