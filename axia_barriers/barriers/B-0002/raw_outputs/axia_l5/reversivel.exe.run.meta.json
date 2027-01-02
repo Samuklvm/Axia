@@ -1,18 +1,18 @@
 {
  "label": "B-0002:run:reversivel.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_hlrk26ly\\reversivel.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0002_8_v7mtw8\\reversivel.exe"
  ],
- "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0875,
- "started_at": "2027-01-01T23:11:35.544942+00:00",
- "finished_at": "2027-01-01T23:11:35.632507+00:00",
- "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.out.txt",
- "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.err.txt",
- "max_child_rss_bytes": 2240512,
- "min_system_available_bytes": 864505856,
+ "elapsed_s": 0.0943,
+ "started_at": "2027-01-02T00:16:17.123496+00:00",
+ "finished_at": "2027-01-02T00:16:17.217850+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0002\\raw_outputs\\axia_l5\\reversivel.exe.run.err.txt",
+ "max_child_rss_bytes": 2342912,
+ "min_system_available_bytes": 1174564864,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

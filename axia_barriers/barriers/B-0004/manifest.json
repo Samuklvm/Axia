@@ -30,6 +30,7 @@
     "axia/testes/dark_silicon.ax",
     "axia_barriers/barriers/B-0004/src/colisao.ax",
     "axia_barriers/barriers/B-0004/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0004/src/mecanismo.ax",
     "axia_barriers/barriers/B-0004/src/reversivel.ax"
    ]
   },

@@ -1,18 +1,18 @@
 {
  "label": "B-0003:run:koomey.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0003_hum_j4_g\\koomey.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0003_z_599tcj\\koomey.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.1652,
- "started_at": "2027-01-01T23:26:49.221728+00:00",
- "finished_at": "2027-01-01T23:26:49.386983+00:00",
+ "elapsed_s": 0.0956,
+ "started_at": "2027-01-02T00:16:57.285905+00:00",
+ "finished_at": "2027-01-02T00:16:57.381497+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\axia_l5\\koomey.exe.run.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0003\\raw_outputs\\axia_l5\\koomey.exe.run.err.txt",
- "max_child_rss_bytes": 2433024,
- "min_system_available_bytes": 4179632128,
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1211326464,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

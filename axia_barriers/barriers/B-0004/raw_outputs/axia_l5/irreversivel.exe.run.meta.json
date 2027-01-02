@@ -1,18 +1,18 @@
 {
  "label": "B-0004:run:irreversivel.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0004_dc_cyh3s\\irreversivel.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0004_jmvayqf0\\irreversivel.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.1103,
- "started_at": "2027-01-01T23:37:50.476115+00:00",
- "finished_at": "2027-01-01T23:37:50.586432+00:00",
+ "elapsed_s": 0.0884,
+ "started_at": "2027-01-02T00:17:37.966684+00:00",
+ "finished_at": "2027-01-02T00:17:38.055117+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\axia_l5\\irreversivel.exe.run.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0004\\raw_outputs\\axia_l5\\irreversivel.exe.run.err.txt",
  "max_child_rss_bytes": 0,
- "min_system_available_bytes": 2234843136,
+ "min_system_available_bytes": 1169883136,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

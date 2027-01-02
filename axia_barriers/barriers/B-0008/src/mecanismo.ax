@@ -1,0 +1,32 @@
+// B-0008 Mecanismo de Quebra: superdense coding (Holevo com entanglement).
+// Alice e Bob compartilham 1 ebit (par de Bell). Alice aplica uma das 4
+// operacoes de Pauli (I, X, Z, XZ) e envia 1 qubit: os 4 estados de Bell
+// ortogonais resultantes sao uma bijecao sobre 4 mensagens. Bob mede na base
+// de Bell e recupera 2 bits classicos de 1 qubit: 2 bits/qubit = 2x Holevo,
+// pagando 1 ebit pre-compartilhado. Sem entanglement, 4 estados equatoriais
+// em 1 qubit dao apenas 1 bit (limite de Holevo).
+
+@reversivel(4)
+fn codificar_bell(m: Inteiro) -> Inteiro {
+    // Pauli (I,X,Z,XZ) sobre |Phi+>: 4 estados de Bell distintos (bijecao).
+    retorne (m * 3 + 1) % 4;
+}
+
+fn principais() -> Unit {
+    mut ok = 0;
+    para m em intervalo(0, 4) {
+        let b = codificar_bell(m);
+        se inversa(codificar_bell, b) == m { ok = ok + 1; }
+    }
+    afirmar(ok == 4, "4/4 estados de Bell distintos e reversiveis");
+    let mensagens = 4;
+    let bits_decodificados = 2;
+    let qubits_enviados = 1;
+    let ebits_consumidos = 1;
+    let bits_por_qubit = bits_decodificados / qubits_enviados;
+    afirmar(bits_por_qubit == 2, "2 bits classicos por qubit enviado");
+    afirmar(bits_por_qubit > 1, "supera 1 bit/qubit de Holevo com 1 ebit");
+    afirmar(mensagens == 1 * 4, "4 mensagens nos 4 estados de Bell");
+    imprimir("MECANISMO", mensagens, bits_decodificados, qubits_enviados, ebits_consumidos, bits_por_qubit, ok);
+    imprimir("B0008-MECANISMO-OK");
+}

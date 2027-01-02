@@ -1,18 +1,18 @@
 {
  "label": "B-0007:L6:run:von_neumann:0",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0007_l6_pyxrn5l8\\von_neumann.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0007_l6_ir6v9p1_\\von_neumann.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0878,
- "started_at": "2027-01-01T23:54:38.832241+00:00",
- "finished_at": "2027-01-01T23:54:38.920070+00:00",
+ "elapsed_s": 0.0939,
+ "started_at": "2027-01-02T00:19:49.191952+00:00",
+ "finished_at": "2027-01-02T00:19:49.285874+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\axia_l6\\von_neumann.run.0.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0007\\raw_outputs\\axia_l6\\von_neumann.run.0.err.txt",
- "max_child_rss_bytes": 2347008,
- "min_system_available_bytes": 2002665472,
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1184055296,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

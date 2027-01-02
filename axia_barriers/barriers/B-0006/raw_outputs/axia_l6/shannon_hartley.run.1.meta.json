@@ -1,18 +1,18 @@
 {
  "label": "B-0006:L6:run:shannon_hartley:1",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0006_l6_nrvhuzl8\\shannon_hartley.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0006_l6_097whpua\\shannon_hartley.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0681,
- "started_at": "2027-01-01T23:49:30.579823+00:00",
- "finished_at": "2027-01-01T23:49:30.647890+00:00",
+ "elapsed_s": 0.0674,
+ "started_at": "2027-01-02T00:19:06.295056+00:00",
+ "finished_at": "2027-01-02T00:19:06.362462+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\axia_l6\\shannon_hartley.run.1.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0006\\raw_outputs\\axia_l6\\shannon_hartley.run.1.err.txt",
  "max_child_rss_bytes": 0,
- "min_system_available_bytes": 2152677376,
+ "min_system_available_bytes": 1269907456,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

@@ -1,6 +1,6 @@
 {
  "schema": "axia.barriers.metrics.v1",
- "updated_at": "2027-01-02T00:00:35.442081+00:00",
+ "updated_at": "2027-01-02T00:21:04.316975+00:00",
  "source_sha256": "b3684dfb9ae3bf2f402f56aa5059d4c081511b4355849765b0433b5c2dadb2a1",
  "total": 5663,
  "counts": {

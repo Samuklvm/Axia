@@ -1,18 +1,18 @@
 {
  "label": "B-0005:run:shannon.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0005_y0czvip7\\shannon.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0005_vpoxlr6n\\shannon.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.1001,
- "started_at": "2027-01-01T23:44:02.644658+00:00",
- "finished_at": "2027-01-01T23:44:02.744742+00:00",
+ "elapsed_s": 0.0953,
+ "started_at": "2027-01-02T00:18:21.287477+00:00",
+ "finished_at": "2027-01-02T00:18:21.382817+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\axia_l5\\shannon.exe.run.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\axia_l5\\shannon.exe.run.err.txt",
  "max_child_rss_bytes": 0,
- "min_system_available_bytes": 1871998976,
+ "min_system_available_bytes": 1166278656,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

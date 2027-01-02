@@ -1,22 +1,22 @@
 {
  "label": "B-0001:L6:build:landauer",
  "cmd": [
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\bin\\windows-x64\\axia.exe",
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
   "build",
-  "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia\\testes\\landauer.ax",
+  "D:\\Axia\\projeto\\axia\\testes\\landauer.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0001_l6_70i19fl8\\landauer.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0001_l6_ih76x7b9\\landauer.exe"
  ],
- "cwd": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia",
+ "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0664,
- "started_at": "2027-01-01T22:58:14.299978+00:00",
- "finished_at": "2027-01-01T22:58:14.366350+00:00",
- "stdout_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\landauer.build.txt",
- "stderr_path": "C:\\Users\\samue\\Documents\\ChatGPT\\Axia\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\landauer.build.err.txt",
- "max_child_rss_bytes": 2256896,
- "min_system_available_bytes": 1184002048,
+ "elapsed_s": 0.0758,
+ "started_at": "2027-01-02T00:15:48.422910+00:00",
+ "finished_at": "2027-01-02T00:15:48.498749+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\landauer.build.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0001\\raw_outputs\\axia_l6\\landauer.build.err.txt",
+ "max_child_rss_bytes": 2400256,
+ "min_system_available_bytes": 1217949696,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

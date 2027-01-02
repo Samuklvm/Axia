@@ -30,6 +30,7 @@
     "axia/testes/koomey.ax",
     "axia_barriers/barriers/B-0003/src/colisao.ax",
     "axia_barriers/barriers/B-0003/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0003/src/mecanismo.ax",
     "axia_barriers/barriers/B-0003/src/reversivel.ax"
    ]
   },

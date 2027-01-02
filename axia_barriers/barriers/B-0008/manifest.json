@@ -30,6 +30,7 @@
     "axia/testes/holevo.ax",
     "axia_barriers/barriers/B-0008/src/colisao.ax",
     "axia_barriers/barriers/B-0008/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0008/src/mecanismo.ax",
     "axia_barriers/barriers/B-0008/src/reversivel.ax"
    ]
   },

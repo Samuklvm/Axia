@@ -1,18 +1,18 @@
 {
  "label": "B-0008:run:holevo.exe",
  "cmd": [
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0008_y9m7h3g9\\holevo.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0008_m6lhy_p6\\holevo.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.104,
- "started_at": "2027-01-01T23:59:59.758808+00:00",
- "finished_at": "2027-01-01T23:59:59.862863+00:00",
+ "elapsed_s": 0.1015,
+ "started_at": "2027-01-02T00:20:27.020525+00:00",
+ "finished_at": "2027-01-02T00:20:27.122047+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\axia_l5\\holevo.exe.run.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0008\\raw_outputs\\axia_l5\\holevo.exe.run.err.txt",
- "max_child_rss_bytes": 2396160,
- "min_system_available_bytes": 1652330496,
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1170731008,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

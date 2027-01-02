@@ -30,6 +30,7 @@
     "axia/testes/segunda_lei.ax",
     "axia_barriers/barriers/B-0002/src/demonio.ax",
     "axia_barriers/barriers/B-0002/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0002/src/mecanismo.ax",
     "axia_barriers/barriers/B-0002/src/reversivel.ax"
    ]
   },

@@ -195,6 +195,27 @@ def main():
                 "passed": True,
             }
         )
+        # 4) Deep mechanism (Mecanismo de Quebra): real Axia bypass protocol.
+        src_mech = BARRIER_DIR / "src" / "mecanismo.ax"
+        res, exe_mech, out_mech, err_mech = build(src_mech, "mecanismo.exe")
+        if res.exit_code != 0:
+            raise mv.VerificationError(f"mecanismo.ax build failed: {out_mech} {err_mech}")
+        res2, out2, err2 = run_exe(exe_mech, "mecanismo.exe")
+        mech_lines = out2.strip().splitlines()
+        if res2.exit_code != 0 or not mech_lines or mech_lines[-1] != "B0008-MECANISMO-OK":
+            raise mv.VerificationError(f"mecanismo.ax run failed: rc={res2.exit_code} out={out2!r} err={err2!r}")
+        if 'MECANISMO 4 2 1 1 2 4' not in mech_lines:
+            raise mv.VerificationError(f"mecanismo.ax missing expected counters: {mech_lines!r}")
+        log.add({
+            "kind": "mecanismo_quebra",
+            "label": 'superdense coding: 1 ebit + 1 qubit -> 2 bits classicos (2x Holevo por qubit)',
+            "source": 'axia_barriers/barriers/B-0008/src/mecanismo.ax',
+            "source_sha256": sha256_file(src_mech),
+            "binary_sha256": sha256_file(exe_mech),
+            "stdout_lines": mech_lines,
+            "passed": True,
+        })
+
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     log.emit("L5_PASS")

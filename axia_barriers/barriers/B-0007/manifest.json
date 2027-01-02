@@ -30,6 +30,7 @@
     "axia/testes/von_neumann.ax",
     "axia_barriers/barriers/B-0007/src/colisao.ax",
     "axia_barriers/barriers/B-0007/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0007/src/mecanismo.ax",
     "axia_barriers/barriers/B-0007/src/reversivel.ax"
    ]
   },

@@ -30,6 +30,7 @@
     "axia/testes/shannon_hartley.ax",
     "axia_barriers/barriers/B-0006/src/colisao.ax",
     "axia_barriers/barriers/B-0006/src/irreversivel.ax",
+    "axia_barriers/barriers/B-0006/src/mecanismo.ax",
     "axia_barriers/barriers/B-0006/src/reversivel.ax"
    ]
   },
