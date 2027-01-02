@@ -6,6 +6,7 @@ Base: `fab3c5d6a0d62d10d9ffb12ec4f9f0377fa03407` (Fase 2 — auditor de marcos)
 ## Diff real no núcleo
 
 ```text
+ axia/SHA256SUMS                                   |   8 +-
  axia/alvo.ax                                      |   1 +
  axia/axia.ax                                      |   5 +-
  axia/bin/linux-arm64/axia                         | Bin 316407 -> 341991 bytes
@@ -22,12 +23,12 @@ Base: `fab3c5d6a0d62d10d9ffb12ec4f9f0377fa03407` (Fase 2 — auditor de marcos)
  axia/rt/sys_x64.ax                                |   2 +
  axia/rt/windows.ax                                |   1 +
  axia_barriers/ledger/pending_idle_benchmarks.json |  20 +-
- milestones/M-01A/REPORT.md                        |  76 ++++
+ milestones/M-01A/REPORT.md                        |  77 ++++
  milestones/M-01A/base.txt                         |   1 +
  milestones/M-01A/bench.ax                         | 130 ++++++
  milestones/M-01A/raw/type_a_evidence.json         | 219 ++++++++++
  milestones/M-01A/verify.py                        | 483 ++++++++++++++++++++++
- 21 files changed, 1577 insertions(+), 9 deletions(-)
+ 22 files changed, 1582 insertions(+), 13 deletions(-)
 ```
 
 Arquivos de núcleo alterados/adicionados:
