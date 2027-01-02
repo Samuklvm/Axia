@@ -11,6 +11,8 @@ Base: `fab3c5d6a0d62d10d9ffb12ec4f9f0377fa03407` (Fase 2 — auditor de marcos)
  axia/bin/linux-x64/axia                           | Bin 272642 -> 296409 bytes
  axia/bin/windows-arm64/axia.exe                   | Bin 319488 -> 344576 bytes
  axia/bin/windows-x64/axia.exe                     | Bin 276480 -> 300032 bytes
+ axia/bin/windows-arm64/bancada.exe                | Bin 240128 -> 240128 bytes
+ axia/bin/windows-x64/bancada.exe                  | Bin 187904 -> 187904 bytes
  axia/expressoes.ax                                |  23 ++
  axia/formato.ax                                   |   4 +-
  axia/rt/arena_io.ax                               | 367 ++++++++++++++++
@@ -20,12 +22,12 @@ Base: `fab3c5d6a0d62d10d9ffb12ec4f9f0377fa03407` (Fase 2 — auditor de marcos)
  axia/rt/sys_x64.ax                                |   2 +
  axia/rt/windows.ax                                |   1 +
  axia_barriers/ledger/pending_idle_benchmarks.json |  20 +-
- milestones/M-01A/REPORT.md                        |  74 ++++
+ milestones/M-01A/REPORT.md                        |  76 +++++
  milestones/M-01A/base.txt                         |   1 +
  milestones/M-01A/bench.ax                         | 130 ++++++
  milestones/M-01A/raw/type_a_evidence.json         | 219 ++++++++++
  milestones/M-01A/verify.py                        | 483 ++++++++++++++++++++++
- 19 files changed, 1557 insertions(+), 2 deletions(-)
+ 21 files changed, 1559 insertions(+), 2 deletions(-)
 ```
 
 Arquivos de núcleo alterados/adicionados:
