@@ -1,0 +1,40 @@
+{
+ "label": "B-0561:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0561\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0561",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6786,
+ "started_at": "2027-01-02T04:59:58.715104+00:00",
+ "finished_at": "2027-01-02T05:00:00.393664+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0561\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0561\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77217792,
+ "min_system_available_bytes": 1199173632,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"slots=32, itens=128: acuracia 0.25; Axia slots*4=128 -> acuracia 1.0 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"acuracia_axia\": \"1.0\", \"binary_sha256\": \"21bbbcf12e59ac6a2b00f79e4d9030985caeee87698295f74af301e4da1417e3\", \"f64_bits\": {\"acuracia_axia\": 4607182418800017408, \"acuracia_base\": 4598175219545276416, \"ganho\": 4616189618054758400, \"overflow_base\": 4636455816377925632, \"uso_base\": 4607182418800017408}, \"f64_rel_errors\": {\"acuracia_axia\": \"0.0\", \"acuracia_base\": \"0.0\", \"ganho\": \"0.0\", \"overflow_base\": \"0.0\", \"uso_base\": \"0.0\"}, \"ganho\": \"4\", \"mecanismo\": \"slots 4x\", \"valido\": true}, \"axia_values\": {\"acuracia_axia\": \"1.0\", \"acuracia_base\": \"0.25\", \"ganho\": \"4.0\", \"overflow_base\": \"96.0\", \"uso_base\": \"1.0\"}, \"baseline\": {\"acuracia\": \"0.25\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"acuracia_axia\": \"1.0\", \"acuracia_base\": \"0.25\", \"ganho\": \"4.0\", \"overflow_base\": \"96.0\", \"uso_base\": \"1.0\"}, \"scenario\": \"slots=32, itens=128: acuracia 0.25; Axia slots*4=128 -> acuracia 1.0 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0561:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0ffe5882ce8f0f684b06cd1b10f2f8266cabb76e63b85ae05d0c294a4c9040eb",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

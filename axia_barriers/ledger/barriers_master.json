@@ -14,11 +14,11 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 664,
+  "PENDING": 597,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 103,
-  "VERIFIED_PARADIGM_SHIFT": 44,
+  "VERIFIED_BROKEN": 163,
+  "VERIFIED_PARADIGM_SHIFT": 51,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
  "priority_counts": {
@@ -9390,10 +9390,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Dispersão / Colapso de Entropia de Atenção (Attention Entropy Collapse)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0534"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0534",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:44:36.190976+00:00",
+   "proof_report": "axia_barriers/barriers/B-0534/proof_report.json",
+   "proof_report_sha256": "28d7c9dffdc166b6cd55f8dbe26ef36b4db4b0ecbb69454407a7591708cc9efd",
+   "report_md_sha256": "2667058972e312561d424694becb16eef7498dde72572e6dabd27548b252bbde"
   },
   {
    "id": "B-0535",
@@ -9406,10 +9411,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Sumidouros de Atenção (Attention Sinks)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0535"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0535",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:44:35.717267+00:00",
+   "proof_report": "axia_barriers/barriers/B-0535/proof_report.json",
+   "proof_report_sha256": "7593f72ae9c47beb8467f5eafaab6ac79a56c5d2a9a692025d6b762930772c62",
+   "report_md_sha256": "96a27a99c79f7cf2e90c76c91d691825f4ca5501a8ff705d0f22903597cb56f2"
   },
   {
    "id": "B-0536",
@@ -9422,10 +9432,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Problema do Polítopo de Atenção e Diluição 1/N em Softmax",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0536"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0536",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:44:36.467140+00:00",
+   "proof_report": "axia_barriers/barriers/B-0536/proof_report.json",
+   "proof_report_sha256": "b8c1ca12856e75a0c39471ad6975d9807426d952acbebd75fb209f97c64fbfd9",
+   "report_md_sha256": "40b9b8a46452984a980fb8af85656ba3a4f4a41d42b9bf06b4171a0a4c4763a3"
   },
   {
    "id": "B-0537",
@@ -9438,10 +9453,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Congelamento de Entropia de Atenção por Escala de Temperatura",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0537"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0537",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:44:36.008383+00:00",
+   "proof_report": "axia_barriers/barriers/B-0537/proof_report.json",
+   "proof_report_sha256": "f9cc7f81fb1542b2cb069752e9c2946c69d56ab83bff3eb67703ad7c39eeca58",
+   "report_md_sha256": "01a4151a9b4c035796ee1de88767a805a9177b4c14cc05d4afc4dfb80822e2e8"
   },
   {
    "id": "B-0538",
@@ -9454,10 +9474,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Explosão de Logits QK e Underflow de Softmax em Contexto Extremo",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0538"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0538",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:47:49.903197+00:00",
+   "proof_report": "axia_barriers/barriers/B-0538/proof_report.json",
+   "proof_report_sha256": "6d692ed769e1009f96e37a5aae5636289073f717892b1aa15e46c01df3aeed29",
+   "report_md_sha256": "710ef6547e6c80cf0087a1e800dd8db4d162e94c765cc44f96614ccea01af80c"
   },
   {
    "id": "B-0539",
@@ -9470,10 +9495,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Redundância de Cabeças de Atenção (Head Collapse)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0539"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0539",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:47:48.521255+00:00",
+   "proof_report": "axia_barriers/barriers/B-0539/proof_report.json",
+   "proof_report_sha256": "183ec6e8b6c6ca207902833832ea46a1464bcf2cc11fcfbce221565e8278081f",
+   "report_md_sha256": "623093d09d27831d8769373e92bcdd6dff45d6cdd30a7b4fabfa7765f18568c3"
   },
   {
    "id": "B-0540",
@@ -9486,10 +9516,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Degeneração de Atenção por Saturação de Norma de Chaves e Consultas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0540"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0540",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:47:50.216401+00:00",
+   "proof_report": "axia_barriers/barriers/B-0540/proof_report.json",
+   "proof_report_sha256": "b7d345a6c77122cc5e7e45502fb41b83a97711dc9b2d9980a5f7fc42719c20b5",
+   "report_md_sha256": "5f7a204ec0ecedb276145d3fafbcb45ed9ffd23fd864c9873e9c2af44f57efaa"
   },
   {
    "id": "B-0541",
@@ -9502,10 +9537,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Erro de Arredondamento em Atenção com Mantissa Inferior a log N Bits",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0541"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0541",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:47:49.056105+00:00",
+   "proof_report": "axia_barriers/barriers/B-0541/proof_report.json",
+   "proof_report_sha256": "01e5d0499286e6af158016e54013ff65f6adc5f85a3ef08320a847bf4428053e",
+   "report_md_sha256": "866ab6fd901e43a12618ef69fac535cf8e59d71702ba322d57cee0a24ea7069c"
   },
   {
    "id": "B-0542",
@@ -9518,10 +9558,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Gargalo de Softmax (Softmax Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0542"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0542",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:50:58.859851+00:00",
+   "proof_report": "axia_barriers/barriers/B-0542/proof_report.json",
+   "proof_report_sha256": "d68f6b42ba73f7bc34db7f2a4d4bbe4f9b64ca7c095e383c835b6dbde801c366",
+   "report_md_sha256": "85fd062b1a541faf9502db974a3f95d78b93a1beafab88869a9c19a8474541c5"
   },
   {
    "id": "B-0543",
@@ -9534,10 +9579,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Falha de Generalização de Comprimento (Length Extrapolation Failure)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0543"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0543",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:50:59.992396+00:00",
+   "proof_report": "axia_barriers/barriers/B-0543/proof_report.json",
+   "proof_report_sha256": "f04f988d1ea145c469d06764cc0e84ea5b561db2cea714b3844c87668f421351",
+   "report_md_sha256": "0b222941d97d6886806e3a40213e0e4666b9c495d1ddecb5af3f229ead27186f"
   },
   {
    "id": "B-0544",
@@ -9550,10 +9600,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Extrapolação de Frequência em RoPE (NTK / YaRN / theta-Ceiling / Interpolação Linear / Oscilações)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0544"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0544",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:50:59.216796+00:00",
+   "proof_report": "axia_barriers/barriers/B-0544/proof_report.json",
+   "proof_report_sha256": "611cf9db77ccfdc60ab167c325f77342d4759f6417037b3e2f27c0f933c1293e",
+   "report_md_sha256": "88ef540437b0a950c3e0e6b80d62b9933ad8915c5eb61073002ef474a7d72d04"
   },
   {
    "id": "B-0545",
@@ -9566,10 +9621,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Saturação de Extrapolação de Viés Posicional (ALiBi / T5 Bias)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0545"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0545",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:51:00.425068+00:00",
+   "proof_report": "axia_barriers/barriers/B-0545/proof_report.json",
+   "proof_report_sha256": "7844cab31f95860c45ec757b14fd2d4d4fd22384086c885608d6776d9d484f94",
+   "report_md_sha256": "5a68a6e806a9d70c7ae8e3d907229271280ad3bda7601d4c2350641ed5d026f3"
   },
   {
    "id": "B-0546",
@@ -9582,10 +9642,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Perda de Sensibilidade Posicional Absoluta em NoPE",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0546"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0546",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:53:54.657744+00:00",
+   "proof_report": "axia_barriers/barriers/B-0546/proof_report.json",
+   "proof_report_sha256": "e55635e7586322e76eecc15fa3e866aa6ceef15d0a4c269d7b367f4087dccb5f",
+   "report_md_sha256": "60c5a398577abee15876d91fa819050279eb495be682d940d354de66219deb3c"
   },
   {
    "id": "B-0547",
@@ -9598,10 +9663,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Dependência Estrutural de Tokens Delimitadores e BOS",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0547"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0547",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:53:55.100825+00:00",
+   "proof_report": "axia_barriers/barriers/B-0547/proof_report.json",
+   "proof_report_sha256": "ce53d04d69f22c1ed16124e670260f9e9b173d67ec66b3792887c317e86b255d",
+   "report_md_sha256": "3ef0e2f1b841fe28f92367e3a42a9032932234ddb2f5ed2b84fe81a9b384e209"
   },
   {
    "id": "B-0548",
@@ -9614,10 +9684,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colapso de Variância em MQA / GQA",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0548"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0548",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:53:56.077689+00:00",
+   "proof_report": "axia_barriers/barriers/B-0548/proof_report.json",
+   "proof_report_sha256": "64588e4c2d6cf3a5f8e74738b066a75447f38b83ec4252e57f4bfc95cc668d8a",
+   "report_md_sha256": "4367981adc2c807f38407092004ec8db78d1b6dcb380553f40be1131817432a8"
   },
   {
    "id": "B-0549",
@@ -9630,10 +9705,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Gargalo de Compressão Latente em MLA (Multi-Head Latent Attention Rank Limit)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0549"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0549",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:53:56.292823+00:00",
+   "proof_report": "axia_barriers/barriers/B-0549/proof_report.json",
+   "proof_report_sha256": "a95d1a8f1bfe6e7371e03eee77b9e96b207753d165193310ba607b5ce167ac9f",
+   "report_md_sha256": "8a59ef6451adf3fa2d8bf25ba1c35c7708f3dbd91b943c2b657eaaaa320aa3e7"
   },
   {
    "id": "B-0550",
@@ -9646,10 +9726,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Piso de Aproximação em Atenção de Baixo Posto (Linformer / Performer Floor)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0550"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0550",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:56:45.228435+00:00",
+   "proof_report": "axia_barriers/barriers/B-0550/proof_report.json",
+   "proof_report_sha256": "10c8fa47cccc93e72863cebb8864e6eb75386e58c9abf2919edfa7adb3090ccd",
+   "report_md_sha256": "6194767bbbf29cd3be1d9c104c8067af74985f63a65bf09ceaa965906d1fee62"
   },
   {
    "id": "B-0551",
@@ -9662,10 +9747,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Cegueira de Horizonte em Atenção de Janela Deslizante",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0551"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0551",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:56:47.873453+00:00",
+   "proof_report": "axia_barriers/barriers/B-0551/proof_report.json",
+   "proof_report_sha256": "0ede17af7de4677d3d6bc3fb27f4a03e216739a4ab83973b51134f24cba8faae",
+   "report_md_sha256": "110ce515b3b4ddb04a6847fa59622a4500d23988efb62c052629cd2c377ab064"
   },
   {
    "id": "B-0552",
@@ -9678,10 +9768,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Perda de Granularidade Fina em Pooling Hierárquico de Tokens",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0552"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0552",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:56:48.172786+00:00",
+   "proof_report": "axia_barriers/barriers/B-0552/proof_report.json",
+   "proof_report_sha256": "1aa3a9f31bf8c6cf93b2c0e346ad5f1700ba6cb565831ea0754cbdf5db445693",
+   "report_md_sha256": "7b92430c2682850307ac8bdc43c4af42324256ea3e716b9066da7134a2e63284"
   },
   {
    "id": "B-0553",
@@ -9694,10 +9789,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Memória de Estado Fixo (Recurrent / SSM State Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0553"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0553",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:56:48.171654+00:00",
+   "proof_report": "axia_barriers/barriers/B-0553/proof_report.json",
+   "proof_report_sha256": "eea636d2f816fddfc9fbc6d40db19565c5c1a74899ac19c0de4b941ec26717b1",
+   "report_md_sha256": "216e2453f3fd223db386d8b145125ddffb1df2499a4c11b0899dafcbe42987f6"
   },
   {
    "id": "B-0554",
@@ -9710,10 +9810,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colisão de Capacidade de Estado em SSMs (Mamba / RWKV / RetNet)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0554"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0554",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:59:49.894162+00:00",
+   "proof_report": "axia_barriers/barriers/B-0554/proof_report.json",
+   "proof_report_sha256": "d14671c6002ada167d1cbb1b0ea5b5fef157d9fac222b992e5e193818b58505b",
+   "report_md_sha256": "2d768fe7bb70e54f9bc2c6e330705e16da30dfe95fbf5643dd93eb963871e8ff"
   },
   {
    "id": "B-0555",
@@ -9726,10 +9831,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Recuperação Associativa Multi-Consulta (MQAR) em SSMs",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0555"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0555",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:59:52.203078+00:00",
+   "proof_report": "axia_barriers/barriers/B-0555/proof_report.json",
+   "proof_report_sha256": "28c88e45d1a1fb02bd47af6bd74ad26e028be93bd3d2e6d6d8e9bb75625b1451",
+   "report_md_sha256": "f30ccff4e4342f7ec8993aa135749f84b9c9fc654e1bee5c4bfb0a1c7b2378fd"
   },
   {
    "id": "B-0556",
@@ -9742,10 +9852,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Retenção de Estado em HiPPO / S4 / S5",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0556"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0556",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:59:51.970344+00:00",
+   "proof_report": "axia_barriers/barriers/B-0556/proof_report.json",
+   "proof_report_sha256": "865d39158b4c29b1ca1cab575d75478b47e2dd9e3a63b1ec37088d31d7cf894f",
+   "report_md_sha256": "dd9bdfca53dd0a727adc43f9c05cd7831e6c26212bb2a9fd5a49400af7ea7ec7"
   },
   {
    "id": "B-0557",
@@ -9758,10 +9873,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Memória Associativa em Atenção Linear (DeltaNet / Fast Weight Programmers)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0557"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0557",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:59:51.887783+00:00",
+   "proof_report": "axia_barriers/barriers/B-0557/proof_report.json",
+   "proof_report_sha256": "db10d0ec5491eccefed6d73704dcc9a8e91c558759998667ee5ab9d8a69744a9",
+   "report_md_sha256": "12c4e1acd864db09fab9a8a9d6206ec85b2585b73776d3c837c54dfb9035db26"
   },
   {
    "id": "B-0558",
@@ -9774,10 +9894,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Teto de Capacidade de Estado Recorrente Matricial (O(d^2) State Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0558"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0558",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:02:49.995360+00:00",
+   "proof_report": "axia_barriers/barriers/B-0558/proof_report.json",
+   "proof_report_sha256": "314bd299368f96823cc91069c3d34bcdf4090180833030dbc18afa4148e2c3db",
+   "report_md_sha256": "f65c7f680685be7ac3d1751f1f31b7ce11da076cce27746d19ca10387ea4c09b"
   },
   {
    "id": "B-0559",
@@ -9790,10 +9915,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Horizonte Efetivo em Modelos Híbridos Atenção-SSM",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0559"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0559",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:02:51.998873+00:00",
+   "proof_report": "axia_barriers/barriers/B-0559/proof_report.json",
+   "proof_report_sha256": "44f08fc1df6fff0c122d8d77d3ac1f22ef436472171db0d942faaef9bcd9d887",
+   "report_md_sha256": "79e9259b97087b41c574d363a3256646f1c1e9867e6126bd72d0a5d7dbc6930c"
   },
   {
    "id": "B-0560",
@@ -9806,10 +9936,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Paralelismo Temporal em RNNs Não-Lineares (O(T))",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0560"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0560",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:02:51.710779+00:00",
+   "proof_report": "axia_barriers/barriers/B-0560/proof_report.json",
+   "proof_report_sha256": "5b5b00721e57395ee9d250f468e1e4e5fdf942e9da304fb2ac7d84cbde2c581c",
+   "report_md_sha256": "b019e7cee16b326a9d08132dc3f1e0e71841ed4aec9b555b860d41fa42e08afc"
   },
   {
    "id": "B-0561",
@@ -9822,10 +9957,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Saturação de Slots em Neural Turing Machines / DNC",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0561"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0561",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:02:52.842648+00:00",
+   "proof_report": "axia_barriers/barriers/B-0561/proof_report.json",
+   "proof_report_sha256": "8fce8ca861594b1da8d45fa710e3b400783201f7004e660da6e2a38f4bbd55d6",
+   "report_md_sha256": "047761c24e6486c51fad965aaaf4fc3668b5dd6ec4512d8a8f9e64a3f7b0369b"
   },
   {
    "id": "B-0562",
@@ -9838,10 +9978,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Interferência de Endereçamento por Conteúdo em Memórias Diferenciáveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0562"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0562",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:05:52.667711+00:00",
+   "proof_report": "axia_barriers/barriers/B-0562/proof_report.json",
+   "proof_report_sha256": "44e70bb44d6d916863429606c319f3204d78f3cd217b11cc4733c99f4f2ed631",
+   "report_md_sha256": "ad3287489b919a7856260650486f16d8175bb094608b23f0623f469ffb26eece"
   },
   {
    "id": "B-0563",
@@ -9854,10 +9999,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Capacidade de Memória Associativa de Hopfield (0,138N)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0563"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0563",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:05:55.426523+00:00",
+   "proof_report": "axia_barriers/barriers/B-0563/proof_report.json",
+   "proof_report_sha256": "09df8bc3bac2a1ffe7d86757c10e24d6ec364040ff9df1c00ffa154dc99fab55",
+   "report_md_sha256": "edb27919ad3f0da3e200049a066e3ae19e36c73858646306d2218ce90d07ae49"
   },
   {
    "id": "B-0564",
@@ -9870,10 +10020,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Teto de Recall Exact-Match em Memória Vetorial (RAG Recall Ceiling)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0564"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0564",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:05:52.744948+00:00",
+   "proof_report": "axia_barriers/barriers/B-0564/proof_report.json",
+   "proof_report_sha256": "e345a17c3c01609d59b480f39690d45d9639cbf60caf0626cef0e47a363ed871",
+   "report_md_sha256": "5ad3b0cc05416cfdf45a2d091fc2fef59eb699aa25feaf27276261c1917f6980"
   },
   {
    "id": "B-0565",
@@ -9886,10 +10041,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Posto de Produto Interno em Recuperação Densa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0565"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0565",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:05:55.361896+00:00",
+   "proof_report": "axia_barriers/barriers/B-0565/proof_report.json",
+   "proof_report_sha256": "1d720f114e0a44a493a89c64c641b1cf8e4464a433b3b93a711117eaf6af6615",
+   "report_md_sha256": "fb02061314b67fa318a3403db608cc71fef9429bad12cd86d4669ed441d7f777"
   },
   {
    "id": "B-0566",
@@ -9902,10 +10062,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Maldição de Hubness em Alta Dimensão e Efeito de Comprimento em Cosseno",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0566"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0566",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:08:41.460255+00:00",
+   "proof_report": "axia_barriers/barriers/B-0566/proof_report.json",
+   "proof_report_sha256": "cca09932cc955bf1b48aa004359005038f6f6b56774ab63ad92eb74a6d2380de",
+   "report_md_sha256": "b26876516625826e224e04072bc93d9ceeab40238f612084943fd01879fa82e5"
   },
   {
    "id": "B-0567",
@@ -9918,10 +10083,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Degradação de Precisão em Chunking de Documentos (Boundary Context Loss)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0567"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0567",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:08:40.764300+00:00",
+   "proof_report": "axia_barriers/barriers/B-0567/proof_report.json",
+   "proof_report_sha256": "bdb68eb3336dc048868612a11adf997b014871e8723896f9d698ff34ef17de14",
+   "report_md_sha256": "7fff94aa5a8f1e3f6eab980107ed6392289fc62f9c99a67568592faf50502f29"
   },
   {
    "id": "B-0568",
@@ -9934,10 +10104,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Desalinhamento Lexical vs Dense em Recuperação Híbrida",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0568"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0568",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:08:42.144795+00:00",
+   "proof_report": "axia_barriers/barriers/B-0568/proof_report.json",
+   "proof_report_sha256": "b7736c4f270166f964b44ebc79d4d889586ccd684c1723d01abf2406f10ba198",
+   "report_md_sha256": "f635bbb82e3e8d4c24eddd886a513fb56d982e2d9a8f6fa9ca5a7f79f98f15f6"
   },
   {
    "id": "B-0569",
@@ -9950,10 +10125,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Raciocínio Multi-Documento (Lost Across Documents)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0569"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0569",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:08:43.189133+00:00",
+   "proof_report": "axia_barriers/barriers/B-0569/proof_report.json",
+   "proof_report_sha256": "3ef71df3b4144694c6d841337d43ae102a86411a6d72de35e7d336203525a160",
+   "report_md_sha256": "21fa05b6f37ff4f9d27c33b36b37484242c835b2d28b678bb8fb7cd2b69d9553"
   },
   {
    "id": "B-0570",
@@ -9966,10 +10146,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Deriva de Espaço Latente e Stale Key Drift em Memórias Vetoriais Externas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0570"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0570",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:11:36.304277+00:00",
+   "proof_report": "axia_barriers/barriers/B-0570/proof_report.json",
+   "proof_report_sha256": "ef33669a2858fca6b78e5a487d38a84ba3727d98319a40284ddbc39b336b1bf9",
+   "report_md_sha256": "50e9246fb1ee7f5a5cb4ea5ae189b69193559ee00591b27c46146c8cc899d6f9"
   },
   {
    "id": "B-0571",
@@ -9982,10 +10167,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Atualização Atômica em Índices HNSW / IVF-PQ",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0571"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0571",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:11:36.106944+00:00",
+   "proof_report": "axia_barriers/barriers/B-0571/proof_report.json",
+   "proof_report_sha256": "5eb92ff7d0804f82e26f6922623473c11438274a5c0f3af93f24970570ce6392",
+   "report_md_sha256": "23c195d762b0bca039d64bf22ed1439d4fb52f819426e3a75a63e628dd5eaa71"
   },
   {
    "id": "B-0572",
@@ -9998,10 +10188,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Erro de Quantização por Produto (PQ / OPQ Recall Ceiling) e Fronteira Recall-Latência ANN",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0572"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0572",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:11:36.083140+00:00",
+   "proof_report": "axia_barriers/barriers/B-0572/proof_report.json",
+   "proof_report_sha256": "10ea1cbf09691c49cab5019f7d0ab330109c6421eed2da98d62d92d340150091",
+   "report_md_sha256": "9dfc113da6827011cb14db08b7eb64df6a7109bc42c57bc8d541514f66dd9418"
   },
   {
    "id": "B-0573",
@@ -10014,10 +10209,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Perda em Cascata por Sumarização Recursiva de Histórico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0573"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0573",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:11:38.177600+00:00",
+   "proof_report": "axia_barriers/barriers/B-0573/proof_report.json",
+   "proof_report_sha256": "c0c4912398c75bba2b7fdf56c179291daae5992f9eca5a8f00afc96a2539906d",
+   "report_md_sha256": "3a5fa691c4d4445bf4473a558a3f433bab18c40ca9683d1c3d86045bc1f75e3a"
   },
   {
    "id": "B-0574",
@@ -10030,10 +10230,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Fidelidade de Compressão de Contexto (ICAE / AutoCompressor / Soft Prompts / Gist Tokens)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0574"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0574",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:14:26.998682+00:00",
+   "proof_report": "axia_barriers/barriers/B-0574/proof_report.json",
+   "proof_report_sha256": "73e3f1ffe4d12ae838ef9538af46f27568a9b4fcf45f8c68ad1e68c29f65c29a",
+   "report_md_sha256": "7977ddf8e61620ec601d073aa05dd0e72b04bcf1ebc3e6bda44ca04eaa185f65"
   },
   {
    "id": "B-0575",
@@ -10046,10 +10251,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Penhasco Sintático em Compressão de Prompts por Perplexidade (LLMLingua Cliff)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0575"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0575",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:14:26.149107+00:00",
+   "proof_report": "axia_barriers/barriers/B-0575/proof_report.json",
+   "proof_report_sha256": "f111b985eaf1ff8174020dbe2307b2efca843040f855374d00ff49642463d2d5",
+   "report_md_sha256": "f05b91ee0788aed85edddf2224e34211d98742083f7287c0dc3e73eee3db7980"
   },
   {
    "id": "B-0576",
@@ -10062,10 +10272,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Desvanecimento de Sinais em Cross-Attention de Memória Externa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0576"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0576",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:14:27.387589+00:00",
+   "proof_report": "axia_barriers/barriers/B-0576/proof_report.json",
+   "proof_report_sha256": "f9a58b8a0ba241dab18d7ba1685ac7191f44fe27c3fb93159757ce0eedf211a4",
+   "report_md_sha256": "5f355a5f3c4a5657e2e7858d21fabc05c90571ac87c8fda9c77589950aa4bbc5"
   },
   {
    "id": "B-0577",
@@ -10078,10 +10293,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Degradação Multi-Agulha em Contexto Longo (RULER / NoLiMa)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0577"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0577",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:14:28.649185+00:00",
+   "proof_report": "axia_barriers/barriers/B-0577/proof_report.json",
+   "proof_report_sha256": "1f4eb5a19a09c73cfb814bda77186d10d745b4113d5a9141d9e5e344910a86ab",
+   "report_md_sha256": "1966bba9bd565a2eff6ab5cd4b784e2fdf85d61e6303f6a7d74689acf5c93ec0"
   },
   {
    "id": "B-0578",
@@ -10094,10 +10314,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Sensibilidade a Distratores Contextuais (GSM-IC)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0578"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0578",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:16:58.808436+00:00",
+   "proof_report": "axia_barriers/barriers/B-0578/proof_report.json",
+   "proof_report_sha256": "6115297e1a9d58dd99a0d5c2900308d58273dbaaad6d663183fceb96a2266563",
+   "report_md_sha256": "985e095ab4c9271139e3e216a6e3262d726caf9239f7e3512ad99c19fcbc9641"
   },
   {
    "id": "B-0579",
@@ -10110,10 +10335,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Conflito entre Conhecimento Paramétrico e Contextual",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0579"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0579",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:16:59.509607+00:00",
+   "proof_report": "axia_barriers/barriers/B-0579/proof_report.json",
+   "proof_report_sha256": "0a4c6983d550085b6440298af4952bca3d611f64d634696cea0e71e949c958e5",
+   "report_md_sha256": "59bf4b09e6417fa6da1b2b846b2fc32bc23594fd2d0d9a6e5a27787800727aaa"
   },
   {
    "id": "B-0580",
@@ -10126,10 +10356,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Apodrecimento de Contexto Multi-Turno (Context Rot)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0580"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0580",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:17:00.513422+00:00",
+   "proof_report": "axia_barriers/barriers/B-0580/proof_report.json",
+   "proof_report_sha256": "c92935e5ed06936206c44d58d348a08205b0bc95295ac88f50126316f4f368d6",
+   "report_md_sha256": "05dc52dba340b8b7d97fdb760cfb91a2ce46e5ff2088edb7dc81036d9afd1d78"
   },
   {
    "id": "B-0581",
@@ -10142,10 +10377,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Decaimento de Rastreamento de Entidades em Narrativas Extensas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0581"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0581",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:17:00.920921+00:00",
+   "proof_report": "axia_barriers/barriers/B-0581/proof_report.json",
+   "proof_report_sha256": "2bb2ad74eb7695b79b5ada9a430b229c2fdbd18022858576cb6026451a981be6",
+   "report_md_sha256": "3bc430e7109cba8bf5ca89e1cac6f253934bf25129b48655df288612771c5a84"
   },
   {
    "id": "B-0582",
@@ -10158,10 +10398,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Decaimento de Instruções de Sistema em Diálogos Multi-Turno (System Prompt Drift)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0582"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0582",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:19:31.907702+00:00",
+   "proof_report": "axia_barriers/barriers/B-0582/proof_report.json",
+   "proof_report_sha256": "82fadb6936d301bde1689148db5aefe8376477ed35ef7c49615e0cd000c3b4ec",
+   "report_md_sha256": "a7f574b033191095ccdf57cc8f7e3a9ea9068c38d834641d7359c2678acc4c13"
   },
   {
    "id": "B-0583",
@@ -10174,10 +10419,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Cascata de Autocondicionamento por Erros Próprios no Histórico",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0583"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0583",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:19:34.444679+00:00",
+   "proof_report": "axia_barriers/barriers/B-0583/proof_report.json",
+   "proof_report_sha256": "507e7125cdba99a399b76ca1a496958312becbfdf81ecdd53f6bb4f1fd1f52a4",
+   "report_md_sha256": "a677167788bc366c0967f4881aaef3fd2c4e673c76c1fab8a10f189c6193e6f2"
   },
   {
    "id": "B-0584",
@@ -10190,10 +10440,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Resolução de Referência Anafórica em Documentos de Milhões de Tokens",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0584"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0584",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:19:34.445313+00:00",
+   "proof_report": "axia_barriers/barriers/B-0584/proof_report.json",
+   "proof_report_sha256": "6257479d2b8c81d43740de69f99a07d6454a1ccc0705824a9ccba1e1663bd383",
+   "report_md_sha256": "76e7d3fe848ea2375cbbb0811cce76f218842c64b06685d8170d8821e0f4af22"
   },
   {
    "id": "B-0585",
@@ -10206,10 +10461,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Diluição de Gradiente em Contexto Longo",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0585"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0585",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:19:34.445116+00:00",
+   "proof_report": "axia_barriers/barriers/B-0585/proof_report.json",
+   "proof_report_sha256": "8f837c53158a433613062c95a8c2c45ab5ca43de9c08994767f0bf3623495840",
+   "report_md_sha256": "b3598c1b8691540f8fd79dc7c03779e9ac3ceee22ec8a2979d91833d9005b8a5"
   },
   {
    "id": "B-0586",
@@ -10222,10 +10482,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite de Expressividade TC^0 / FO(M) em Transformers de Profundidade Fixa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0586"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0586",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:21:53.437624+00:00",
+   "proof_report": "axia_barriers/barriers/B-0586/proof_report.json",
+   "proof_report_sha256": "589e68e59964597eca3145d7c35f477e5b5cce4a924a9437b0843bee876671eb",
+   "report_md_sha256": "17b21c4c9c424e4b3b72e37bfce05971d1427c98e5906037f8643b17eb21ee52"
   },
   {
    "id": "B-0587",
@@ -10238,10 +10503,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Profundidade Fixa sem Chain-of-Thought",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0587"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0587",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:21:54.515148+00:00",
+   "proof_report": "axia_barriers/barriers/B-0587/proof_report.json",
+   "proof_report_sha256": "611e3916afe05b494d10e7d6dd8f7307e072dbded608d7918622fe7d79cd7891",
+   "report_md_sha256": "3f4ff2448a95ccb1d54fa9a34d38775fefd9b86dcb6ec85ffa7fd041564088f3"
   },
   {
    "id": "B-0588",
@@ -10254,10 +10524,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Composição Multi-Salto (k-Hop) em Transformers",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0588"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0588",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:21:54.629610+00:00",
+   "proof_report": "axia_barriers/barriers/B-0588/proof_report.json",
+   "proof_report_sha256": "301d00dd7a76758c00756b2f560802d67739049ef3268d41c4bb057638ac4a8f",
+   "report_md_sha256": "89f6c9e74b3a1eec303e4282ca2abf138670503c8285cb2fd2217b1c0d1eb562"
   },
   {
    "id": "B-0589",
@@ -10270,10 +10545,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Contagem Modular, Paridade, Dyck-k e Grupos Não-Solúveis (A5) em Transformers",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0589"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0589",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:21:55.273333+00:00",
+   "proof_report": "axia_barriers/barriers/B-0589/proof_report.json",
+   "proof_report_sha256": "efa33995f80755b76f7949266bea6f2c1af57cd631864d2505922a50f1f6e94e",
+   "report_md_sha256": "75335e7953f646fc55abeeaeb3f8ed20c5c5596c5b1963ff486bf3d519da9e90"
   },
   {
    "id": "B-0590",
@@ -10286,10 +10566,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Linguagens Regulares Não-Aperiódicas, Sensíveis ao Contexto e Alcance em Grafos sem CoT",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0590"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0590",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:24:18.317311+00:00",
+   "proof_report": "axia_barriers/barriers/B-0590/proof_report.json",
+   "proof_report_sha256": "fa366f9bbdf0d19a0b21826202a72b4180a90f55f9881cd0e9af3ab5df034b33",
+   "report_md_sha256": "66154a8ab1d4513e75eaf3fc09713c633e3b8c7b137b8e16b8c5082819b90251"
   },
   {
    "id": "B-0591",
@@ -10302,10 +10587,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Outliers de Ativação e Fenômeno de Ativações Massivas em LLMs",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0591"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0591",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:24:18.546691+00:00",
+   "proof_report": "axia_barriers/barriers/B-0591/proof_report.json",
+   "proof_report_sha256": "fa98a3b09b8c18e2f05b2b96865013352300bf73273d55c611be75eaecf15752",
+   "report_md_sha256": "1f61b52f5eeedd039129b6b44db5f46cc2a03354df619c2e87881bdf7e74e09d"
   },
   {
    "id": "B-0592",
@@ -10318,10 +10608,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Super-Weights em LLMs (Fragilidade de Pesos Únicos)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0592"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0592",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:24:18.547197+00:00",
+   "proof_report": "axia_barriers/barriers/B-0592/proof_report.json",
+   "proof_report_sha256": "ed74421629b37733d9410ba7eeadb57aca9b23762c39b45dc646c7d0ea31b423",
+   "report_md_sha256": "d3f231f02b40d09b7c4462438f3e9dfaf3b296a04a7e571725e8ae2de610a179"
   },
   {
    "id": "B-0593",
@@ -10334,10 +10629,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Degradação de Cauda e Quantization Reasoning Cliff",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0593"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0593",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:24:19.593393+00:00",
+   "proof_report": "axia_barriers/barriers/B-0593/proof_report.json",
+   "proof_report_sha256": "debc80efac964b6817eb5ea3d1d17a70a99ac732a8260c774b506e606d4447de",
+   "report_md_sha256": "787f426bfa9e41835eb16dfcaa420dd7f6cd06d12c8f876c67fd8049c4a465b6"
   },
   {
    "id": "B-0594",
@@ -10350,10 +10650,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Degradação Pós-Quantização por Overtraining",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0594"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0594",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:26:40.133866+00:00",
+   "proof_report": "axia_barriers/barriers/B-0594/proof_report.json",
+   "proof_report_sha256": "46d8b8e98ece3fde8fe6763f1e2f2cbd3bf647403ca64753a89987eeb20d7212",
+   "report_md_sha256": "06124f5f2a3545c377d208d9004f9aa23cb2b020ade801f1b3264187861bccd7"
   },
   {
    "id": "B-0595",
@@ -10366,10 +10671,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Teto de Sensibilidade da Hessiana em Quantização (OBQ / GPTQ / AWQ)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0595"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0595",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:26:40.726342+00:00",
+   "proof_report": "axia_barriers/barriers/B-0595/proof_report.json",
+   "proof_report_sha256": "4fe31eda2d1337a43d1436da39b4be324abf736efd802a11fb83227c54c7dd69",
+   "report_md_sha256": "2a25d3bde0e175b644c205923bf329f01913214b3eae2f47a735c400ee3b09f0"
   },
   {
    "id": "B-0596",
@@ -10382,10 +10692,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Capacidade de 1 Bit (BitNet), 1,58 Bit (Ternária), 2 Bits e 3,6 Bits por Parâmetro",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0596"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0596",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:26:41.321733+00:00",
+   "proof_report": "axia_barriers/barriers/B-0596/proof_report.json",
+   "proof_report_sha256": "644d42da1d99471eeaa006cd73bee92b43681012c4abc9ca61eca0ff91853900",
+   "report_md_sha256": "3508849038d4844ad057cad6eeb062585a587c2c2bc32879bd079f8935010b84"
   },
   {
    "id": "B-0597",
@@ -10398,10 +10713,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Erro de Clamping de Cauda em Quantização Simétrica Uniforme",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0597"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0597",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:26:41.549488+00:00",
+   "proof_report": "axia_barriers/barriers/B-0597/proof_report.json",
+   "proof_report_sha256": "f88395a05aa912759ece39cc74cc0b21f667e6677d944d0c3ce44d6b3e14f470",
+   "report_md_sha256": "4d39fc5a699489c8948a1455d301021792a35f627601a057d4e288b3713bf0cf"
   },
   {
    "id": "B-0598",
@@ -10414,10 +10734,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Viés de Calibração de Dados em Quantização Pós-Treino (PTQ Overfitting)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0598"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0598",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:29:02.164491+00:00",
+   "proof_report": "axia_barriers/barriers/B-0598/proof_report.json",
+   "proof_report_sha256": "18e949447dfe3b7a1b27601ea2a6a09d50c9a67ff5cfd715b469b610a96a18f3",
+   "report_md_sha256": "c294c001522221522889ac018d91e5397bd93454acf15eb0067b0431fde3dcf6"
   },
   {
    "id": "B-0599",
@@ -10430,10 +10755,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Divergência de Treino em QAT Sub-4-Bit (Gradient Oscillation)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0599"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0599",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:29:01.978017+00:00",
+   "proof_report": "axia_barriers/barriers/B-0599/proof_report.json",
+   "proof_report_sha256": "45d7f584b5fd64cb67afa17e0dd12715475ccf1814eee9e859a4aa7660f99a9e",
+   "report_md_sha256": "114848eca55dc7b3438a1e3e853850a740f3b04d97b0d621edf2a9fe3ec2752e"
   },
   {
    "id": "B-0600",
@@ -10446,10 +10776,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Sombreamento de Outliers em Microscaling (MXFP4 / MXFP6 Block Shadowing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0600"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0600",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T05:29:02.093737+00:00",
+   "proof_report": "axia_barriers/barriers/B-0600/proof_report.json",
+   "proof_report_sha256": "637103756decc7c2b38072ccb413a8337e58828757488575a0345752862294d5",
+   "report_md_sha256": "504f3c0e1e37df049eb23889daf31d30cd9e8d1a317e524bb00df107e2d0aa3e"
   },
   {
    "id": "B-0601",

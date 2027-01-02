@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "cobertura de estados", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: cobertura CoT", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: cobertura CoT", "passed": true, "sympy": "grupo*Min(1, fator*largura/grupo) - Min(grupo, fator*largura)"}], "suite": "B-0589:L2_symbolic"}
+L2_PASS

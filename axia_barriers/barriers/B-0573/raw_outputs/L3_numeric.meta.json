@@ -1,0 +1,40 @@
+{
+ "label": "B-0573:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0573\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0573",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0262,
+ "started_at": "2027-01-02T05:08:44.592320+00:00",
+ "finished_at": "2027-01-02T05:08:45.618568+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0573\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0573\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61657088,
+ "min_system_available_bytes": 1421221888,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"delta\": \"1.936295957e-121\", \"fraction_path\": \"0.59049\", \"kind\": \"dual_output\", \"label\": \"retencao_base = (rho / 100) * (rho / 100) * (rho / 100) * (rho / 100) * (rho / 100) (mpmath vs Fraction)\", \"mpmath\": \"0.59049\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.8153726976\", \"kind\": \"dual_output\", \"label\": \"retencao_axia = (rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100) (mpmath vs Fraction)\", \"mpmath\": \"0.8153726976\", \"passed\": true}, {\"delta\": \"1.452221968e-121\", \"fraction_path\": \"0.40951\", \"kind\": \"dual_output\", \"label\": \"perda_base = 1 - (rho / 100) * (rho / 100) * (rho / 100) * (rho / 100) * (rho / 100) (mpmath vs Fraction)\", \"mpmath\": \"0.40951\", \"passed\": true}, {\"delta\": \"3.872591915e-121\", \"fraction_path\": \"1.3808408230452674897119341563786008230452674897119341563786\", \"kind\": \"dual_output\", \"label\": \"ganho = ((rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100) * (rho_axia / 100)) / ((rho / 100) * (rho / 100) * (rho / 100) * (rho / 100) * (rho / 100)) (mpmath vs Fraction)\", \"mpmath\": \"1.3808408230452674897119341563786008230452674897119341563786\", \"passed\": true}, {\"hi\": \"0.59049\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"retencao_base em intervalo\", \"lo\": \"0.59049\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.59049\", \"tol\": \"1e-25\", \"width\": \"4.6672614584e-61\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"ganho\": \"1.3808408230452674897119341563786008230452674897119\", \"perda_base\": \"0.40951\", \"retencao_axia\": \"0.8153726976\", \"retencao_base\": \"0.59049\"}}], \"suite\": \"B-0573:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6baa2f6340a31a0bbe51c7ab02d0b7d7ae42bc5ba20cdeabbacfb8e7a6328cf2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0597:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0597\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0597",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1173,
+ "started_at": "2027-01-02T05:24:24.843903+00:00",
+ "finished_at": "2027-01-02T05:24:25.961225+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0597\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0597\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71905280,
+ "min_system_available_bytes": 4053372928,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"range=6, tail=10: perda 0.4; Axia range_axia=9 -> perda 0.1 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"1d5ae55727d368b2066ae8296e1805fdfce29430e0b2ae21b09121d5a1a72b38\", \"f64_bits\": {\"ganho\": 4616189618054758400, \"over_range_base\": 4610184818551597739, \"perda_axia\": 4591870180066957722, \"perda_base\": 4600877379321698714}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"over_range_base\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\"}, \"ganho\": \"4\", \"mecanismo\": \"range efetivo 9 via outlier\", \"perda_axia\": \"0.1\", \"valido\": true}, \"axia_values\": {\"ganho\": \"4.0\", \"over_range_base\": \"1.66666666666666674068153497501\", \"perda_axia\": \"0.100000000000000005551115123126\", \"perda_base\": \"0.400000000000000022204460492503\"}, \"baseline\": {\"perda\": \"0.4\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"4.0\", \"over_range_base\": \"1.666666666666666740681534975010436028242\", \"perda_axia\": \"0.1000000000000000055511151231257827021182\", \"perda_base\": \"0.4000000000000000222044604925031308084726\"}, \"scenario\": \"range=6, tail=10: perda 0.4; Axia range_axia=9 -> perda 0.1 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0597:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7fc96e4aed02fbfc1882fdf4480100644d188cfeb99365ce261f61814f952829",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

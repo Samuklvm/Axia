@@ -1,0 +1,40 @@
+{
+ "label": "B-0548:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0548\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0548",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0446,
+ "started_at": "2027-01-02T04:51:06.678941+00:00",
+ "finished_at": "2027-01-02T04:51:08.723510+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0548\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0548\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75866112,
+ "min_system_available_bytes": 1096830976,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"heads=32, kv=4: diversidade 0.125; Axia kv=8 -> diversidade 0.25 (ganho 2x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"7020cf17c3dd2220e77694e5ea1d43bd958f9b375ef9e388ac7a9fff69b087f7\", \"diversidade_axia\": \"0.25\", \"f64_bits\": {\"diversidade_axia\": 4598175219545276416, \"diversidade_base\": 4593671619917905920, \"ganho\": 4611686018427387904, \"var_mha\": 4584664420663164928, \"var_por_cabeca\": 4598175219545276416}, \"f64_rel_errors\": {\"diversidade_axia\": \"0.0\", \"diversidade_base\": \"0.0\", \"ganho\": \"0.0\", \"var_mha\": \"0.0\", \"var_por_cabeca\": \"0.0\"}, \"ganho\": \"2\", \"mecanismo\": \"GQA com 8 cabecas KV\", \"valido\": true}, \"axia_values\": {\"diversidade_axia\": \"0.25\", \"diversidade_base\": \"0.125\", \"ganho\": \"2.0\", \"var_mha\": \"0.03125\", \"var_por_cabeca\": \"0.25\"}, \"baseline\": {\"diversidade\": \"0.125\", \"valido\": false, \"var_por_cabeca\": \"0.25\"}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"diversidade_axia\": \"0.25\", \"diversidade_base\": \"0.125\", \"ganho\": \"2.0\", \"var_mha\": \"0.03125\", \"var_por_cabeca\": \"0.25\"}, \"scenario\": \"heads=32, kv=4: diversidade 0.125; Axia kv=8 -> diversidade 0.25 (ganho 2x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0548:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "103fe691f81ffb6f8d9b708b1745b665f26081362abbc8c89e005784a296b046",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

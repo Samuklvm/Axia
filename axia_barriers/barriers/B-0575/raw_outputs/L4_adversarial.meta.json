@@ -1,0 +1,40 @@
+{
+ "label": "B-0575:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0575\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0575",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2822,
+ "started_at": "2027-01-02T05:11:38.955532+00:00",
+ "finished_at": "2027-01-02T05:11:40.237747+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0575\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0575\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61935616,
+ "min_system_available_bytes": 1330929664,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"excesso_base > 0.0\", \"excesso_axia >= 0.0\", \"erro_base > base\", \"erro_axia >= base\", \"erro_axia <= erro_base + 1e-9\", \"ganho >= 1.0 - 1e-9\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270575 + 3 fronteiras) contra 6 invariantes\", \"outputs_tested\": [\"excesso_base\", \"excesso_axia\", \"erro_base\", \"erro_axia\", \"ganho\"], \"passed\": true, \"seed\": 20270575, \"total_cases\": 1103}], \"suite\": \"B-0575:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "bc0d585d915ca76a3282c47e1fd8cd4a523bef37ab5bc2a74dadcaf14ae572cc",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

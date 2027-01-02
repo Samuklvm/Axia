@@ -1,0 +1,40 @@
+{
+ "label": "B-0569:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0569\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0569",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6323,
+ "started_at": "2027-01-02T05:06:00.977564+00:00",
+ "finished_at": "2027-01-02T05:06:02.609815+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0569\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0569\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74067968,
+ "min_system_available_bytes": 1233313792,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"8 docs x2000, budget 8192: cobertura 51.2%; Axia escala 4 -> 100% (ganho 1.953x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"695e309d29c6d33b5ffb63c278cd0e4f78e4c2e52699ebbc0fd2e21f7fd79261\", \"cobertura_axia\": \"1.0\", \"f64_bits\": {\"cobertura_axia\": 4607182418800017408, \"cobertura_base\": 4602786905563703804, \"ganho\": 4611474912194854912, \"lacuna_base\": 4602462646390533128, \"necessario\": 4670021707350671360}, \"f64_rel_errors\": {\"cobertura_axia\": \"0.0\", \"cobertura_base\": \"0.0\", \"ganho\": \"0.0\", \"lacuna_base\": \"0.0\", \"necessario\": \"0.0\"}, \"ganho\": \"1.953\", \"mecanismo\": \"recuperacao amplia budget 4x\", \"valido\": true}, \"axia_values\": {\"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.512000000000000010658141036402\", \"ganho\": \"1.953125\", \"lacuna_base\": \"0.487999999999999989341858963598\", \"necessario\": \"16000.0\"}, \"baseline\": {\"cobertura\": \"0.512\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.5120000000000000106581410364015027880669\", \"ganho\": \"1.953125\", \"lacuna_base\": \"0.4879999999999999893418589635984972119331\", \"necessario\": \"16000.0\"}, \"scenario\": \"8 docs x2000, budget 8192: cobertura 51.2%; Axia escala 4 -> 100% (ganho 1.953x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0569:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "53044812a69be7ddcf3eb631d58c506823a909902d4b3fc6f8c976a33cb1927f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

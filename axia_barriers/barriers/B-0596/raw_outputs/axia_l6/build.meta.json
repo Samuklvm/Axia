@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0596_lowbit_capacity.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_wj_37c_a\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_uxzvy28_\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
  "elapsed_s": 0.0629,
- "started_at": "2027-01-02T03:28:14.908144+00:00",
- "finished_at": "2027-01-02T03:28:14.971059+00:00",
+ "started_at": "2027-01-02T05:24:24.676225+00:00",
+ "finished_at": "2027-01-02T05:24:24.739127+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0596\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0596\\raw_outputs\\axia_l6\\build.err.txt",
- "max_child_rss_bytes": 2400256,
- "min_system_available_bytes": 5793865728,
+ "max_child_rss_bytes": 2256896,
+ "min_system_available_bytes": 4109434880,
  "heavy": false,
  "limits": {
   "logical_cores": 12,
