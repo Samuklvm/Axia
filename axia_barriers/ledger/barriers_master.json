@@ -14,11 +14,11 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 443,
+  "PENDING": 363,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 314,
-  "VERIFIED_PARADIGM_SHIFT": 54,
+  "VERIFIED_BROKEN": 388,
+  "VERIFIED_PARADIGM_SHIFT": 60,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
  "priority_counts": {
@@ -2605,10 +2605,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Modelo Roofline (Intensidade Aritmética vs Largura de Banda)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0119"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0119",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:09:42.242162+00:00",
+   "proof_report": "axia_barriers/barriers/B-0119/proof_report.json",
+   "proof_report_sha256": "1091c69e4a3daa61b3e3c985ab0d10f337542cf05061db9156d2f87ec6dd0677",
+   "report_md_sha256": "0c43b8dcce696e2ea3147bd8fdb08f00c9a616bdedb80d70755d05d39349abc6"
   },
   {
    "id": "B-0120",
@@ -2621,10 +2626,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Parede de ILP (Instruction-Level Parallelism Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0120"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0120",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:09:42.601987+00:00",
+   "proof_report": "axia_barriers/barriers/B-0120/proof_report.json",
+   "proof_report_sha256": "91ea3a948e0d0bcdf1d5da96f4bf536c548e7d42f2bc3ce3f8a54dea3ca9ad1d",
+   "report_md_sha256": "8368c9e484008f0019c227ce56652e978a1abca420a7e12868c13c770f1d573d"
   },
   {
    "id": "B-0121",
@@ -2637,10 +2647,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Parede de Frequência (Frequency Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0121"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0121",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:09:42.317746+00:00",
+   "proof_report": "axia_barriers/barriers/B-0121/proof_report.json",
+   "proof_report_sha256": "60c3394c4e04e4042c4f6dc2def162067707a9c94ceb9cef421c81a39077a0c2",
+   "report_md_sha256": "0fbd71144afcb8bd311b3b96b48df63a5dd48ddb5d1e4b2638d6258be9d0f9b5"
   },
   {
    "id": "B-0122",
@@ -2653,10 +2668,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Regra de Pollack (Pollack's Rule)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0122"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0122",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:09:42.257113+00:00",
+   "proof_report": "axia_barriers/barriers/B-0122/proof_report.json",
+   "proof_report_sha256": "d35ae4b63fe8a94c621bbe150366396a052403bb3d6ddc2925b077ff7fe2dbe2",
+   "report_md_sha256": "ae43c6e69b40520bbec181f861256e417c6d5b4801929905065afb85f1971204"
   },
   {
    "id": "B-0123",
@@ -2669,10 +2689,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Regra de Rent (Rent's Rule)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0123"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0123",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:12:08.452090+00:00",
+   "proof_report": "axia_barriers/barriers/B-0123/proof_report.json",
+   "proof_report_sha256": "51abce0f964d02a635a9e42cfb0b7f0a5242967c2f72f275ac84aca85b349ce4",
+   "report_md_sha256": "3684d7c22e2f4838314ebb001a7ca6f0488da1b34176d2b3cba8011193c39487"
   },
   {
    "id": "B-0124",
@@ -2685,10 +2710,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Grosch / Lei de Grosch Invertida",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0124"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0124",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:12:08.566494+00:00",
+   "proof_report": "axia_barriers/barriers/B-0124/proof_report.json",
+   "proof_report_sha256": "b73bc03b9d37fff9bf5f81b29633f8e61b19c4d6f1ec87d733d691a36ffcd8be",
+   "report_md_sha256": "e46eb0574ac614e7ff3ef590c9c931ec27588caecde4355d313cea928a96a24b"
   },
   {
    "id": "B-0125",
@@ -2701,10 +2731,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Kryder",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0125"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0125",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:12:08.455404+00:00",
+   "proof_report": "axia_barriers/barriers/B-0125/proof_report.json",
+   "proof_report_sha256": "58fc535fdde76ed22e405d4b5c577f5cd2dede517c50e5257015f62f9928e3cb",
+   "report_md_sha256": "21691600d17c099a5bfe689362ee5c9a603413bbc995c76c13fadc79ed7d2c27"
   },
   {
    "id": "B-0126",
@@ -2717,10 +2752,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Edholm",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0126"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0126",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:12:09.145030+00:00",
+   "proof_report": "axia_barriers/barriers/B-0126/proof_report.json",
+   "proof_report_sha256": "898d710b833b37d45da0d16028fb27a19c1fd5686a0e7756eac917a4ca6be3e1",
+   "report_md_sha256": "db8e1de473ebc8bd02d5ad9d88ef0ce3c7c89366dcecf69f0f2622abd628e99b"
   },
   {
    "id": "B-0127",
@@ -2733,10 +2773,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Nielsen",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0127"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0127",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:14:28.941292+00:00",
+   "proof_report": "axia_barriers/barriers/B-0127/proof_report.json",
+   "proof_report_sha256": "48df2aa2320073a9df82a2e35e7e6499885212ca0cb9bfda1ea43d0e12c547aa",
+   "report_md_sha256": "faf073586ee9b23a9a74702bc6ae3509be633988bb09d01eec4644d1ccddf87c"
   },
   {
    "id": "B-0128",
@@ -2749,10 +2794,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Joy",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0128"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0128",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:14:28.941766+00:00",
+   "proof_report": "axia_barriers/barriers/B-0128/proof_report.json",
+   "proof_report_sha256": "c4deb89be47f904a283ee0107282bae19344a0ca5069206d8dc8442b35fa282a",
+   "report_md_sha256": "1aff87ebd61d15535d25def039886bcd621632967fd68031b5a1b56866a0b695"
   },
   {
    "id": "B-0129",
@@ -2765,10 +2815,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Patterson (Latência vs Largura de Banda)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0129"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0129",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:14:28.940495+00:00",
+   "proof_report": "axia_barriers/barriers/B-0129/proof_report.json",
+   "proof_report_sha256": "8fd9511dcc335cd2950a31da4a299206775cd339f9da872fde0d57129983e321",
+   "report_md_sha256": "80293c87943b3303f8afa322e4f4150fe01990fef935a7db0cf8efaf3a872bee"
   },
   {
    "id": "B-0130",
@@ -2781,10 +2836,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Huang",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0130"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0130",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:14:29.344193+00:00",
+   "proof_report": "axia_barriers/barriers/B-0130/proof_report.json",
+   "proof_report_sha256": "b220c3c7cb9de70600e83f9fdbaa2a8bf88237a02816cb7e3e19b81a66ac32d9",
+   "report_md_sha256": "02dc041a52352fcdc885241e03526041444828972036fa8cd5bfe23d453ebea9"
   },
   {
    "id": "B-0131",
@@ -2797,10 +2857,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Regra I/O-CPU de Amdahl",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0131"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0131",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:16:49.117810+00:00",
+   "proof_report": "axia_barriers/barriers/B-0131/proof_report.json",
+   "proof_report_sha256": "7dca1474d963de87f0668c40bdf9539331522902746a24ceddd8f3722ebd6a44",
+   "report_md_sha256": "7160b69115ccdb73a1f4006424045e8d4c9e4e6a01a0b8e435615f94f639cb03"
   },
   {
    "id": "B-0132",
@@ -2813,10 +2878,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Lei de Memória-por-MIPS de Amdahl",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0132"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0132",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:16:49.230850+00:00",
+   "proof_report": "axia_barriers/barriers/B-0132/proof_report.json",
+   "proof_report_sha256": "bfa88fcb815c13bb3e1a848c8098c15ea44b7a7e13b7fb86be60e23804822a80",
+   "report_md_sha256": "e41b50d63ea1d59069939f946c1affb06cb9f815897a334c53424c11fbb33b7a"
   },
   {
    "id": "B-0133",
@@ -2829,10 +2899,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Regra dos 5 Minutos de Gray",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0133"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0133",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:16:49.231049+00:00",
+   "proof_report": "axia_barriers/barriers/B-0133/proof_report.json",
+   "proof_report_sha256": "43dc6010cb87f281b53beba79f47b2cf626381915a32b67010c87c231f62c497",
+   "report_md_sha256": "9aef5487eff6c7ba25d1f785159dd7f01543cb705eefa3eac97e4c18ec31966e"
   },
   {
    "id": "B-0134",
@@ -2845,10 +2920,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Hierarquia de Memória e Latência de Cache (L1/L2/L3/DRAM/NVM)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0134"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0134",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:16:49.231707+00:00",
+   "proof_report": "axia_barriers/barriers/B-0134/proof_report.json",
+   "proof_report_sha256": "abe2c64889a68cb262346079240d2cad8e340b2371808b908337521d7a662a3c",
+   "report_md_sha256": "2a1496348fb4f7f77d0d9344816c61144d2f7f40fff583d221a1fb0ee0f7c5ea"
   },
   {
    "id": "B-0135",
@@ -2861,10 +2941,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Tráfego de Coerência de Cache (MESI / MOESI / Directory Overhead)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0135"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0135",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:19:11.367021+00:00",
+   "proof_report": "axia_barriers/barriers/B-0135/proof_report.json",
+   "proof_report_sha256": "9a54e18c56442bda8bbfc97bf25d17652a15d761819f4a5ff027d2a0a117d9b7",
+   "report_md_sha256": "0b0c4cf0b87c46153b64c1d543afb443294096d234add12654e4853f0e301adf"
   },
   {
    "id": "B-0136",
@@ -2877,10 +2962,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Falso Compartilhamento (False Sharing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0136"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0136",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:19:11.056870+00:00",
+   "proof_report": "axia_barriers/barriers/B-0136/proof_report.json",
+   "proof_report_sha256": "ec446ffb37e1d9c44099ddfe46a18e76e203c41ade9ae44f9827dd801fea7e1e",
+   "report_md_sha256": "78fd9ac4d7453746c1d818d0c09abf21d3e4e2b730b710c8e79cdb6c91552dc9"
   },
   {
    "id": "B-0137",
@@ -2893,10 +2983,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Cache Thrashing e Conflitos de Associatividade",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0137"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0137",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:19:11.600910+00:00",
+   "proof_report": "axia_barriers/barriers/B-0137/proof_report.json",
+   "proof_report_sha256": "93b7af8b4b252189ce3a6b817474d905ea8b49bd485172fc079e807e86a00c4f",
+   "report_md_sha256": "b7444634b05e6bcda89d4564fe00c5b7cad8bca7e8b3731d5e19b6b707b97982"
   },
   {
    "id": "B-0138",
@@ -2909,10 +3004,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Conflito de Conjunto em Cache de Potência de 2",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0138"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0138",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:19:11.354442+00:00",
+   "proof_report": "axia_barriers/barriers/B-0138/proof_report.json",
+   "proof_report_sha256": "a3f61ae5004ba707dae2ee553a3d2529d4f99ffbffe8cf2274df900fc9ca6fbd",
+   "report_md_sha256": "4c0bf463a81d948eaa99c9f5c76f543508c17839535d3a83688c4596cd4dd457"
   },
   {
    "id": "B-0139",
@@ -2925,10 +3025,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Poluição de Banda por Prefetcher",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0139"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0139",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:21:31.247692+00:00",
+   "proof_report": "axia_barriers/barriers/B-0139/proof_report.json",
+   "proof_report_sha256": "97cace6474398b12d0183a466dfd24aa5a521dcc66f7c62a0de51f725f798d58",
+   "report_md_sha256": "a8b5c0923dae18c78bb2aa9094e94ca62e5a5ca40507d7038963eda9c167160e"
   },
   {
    "id": "B-0140",
@@ -2941,10 +3046,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Poluição de Cache por Streaming",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0140"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0140",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:21:31.538120+00:00",
+   "proof_report": "axia_barriers/barriers/B-0140/proof_report.json",
+   "proof_report_sha256": "8a7a92fc7b150025f85658d97342d4911e46bfa86913d4dd6fd51b429e06020a",
+   "report_md_sha256": "d2ddd7fae4773e40fdb88699090515551533ca1cd57a503cf2fc7ca09ed09a3c"
   },
   {
    "id": "B-0141",
@@ -2957,10 +3067,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Tráfego Read-For-Ownership (RFO / Write-Allocate)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0141"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0141",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:21:31.247293+00:00",
+   "proof_report": "axia_barriers/barriers/B-0141/proof_report.json",
+   "proof_report_sha256": "ea2d2932cebf18359feebf38d8605598c9e5e0bdd62608291ba13d802d1ee4ec",
+   "report_md_sha256": "6ee6018b496cff81f50e8cdda07bdfe89e09ab49b4993538d469789b5b098bc6"
   },
   {
    "id": "B-0142",
@@ -2973,10 +3088,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Desperdício de Granularidade de Linha de 64 Bytes",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0142"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0142",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:21:32.063731+00:00",
+   "proof_report": "axia_barriers/barriers/B-0142/proof_report.json",
+   "proof_report_sha256": "247087f36cff07b776b74271a6db232dede34439120b557c29a16ebb652696e9",
+   "report_md_sha256": "fa4fc8871fffd298609ce907a24114badc09670e3542b5c30a3ec00c6b75b08d"
   },
   {
    "id": "B-0143",
@@ -2989,10 +3109,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "TLB Miss / TLB Thrashing / Page Walk Overhead",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0143"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0143",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:23:54.308422+00:00",
+   "proof_report": "axia_barriers/barriers/B-0143/proof_report.json",
+   "proof_report_sha256": "84bb0aacac3e2d3a7a8552af9425776276152c3242097f741c6e684845ed78b4",
+   "report_md_sha256": "cd85509d16de2351465de62152170f8c48c811a8b8f7445310650c1cb8ed91d1"
   },
   {
    "id": "B-0144",
@@ -3005,10 +3130,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Caminhada de Paginação de 5 Níveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0144"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0144",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:23:54.947867+00:00",
+   "proof_report": "axia_barriers/barriers/B-0144/proof_report.json",
+   "proof_report_sha256": "b0c56a324e718bb634a2b58af78ccc13c1dc06349a3ac1f3a517f664006df5ca",
+   "report_md_sha256": "f657e924f259a123c98d4fcea9732fc05001a0f28a0ac9f8431797cf3a9f8e26"
   },
   {
    "id": "B-0145",
@@ -3021,10 +3151,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Caminhada de Página 2D em Virtualização Aninhada",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0145"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0145",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:23:52.790800+00:00",
+   "proof_report": "axia_barriers/barriers/B-0145/proof_report.json",
+   "proof_report_sha256": "9501aa27b7f58deefb0a62eadbcf178797c93a4f21f42bdaa1a1a5e2147f8d0b",
+   "report_md_sha256": "c405c8eaee94963fb512467384ae675dbaef5b0ba32cdfbfcecfc6f2ac943e15"
   },
   {
    "id": "B-0146",
@@ -3037,10 +3172,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Tempestade de IPI de TLB Shootdown Multi-Core",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0146"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0146",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:23:55.817936+00:00",
+   "proof_report": "axia_barriers/barriers/B-0146/proof_report.json",
+   "proof_report_sha256": "4ba15ccaa77873037296cac73eb77ba4923a832ad2f89e7b222d2dd25f81fa2e",
+   "report_md_sha256": "77eb11957a47f96b685ff785fb4a23ebc432724e59282f823a9ef1820a820ecc"
   },
   {
    "id": "B-0147",
@@ -3053,10 +3193,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Thrashing de TLB em IOMMU / SMMU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0147"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0147",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:26:16.024581+00:00",
+   "proof_report": "axia_barriers/barriers/B-0147/proof_report.json",
+   "proof_report_sha256": "d7eeef5994612b7ec6931b792e52ad6440093956bc39f4b8f59ef51a334824f8",
+   "report_md_sha256": "152d6ae06184addac1b3007d4e94f8a2b2d7ac7dce8a4b9ea36ce478e9ba0348"
   },
   {
    "id": "B-0148",
@@ -3069,10 +3214,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Page Fault e Swapping",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0148"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0148",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:26:17.205422+00:00",
+   "proof_report": "axia_barriers/barriers/B-0148/proof_report.json",
+   "proof_report_sha256": "ad5b34efa104e826852d78500443e3430ef18fcde76c247e75d4bf71ecc22ca5",
+   "report_md_sha256": "5349d35499d1053b9ce085083937883ddd43caec106b3569f7788f680ed53aa6"
   },
   {
    "id": "B-0149",
@@ -3085,10 +3235,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Modelo de Conjunto de Trabalho de Denning (Working Set Thrashing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0149"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0149",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:26:17.739511+00:00",
+   "proof_report": "axia_barriers/barriers/B-0149/proof_report.json",
+   "proof_report_sha256": "551a792610b36edd4685cc120dce70d14af5639c9b6accc014de279f95780b7f",
+   "report_md_sha256": "3a08895fc43c810fead2a45d7f89ee62dc9d7a5855b190134eff14faf6c1ab4d"
   },
   {
    "id": "B-0150",
@@ -3101,10 +3256,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Fragmentação de Memória Interna e Externa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0150"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0150",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:26:18.706561+00:00",
+   "proof_report": "axia_barriers/barriers/B-0150/proof_report.json",
+   "proof_report_sha256": "29afcb34b2ec0b68882de9600b7426999257302ac7303a1c43dbd6e6b7625873",
+   "report_md_sha256": "142d9eb89b3dd04cb03152f84a6b0136cb6308f8df6547d44bc3c0a498859675"
   },
   {
    "id": "B-0151",
@@ -3117,10 +3277,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Stalls de Desfragmentação e Divisão de Transparent Huge Pages (THP)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0151"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0151",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:28:37.838396+00:00",
+   "proof_report": "axia_barriers/barriers/B-0151/proof_report.json",
+   "proof_report_sha256": "333d44d1b70086cedc086d0e6b0877646d0c04fb60ad16cac45a2b2ee0a9b31c",
+   "report_md_sha256": "677fdbb2cdacad0e496c180d37595e602d1975b76cbbb761556f5ad4753b130c"
   },
   {
    "id": "B-0152",
@@ -3133,10 +3298,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Stalls de Compactação de Memória Física",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0152"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0152",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:28:38.671584+00:00",
+   "proof_report": "axia_barriers/barriers/B-0152/proof_report.json",
+   "proof_report_sha256": "4edadde561673c5288b990a13e718cbe96a2bcb9787cf10d9c0e8379f02cc53a",
+   "report_md_sha256": "f776ea3f6da68ee0a7c77f2b7a7b2ce17b396c82430c15934197d125174cd2c9"
   },
   {
    "id": "B-0153",
@@ -3149,10 +3319,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Direct Reclaim e OOM Thrashing",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0153"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0153",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:28:39.160386+00:00",
+   "proof_report": "axia_barriers/barriers/B-0153/proof_report.json",
+   "proof_report_sha256": "89b58e9234ecb32c573df460a2031f2e7bfcec98727ecb5421521c6a8a3ccc92",
+   "report_md_sha256": "017acacd432d4cd254262f1615da7325c656c8ad385548cd4921d5b95ffe8d38"
   },
   {
    "id": "B-0154",
@@ -3165,10 +3340,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Pausas e Sobrecarga de Garbage Collection",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0154"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0154",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:28:40.563715+00:00",
+   "proof_report": "axia_barriers/barriers/B-0154/proof_report.json",
+   "proof_report_sha256": "2a989432618dfe3bf97a1b3a4b3f878adb46b438529aac9a1b12ffbef3e3dccb",
+   "report_md_sha256": "d02239c4d088a51fa0ca661bfb608c25560dddba65f34d3bf812929ed946f7bb"
   },
   {
    "id": "B-0155",
@@ -3181,10 +3361,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Taxa de Barreira de Escrita em GC Concorrente",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0155"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0155",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:30:58.318003+00:00",
+   "proof_report": "axia_barriers/barriers/B-0155/proof_report.json",
+   "proof_report_sha256": "6ce447121fb5991136a8a257db009b37fdbabab345cc427592b214d945fb05af",
+   "report_md_sha256": "bd76420462988f2d00a8b982a1b676deede1cabeeb8ecbf3773de98bf426650f"
   },
   {
    "id": "B-0156",
@@ -3197,10 +3382,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Overhead de Barreiras de Leitura em GC Compactador",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0156"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0156",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:30:59.319684+00:00",
+   "proof_report": "axia_barriers/barriers/B-0156/proof_report.json",
+   "proof_report_sha256": "0a255f42e0f73d166ab8c8c504393796c26b81d5a688b29c839b2160b5cb7598",
+   "report_md_sha256": "65eabdbf218daf28d3f2d65be0c5a57fb43f1176d81f41f37c564daae7af609c"
   },
   {
    "id": "B-0157",
@@ -3213,10 +3403,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Falha de Promoção em GC Generacional (Tenuring Failure)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0157"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0157",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:30:59.757329+00:00",
+   "proof_report": "axia_barriers/barriers/B-0157/proof_report.json",
+   "proof_report_sha256": "be636a680da8b1eb147f7c614fe8fc3980747252f5818a266efa29ae2c93b424",
+   "report_md_sha256": "b4681149fb4ca40f71654b6fb0103ec1c7d836c72f9d9c288a12744971b47848"
   },
   {
    "id": "B-0158",
@@ -3229,10 +3424,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Locks, Mutexes e Spinlocks",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0158"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0158",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:31:01.145635+00:00",
+   "proof_report": "axia_barriers/barriers/B-0158/proof_report.json",
+   "proof_report_sha256": "721950e2b17531b38a59ad6d53167d475c23821dbff216b1ad5b9bba13695a20",
+   "report_md_sha256": "46cb5dc0b14cefcc2ac63b5ff199dccdf1af0dce5849a6e844dd0937905dbd5d"
   },
   {
    "id": "B-0159",
@@ -3245,10 +3445,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Inversão de Prioridade (Priority Inversion)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0159"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0159",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:33:19.932150+00:00",
+   "proof_report": "axia_barriers/barriers/B-0159/proof_report.json",
+   "proof_report_sha256": "581ff144a97d7e3029567bbc8698f25640cda42fae6a6c2f2852dc1ac3b4beac",
+   "report_md_sha256": "d6143574a9a410e73e0e39b5df1f0b22b2a7cdec77cc342635d859bff873da70"
   },
   {
    "id": "B-0160",
@@ -3261,10 +3466,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Deadlock, Livelock e Starvation",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0160"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0160",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:33:20.878598+00:00",
+   "proof_report": "axia_barriers/barriers/B-0160/proof_report.json",
+   "proof_report_sha256": "665b024375b53487fcb9d1d57a13ad9812a0070548dbe5bb3ff9dc2fae30910e",
+   "report_md_sha256": "d020016c60a18b29a40060f6a8fb657db7026dbba8d3f134fc710880eaeccd1a"
   },
   {
    "id": "B-0161",
@@ -3277,10 +3487,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Efeito Comboio em Locks (Lock Convoy)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0161"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0161",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:33:21.321768+00:00",
+   "proof_report": "axia_barriers/barriers/B-0161/proof_report.json",
+   "proof_report_sha256": "c21679f5dc8f6e74e26eb9c0480694d9a549e1b6ef55cca1836587de7d477854",
+   "report_md_sha256": "5bd80e05acb0835ad70399de825b3ed72657ca8dd2a294666d7a08c7f2b4f353"
   },
   {
    "id": "B-0162",
@@ -3293,10 +3508,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Latência de Acordar Futexes sob Alta Contenção",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0162"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0162",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:33:22.470343+00:00",
+   "proof_report": "axia_barriers/barriers/B-0162/proof_report.json",
+   "proof_report_sha256": "fe02d0f429019cf2075ba7a600c525ef305e8605344e3306523116025856a10c",
+   "report_md_sha256": "842b23f9ba7348dd8b8110804395df072acfff0191eb409387c98c984eda3c10"
   },
   {
    "id": "B-0163",
@@ -3309,10 +3529,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Lock de Tabela de Páginas (mmap_lock)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0163"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0163",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:35:42.775932+00:00",
+   "proof_report": "axia_barriers/barriers/B-0163/proof_report.json",
+   "proof_report_sha256": "b435c59ac5f9a27a2ebc5ed036ff0dab9cccd8ac811db5fff777d77c5b6dec36",
+   "report_md_sha256": "4b318da231a81d8983e9440b3ef9408791dd52b296254f9fac40e0b96d5f9649"
   },
   {
    "id": "B-0164",
@@ -3325,10 +3550,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Lock Global do Alocador de Páginas (Zone Lock)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0164"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0164",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:35:44.880563+00:00",
+   "proof_report": "axia_barriers/barriers/B-0164/proof_report.json",
+   "proof_report_sha256": "42061bc11d0db68e1cf56f50ea5364febd4232aef9f71eb25a42840b9f8c5b76",
+   "report_md_sha256": "47f42ed7e5b2504e550196fedbaa1bbffab012e1f845b6a4ab72ae80435d4244"
   },
   {
    "id": "B-0165",
@@ -3341,10 +3571,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Fila de Execução em Escalonadores Globais (Runqueue Lock)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0165"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0165",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:35:45.074091+00:00",
+   "proof_report": "axia_barriers/barriers/B-0165/proof_report.json",
+   "proof_report_sha256": "f3c37605cd67622bffb99366fe6ba23c4ad60f2692bd5f93af6a67161d2a1cc8",
+   "report_md_sha256": "4e634de7bd5cb03b87068030e4e10c4e138eb83e178f157d274f560dac63cde0"
   },
   {
    "id": "B-0166",
@@ -3357,10 +3592,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Locks em VFS / Inode / Dentry",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0166"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0166",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:35:45.136101+00:00",
+   "proof_report": "axia_barriers/barriers/B-0166/proof_report.json",
+   "proof_report_sha256": "d0b9922f0214b0e47adcddb4657c1c27ad784892cd1532774f6665e8651f7e6a",
+   "report_md_sha256": "e2f44995feff9c12738e12d3289795807f7f790ac9497ca9bd083bc255844b32"
   },
   {
    "id": "B-0167",
@@ -3373,10 +3613,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Problema ABA em Algoritmos Lock-Free",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0167"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0167",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:38:03.352893+00:00",
+   "proof_report": "axia_barriers/barriers/B-0167/proof_report.json",
+   "proof_report_sha256": "60297d4bc6e9848b1cbef67e6f7d2f351428653ce89ec29f47478d0a2fba7d7f",
+   "report_md_sha256": "b253057f0b702191cdef89fe4254e2ac668558c70dcff3abce97d96ad893188e"
   },
   {
    "id": "B-0168",
@@ -3389,10 +3634,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Barreiras de Memória e Ordenação Fraca (Memory Barriers / Fences / SC vs TSO / RMO)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0168"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0168",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:38:06.280787+00:00",
+   "proof_report": "axia_barriers/barriers/B-0168/proof_report.json",
+   "proof_report_sha256": "c5915e8a02f2f16c0e5a429a6785d4711565b53a5e10302c33c3a5e4cb412e97",
+   "report_md_sha256": "953602ec5c4691b74a8225f97998664e7c314bac6700d1a9c601fce559d54570"
   },
   {
    "id": "B-0169",
@@ -3405,10 +3655,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Sobrecarga de Troca de Contexto (Context Switch Overhead)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0169"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0169",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:38:06.222859+00:00",
+   "proof_report": "axia_barriers/barriers/B-0169/proof_report.json",
+   "proof_report_sha256": "ca9552ca396d15885ef4903411d592eec075251840e1eaa973e7e3f9f6331cd6",
+   "report_md_sha256": "c0447e489916b70b0be135f898e3bc5d43cb3826f8166bfc82d8d5710e20e7b2"
   },
   {
    "id": "B-0170",
@@ -3421,10 +3676,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Custo de Frio de Cache em Migração de Threads",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0170"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0170",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:38:06.281072+00:00",
+   "proof_report": "axia_barriers/barriers/B-0170/proof_report.json",
+   "proof_report_sha256": "0f57bcd566cf8b3a2a362ee0193ee8abd7d13f744b16fbede9f92a42a63d1a47",
+   "report_md_sha256": "441337d0340b8c706f719e2200428db91bf7218239cd584537ac4950b1e7e17f"
   },
   {
    "id": "B-0171",
@@ -3437,10 +3697,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Penalidade de Erro de Predição de Desvio (Branch Misprediction Penalty)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0171"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0171",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:40:24.175495+00:00",
+   "proof_report": "axia_barriers/barriers/B-0171/proof_report.json",
+   "proof_report_sha256": "9e7e2f67e8cf4aad84498384486ddc0d147e4530d5b14e20e8ab23894d5ebe82",
+   "report_md_sha256": "c43ed5b671c048691b2c1b8d7246c9f563ee4bb1f25eb277b95a3c241f9c2c9b"
   },
   {
    "id": "B-0172",
@@ -3453,10 +3718,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Colapso de Preditor de Desvio (BTB / TAGE Capacity e Aliasing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0172"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0172",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:40:26.792323+00:00",
+   "proof_report": "axia_barriers/barriers/B-0172/proof_report.json",
+   "proof_report_sha256": "6dfb33a822c4b85d6b66067a0565c9cd8d2b8c60ac4145e05a4a0eafdb56b603",
+   "report_md_sha256": "17b6dedcb38ad7541fcc838edc07d7c786d2c87263363c326653a99fad9e061c"
   },
   {
    "id": "B-0173",
@@ -3469,10 +3739,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Misprediction de Desvio Indireto em Interpretadores de Bytecode",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0173"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0173",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:40:26.792048+00:00",
+   "proof_report": "axia_barriers/barriers/B-0173/proof_report.json",
+   "proof_report_sha256": "3026b9627dede4c4b0ee6a289c0c04bf8de62805dd4bd4a8322edd29888766db",
+   "report_md_sha256": "b5ccd34873f624aea16de5b79bbe9079b7695b76ffd439f28512b504889e346d"
   },
   {
    "id": "B-0174",
@@ -3485,10 +3760,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Conflitos de Pipeline (RAW, WAR, WAW Hazards)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0174"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0174",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:40:26.791979+00:00",
+   "proof_report": "axia_barriers/barriers/B-0174/proof_report.json",
+   "proof_report_sha256": "665aca091e76ea88784596a2fe7bbb566c7879fad7ce56de453ad76615855aa6",
+   "report_md_sha256": "f006b76ff729bc2031aa0cf5f7470ae481769e0321d4d8a361343c38980fb986"
   },
   {
    "id": "B-0175",
@@ -3501,10 +3781,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Gargalo de Front-End (Fetch / Decode / Rename Width)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0175"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0175",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:42:44.572597+00:00",
+   "proof_report": "axia_barriers/barriers/B-0175/proof_report.json",
+   "proof_report_sha256": "90e538b3f0e15a1b2ce6e85394016d2936286c9a2e9731466e1e49766d192a3e",
+   "report_md_sha256": "bd54f3dd8eee9ed8dbcfe66b80ddf62126d8c3eb0a2415bf75def53a2a2cb1e8"
   },
   {
    "id": "B-0176",
@@ -3517,10 +3802,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Portas de Execução e Loop Wakeup-Select",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0176"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0176",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:42:46.925454+00:00",
+   "proof_report": "axia_barriers/barriers/B-0176/proof_report.json",
+   "proof_report_sha256": "a905d4f2db9fa33ddb3dec7bd10b995d241a3266a3c8ca7e81743d75a6ddbf91",
+   "report_md_sha256": "c10a7ef851dd22c2ce3ad1e046cde601271a26c76fb9065647a3b35ceaa86d46"
   },
   {
    "id": "B-0177",
@@ -3533,10 +3823,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Limite de Janela de Reordenamento (ROB / Issue Queue / LSQ Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0177"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0177",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:42:47.044428+00:00",
+   "proof_report": "axia_barriers/barriers/B-0177/proof_report.json",
+   "proof_report_sha256": "818ac907010d93ec9bc301fc98486e9f1ee09a3930fe85b28e640d26ca607d60",
+   "report_md_sha256": "bdd67ba913e028b8a3c4cc19ac6fb7d245816569bfc6d2b9891acfbf2f475e0f"
   },
   {
    "id": "B-0178",
@@ -3549,10 +3844,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Pressão de Registradores e Custo de Spill/Fill",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0178"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0178",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:42:47.563106+00:00",
+   "proof_report": "axia_barriers/barriers/B-0178/proof_report.json",
+   "proof_report_sha256": "271c8b5b0b9ad0f9b8c07352cb616c00ff097136a161717a77ab0e02dd7785ef",
+   "report_md_sha256": "9c719eebec5e5c49e622a0b8090b599018e201d923bc861b57c9376a3bae8a68"
   },
   {
    "id": "B-0179",
@@ -3565,10 +3865,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Saturação de Buffer de Reordenação em Misses Encadeados (MLP Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0179"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0179",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:45:10.894278+00:00",
+   "proof_report": "axia_barriers/barriers/B-0179/proof_report.json",
+   "proof_report_sha256": "8c43baa7c597b2d5d63aeca971f150011047b3463158c21b9b5cd92e0bf0a927",
+   "report_md_sha256": "a55e2e93ebf359641fd10e5084b1444313351713fa4cbfc25f100c616f35ac40"
   },
   {
    "id": "B-0180",
@@ -3581,10 +3886,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Saturação de Anel Coerente (Ring Bus Saturation)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0180"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0180",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:45:11.935850+00:00",
+   "proof_report": "axia_barriers/barriers/B-0180/proof_report.json",
+   "proof_report_sha256": "c35bd2657afae446d812ba1cc1f921ab05de329f1098691443227829f14b4fa3",
+   "report_md_sha256": "730611f7cbbd1d57a0df8d12cba1668726102953a28dcfba5bddae871a8f12cf"
   },
   {
    "id": "B-0181",
@@ -3597,10 +3907,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Desequilíbrio de Tráfego em Malha 2D Mesh (Center Congestion)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0181"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0181",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:45:12.224505+00:00",
+   "proof_report": "axia_barriers/barriers/B-0181/proof_report.json",
+   "proof_report_sha256": "e980e9c7cdbe713c4165e5ebbabe27f26d45c010a6b5b03a2a829e2e66740b05",
+   "report_md_sha256": "48c4818ef92a30056a119794e01e4a243b058d85d384e00cf6a300ec924bee20"
   },
   {
    "id": "B-0182",
@@ -3613,10 +3928,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Latência Cross-CCX / Cross-CCD em Interconexões de Chiplets",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0182"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0182",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:45:12.856672+00:00",
+   "proof_report": "axia_barriers/barriers/B-0182/proof_report.json",
+   "proof_report_sha256": "5f3d142d1b0e45bc4cfe80b311ba3abf79967a3aec6ee748304579256a11c003",
+   "report_md_sha256": "5890c006c1a2f092100adcc64a5bf9a8384214d073f4689609f03fc6fc91778a"
   },
   {
    "id": "B-0183",
@@ -3629,10 +3949,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Contenção de Diretório, Snoop Broadcast Storm e Snoop Filter Overflow",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0183"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0183",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:47:31.186786+00:00",
+   "proof_report": "axia_barriers/barriers/B-0183/proof_report.json",
+   "proof_report_sha256": "b80dc234d8d3acf3fde8a5bb5d7476274c04a9587cc15f6ba526f4cd0ffc8292",
+   "report_md_sha256": "0fa4e1c38b5c0d3afd000cbf4f2a45bc8152b54dead53c3e57444d0ccab28135"
   },
   {
    "id": "B-0184",
@@ -3645,10 +3970,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Falha de Store-to-Load Forwarding e 4K Aliasing",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0184"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0184",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:47:31.999623+00:00",
+   "proof_report": "axia_barriers/barriers/B-0184/proof_report.json",
+   "proof_report_sha256": "881f40e0086b700f33ff49074c49163980bc7576429843c5f225f08eced9ef9e",
+   "report_md_sha256": "ba5729229f1606ec65b088bbe1262cb657e027678bdc4304bd244f88f1021dee"
   },
   {
    "id": "B-0185",
@@ -3661,10 +3991,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Conflito de Banco em Cache L1D",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0185"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0185",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:47:32.233408+00:00",
+   "proof_report": "axia_barriers/barriers/B-0185/proof_report.json",
+   "proof_report_sha256": "708e7b686dc0482adcc9928236882230101ed47c69d984e70f7a0dc20679c814",
+   "report_md_sha256": "5f05d4c77592e7c54862911704f1181597aa3d1eff51eac1911f9404358a03a9"
   },
   {
    "id": "B-0186",
@@ -3677,10 +4012,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Exaustão de MSHR / Line Fill Buffer",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0186"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0186",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:47:33.034092+00:00",
+   "proof_report": "axia_barriers/barriers/B-0186/proof_report.json",
+   "proof_report_sha256": "e248aba572d6f70fc2453a57f5bdad6ba3af49ab550c3aa9088f0d5a851f9734",
+   "report_md_sha256": "574083aee3b07c95cd256da204b3c8dae55e4dfbc97547529d3a1aeca67c91ad"
   },
   {
    "id": "B-0187",
@@ -3693,10 +4033,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Stall de Drenagem de Write Combining Buffer",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0187"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0187",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:49:50.743631+00:00",
+   "proof_report": "axia_barriers/barriers/B-0187/proof_report.json",
+   "proof_report_sha256": "a5be9fbbd0082e1837616c0a3eaba997d52cf73561f12195ea3a1815e6036273",
+   "report_md_sha256": "8790149bc03fcdb7a8d4825bdfa4151f6d86acb7506a768cc672ba6887a8a94c"
   },
   {
    "id": "B-0188",
@@ -3709,10 +4054,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Penalidade de Transição SSE-AVX",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0188"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0188",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:49:51.291385+00:00",
+   "proof_report": "axia_barriers/barriers/B-0188/proof_report.json",
+   "proof_report_sha256": "007d0faa4638cdaddf3d245466bbdd6a14d088ab23fc2a9f43a3159e5af2f78f",
+   "report_md_sha256": "3fd720b2e805b5ff7a3c44b0ead0e3415d73b421a852d7b17d1602cf7337621b"
   },
   {
    "id": "B-0189",
@@ -3725,10 +4075,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Queda de Clock em Instruções Vetoriais Largas (AVX-512 Downclocking)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0189"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0189",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:49:51.924880+00:00",
+   "proof_report": "axia_barriers/barriers/B-0189/proof_report.json",
+   "proof_report_sha256": "425afcded4c6f41a5f61390729bea694c6e2c4a09f1db96b659277e4687391c5",
+   "report_md_sha256": "269a85c59bde49878c833715def2c1baa4e64f048dbcce3487cdd1b64fe87933"
   },
   {
    "id": "B-0190",
@@ -3741,10 +4096,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Thrashing de Micro-Op Cache (DSB)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0190"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0190",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:49:52.474299+00:00",
+   "proof_report": "axia_barriers/barriers/B-0190/proof_report.json",
+   "proof_report_sha256": "a86dd957c729410d989b9ea11b1dfd451af1093cf536d328a35358156aecc64d",
+   "report_md_sha256": "911c35c7975a0d68bec58e7793a81309481c16aff59d393cf23e2c843a73125d"
   },
   {
    "id": "B-0191",
@@ -3757,10 +4117,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Estouro de Return Stack Buffer (RSB)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0191"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0191",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:52:12.158648+00:00",
+   "proof_report": "axia_barriers/barriers/B-0191/proof_report.json",
+   "proof_report_sha256": "ac5fb211748e06b8ecc7504359fd58f6224d58c47ea1f0588e616f32ff0b5421",
+   "report_md_sha256": "fbb0992a874e0ca758174a65368d3493ab59f99a224f9f9e64c437bef24b3ce1"
   },
   {
    "id": "B-0192",
@@ -3773,10 +4138,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Penalidade de Ponto Flutuante Subnormal (Denormal Microcode Assist)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0192"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0192",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:52:12.448462+00:00",
+   "proof_report": "axia_barriers/barriers/B-0192/proof_report.json",
+   "proof_report_sha256": "1731ab1684fe3f6a4d022010006440293fe862a457f10798621603ab1b16dda8",
+   "report_md_sha256": "bd407947df3c6740a4a079e38133b5737b9b5b90f62c94e026b7bf58729d703c"
   },
   {
    "id": "B-0193",
@@ -3789,10 +4159,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Machine Clear por Código Automodificável (SMC)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0193"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0193",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:52:13.264536+00:00",
+   "proof_report": "axia_barriers/barriers/B-0193/proof_report.json",
+   "proof_report_sha256": "01e9c28c850bb855ef6e52edb2c1e8a493f5bf97b9c81a07ff37e547c8c7f192",
+   "report_md_sha256": "4340355da7a257607f5e4149a5763e71292a742c12f200e929e8ffd00bba3064"
   },
   {
    "id": "B-0194",
@@ -3805,10 +4180,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Penalidade de Split-Lock (Bus Lock)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0194"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0194",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:52:13.782427+00:00",
+   "proof_report": "axia_barriers/barriers/B-0194/proof_report.json",
+   "proof_report_sha256": "3e97f71312280c248a3f3d1a01ac26c6a8d7e93650bfd08955c8945b1e39840a",
+   "report_md_sha256": "41f91f900896cc1a6460e5cea7fd5d6a31b48c33f5af1028f0223a623883f7d2"
   },
   {
    "id": "B-0195",
@@ -3821,10 +4201,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Stall de Frontend por Alinhamento de Macro-Fusão (JCC Erratum)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0195"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0195",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:54:32.389965+00:00",
+   "proof_report": "axia_barriers/barriers/B-0195/proof_report.json",
+   "proof_report_sha256": "0d054287cda1808d7f14134f0144bb653ae7dd5cde1a0995bfa1127a7608a54b",
+   "report_md_sha256": "2b1c2f71b48ad450eae30aae757844d248d9f18ab8007021088684ce44f390a9"
   },
   {
    "id": "B-0196",
@@ -3837,10 +4222,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Latência NUMA e NUMA Balancing (Page Fault Migration)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0196"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0196",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T07:54:32.555486+00:00",
+   "proof_report": "axia_barriers/barriers/B-0196/proof_report.json",
+   "proof_report_sha256": "ccce0c92ed6889ea39b9d5151b20bc4fdcc0b17f7f49745a7b5ce82b69895234",
+   "report_md_sha256": "74d9176a8a3e584bf0a4b0d0cfc6c13e3532251fabb75ec6c84e26bc79babb43"
   },
   {
    "id": "B-0197",
@@ -3853,10 +4243,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Mau Posicionamento em Escalonamento Heterogêneo (P-Core / E-Core)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0197"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0197",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:54:33.470201+00:00",
+   "proof_report": "axia_barriers/barriers/B-0197/proof_report.json",
+   "proof_report_sha256": "8d6c09648531928c45981dabcbe87adc44df1c02a756c03769d4a3149f3a96f9",
+   "report_md_sha256": "434e1c0d0df255d62be5b0f7b6a7de71647edbe65b91800c2d47b0aa5e730f92"
   },
   {
    "id": "B-0198",
@@ -3869,10 +4264,15 @@
    "priority_rank": 4,
    "priority_name": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
    "text": "Oversubscription Thrashing em Escalonadores CFS / EEVDF",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0198"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0198",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T07:54:34.091763+00:00",
+   "proof_report": "axia_barriers/barriers/B-0198/proof_report.json",
+   "proof_report_sha256": "8356a87610948bd66b5b9e102e5d1426c149be0d7200aace752d8fab005d79ca",
+   "report_md_sha256": "463985a5b0e3495f397f69c3e3659bb3b6a3c46e8fb4c6279a55ed666ca7da0e"
   },
   {
    "id": "B-0199",

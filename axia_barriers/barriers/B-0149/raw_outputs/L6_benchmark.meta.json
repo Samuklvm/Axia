@@ -1,0 +1,40 @@
+{
+ "label": "B-0149:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0914,
+ "started_at": "2027-01-02T07:23:58.850793+00:00",
+ "finished_at": "2027-01-02T07:23:59.942181+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 73465856,
+ "min_system_available_bytes": 4561604608,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"capacidade=512, requisito=1800, fator=16: capacidade_base 512; Axia fator 16 -> 8192 (ganho 3.51562x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"e7ce06ec8dad16d4def99bc4ca573ac065d925e0e2a207c05a2af6fc374172a9\", \"capacidade_axia\": \"8192\", \"f64_bits\": {\"capacidade_axia\": 4665729213955833856, \"capacidade_base\": 4647714815446351872, \"cobertura_axia\": 4607182418800017408, \"cobertura_base\": 4598795715493936351, \"ganho\": 4615098902520004608}, \"f64_rel_errors\": {\"capacidade_axia\": \"0.0\", \"capacidade_base\": \"0.0\", \"cobertura_axia\": \"0.0\", \"cobertura_base\": \"0.0\", \"ganho\": \"0.0\"}, \"ganho\": \"3.51562\", \"mecanismo\": \"O mecanismo Axia aplica particionamento de working set e poda, ampliando a capacidade memoria fisica residente por fator 16 e elevando a cobertura contra o requisito de working set total.\", \"valido\": true}, \"axia_values\": {\"capacidade_axia\": \"8192.0\", \"capacidade_base\": \"512.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.28444444444444444419772821675\", \"ganho\": \"3.515625\"}, \"baseline\": {\"cobertura_base\": \"512\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"capacidade_axia\": \"8192.0\", \"capacidade_base\": \"512.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.2844444444444444441977282167499652132392\", \"ganho\": \"3.515625\"}, \"scenario\": \"capacidade=512, requisito=1800, fator=16: capacidade_base 512; Axia fator 16 -> 8192 (ganho 3.51562x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0149:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "94d5bf94a60da3a240d427448c3cee09f2d2bc26eeefdb3344921fc4a5aa4c73",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
