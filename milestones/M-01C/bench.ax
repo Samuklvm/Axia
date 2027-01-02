@@ -1,0 +1,70 @@
+// M-01C: sonda real do GEMV fundido Q4/Q2 (AXQC v1) e baseline FP32 residente.
+// Toda a carga roda no runtime Axia; o verificador Python apenas prepara os
+// arquivos de entrada e compara a saida com referencias independentes.
+fn principais() -> Unit {
+    let args = argumentos();
+    se lista_tamanho(args) < 1 { imprimir("MISSING_MODE"); retorne; }
+    let modo = lista_obter(args, 0);
+    se modo == "pack" {
+        se lista_tamanho(args) < 7 { imprimir("MISSING_ARGS"); retorne; }
+        let bits = inteiro(lista_obter(args, 3));
+        let grupo = inteiro(lista_obter(args, 4));
+        let frac = inteiro(lista_obter(args, 5));
+        let meio = lista_obter(args, 6) == "1";
+        let r = sistema.quant_empacotar(lista_obter(args, 1), lista_obter(args, 2), bits, grupo, frac, meio);
+        imprimir("PACK", r);
+        retorne;
+    }
+    se modo == "gemv" || modo == "gemv_escalar" {
+        se lista_tamanho(args) < 6 { imprimir("MISSING_ARGS"); retorne; }
+        let linhas = inteiro(lista_obter(args, 3));
+        let colunas = inteiro(lista_obter(args, 4));
+        let t0 = sistema.microssegundos();
+        mut rc = 0;
+        se modo == "gemv" {
+            rc = sistema.quant_gemv(lista_obter(args, 1), lista_obter(args, 2), linhas, colunas, lista_obter(args, 5));
+        } senao {
+            rc = sistema.quant_gemv_escalar(lista_obter(args, 1), lista_obter(args, 2), linhas, colunas, lista_obter(args, 5));
+        }
+        let dt = sistema.microssegundos() - t0;
+        imprimir("GEMV", rc, dt);
+        retorne;
+    }
+    se modo == "gemv_fp32" {
+        se lista_tamanho(args) < 6 { imprimir("MISSING_ARGS"); retorne; }
+        let linhas = inteiro(lista_obter(args, 3));
+        let colunas = inteiro(lista_obter(args, 4));
+        let t0 = sistema.microssegundos();
+        let rc = sistema.gemv_fp32(lista_obter(args, 1), lista_obter(args, 2), linhas, colunas, lista_obter(args, 5));
+        let dt = sistema.microssegundos() - t0;
+        imprimir("GEMVFP32", rc, dt);
+        retorne;
+    }
+    se modo == "gemv_reps" {
+        se lista_tamanho(args) < 8 { imprimir("MISSING_ARGS"); retorne; }
+        let qual = lista_obter(args, 1);
+        let a1 = lista_obter(args, 2);
+        let a2 = lista_obter(args, 3);
+        let linhas = inteiro(lista_obter(args, 4));
+        let colunas = inteiro(lista_obter(args, 5));
+        let reps = inteiro(lista_obter(args, 6));
+        let saida = lista_obter(args, 7);
+        mut rc = 0;
+        se qual == "fp32" { rc = sistema.gemv_fp32(a1, a2, linhas, colunas, saida); }
+        senao se qual == "escalar" { rc = sistema.quant_gemv_escalar(a1, a2, linhas, colunas, saida); }
+        senao { rc = sistema.quant_gemv(a1, a2, linhas, colunas, saida); }
+        se rc < 0 { imprimir("GEMVREPS", rc); retorne; }
+        let t0 = sistema.microssegundos();
+        mut i = 0;
+        enquanto i < reps {
+            se qual == "fp32" { rc = sistema.gemv_fp32(a1, a2, linhas, colunas, saida); }
+            senao se qual == "escalar" { rc = sistema.quant_gemv_escalar(a1, a2, linhas, colunas, saida); }
+            senao { rc = sistema.quant_gemv(a1, a2, linhas, colunas, saida); }
+            i = i + 1;
+        }
+        let dt = sistema.microssegundos() - t0;
+        imprimir("GEMVREPS", rc, dt, reps);
+        retorne;
+    }
+    imprimir("MODO_INVALIDO", modo);
+}

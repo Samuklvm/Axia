@@ -253,20 +253,48 @@ fn __q_ler_codigo(pbyte: Inteiro, j: Inteiro, bits: Inteiro) -> Inteiro {
     retorne (b / __q_pow2(2 * (j % 4))) % 4;
 }
 
+fn __q_pack_sair(buf: Inteiro, tam: Inteiro, rc: Inteiro) -> Inteiro {
+    se buf > 0 { __liberar(buf, tam); }
+    retorne rc;
+}
+
 fn __q_empacotar(orig_path: Inteiro, out_path: Inteiro, bits: Inteiro, grupo: Inteiro, frac_bps: Inteiro, fp16: Inteiro) -> Inteiro {
     se (bits != 4 && bits != 2) || (grupo != 32 && grupo != 64 && grupo != 128) { retorne -1; }
     se frac_bps < 0 || frac_bps > 1000 || (fp16 != 0 && fp16 != 1) { retorne -1; }
-    let entrada: Inteiro = __ler(orig_path);
-    let nbytes: Inteiro = __ld(entrada);
-    se nbytes <= 0 || nbytes % 4 != 0 { retorne -2; }
+    // Entrada grande e lida em blocos para um buffer reservado, sem o limite
+    // de 64 MiB de __ler; o layout e liberado ao fim da chamada.
+    let entrada: Inteiro = __arq_abrir(orig_path, 0);
+    se entrada == 0 { retorne -2; }
+    let nbytes: Inteiro = __arq_tamanho(entrada);
+    se nbytes <= 0 || nbytes % 4 != 0 || nbytes > 1073741824 {
+        __arq_fechar(entrada);
+        retorne -2;
+    }
+    let inbuf: Inteiro = __reservar(nbytes);
+    se inbuf <= 0 {
+        __arq_fechar(entrada);
+        retorne -2;
+    }
+    mut lido: Inteiro = 0;
+    enquanto lido < nbytes {
+        mut pedido: Inteiro = nbytes - lido;
+        se pedido > 1048576 { pedido = 1048576; }
+        let got: Inteiro = __arq_ler(entrada, inbuf + lido, pedido, lido);
+        se got != pedido {
+            __arq_fechar(entrada);
+            retorne __q_pack_sair(inbuf, nbytes, -2);
+        }
+        lido = lido + pedido;
+    }
+    __arq_fechar(entrada);
     let n: Inteiro = nbytes / 4;
-    let baseIn: Inteiro = entrada + 8;
+    let baseIn: Inteiro = inbuf;
     // Validar finitos e contar nao nulos.
     mut naoNulos: Inteiro = 0;
     mut i: Inteiro = 0;
     enquanto i < n {
         let ab: Inteiro = __u32(baseIn + i * 4) % 2147483648;
-        se ab > 2139095039 { retorne -2; }
+        se ab > 2139095039 { retorne __q_pack_sair(inbuf, nbytes, -2); }
         se ab != 0 { naoNulos = naoNulos + 1; }
         i = i + 1;
     }
@@ -387,6 +415,7 @@ fn __q_empacotar(orig_path: Inteiro, out_path: Inteiro, bits: Inteiro, grupo: In
             sb = __q_f64_f32_bits(esc);
             se sb % 2147483648 == 0 { sb = 0; maxab = 0; }
         }
+        let outposFim: Inteiro = outpos;
         outpos = inicioOut;
         se maxab == 0 {
             // Bloco zerado: escala 0, bit no bitmap, nenhum codigo armazenado.
@@ -395,6 +424,7 @@ fn __q_empacotar(orig_path: Inteiro, out_path: Inteiro, bits: Inteiro, grupo: In
             let bv: Inteiro = __byte(bmp + bi) + __q_pow2(g % 8);
             __put(bmp + bi, bv);
             zeros = zeros + 1;
+            outpos = outposFim;
         } senao {
             __w32(baseOut + 128 + g * 4, sb);
             let sval: f64 = __q_f32_f64(sb);
@@ -488,8 +518,8 @@ fn __q_empacotar(orig_path: Inteiro, out_path: Inteiro, bits: Inteiro, grupo: In
     __w32(baseOut + 68, 0);
     __w32(baseOut + 72, checksum);
     __st(out, total);
-    se !__dados(out_path, out) { retorne -3; }
-    retorne total;
+    se !__dados(out_path, out) { retorne __q_pack_sair(inbuf, nbytes, -3); }
+    retorne __q_pack_sair(inbuf, nbytes, total);
 }
 
 fn __q_tam_valor(fp16: Inteiro) -> Inteiro {
