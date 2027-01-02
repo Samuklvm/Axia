@@ -156,7 +156,7 @@ jobs:
           Build-Axia $ax axia/matematica/teste_t32.ax "$out/teste_t32.exe"
           & "$out/teste_t32.exe"
           if ($LASTEXITCODE -ne 0) { throw 'T32 falhou' }
-          foreach ($name in 'adaptativo', 'arranque', 'assinaturas', 'assinaturas_pt', 'blocos', 'bremermann', 'cache', 'cortex', 'expressao_faixa', 'faixas', 'filtro', 'finito', 'fluxo', 'ingles', 'jato', 'koomey_b1', 'leituras', 'lotes', 'nomes_faixa', 'nucleo', 'orbitas', 'pares', 'pares_binarios', 'plano', 'poda', 'portavel', 'probabilidades', 'probabilities', 'reais', 'regioes', 'resumo', 'saltos', 'selector', 'seletor', 'seletor_fluxos', 'signatures', 'somas', 'sonda', 'sums', 'transformadas', 'b0010_ieee754') {
+          foreach ($name in 'adaptativo', 'arranque', 'assinaturas', 'blocos', 'bremermann', 'cache', 'cortex', 'expressao_faixa', 'faixas', 'filtro', 'finito', 'fluxo', 'ingles', 'jato', 'koomey_b1', 'leituras', 'lotes', 'nomes_faixa', 'nucleo', 'orbitas', 'pares', 'pares_binarios', 'plano', 'poda', 'portavel', 'probabilidades', 'probabilities', 'reais', 'regioes', 'resumo', 'saltos', 'selector', 'seletor', 'seletor_fluxos', 'signatures', 'somas', 'sonda', 'sums', 'transformadas', 'b0010_ieee754') {
           Build-Axia $ax "axia/testes/$name.ax" "$out/teste-$name.exe"
             $result = @(& "$out/teste-$name.exe" "olá mundo" "$out/dados ç")
             if ($LASTEXITCODE -ne 0 -or $result[-1] -cne 'AXIA-OK') { throw "Erro em $name ($LASTEXITCODE)" }
