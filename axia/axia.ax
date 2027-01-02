@@ -50,6 +50,7 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
     se alvo == "windows-x64" || alvo == "windows-arm64" {
         se alvo=="windows-arm64" { an(m,9,3); } senao { an(m, 9, 1); }
         lex(e, m, "rt/windows.ax", embutir_ax("rt/windows.ax"));
+        lex(e, m, "rt/arena_win.ax", embutir_ax("rt/arena_win.ax"));
     } senao {
         se alvo == "linux-arm64" {
             an(m,9,2);
@@ -59,7 +60,9 @@ fn compilar(arq: Texto, alvo: Texto, auditoria: Booleano) -> Texto {
             lex(e,m,"rt/sys_x64.ax",embutir_ax("rt/sys_x64.ax"));
         }
         lex(e, m, "rt/linux.ax", embutir_ax("rt/linux.ax"));
+        lex(e, m, "rt/arena_linux.ax", embutir_ax("rt/arena_linux.ax"));
     }
+    lex(e, m, "rt/arena_io.ax", embutir_ax("rt/arena_io.ax"));
     an(m, 15, lista_tamanho(ts(e, 0)));
     at(e, 7, arq);
     let origem_principal = lex(e, m, arq, sistema.ler_texto(arq));

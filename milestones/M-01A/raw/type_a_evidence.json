@@ -1,0 +1,219 @@
+{
+  "schema": "axia.milestone.evidence.v1",
+  "milestone": "M-01A",
+  "status": "PASS",
+  "generated_at": "2027-01-02T15:27:44Z",
+  "gates": {
+    "arena": {
+      "passed": true,
+      "align64_ok": true,
+      "align4096_ok": true,
+      "reuse_deterministic_ok": true,
+      "mark_restore_ok": true,
+      "bounds_ok": true,
+      "mem_helpers_ok": true,
+      "base64_mod": 0,
+      "base4096_mod": 0,
+      "usado_bytes": 8969,
+      "pico_bytes": 8969,
+      "arena_count": 4
+    },
+    "aligned_io": {
+      "passed": true,
+      "files_probed": 5,
+      "slice_checks": 50,
+      "mismatches": 0,
+      "direct_supported_files": 5,
+      "fallback_ok": true,
+      "direct_flag_supported": 1,
+      "probe_sizes": [
+        1048699,
+        1,
+        4095,
+        4099,
+        0
+      ]
+    },
+    "stream": {
+      "passed": true,
+      "bytes_streamed": 536870912,
+      "block_bytes": 4194304,
+      "buffer_budget_bytes": 8388608,
+      "usado_bytes": 8388736,
+      "pico_bytes": 8388736,
+      "rss_peak_bytes": 14213120,
+      "rss_ceiling_bytes": 67108864,
+      "us": 1478693,
+      "mb_s": 346.2517,
+      "checksum": 2467152157,
+      "reference_checksum": 2467152157,
+      "bit_exact": true,
+      "direct": 1,
+      "arena_bytes": 12582912,
+      "double_buffer_bytes": 8388608,
+      "context_overhead_bytes": 128
+    },
+    "shards": {
+      "passed": true,
+      "shards": 4,
+      "total_bytes": 25166724,
+      "block_bytes": 2097152,
+      "buffer_budget_bytes": 16777216,
+      "usado_bytes": 16781312,
+      "pico_bytes": 16781312,
+      "rss_peak_bytes": 18534400,
+      "us": 91780,
+      "mb_s": 261.5042,
+      "checksums": [
+        1492760316,
+        2750903003,
+        1,
+        223608121
+      ],
+      "reference_checksums": [
+        1492760316,
+        2750903003,
+        1,
+        223608121
+      ],
+      "matches": 4,
+      "mixed_sizes": [
+        8388731,
+        4194304,
+        0,
+        12583689
+      ]
+    },
+    "baseline": {
+      "passed": true,
+      "naive_checksum": 2467152157,
+      "reference_checksum": 2467152157,
+      "naive_us": 2482524,
+      "naive_mb_s": 206.2417,
+      "naive_rss_peak_bytes": 10018816,
+      "naive_direct": 1,
+      "stream_direct": 1,
+      "stream_us": 1478693,
+      "stream_mb_s": 346.2517,
+      "speed_ratio_stream_vs_naive": 1.6789,
+      "naive_allocations": 128
+    },
+    "adversarial": {
+      "passed": true,
+      "cases": [
+        {
+          "name": "empty_file_stream_and_shard",
+          "passed": true,
+          "empty_adler": 1,
+          "empty_stream": 1
+        },
+        {
+          "name": "unaligned_tail_sizes_1_4095_4099_1048699",
+          "passed": true,
+          "sizes": [
+            1,
+            4095,
+            4099,
+            1048699
+          ],
+          "slice_checks": 50
+        },
+        {
+          "name": "buffered_fallback_and_direct_request",
+          "passed": true,
+          "direct_supported_files": 5,
+          "buffered_matches": true
+        },
+        {
+          "name": "arena_overflow_and_bad_alignment",
+          "passed": true,
+          "overflow_returned_zero": true
+        },
+        {
+          "name": "stream_larger_than_buffer_budget_rss_under_64mib",
+          "passed": true,
+          "bytes": 536870912,
+          "budget": 8388608,
+          "rss": 14213120
+        },
+        {
+          "name": "shards_mixed_empty_and_non_multiple",
+          "passed": true,
+          "shard_sizes": [
+            8388731,
+            4194304,
+            0,
+            12583689
+          ],
+          "total": 25166724
+        }
+      ],
+      "case_count": 6
+    }
+  },
+  "numeric": {
+    "python_reference": true,
+    "reference_lib": "zlib.adler32",
+    "bit_exact": true,
+    "errors": {
+      "stream_checksum": 0.0,
+      "naive_checksum": 0.0,
+      "shard_0": 0.0,
+      "shard_1": 0.0,
+      "shard_2": 0.0,
+      "shard_3": 0.0
+    },
+    "reference_checksums": {
+      "stream": 2467152157,
+      "shards": [
+        1492760316,
+        2750903003,
+        1,
+        223608121
+      ]
+    }
+  },
+  "dimensional": {
+    "stream_bytes": 536870912,
+    "stream_block_bytes": 4194304,
+    "buffer_budget_bytes": 8388608,
+    "rss_peak_bytes": 14213120,
+    "rss_ceiling_bytes": 67108864,
+    "shard_count": 4,
+    "shard_total_bytes": 25166724,
+    "shard_block_bytes": 2097152,
+    "shard_buffer_budget_bytes": 16777216
+  },
+  "type_b": {
+    "status": "AWAITING_IDLE_BENCHMARK",
+    "queue_id": "M-01A-type-b-stream-io"
+  },
+  "io_probes": {
+    "mixed": {
+      "size": 1048699,
+      "direct_requested_flag": 1,
+      "buffered_flag": 0
+    },
+    "edge1": {
+      "size": 1,
+      "direct_requested_flag": 1,
+      "buffered_flag": 0
+    },
+    "edge4095": {
+      "size": 4095,
+      "direct_requested_flag": 1,
+      "buffered_flag": 0
+    },
+    "edge4099": {
+      "size": 4099,
+      "direct_requested_flag": 1,
+      "buffered_flag": 0
+    },
+    "empty": {
+      "size": 0,
+      "direct_requested_flag": 1,
+      "buffered_flag": 0
+    }
+  },
+  "failures": []
+}

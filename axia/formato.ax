@@ -71,7 +71,9 @@ fn api_win() -> Lista[Texto] {
              "CloseHandle", "GetFileSize", "VirtualAlloc", "GetCommandLineW",
              "WideCharToMultiByte", "MultiByteToWideChar", "GetFileAttributesW",
              "GetCurrentProcessId", "GetTickCount64", "CreateDirectoryW",
-             "QueryPerformanceFrequency", "QueryPerformanceCounter"];
+             "QueryPerformanceFrequency", "QueryPerformanceCounter",
+             "GetLastError", "GetOverlappedResult", "CreateEventW", "ResetEvent",
+             "VirtualFree"];
 }
 
 fn importacoes() -> Texto {

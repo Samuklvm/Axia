@@ -1,0 +1,137 @@
+// I/O binario alinhado no Windows: arquivos abertos com FILE_FLAG_OVERLAPPED.
+// Pedidos alinhados a 4096 usam FILE_FLAG_NO_BUFFERING; cauda/desalinhados e
+// falhas do caminho direto usam o handle bufferizado (fallback limpo).
+
+fn __arq_ctx_preparar(ctx: Inteiro) -> Unit {
+    __st(ctx + 32, 0);
+}
+
+fn __arq_ctx_liberar(ctx: Inteiro) -> Unit {
+    let ev = __ld(ctx + 32);
+    se ev != 0 {
+        __win_CloseHandle(ev);
+        __st(ctx + 32, 0);
+    }
+}
+
+fn __arq_abrir(path: Inteiro, direto: Inteiro) -> Inteiro {
+    let w = __utf16(path);
+    let h = __alocar(128);
+    __st(h, -1);
+    __st(h + 8, -1);
+    __st(h + 16, 0);
+    __st(h + 24, 0);
+    __arq_ctx_preparar(h + 64);
+    let fdb = __win_CreateFileW(w, 2147483648, 7, 0, 3, 1207959552, 0);
+    se fdb == -1 { retorne 0; }
+    __st(h + 8, fdb);
+    let alto = __alocar(8);
+    __st(alto, 0);
+    let baixo = __win_GetFileSize(fdb, alto);
+    let hi = __ld(alto);
+    __st(h + 24, baixo + hi * 4294967296);
+    se direto != 0 {
+        let fdd = __win_CreateFileW(w, 2147483648, 7, 0, 3, 1744830464, 0);
+        se fdd != -1 {
+            __st(h, fdd);
+            __st(h + 16, 1);
+        }
+    }
+    retorne h;
+}
+
+fn __arq_tamanho(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne -1; }
+    retorne __ld(h + 24);
+}
+
+fn __arq_direto(h: Inteiro) -> Booleano {
+    se h <= 0 { retorne falso; }
+    retorne __ld(h + 16) != 0;
+}
+
+fn __arq_fechar(h: Inteiro) -> Inteiro {
+    se h <= 0 { retorne 0; }
+    __arq_ctx_liberar(h + 64);
+    se __ld(h) != -1 { __win_CloseHandle(__ld(h)); __st(h, -1); }
+    se __ld(h + 8) != -1 { __win_CloseHandle(__ld(h + 8)); __st(h + 8, -1); }
+    retorne 1;
+}
+
+fn __arq_async_iniciar(h: Inteiro, ctx: Inteiro, buf: Inteiro, n: Inteiro, off: Inteiro) -> Inteiro {
+    se h <= 0 || n <= 0 || off < 0 { retorne -1; }
+    let tam = __ld(h + 24);
+    se off >= tam { retorne 0; }
+    mut pedido = n;
+    se off + pedido > tam { pedido = tam - off; }
+    mut fd = __ld(h + 8);
+    mut usar_dir = 0;
+    se __ld(h + 16) != 0 && __ld(h) != -1 {
+        let piso = (tam / 4096) * 4096;
+        se off % 4096 == 0 && pedido % 4096 == 0 && buf % 4096 == 0 && off + pedido <= piso {
+            fd = __ld(h);
+            usar_dir = 1;
+        }
+    }
+    mut ev = __ld(ctx + 32);
+    se ev == 0 {
+        ev = __win_CreateEventW(0, 0, 0, 0);
+        se ev == 0 { retorne -1; }
+        __st(ctx + 32, ev);
+    }
+    __win_ResetEvent(ev);
+    __st(ctx, 0);
+    __st(ctx + 8, 0);
+    __st(ctx + 16, off);
+    __st(ctx + 24, ev);
+    __st(ctx + 40, 0);
+    __st(ctx + 48, pedido);
+    __st(ctx + 56, fd);
+    let r = __win_ReadFile(fd, buf, pedido, ctx + 40, ctx);
+    se r != 0 { retorne __ld(ctx + 40); }
+    let erro = __win_GetLastError();
+    se erro == 997 { retorne -2; }
+    se usar_dir != 0 {
+        // Fallback: desligar o caminho direto e repetir no handle bufferizado.
+        __st(h + 16, 0);
+        let fdb = __ld(h + 8);
+        __win_ResetEvent(ev);
+        __st(ctx, 0);
+        __st(ctx + 8, 0);
+        __st(ctx + 16, off);
+        __st(ctx + 24, ev);
+        __st(ctx + 40, 0);
+        __st(ctx + 56, fdb);
+        let r2 = __win_ReadFile(fdb, buf, pedido, ctx + 40, ctx);
+        se r2 != 0 { retorne __ld(ctx + 40); }
+        se __win_GetLastError() == 997 { retorne -2; }
+    }
+    retorne -1;
+}
+
+fn __arq_async_concluir(h: Inteiro, ctx: Inteiro, inicio: Inteiro) -> Inteiro {
+    se inicio >= 0 { retorne inicio; }
+    se inicio != -2 { retorne -1; }
+    let fd = __ld(ctx + 56);
+    se __win_GetOverlappedResult(fd, ctx, ctx + 40, 1) == 0 { retorne -1; }
+    retorne __ld(ctx + 40);
+}
+
+fn __arq_ler(h: Inteiro, buf: Inteiro, bytes: Inteiro, off: Inteiro) -> Inteiro {
+    se h <= 0 || bytes <= 0 || off < 0 { retorne 0; }
+    let tam = __ld(h + 24);
+    se off >= tam { retorne 0; }
+    mut total = bytes;
+    se off + total > tam { total = tam - off; }
+    mut feito = 0;
+    enquanto feito < total {
+        let r = __arq_async_iniciar(h, h + 64, buf + feito, total - feito, off + feito);
+        let got = __arq_async_concluir(h, h + 64, r);
+        se got <= 0 {
+            se feito > 0 { retorne feito; }
+            retorne -1;
+        }
+        feito = feito + got;
+    }
+    retorne feito;
+}

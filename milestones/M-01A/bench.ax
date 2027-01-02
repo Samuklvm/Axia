@@ -1,0 +1,130 @@
+// M-01A: sonda real da arena alinhada, I/O de blocos, stream duplo e shards.
+fn principais() -> Unit {
+    let args = argumentos();
+    se lista_tamanho(args) < 1 { imprimir("MISSING_MODE"); retorne; }
+    let modo = lista_obter(args, 0);
+    se modo == "arena" {
+        let a64 = sistema.arena_criar(1048576, 64);
+        let a4 = sistema.arena_criar(1048576, 4096);
+        mut ok = 0;
+        se a64 > 0 && a4 > 0 { ok = 1; }
+        let base64 = sistema.arena_base(a64);
+        let base4 = sistema.arena_base(a4);
+        mut al_ok = 0;
+        se ok == 1 && base64 % 64 == 0 && base4 % 4096 == 0 { al_ok = 1; }
+        let p1 = sistema.arena_alocar(a64, 100, 64);
+        let p2 = sistema.arena_alocar(a64, 4096, 4096);
+        let p3 = sistema.arena_alocar(a64, 777, 64);
+        mut addr_ok = 0;
+        se p1 > 0 && p2 > 0 && p3 > 0 && p1 % 64 == 0 && p2 % 4096 == 0 && p3 % 64 == 0 { addr_ok = 1; }
+        let usado1 = sistema.arena_usado(a64);
+        let pico1 = sistema.arena_pico(a64);
+        sistema.arena_reiniciar(a64);
+        let q1 = sistema.arena_alocar(a64, 100, 64);
+        let q2 = sistema.arena_alocar(a64, 4096, 4096);
+        let q3 = sistema.arena_alocar(a64, 777, 64);
+        let usado2 = sistema.arena_usado(a64);
+        mut reuse_ok = 0;
+        se p1 == q1 && p2 == q2 && p3 == q3 && usado1 == usado2 { reuse_ok = 1; }
+        let marca = sistema.arena_marcar(a64);
+        let r1 = sistema.arena_alocar(a64, 500, 64);
+        let rest = sistema.arena_restaurar(a64, marca);
+        let r2 = sistema.arena_alocar(a64, 500, 64);
+        mut mark_ok = 0;
+        se rest == marca && r1 == r2 && r2 > 0 { mark_ok = 1; }
+        let too_big = sistema.arena_alocar(a64, 1048577, 64);
+        let bad_align = sistema.arena_alocar(a64, 16, 100);
+        let bad_arena = sistema.arena_criar(1024, 100);
+        let small_cap = sistema.arena_criar(64, 64);
+        let ov2 = sistema.arena_alocar(small_cap, 65, 64);
+        let bad_restore = sistema.arena_restaurar(a64, 999999999);
+        mut bounds_ok = 0;
+        se too_big == 0 && bad_align == 0 && bad_arena == 0 && ov2 == 0 && bad_restore == 0 { bounds_ok = 1; }
+        let mb = sistema.arena_alocar(a4, 8192, 4096);
+        mut mem_ok = 0;
+        se mb > 0 {
+            sistema.mem_preencher(mb, 8192, 0);
+            sistema.mem_escrever_i64(mb, 0, 1234567890123);
+            sistema.mem_escrever_u8(mb, 100, 255);
+            let lv = sistema.mem_ler_i64(mb, 0);
+            let lb = sistema.mem_ler_u8(mb, 100);
+            se lv == 1234567890123 && lb == 255 && sistema.mem_ler_i64(mb, 8) == 0 { mem_ok = 1; }
+        }
+        imprimir("ARENA", "ok", ok, "align", al_ok, "addr", addr_ok, "reuse", reuse_ok, "mark", mark_ok, "bounds", bounds_ok, "mem", mem_ok, "base64mod", base64 % 64, "base4kmod", base4 % 4096, "usado", usado1, "pico", pico1);
+        retorne;
+    }
+    se modo == "io_probe" {
+        let path = lista_obter(args, 1);
+        let dirw = inteiro(lista_obter(args, 2));
+        let a = sistema.arena_criar(1048576, 4096);
+        let b = sistema.arena_alocar(a, 65536, 4096);
+        let h = sistema.arquivo_abrir(path, dirw != 0);
+        se h == 0 { imprimir("IO", "open", 0); retorne; }
+        let tam = sistema.arquivo_tamanho(h);
+        let dir = sistema.arquivo_direto(h);
+        let n0 = sistema.arquivo_ler(h, b, 8192, 0);
+        mut c0 = -1;
+        se n0 > 0 { c0 = sistema.checksum(b, n0); }
+        let n1 = sistema.arquivo_ler(h, b, 777, 123);
+        mut c1 = -1;
+        se n1 > 0 { c1 = sistema.checksum(b, n1); }
+        let n2 = sistema.arquivo_ler(h, b, 4096, 4096);
+        mut c2 = -1;
+        se n2 > 0 { c2 = sistema.checksum(b, n2); }
+        let tailoff = (tam / 4096) * 4096;
+        let n3 = sistema.arquivo_ler(h, b, 8192, tailoff);
+        mut c3 = -1;
+        se n3 > 0 { c3 = sistema.checksum(b, n3); }
+        let n4 = sistema.arquivo_ler(h, b, 65536, 0);
+        mut c4 = -1;
+        se n4 > 0 { c4 = sistema.checksum(b, n4); }
+        let miss = sistema.arquivo_ler(h, b, 4096, tam + 100);
+        let fechou = sistema.arquivo_fechar(h);
+        imprimir("IO", "open", 1, "tam", tam, "dir", dir, "n0", n0, "c0", c0, "n1", n1, "c1", c1, "n2", n2, "c2", c2, "n3", n3, "c3", c3, "n4", n4, "c4", c4, "tailoff", tailoff, "miss", miss, "fechou", fechou);
+        retorne;
+    }
+    se modo == "stream_once" {
+        let path = lista_obter(args, 1);
+        let block = inteiro(lista_obter(args, 2));
+        let dir = inteiro(lista_obter(args, 3));
+        let cap = inteiro(lista_obter(args, 4));
+        let a = sistema.arena_criar(cap, 4096);
+        let t0 = sistema.microssegundos();
+        let c = sistema.stream_checksum(a, path, block, dir != 0);
+        let t1 = sistema.microssegundos();
+        imprimir("STREAM", "checksum", c, "us", t1 - t0, "usado", sistema.arena_usado(a), "pico", sistema.arena_pico(a), "cap", cap, "block", block, "base", sistema.arena_base(a));
+        retorne;
+    }
+    se modo == "naive_once" {
+        let path = lista_obter(args, 1);
+        let block = inteiro(lista_obter(args, 2));
+        let t0 = sistema.microssegundos();
+        let c = sistema.naive_checksum(path, block);
+        let t1 = sistema.microssegundos();
+        imprimir("NAIVE", "checksum", c, "us", t1 - t0, "block", block);
+        retorne;
+    }
+    se modo == "shards_once" {
+        let block = inteiro(lista_obter(args, 1));
+        let dir = inteiro(lista_obter(args, 2));
+        let cap = inteiro(lista_obter(args, 3));
+        let arqs: Lista[Texto] = [];
+        mut i = 4;
+        enquanto i < lista_tamanho(args) {
+            lista_adicionar(arqs, lista_obter(args, i));
+            i = i + 1;
+        }
+        let a = sistema.arena_criar(cap, 4096);
+        let t0 = sistema.microssegundos();
+        let r = sistema.shards_checksum(a, arqs, block, dir != 0);
+        let t1 = sistema.microssegundos();
+        imprimir("SHARDS", "count", lista_tamanho(r), "us", t1 - t0, "usado", sistema.arena_usado(a), "pico", sistema.arena_pico(a), "cap", cap, "block", block, "base", sistema.arena_base(a));
+        mut j = 0;
+        enquanto j < lista_tamanho(r) {
+            imprimir("SCHK", j, lista_obter(r, j));
+            j = j + 1;
+        }
+        retorne;
+    }
+    imprimir("UNKNOWN_MODE", modo);
+}
