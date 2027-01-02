@@ -1,0 +1,73 @@
+// B-0091 (Overhead de IPC e Serializacao entre Processos em Motores Web / Mojo):
+// 3000 mensagens de 4096 B por quadro entre renderer e GPU/browser.
+// Custo fixo por mensagem c_f=2,5 us; serializacao c_s=0,8 ns/B = 0,0008 us/B.
+// Por mensagem: 2,5 + 4096*0,0008 = 5,7768 us; 3000 mensagens = 17,3304 ms,
+// acima do orcamento de 16,6667 ms (60 fps), excesso 0,6637 ms.
+// Mecanismo 1: agrupar 50 mensagens em 60 lotes => fixo 150 us + copia 9830,4 us
+// = 9,9804 ms (1,736x); mecanismo 2: aneis de memoria compartilhada (60 handles
+// sem copia de payload) => 60*(2,5+0,5) = 180 us = 0,18 ms (96,28x).
+
+fn principais() -> Unit {
+    let n = 3000;
+    let b = 4096;
+    let c_f = 2.5;
+    let c_s = 0.0008;
+    let per_msg_us = c_f + f64(b) * c_s;
+    let base_us = f64(n) * per_msg_us;
+    let base_ms = base_us / 1000.0;
+    let budget_ms = 1000.0 / 60.0;
+    let excess_ms = base_ms - budget_ms;
+    afirmar(per_msg_us > 5.776 && per_msg_us < 5.777, "5,7768 us/msg");
+    afirmar(base_ms > budget_ms, "3000 msgs estouram o quadro");
+    afirmar(excess_ms > 0.66 && excess_ms < 0.67, "excesso ~0,664 ms");
+
+    // Agrupamento de 50 mensagens por lote.
+    let grupo = 50;
+    let lotes = n / grupo;
+    afirmar(lotes == 60, "60 lotes de 50");
+    let pg = float_peso(n, b, c_s);
+    afirmar(pg > 9830.0 && pg < 9831.0, "copia total 9830,4 us");
+    let batch_us = f64(lotes) * c_f + pg;
+    let batch_ms = batch_us / 1000.0;
+    let batch_speedup = base_us / batch_us;
+    afirmar(batch_ms < budget_ms, "lote cabe em 60 fps");
+    afirmar(batch_speedup > 1.73 && batch_speedup < 1.74, "ganho ~1,736x");
+
+    // Memoria compartilhada: 60 handles, sem copia do payload.
+    let shm_us = f64(lotes) * (c_f + 0.5);
+    let shm_ms = shm_us / 1000.0;
+    let shm_speedup = base_us / shm_us;
+    afirmar(shm_ms < 0.2, "shared memory < 0,2 ms");
+    afirmar(shm_speedup > 96.2 && shm_speedup < 96.3, "ganho ~96,28x");
+
+    // Contadores reais: 3000 mensagens e bytes trafegados.
+    let payload = n * b;
+    afirmar(payload == 12288000, "12.288.000 B por quadro");
+    mut soma_lotes = 0;
+    para i em intervalo(0, lotes) {
+        soma_lotes = soma_lotes + grupo;
+    }
+    afirmar(soma_lotes == n, "lotes reconstroem 3000 mensagens");
+    mut fixo_baseline = 0.0;
+    para i em intervalo(0, n) {
+        fixo_baseline = fixo_baseline + c_f;
+    }
+    afirmar(bits_f64(fixo_baseline) == 4664968351909412864, "bits custo fixo 7500 us");
+
+    afirmar(bits_f64(per_msg_us) == 4618190117009236374, "bits per_msg_us");
+    afirmar(bits_f64(base_ms) == 4625571291618515248, "bits base_ms");
+    afirmar(bits_f64(budget_ms) == 4625384467293973163, "bits budget_ms");
+    afirmar(bits_f64(batch_ms) == 4621808083769884462, "bits batch_ms");
+    afirmar(bits_f64(shm_ms) == 4595653203753948938, "bits shm_ms");
+    afirmar(bits_f64(batch_speedup) == 4610499065152986541, "bits batch_speedup");
+    afirmar(bits_f64(shm_speedup) == 4636475519626295377, "bits shm_speedup");
+    afirmar(bits_f64(excess_ms) == 4604153597930623136, "bits excess_ms");
+
+    imprimir("BITS", bits_f64(per_msg_us), bits_f64(base_ms), bits_f64(budget_ms), bits_f64(batch_ms), bits_f64(shm_ms), bits_f64(batch_speedup), bits_f64(shm_speedup), bits_f64(excess_ms));
+    imprimir("IPC", n, b, lotes, payload);
+    imprimir("AXIA-OK");
+}
+
+fn float_peso(n: Inteiro, b: Inteiro, c_s: f64) -> f64 {
+    retorne f64(n) * f64(b) * c_s;
+}

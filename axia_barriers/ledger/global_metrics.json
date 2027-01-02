@@ -1,33 +1,34 @@
 {
  "schema": "axia.barriers.filtered_metrics.v1",
- "updated_at": "2027-01-02T02:07:01.558868+00:00",
+ "updated_at": "2027-01-02T04:39:46.430371+00:00",
  "source": "Barreiras_Axia_Filtradas.txt",
  "source_sha256": "40c04fc497a2f3adc7a32b1a12879985394f9224cb3404d284bd99fa95815254",
  "total": 811,
  "counts": {
   "total": 811,
-  "PENDING": 807,
+  "PENDING": 664,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 4,
-  "VERIFIED_PARADIGM_SHIFT": 0,
+  "VERIFIED_BROKEN": 103,
+  "VERIFIED_PARADIGM_SHIFT": 44,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
- "verified_total": 4,
- "percent_verified": 0.493218,
+ "verified_total": 147,
+ "percent_verified": 18.125771,
  "by_section": {
   "S01": {
    "title": "Limites Empíricos, Cotas Imprecisas e Fundamentos de Computação",
    "priority": "P1",
    "total": 15,
-   "VERIFIED_BROKEN": 4,
-   "PENDING": 11
+   "VERIFIED_BROKEN": 13,
+   "VERIFIED_PARADIGM_SHIFT": 2
   },
   "S02": {
    "title": "Execução Local, Hardware Fraco, Edge e Out-of-Core",
    "priority": "P1",
    "total": 103,
-   "PENDING": 103
+   "VERIFIED_BROKEN": 66,
+   "VERIFIED_PARADIGM_SHIFT": 37
   },
   "S03": {
    "title": "Microarquitetura, SO, Memória, Armazenamento, Redes, Bancos de Dados e Compiladores",
@@ -45,7 +46,9 @@
    "title": "IA, LLMs, Memória Absoluta, Quantização, Otimização e Raciocínio",
    "priority": "P2",
    "total": 223,
-   "PENDING": 223
+   "VERIFIED_BROKEN": 24,
+   "VERIFIED_PARADIGM_SHIFT": 5,
+   "PENDING": 194
   },
   "S06": {
    "title": "Compressão Prática, Indexação Comprimida, Códigos e Sinais",
@@ -70,13 +73,15 @@
   "P1": {
    "title": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "total": 118,
-   "VERIFIED_BROKEN": 4,
-   "PENDING": 114
+   "VERIFIED_BROKEN": 79,
+   "VERIFIED_PARADIGM_SHIFT": 39
   },
   "P2": {
    "title": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "total": 223,
-   "PENDING": 223
+   "VERIFIED_BROKEN": 24,
+   "VERIFIED_PARADIGM_SHIFT": 5,
+   "PENDING": 194
   },
   "P3": {
    "title": "Compressão Prática, Indexação Comprimida e Sinais",

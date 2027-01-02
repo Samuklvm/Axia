@@ -1,0 +1,37 @@
+{
+ "label": "B-0102:L6:run:mecanismo:2",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0102_l6_hnam1xd9\\mecanismo.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0699,
+ "started_at": "2027-01-02T04:15:51.760757+00:00",
+ "finished_at": "2027-01-02T04:15:51.830702+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102\\raw_outputs\\axia_l6\\mecanismo.run.2.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0102\\raw_outputs\\axia_l6\\mecanismo.run.2.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1561092096,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "MECANISMO 5 4547007859962501093 4532677123794496146 4592650001280562838\nB0102-MECANISMO-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "25fb0402acaf036e9a960cfab5f4729f3feeb00492ea93265fb2990f66cffe79",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

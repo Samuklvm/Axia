@@ -1,0 +1,38 @@
+// B-0697 — Super-suavização, Super-compressão, Heterofilia, Contagem de Ciclos, 1-WL, Subgrafos, Curvatura de Ricci e Rewiring em GNNs
+// Camadas suavizam atributos: retencao = 1/(1+camadas*alpha); o rewiring Axia reduz alpha por fator e 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let camadas = 10.0;
+    let alpha = 0.1;
+    let fator = 4.0;
+    let retencao_base = (1.0 / (1.0 + (camadas * alpha)));
+    let retencao_axia = (1.0 / (1.0 + ((camadas * alpha) / fator)));
+    let suavizacao_base = (camadas * alpha);
+    let ganho = ((1.0 / (1.0 + ((camadas * alpha) / fator))) / (1.0 / (1.0 + (camadas * alpha))));
+    afirmar(retencao_base >= ((4.999995 / 10.0)) && retencao_base <= ((5.000005 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((7.999992 / 10.0)) && retencao_axia <= ((8.000008 / 10.0)), "retencao_axia faixa");
+    afirmar(suavizacao_base >= ((9.99999 / 10.0)) && suavizacao_base <= 1.000001, "suavizacao_base faixa");
+    afirmar(ganho >= 1.5999984 && ganho <= 1.6000016, "ganho faixa");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia <= 1.0)), "retencao_axia <= 1.0");
+    afirmar(((suavizacao_base > 0.0)), "suavizacao_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(suavizacao_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

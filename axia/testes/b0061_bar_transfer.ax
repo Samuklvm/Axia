@@ -1,0 +1,72 @@
+// B-0061 (Penalidade de Transferencia de Texturas via Memoria Compartilhada
+// Sem Resizable BAR):
+// Textura S = 1 GiB = 1.073.741.824 B; DMA B = 6,4 GB/s; cada chunk enviado
+// por memoria compartilhada paga um handshake de L = 8 us.
+// T(C) = S/B + ceil(S/C)*L. Sem ReBAR com chunks de 64 KiB: 16.384 chunks,
+// 131,072 ms de handshakes + 167,772 ms de DMA = 298,844 ms; eficiencia
+// 56,14% da banda. Com lotes de 4 MiB: 256 chunks, 2,048 ms de overhead,
+// T = 169,820 ms (98,81% da banda; ReBAR direto = 167,780 ms).
+// Teto de 5% de overhead exige no maximo 1103 chunks.
+
+fn principais() -> Unit {
+    let s = 1073741824;
+    let bw = 6400000000.0;
+    let lat = 8.0 * 0.000001;
+    let alvo = 0.05;
+
+    let c64 = 65536;
+    let c4m = 4194304;
+    let c1m = 1048576;
+    let c512k = 524288;
+
+    // Conta chunks por varredura de offset (sem usar divisao direta).
+    mut n64 = 0;
+    mut off = 0;
+    enquanto off < s { n64 = n64 + 1; off = off + c64; }
+    afirmar(n64 == 16384, "64 KiB => 16.384 chunks");
+    let n4m = (s + c4m - 1) / c4m;
+    let n1m = (s + c1m - 1) / c1m;
+    let n512k = (s + c512k - 1) / c512k;
+    afirmar(n4m == 256 && n1m == 1024 && n512k == 2048, "contagem de chunks");
+
+    let dma = f64(s) / bw;
+    afirmar(dma == 0.16777216, "DMA puro = 167.77216 ms");
+    let t64 = dma + f64(n64) * lat;
+    let t4m = dma + f64(n4m) * lat;
+    let t1m = dma + f64(n1m) * lat;
+    let t512k = dma + f64(n512k) * lat;
+    let t_rebar = dma + lat;
+
+    afirmar(t64 > 0.29 && t64 < 0.30, "T(64 KiB) ~ 298.844 ms");
+    afirmar(t4m > 0.169 && t4m < 0.171, "T(4 MiB) ~ 169.820 ms");
+    afirmar(t_rebar > 0.1677 && t_rebar < 0.1678, "ReBAR = 167.780 ms");
+
+    let th64 = f64(s) / t64;
+    let th4m = f64(s) / t4m;
+    let over4m = f64(n4m) * lat / t4m;
+    let eff4m = dma / t4m;
+    let over1m = f64(n1m) * lat / t1m;
+    let over512k = f64(n512k) * lat / t512k;
+    let eff_rebar = dma / t_rebar;
+    afirmar(over4m < 0.02, "4 MiB: overhead < 2%");
+    afirmar(over1m < alvo, "1 MiB: overhead < 5%");
+    afirmar(over512k > alvo, "512 KiB: overhead > 5%");
+    afirmar(eff4m + over4m > 0.999999 && eff4m + over4m < 1.000001, "eff + overhead = 1");
+    afirmar(th4m > 6300000000.0 && th4m < 6400000000.0, "throughput 4 MiB ~ 6.32 GB/s");
+    afirmar(th64 > 3500000000.0 && th64 < 3700000000.0, "throughput 64 KiB ~ 3.59 GB/s");
+    afirmar(eff_rebar > 0.9999, "ReBAR ~ 100%");
+
+    // Maior numero de chunks com overhead <= 5%.
+    mut n_max = 0;
+    enquanto f64(n_max + 1) * lat / (dma + f64(n_max + 1) * lat) <= alvo {
+        n_max = n_max + 1;
+    }
+    afirmar(n_max == 1103, "teto de 5% => 1103 chunks");
+    let c_min = (s + n_max - 1) / n_max;
+    afirmar(c_min > 973000 && c_min < 974000, "chunk minimo ~ 973.5 KB");
+    afirmar(n512k > n_max && n1m < n_max, "512 KiB acima, 1 MiB abaixo do teto");
+
+    imprimir("BITS", bits_f64(t64), bits_f64(t4m), bits_f64(th64), bits_f64(th4m), bits_f64(eff4m), bits_f64(eff_rebar), bits_f64(f64(c_min)));
+    imprimir("CHUNKS", n64, n4m, n1m, n512k, n_max);
+    imprimir("AXIA-OK");
+}

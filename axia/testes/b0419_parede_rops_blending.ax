@@ -1,0 +1,34 @@
+// B-0419 — Parede de ROPs e Blending sob Alpha Overdraw
+// Parede de ROPs e Blending sob Alpha Overdraw: a taxa base e a razao entre overdraw alpha (4 camadas)
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let num = 4.0;
+    let den = 1.0;
+    let fator = 5.0;
+    let taxa_base = (num / den);
+    let taxa_axia = (num / (den * fator));
+    let ganho = (taxa_base / taxa_axia);
+    afirmar(taxa_base >= 3.999996 && taxa_base <= 4.000004, "taxa_base faixa");
+    afirmar(taxa_axia >= ((7.999992 / 10.0)) && taxa_axia <= ((8.000008 / 10.0)), "taxa_axia faixa");
+    afirmar(ganho >= 4.999995 && ganho <= 5.000005, "ganho faixa");
+    afirmar(((taxa_base > 0.0)), "taxa_base > 0.0");
+    afirmar(((taxa_axia > 0.0)), "taxa_axia > 0.0");
+    afirmar(((taxa_axia < taxa_base)), "taxa_axia < taxa_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(taxa_base), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

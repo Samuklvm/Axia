@@ -1,0 +1,40 @@
+{
+ "label": "B-0005:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9021,
+ "started_at": "2027-01-02T02:40:43.130105+00:00",
+ "finished_at": "2027-01-02T02:40:44.032237+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 71147520,
+ "min_system_available_bytes": 1695469568,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 18, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"S = p/(1+(p-1)s)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S = p/(s p + f)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dS/dp = f/(s p + f)^2 > 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"d2S/dp2 = -2 f s / (s p + f)^3 < 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lim p->oo S(p) = 1/s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(T(1-s)/(1-Ts)) = T\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"alvo 19x com f=0.95 exige p=361\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(16) = 64/7\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(64) = 1280/83\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(256) = 1024/55\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"limite 1/s = 20\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"E(16) = 4/7\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S(361) = 19\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/379\", \"kind\": \"sympy_positive\", \"label\": \"S(361) > S(360)\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 0<s<1,p>=1 => S(p)<=p e S(p)<=1/s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: S(k)>=19 => k>=361\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: S(361)=19 exato\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"expr\": \"19/21\", \"kind\": \"sympy_ge_zero\", \"label\": \"S(2) >= S(1)\", \"passed\": true}], \"suite\": \"B-0005:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d22243b1553d6fe1717db0694f8d357d16f15b5e725b7da1174dd87aea0d1f22",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

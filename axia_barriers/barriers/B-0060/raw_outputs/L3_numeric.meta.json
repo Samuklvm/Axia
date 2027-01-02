@@ -1,0 +1,40 @@
+{
+ "label": "B-0060:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.9898,
+ "started_at": "2027-01-02T03:52:03.700800+00:00",
+ "finished_at": "2027-01-02T03:52:05.690615+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62066688,
+ "min_system_available_bytes": 1172676608,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 11, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"cadeia via formula (4/3)(2^26-1) vs soma dos 13 niveis\", \"method_a\": \"89478484.0\", \"method_b\": \"89478484.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_reload via 12*chain/8e9 vs 0.134217726\", \"method_a\": \"0.134217726\", \"method_b\": \"0.134217726\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ratio via t_reload*60 vs 8.05306356\", \"method_a\": \"8.05306356\", \"method_b\": \"8.05306356\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"fallback via 8/12 vs 2/3\", \"method_a\": \"0.666666666666666666666666666666666666666666666666666666666667\", \"method_b\": \"0.666666666666666666666666666666666666666666666666666666666667\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"swap via base/B vs 0.008388608\", \"method_a\": \"0.008388608\", \"method_b\": \"0.008388608\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"1.78591779888e-102\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"tail_share via tail/chain vs 1 - base/chain\", \"method_a\": \"0.249999988824128938080801637184644299516741924237339559753829\", \"method_b\": \"0.249999988824128938080801637184644299516741924237339559753829\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"0.134217726\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"t_reload em intervalo mpmath.iv\", \"lo\": \"0.134217726\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.134217726\", \"tol\": \"1e-30\", \"width\": \"1.94469227433e-62\"}, {\"hi\": \"0.2499999888241289380808016371846442995167\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"tail_share em intervalo mpmath.iv\", \"lo\": \"0.2499999888241289380808016371846442995167\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.249999988824128938080801637184644299516741924237339559753829\", \"tol\": \"1e-30\", \"width\": \"1.94469227433e-62\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"chain\": \"0.0\", \"detalhe\": \"0.0\", \"fallback\": \"5.5511151e-17\", \"ratio\": \"1.1931871e-18\", \"swap\": \"6.2281591e-17\", \"t_reload\": \"7.0124906e-17\", \"tail_share\": \"9.9261679e-24\"}}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"6 cadeias cabem: 6*89478484 vs 536870904\", \"method_a\": \"536870904.0\", \"method_b\": \"536870904.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"12 caudas + 4 bases + 16 = V\", \"passed\": true, \"tol\": \"1e-95\"}], \"suite\": \"B-0060:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "47f2288ccb2aea92647e72898e907466b7abb5b7d8e3ca5d72dba6ddda888ad3",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

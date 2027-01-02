@@ -1,0 +1,40 @@
+// B-0732 — Problema de Escape em PPM (Cleary-Witten)
+// O escape PPM cresce com simbolos unicos/(total+unicos); o escape adaptativo Axia divide os simbolos 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let unicos = 64.0;
+    let total = 128.0;
+    let fator = 4.0;
+    let escape_base = (unicos / (total + unicos));
+    let escape_axia = ((unicos / fator) / (total + (unicos / fator)));
+    let eficiencia_base = (1.0 - escape_base);
+    let eficiencia_axia = (1.0 - escape_axia);
+    let ganho = (escape_base / escape_axia);
+    afirmar(escape_base >= ((3.33333 / 10.0)) && escape_base <= ((3.33333667 / 10.0)), "escape_base faixa");
+    afirmar(escape_axia >= ((1.11111 / 10.0)) && escape_axia <= ((1.11111222 / 10.0)), "escape_axia faixa");
+    afirmar(eficiencia_base >= ((6.66666 / 10.0)) && eficiencia_base <= ((6.66667333 / 10.0)), "eficiencia_base faixa");
+    afirmar(eficiencia_axia >= ((8.88888 / 10.0)) && eficiencia_axia <= ((8.88889778 / 10.0)), "eficiencia_axia faixa");
+    afirmar(ganho >= 2.999997 && ganho <= 3.000003, "ganho faixa");
+    afirmar(((escape_base > 0.0)), "escape_base > 0.0");
+    afirmar(((escape_base < 1.0)), "escape_base < 1.0");
+    afirmar(((escape_axia > 0.0)), "escape_axia > 0.0");
+    afirmar(((escape_axia < escape_base)), "escape_axia < escape_base");
+    afirmar(((eficiencia_axia > eficiencia_base)), "eficiencia_axia > eficiencia_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(escape_base), bits_f64(escape_axia), bits_f64(eficiencia_base), bits_f64(eficiencia_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

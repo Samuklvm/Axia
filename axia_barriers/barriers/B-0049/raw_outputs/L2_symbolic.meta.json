@@ -1,0 +1,40 @@
+{
+ "label": "B-0049:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0027,
+ "started_at": "2027-01-02T03:36:35.610330+00:00",
+ "finished_at": "2027-01-02T03:36:36.612971+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87773184,
+ "min_system_available_bytes": 5416546304,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 29, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"C0 = K*(b*e0+d0)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C1 = K*(b*e1+d1/g)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C0-C1 = K*(b*(e0-e1)+d0-d1/g)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa tau1 = e1 + d1/(b*g)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"taxa tau0 = e0 + d0/b\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C0 = 7168/5 = 1433.6\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C1 = 28448/25 = 1137.92\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"economia = 7392/25 = 295.68\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"compile = 51200 ciclos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"break-even = 1280000/7392\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"37/231\", \"kind\": \"sympy_positive\", \"label\": \"173 iteracoes ainda perdem\", \"passed\": true}, {\"expr\": \"194/231\", \"kind\": \"sympy_positive\", \"label\": \"174 iteracoes ja ganham\", \"passed\": true}, {\"expr\": \"1184/25\", \"kind\": \"sympy_positive\", \"label\": \"compile > 173*economia\", \"passed\": true}, {\"expr\": \"6208/25\", \"kind\": \"sympy_positive\", \"label\": \"174*economia > compile\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"tau0 = 7/5 = 1.4\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"tau1 = 889/800 = 1.11125\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 35840/28448\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"total Axia em 1e6 = 1,137,971,200\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"total baseline em 1e6 = 1,433,600,000\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"295628800\", \"kind\": \"sympy_positive\", \"label\": \"Axia vence em 1e6 iteracoes\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"total Axia em 100 = 164,992\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"total baseline em 100 = 143,360\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"21632\", \"kind\": \"sympy_positive\", \"label\": \"em 100 iteracoes o custo a frio ainda perde\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"razao a frio = 164992/143360\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: N<=173 iteracoes nao pagam os 51200 ciclos de traducao\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: N>=174 iteracoes pagam a traducao a frio\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: se o custo por bloco cai (x1<x0), K*x1 < K*x0\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cadeia de blocos preserva a reducao\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cenario 1e6/100 iteracoes e taxas 1.4 > 1.11125 > 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0049:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "b7122297580fc9469f4c028a3ad7fce5adbe2cc29c2c69b63143925cf45c4907",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

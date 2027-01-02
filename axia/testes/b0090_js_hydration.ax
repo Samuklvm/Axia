@@ -1,0 +1,80 @@
+// B-0090 (Parede de Parsing e Hidratacao de Bundles JavaScript na Thread Principal):
+// Bundle S=2,0 MB a 25 MB/s de parse => 80 ms; hidratacao de C=2500 componentes a
+// 0,048 ms cada => 120 ms. Total monolitico = 200 ms = 12 quadros de 60 fps
+// (orcamento 16,6667 ms) bloqueados em uma unica tarefa longa.
+// Mecanismo: fatiar em K=20 chunks balanceados => 10 ms/chunk, 0 tarefas > 50 ms;
+// hidratacao preguicosa inicial de 1/5 dos componentes (500) => 80+24 = 104 ms
+// antes da primeira interacao (ganho de 1,923x no TTI inicial; trabalho diferido
+// de 96 ms continua sendo executado depois, sem esconder custo).
+
+fn principais() -> Unit {
+    let s_mb = 2.0;
+    let r_parse = 25.0;
+    let t_parse_ms = s_mb / r_parse * 1000.0;
+    let comp = 2500;
+    let h_ms = 0.048;
+    let t_hyd_ms = f64(comp) * h_ms;
+    let total_ms = t_parse_ms + t_hyd_ms;
+    let budget_ms = 1000.0 / 60.0;
+    let blocked_frames = total_ms / budget_ms;
+    let k_chunks = 20;
+    let chunk_ms = total_ms / f64(k_chunks);
+    let parse_chunk_ms = t_parse_ms / f64(k_chunks);
+    let hyd_chunk_ms = t_hyd_ms / f64(k_chunks);
+
+    afirmar(t_parse_ms == 80.0, "parse 80 ms");
+    afirmar(t_hyd_ms == 120.0, "hidratacao 120 ms");
+    afirmar(total_ms == 200.0, "trabalho total 200 ms");
+    afirmar(blocked_frames == 12.0, "12 quadros bloqueados de uma vez");
+    afirmar(chunk_ms <= budget_ms, "chunk de 10 ms cabe em 16,67 ms");
+    afirmar(parse_chunk_ms + hyd_chunk_ms == chunk_ms, "soma dos chunks balanceada");
+
+    // Loop real sobre os 20 chunks: nenhum excede o orcamento de quadro.
+    mut maior_chunk = 0.0;
+    mut tarefas_longas = 0;
+    para i em intervalo(0, k_chunks) {
+        let trabalho = parse_chunk_ms + hyd_chunk_ms;
+        se trabalho > maior_chunk {
+            maior_chunk = trabalho;
+        }
+        se trabalho > 50.0 {
+            tarefas_longas = tarefas_longas + 1;
+        }
+        afirmar(trabalho <= budget_ms, "cada chunk cabe no quadro");
+    }
+    afirmar(maior_chunk == 10.0, "maior chunk = 10 ms");
+    afirmar(tarefas_longas == 0, "zero tarefas longas (>50 ms) apos fatiar");
+    afirmar(total_ms > 50.0, "baseline era 1 tarefa longa de 200 ms");
+
+    // Hidratacao preguicosa: apenas 1 de cada 5 componentes no primeiro paint.
+    mut iniciais = 0;
+    para c em intervalo(0, comp) {
+        se c % 5 == 0 {
+            iniciais = iniciais + 1;
+        }
+    }
+    afirmar(iniciais == 500, "500 componentes iniciais de 2500");
+    let lazy_hyd_ms = f64(iniciais) * h_ms;
+    let lazy_total_ms = t_parse_ms + lazy_hyd_ms;
+    let tti_gain = total_ms / lazy_total_ms;
+    let lazy_chunk_ms = lazy_total_ms / f64(k_chunks);
+    afirmar(lazy_hyd_ms == 24.0, "hidratacao inicial 24 ms");
+    afirmar(lazy_total_ms == 104.0, "TTI inicial 104 ms");
+    afirmar(lazy_chunk_ms < chunk_ms && lazy_chunk_ms <= budget_ms, "chunk preguicoso 5,2 ms");
+    afirmar(tti_gain > 1.92 && tti_gain < 1.93, "ganho TTI ~1,923x");
+    let diferido_ms = total_ms - lazy_total_ms;
+    afirmar(diferido_ms == 96.0, "96 ms diferidos, custo honesto");
+
+    afirmar(bits_f64(t_parse_ms) == 4635329916471083008, "bits t_parse_ms");
+    afirmar(bits_f64(t_hyd_ms) == 4638144666238189568, "bits t_hyd_ms");
+    afirmar(bits_f64(total_ms) == 4641240890982006784, "bits total_ms");
+    afirmar(bits_f64(budget_ms) == 4625384467293973163, "bits budget_ms");
+    afirmar(bits_f64(chunk_ms) == 4621819117588971520, "bits chunk_ms");
+    afirmar(bits_f64(blocked_frames) == 4622945017495814144, "bits blocked_frames");
+    afirmar(bits_f64(lazy_total_ms) == 4637018766331346944, "bits lazy_total_ms");
+    afirmar(bits_f64(tti_gain) == 4611339587686820943, "bits tti_gain");
+
+    imprimir("BITS", bits_f64(t_parse_ms), bits_f64(t_hyd_ms), bits_f64(total_ms), bits_f64(budget_ms), bits_f64(chunk_ms), bits_f64(blocked_frames), bits_f64(lazy_total_ms), bits_f64(tti_gain));
+    imprimir("HYDRATE", comp, iniciais, k_chunks, tarefas_longas);
+    imprimir("AXIA-OK");
+}

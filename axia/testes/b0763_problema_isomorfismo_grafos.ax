@@ -1,0 +1,34 @@
+// B-0763 — Problema do Isomorfismo de Grafos em Tempo Polinomial
+// Problema do Isomorfismo de Grafos em Tempo Polinomial: a taxa base e a razao entre tamanho do grafo 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let num = 1024.0;
+    let den = 16.0;
+    let fator = 6.0;
+    let taxa_base = (num / den);
+    let taxa_axia = (num / (den * fator));
+    let ganho = (taxa_base / taxa_axia);
+    afirmar(taxa_base >= (6.3999936 * 10.0) && taxa_base <= (6.4000064 * 10.0), "taxa_base faixa");
+    afirmar(taxa_axia >= (1.0666656 * 10.0) && taxa_axia <= (1.06666773 * 10.0), "taxa_axia faixa");
+    afirmar(ganho >= 5.999994 && ganho <= 6.000006, "ganho faixa");
+    afirmar(((taxa_base > 0.0)), "taxa_base > 0.0");
+    afirmar(((taxa_axia > 0.0)), "taxa_axia > 0.0");
+    afirmar(((taxa_axia < taxa_base)), "taxa_axia < taxa_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(taxa_base), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

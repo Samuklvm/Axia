@@ -1,0 +1,34 @@
+// B-0343 — Penalidade de Gather/Scatter, Mascaramento e Reduções Horizontais SIMD
+// Penalidade de Gather/Scatter, Mascaramento e Reducoes Horizontais SIMD: o custo base escala com gath
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 16.0;
+    let taxa = 9.0;
+    let fator = 4.0;
+    let custo_base = (n * taxa);
+    let custo_axia = ((n * taxa) / fator);
+    let ganho = (custo_base / custo_axia);
+    afirmar(custo_base >= (1.43999856 * 100.0) && custo_base <= (1.44000144 * 100.0), "custo_base faixa");
+    afirmar(custo_axia >= (3.5999964 * 10.0) && custo_axia <= (3.6000036 * 10.0), "custo_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((custo_base > 0.0)), "custo_base > 0.0");
+    afirmar(((custo_axia > 0.0)), "custo_axia > 0.0");
+    afirmar(((custo_axia < custo_base)), "custo_axia < custo_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(custo_base), bits_f64(custo_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

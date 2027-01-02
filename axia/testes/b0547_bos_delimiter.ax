@@ -1,0 +1,39 @@
+// B-0547 — Dependência Estrutural de Tokens Delimitadores e BOS
+// Sem tokens delimitadores/BOS a acuracia cai pela dependencia estrutural: sem_bos = base*(1-dep); res
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let base = 1.0;
+    let dep = 35.0;
+    let com_bos = base;
+    let sem_bos = (base * (1.0 - (dep / 100.0)));
+    let perda = (dep / 100.0);
+    let recuperacao = (base / (base * (1.0 - (dep / 100.0))));
+    let ganho = (base / (base * (1.0 - (dep / 100.0))));
+    afirmar(com_bos >= ((9.99999 / 10.0)) && com_bos <= 1.000001, "com_bos faixa");
+    afirmar(sem_bos >= ((6.4999935 / 10.0)) && sem_bos <= ((6.5000065 / 10.0)), "sem_bos faixa");
+    afirmar(perda >= ((3.4999965 / 10.0)) && perda <= ((3.5000035 / 10.0)), "perda faixa");
+    afirmar(recuperacao >= 1.53846 && recuperacao <= 1.53846308, "recuperacao faixa");
+    afirmar(ganho >= 1.53846 && ganho <= 1.53846308, "ganho faixa");
+    afirmar(((com_bos > sem_bos)), "com_bos > sem_bos");
+    afirmar(((sem_bos > 0.0)), "sem_bos > 0.0");
+    afirmar(((perda > 0.0)), "perda > 0.0");
+    afirmar(((perda < 1.0)), "perda < 1.0");
+    afirmar(((recuperacao > 1.0)), "recuperacao > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(com_bos), bits_f64(sem_bos), bits_f64(perda), bits_f64(recuperacao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

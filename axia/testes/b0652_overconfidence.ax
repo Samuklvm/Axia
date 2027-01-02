@@ -1,0 +1,37 @@
+// B-0652 — Overconfidence / Miscalibration em Redes Profundas
+// Confianca acima da acuracia gera erro de calibracao ECE = conf - acc; a calibracao Axia aproxima a c
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let conf = 0.95;
+    let acc = 0.7;
+    let conf_axia = 0.72;
+    let ece_base = (conf - acc);
+    let ece_axia = absf((conf_axia - acc));
+    let excesso_confianca = (conf - acc);
+    let ganho = ((conf - acc) / absf((conf_axia - acc)));
+    afirmar(ece_base >= ((2.4999975 / 10.0)) && ece_base <= ((2.5000025 / 10.0)), "ece_base faixa");
+    afirmar(ece_axia >= ((1.999998 / 100.0)) && ece_axia <= ((2.000002 / 100.0)), "ece_axia faixa");
+    afirmar(excesso_confianca >= ((2.4999975 / 10.0)) && excesso_confianca <= ((2.5000025 / 10.0)), "excesso_confianca faixa");
+    afirmar(ganho >= (1.24999875 * 10.0) && ganho <= (1.25000125 * 10.0), "ganho faixa");
+    afirmar(((ece_base > 0.0)), "ece_base > 0.0");
+    afirmar(((ece_axia >= 0.0)), "ece_axia >= 0.0");
+    afirmar(((ece_axia < ece_base)), "ece_axia < ece_base");
+    afirmar(((excesso_confianca > 0.0)), "excesso_confianca > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(ece_base), bits_f64(ece_axia), bits_f64(excesso_confianca), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

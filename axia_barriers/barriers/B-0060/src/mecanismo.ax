@@ -1,0 +1,56 @@
+// B-0060 mecanismo: cauda de mips fixada + 4 slots para niveis base.
+// Simula 3 quadros de varredura ciclica sobre 12 texturas: politica antiga
+// recarrega 12 cadeias por quadro; politica nova nao recarrega nada em
+// regime estacionario (caudas residentes, 4 bases fixas).
+
+fn principais() -> Unit {
+    let n_tex = 12;
+    let chain = 89478484;
+    let base = 67108864;
+    let tail = 22369620;
+    let vram = 536870912;
+    let bw = 8000000000.0;
+    let quadros = 3;
+
+    let tails = n_tex * tail;
+    let slots = (vram - tails) / base;
+    afirmar(slots == 4, "4 slots de base");
+    afirmar(tails + slots * base <= vram, "cabecalho cabe em VRAM");
+    afirmar(tails + (slots + 1) * base > vram, "5o slot nao cabe");
+
+    mut acessos = 0;
+    mut recargas_antigas = 0;
+    mut acertos_base = 0;
+    mut acertos_cauda = 0;
+    mut q = 0;
+    enquanto q < quadros {
+        mut t = 0;
+        enquanto t < n_tex {
+            acessos = acessos + 1;
+            // Politica antiga: cache de 6 cadeias, varredura ciclica de 12
+            // tem distancia de reuso 12 > 6 => toda referencia falha.
+            recargas_antigas = recargas_antigas + 1;
+            // Politica nova: toda textura tem a cauda residente; 4 bases
+            // ficam fixas em VRAM.
+            se t < slots {
+                acertos_base = acertos_base + 1;
+            } senao {
+                acertos_cauda = acertos_cauda + 1;
+            }
+            t = t + 1;
+        }
+        q = q + 1;
+    }
+    let recargas_novas = acessos - acertos_base - acertos_cauda;
+    afirmar(acessos == 36, "36 acessos em 3 quadros");
+    afirmar(recargas_antigas == 36, "36 recargas na politica antiga");
+    afirmar(acertos_base == 12 && acertos_cauda == 24, "4 bases + 8 caudas por quadro");
+    afirmar(recargas_novas == 0, "zero recargas na politica nova");
+    let bytes_antigos = f64(recargas_antigas) * f64(chain);
+    let t_antigo = bytes_antigos / bw;
+    let t_por_quadro = f64(n_tex) * f64(chain) / bw;
+    afirmar(t_antigo > 0.4, "mais de 400 ms em 3 quadros");
+    afirmar(t_por_quadro > 1.0 / 60.0, "politica antiga estoura o quadro");
+    imprimir("MECANISMO", bits_f64(t_antigo), bits_f64(t_por_quadro), bits_f64(f64(tail)), recargas_antigas, recargas_novas, slots);
+    imprimir("B0060-MECANISMO-OK");
+}

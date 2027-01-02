@@ -1,0 +1,44 @@
+// B-0508 — Fenômeno de Grokking
+// Memorizacao ocorre em t_mem passos enquanto a generalizacao emerge em t_gen >> t_mem; a fracao de ge
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let steps = 10000.0;
+    let t_mem = 200.0;
+    let t_gen = 6000.0;
+    let wd_factor = 5.0;
+    let mem_frac = minf(1.0, (steps / t_mem));
+    let val_base = minf(1.0, (maxf(0.0, (steps - t_gen)) / t_gen));
+    let t_gen_axia = (t_gen / wd_factor);
+    let val_axia = minf(1.0, (maxf(0.0, (steps - (t_gen / wd_factor))) / (t_gen / wd_factor)));
+    let gap_passos = maxf(0.0, (t_gen - steps));
+    let ganho = (minf(1.0, (maxf(0.0, (steps - (t_gen / wd_factor))) / (t_gen / wd_factor))) / maxf(0.000001, minf(1.0, (maxf(0.0, (steps - t_gen)) / t_gen))));
+    afirmar(mem_frac >= ((9.99999 / 10.0)) && mem_frac <= 1.000001, "mem_frac faixa");
+    afirmar(val_base >= ((6.66666 / 10.0)) && val_base <= ((6.66667333 / 10.0)), "val_base faixa");
+    afirmar(t_gen_axia >= (1.1999988 * 1000.0) && t_gen_axia <= (1.2000012 * 1000.0), "t_gen_axia faixa");
+    afirmar(val_axia >= ((9.99999 / 10.0)) && val_axia <= 1.000001, "val_axia faixa");
+    afirmar(gap_passos >= ((-1.0 / 1000000000.0)) && gap_passos <= ((1.0 / 1000000000.0)), "gap_passos faixa");
+    afirmar(ganho >= 1.4999985 && ganho <= 1.5000015, "ganho faixa");
+    afirmar(((mem_frac == 1.0)), "mem_frac == 1.0");
+    afirmar(((val_base > 0.0)), "val_base > 0.0");
+    afirmar(((val_base <= 1.0)), "val_base <= 1.0");
+    afirmar(((t_gen_axia < t_gen)), "t_gen_axia < t_gen");
+    afirmar(((val_axia == 1.0)), "val_axia == 1.0");
+    afirmar(((val_axia >= val_base)), "val_axia >= val_base");
+    afirmar(((ganho >= 1.0)), "ganho >= 1.0");
+    imprimir("BITS", bits_f64(mem_frac), bits_f64(val_base), bits_f64(t_gen_axia), bits_f64(val_axia), bits_f64(gap_passos), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

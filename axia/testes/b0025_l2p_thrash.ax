@@ -1,0 +1,53 @@
+// B-0025 — Thrashing de Tabela L2P em SSDs DRAM-Less sob Leitura Aleatória de Pesos
+// SSDs sem DRAM mantêm a tabela de mapeamento lógico-físico (L2P) em SRAM pequena; leituras aleatórias
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let cap_gb = 512.0;
+    let sram_mb = 64.0;
+    let base_us = 100.0;
+    let miss_us = 80.0;
+    let hmb_mb = 512.0;
+    let tabela_mb = (cap_gb * 1.0);
+    let hit_rate = minf(1.0, (sram_mb / (cap_gb * 1.0)));
+    let miss_rate = (1.0 - minf(1.0, (sram_mb / (cap_gb * 1.0))));
+    let lat_efetiva_us = (base_us + ((1.0 - minf(1.0, (sram_mb / (cap_gb * 1.0)))) * miss_us));
+    let iops = (1000000.0 / (base_us + ((1.0 - minf(1.0, (sram_mb / (cap_gb * 1.0)))) * miss_us)));
+    let hit_axia = minf(1.0, (hmb_mb / (cap_gb * 1.0)));
+    let lat_axia_us = (base_us + ((1.0 - minf(1.0, (hmb_mb / (cap_gb * 1.0)))) * miss_us));
+    let iops_axia = (1000000.0 / (base_us + ((1.0 - minf(1.0, (hmb_mb / (cap_gb * 1.0)))) * miss_us)));
+    let ganho = ((1000000.0 / (base_us + ((1.0 - minf(1.0, (hmb_mb / (cap_gb * 1.0)))) * miss_us))) / (1000000.0 / (base_us + ((1.0 - minf(1.0, (sram_mb / (cap_gb * 1.0)))) * miss_us))));
+    afirmar(tabela_mb >= (5.11999488 * 100.0) && tabela_mb <= (5.12000512 * 100.0), "tabela_mb faixa");
+    afirmar(hit_rate >= ((1.24999875 / 10.0)) && hit_rate <= ((1.25000125 / 10.0)), "hit_rate faixa");
+    afirmar(miss_rate >= ((8.74999125 / 10.0)) && miss_rate <= ((8.75000875 / 10.0)), "miss_rate faixa");
+    afirmar(lat_efetiva_us >= (1.6999983 * 100.0) && lat_efetiva_us <= (1.7000017 * 100.0), "lat_efetiva_us faixa");
+    afirmar(iops >= (5.88234706 * 1000.0) && iops <= (5.88235882 * 1000.0), "iops faixa");
+    afirmar(hit_axia >= ((9.99999 / 10.0)) && hit_axia <= 1.000001, "hit_axia faixa");
+    afirmar(lat_axia_us >= (9.99999 * 10.0) && lat_axia_us <= (1.000001 * 100.0), "lat_axia_us faixa");
+    afirmar(iops_axia >= (9.99999 * 1000.0) && iops_axia <= (1.000001 * 10000.0), "iops_axia faixa");
+    afirmar(ganho >= 1.6999983 && ganho <= 1.7000017, "ganho faixa");
+    afirmar(((tabela_mb > 0.0)), "tabela_mb > 0.0");
+    afirmar(((hit_rate > 0.0)), "hit_rate > 0.0");
+    afirmar(((hit_rate <= 1.0)), "hit_rate <= 1.0");
+    afirmar(((miss_rate < 1.0)), "miss_rate < 1.0");
+    afirmar(((lat_efetiva_us > base_us)), "lat_efetiva_us > base_us");
+    afirmar(((iops > 0.0)), "iops > 0.0");
+    afirmar(((hit_axia == 1.0)), "hit_axia == 1.0");
+    afirmar(((lat_axia_us == base_us)), "lat_axia_us == base_us");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(tabela_mb), bits_f64(hit_rate), bits_f64(miss_rate), bits_f64(lat_efetiva_us), bits_f64(iops), bits_f64(hit_axia), bits_f64(lat_axia_us), bits_f64(iops_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

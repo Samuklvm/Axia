@@ -1,0 +1,40 @@
+{
+ "label": "B-0072:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0072\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0072",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 3.6092,
+ "started_at": "2027-01-02T04:01:36.999202+00:00",
+ "finished_at": "2027-01-02T04:01:40.608287+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0072\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0072\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 89964544,
+ "min_system_available_bytes": 1666478080,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 15, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"t_base = guardas + N*Cr\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_axia = guardas + K*Cr\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"economia = (N-K)*Cr\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_base = 30.000144 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_axia = 0.150144 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"economia = 29.85 s\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"speedup exato = 30000144/150144\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"hit_rate = 199/200 = 0.995\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"fracao compilada = 1/200\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2531/3128\", \"kind\": \"sympy_positive\", \"label\": \"speedup > 199\", \"passed\": true}, {\"expr\": \"597/3128\", \"kind\": \"sympy_ge_zero\", \"label\": \"speedup <= 200\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: N>=K => t_base >= t_axia\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: t_axia/t_base <= 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 0 <= hit_rate <= 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: inteiros exatos em microssegundos\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0072:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "2e9b3cb039ff41392c0d10d341858545129bb7ae86f5f7e73bfd5d9ed33a39f7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0115:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.2419,
+ "started_at": "2027-01-02T04:21:46.658283+00:00",
+ "finished_at": "2027-01-02T04:21:48.900111+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 76763136,
+ "min_system_available_bytes": 1716879360,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A deterministico: baseline vs mecanismo Axia com bits f64 conferidos contra referencias de 100 digitos\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"gain_bal\": 4612248968380809216, \"gain_mec\": 4613582270902070219, \"lambda_core\": 4672601161629433856, \"rho_base\": 4605380978949069210, \"rho_mec\": 4591870180066957722, \"vec_per_core\": 4629700416936869888, \"w_bal\": 4617690817930548566, \"w_base\": 4622945017495814145, \"w_coal1\": 4616752568008179712, \"w_mec\": 4616439818034056761, \"wq_base\": 4620693217682128897, \"wq_mec\": 4597174419628082973}, \"axia_f64_rel_errors\": {\"gain_bal\": \"0.0\", \"gain_mec\": \"1.3980586e-16\", \"lambda_core\": \"0.0\", \"rho_base\": \"5.5511151e-17\", \"rho_mec\": \"5.5511151e-17\", \"vec_per_core\": \"0.0\", \"w_bal\": \"1.110223e-16\", \"w_base\": \"1.4802974e-16\", \"w_coal1\": \"0.0\", \"w_mec\": \"2.3373116e-17\", \"wq_base\": \"2.220446e-16\", \"wq_mec\": \"6.9388939e-17\"}, \"balanced_only_us\": \"5.33333333333333333333333333333\", \"binary_sha256_mec\": \"a946b500910b057a1e1dc84825f6087a8a4575c8d89fbbd0fabc066e31fe1d76\", \"binary_sha256_test\": \"41b3d186497efa51bf6a32032735f9151f3709543db651ab6601e8ee764cb505\", \"coalesce_only_us\": \"4.5\", \"gain_mean_latency\": \"2.84210526315789473684210526316\", \"mean_wait_us\": \"4.22222222222222222222222222222\", \"mecanismo_f64_rel_errors\": {\"1\": \"2.3373116e-17\", \"2\": \"1.6447749e-17\", \"3\": \"5.5511151e-17\"}, \"name\": \"steering 2 nucleos + coalescencia K=4\", \"rho\": \"0.1\", \"valid\": true, \"vectors_per_core\": \"32.0\"}, \"baseline\": {\"mean_wait_us\": \"12.0\", \"name\": \"64 vetores em 1 nucleo fisico\", \"rho\": \"0.8\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"64 vetores MSI-X, lambda=200k/s, servico 4 us, 2 nucleos fisicos: fila M/D/1 baseline 1 nucleo vs steering + coalescencia K=4\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0115:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f8f4153ae7d0828a4c8b8e5a90ffc42e321645c4df59600f31f016120868edc7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

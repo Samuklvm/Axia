@@ -1,0 +1,40 @@
+{
+ "label": "B-0051:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0051\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0051",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4104,
+ "started_at": "2027-01-02T03:40:45.918846+00:00",
+ "finished_at": "2027-01-02T03:40:47.329212+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0051\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0051\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 80384000,
+ "min_system_available_bytes": 5548367872,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 990 MB / 10 proc / 480 KB IPC -> 320 MB / 1 proc / 0 copias; 3.09375x menos RAM\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"ipc_kb_frame\": 4647151865492930560, \"ipc_mb_s\": 4628799697011395789, \"marginal_ratio\": 4614688418178968235, \"mem_ratio\": 4614148924473606144, \"procs_ax\": 4607182418800017408, \"procs_mp\": 4621819117588971520, \"rss_ax\": 4644337115725824000, \"rss_mp\": 4651919347910967296}, \"axia_f64_rel_errors\": {\"ipc_kb_frame\": \"0.0\", \"ipc_mb_s\": \"2.4671623e-17\", \"marginal_ratio\": \"4.4408921e-17\", \"mem_ratio\": \"0.0\", \"procs_ax\": \"0.0\", \"procs_mp\": \"0.0\", \"rss_ax\": \"0.0\", \"rss_mp\": \"0.0\"}, \"binary_sha256_mec\": \"21268a3697d9a5e3d0048105a3b73d5b1b4da94dfeb9d4ce5129380eba3ce8a3\", \"binary_sha256_test\": \"53f10f081e23acdfda102231040eb8f71dd4d4f6a5f5458e42da43e206783370\", \"ipc_kb_per_frame\": \"0 (handoff por referencia na arena)\", \"isolation_tradeoff\": \"single address space; views nao isoladas entre si\", \"marginal_ratio\": \"3.33333333333333333333333333333\", \"memory_ratio\": \"3.09375\", \"processes\": 1, \"rss_mb\": \"320.0\", \"valid\": true}, \"baseline\": {\"ipc_kb_per_frame\": \"480.0\", \"ipc_mb_per_s_60hz\": \"28.8\", \"processes\": 10, \"rss_mb\": \"990.0\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"4 renderers; multi-process 990 MB / 10 processes / 480 KB IPC per frame vs shared arena 320 MB / 1 process / reference handoff\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0051:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "5da4a1cf3402ce5b7622a4ec28cabb8322c0fe51ba4d933544b1f2e7b06c2c78",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

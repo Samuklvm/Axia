@@ -1,0 +1,120 @@
+// B-0073 mecanismo: duty-cycle d=0,70 evita thermal soak e reduz a corrente
+// de descarga, aumentando a capacidade utilizavel exponencial da bateria.
+fn ln2_f64() -> f64 {
+    let z = 1.0 / 3.0;
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne 2.0 * soma;
+}
+
+fn ln_f64(x: f64) -> f64 {
+    mut e = 0;
+    mut m = x;
+    enquanto m >= 2.0 {
+        m = m / 2.0;
+        e = e + 1;
+    }
+    enquanto m < 1.0 {
+        m = m * 2.0;
+        e = e - 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let zz = z * z;
+    mut termo = z;
+    mut soma = 0.0;
+    mut corr = 0.0;
+    mut k = 1;
+    enquanto k <= 75 {
+        let u = termo / f64(k) - corr;
+        let w = soma + u;
+        corr = (w - soma) - u;
+        soma = w;
+        termo = termo * zz;
+        k = k + 2;
+    }
+    retorne f64(e) * ln2_f64() + 2.0 * soma;
+}
+
+fn exp_f64(x: f64) -> f64 {
+    let ln2 = ln2_f64();
+    let meio = 0.5 * ln2;
+    mut r = x;
+    mut k = 0;
+    enquanto r > meio {
+        r = r - ln2;
+        k = k + 1;
+    }
+    enquanto r < 0.0 - meio {
+        r = r + ln2;
+        k = k - 1;
+    }
+    mut soma = 1.0;
+    mut termo = 1.0;
+    mut i = 1;
+    enquanto i <= 24 {
+        termo = termo * r / f64(i);
+        soma = soma + termo;
+        i = i + 1;
+    }
+    mut j = 0;
+    se k > 0 {
+        enquanto j < k {
+            soma = soma * 2.0;
+            j = j + 1;
+        }
+    } senao {
+        enquanto j < 0 - k {
+            soma = soma * 0.5;
+            j = j + 1;
+        }
+    }
+    retorne soma;
+}
+
+fn principais() -> Unit {
+    let p_run = 8.0;
+    let p_sust = 6.0;
+    let r_th = 10.0;
+    let tau = 400.0;
+    let t_amb = 298.15;
+    let t_max = 358.15;
+    let duty = 0.70;
+    let v_nom = 3.7;
+    let i_ref = 1.0;
+    let alpha = 0.4;
+    let e_bat = 11000.0;
+    let n_tasks = 10000;
+    let rate = 10.0;
+
+    let t_star = tau * ln_f64(p_run / (p_run - p_sust));
+    afirmar(t_star > 554.5 && t_star < 554.6, "t* = 400 ln 4");
+    let i_base = p_run / v_nom;
+    let i_axia = duty * p_run / v_nom;
+    let f_base = exp_f64(0.0 - alpha * (i_base - i_ref));
+    let f_axia = exp_f64(0.0 - alpha * (i_axia - i_ref));
+    let e_need = f64(n_tasks) * p_run / rate;
+    let usable_base = e_bat * f_base;
+    let usable_axia = e_bat * f_axia;
+    let remaining_axia = usable_axia - e_need;
+    let t_ss_axia = t_amb + duty * p_run * r_th;
+    let t_ss_base = t_amb + p_run * r_th;
+
+    afirmar(usable_base < e_need, "baseline sem energia utilizavel");
+    afirmar(usable_axia > e_need, "mecanismo conclui");
+    afirmar(remaining_axia > 900.0 && remaining_axia < 1000.0, "folga ~957 J");
+    afirmar(t_ss_axia <= t_max && t_ss_base > t_max, "soak contido pelo duty-cycle");
+    afirmar(f_axia > f_base, "drenagem exponencial menor");
+    imprimir("MECANISMO", bits_f64(f_base), bits_f64(f_axia), bits_f64(remaining_axia), bits_f64(t_ss_axia));
+    imprimir("B0073-MECANISMO-OK");
+}

@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "fracao subestimada", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: diferenca de penalidades", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: diferenca de penalidades", "passed": true, "sympy": "-delta**2*diag*lam - delta**2*lam*off + delta**2*lam*(diag + off)"}], "suite": "B-0519:L2_symbolic"}
+L2_PASS

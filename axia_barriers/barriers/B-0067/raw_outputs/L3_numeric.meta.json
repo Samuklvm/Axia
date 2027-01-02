@@ -1,0 +1,40 @@
+{
+ "label": "B-0067:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0132,
+ "started_at": "2027-01-02T03:56:45.920313+00:00",
+ "finished_at": "2027-01-02T03:56:47.933488+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61796352,
+ "min_system_available_bytes": 1512173568,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 10, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"val_base 512*88 vs 45056\", \"method_a\": \"45056.0\", \"method_b\": \"45056.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"val_axia 8*88+512 vs 1216\", \"method_a\": \"1216.0\", \"method_b\": \"1216.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"razao_val 45056/1216 vs 704/19\", \"method_a\": \"37.0526315789473684210526315789473684210526315789473684210526\", \"method_b\": \"37.0526315789473684210526315789473684210526315789473684210526\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"custo_base 45056+2MiB/64 vs 77824\", \"method_a\": \"77824.0\", \"method_b\": \"77824.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"razao_custo 77824/1728 vs 1216/27\", \"method_a\": \"45.037037037037037037037037037037037037037037037037037037037\", \"method_b\": \"45.037037037037037037037037037037037037037037037037037037037\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"37.05263157894736842105263157894736842105\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"razao_val intervalo\", \"lo\": \"37.05263157894736842105263157894736842105\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"37.0526315789473684210526315789473684210526315789473684210526\", \"tol\": \"1e-30\", \"width\": \"4.97841222229e-60\"}, {\"hi\": \"45.03703703703703703703703703703703703704\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"razao_custo intervalo\", \"lo\": \"45.03703703703703703703703703703703703704\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"45.037037037037037037037037037037037037037037037037037037037\", \"tol\": \"1e-30\", \"width\": \"4.97841222229e-60\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"hits de cache 512-8 = 504\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"razao_copy Fraction vs mpf\", \"method_a\": \"64.0\", \"method_b\": \"64.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias mpmath de 100 digitos\", \"passed\": true, \"rel_errors\": {\"copy_base\": \"0.0\", \"custo_axia\": \"0.0\", \"custo_base\": \"0.0\", \"razao_copy\": \"0.0\", \"razao_custo\": \"2.3373116e-17\", \"razao_val\": \"4.0371746e-17\", \"val_axia\": \"0.0\", \"val_base\": \"0.0\"}}], \"suite\": \"B-0067:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8cfd1507ff23353fff3f9eb8ea8998ccee85b3f3131ba37502150d9e0ab81f33",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

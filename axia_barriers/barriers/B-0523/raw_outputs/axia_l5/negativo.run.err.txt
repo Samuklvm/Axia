@@ -1,0 +1,1 @@
+Axia: pinned deveria superar naive em B=16

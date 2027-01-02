@@ -1,0 +1,40 @@
+{
+ "label": "B-0506:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0506\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0506",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.8333,
+ "started_at": "2027-01-02T04:25:56.513872+00:00",
+ "finished_at": "2027-01-02T04:25:58.347145+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0506\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0506\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74113024,
+ "min_system_available_bytes": 1789079552,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"vies=2, var=3, ruido=1: erro teste 8.0; Axia vies 2.2, var 1.2 -> erro 7.24 (ganho 1.105x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"d6cc5b309818db70da1247c1013cc162eebcc3c0ad7a76d6444a22a0c49fe1a8\", \"erro_axia\": \"7.24\", \"f64_bits\": {\"erro_axia\": 4619612353771559978, \"erro_teste\": 4620693217682128896, \"erro_treino\": 4617315517961601024, \"ganho\": 4607796546021931566, \"var_axia\": 4608083138725491507, \"vies_axia\": 4612136378390124954}, \"f64_rel_errors\": {\"erro_axia\": \"1.2616171e-16\", \"erro_teste\": \"0.0\", \"erro_treino\": \"0.0\", \"ganho\": \"1.9539925e-16\", \"var_axia\": \"0.0\", \"vies_axia\": \"0.0\"}, \"ganho\": \"1.105\", \"mecanismo\": \"regularizacao vies/variancia\", \"valido\": true}, \"axia_values\": {\"erro_axia\": \"7.04000000000000092370555648813\", \"erro_teste\": \"8.0\", \"erro_treino\": \"5.0\", \"ganho\": \"1.13636363636363624252112458635\", \"var_axia\": \"1.19999999999999995559107901499\", \"vies_axia\": \"2.20000000000000017763568394003\"}, \"baseline\": {\"erro_teste\": \"8.0\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"erro_axia\": \"7.040000000000000035527136788005009293556\", \"erro_teste\": \"8.0\", \"erro_treino\": \"5.0\", \"ganho\": \"1.136363636363636464565729511377867311239\", \"var_axia\": \"1.199999999999999955591079014993738383055\", \"vies_axia\": \"2.200000000000000177635683940025046467781\"}, \"scenario\": \"vies=2, var=3, ruido=1: erro teste 8.0; Axia vies 2.2, var 1.2 -> erro 7.24 (ganho 1.105x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0506:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8c58beceb2916f2c1855c01554e467f5fe737c975d0654b01b8e3bab713b760c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

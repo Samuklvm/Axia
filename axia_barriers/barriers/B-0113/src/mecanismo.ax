@@ -1,0 +1,33 @@
+// B-0113 mecanismo: tabela polifase de 160 fases x 32 taps para 48000/44100.
+// Cada amostra de saida usa uma fase (32 MAC = 64 FLOPs) em vez de reavaliar
+// 32 coeficientes sinc (576 FLOPs) -> 9x menos FLOPs por amostra/canal.
+
+fn principais() -> Unit {
+    let fases = 160;
+    let taps = 32;
+    let flop_aval = 16.0;
+
+    mut entradas = 0;
+    mut soma_taps = 0.0;
+    para fase em intervalo(0, fases) {
+        para t em intervalo(0, taps) {
+            entradas = entradas + 1;
+            // Amostra deterministica da tabela de coeficientes (rampa em potencia de 2).
+            soma_taps = soma_taps + f64(fase * taps + t) / 1024.0;
+        }
+    }
+    afirmar(entradas == 5120, "160*32 = 5120 coeficientes");
+    // soma exata em f64: 5119*5120/2 / 1024 = 13104640/1024 = 12797.5
+    afirmar(bits_f64(soma_taps) == bits_f64(12797.5), "soma da tabela confere");
+    let tabela_flops = f64(entradas) * flop_aval;
+    afirmar(tabela_flops == 81920.0, "custo unico da tabela");
+
+    let naive = f64(taps) * flop_aval + f64(taps) * 2.0;
+    let poly = f64(taps) * 2.0;
+    afirmar(naive / poly == 9.0, "9x por amostra");
+    let poly_s = 48000.0 * 2.0 * poly;
+    afirmar(poly_s == 6144000.0, "6.144M FLOP/s stereo");
+
+    imprimir("MECANISMO", bits_f64(poly_s), bits_f64(tabela_flops), entradas, fases, taps);
+    imprimir("B0113-MECANISMO-OK");
+}

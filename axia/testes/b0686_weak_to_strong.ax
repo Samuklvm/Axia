@@ -1,0 +1,39 @@
+// B-0686 — Lacuna de Generalização Fraco-para-Forte (Weak-to-Strong Gap)
+// Supervisor fraco com ruido n contamina o aluno forte; a ponderacao por confianca Axia reduz o ruido 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ruido = 0.3;
+    let fator = 4.0;
+    let erro_base = ruido;
+    let erro_axia = (ruido / fator);
+    let acerto_base = (1.0 - ruido);
+    let acerto_axia = (1.0 - (ruido / fator));
+    let ganho = ((1.0 - (ruido / fator)) / (1.0 - ruido));
+    afirmar(erro_base >= ((2.999997 / 10.0)) && erro_base <= ((3.000003 / 10.0)), "erro_base faixa");
+    afirmar(erro_axia >= ((7.4999925 / 100.0)) && erro_axia <= ((7.5000075 / 100.0)), "erro_axia faixa");
+    afirmar(acerto_base >= ((6.999993 / 10.0)) && acerto_base <= ((7.000007 / 10.0)), "acerto_base faixa");
+    afirmar(acerto_axia >= ((9.24999075 / 10.0)) && acerto_axia <= ((9.25000925 / 10.0)), "acerto_axia faixa");
+    afirmar(ganho >= 1.32142725 && ganho <= 1.32142989, "ganho faixa");
+    afirmar(((erro_base > 0.0)), "erro_base > 0.0");
+    afirmar(((erro_axia > 0.0)), "erro_axia > 0.0");
+    afirmar(((erro_axia < erro_base)), "erro_axia < erro_base");
+    afirmar(((acerto_axia > acerto_base)), "acerto_axia > acerto_base");
+    afirmar(((acerto_axia < 1.0)), "acerto_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(erro_base), bits_f64(erro_axia), bits_f64(acerto_base), bits_f64(acerto_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

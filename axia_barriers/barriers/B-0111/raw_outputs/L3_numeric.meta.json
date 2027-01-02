@@ -1,0 +1,40 @@
+{
+ "label": "B-0111:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4742,
+ "started_at": "2027-01-02T04:19:38.831312+00:00",
+ "finished_at": "2027-01-02T04:19:40.305458+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0111\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 62504960,
+ "min_system_available_bytes": 1924259840,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 9, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"E via decomposicao emulado vs 289*8+512*88\", \"method_a\": \"47368.0\", \"method_b\": \"47368.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"M via 2312+512*29 vs 17160\", \"method_a\": \"17160.0\", \"method_b\": \"17160.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"E/H via Fraction(47368,3336) vs mpmath\", \"method_a\": \"14.1990407673860911270983213429256594724220623501199040767386\", \"method_b\": \"14.1990407673860911270983213429256594724220623501199040767386\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"E/M via Fraction(47368,17160) vs mpmath\", \"method_a\": \"2.76037296037296037296037296037296037296037296037296037296037\", \"method_b\": \"2.76037296037296037296037296037296037296037296037296037296037\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"14.19904076738609112709832134292565947242\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"E/H em intervalo mpmath.iv\", \"lo\": \"14.19904076738609112709832134292565947242\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"14.1990407673860911270983213429256594724220623501199040767386\", \"tol\": \"1e-30\", \"width\": \"1.24460305557e-60\"}, {\"hi\": \"2.76037296037296037296037296037296037296\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"E/M em intervalo mpmath.iv\", \"lo\": \"2.76037296037296037296037296037296037296\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"2.76037296037296037296037296037296037296037296037296037296037\", \"tol\": \"1e-30\", \"width\": \"3.11150763893e-61\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"E-M = 30208\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"H = 3336\", \"passed\": true, \"tol\": \"1e-90\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste e do mecanismo Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"E\": \"0.0\", \"H\": \"0.0\", \"M\": \"0.0\", \"gain_em\": \"5.9776913e-17\", \"ratio_eh\": \"2.4600787e-17\", \"ratio_mh\": \"1.2422076e-18\", \"triangulos\": \"0.0\", \"vertices\": \"0.0\"}}], \"suite\": \"B-0111:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "683e91258efd5a7e4703b6bfa04a727d285415a429c1bb9bfc011143e639fc41",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

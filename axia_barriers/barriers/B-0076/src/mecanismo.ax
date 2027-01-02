@@ -1,0 +1,37 @@
+// B-0076 mecanismo: bloqueio por W=4 cargas independentes esconde a latencia
+// de 100 ciclos do nucleo in-order; ganho 3,5x, abaixo do teto n*L/W.
+fn principais() -> Unit {
+    let n = 4096;
+    let w = 4;
+    let lat = 100;
+    let comp = 5;
+    let x: Lista[Inteiro] = [];
+    para i em intervalo(0, n) {
+        lista_adicionar(x, i % 13);
+    }
+    // Soma baseline (carga imediata) e blocado (W cargas em voo).
+    mut soma_base = 0;
+    para i em intervalo(0, n) {
+        soma_base = soma_base + (i % 13);
+    }
+    mut soma_axia = 0;
+    let blocks = n / w;
+    para b em intervalo(0, blocks) {
+        mut acc = 0;
+        para j em intervalo(0, w) {
+            acc = acc + (b * w + j) % 13;
+        }
+        soma_axia = soma_axia + acc;
+    }
+    afirmar(soma_base == soma_axia, "somas identicas");
+    let cyc_base = n * (lat + comp);
+    let cyc_axia = blocks * (lat + w * comp);
+    let ceiling = (n * lat) / w;
+    afirmar(cyc_base == 430080, "430.080 ciclos baseline");
+    afirmar(cyc_axia == 122880, "122.880 ciclos blocado");
+    afirmar(cyc_axia >= ceiling, "teto de janela respeitado");
+    let speedup = f64(cyc_base) / f64(cyc_axia);
+    afirmar(speedup == 3.5, "ganho 3,5x");
+    imprimir("MECANISMO", bits_f64(f64(cyc_base)), bits_f64(f64(cyc_axia)), bits_f64(speedup), bits_f64(f64(ceiling)), blocks);
+    imprimir("B0076-MECANISMO-OK");
+}

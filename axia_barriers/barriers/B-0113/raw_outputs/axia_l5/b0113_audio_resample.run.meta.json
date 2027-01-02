@@ -1,0 +1,37 @@
+{
+ "label": "B-0113:run:b0113_audio_resample",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0113_bkkf4xve\\b0113_audio_resample.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.1082,
+ "started_at": "2027-01-02T04:21:43.172779+00:00",
+ "finished_at": "2027-01-02T04:21:43.281038+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113\\raw_outputs\\axia_l5\\b0113_audio_resample.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0113\\raw_outputs\\axia_l5\\b0113_audio_resample.run.err.txt",
+ "max_child_rss_bytes": 2293760,
+ "min_system_available_bytes": 1756962816,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4607580696318084187 4648277765399773184 4634204016564240384 4621256167635550208 4722690513344397312 4708355080741453824 4680365912744787968 4723526142181507072 4621249421231314799 4647151865492930560 4652218415073722368 4626698017185289557\nRESAMPLE 0 12720 48000 44100 32\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "ea968d4d1b0ec2011c82aa385ac19b7c141c8e0f460a9c733d12add8e4edc0c0",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,27 @@
+// B-0080 mecanismo: coalescer 256 descritores de 4 KiB em 1 descritor contiguo.
+fn principais() -> Unit {
+    let payload = 1048576;
+    let seg = 4096;
+    let n = payload / seg;
+    let cd = 0.000000048;
+    let bw = 6400000000.0;
+    let tp = f64(payload) / bw;
+    mut td = 0.0;
+    mut desc_b = 0;
+    para i em intervalo(0, n) {
+        td = td + cd;
+        desc_b = desc_b + 16;
+    }
+    let tt = tp + td;
+    let eta = td / tt;
+    let beff = f64(payload) / tt;
+    // Coalescencia: um unico descritor para o buffer contiguo.
+    let tc = tp + cd;
+    let gain = tt / tc;
+    afirmar(n == 256 && desc_b == 4096, "descritores originais");
+    afirmar(gain > 1.074 && gain < 1.075, "ganho 1.0747x");
+    afirmar(tc < tt, "tempo coalescido menor");
+    afirmar(eta > 0.069 && eta < 0.070, "eta ~ 0.06977");
+    imprimir("MECANISMO", bits_f64(gain), bits_f64(eta), bits_f64(beff));
+    imprimir("B0080-MECANISMO-OK");
+}

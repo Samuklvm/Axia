@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_coherence", "label": "1400 cenarios aleatorios (lines, r, cm): epoca reduz ciclos por fator r", "passed": true, "seed": 20270475}, {"kind": "boundaries", "label": "r=1..16, r=1 sem ganho, cenario 491520/122880, particao 1024 linhas", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270475)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0075:L4_adversarial"}
+L4_PASS

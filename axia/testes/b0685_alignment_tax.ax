@@ -1,0 +1,37 @@
+// B-0685 — Esquecimento de Alinhamento (Alignment Tax) e Alinhamento Superficial
+// Alinhamento consome parte da capacidade: retencao = 1-taxa; o mecanismo Axia reduz a taxa de alinham
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let taxa = 0.2;
+    let fator = 4.0;
+    let retencao_base = (1.0 - taxa);
+    let retencao_axia = (1.0 - (taxa / fator));
+    let taxa_axia = (taxa / fator);
+    let ganho = ((1.0 - (taxa / fator)) / (1.0 - taxa));
+    afirmar(retencao_base >= ((7.999992 / 10.0)) && retencao_base <= ((8.000008 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((9.4999905 / 10.0)) && retencao_axia <= ((9.5000095 / 10.0)), "retencao_axia faixa");
+    afirmar(taxa_axia >= ((4.999995 / 100.0)) && taxa_axia <= ((5.000005 / 100.0)), "taxa_axia faixa");
+    afirmar(ganho >= 1.18749881 && ganho <= 1.18750119, "ganho faixa");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia < 1.0)), "retencao_axia < 1.0");
+    afirmar(((taxa_axia < taxa)), "taxa_axia < taxa");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

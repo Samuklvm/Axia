@@ -1,0 +1,84 @@
+// B-0060 (Pop-In e Fallback de Mipmaps sob Pouca VRAM / Eviction Thrashing):
+// Textura 4096x4096 RGBA8 (base 64 MiB); cadeia completa 13 niveis soma
+// 89.478.484 B; cauda (niveis 1..12, sem a base) = 22.369.620 B.
+// 12 texturas visiveis, orcamento de VRAM V = 512 MiB = 536.870.912 B,
+// banda PCIe/sistema B = 8 GB/s. Cadeias inteiras cabem: 6 (6*chain =
+// 536.870.904 <= V; 7*chain > V). Varredura ciclica de 12 com cache 6
+// => distancia de reuso 12 > 6 => 0 acertos, 12 recargas por quadro:
+// 1.073.741.808 B/quadro => 134.217726 ms (8.05x o quadro de 16.67 ms).
+// Mecanismo: fixar a cauda de mip de todas as 12 texturas (12*tail =
+// 268.435.440 B <= V); sobram 268.435.472 B para 4 niveis base completos.
+// Thrashing cai a zero; custo: 8/12 texturas usam nivel 1 (detalhe 0.5).
+
+fn principais() -> Unit {
+    let w0 = 4096;
+    let h0 = 4096;
+    let bpp = 4;
+    let n_tex = 12;
+    let vram = 536870912;
+    let bw = 8000000000.0;
+    let budget = 1.0 / 60.0;
+
+    // Soma da cadeia de mips por niveis sucessivos.
+    mut lw = w0;
+    mut lh = h0;
+    mut chain = 0;
+    mut niveis = 0;
+    enquanto lw >= 1 && lh >= 1 {
+        chain = chain + lw * lh * bpp;
+        niveis = niveis + 1;
+        lw = lw / 2;
+        lh = lh / 2;
+    }
+    let base = w0 * h0 * bpp;
+    let tail = chain - base;
+    afirmar(niveis == 13, "13 niveis de mip (4096 ate 1)");
+    afirmar(base == 67108864, "base = 64 MiB");
+    afirmar(chain == 89478484, "cadeia completa = 89.478.484 B");
+    afirmar(tail == 22369620, "cauda = 22.369.620 B");
+
+    // Quantas cadeias completas cabem em V (varredura real).
+    mut cap = 0;
+    enquanto f64(cap + 1) * f64(chain) <= f64(vram) {
+        cap = cap + 1;
+    }
+    afirmar(cap == 6, "6 cadeias completas cabem em 512 MiB");
+    afirmar(f64(cap) * f64(chain) <= f64(vram), "6 cabem");
+    afirmar(f64(cap + 1) * f64(chain) > f64(vram), "7 nao cabem");
+
+    // Varredura ciclica de 12 texturas com cache de 6 cadeias: reuso 12 > 6.
+    let recargas_quadro = n_tex;
+    let bytes_quadro = recargas_quadro * chain;
+    afirmar(bytes_quadro == 1073741808, "1.073.741.808 B por quadro");
+    let t_reload = f64(bytes_quadro) / bw;
+    let ratio = t_reload / budget;
+    afirmar(t_reload > 0.13 && t_reload < 0.135, "t_reload ~ 134.2 ms");
+    afirmar(ratio > 8.0, "mais de 8 quadros de trafego por quadro");
+
+    // Politica de cauda fixa: todas as caudas residentes.
+    let tails_total = n_tex * tail;
+    afirmar(tails_total == 268435440, "12 caudas = 268.435.440 B");
+    afirmar(tails_total <= vram, "caudas de todas as texturas cabem");
+    let restante = vram - tails_total;
+    mut slots = 0;
+    enquanto f64(slots + 1) * f64(base) <= f64(restante) {
+        slots = slots + 1;
+    }
+    let spare = restante - slots * base;
+    afirmar(slots == 4, "4 bases completas cabem no restante");
+    afirmar(spare == 16, "16 B de folga");
+    afirmar(f64(slots + 1) * f64(base) > f64(restante), "5a base nao cabe");
+
+    let fallback = f64(n_tex - slots) / f64(n_tex);
+    let detalhe = 0.5;
+    let swap = f64(base) / bw;
+    let tail_share = f64(tail) / f64(chain);
+    afirmar(fallback > 0.666 && fallback < 0.667, "8/12 em fallback");
+    afirmar(swap > 0.008 && swap < 0.0085, "troca de uma base ~ 8.39 ms");
+    afirmar(swap < budget, "troca unica cabe no quadro");
+    afirmar(tail_share > 0.249 && tail_share < 0.251, "cauda ~ 25% da cadeia");
+
+    imprimir("BITS", bits_f64(t_reload), bits_f64(ratio), bits_f64(fallback), bits_f64(detalhe), bits_f64(swap), bits_f64(tail_share), bits_f64(f64(chain)));
+    imprimir("MIP", niveis, cap, n_tex, slots);
+    imprimir("AXIA-OK");
+}

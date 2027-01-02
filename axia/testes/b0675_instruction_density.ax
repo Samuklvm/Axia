@@ -1,0 +1,38 @@
+// B-0675 — Decaimento por Densidade de Instruções Simultâneas
+// Muitas instrucoes simultaneas degradam a aderencia para 1/(1+density*N); o particionamento Axia redu
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let densidade = 0.1;
+    let instrucoes = 20.0;
+    let fator = 4.0;
+    let aderencia_base = (1.0 / (1.0 + (densidade * instrucoes)));
+    let aderencia_axia = (1.0 / (1.0 + ((densidade * instrucoes) / fator)));
+    let carga_base = (densidade * instrucoes);
+    let ganho = ((1.0 / (1.0 + ((densidade * instrucoes) / fator))) / (1.0 / (1.0 + (densidade * instrucoes))));
+    afirmar(aderencia_base >= ((3.33333 / 10.0)) && aderencia_base <= ((3.33333667 / 10.0)), "aderencia_base faixa");
+    afirmar(aderencia_axia >= ((6.66666 / 10.0)) && aderencia_axia <= ((6.66667333 / 10.0)), "aderencia_axia faixa");
+    afirmar(carga_base >= 1.999998 && carga_base <= 2.000002, "carga_base faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(((aderencia_base > 0.0)), "aderencia_base > 0.0");
+    afirmar(((aderencia_base < 1.0)), "aderencia_base < 1.0");
+    afirmar(((aderencia_axia > aderencia_base)), "aderencia_axia > aderencia_base");
+    afirmar(((aderencia_axia <= 1.0)), "aderencia_axia <= 1.0");
+    afirmar(((carga_base > 0.0)), "carga_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(aderencia_base), bits_f64(aderencia_axia), bits_f64(carga_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

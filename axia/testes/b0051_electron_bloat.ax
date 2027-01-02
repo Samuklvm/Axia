@@ -1,0 +1,59 @@
+// B-0051 (Bloat Multi-Processo de Electron / Chromium / WebView):
+// Cena: 4 renderers. Multi-processo: navegador 110 MB + 4*150 MB renderers +
+// GPU 140 MB + rede 65 MB + 3 utilitarios*25 MB = 990 MB em 10 processos.
+// Axia single-process com arena compartilhada: base 95 MB + 45 MB compartilhados
+// + 4*45 MB de contextos = 320 MB em 1 processo (3.09375x menos memoria, 10x menos
+// processos; custo marginal por view 150 -> 45 MB = 3.333x).
+// IPC: 160 mensagens/quadro * 1.5 KB * 2 copias = 480 KB/quadro = 28.8 MB/s a 60 Hz;
+// na arena compartilhada o handoff e por referencia (0 copias).
+
+fn rss_multi(r: Inteiro) -> f64 {
+    mut total = 110.0 + 140.0 + 65.0;
+    para i em intervalo(0, 3) { total = total + 25.0; }
+    para i em intervalo(0, r) { total = total + 150.0; }
+    retorne total;
+}
+
+fn processos_multi(r: Inteiro) -> Inteiro {
+    mut p = 3;
+    para i em intervalo(0, 3) { p = p + 1; }
+    para i em intervalo(0, r) { p = p + 1; }
+    retorne p;
+}
+
+fn rss_axia(r: Inteiro) -> f64 {
+    mut total = 95.0 + 45.0;
+    para i em intervalo(0, r) { total = total + 45.0; }
+    retorne total;
+}
+
+fn ipc_kb_quadro(mensagens: Inteiro, tam_kb: f64, copias: Inteiro) -> f64 {
+    mut total = 0.0;
+    let passo = tam_kb * f64(copias);
+    para i em intervalo(0, mensagens) { total = total + passo; }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let r = 4;
+    let rss_mp = rss_multi(r);
+    let rss_ax = rss_axia(r);
+    let procs_mp = processos_multi(r);
+    let procs_ax = 1;
+    afirmar(rss_mp == 990.0, "990 MB multi-processo");
+    afirmar(rss_ax == 320.0, "320 MB single-process");
+    afirmar(procs_mp == 10, "10 processos baseline");
+    afirmar(procs_ax == 1, "1 processo Axia");
+    let mem_ratio = rss_mp / rss_ax;
+    let marginal_ratio = 150.0 / 45.0;
+    afirmar(mem_ratio == 3.09375, "3.09375x menos memoria");
+    afirmar(marginal_ratio > 3.3 && marginal_ratio < 3.34, "custo marginal ~3.333x");
+    let ipc_kb_frame = ipc_kb_quadro(160, 1.5, 2);
+    let ipc_mb_s = ipc_kb_frame * 60.0 / 1000.0;
+    afirmar(ipc_kb_frame == 480.0, "480 KB/quadro de IPC");
+    afirmar(ipc_mb_s > 28.7 && ipc_mb_s < 28.9, "28.8 MB/s de copias IPC");
+    afirmar(rss_ax * 3.0 < rss_mp, "mais de 3x menos memoria");
+    afirmar(procs_mp / procs_ax == 10, "10x menos processos");
+    imprimir("BITS", bits_f64(rss_mp), bits_f64(rss_ax), bits_f64(mem_ratio), bits_f64(f64(procs_mp)), bits_f64(f64(procs_ax)), bits_f64(marginal_ratio), bits_f64(ipc_kb_frame), bits_f64(ipc_mb_s));
+    imprimir("AXIA-OK");
+}

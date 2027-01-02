@@ -1,0 +1,40 @@
+// B-0537 — Congelamento de Entropia de Atenção por Escala de Temperatura
+// Temperatura baixa congela a entropia e colapsa a atencao em poucos tokens: eff = 1 + (S-1)/(1+10/T);
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let s = 1000.0;
+    let t10 = 1.0;
+    let fator_axia = 5.0;
+    let eff_base = (1.0 + ((s - 1.0) / (1.0 + (10.0 / t10))));
+    let eff_axia = (1.0 + ((s - 1.0) / (1.0 + (10.0 / (t10 * fator_axia)))));
+    let colapso_base = ((s - (1.0 + ((s - 1.0) / (1.0 + (10.0 / t10))))) / s);
+    let ganho = ((1.0 + ((s - 1.0) / (1.0 + (10.0 / (t10 * fator_axia))))) / (1.0 + ((s - 1.0) / (1.0 + (10.0 / t10)))));
+    let t_axia = ((t10 * fator_axia) / 10.0);
+    afirmar(eff_base >= (9.181809 * 10.0) && eff_base <= (9.18182736 * 10.0), "eff_base faixa");
+    afirmar(eff_axia >= (3.33999666 * 100.0) && eff_axia <= (3.34000334 * 100.0), "eff_axia faixa");
+    afirmar(colapso_base >= ((9.0818091 / 10.0)) && colapso_base <= ((9.08182726 / 10.0)), "colapso_base faixa");
+    afirmar(ganho >= 3.63762012 && ganho <= 3.6376274, "ganho faixa");
+    afirmar(t_axia >= ((4.999995 / 10.0)) && t_axia <= ((5.000005 / 10.0)), "t_axia faixa");
+    afirmar(((eff_base >= 1.0)), "eff_base >= 1.0");
+    afirmar(((eff_base <= s)), "eff_base <= s");
+    afirmar(((eff_axia > eff_base)), "eff_axia > eff_base");
+    afirmar(((colapso_base > 0.0)), "colapso_base > 0.0");
+    afirmar(((colapso_base < 1.0)), "colapso_base < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(eff_base), bits_f64(eff_axia), bits_f64(colapso_base), bits_f64(ganho), bits_f64(t_axia));
+    imprimir("AXIA-OK");
+}

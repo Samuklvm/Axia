@@ -1,0 +1,77 @@
+// B-0108 (Stall de Sincronizacao GPU-para-CPU em Queries de Oclusao Dinamica):
+// Trabalho de GPU por quadro G=9 ms; cada query de oclusao sincrona forca o
+// CPU a esperar a GPU: custo l=1,25 ms por query. Com Q=12 queries:
+// T_sync = G + Q*l = 9 + 15 = 24 ms -> 41,6667 fps (abaixo de 60 fps).
+// Orcamento de 60 fps: 1000/60 = 16,6667 ms. Q_max sincrono = 6
+// (T(6)=16,5 ms cabe; T(7)=17,75 ms estoura). Excesso em Q=12: 22/3 = 7,333 ms.
+// Mecanismo: query assincrona/deferida por 1 quadro -> T_async = G = 9 ms
+// (111,111 fps), speedup 8/3 = 2,6667x; espera de 15 ms (62,5% do quadro)
+// deixa de bloquear a CPU; utilizacao da GPU sobe de 0,375 para 1,0.
+
+fn t_sync_ms(q: Inteiro, gpu_ms: f64, stall_ms: f64) -> f64 {
+    retorne gpu_ms + f64(q) * stall_ms;
+}
+
+fn principais() -> Unit {
+    let gpu_ms = 9.0;
+    let stall_ms = 1.25;
+    let q = 12;
+    let budget_ms = 1000.0 / 60.0;
+    afirmar(budget_ms > 16.666 && budget_ms < 16.667, "orcamento de 60 fps ~16,667 ms");
+
+    let t_sync = t_sync_ms(q, gpu_ms, stall_ms);
+    let t_async = gpu_ms;
+    let fps_sync = 1000.0 / t_sync;
+    let fps_async = 1000.0 / t_async;
+    let speedup = t_sync / t_async;
+    let stall_total = f64(q) * stall_ms;
+    let idle_frac = stall_total / t_sync;
+    let gpu_util = gpu_ms / t_sync;
+    let excess = t_sync - budget_ms;
+
+    afirmar(t_sync == 24.0, "T_sync(12) = 24 ms");
+    afirmar(t_async == 9.0, "T_async = 9 ms");
+    afirmar(stall_total == 15.0, "15 ms de espera por quadro");
+    afirmar(fps_sync > 41.66 && fps_sync < 41.67, "fps sincrono ~41,667");
+    afirmar(fps_async > 111.11 && fps_async < 111.12, "fps assincrono ~111,111");
+    afirmar(speedup > 2.666 && speedup < 2.667, "speedup 8/3 ~2,6667");
+    afirmar(idle_frac == 0.625, "fracao de espera 62,5%");
+    afirmar(gpu_util == 0.375, "utilizacao da GPU 37,5%");
+    afirmar(excess > 7.333 && excess < 7.334, "excesso sobre 60 fps = 22/3 ms");
+    afirmar(t_sync > budget_ms, "sincrono excede 60 fps");
+    afirmar(t_async < budget_ms, "assincrono cabe em 60 fps");
+    afirmar(idle_frac + gpu_util == 1.0, "espera + trabalho GPU = quadro inteiro");
+
+    // Varredura Q = 0..12: maior Q que cabe e violacoes por modelo.
+    mut qmax = 0;
+    mut viol_sync = 0;
+    mut viol_async = 0;
+    para k em intervalo(0, 13) {
+        let ts = t_sync_ms(k, gpu_ms, stall_ms);
+        se ts <= budget_ms { qmax = k; }
+        se ts > budget_ms { viol_sync = viol_sync + 1; }
+        se gpu_ms > budget_ms { viol_async = viol_async + 1; }
+    }
+    afirmar(qmax == 6, "Q_max sincrono = 6 queries a 60 fps");
+    afirmar(viol_sync == 6, "6 doses (Q=7..12) estouram o orcamento");
+    afirmar(viol_async == 0, "modelo assincrono nunca estoura");
+
+    // Fronteira exata: Q=6 cabe (16,5 ms), Q=7 estoura (17,75 ms).
+    let t6 = t_sync_ms(6, gpu_ms, stall_ms);
+    let t7 = t_sync_ms(7, gpu_ms, stall_ms);
+    afirmar(t6 == 16.5, "T(6) = 16,5 ms");
+    afirmar(t7 == 17.75, "T(7) = 17,75 ms");
+    afirmar(t6 <= budget_ms, "Q=6 cabe");
+    afirmar(t7 > budget_ms, "Q=7 nao cabe");
+
+    // Contadores inteiros em milesimos de ms (tempo exato: 9, 15, 24 ms).
+    let gpu_int = 9;
+    let stall_q = q * 5 / 4;
+    let sync_int = gpu_int + stall_q;
+    afirmar(stall_q == 15, "espera total em ms inteiros = 15");
+    afirmar(sync_int == 24, "quadro sincrono em ms inteiros = 24");
+
+    imprimir("BITS", bits_f64(t_sync), bits_f64(t_async), bits_f64(fps_sync), bits_f64(fps_async), bits_f64(speedup), bits_f64(idle_frac), bits_f64(gpu_util), bits_f64(excess), bits_f64(budget_ms), bits_f64(stall_total));
+    imprimir("OCLUSION", q, qmax, viol_sync, viol_async, gpu_int, stall_q, sync_int);
+    imprimir("AXIA-OK");
+}

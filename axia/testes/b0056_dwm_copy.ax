@@ -1,0 +1,79 @@
+// B-0056 (Sobrecarga de Copia de Buffer em Compositores DWM / Wayland):
+// Composicao 4K: S = W*H*bpp = 3840*2160*4 = 33.177.600 B por buffer.
+// c=2 copias por frame (cliente->compositor, compositor->scanout),
+// B_copy=10 GB/s, 60 Hz. Copia de quadro cheio: t_full = c*S/B = 6.63552 ms,
+// r_full = t_full*60 = 0.3981312 do orcamento. Teto de copia r_max=1/3 do
+// frame => fracao maxima de dano d_max = r_max/r_full.
+// Mecanismo: rastreamento de dano em grade de tiles 32x18 (576 tiles de
+// 120x120 px); janela movel suja 8x6 = 48 tiles (d_eff = 1/12), reduzindo
+// copias 12x e mantendo r_damage = 0.0331776 << 1/3.
+
+fn contar_sujos(tiles: Lista[Inteiro]) -> Inteiro {
+    mut i = 0;
+    mut soma = 0;
+    enquanto i < lista_tamanho(tiles) {
+        soma = soma + lista_obter(tiles, i);
+        i = i + 1;
+    }
+    retorne soma;
+}
+
+fn principais() -> Unit {
+    let w = 3840;
+    let h = 2160;
+    let bpp = 4;
+    let c = 2;
+    let b_copy = 10000000000.0;
+    let hz = 60.0;
+    let r_max = 1.0 / 3.0;
+
+    let s = f64(w) * f64(h) * f64(bpp);
+    afirmar(s == 33177600.0, "frame 4K RGBA8 = 33.177.600 B");
+
+    let t_full = f64(c) * s / b_copy;
+    let r_full = t_full * hz;
+    let d_max = r_max / r_full;
+    let b_req = f64(c) * s * hz / r_max;
+    afirmar(t_full > 0.0 && t_full < 1.0, "copia de quadro cheio em ms");
+    afirmar(r_full > r_max, "quadro cheio estoura 1/3 do orcamento");
+    afirmar(d_max > 0.0 && d_max < 1.0, "d_max dentro de (0,1)");
+    afirmar(b_req > b_copy, "banda exigida para quadro cheio > 10 GB/s");
+
+    // Grade de 32x18 tiles; dano retangular 8x6 = 48 tiles.
+    let cols = 32;
+    let rows = 18;
+    let grade: Lista[Inteiro] = [];
+    mut y = 0;
+    enquanto y < rows {
+        mut x = 0;
+        enquanto x < cols {
+            mut sujo = 0;
+            se x >= 4 && x < 12 && y >= 3 && y < 9 { sujo = 1; }
+            lista_adicionar(grade, sujo);
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    let total_tiles = lista_tamanho(grade);
+    let tiles_sujos = contar_sujos(grade);
+    afirmar(total_tiles == 576, "grade 32x18 = 576 tiles");
+    afirmar(tiles_sujos == 48, "dano 8x6 = 48 tiles");
+
+    let d_eff = f64(tiles_sujos) / f64(total_tiles);
+    let bytes_full = f64(c) * s;
+    let bytes_dano = bytes_full * d_eff;
+    let t_damage = bytes_dano / b_copy;
+    let r_damage = t_damage * hz;
+    let speedup = t_full / t_damage;
+    afirmar(d_eff == 1.0 / 12.0, "d_eff = 1/12");
+    afirmar(bytes_full == 66355200.0, "bytes copiados quadro cheio");
+    afirmar(bytes_dano == 5529600.0, "bytes copiados com dano");
+    afirmar(t_damage < t_full, "dano reduz tempo de copia");
+    afirmar(r_damage <= r_max, "politica de dano cabe no orcamento de 1/3");
+    afirmar(r_full > r_max && r_damage < r_max, "cruzamento do limiar");
+    afirmar(speedup == 12.0, "ganho exato de 12x em bytes copiados");
+
+    imprimir("BITS", bits_f64(t_full), bits_f64(r_full), bits_f64(d_max), bits_f64(t_damage), bits_f64(r_damage), bits_f64(d_eff), bits_f64(b_req));
+    imprimir("TILES", total_tiles, tiles_sujos, 12);
+    imprimir("AXIA-OK");
+}

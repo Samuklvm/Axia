@@ -1,0 +1,40 @@
+{
+ "label": "B-0049:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.754,
+ "started_at": "2027-01-02T03:36:37.391544+00:00",
+ "finished_at": "2027-01-02T03:36:38.145581+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0049\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62025728,
+ "min_system_available_bytes": 5467136000,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"cases\": 1600, \"kind\": \"fuzz_superblock\", \"label\": \"1600 cenarios aleatorios: C1<=C0, contagem de superblocos e break-even conferidos\", \"passed\": true, \"seed\": 20270449}, {\"kind\": \"superblock_boundary\", \"label\": \"K=1..200 x g={1,2,3,8,17,64}: ceil(K/g) conferido\", \"passed\": true}, {\"kind\": \"scenario_boundary\", \"label\": \"break-even 173.16: 173 perde, 174 ganha; 100 perde 1.1509x; 1e6 ganha 1.2598x\", \"passed\": true}, {\"kind\": \"native_tax_attack\", \"label\": \"400 tentativas de imposto abaixo de 1x o nativo rejeitadas\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \"2000 casos aleatorios + fronteiras (seed 20270449)\", \"passed\": true, \"total_randomized_cases\": 2000}], \"suite\": \"B-0049:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f17c0487f85b45fcbd3a1feca10f3b5c9592d72f10da939419aac0f79bd2b062",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

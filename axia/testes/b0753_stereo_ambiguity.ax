@@ -1,0 +1,40 @@
+// B-0753 — Ambiguidade de Correspondência Estéreo em Superfícies Sem Textura
+// Superficie sem textura tem candidatos correspondencias; o acerto de correspondencia e 1/candidatos; 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let candidatos = 64.0;
+    let fator = 4.0;
+    let candidatos_base = candidatos;
+    let candidatos_axia = (candidatos / fator);
+    let acerto_base = (1.0 / candidatos_base);
+    let acerto_axia = (1.0 / candidatos_axia);
+    let ganho = (acerto_axia / acerto_base);
+    afirmar(candidatos_base >= (6.3999936 * 10.0) && candidatos_base <= (6.4000064 * 10.0), "candidatos_base faixa");
+    afirmar(candidatos_axia >= (1.5999984 * 10.0) && candidatos_axia <= (1.6000016 * 10.0), "candidatos_axia faixa");
+    afirmar(acerto_base >= ((1.56249844 / 100.0)) && acerto_base <= ((1.56250156 / 100.0)), "acerto_base faixa");
+    afirmar(acerto_axia >= ((6.24999375 / 100.0)) && acerto_axia <= ((6.25000625 / 100.0)), "acerto_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((candidatos_base > 0.0)), "candidatos_base > 0.0");
+    afirmar(((candidatos_axia > 0.0)), "candidatos_axia > 0.0");
+    afirmar(((candidatos_axia < candidatos_base)), "candidatos_axia < candidatos_base");
+    afirmar(((acerto_base > 0.0)), "acerto_base > 0.0");
+    afirmar(((acerto_axia > acerto_base)), "acerto_axia > acerto_base");
+    afirmar(((acerto_axia <= 1.0)), "acerto_axia <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(candidatos_base), bits_f64(candidatos_axia), bits_f64(acerto_base), bits_f64(acerto_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

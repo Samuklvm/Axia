@@ -1,0 +1,40 @@
+{
+ "label": "B-0045:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0045\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0045",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.5264,
+ "started_at": "2027-01-02T03:29:13.986667+00:00",
+ "finished_at": "2027-01-02T03:29:15.513009+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0045\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0045\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75313152,
+ "min_system_available_bytes": 5859782656,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: g=64/3.0 bpe -> g=8/3.125 bpe, MSE 0.05343 -> 0.02666 (2.004x), mesmo orcamento\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"bpe_base\": 4613937818241073152, \"bpe_dqt\": 4614219293217783808, \"budget\": 4614219293217783808, \"mse_base\": 4587860566580355248, \"mse_dqt\": 4583341490417257288, \"ratio\": 4611695088921986033}, \"axia_f64_rel_errors\": {\"bpe_base\": \"0.0\", \"bpe_dqt\": \"0.0\", \"budget\": \"0.0\", \"mse_base\": \"7.8501873e-16\", \"mse_dqt\": \"3.4124417e-16\", \"ratio\": \"4.4476475e-16\"}, \"binary_sha256_mec\": \"1bc5ced16df2065b10106c8347d43c7b5d5d268355d96cc2a9ac6aee7dd51a55\", \"binary_sha256_test\": \"3589cf996ecdb4af91a8f34e28598cd060fa5e8a9df0d29a65bf8e1a742f011d\", \"bpe\": 3.125, \"group_size\": 8, \"metadata\": \"64/n + 8/g = 1/8 + 1\", \"mse_base\": \"0.05342771742078989\", \"mse_dqt\": \"0.026660163690688493\", \"mse_ratio\": \"2.004028108779x\", \"scale_bits_per_group\": 8, \"valid\": true}, \"baseline\": {\"bpe\": 3.0, \"group_size\": 64, \"scale_bits_per_group\": 64, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"512 pesos 2-bit em orcamento 3.125 bpe: escala f64/grupo (g=64, 3.0 bpe) vs escala mestre + codigo 8-bit/grupo (g=8, 3.125 bpe)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0045:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "b9144c6938bfe19aed393022464cd672a9ffe3548913b3cbfc30c6407649a5d8",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,36 @@
+// B-0734 — Limite de Precisão de ANS (Asymmetric Numeral Systems)
+// O estado finito de ANS com estados_base gera redundancia 1/estados; o estado Axia ampliado por fator
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let estados = 4096.0;
+    let fator = 4.0;
+    let redundancia_base = (1.0 / estados);
+    let redundancia_axia = (1.0 / (estados * fator));
+    let estados_axia = (estados * fator);
+    let ganho = (redundancia_base / redundancia_axia);
+    afirmar(redundancia_base >= ((2.44140381 / 10000.0)) && redundancia_base <= ((2.44140869 / 10000.0)), "redundancia_base faixa");
+    afirmar(redundancia_axia >= ((6.10350952 / 100000.0)) && redundancia_axia <= ((6.10352173 / 100000.0)), "redundancia_axia faixa");
+    afirmar(estados_axia >= (1.63839836 * 10000.0) && estados_axia <= (1.63840164 * 10000.0), "estados_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((redundancia_base > 0.0)), "redundancia_base > 0.0");
+    afirmar(((redundancia_axia > 0.0)), "redundancia_axia > 0.0");
+    afirmar(((redundancia_axia < redundancia_base)), "redundancia_axia < redundancia_base");
+    afirmar(((estados_axia > estados)), "estados_axia > estados");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(redundancia_base), bits_f64(redundancia_axia), bits_f64(estados_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0060:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.1559,
+ "started_at": "2027-01-02T03:52:07.120753+00:00",
+ "finished_at": "2027-01-02T03:52:09.276649+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0060\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 75980800,
+ "min_system_available_bytes": 1269694464,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"61d0f0e66ee0ff1ccdd79060abadf4cd5a2ba012e793827de49a45d1d7628ffb\", \"kind\": \"axia_positive\", \"label\": \"b0060_mipmap_thrash.ax: cadeia 89.478.484 B, 12 texturas, 512 MiB, cauda fixa 4 bases\", \"passed\": true, \"source\": \"axia/testes/b0060_mipmap_thrash.ax\", \"source_sha256\": \"b8e15650d6759ac7e16c65bd648c06a068c54b187c7b39e5aee78f4531bac308\", \"stdout_lines\": [\"BITS 4594003723496936347 4620723089810759265 4604180019048437077 4602678819172646912 4575989325059511957 4598175219142623226 4725777208897961984\", \"MIP 13 6 12 4\", \"AXIA-OK\"]}, {\"binary_sha256\": \"d47c47c3cf6732e361ddc549fe6903f2b1a7ff12a483ffc7ed5021c39d3cb467\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax: 3 quadros ciclicos, 36 recargas -> 0 com caudas fixas e 4 slots\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0060/src/mecanismo.ax\", \"source_sha256\": \"6a4500008ad102ee33da0afbedfd0cfc3e336fae17647be1db2d3029b1042bad\", \"stdout_lines\": [\"MECANISMO 4600925174727507304 4594003723496936347 4716770009374785536 36 0 4\", \"B0060-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"asserção impossível é rejeitada em runtime pelo binário Axia\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0060:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "bab6f4cfcbc5517584f32ac471fbb5a4a5c854df7ba016c7422017dbb1d88e1c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

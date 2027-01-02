@@ -1,0 +1,40 @@
+{
+ "label": "B-0014:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1618,
+ "started_at": "2027-01-02T02:48:30.755096+00:00",
+ "finished_at": "2027-01-02T02:48:31.916921+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0014\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86122496,
+ "min_system_available_bytes": 1353437184,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 35, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"alpha * N * (k N) = C\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"D* = sqrt(kC/alpha)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"k=20, alpha=6: D* = sqrt(10C/3)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_wall = alpha H^2 / k\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_max(E) = E^2 * C_wall\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"E_req^2 = kC/(alpha H^2)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"E_req = sqrt(kC/(alpha H^2)) > 0\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_wall = 2.7e24 FLOPs\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_max(4) = 4.32e25 FLOPs\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_max(4)/C_wall = 16\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"E_req^2 = 100/27\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"73/27\", \"kind\": \"sympy_positive\", \"label\": \"E_req^2 > 1 (dados frescos insuficientes)\", \"passed\": true}, {\"expr\": \"8/27\", \"kind\": \"sympy_positive\", \"label\": \"E_req^2 < 4 => E_req < 2\", \"passed\": true}, {\"expr\": \"157/108\", \"kind\": \"sympy_positive\", \"label\": \"E_req^2 > 9/4 => E_req > 3/2\", \"passed\": true}, {\"expr\": \"332/27\", \"kind\": \"sympy_positive\", \"label\": \"E_req^2 < 16 => E_req < 4\", \"passed\": true}, {\"expression\": \"floor(sqrt(100/27)) = 1; ceil(sqrt(100/27)) = 2\", \"kind\": \"analytic_step\", \"label\": \"1 < E_req < 2 (pois 1 < E_req^2 < 4) => floor(E_req)=1 e ceil(E_req)=2 epocas inteiras\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"utilizacao fresca = 27/100\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 100/27\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"33200000000000000000000000\", \"kind\": \"sympy_positive\", \"label\": \"C=1e25 < C_max(4)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"E_far^2 = 1000/27\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"28/27\", \"kind\": \"sympy_positive\", \"label\": \"E_far^2 > 36 => E_far > 6\", \"passed\": true}, {\"expr\": \"323/27\", \"kind\": \"sympy_positive\", \"label\": \"E_far^2 < 49 => E_far < 7\", \"passed\": true}, {\"expr\": \"568/27\", \"kind\": \"sympy_positive\", \"label\": \"E_far^2 > 16 => E_far > 4 (inviavel em 4 epocas)\", \"passed\": true}, {\"expr\": \"56800000000000000000000000\", \"kind\": \"sympy_positive\", \"label\": \"1e26 > C_max(4)\", \"passed\": true}, {\"expr\": \"sqrt(C)/(2*H*sqrt(alpha)*sqrt(k))\", \"kind\": \"sympy_positive\", \"label\": \"dE_req/dk > 0\", \"passed\": true}, {\"expr\": \"sqrt(C)*sqrt(k)/(2*H*alpha**(3/2))\", \"kind\": \"sympy_positive\", \"label\": \"-dE_req/dalpha > 0 (mais FLOPs/token reduz epocas)\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 100/27 > 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 100/27 < 4 (E_req < 2)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 1000/27 > 16 (E_far > 4)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 1000/27 > 36 (E_far > 6)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: C_max(4)/C_wall = 16\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: E=1 nao cobre C=1e25 (20C > 6H^2)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: E=2 cobre C=1e25 (20C <= 24H^2)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: E=4 cobre C=1e25 com folga\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: E=4 nao cobre C=1e26\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0014:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "eba2d69317a2aefdc5e18ec0082dfdb75dea424005387f27717405bbf8652ac1",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

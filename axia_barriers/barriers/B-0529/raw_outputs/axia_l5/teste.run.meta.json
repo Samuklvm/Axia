@@ -1,0 +1,37 @@
+{
+ "label": "B-0529:run:teste",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0529__0yofc4h\\teste.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0797,
+ "started_at": "2027-01-02T03:09:07.353835+00:00",
+ "finished_at": "2027-01-02T03:09:07.433501+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0529\\raw_outputs\\axia_l5\\teste.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0529\\raw_outputs\\axia_l5\\teste.run.err.txt",
+ "max_child_rss_bytes": 2285568,
+ "min_system_available_bytes": 5844713472,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4575274238133025500 4593221259955168870 4569175278597278416 4561718416536465408 4584959194889749545 4589052540805774080 4613759491719073311 4613757397189467624 4613620558597667379\nFLASH 8 127 8 0.5\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "8589cf55b45caa0728d579398fbcee3c7b8f983c67738ccabd210436bb23eec9",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

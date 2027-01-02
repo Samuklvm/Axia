@@ -1,0 +1,40 @@
+{
+ "label": "B-0104:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0748,
+ "started_at": "2027-01-02T04:17:43.457454+00:00",
+ "finished_at": "2027-01-02T04:17:45.532215+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 81727488,
+ "min_system_available_bytes": 1715707904,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: sangramento 31/256 (496/4096) -> 0 com gutter 1 texel; custo 81/64 de memoria (17/64 de overhead)\", \"passed\": true, \"table\": {\"axia\": {\"atlas_dims\": \"72x72\", \"axia_f64_bits\": {\"bytes0\": 4670232813583204352, \"bytes1\": 4671429082234224640, \"frac_bleed\": 4593390144941195264, \"frac_segura\": 4606091703265263616, \"overhead\": 4598456694521987072, \"razao_mem\": 4608378687451037696}, \"axia_f64_rel_errors\": {\"bytes0\": \"0.0\", \"bytes1\": \"0.0\", \"frac_bleed\": \"0.0\", \"frac_segura\": \"0.0\", \"overhead\": \"0.0\", \"razao_mem\": \"0.0\"}, \"binary_sha256_mec\": \"d20c7e34b491b2419be24dac9a9f0cdeedfc416b0d64d30b711dd304f0a414ed\", \"binary_sha256_test\": \"c2ec8ef83cf646686aba7433fea8ebc087607e12eab9559c2a9da751d8df01d2\", \"bleeding_samples\": 0, \"bytes\": 20736, \"gutter_absorbed_samples\": 496, \"gutter_texels\": 1, \"memory_ratio\": \"81/64 = 1.265625\", \"overhead_fraction\": \"17/64 = 0.265625\", \"stride_px\": 18, \"texels\": 5184, \"valid\": true}, \"baseline\": {\"atlas_dims\": \"64x64\", \"bleed_fraction\": \"31/256 = 0.12109375\", \"bleeding_samples\": 496, \"bytes\": 16384, \"cross_tile_bleed\": true, \"gutter_texels\": 0, \"samples\": 4096, \"texels\": 4096, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"atlas 4x4 de telas 16x16 RGBA8: G=0 sem gutter vs G=1 com gutter de 1 texel\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0104:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "b59c4b49892fc3bf93f14b664f7e127551720bb117587eeabefc5f4959cecd22",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

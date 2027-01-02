@@ -1,0 +1,37 @@
+{
+ "label": "B-0013:L6:run:b0013_rowhammer:2",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0013_l6_g6dfsuym\\b0013_rowhammer.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0646,
+ "started_at": "2027-01-02T02:47:35.613238+00:00",
+ "finished_at": "2027-01-02T02:47:35.677901+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013\\raw_outputs\\axia_l6\\b0013_rowhammer.run.2.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013\\raw_outputs\\axia_l6\\b0013_rowhammer.run.2.err.txt",
+ "max_child_rss_bytes": 2347008,
+ "min_system_available_bytes": 1510498304,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4677104761256804352 4696837146684686336 4624633867356078080 0 0 4624633867356078080 4629418941960159232 4627730092099895296 4679028906605412352 4674525306978041856 4675730371722084352\nECC 72 72 2556 0 1234567890123456789\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "c284c6fcc717c2ad2656108173a02adf2b1b2d68970811d411e278c92f4058b2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

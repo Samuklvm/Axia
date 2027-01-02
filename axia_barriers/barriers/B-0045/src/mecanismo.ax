@@ -1,0 +1,69 @@
+// B-0045 mecanismo: dupla quantizacao das escalas de grupo permite g=8 no
+// mesmo orcamento de bits em que o baseline escolhe g=64 (menor MSE),
+// reduzindo o MSE.
+fn mse_quant(w: Lista[f64], g: Inteiro, dqt: Booleano) -> f64 {
+    let n = lista_tamanho(w);
+    let escalas: Lista[f64] = [];
+    mut gi = 0;
+    enquanto gi < n {
+        mut mx = 0.0;
+        para i em intervalo(gi, gi + g) {
+            let x = lista_obter(w, i);
+            mut a = x;
+            se x < 0.0 { a = -x; }
+            se a > mx { mx = a; }
+        }
+        lista_adicionar(escalas, mx / 1.5);
+        gi = gi + g;
+    }
+    mut ss = 0.0;
+    se dqt {
+        para k em intervalo(0, lista_tamanho(escalas)) {
+            let s = lista_obter(escalas, k);
+            se s > ss { ss = s; }
+        }
+    }
+    let grupos = n / g;
+    mut mse = 0.0;
+    para k em intervalo(0, grupos) {
+        let bruta = lista_obter(escalas, k);
+        mut s = bruta;
+        se dqt {
+            mut code = inteiro(bruta / ss * 255.0 + 0.5);
+            se code < 1 { code = 1; }
+            se code > 255 { code = 255; }
+            s = ss * f64(code) / 255.0;
+        }
+        para j em intervalo(k * g, k * g + g) {
+            let wi = lista_obter(w, j);
+            let t = wi / s;
+            mut u = t + 1.5;
+            se u < 0.0 { u = 0.0; }
+            se u > 3.0 { u = 3.0; }
+            let kk = inteiro(u + 0.5);
+            mut nivel = kk;
+            se nivel > 3 { nivel = 3; }
+            let rec = (f64(nivel) - 1.5) * s;
+            let e = wi - rec;
+            mse = mse + e * e;
+        }
+    }
+    retorne mse / f64(n);
+}
+fn principais() -> Unit {
+    let n = 512;
+    let w: Lista[f64] = [];
+    para i em intervalo(0, n) {
+        let a = (f64(i % 64) - 31.5) / 32.0;
+        let b = 0.25 * f64((i * 7) % 11 - 5) / 5.0;
+        lista_adicionar(w, a + b);
+    }
+    let mb = mse_quant(w, 64, falso);
+    let md = mse_quant(w, 8, verdadeiro);
+    let razao = mb / md;
+    afirmar(razao > 2.0, "mais de 2x");
+    afirmar(bits_f64(mb) == 4587860566580355248, "bits mse baseline");
+    afirmar(bits_f64(md) == 4583341490417257288, "bits mse dqt");
+    imprimir("MECANISMO", bits_f64(mb), bits_f64(md), bits_f64(razao), bits_f64(3.125), 64, 8);
+    imprimir("B0045-MECANISMO-OK");
+}

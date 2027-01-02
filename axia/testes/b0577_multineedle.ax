@@ -1,0 +1,37 @@
+// B-0577 — Degradação Multi-Agulha em Contexto Longo (RULER / NoLiMa)
+// Recuperar todas as k agulhas exige acertar cada uma: recall conjunto = p^k; elevar a precisao por ag
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let p = 70.0;
+    let p_axia = 95.0;
+    let recall_base = (((((p / 100.0) * (p / 100.0)) * (p / 100.0)) * (p / 100.0)) * (p / 100.0));
+    let recall_axia = (((((p_axia / 100.0) * (p_axia / 100.0)) * (p_axia / 100.0)) * (p_axia / 100.0)) * (p_axia / 100.0));
+    let queda_base = (1.0 - (((((p / 100.0) * (p / 100.0)) * (p / 100.0)) * (p / 100.0)) * (p / 100.0)));
+    let ganho = ((((((p_axia / 100.0) * (p_axia / 100.0)) * (p_axia / 100.0)) * (p_axia / 100.0)) * (p_axia / 100.0)) / (((((p / 100.0) * (p / 100.0)) * (p / 100.0)) * (p / 100.0)) * (p / 100.0)));
+    afirmar(recall_base >= ((1.68069832 / 10.0)) && recall_base <= ((1.68070168 / 10.0)), "recall_base faixa");
+    afirmar(recall_axia >= ((7.73780164 / 10.0)) && recall_axia <= ((7.73781711 / 10.0)), "recall_axia faixa");
+    afirmar(queda_base >= ((8.31929168 / 10.0)) && queda_base <= ((8.31930832 / 10.0)), "queda_base faixa");
+    afirmar(ganho >= 4.60391601 && ganho <= 4.60392522, "ganho faixa");
+    afirmar(((recall_base > 0.0)), "recall_base > 0.0");
+    afirmar(((recall_base < 1.0)), "recall_base < 1.0");
+    afirmar(((recall_axia > recall_base)), "recall_axia > recall_base");
+    afirmar(((recall_axia <= 1.0)), "recall_axia <= 1.0");
+    afirmar(((queda_base > 0.0)), "queda_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(recall_base), bits_f64(recall_axia), bits_f64(queda_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

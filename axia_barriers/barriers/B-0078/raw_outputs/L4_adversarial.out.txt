@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_scratchpad", "label": "1400 cenarios aleatorios (n,T,e,S): equivalencia capacidade/T_max e trafego naive/T", "passed": true, "seed": 20270478}, {"kind": "boundaries", "label": "T_max=90 (8100<=8192<8281), T=64 32KiB cabe, 512KiB=8x64KiB", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270478)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0078:L4_adversarial"}
+L4_PASS

@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1300, "kind": "fuzz_ipc", "label": "1300 cenarios aleatorios: lote<=baseline, identidade de fixo e SHM<=lote", "passed": true, "seed": 20270091}, {"cases": 100, "kind": "group_sweep", "label": "g=1..100: custo de lote nao cresce e g=50 = 9980,4 us", "passed": true}, {"cases": 150, "kind": "budget_boundary", "label": "g=1..150: pelo menos ceil(663,733/2,5)=266 mensagens fixas evitadas para caber", "passed": true}], "suite": "B-0091:L4_adversarial"}
+L4_PASS

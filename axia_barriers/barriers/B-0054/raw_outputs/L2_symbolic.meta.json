@@ -1,0 +1,40 @@
+{
+ "label": "B-0054:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6452,
+ "started_at": "2027-01-02T03:48:13.091439+00:00",
+ "finished_at": "2027-01-02T03:48:14.736661+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0054\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88715264,
+ "min_system_available_bytes": 2265583616,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 32, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"C_base - C_axia = W (soma dos DPCs concorrentes)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho G_C = 1 + W/a\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"diferenca de folga = C_axia - C_base\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"se W = T-a+p entao folga base = -p < 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"p\", \"kind\": \"sympy_positive\", \"label\": \"p > 0 => folga base negativa\", \"passed\": true}, {\"expr\": \"q\", \"kind\": \"sympy_positive\", \"label\": \"se a = T-q com q>0 entao folga Axia = q > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"C_base - T = p > 0 na fronteira\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"m lotes de g/m preservam a rajada g\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"W = 2.8+0.6+0.45+0.3 = 4.15 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_base = 4.4 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"U_base = 1.1 (110%)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2/5\", \"kind\": \"sympy_positive\", \"label\": \"C_base = 4.4 > T = 4.0 (prazo violado)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"folga base = -0.4 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"C_axia = 0.25 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"U_axia = 1/16 = 0.0625\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"15/4\", \"kind\": \"sympy_positive\", \"label\": \"folga Axia = 3.75 ms > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"folga Axia = 15/4 = 3.75 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"maior lote GPU = 0.7 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"4 lotes preservam 2.8 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"fatiamento 4x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lote <= 0.7 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"carga por nucleo = 83/60 = 1.3833... ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"157/60\", \"kind\": \"sympy_positive\", \"label\": \"carga por nucleo < T = 4 ms\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 88/5 = 17.6\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 1 + W/a\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3/5\", \"kind\": \"sympy_positive\", \"label\": \"ganho > 17\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"W = 4.15 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3/20\", \"kind\": \"sympy_positive\", \"label\": \"W = 4.15 > T = 4.0: mesmo sem o audio, os DPCs excedem o periodo\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: se a+W>T e a<T, baseline perde prazo, Axia cumpre, ganho > 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: m>=1 lotes de g/m preservam g e cada lote <= g\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: carga por nucleo positiva com k>=1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cenario 4.4>T=4.0>0.25; ganho 88/5=17.6; lote 7/10; carga 83/60\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0054:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "80d74f910b758ef7e3f4cdc1edadc4b20f7a275619aa06fa78c95b1167a5a8e2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

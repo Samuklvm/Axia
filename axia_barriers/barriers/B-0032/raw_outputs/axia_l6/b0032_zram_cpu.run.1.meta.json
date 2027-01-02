@@ -1,0 +1,37 @@
+{
+ "label": "B-0032:L6:run:b0032_zram_cpu:1",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0032_l6_5ktk_aoq\\b0032_zram_cpu.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0604,
+ "started_at": "2027-01-02T03:09:56.462838+00:00",
+ "finished_at": "2027-01-02T03:09:56.523237+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0032\\raw_outputs\\axia_l6\\b0032_zram_cpu.run.1.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0032\\raw_outputs\\axia_l6\\b0032_zram_cpu.run.1.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 5950271488,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4648840715353194496 4675862313117417472 4638144666238189568 4594314991293244562 4610720961364379940 4576190812696114395\nZRAM 256 640 120 140\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "709d304d24421161cc5fc08c87d3ed8218c44a39cc48a012b1267ddf587445f2",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

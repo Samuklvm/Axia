@@ -1,0 +1,40 @@
+{
+ "label": "B-0103:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2506,
+ "started_at": "2027-01-02T04:15:46.463547+00:00",
+ "finished_at": "2027-01-02T04:15:47.714159+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62107648,
+ "min_system_available_bytes": 1634603008,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"fuzz_msaa\", \"label\": \"1200 random targets/MSAA/tile/SRAM configs: exact 2S+1 ratio, traffic identities, utilization, max FPS, SRAM residency\", \"passed\": true, \"seed\": 20270103}, {\"kind\": \"scenario_pins\", \"label\": \"cenário 1080p MSAA8x 120 Hz: 141.004.800 vs 8.294.400 B/frame, 16,92 vs 0,995 GB/s, 141% vs 8,29%, razão 17x\", \"passed\": true}, {\"kind\": \"boundaries\", \"label\": \"S=1,2,4,8,16 (razoes 3,5,9,17,33) e tiles 4 KiB..512 KiB contra SRAM 256 KiB\", \"passed\": true}], \"suite\": \"B-0103:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "984a38bf7f660ddf00a894e1ce4ba131a5461db50b72ac00c8489a3e38237e85",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

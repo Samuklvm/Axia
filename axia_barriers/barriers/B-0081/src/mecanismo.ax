@@ -1,0 +1,30 @@
+// B-0081 mecanismo: arena contigua empacota 64 fragmentos de 1500 B.
+fn paginas(bytes: Inteiro, pagina: Inteiro) -> Inteiro {
+    retorne (bytes + pagina - 1) / pagina;
+}
+
+fn principais() -> Unit {
+    let pagina = 4096;
+    let frag = 1500;
+    let n = 64;
+    mut mapeado_sep = 0;
+    mut uteis = 0;
+    mut offset = 0;
+    para i em intervalo(0, n) {
+        uteis = uteis + frag;
+        mapeado_sep = mapeado_sep + paginas(frag, pagina) * pagina;
+        offset = offset + frag;
+    }
+    let desperdicio_sep = mapeado_sep - uteis;
+    let frac_sep = f64(desperdicio_sep) / f64(mapeado_sep);
+    let mapeado_arena = paginas(offset, pagina) * pagina;
+    let desperdicio_arena = mapeado_arena - offset;
+    let frac_arena = f64(desperdicio_arena) / f64(mapeado_arena);
+    let red_desp = f64(desperdicio_sep) / f64(desperdicio_arena);
+    let red_mapa = f64(mapeado_sep) / f64(mapeado_arena);
+    afirmar(mapeado_sep == 262144 && mapeado_arena == 98304, "mapeamentos");
+    afirmar(red_desp > 72.11 && red_desp < 72.12, "reducao de desperdicio 72.11x");
+    afirmar(frac_arena < 0.03, "arena abaixo de 3% de desperdicio");
+    imprimir("MECANISMO", bits_f64(frac_sep), bits_f64(frac_arena), bits_f64(red_desp), bits_f64(red_mapa));
+    imprimir("B0081-MECANISMO-OK");
+}

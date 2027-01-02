@@ -1,0 +1,34 @@
+// B-0725 — Problema de Atribuição de Crédito Temporal e Recompensas Esparsas (Combination Lock)
+// Recompensa esparsa em cadeia de 8 passos com ramificacao b tem probabilidade 1/b^8; o shaping Axia r
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ramificacao = 4.0;
+    let fator = 2.0;
+    let probabilidade_base = (1.0 / (((((((ramificacao * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao));
+    let probabilidade_axia = (1.0 / ((ramificacao * 8.0) * fator));
+    let ganho = ((1.0 / ((ramificacao * 8.0) * fator)) / (1.0 / (((((((ramificacao * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao)));
+    afirmar(probabilidade_base >= ((1.52587738 / 100000.0)) && probabilidade_base <= ((1.52588043 / 100000.0)), "probabilidade_base faixa");
+    afirmar(probabilidade_axia >= ((1.56249844 / 100.0)) && probabilidade_axia <= ((1.56250156 / 100.0)), "probabilidade_axia faixa");
+    afirmar(ganho >= (1.02399898 * 1000.0) && ganho <= (1.02400102 * 1000.0), "ganho faixa");
+    afirmar(((probabilidade_base > 0.0)), "probabilidade_base > 0.0");
+    afirmar(((probabilidade_base < 1.0)), "probabilidade_base < 1.0");
+    afirmar(((probabilidade_axia > probabilidade_base)), "probabilidade_axia > probabilidade_base");
+    afirmar(((probabilidade_axia < 1.0)), "probabilidade_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(probabilidade_base), bits_f64(probabilidade_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

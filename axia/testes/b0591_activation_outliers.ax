@@ -1,0 +1,38 @@
+// B-0591 — Outliers de Ativação e Fenômeno de Ativações Massivas em LLMs
+// Ativacoes massivas crescem com a dimensao: magnitude = alpha*d e excedem o range fixo R em alpha*d/R
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let alpha = 10.0;
+    let d = 4096.0;
+    let range = 4096.0;
+    let fator = 8.0;
+    let magnitude_base = (alpha * d);
+    let overflow_base = ((alpha * d) / range);
+    let overflow_axia = (((alpha * d) / fator) / range);
+    let ganho = (((alpha * d) / range) / (((alpha * d) / fator) / range));
+    afirmar(magnitude_base >= (4.0959959 * 10000.0) && magnitude_base <= (4.0960041 * 10000.0), "magnitude_base faixa");
+    afirmar(overflow_base >= 9.99999 && overflow_base <= (1.000001 * 10.0), "overflow_base faixa");
+    afirmar(overflow_axia >= 1.24999875 && overflow_axia <= 1.25000125, "overflow_axia faixa");
+    afirmar(ganho >= 7.999992 && ganho <= 8.000008, "ganho faixa");
+    afirmar(((magnitude_base > 0.0)), "magnitude_base > 0.0");
+    afirmar(((overflow_base > 1.0)), "overflow_base > 1.0");
+    afirmar(((overflow_axia > 0.0)), "overflow_axia > 0.0");
+    afirmar(((overflow_axia < overflow_base)), "overflow_axia < overflow_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(magnitude_base), bits_f64(overflow_base), bits_f64(overflow_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

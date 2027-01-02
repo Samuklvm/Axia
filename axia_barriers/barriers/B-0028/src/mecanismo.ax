@@ -1,0 +1,20 @@
+// B-0028 mecanismo: micro-kernel 4x4 em registradores (16 FMAs, 8 cargas por
+// passo k) + Strassen em 2 niveis sobre GEMM n=1024 em CPU de 448 GFLOP/s f64.
+fn principais() -> Unit {
+    let pico = 448000000000.0;
+    let flops = 2.0 * 1024.0 * 1024.0 * 1024.0;
+    let t_ingenuo = flops / (pico * 0.05);
+    mut fator = 1.0;
+    mut nivel = 0;
+    enquanto nivel < 2 {
+        fator = fator * 7.0 / 8.0;
+        nivel = nivel + 1;
+    }
+    let t_otim = flops * fator / (pico * 0.85);
+    let ganho = t_ingenuo / t_otim;
+    afirmar(ganho > 22.0 && ganho < 22.3, "ganho ~22,2x");
+    afirmar(fator == 0.765625, "Strassen 2 niveis = 49/64");
+    afirmar(bits_f64(t_otim) == 4571627951999154946, "tempo otimizado fixo");
+    imprimir("MECANISMO", bits_f64(t_otim), bits_f64(ganho), 49, 64);
+    imprimir("B0028-MECANISMO-OK");
+}

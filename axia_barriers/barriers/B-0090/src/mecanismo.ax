@@ -1,0 +1,46 @@
+// B-0090 mecanismo: fatiamento em 20 chunks + hidratacao preguicosa 1/5.
+// Em microssegundos inteiros: parse=80000 us, hidratacao=120000 us.
+// Chunk balanceado = 4000+6000 = 10000 us (10 ms) <= 16666,67 us (60 fps).
+// Inicial preguicoso: 500 componentes * 48 us = 24000 us => 80000+24000=104000 us.
+
+fn principais() -> Unit {
+    let parse_us = 80000;
+    let hyd_us = 120000;
+    let total_us = parse_us + hyd_us;
+    let chunks = 20;
+    let parse_chunk = parse_us / chunks;
+    let hyd_chunk = hyd_us / chunks;
+    let chunk_us = parse_chunk + hyd_chunk;
+
+    mut maior = 0;
+    mut soma = 0;
+    para i em intervalo(0, chunks) {
+        let w = parse_chunk + hyd_chunk;
+        se w > maior { maior = w; }
+        soma = soma + w;
+    }
+    afirmar(total_us == 200000, "total 200 ms");
+    afirmar(maior == 10000 && soma == total_us, "20 chunks de 10 ms somam 200 ms");
+    afirmar(maior * 60 <= 1000000, "10 ms cabe no orcamento de 16,667 ms");
+
+    let comp = 2500;
+    mut iniciais = 0;
+    mut hyd_lazy_us = 0;
+    para c em intervalo(0, comp) {
+        se c % 5 == 0 {
+            iniciais = iniciais + 1;
+            hyd_lazy_us = hyd_lazy_us + 48;
+        }
+    }
+    afirmar(iniciais == 500, "500 iniciais");
+    afirmar(hyd_lazy_us == 24000, "24 ms de hidratacao inicial");
+    let lazy_us = parse_us + hyd_lazy_us;
+    afirmar(lazy_us == 104000, "TTI 104 ms");
+    let gain = f64(total_us) / f64(lazy_us);
+    afirmar(gain > 1.92 && gain < 1.93, "ganho TTI ~1,923x");
+    let chunk_ms = f64(chunk_us) / 1000.0;
+    let lazy_ms = f64(lazy_us) / 1000.0;
+
+    imprimir("MECANISMO", bits_f64(chunk_ms), bits_f64(lazy_ms), bits_f64(gain), maior, lazy_us);
+    imprimir("B0090-MECANISMO-OK");
+}

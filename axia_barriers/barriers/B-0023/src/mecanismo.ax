@@ -1,0 +1,32 @@
+// B-0023 mecanismo: pager out-of-core listrado em 4 portas SATA III (QD32 cada).
+// Cada porta respeita o limite AHCI de 550 MB/s (600 MB/s no fio, 8b/10b);
+// 4 portas somam 2.2 GB/s. 4096 blocos de 16 KiB (64 MiB) distribuem 1024 por
+// porta: 122.016 ms em porta unica contra 30.504 ms no pager listrado (4x).
+
+fn contar_faixa(total: Inteiro, porta: Inteiro) -> Inteiro {
+    mut c = 0;
+    para i em intervalo(0, total) {
+        se i % 4 == porta {
+            c = c + 1;
+        }
+    }
+    retorne c;
+}
+
+fn principais() -> Unit {
+    let portas = 4;
+    let blocos = 4096;
+    afirmar(contar_faixa(blocos, 0) == 1024, "porta 0 com 1024 blocos");
+    afirmar(contar_faixa(blocos, 1) == 1024, "porta 1 com 1024 blocos");
+    afirmar(contar_faixa(blocos, 2) == 1024, "porta 2 com 1024 blocos");
+    afirmar(contar_faixa(blocos, 3) == 1024, "porta 3 com 1024 blocos");
+    let efetivo = 550000000.0;
+    let listrado = 4.0 * efetivo;
+    let chunk = 64.0 * 1048576.0;
+    let t_single = chunk / efetivo;
+    let t_striped = chunk / listrado;
+    let ganho = t_single / t_striped;
+    afirmar(ganho > 3.999999 && ganho < 4.000001, "ganho 4x");
+    imprimir("MECANISMO", bits_f64(t_single), bits_f64(t_striped), bits_f64(ganho));
+    imprimir("B0023-MECANISMO-OK");
+}

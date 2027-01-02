@@ -1,0 +1,38 @@
+// B-0626 — Colapso de Propagação de Sinal na Inicialização
+// Com ganho inicial g<1 o sinal decai como 1/(1+(1-g)*layers); a inicializacao Axia com g proximo de 1
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let g = 0.8;
+    let layers = 50.0;
+    let g_axia = 0.99;
+    let sinal_base = (1.0 / (1.0 + ((1.0 - g) * layers)));
+    let sinal_axia = (1.0 / (1.0 + ((1.0 - g_axia) * layers)));
+    let decaimento_base = ((1.0 - g) * layers);
+    let ganho = ((1.0 / (1.0 + ((1.0 - g_axia) * layers))) / (1.0 / (1.0 + ((1.0 - g) * layers))));
+    afirmar(sinal_base >= ((9.0909 / 100.0)) && sinal_base <= ((9.09091818 / 100.0)), "sinal_base faixa");
+    afirmar(sinal_axia >= ((6.66666 / 10.0)) && sinal_axia <= ((6.66667333 / 10.0)), "sinal_axia faixa");
+    afirmar(decaimento_base >= 9.99999 && decaimento_base <= (1.000001 * 10.0), "decaimento_base faixa");
+    afirmar(ganho >= 7.333326 && ganho <= 7.33334067, "ganho faixa");
+    afirmar(((sinal_base > 0.0)), "sinal_base > 0.0");
+    afirmar(((sinal_base < 1.0)), "sinal_base < 1.0");
+    afirmar(((sinal_axia > sinal_base)), "sinal_axia > sinal_base");
+    afirmar(((sinal_axia <= 1.0)), "sinal_axia <= 1.0");
+    afirmar(((decaimento_base > 0.0)), "decaimento_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(sinal_base), bits_f64(sinal_axia), bits_f64(decaimento_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

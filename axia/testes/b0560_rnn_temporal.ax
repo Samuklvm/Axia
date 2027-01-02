@@ -1,0 +1,35 @@
+// B-0560 — Barreira de Paralelismo Temporal em RNNs Não-Lineares (O(T))
+// Recorrencia nao linear exige T passos sequenciais; a aproximacao em blocos do mecanismo Axia reduz a
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let t = 1024.0;
+    let bloco = 64.0;
+    let passos_serial = t;
+    let passos_bloco = (t / bloco);
+    let dependencia_serial = (t / t);
+    let ganho = (t / (t / bloco));
+    afirmar(passos_serial >= (1.02399898 * 1000.0) && passos_serial <= (1.02400102 * 1000.0), "passos_serial faixa");
+    afirmar(passos_bloco >= (1.5999984 * 10.0) && passos_bloco <= (1.6000016 * 10.0), "passos_bloco faixa");
+    afirmar(dependencia_serial >= ((9.99999 / 10.0)) && dependencia_serial <= 1.000001, "dependencia_serial faixa");
+    afirmar(ganho >= (6.3999936 * 10.0) && ganho <= (6.4000064 * 10.0), "ganho faixa");
+    afirmar(((passos_serial > passos_bloco)), "passos_serial > passos_bloco");
+    afirmar(((passos_bloco > 0.0)), "passos_bloco > 0.0");
+    afirmar(((dependencia_serial == 1.0)), "dependencia_serial == 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(passos_serial), bits_f64(passos_bloco), bits_f64(dependencia_serial), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

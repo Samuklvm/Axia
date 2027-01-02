@@ -1,0 +1,40 @@
+{
+ "label": "B-0048:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0048\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0048",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.914,
+ "started_at": "2027-01-02T03:34:47.787114+00:00",
+ "finished_at": "2027-01-02T03:34:48.701100+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0048\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0048\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 87703552,
+ "min_system_available_bytes": 5634732032,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 20, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"O_base - O_ax = N*(b-1)/b*(c_state+c_batch)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"N*d*(c_batch + c_state)/(d + 1)\", \"kind\": \"sympy_positive\", \"label\": \"imposto estritamente menor para b=1+d > 1\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"razao O_ax/O_base\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_base - T_ax = (O_base-O_ax)/1000\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"identidade do ganho\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"O_base = 5000 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"O_ax = 2025 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_base = 17 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_ax = 561/40 = 14.025 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho de quadro = 40/33\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"reducao do imposto = 200/81\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho de FPS = 40/33\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/3\", \"kind\": \"sympy_positive\", \"label\": \"T_base > 1000/60 (baseline perde 60 Hz)\", \"passed\": true}, {\"expr\": \"317/120\", \"kind\": \"sympy_positive\", \"label\": \"T_ax < 1000/60 (mecanismo cabe em 60 Hz)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"hitch base = 64*9.5 = 608 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"hitch cache = 8*9.5 = 76 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"cache de pipelines 8x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: para N>0 e custos positivos, O_ax(b=8) < O_base\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T_ax < T_base para qualquer T_gpu >= 0\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cenario 17 ms perde 60 Hz; 14.025 ms cabe; ganhos 40/33 e 200/81 > 2\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0048:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "8f17090b336b50233581781d8d5b2168a8830a772a78364b55bddb9b394d200b",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

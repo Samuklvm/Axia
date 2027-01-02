@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1214, "kind": "fuzz_codepoints", "label": "1214 pontos de codigo conferidos contra UTF-8 do Python", "passed": true, "seed": 20270092}, {"cases": 1200, "kind": "fuzz_corpora", "label": "1200 corpora aleatorios (ASCII/Latin-1/CJK/emoji); 915 com UTF-8 maior registrados honestamente", "passed": true, "seed": 20270092}, {"cases": 3, "kind": "honest_scope", "label": "3 cenarios CJK/emoji confirmam que UTF-8 pode ser maior; ganho depende do corpus", "passed": true}], "suite": "B-0092:L4_adversarial"}
+L4_PASS

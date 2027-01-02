@@ -1,0 +1,106 @@
+// B-0042 (Thrashing de Cache L1D por Tabelas de Busca / LUT Footprint Ceiling):
+// L1D: 32 KiB, linha 64 B, 8 vias, 64 conjuntos (512 linhas). Tabela T de
+// 65536 f64 = 512 KiB (16x a L1D): acesso pseudoaleatorio derruba a taxa de
+// acerto. A tabela fatorada T[i] = A[i/256] + B[i%256] usa duas tabelas de
+// 256 f64 = 2 KiB cada (64 linhas no total), cabendo inteira na L1D.
+// O custo honesto de duas leituras por consulta entra no calculo dos ciclos.
+
+fn simula_faltas(linhas: Lista[Inteiro]) -> Inteiro {
+    let logs: Lista[Lista[Inteiro]] = [];
+    para s em intervalo(0, 64) {
+        let vazio: Lista[Inteiro] = [];
+        lista_adicionar(logs, vazio);
+    }
+    mut faltas = 0;
+    para i em intervalo(0, lista_tamanho(linhas)) {
+        let ln = lista_obter(linhas, i);
+        let conjunto = ln % 64;
+        let tag = ln / 64;
+        let h = lista_obter(logs, conjunto);
+        let vistos: Lista[Inteiro] = [];
+        mut j = lista_tamanho(h) - 1;
+        mut achou = falso;
+        mut encheu = falso;
+        enquanto j >= 0 && !achou && !encheu {
+            let t = lista_obter(h, j);
+            se t == tag {
+                achou = verdadeiro;
+            } senao {
+                mut contem = falso;
+                para k em intervalo(0, lista_tamanho(vistos)) {
+                    se lista_obter(vistos, k) == t { contem = verdadeiro; }
+                }
+                se !contem {
+                    lista_adicionar(vistos, t);
+                    se lista_tamanho(vistos) >= 8 { encheu = verdadeiro; }
+                }
+            }
+            j = j - 1;
+        }
+        se !achou { faltas = faltas + 1; }
+        lista_adicionar(h, tag);
+    }
+    retorne faltas;
+}
+
+fn principais() -> Unit {
+    let a: Lista[f64] = [];
+    let b: Lista[f64] = [];
+    para i em intervalo(0, 256) {
+        lista_adicionar(a, 3.0 * f64(i) - 384.0);
+        lista_adicionar(b, 2.0 * f64(i) - 255.0);
+    }
+    // Tabela completa de 65536 f64 = 512 KiB.
+    let tabela: Lista[f64] = [];
+    para i em intervalo(0, 65536) {
+        lista_adicionar(tabela, lista_obter(a, i / 256) + lista_obter(b, i % 256));
+    }
+    afirmar(lista_tamanho(tabela) == 65536, "512 KiB");
+    afirmar(lista_obter(tabela, 0) == -639.0, "T[0]");
+    afirmar(lista_obter(tabela, 65535) == 636.0, "T[65535]");
+
+    let n = 1024;
+    let linhas_base: Lista[Inteiro] = [];
+    let linhas_fac: Lista[Inteiro] = [];
+    mut soma_base = 0.0;
+    mut soma_fac = 0.0;
+    mut iguais = verdadeiro;
+    para i em intervalo(0, n) {
+        let idx = (i * 40503 + 12345) % 65536;
+        let hi = idx / 256;
+        let lo = idx % 256;
+        lista_adicionar(linhas_base, idx / 8);
+        lista_adicionar(linhas_fac, hi / 8);
+        lista_adicionar(linhas_fac, 32 + lo / 8);
+        let vb = lista_obter(tabela, idx);
+        let vf = lista_obter(a, hi) + lista_obter(b, lo);
+        se vb != vf { iguais = falso; }
+        soma_base = soma_base + vb;
+        soma_fac = soma_fac + vf;
+    }
+    afirmar(iguais, "tabela fatorada reproduz todos os acessos");
+    afirmar(soma_base == soma_fac, "somas identicas");
+    afirmar(lista_tamanho(linhas_fac) == 2 * n, "duas leituras por consulta");
+
+    let faltas_base = simula_faltas(linhas_base);
+    let faltas_fac = simula_faltas(linhas_fac);
+    afirmar(faltas_base == 1024, "512 KiB: 100% de faltas");
+    afirmar(faltas_fac == 64, "tabelas fatoradas: apenas 64 faltas compulsorias");
+
+    let taxa_base = f64(faltas_base) / f64(n);
+    let taxa_fac = f64(faltas_fac) / f64(2 * n);
+    let custo_hit = 1.0;
+    let penalidade = 11.0;
+    let lat_base = custo_hit + taxa_base * penalidade;
+    let lat_fac = 2.0 * (custo_hit + taxa_fac * penalidade);
+    let speedup = lat_base / lat_fac;
+    afirmar(taxa_base == 1.0, "taxa base 100%");
+    afirmar(taxa_fac == 0.03125, "taxa fatorada 3,125%");
+    afirmar(lat_base == 12.0, "latencia efetiva base 12 ciclos");
+    afirmar(lat_fac == 2.6875, "latencia efetiva fatorada 2,6875 ciclos");
+    afirmar(bits_f64(speedup) == 4616713292430034039, "speedup 192/43");
+
+    imprimir("BITS", bits_f64(speedup), bits_f64(taxa_base), bits_f64(taxa_fac), bits_f64(636.0));
+    imprimir("CACHE", n, faltas_base, faltas_fac, 2 * n);
+    imprimir("AXIA-OK");
+}

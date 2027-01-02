@@ -1,0 +1,46 @@
+// B-0510 — Gargalo de Informação (Information Bottleneck)
+// A formulacao IB maximiza I(T;Y) - beta I(X;T); o modelo base tem representacao redundante e o mecani
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let i_xy = 4.0;
+    let beta = 2.0;
+    let ruido_t = 1.0;
+    let comp = 4.0;
+    let relevancia_base = i_xy;
+    let complexidade_base = (i_xy + ruido_t);
+    let objetivo_base = (i_xy - (beta * (i_xy + ruido_t)));
+    let complexidade_axia = ((i_xy + ruido_t) / comp);
+    let relevancia_axia = (i_xy - (ruido_t / comp));
+    let objetivo_axia = ((i_xy - (ruido_t / comp)) - (beta * ((i_xy + ruido_t) / comp)));
+    let ganho = (((i_xy - (ruido_t / comp)) - (beta * ((i_xy + ruido_t) / comp))) - (i_xy - (beta * (i_xy + ruido_t))));
+    afirmar(relevancia_base >= 3.999996 && relevancia_base <= 4.000004, "relevancia_base faixa");
+    afirmar(complexidade_base >= 4.999995 && complexidade_base <= 5.000005, "complexidade_base faixa");
+    afirmar(objetivo_base >= -6.000006 && objetivo_base <= -5.999994, "objetivo_base faixa");
+    afirmar(complexidade_axia >= 1.24999875 && complexidade_axia <= 1.25000125, "complexidade_axia faixa");
+    afirmar(relevancia_axia >= 3.74999625 && relevancia_axia <= 3.75000375, "relevancia_axia faixa");
+    afirmar(objetivo_axia >= 1.24999875 && objetivo_axia <= 1.25000125, "objetivo_axia faixa");
+    afirmar(ganho >= 7.24999275 && ganho <= 7.25000725, "ganho faixa");
+    afirmar(((complexidade_base > i_xy)), "complexidade_base > i_xy");
+    afirmar(((objetivo_base < 0.0)), "objetivo_base < 0.0");
+    afirmar(((complexidade_axia < complexidade_base)), "complexidade_axia < complexidade_base");
+    afirmar(((relevancia_axia > 0.0)), "relevancia_axia > 0.0");
+    afirmar(((objetivo_axia > 0.0)), "objetivo_axia > 0.0");
+    afirmar(((objetivo_axia > objetivo_base)), "objetivo_axia > objetivo_base");
+    afirmar(((ganho > 0.0)), "ganho > 0.0");
+    imprimir("BITS", bits_f64(relevancia_base), bits_f64(complexidade_base), bits_f64(objetivo_base), bits_f64(complexidade_axia), bits_f64(relevancia_axia), bits_f64(objetivo_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

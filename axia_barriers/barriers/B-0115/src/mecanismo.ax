@@ -1,0 +1,42 @@
+// B-0115 mecanismo: steering round-robin dos 64 vetores MSI-X em 2 nucleos
+// + coalescencia K=4. Carga por nucleo = 32 vetores * (200000/64/4) = 25000/s,
+// rho = 0.1, W = 4 + 0.1*4/(2*0.9) = 4.22222 us (baseline 12 us -> 2.8421x).
+
+fn principais() -> Unit {
+    let total_vetores = 64;
+    let nucleos = 2;
+    let lambda = 200000.0;
+    let servico_us = 4.0;
+    let k_coal = 4;
+
+    mut c0 = 0;
+    mut carga0 = 0.0;
+    mut c1 = 0;
+    mut carga1 = 0.0;
+    para v em intervalo(0, total_vetores) {
+        let lambda_vetor = lambda / f64(total_vetores) / f64(k_coal);
+        se v % nucleos == 0 {
+            c0 = c0 + 1;
+            carga0 = carga0 + lambda_vetor;
+        } senao {
+            c1 = c1 + 1;
+            carga1 = carga1 + lambda_vetor;
+        }
+    }
+    afirmar(c0 == 32 && c1 == 32, "32 vetores em cada nucleo");
+    afirmar(carga0 == 25000.0 && carga1 == 25000.0, "carga equilibrada = 25000/s");
+
+    let rho = carga0 * servico_us / 1000000.0;
+    let wq = rho * servico_us / (2.0 * (1.0 - rho));
+    let w = wq + servico_us;
+    afirmar(rho == 0.1, "rho = 0.1");
+    afirmar(wq > 0.222 && wq < 0.223, "Wq ~ 0.2222 us");
+    afirmar(w > 4.222 && w < 4.223, "W ~ 4.2222 us");
+
+    let w_base = 12.0;
+    let ganho = w_base / w;
+    afirmar(ganho > 2.842 && ganho < 2.843, "ganho ~2.8421x");
+
+    imprimir("MECANISMO", bits_f64(w), bits_f64(ganho), bits_f64(rho), c0, c1);
+    imprimir("B0115-MECANISMO-OK");
+}

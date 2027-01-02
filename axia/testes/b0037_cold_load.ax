@@ -1,0 +1,38 @@
+// B-0037 (Latencia de Carregamento a Frio de Modelos Multi-Gigabyte).
+// Modelo de 7 GiB (7516192768 B) em 32 camadas iguais, disco a 500 MB/s
+// sustentados e 12 ms de sobrecarga (seek/init) por camada.
+// Carga fria completa: 32 * (234881024/500e6 + 0.012) = 15.416385536 s.
+// O carregamento progressivo de embedding + 1a camada (2 unidades) entrega
+// o primeiro token em 0.963524096 s: 16x antes, sem reduzir o total.
+
+fn principais() -> Unit {
+    let modelo_bytes = 7516192768.0;
+    let camadas = 32;
+    let disco_b_s = 500000000.0;
+    let overhead = 0.012;
+    let camada_bytes = modelo_bytes / f64(camadas);
+    let unidade_t = camada_bytes / disco_b_s + overhead;
+
+    mut soma_camadas = 0.0;
+    mut i = 0;
+    enquanto i < camadas {
+        soma_camadas = soma_camadas + unidade_t;
+        i = i + 1;
+    }
+    let total = f64(camadas) * unidade_t;
+    let primeiro = 2.0 * unidade_t;
+    let ganho = total / primeiro;
+    let so_io = modelo_bytes / disco_b_s;
+
+    afirmar(camada_bytes == 234881024.0, "234.88 MB por camada");
+    afirmar(so_io == 15.032385536, "I/O puro = 15.032385536 s");
+    afirmar(soma_camadas > total - 0.000000001 && soma_camadas < total + 0.000000001, "soma das 32 camadas confere");
+    afirmar(total > 15.41 && total < 15.42, "carga fria total ~15.416 s");
+    afirmar(primeiro > 0.963 && primeiro < 0.964, "primeiro token ~0.9635 s");
+    afirmar(ganho == 16.0, "16x para o primeiro token");
+    afirmar(so_io < total, "overhead de 32 camadas adiciona 0.384 s");
+
+    imprimir("BITS", bits_f64(total), bits_f64(camada_bytes), bits_f64(primeiro), bits_f64(ganho), bits_f64(disco_b_s), bits_f64(modelo_bytes), bits_f64(so_io));
+    imprimir("LOAD", camadas, 2, 32);
+    imprimir("AXIA-OK");
+}

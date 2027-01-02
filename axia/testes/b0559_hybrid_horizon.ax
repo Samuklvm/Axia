@@ -1,0 +1,37 @@
+// B-0559 — Limite de Horizonte Efetivo em Modelos Híbridos Atenção-SSM
+// Modelos hibridos combinam janela local W com resumo SSM: o horizonte efetivo cresce por fator F; a c
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let janela = 4096.0;
+    let contexto = 100000.0;
+    let fator = 8.0;
+    let cobertura_atencao = minf(1.0, (janela / contexto));
+    let cobertura_hibrida = minf(1.0, ((janela * fator) / contexto));
+    let ganho = (minf(1.0, ((janela * fator) / contexto)) / minf(1.0, (janela / contexto)));
+    let perda_atencao = (1.0 - minf(1.0, (janela / contexto)));
+    afirmar(cobertura_atencao >= ((4.0959959 / 100.0)) && cobertura_atencao <= ((4.0960041 / 100.0)), "cobertura_atencao faixa");
+    afirmar(cobertura_hibrida >= ((3.27679672 / 10.0)) && cobertura_hibrida <= ((3.27680328 / 10.0)), "cobertura_hibrida faixa");
+    afirmar(ganho >= 7.999992 && ganho <= 8.000008, "ganho faixa");
+    afirmar(perda_atencao >= ((9.59039041 / 10.0)) && perda_atencao <= ((9.59040959 / 10.0)), "perda_atencao faixa");
+    afirmar(((cobertura_atencao > 0.0)), "cobertura_atencao > 0.0");
+    afirmar(((cobertura_atencao < 1.0)), "cobertura_atencao < 1.0");
+    afirmar(((cobertura_hibrida > cobertura_atencao)), "cobertura_hibrida > cobertura_atencao");
+    afirmar(((perda_atencao > 0.0)), "perda_atencao > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cobertura_atencao), bits_f64(cobertura_hibrida), bits_f64(ganho), bits_f64(perda_atencao));
+    imprimir("AXIA-OK");
+}

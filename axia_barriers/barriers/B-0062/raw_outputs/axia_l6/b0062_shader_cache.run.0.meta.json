@@ -1,0 +1,37 @@
+{
+ "label": "B-0062:L6:run:{name}:{i}",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0062_l6_263di0qg\\b0062_shader_cache.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.1073,
+ "started_at": "2027-01-02T03:53:48.851225+00:00",
+ "finished_at": "2027-01-02T03:53:48.958489+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062\\raw_outputs\\axia_l6\\b0062_shader_cache.run.0.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062\\raw_outputs\\axia_l6\\b0062_shader_cache.run.0.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1148690432,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4645459718707609984 4607158951098712064 4644712415694771541 4607156030520950784 4638709815214866432 4631952216750555136 4608695346799837184\nCACHE 1048576 51539607552 134283264 4096\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "96aeb6b9bbbedb6b0101a6ed6c702c31607a2b03d4538c3ab239c89da755ac89",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

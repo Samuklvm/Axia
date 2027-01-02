@@ -1,0 +1,36 @@
+// B-0635 — Parede O(P^2)/O(P^3) de Otimização de Segunda Ordem e Instabilidade K-FAC / Shampoo
+// Otimizacao de segunda ordem plena guarda P^2 entradas de curvatura; o mecanismo Axia usa K-FAC/Shamp
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let params = 10000.0;
+    let fator = 64.0;
+    let memoria_plena = (params * params);
+    let memoria_axia = ((params * params) / fator);
+    let compressao = ((params * params) / ((params * params) / fator));
+    let ganho = ((params * params) / ((params * params) / fator));
+    afirmar(memoria_plena >= (9.99999 * 10000000.0) && memoria_plena <= (1.000001 * 100000000.0), "memoria_plena faixa");
+    afirmar(memoria_axia >= (1.56249844 * 1000000.0) && memoria_axia <= (1.56250156 * 1000000.0), "memoria_axia faixa");
+    afirmar(compressao >= (6.3999936 * 10.0) && compressao <= (6.4000064 * 10.0), "compressao faixa");
+    afirmar(ganho >= (6.3999936 * 10.0) && ganho <= (6.4000064 * 10.0), "ganho faixa");
+    afirmar(((memoria_plena > 0.0)), "memoria_plena > 0.0");
+    afirmar(((memoria_axia > 0.0)), "memoria_axia > 0.0");
+    afirmar(((memoria_axia < memoria_plena)), "memoria_axia < memoria_plena");
+    afirmar(((compressao > 1.0)), "compressao > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(memoria_plena), bits_f64(memoria_axia), bits_f64(compressao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

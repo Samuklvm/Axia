@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_lmk", "label": "1200 casos racionais: cruzamento linear baseline, teto de KV, saturacao e pegada Axia <= limite", "passed": true, "seed": 20270468}, {"kind": "pinned_lmk", "label": "limite 2048 MiB: baseline vive ate t=2066 (2047,92) e morre em t=2067 (2048,04); Axia satura em 800, pico 670, folga 1378", "passed": true}], "suite": "B-0068:L4_adversarial"}
+L4_PASS

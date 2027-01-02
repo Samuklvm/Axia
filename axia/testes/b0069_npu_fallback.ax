@@ -1,0 +1,101 @@
+// B-0069 (Fallback de Operadores Nao-Suportados de NPUs de Borda para CPU):
+// Grafo de 40 operadores: 34 nativos de NPU, 4 nao-suportados mas redutíveis
+// a primitivas nativas (indices 2,12,22,32) e 2 exclusivos de CPU adjacentes
+// (indices 15,16). Tensao ativada = 4 MiB por operador.
+// Baseline: cada um dos 6 nao-suportados roda na CPU e provoca 2 transferencias
+// de 4 MiB (ida+volta). Custo: 34*1 + 6*4 + 12*14 = 226 unidades; 48 MiB.
+// Mecanismo Axia: lowering dos 4 redutiveis em 8 ops nativas (NPU=34+8=42) e
+// agrupamento dos 2 ops CPU adjacentes numa unica particao (2 transferencias).
+// Custo: 42*1 + 2*4 + 2*14 = 78 unidades; 8 MiB. Ganho 226/78 = 2,897x.
+
+fn codigo_op(i: Inteiro) -> Inteiro {
+    // 1 = nativo NPU; 0 = redutivel; -1 = exclusivo CPU.
+    se i == 15 || i == 16 { retorne -1; }
+    se i % 10 == 2 { retorne 0; }
+    retorne 1;
+}
+
+fn principais() -> Unit {
+    let n = 40;
+    let custo_npu = 1;
+    let custo_cpu = 4;
+    let setup = 10;
+    let mb_por_tensor = 4;
+    let custo_transfer = setup + mb_por_tensor;
+    afirmar(custo_transfer == 14, "transferencia = 14 unidades");
+
+    // Baseline: conta operadores e simula todas as transferencias.
+    mut nativos = 0;
+    mut redutiveis = 0;
+    mut so_cpu = 0;
+    mut i = 0;
+    enquanto i < n {
+        let c = codigo_op(i);
+        se c == 1 { nativos = nativos + 1; }
+        senao se c == 0 { redutiveis = redutiveis + 1; }
+        senao { so_cpu = so_cpu + 1; }
+        i = i + 1;
+    }
+    afirmar(nativos == 34 && redutiveis == 4 && so_cpu == 2, "composicao do grafo");
+    afirmar(nativos + redutiveis + so_cpu == n, "total de 40 ops");
+    let nao_suportados = redutiveis + so_cpu;
+    let custo_base = nativos * custo_npu + nao_suportados * custo_cpu + nao_suportados * 2 * custo_transfer;
+    let bytes_base_mb = nao_suportados * 2 * mb_por_tensor;
+    afirmar(nao_suportados == 6, "6 ops na CPU no baseline");
+    afirmar(custo_base == 226, "custo baseline = 226");
+    afirmar(bytes_base_mb == 48, "48 MiB transferidos no baseline");
+
+    // Mecanismo Axia: lowering + particao CPU contigua.
+    mut npu_ops = 0;
+    mut cpu_ops = 0;
+    mut transferencias = 0;
+    mut custo_axia = 0;
+    mut em_cpu = falso;
+    i = 0;
+    enquanto i < n {
+        let c = codigo_op(i);
+        se c == -1 {
+            cpu_ops = cpu_ops + 1;
+            custo_axia = custo_axia + custo_cpu;
+            se em_cpu == falso {
+                em_cpu = verdadeiro;
+                transferencias = transferencias + 1;
+                custo_axia = custo_axia + custo_transfer;
+            }
+        } senao {
+            se em_cpu == verdadeiro {
+                em_cpu = falso;
+                transferencias = transferencias + 1;
+                custo_axia = custo_axia + custo_transfer;
+            }
+            se c == 0 {
+                npu_ops = npu_ops + 2;
+                custo_axia = custo_axia + 2 * custo_npu;
+            } senao {
+                npu_ops = npu_ops + 1;
+                custo_axia = custo_axia + custo_npu;
+            }
+        }
+        i = i + 1;
+    }
+    se em_cpu == verdadeiro {
+        em_cpu = falso;
+        transferencias = transferencias + 1;
+        custo_axia = custo_axia + custo_transfer;
+    }
+    afirmar(npu_ops == 42, "42 ops NPU apos lowering");
+    afirmar(cpu_ops == 2, "2 ops CPU agrupados");
+    afirmar(transferencias == 2, "2 transferencias (1 ida + 1 volta)");
+    afirmar(custo_axia == 78, "custo Axia = 78");
+    let bytes_axia_mb = transferencias * mb_por_tensor;
+    afirmar(bytes_axia_mb == 8, "8 MiB transferidos");
+    let razao_custo = f64(custo_base) / f64(custo_axia);
+    let razao_bytes = f64(bytes_base_mb) / f64(bytes_axia_mb);
+    afirmar(razao_bytes == 6.0, "6x menos bytes trafegados");
+    afirmar(razao_custo > 2.89 && razao_custo < 2.90, "ganho total ~2,897x");
+    afirmar(custo_axia < custo_base, "Axia mais barato");
+
+    imprimir("BITS", bits_f64(f64(custo_base)), bits_f64(f64(custo_axia)), bits_f64(razao_custo), bits_f64(f64(bytes_base_mb)), bits_f64(f64(bytes_axia_mb)), bits_f64(razao_bytes));
+    imprimir("NPU", nativos, redutiveis, so_cpu, npu_ops, cpu_ops, transferencias);
+    imprimir("AXIA-OK");
+}

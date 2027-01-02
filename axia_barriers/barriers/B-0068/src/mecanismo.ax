@@ -1,0 +1,33 @@
+// B-0068 mecanismo: aparelho movel com teto Jetsam de 1536 MiB.
+// Baseline: fixo 1344 MiB + KV 0,10 MiB/token => morre em t=1921.
+// Axia: pesos int4 + workspace + runtime = 432 MiB, KV limitado a 64 MiB
+// (satura em 640 tokens) => pico 496 MiB, 32,3% do teto.
+
+fn principais() -> Unit {
+    let limite = 1536.0;
+    let passo = 0.1;
+    let fixo_base = 1024.0 + 256.0 + 64.0;
+    let fp_morte = fixo_base + passo * 1921.0;
+    afirmar(fp_morte > limite, "baseline morre em 1921");
+    afirmar(fixo_base + passo * 1920.0 <= limite, "1920 ainda vive");
+    let base_axia = 256.0 + 128.0 + 48.0;
+    let cap = 64.0;
+    mut pico = 0.0;
+    mut t = 0;
+    enquanto t <= 4096 {
+        mut kv = passo * f64(t);
+        se kv > cap { kv = cap; }
+        let f = base_axia + kv;
+        se f > limite { afirmar(falso, "Axia excedeu o teto"); }
+        se f > pico { pico = f; }
+        t = t + 1;
+    }
+    afirmar(base_axia == 432.0, "base Axia 432 MiB");
+    afirmar(t == 4097, "varredura completa");
+    afirmar(pico == 496.0, "pico 496 MiB");
+    afirmar(bits_f64(pico) == 4647433340469641216, "bits pico 496");
+    let ocupacao = pico / limite;
+    afirmar(bits_f64(ocupacao) == 4599488769436592811, "bits ocupacao");
+    imprimir("MECANISMO", bits_f64(fp_morte), bits_f64(pico), bits_f64(ocupacao));
+    imprimir("B0068-MECANISMO-OK");
+}

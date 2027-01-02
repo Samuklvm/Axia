@@ -1,0 +1,40 @@
+{
+ "label": "B-0115:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.3831,
+ "started_at": "2027-01-02T04:21:43.098575+00:00",
+ "finished_at": "2027-01-02T04:21:44.481623+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0115\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62824448,
+ "min_system_available_bytes": 1737457664,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"kind\": \"fuzz_queue\", \"label\": \"1400 configs M/D/1 (1055 estaveis, 345 sobrecarga): W>=s, steering e coalescencia nunca pioram\", \"passed\": true, \"seed\": 20270415}, {\"kind\": \"vector_rr\", \"label\": \"round-robin de 1..257 vetores em 1..8 nucleos: diferenca de carga <= 1\", \"passed\": true}, {\"kind\": \"boundary_rho\", \"label\": \"fronteiras rho=0.8/0.4/0.2/0.1 exatas e rejeicao de rho>=1 (sobrecarga)\", \"passed\": true}, {\"kind\": \"monotone\", \"label\": \"W cresce com lambda (1000..99000/s) e decresce com K=1..32\", \"passed\": true}], \"suite\": \"B-0115:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "c0b0b7449d2459eaebec37ac60fbd01e0e9eed46379d5c72721e973aac789f40",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

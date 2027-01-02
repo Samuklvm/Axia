@@ -1,0 +1,40 @@
+{
+ "label": "B-0087:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0087\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0087",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.298,
+ "started_at": "2027-01-02T04:08:17.918260+00:00",
+ "finished_at": "2027-01-02T04:08:19.216206+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0087\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0087\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61751296,
+ "min_system_available_bytes": 1809203200,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"cases\": 1200, \"kind\": \"fuzz_hidpi\", \"label\": \"1200 cenarios aleatorios: out=4*src, T2=13src, T1=5src, ganho 2.6, regioes B<bw1 / bw1<=B<bw2 / B>=bw2 classificadas corretamente\", \"passed\": true, \"seed\": 20270087}, {\"kind\": \"boundaries\", \"label\": \"B=bw1 => 1 passe=60 fps; B=bw2 => 2 passes=60 fps; B<bw1 => ambos<60; B>=bw2 => ambos>=60\", \"passed\": true}, {\"kind\": \"scenario_boundary\", \"label\": \"cena 4K: 107.8272 MB/frame (6.469632 GB/s > 6.4) -> 59.354 fps; 1 passe 41.472 MB (2.48832 GB/s) -> 154.321 fps; ganho 2.6; 2040 tiles\", \"passed\": true}, {\"kind\": \"overclaim_rejected\", \"label\": \"300 tentativas de 2 passes caberem em 6.4 GB/s >=1080p ou ganho>2.6 rejeitadas\", \"passed\": true}], \"suite\": \"B-0087:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ec08249e52bae8d5b72df15a07263ccf1b8b4fc01da6d3e8527a8ce9cb082d70",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

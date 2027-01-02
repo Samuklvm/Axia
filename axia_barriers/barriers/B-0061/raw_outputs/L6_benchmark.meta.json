@@ -1,0 +1,40 @@
+{
+ "label": "B-0061:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0399,
+ "started_at": "2027-01-02T03:53:47.718661+00:00",
+ "finished_at": "2027-01-02T03:53:49.758478+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0061\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 80154624,
+ "min_system_available_bytes": 1115799552,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 298.84 ms (56.1% da banda) -> 169.82 ms (98.8% da banda), teto ReBAR 167.78 ms\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"c_min\": 4696609298669633536, \"eff4m\": 4607073793628107845, \"eff_rebar\": 4607181989323766831, \"t4m\": 4595286436364903408, \"t64\": 4599055117708377316, \"th4m\": 4753423961588686093, \"th64\": 4749825437964991936}, \"axia_f64_rel_errors\": {\"c_min\": \"0.0\", \"eff4m\": \"3.800128615e-17\", \"eff_rebar\": \"5.374445226e-17\", \"t4m\": \"1.307444264e-17\", \"t64\": \"8.477509934e-17\", \"th4m\": \"3.223249223e-17\", \"th64\": \"1.490116119e-16\"}, \"binary_sha256_mec\": \"31543a5a14d5696e9e00e9f5fae28a73bb15b8032165a5247a107413f4649f62\", \"binary_sha256_test\": \"0d06f740dae2b2320db696e6e2009de544474dbaf1d6583ef07609d07b39ae7e\", \"chunk_bytes\": 4194304, \"chunks\": 256, \"efficiency\": \"0.98806\", \"max_chunks_5pct\": 1103, \"overhead\": \"0.01206\", \"rebar_time_ms\": \"167.78016\", \"speedup_vs_64k\": \"1.76x\", \"throughput_gb_s\": \"6.322\", \"time_ms\": \"169.82016\"}, \"baseline\": {\"chunk_bytes\": 65536, \"chunks\": 16384, \"efficiency\": \"0.5614\", \"overhead\": \"0.4386\", \"throughput_gb_s\": \"3.593\", \"time_ms\": \"298.84416\"}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"1 GiB texture, DMA 6.4 GB/s, per-chunk handshake 8 us, 64 KiB vs 4 MiB chunks, ReBAR direct reference\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0061:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "df273b7eb47d7801727147f24641cb4250962ce786d7cf4f554b09634a95b316",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

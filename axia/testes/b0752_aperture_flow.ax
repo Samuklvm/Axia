@@ -1,0 +1,41 @@
+// B-0752 — Problema da Abertura em Estimação de Fluxo Óptico
+// Tensor de estrutura com anisotropia razao tem condicao 1+razao e erro (razao-1)/(razao+1); a regular
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let razao = 16.0;
+    let fator = 4.0;
+    let condicao_base = (1.0 + razao);
+    let condicao_axia = (1.0 + (razao / fator));
+    let erro_base = ((razao - 1.0) / (razao + 1.0));
+    let erro_axia = (((razao / fator) - 1.0) / ((razao / fator) + 1.0));
+    let ganho = (erro_base / erro_axia);
+    afirmar(condicao_base >= (1.6999983 * 10.0) && condicao_base <= (1.7000017 * 10.0), "condicao_base faixa");
+    afirmar(condicao_axia >= 4.999995 && condicao_axia <= 5.000005, "condicao_axia faixa");
+    afirmar(erro_base >= ((8.82352059 / 10.0)) && erro_base <= ((8.82353824 / 10.0)), "erro_base faixa");
+    afirmar(erro_axia >= ((5.999994 / 10.0)) && erro_axia <= ((6.000006 / 10.0)), "erro_axia faixa");
+    afirmar(ganho >= 1.47058676 && ganho <= 1.47058971, "ganho faixa");
+    afirmar(((condicao_base > 1.0)), "condicao_base > 1.0");
+    afirmar(((condicao_axia > 1.0)), "condicao_axia > 1.0");
+    afirmar(((condicao_axia < condicao_base)), "condicao_axia < condicao_base");
+    afirmar(((erro_base > 0.0)), "erro_base > 0.0");
+    afirmar(((erro_base < 1.0)), "erro_base < 1.0");
+    afirmar(((erro_axia > 0.0)), "erro_axia > 0.0");
+    afirmar(((erro_axia < erro_base)), "erro_axia < erro_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(condicao_base), bits_f64(condicao_axia), bits_f64(erro_base), bits_f64(erro_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

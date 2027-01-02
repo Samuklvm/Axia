@@ -1,0 +1,60 @@
+// B-0032 (Starvation de CPU por Compressao de Memoria / zRAM CPU Ceiling).
+// Cenario: 256 MiB de RAM fisica, paginas de 4096 B, CPU fraca de 1.2 GHz.
+// Custo de compressao por pagina: 4096 * (5 + 2*r) ciclos para razao r.
+// Working set de 640 MiB exige r=2.5; nesse ponto a taxa maxima e 120 MB/s.
+// Demanda de 140 MB/s pede 1.4e9 ciclos/s contra 1.2e9 disponiveis: a CPU
+// satura e falta 1/7 da capacidade (14.2857%). A razao que caberia na CPU
+// a 140 MB/s e apenas 1.785714..., insuficiente para os 640 MiB.
+
+fn ciclos_por_pagina(razao: f64) -> f64 {
+    retorne 4096.0 * (5.0 + 2.0 * razao);
+}
+
+fn taxa_mb_s(freq_hz: f64, razao: f64) -> f64 {
+    retorne freq_hz / ciclos_por_pagina(razao) * 4096.0 / 1000000.0;
+}
+
+fn principais() -> Unit {
+    let freq = 1200000000.0;
+    let pag = 4096.0;
+    let ram_mib = 256.0;
+    let razao = 2.5;
+    let working_mib = 640.0;
+    let demanda_mb_s = 140.0;
+
+    let capacidade = ram_mib * razao;
+    afirmar(capacidade == working_mib, "640 MiB cabem em 256 MiB com razao 2.5");
+    let ciclos = ciclos_por_pagina(razao);
+    let taxa = taxa_mb_s(freq, razao);
+    afirmar(taxa == 120.0, "1.2 GHz e 10 ciclos/B rendem 120 MB/s");
+    afirmar(taxa < demanda_mb_s, "demanda de 140 MB/s satura a CPU");
+
+    let ciclos_demanda = demanda_mb_s * 1000000.0 * (5.0 + 2.0 * razao);
+    let deficit = (ciclos_demanda - freq) / ciclos_demanda;
+    afirmar(ciclos_demanda == 1400000000.0, "demanda pede 1.4e9 ciclos/s");
+    afirmar(deficit > 0.14 && deficit < 0.15, "deficit de 1/7 da CPU");
+
+    let razao_max = (freq / (demanda_mb_s * 1000000.0) - 5.0) / 2.0;
+    afirmar(razao_max < razao, "razao 2.5 esta acima do teto de CPU");
+    afirmar(razao_max > 1.785 && razao_max < 1.786, "razao maxima ~1.7857");
+
+    // Simula um lote de 256 paginas e compara com o intervalo de chegada.
+    mut total_ciclos = 0.0;
+    mut n = 0;
+    enquanto n < 256 {
+        total_ciclos = total_ciclos + ciclos_por_pagina(razao);
+        n = n + 1;
+    }
+    afirmar(total_ciclos == 10485760.0, "256 paginas = 10.48576M ciclos");
+    let tempo_lote = total_ciclos / freq;
+    let intervalo = 256.0 * pag / (demanda_mb_s * 1000000.0);
+    afirmar(tempo_lote > intervalo, "o lote termina depois da proxima chegada");
+
+    afirmar(bits_f64(capacidade) == 4648840715353194496, "capacidade 640.0 f64");
+    afirmar(bits_f64(ciclos) == 4675862313117417472, "40960 ciclos/pagina f64");
+    afirmar(bits_f64(taxa) == 4638144666238189568, "taxa 120.0 MB/s f64");
+
+    imprimir("BITS", bits_f64(capacidade), bits_f64(ciclos), bits_f64(taxa), bits_f64(deficit), bits_f64(razao_max), bits_f64(tempo_lote));
+    imprimir("ZRAM", 256, 640, 120, 140);
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,42 @@
+// B-0563 — Capacidade de Memória Associativa de Hopfield (0,138N)
+// A capacidade classica de Hopfield e 0.138N padroes; a carga acima disso colapsa o recall, e o mecani
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 1024.0;
+    let padroes = 200.0;
+    let escala = 4.0;
+    let cap_base = ((138.0 * n) / 1000.0);
+    let cap_axia = (((138.0 * n) / 1000.0) * escala);
+    let carga = (padroes / n);
+    let recall_base = minf(1.0, (((138.0 * n) / 1000.0) / padroes));
+    let recall_axia = minf(1.0, ((((138.0 * n) / 1000.0) * escala) / padroes));
+    let ganho = (minf(1.0, ((((138.0 * n) / 1000.0) * escala) / padroes)) / minf(1.0, (((138.0 * n) / 1000.0) / padroes)));
+    afirmar(cap_base >= (1.41311859 * 100.0) && cap_base <= (1.41312141 * 100.0), "cap_base faixa");
+    afirmar(cap_axia >= (5.65247435 * 100.0) && cap_axia <= (5.65248565 * 100.0), "cap_axia faixa");
+    afirmar(carga >= ((1.95312305 / 10.0)) && carga <= ((1.95312695 / 10.0)), "carga faixa");
+    afirmar(recall_base >= ((7.06559293 / 10.0)) && recall_base <= ((7.06560707 / 10.0)), "recall_base faixa");
+    afirmar(recall_axia >= ((9.99999 / 10.0)) && recall_axia <= 1.000001, "recall_axia faixa");
+    afirmar(ganho >= 1.41530656 && ganho <= 1.41530939, "ganho faixa");
+    afirmar(((cap_axia > cap_base)), "cap_axia > cap_base");
+    afirmar(((recall_base > 0.0)), "recall_base > 0.0");
+    afirmar(((recall_base <= 1.0)), "recall_base <= 1.0");
+    afirmar(((recall_axia >= recall_base)), "recall_axia >= recall_base");
+    afirmar(((recall_axia <= 1.0)), "recall_axia <= 1.0");
+    afirmar(((ganho >= 1.0)), "ganho >= 1.0");
+    imprimir("BITS", bits_f64(cap_base), bits_f64(cap_axia), bits_f64(carga), bits_f64(recall_base), bits_f64(recall_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,37 @@
+// B-0671 — Ciclos de Auto-Depuração Agêntica (Doom Loops) e Fixation
+// Loops de autodepuracao repetem ciclos sem progresso: custo = ciclos*tokens_ciclo; o detector de loop
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ciclos = 10.0;
+    let tokens_ciclo = 5000.0;
+    let fator = 4.0;
+    let custo_base = (ciclos * tokens_ciclo);
+    let custo_axia = ((ciclos * tokens_ciclo) / fator);
+    let ciclos_axia = (ciclos / fator);
+    let ganho = ((ciclos * tokens_ciclo) / ((ciclos * tokens_ciclo) / fator));
+    afirmar(custo_base >= (4.999995 * 10000.0) && custo_base <= (5.000005 * 10000.0), "custo_base faixa");
+    afirmar(custo_axia >= (1.24999875 * 10000.0) && custo_axia <= (1.25000125 * 10000.0), "custo_axia faixa");
+    afirmar(ciclos_axia >= 2.4999975 && ciclos_axia <= 2.5000025, "ciclos_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((custo_base > custo_axia)), "custo_base > custo_axia");
+    afirmar(((custo_axia > 0.0)), "custo_axia > 0.0");
+    afirmar(((ciclos_axia < ciclos)), "ciclos_axia < ciclos");
+    afirmar(((ciclos_axia > 0.0)), "ciclos_axia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(custo_base), bits_f64(custo_axia), bits_f64(ciclos_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

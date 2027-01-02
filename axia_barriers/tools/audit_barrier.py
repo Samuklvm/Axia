@@ -29,8 +29,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -87,16 +89,54 @@ def load_ledger():
     return json.loads(MASTER_PATH.read_text(encoding="utf-8"))
 
 
-def save_ledger(ledger):
-    counts = {"total": len(ledger["items"])}
-    for status in STATUS_VALUES:
-        counts[status] = 0
-    for item in ledger["items"]:
-        counts[item["status"]] = counts.get(item["status"], 0) + 1
-    ledger["counts"] = counts
-    ledger["generated_at"] = ledger.get("generated_at") or now_iso()
-    write_json(MASTER_PATH, ledger)
-    write_json(METRICS_PATH, compute_metrics(ledger))
+def _acquire_ledger_lock(timeout_s: float = 30.0):
+    lock_path = LEDGER_DIR / ".ledger.lock"
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode("ascii"))
+            os.close(fd)
+            return lock_path
+        except FileExistsError:
+            try:
+                if time.time() - lock_path.stat().st_mtime > 120.0:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.time() > deadline:
+                raise RuntimeError(f"ledger lock timeout: {lock_path}")
+            time.sleep(0.05)
+
+
+def save_ledger(ledger, updated_id=None):
+    lock_path = _acquire_ledger_lock()
+    try:
+        if updated_id:
+            fresh = load_ledger()
+            current = next((it for it in ledger["items"] if it["id"] == updated_id), None)
+            target = next((it for it in fresh["items"] if it["id"] == updated_id), None)
+            if current is not None and target is not None:
+                target.clear()
+                target.update(current)
+            ledger = fresh
+        counts = {"total": len(ledger["items"])}
+        for status in STATUS_VALUES:
+            counts[status] = 0
+        for item in ledger["items"]:
+            counts[item["status"]] = counts.get(item["status"], 0) + 1
+        ledger["counts"] = counts
+        ledger["generated_at"] = ledger.get("generated_at") or now_iso()
+        tmp = MASTER_PATH.with_suffix(".json.tmp")
+        write_json(tmp, ledger)
+        os.replace(tmp, MASTER_PATH)
+        write_json(METRICS_PATH, compute_metrics(ledger))
+    finally:
+        try:
+            lock_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def load_pending():
@@ -456,7 +496,7 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
         report["finished_at"] = now_iso()
         report["reasons"] = ["Type B benchmark deferred (idle window gate failed)"]
         item["pending_reason"] = "Type B benchmark deferred (idle window gate failed)"
-        save_ledger(ledger)
+        save_ledger(ledger, item["id"])
         append_attempt(barrier_dir, f"{now_iso()} {item['id']} AWAITING_IDLE_BENCHMARK")
         print("STATUS: AWAITING_IDLE_BENCHMARK")
         return 2
@@ -473,7 +513,7 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
         item["attempts"] = int(item.get("attempts", 0)) + 1
         item["last_failure_at"] = report["finished_at"]
         item["last_failure_reasons"] = reasons[:8]
-        save_ledger(ledger)
+        save_ledger(ledger, item["id"])
         append_attempt(barrier_dir, f"{now_iso()} {item['id']} FAIL " + " | ".join(reasons[:8]))
         for reason in reasons[:12]:
             print("FAIL:", reason)
@@ -516,7 +556,7 @@ def audit(barrier_id: str, no_exec: bool = False, verbose: bool = False):
     item.pop("last_failure_reasons", None)
     item.pop("pending_reason", None)
     remove_pending(item["id"])
-    save_ledger(ledger)
+    save_ledger(ledger, item["id"])
     append_attempt(
         barrier_dir,
         f"{now_iso()} {item['id']} {verdict_class} proof_report_sha256={report_sha}",

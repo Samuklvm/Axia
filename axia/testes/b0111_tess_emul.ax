@@ -1,0 +1,74 @@
+// B-0111 (Emulacao Custosa de Geometry/Tessellation Shaders sem hardware dedicado):
+// Patch quad com fator de tessellacao T=16: V=(T+1)^2=289 vertices, Tri=2*T^2=512 triangulos.
+// Hardware dedicado (baseline): H = V*8 + Tri*2 = 3336 ciclos.
+// Emulacao em software sem unidade dedicada: custo por triangulo
+// c_t(4) + c_g(12) + 3*G*c_e(6), G=4 -> 88; E = 289*8 + 512*88 = 47368 ciclos.
+// Mecanismo Axia: template de topologia em cache (c_l=1) + lote GS direto (c_g=4, c_e=2)
+// -> 1 + 4 + 3*4*2 = 29 por triangulo; M = 2312 + 512*29 = 17160 ciclos.
+// A topologia real e gerada por loops (indices 0..288, 512 triangulos).
+
+fn custo_emulacao(v: Inteiro, tri: Inteiro, cv: f64, ct: f64, cg: f64, ce: f64, g: Inteiro) -> f64 {
+    retorne f64(v) * cv + f64(tri) * (ct + cg + 3.0 * f64(g) * ce);
+}
+
+fn custo_mecanismo(v: Inteiro, tri: Inteiro, cv: f64, cl: f64, cg: f64, ce: f64, g: Inteiro) -> f64 {
+    retorne f64(v) * cv + f64(tri) * (cl + cg + 3.0 * f64(g) * ce);
+}
+
+fn principais() -> Unit {
+    let t = 16;
+    let g = 4;
+
+    // Geracao real da topologia do patch: grade (T+1)x(T+1).
+    mut vertices = 0;
+    mut soma_indices = 0;
+    para i em intervalo(0, t + 1) {
+        para j em intervalo(0, t + 1) {
+            let idx = i * (t + 1) + j;
+            soma_indices = soma_indices + idx;
+            vertices = vertices + 1;
+        }
+    }
+    afirmar(vertices == 289, "V=(16+1)^2=289");
+    afirmar(soma_indices == 41616, "soma dos indices 0..288 = 288*289/2");
+
+    // Cada celula da grade gera 2 triangulos.
+    mut triangulos = 0;
+    para i em intervalo(0, t) {
+        para j em intervalo(0, t) {
+            triangulos = triangulos + 2;
+        }
+    }
+    afirmar(triangulos == 512, "2*T^2 = 512 triangulos");
+    afirmar(vertices == (t + 1) * (t + 1), "formula V");
+    afirmar(triangulos == 2 * t * t, "formula Tri");
+
+    let cv = 8.0;
+    let ct = 4.0;
+    let cg = 12.0;
+    let ce = 6.0;
+    let cr = 2.0;
+
+    let h = f64(vertices) * cv + f64(triangulos) * cr;
+    let e = custo_emulacao(vertices, triangulos, cv, ct, cg, ce, g);
+    let m = custo_mecanismo(vertices, triangulos, cv, 1.0, 4.0, 2.0, g);
+
+    afirmar(h == 3336.0, "baseline hardware = 3336 ciclos");
+    afirmar(e == 47368.0, "emulacao = 47368 ciclos");
+    afirmar(m == 17160.0, "mecanismo = 17160 ciclos");
+    afirmar(e > h, "emulacao custa mais que hardware dedicado");
+    afirmar(m > h, "mecanismo ainda paga custo de emulacao");
+    afirmar(m < e, "mecanismo reduz custo da emulacao");
+    afirmar(3 * g * ce == 72.0, "GS emite 3*G vertices por triangulo");
+
+    let ratio_eh = e / h;
+    let ratio_mh = m / h;
+    let gain_em = e / m;
+    afirmar(gain_em > 2.0 && gain_em < 3.0, "ganho do mecanismo entre 2x e 3x");
+    afirmar(ratio_eh > 14.0 && ratio_eh < 15.0, "emulacao ~14.2x hardware");
+    afirmar(ratio_mh > 5.0 && ratio_mh < 6.0, "mecanismo ~5.14x hardware");
+
+    imprimir("BITS", bits_f64(f64(vertices)), bits_f64(f64(triangulos)), bits_f64(h), bits_f64(e), bits_f64(m), bits_f64(ratio_eh), bits_f64(ratio_mh), bits_f64(gain_em));
+    imprimir("TESS", vertices, triangulos, soma_indices, t, g);
+    imprimir("AXIA-OK");
+}

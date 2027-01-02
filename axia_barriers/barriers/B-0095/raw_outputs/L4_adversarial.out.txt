@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1300, "kind": "fuzz_dict_cache", "label": "1300 cenarios aleatorios: identidade de custo, limiar de pinning e razao de bytes", "passed": true, "seed": 20270095}, {"cases": 200, "kind": "threshold_sweep", "label": "N=1..200: pin vence sse N>=43 (42: 170>=168; 43: 171<172)", "passed": true}, {"cases": 31, "kind": "capacity_sweep", "label": "C=1..31: taxa de acerto cresce e falhas caem; C=8 exato 0,25/30.000", "passed": true}], "suite": "B-0095:L4_adversarial"}
+L4_PASS

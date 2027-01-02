@@ -1,0 +1,45 @@
+// B-0065 mecanismo: midpoint implicito segura o oscilador com 1 sub-step.
+// w=200, h=1/60, 12 quadros: Euler semi-implicito explode (~9^24 em energia);
+// midpoint implicito mantem a energia em 20.000 (erro relativo < 1e-14).
+
+fn energia(x: f64, v: f64, w2: f64) -> f64 {
+    retorne 0.5 * v * v + 0.5 * w2 * x * x;
+}
+
+fn principais() -> Unit {
+    let omega = 200.0;
+    let w2 = omega * omega;
+    let h = 1.0 / 60.0;
+    let e0 = energia(1.0, 0.0, w2);
+    // Euler semi-implicito, 1 sub-step por quadro.
+    mut xe = 1.0;
+    mut ve = 0.0;
+    mut f = 0;
+    enquanto f < 12 {
+        ve = ve - h * w2 * xe;
+        xe = xe + h * ve;
+        f = f + 1;
+    }
+    let ee = energia(xe, ve, w2);
+    afirmar(ee > 100000000.0 * 1000000000.0 * 100000000.0, "baseline explode");
+    // Midpoint implicito, 1 sub-step por quadro.
+    mut xm = 1.0;
+    mut vm = 0.0;
+    let half_h = 0.5 * h;
+    let denom = 1.0 + h * h * w2 * 0.25;
+    f = 0;
+    enquanto f < 12 {
+        let xc = (xm + half_h * vm) / denom;
+        let vc = (vm - half_h * w2 * xm) / denom;
+        xm = 2.0 * xc - xm;
+        vm = 2.0 * vc - vm;
+        f = f + 1;
+    }
+    let em = energia(xm, vm, w2);
+    mut desvio = em - e0;
+    se desvio < 0.0 { desvio = 0.0 - desvio; }
+    afirmar(desvio / e0 < 0.000000000001, "midpoint estavel e conservativo");
+    afirmar(bits_f64(em) == 4671226772094713854, "energia midpoint final");
+    imprimir("MECANISMO", bits_f64(ee), bits_f64(em), bits_f64(e0));
+    imprimir("B0065-MECANISMO-OK");
+}

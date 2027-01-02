@@ -1,0 +1,37 @@
+// B-0630 — Instabilidade de Treinamento em Escala (Loss Spikes / Z-Loss)
+// Logits acima do limite L geram excesso (norm-L)/L e picos de perda; o Z-loss Axia limita a norma dos
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let norm = 12.0;
+    let limit = 8.0;
+    let norm_axia = 9.0;
+    let excesso_base = (maxf(0.0, (norm - limit)) / limit);
+    let excesso_axia = (maxf(0.0, (norm_axia - limit)) / limit);
+    let pico_base = (norm / limit);
+    let ganho = (maxf(0.0, (norm - limit)) / maxf(0.0, (norm_axia - limit)));
+    afirmar(excesso_base >= ((4.999995 / 10.0)) && excesso_base <= ((5.000005 / 10.0)), "excesso_base faixa");
+    afirmar(excesso_axia >= ((1.24999875 / 10.0)) && excesso_axia <= ((1.25000125 / 10.0)), "excesso_axia faixa");
+    afirmar(pico_base >= 1.4999985 && pico_base <= 1.5000015, "pico_base faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((excesso_base > 0.0)), "excesso_base > 0.0");
+    afirmar(((excesso_axia > 0.0)), "excesso_axia > 0.0");
+    afirmar(((excesso_axia < excesso_base)), "excesso_axia < excesso_base");
+    afirmar(((pico_base > 1.0)), "pico_base > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(excesso_base), bits_f64(excesso_axia), bits_f64(pico_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

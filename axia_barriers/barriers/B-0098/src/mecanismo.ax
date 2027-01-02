@@ -1,0 +1,31 @@
+// B-0098 mecanismo: arena por thread elimina a serializacao global. Com T=8
+// threads e A=1000 alocacoes por thread, o lock global executa 8000 secoes
+// criticas de 100 ns (800.000 ns); com arenas cada thread executa 1000
+// alocacoes de 2 ns em paralelo (parede = 2000 ns), ganho de 400x no alocador.
+
+fn principais() -> Unit {
+    let t = 8;
+    let a = 1000;
+    let ciclo_lock_ns = 100;
+    let ciclo_arena_ns = 2;
+
+    mut secoes_globais = 0;
+    para th em intervalo(0, t) {
+        mut k = 0;
+        enquanto k < a {
+            secoes_globais = secoes_globais + 1;
+            k = k + 1;
+        }
+    }
+    afirmar(secoes_globais == 8000, "8000 secoes criticas globais");
+
+    let ciclos_global_ns = f64(secoes_globais) * f64(ciclo_lock_ns);
+    let ciclos_arena_ns = f64(a) * f64(ciclo_arena_ns);
+    let ganho_alocador = ciclos_global_ns / ciclos_arena_ns;
+    afirmar(ciclos_global_ns == 800000.0, "800 us de lock global");
+    afirmar(ciclos_arena_ns == 2000.0, "2 us na arena por thread");
+    afirmar(ganho_alocador == 400.0, "ganho 400x no alocador");
+
+    imprimir("MECANISMO", secoes_globais, ciclo_lock_ns, ciclo_arena_ns, bits_f64(ciclos_global_ns), bits_f64(ciclos_arena_ns), bits_f64(ganho_alocador));
+    imprimir("B0098-MECANISMO-OK");
+}

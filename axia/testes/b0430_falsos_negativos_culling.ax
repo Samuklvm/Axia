@@ -1,0 +1,41 @@
+// B-0430 — Falsos Negativos em Culling Hi-Z
+// Falsos Negativos em Culling Hi-Z: a perda base e 0.26 (fracao, falsos negativos Hi-Z); o mecanismo A
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let perda = 0.26;
+    let fator = 3.0;
+    let perda_base = perda;
+    let perda_axia = (perda / fator);
+    let retencao_base = (1.0 - perda);
+    let retencao_axia = (1.0 - (perda / fator));
+    let ganho = (perda_base / perda_axia);
+    afirmar(perda_base >= ((2.5999974 / 10.0)) && perda_base <= ((2.6000026 / 10.0)), "perda_base faixa");
+    afirmar(perda_axia >= ((8.666658 / 100.0)) && perda_axia <= ((8.66667533 / 100.0)), "perda_axia faixa");
+    afirmar(retencao_base >= ((7.3999926 / 10.0)) && retencao_base <= ((7.4000074 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((9.1333242 / 10.0)) && retencao_axia <= ((9.13334247 / 10.0)), "retencao_axia faixa");
+    afirmar(ganho >= 2.999997 && ganho <= 3.000003, "ganho faixa");
+    afirmar(((perda_base > 0.0)), "perda_base > 0.0");
+    afirmar(((perda_axia > 0.0)), "perda_axia > 0.0");
+    afirmar(((perda_axia < perda_base)), "perda_axia < perda_base");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia < 1.0)), "retencao_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(perda_base), bits_f64(perda_axia), bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

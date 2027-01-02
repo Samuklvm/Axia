@@ -1,0 +1,49 @@
+// B-0030 — Penhasco de Latência de Swap em Disco (Major Page Fault Storm / Swap Thrashing)
+// Quando o working set W excede a RAM R, cada acesso fora da RAM gera major page fault e vai ao disco:
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let work_gb = 32.0;
+    let ram_gb = 16.0;
+    let access_ops = 100000.0;
+    let disk_iops = 200.0;
+    let ratio_axia = 2.0;
+    let residente = minf(1.0, (ram_gb / work_gb));
+    let faults_s = (access_ops * (1.0 - minf(1.0, (ram_gb / work_gb))));
+    let stall = (1.0 + ((access_ops * (1.0 - minf(1.0, (ram_gb / work_gb)))) / disk_iops));
+    let efetivo_ops = (access_ops / (1.0 + ((access_ops * (1.0 - minf(1.0, (ram_gb / work_gb)))) / disk_iops)));
+    let residente_axia = minf(1.0, ((ram_gb * ratio_axia) / work_gb));
+    let efetivo_axia_ops = (access_ops / (1.0 + ((access_ops * (1.0 - minf(1.0, ((ram_gb * ratio_axia) / work_gb)))) / disk_iops)));
+    let ganho_axia = ((access_ops / (1.0 + ((access_ops * (1.0 - minf(1.0, ((ram_gb * ratio_axia) / work_gb)))) / disk_iops))) / (access_ops / (1.0 + ((access_ops * (1.0 - minf(1.0, (ram_gb / work_gb)))) / disk_iops))));
+    afirmar(residente >= ((4.999995 / 10.0)) && residente <= ((5.000005 / 10.0)), "residente faixa");
+    afirmar(faults_s >= (4.999995 * 10000.0) && faults_s <= (5.000005 * 10000.0), "faults_s faixa");
+    afirmar(stall >= (2.50999749 * 100.0) && stall <= (2.51000251 * 100.0), "stall faixa");
+    afirmar(efetivo_ops >= (3.98405976 * 100.0) && efetivo_ops <= (3.98406773 * 100.0), "efetivo_ops faixa");
+    afirmar(residente_axia >= ((9.99999 / 10.0)) && residente_axia <= 1.000001, "residente_axia faixa");
+    afirmar(efetivo_axia_ops >= (9.99999 * 10000.0) && efetivo_axia_ops <= (1.000001 * 100000.0), "efetivo_axia_ops faixa");
+    afirmar(ganho_axia >= (2.50999749 * 100.0) && ganho_axia <= (2.51000251 * 100.0), "ganho_axia faixa");
+    afirmar(((residente > 0.0)), "residente > 0.0");
+    afirmar(((residente < 1.0)), "residente < 1.0");
+    afirmar(((faults_s > 0.0)), "faults_s > 0.0");
+    afirmar(((stall > 1.0)), "stall > 1.0");
+    afirmar(((efetivo_ops > 0.0)), "efetivo_ops > 0.0");
+    afirmar(((efetivo_ops < 1000.0)), "efetivo_ops < 1000.0");
+    afirmar(((residente_axia == 1.0)), "residente_axia == 1.0");
+    afirmar(((efetivo_axia_ops == access_ops)), "efetivo_axia_ops == access_ops");
+    afirmar(((ganho_axia > 100.0)), "ganho_axia > 100.0");
+    imprimir("BITS", bits_f64(residente), bits_f64(faults_s), bits_f64(stall), bits_f64(efetivo_ops), bits_f64(residente_axia), bits_f64(efetivo_axia_ops), bits_f64(ganho_axia));
+    imprimir("AXIA-OK");
+}

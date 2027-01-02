@@ -1,0 +1,41 @@
+// B-0751 — Barreira de Deconvolução de Movimento (Motion Blur Zeros)
+// Desfoque de movimento de comprimento L amplifica o ruido por L; o codigo de exposicao Axia reduz o c
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let comprimento = 32.0;
+    let ruido = 0.01;
+    let fator = 4.0;
+    let amplificacao_base = comprimento;
+    let amplificacao_axia = (comprimento / fator);
+    let ruido_amplificado_base = (ruido * comprimento);
+    let ruido_amplificado_axia = ((ruido * comprimento) / fator);
+    let ganho = (ruido_amplificado_base / ruido_amplificado_axia);
+    afirmar(amplificacao_base >= (3.1999968 * 10.0) && amplificacao_base <= (3.2000032 * 10.0), "amplificacao_base faixa");
+    afirmar(amplificacao_axia >= 7.999992 && amplificacao_axia <= 8.000008, "amplificacao_axia faixa");
+    afirmar(ruido_amplificado_base >= ((3.1999968 / 10.0)) && ruido_amplificado_base <= ((3.2000032 / 10.0)), "ruido_amplificado_base faixa");
+    afirmar(ruido_amplificado_axia >= ((7.999992 / 100.0)) && ruido_amplificado_axia <= ((8.000008 / 100.0)), "ruido_amplificado_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((amplificacao_base > 0.0)), "amplificacao_base > 0.0");
+    afirmar(((amplificacao_axia > 0.0)), "amplificacao_axia > 0.0");
+    afirmar(((amplificacao_axia < amplificacao_base)), "amplificacao_axia < amplificacao_base");
+    afirmar(((ruido_amplificado_base > 0.0)), "ruido_amplificado_base > 0.0");
+    afirmar(((ruido_amplificado_axia > 0.0)), "ruido_amplificado_axia > 0.0");
+    afirmar(((ruido_amplificado_axia < ruido_amplificado_base)), "ruido_amplificado_axia < ruido_amplificado_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(amplificacao_base), bits_f64(amplificacao_axia), bits_f64(ruido_amplificado_base), bits_f64(ruido_amplificado_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

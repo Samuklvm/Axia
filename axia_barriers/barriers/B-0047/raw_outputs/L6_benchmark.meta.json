@@ -1,0 +1,40 @@
+{
+ "label": "B-0047:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 10.4435,
+ "started_at": "2027-01-02T03:32:58.659771+00:00",
+ "finished_at": "2027-01-02T03:33:09.102999+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 79020032,
+ "min_system_available_bytes": 5622747136,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 262144 -> 32242 testes de AABB (8.13x), 732 hits identicos, soma Kahan 819.5283\", \"passed\": true, \"table\": {\"axia\": {\"aabb_tests\": 32242, \"axia_f64_bits\": {\"media_t\": 4607720933098283987, \"soma_t\": 4650419863072040631, \"speedup\": 4620766689966850591}, \"axia_f64_rel_errors\": {\"media_t\": \"5.5053635e-17\", \"soma_mec\": \"1.4504499e-17\", \"soma_t\": \"3.7066631e-17\", \"speedup\": \"6.2978594e-17\", \"speedup_mec\": \"7.2858386e-17\"}, \"binary_sha256_mec\": \"15fcbf6ee0cba2008a8615d8b93d8cb77fc6112f3e8f790248fe3385bd1ffb9e\", \"binary_sha256_test\": \"ae17c07340e1d32206a4cc522d55d6f6b5d1405e8a2213e5f24a35af82943cdb\", \"bvh_nodes\": 63, \"hits\": 732, \"mechanism_hits\": 138, \"mechanism_tests\": \"16384 -> 4006\", \"media_t\": \"1.119574194605083\", \"root_index\": 62, \"same_image_bits\": true, \"soma_t_kahan\": \"819.5283104509207\", \"speedup\": \"8.130512995471745x\", \"valid\": true}, \"baseline\": {\"aabb_tests\": 262144, \"hits\": 732, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"Ray tracing software deterministico: 256 caixas AABB, 1024 raios 32x32; forca bruta vs BVH 32 folhas/63 nos com poda\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0047:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "acafd0eed346df18fe1ca3cd4aa3c57ab846cb1ec7c5ed3b55eb0ffb50a1e660",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

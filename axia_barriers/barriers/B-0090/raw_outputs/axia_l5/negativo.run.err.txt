@@ -1,0 +1,1 @@
+Axia: chunk de 10ms alegadamente estoura quadro

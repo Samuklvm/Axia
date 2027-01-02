@@ -31,7 +31,7 @@ def axia_binary() -> Path:
 
 
 def b2f(bits: int) -> float:
-    return struct.unpack("<d", struct.pack("<Q", bits))[0]
+    return struct.unpack("<d", struct.pack("<Q", bits & ((1 << 64) - 1)))[0]
 
 
 def main():

@@ -1,0 +1,50 @@
+// B-0106 mecanismo: passe unico com paleta de ossos em array uniforme.
+// Substitui o split p(K)=ceil(K/4) por FLOP(K)=V*(24+36K), linear em K.
+
+fn flop_split(v: Inteiro, k: Inteiro) -> Inteiro {
+    retorne v * ((k + 3) / 4) * 168;
+}
+
+fn flop_single(v: Inteiro, k: Inteiro) -> Inteiro {
+    retorne v * (24 + 36 * k);
+}
+
+fn principais() -> Unit {
+    let v = 60000;
+    let budget = 20000000;
+    let s = 1200000000.0;
+
+    // Maior K suportado a 60 fps em cada estrategia.
+    mut kmax_split = 0;
+    mut kmax_single = 0;
+    mut k = 1;
+    enquanto k <= 32 {
+        se flop_split(v, k) <= budget { kmax_split = k; }
+        se flop_single(v, k) <= budget { kmax_single = k; }
+        k = k + 1;
+    }
+    afirmar(kmax_split == 4, "split: K_max = 4");
+    afirmar(kmax_single == 8, "passe unico: K_max = 8");
+
+    // Caso K=8: split x passe unico.
+    let fs = flop_split(v, 8);
+    let fu = flop_single(v, 8);
+    afirmar(fs == 20160000, "split K=8 = 20.160.000 FLOP");
+    afirmar(fu == 18720000, "single K=8 = 18.720.000 FLOP");
+    afirmar(fs > budget && fu < budget, "single cabe no orcamento e split nao");
+    let fps_s = s / f64(fs);
+    let fps_u = s / f64(fu);
+    let ganho = f64(fs) / f64(fu);
+    afirmar(fps_s > 59.5 && fps_s < 59.6, "split ~59,52 fps");
+    afirmar(fps_u > 64.1 && fps_u < 64.2, "single ~64,10 fps");
+    afirmar(ganho > 1.0769 && ganho < 1.0770, "ganho 14/13 ~1,0769x");
+    afirmar(f64(fs) == 14.0 * 1440000.0 && f64(fu) == 13.0 * 1440000.0, "razao 14/13 exata em FLOP");
+
+    // Custo acima de 4 ossos: single = 312/168 = 13/7.
+    let r = f64(fu) / f64(v * 168);
+    afirmar(r > 1.8571 && r < 1.8572, "razao 13/7 sobre baseline");
+    afirmar(f64(v * 168) == 10080000.0, "baseline 10.080.000 FLOP");
+
+    imprimir("MECANISMO", bits_f64(fps_s), bits_f64(fps_u), bits_f64(ganho), bits_f64(r), kmax_split, kmax_single);
+    imprimir("B0106-MECANISMO-OK");
+}

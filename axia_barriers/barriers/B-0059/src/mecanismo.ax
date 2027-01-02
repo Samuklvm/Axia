@@ -1,0 +1,38 @@
+// B-0059 mecanismo: ordenacao frente-para-tras + rejeicao antecipada.
+// Cada camada cobre fracao alpha=0.5 do que resta; fragmentos alem do
+// limiar de transmissividade 1/1024 deixam de ser sombreados.
+
+fn principais() -> Unit {
+    let px = 2073600.0;
+    let t_op = 0.004;
+    let r_frag = 1200000000.0;
+    let a = 0.5;
+    let camadas = 8;
+    let limiar = 1.0 / 1024.0;
+
+    mut trans = 1.0;
+    mut shaded = 0.0;
+    mut sombreadas = 0;
+    mut i = 0;
+    enquanto i < camadas {
+        se trans >= limiar {
+            shaded = shaded + trans;
+            trans = trans * (1.0 - a);
+            sombreadas = sombreadas + 1;
+        }
+        i = i + 1;
+    }
+    let t_base = t_op + px * f64(camadas) / r_frag;
+    let t_eff = t_op + px * shaded / r_frag;
+    let reducao = f64(camadas) / shaded;
+    let budget = 1.0 / 60.0;
+
+    afirmar(sombreadas == 8, "alpha 0.5 ainda precisa das 8 camadas");
+    afirmar(shaded == 1.9921875, "soma das transmissividades");
+    afirmar(trans == 1.0 / 256.0, "transmissividade final");
+    afirmar(t_base > budget, "baseline estoura 60 Hz");
+    afirmar(t_eff < budget, "early-Z cabe no quadro");
+    afirmar(t_eff > 0.0074 && t_eff < 0.0075, "t_eff ~ 7.4425 ms");
+    imprimir("MECANISMO", bits_f64(t_base), bits_f64(t_eff), bits_f64(reducao), bits_f64(shaded), sombreadas);
+    imprimir("B0059-MECANISMO-OK");
+}

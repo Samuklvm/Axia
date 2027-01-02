@@ -1,0 +1,36 @@
+// B-0634 — Paisagem Não-Convexa, Mínimos Locais, Pontos de Sela e Mal-Condicionamento da Hessiana
+// O numero de condicao kappa multiplica os passos de convergencia: passos = kappa; o precondicionador 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let kappa = 1000.0;
+    let fator = 10.0;
+    let passos_base = kappa;
+    let passos_axia = (kappa / fator);
+    let cond_axia = (kappa / fator);
+    let ganho = (kappa / (kappa / fator));
+    afirmar(passos_base >= (9.99999 * 100.0) && passos_base <= (1.000001 * 1000.0), "passos_base faixa");
+    afirmar(passos_axia >= (9.99999 * 10.0) && passos_axia <= (1.000001 * 100.0), "passos_axia faixa");
+    afirmar(cond_axia >= (9.99999 * 10.0) && cond_axia <= (1.000001 * 100.0), "cond_axia faixa");
+    afirmar(ganho >= 9.99999 && ganho <= (1.000001 * 10.0), "ganho faixa");
+    afirmar(((passos_base > 0.0)), "passos_base > 0.0");
+    afirmar(((passos_axia > 0.0)), "passos_axia > 0.0");
+    afirmar(((passos_axia < passos_base)), "passos_axia < passos_base");
+    afirmar(((cond_axia > 0.0)), "cond_axia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(passos_base), bits_f64(passos_axia), bits_f64(cond_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

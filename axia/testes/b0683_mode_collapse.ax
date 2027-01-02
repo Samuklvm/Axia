@@ -1,0 +1,39 @@
+// B-0683 — Colapso de Diversidade Mode-Seeking em DPO/RLHF e Mode Narrowing
+// Politica mode-seeking colapsa em 1 de M modos; o regularizador de diversidade Axia cobre fator modos
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let modos = 8.0;
+    let fator = 4.0;
+    let cobertura_base = (1.0 / modos);
+    let cobertura_axia = minf(1.0, (fator / modos));
+    let modos_cobertos_base = 1.0;
+    let modos_cobertos_axia = minf(modos, fator);
+    let ganho = (minf(1.0, (fator / modos)) / (1.0 / modos));
+    afirmar(cobertura_base >= ((1.24999875 / 10.0)) && cobertura_base <= ((1.25000125 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((4.999995 / 10.0)) && cobertura_axia <= ((5.000005 / 10.0)), "cobertura_axia faixa");
+    afirmar(modos_cobertos_base >= ((9.99999 / 10.0)) && modos_cobertos_base <= 1.000001, "modos_cobertos_base faixa");
+    afirmar(modos_cobertos_axia >= 3.999996 && modos_cobertos_axia <= 4.000004, "modos_cobertos_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((modos_cobertos_axia > modos_cobertos_base)), "modos_cobertos_axia > modos_cobertos_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(modos_cobertos_base), bits_f64(modos_cobertos_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

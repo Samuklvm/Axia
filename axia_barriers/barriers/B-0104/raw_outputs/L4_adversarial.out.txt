@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1411, "kind": "fuzz_texture_bleed", "label": "1411 casos adversariais (seed 20270508): formula 2D, contagem exata, gutter minimo G=1, overhead de memoria", "passed": true, "seed": 20270508}], "suite": "B-0104:L4_adversarial"}
+L4_PASS

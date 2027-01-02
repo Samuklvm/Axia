@@ -1,0 +1,31 @@
+// B-0102 mecanismo: reversed-Z float32. Para z em {1,10,100,500,900} com
+// n=0,1 e f=1000, calcula d(z) e d_rev(z)=1-d(z); verifica que d_rev decresce
+// com a distancia (maior precisao nos objetos distantes) e que d_rev + d = 1.
+
+fn principais() -> Unit {
+    let n = 0.1;
+    let f = 1000.0;
+    let den = (f - n);
+    let zs = [1.0, 10.0, 100.0, 500.0, 900.0];
+
+    mut soma = 0.0;
+    mut anterior = 2.0;
+    mut k = 0;
+    enquanto k < 5 {
+        let z = lista_obter(zs, k);
+        let d = f * (z - n) / (den * z);
+        let drev = n * (f - z) / (den * z);
+        afirmar(drev > 0.0 && drev < 1.0, "d_rev em (0,1)");
+        afirmar(drev + d > 0.999999999 && drev + d < 1.000000001, "d_rev + d = 1");
+        afirmar(drev < anterior, "d_rev estritamente decrescente com z");
+        anterior = drev;
+        soma = soma + drev;
+        k = k + 1;
+    }
+    let drev500 = n * (f - 500.0) / (den * 500.0);
+    afirmar(drev500 > 0.0001 && drev500 < 0.0001001, "d_rev(500) ~ 1e-4 em float32 rico");
+    afirmar(anterior < 0.0000112 && anterior > 0.0000111, "d_rev(900) ~ 1,111e-5");
+
+    imprimir("MECANISMO", 5, bits_f64(drev500), bits_f64(anterior), bits_f64(soma));
+    imprimir("B0102-MECANISMO-OK");
+}

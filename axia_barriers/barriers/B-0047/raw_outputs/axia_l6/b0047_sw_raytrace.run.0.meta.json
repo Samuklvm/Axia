@@ -1,0 +1,37 @@
+{
+ "label": "B-0047:L6:run:b0047_sw_raytrace:0",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0047_l6_w6jlrj6n\\b0047_sw_raytrace.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.3551,
+ "started_at": "2027-01-02T03:32:59.477741+00:00",
+ "finished_at": "2027-01-02T03:32:59.832844+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\axia_l6\\b0047_sw_raytrace.run.0.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0047\\raw_outputs\\axia_l6\\b0047_sw_raytrace.run.0.err.txt",
+ "max_child_rss_bytes": 2281472,
+ "min_system_available_bytes": 5693730816,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4620766689966850591 4650419863072040631 4607720933098283987\nRAYS 1024 256 262144 32242 732\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "602426b14e58384aa3e12d39021ddcaf89cee0fc07fee401a27f5737f1c87e25",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,48 @@
+// B-0095 mecanismo: agrupar por dicionario + fixar os K=32 dicionarios.
+// Linha de base uniforme: 40.000 requisicoes, 1 acerto a cada 4 (25% = C/K),
+// 30.000 falhas de 200 us + 40.000 blocos de 50 us = 8.000.000 us.
+// Fixado: 32 cargas de 200 us + 40.000 blocos de 50 us = 2.006.400 us.
+
+fn principais() -> Unit {
+    let n = 40000;
+    let k = 32;
+    let dict_bytes = 114688;
+
+    mut base_us = 0;
+    mut misses = 0;
+    para i em intervalo(0, n) {
+        base_us = base_us + 50;
+        se i % 4 != 0 {
+            base_us = base_us + 200;
+            misses = misses + 1;
+        }
+    }
+    afirmar(misses == 30000, "30.000 falhas de cache");
+    afirmar(base_us == 8000000, "8.000.000 us na linha de base");
+
+    mut pin_us = 0;
+    mut cargas = 0;
+    para d em intervalo(0, k) {
+        pin_us = pin_us + 200;
+        cargas = cargas + 1;
+        para b em intervalo(0, 1250) {
+            pin_us = pin_us + 50;
+        }
+    }
+    afirmar(cargas == 32, "32 cargas");
+    afirmar(pin_us == 2006400, "2.006.400 us fixados");
+
+    let base_ms = f64(base_us) / 1000.0;
+    let pin_ms = f64(pin_us) / 1000.0;
+    let speedup = base_ms / pin_ms;
+    let load_base = f64(misses) * f64(dict_bytes);
+    let load_pin = f64(cargas) * f64(dict_bytes);
+    afirmar(load_base == 3440640000.0, "3,44 GB de dicionarios");
+    afirmar(load_pin == 3670016.0, "3,5 MiB fixados");
+    let load_ratio = load_base / load_pin;
+    afirmar(load_ratio == 937.5, "937,5x menos bytes");
+    afirmar(speedup > 3.987 && speedup < 3.988, "ganho ~3,987x");
+
+    imprimir("MECANISMO", bits_f64(base_ms), bits_f64(pin_ms), bits_f64(speedup), bits_f64(load_base), bits_f64(load_pin), bits_f64(load_ratio), misses, cargas);
+    imprimir("B0095-MECANISMO-OK");
+}

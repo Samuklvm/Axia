@@ -1,0 +1,40 @@
+{
+ "label": "B-0044:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0044\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0044",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.5705,
+ "started_at": "2027-01-02T03:27:28.422441+00:00",
+ "finished_at": "2027-01-02T03:27:29.992944+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0044\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0044\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74018816,
+ "min_system_available_bytes": 5776973824,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: ops 65536 -> 33376 (2048/1043), dequant 32768 -> 64 (512x), soma 32.75 identica\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"reducao_dequant\": 4647714815446351872, \"row0\": 4624352392379367424, \"soma_fus\": 4629805970053136384, \"speedup\": 4611521937137033082}, \"axia_f64_rel_errors\": {\"reducao_dequant\": \"0.0\", \"row0\": \"0.0\", \"soma_fus\": \"0.0\", \"speedup\": \"5.3993268e-17\"}, \"binary_sha256_mec\": \"97a7c870293a6128f3789edbc08cf3a7e8762a88f120673f13785b973e4269a4\", \"binary_sha256_test\": \"390bf837e171612d154834919cfcb639b0c2a3941fa74b7c28451ea4b2c53241\", \"dequant_ops\": 64, \"dequant_reduction\": \"512x\", \"ops\": 33376, \"row0\": \"14.5\", \"speedup\": \"2048/1043 (~1.9636x)\", \"total\": \"32.75\", \"valid\": true}, \"baseline\": {\"dequant_ops\": 32768, \"ops\": 65536, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"GEMV 32x512 com w=s*q+z (s=1/4,z=-1): baseline materializa w; mecanismo funde via sum(q*x) e Sx\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0044:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "9e68c615b8c7f7075495073067aabd75e6efc911798d4017526a4c256332d19e",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

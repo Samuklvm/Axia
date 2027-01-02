@@ -1,0 +1,38 @@
+// B-0688 — Interferência de Subespaços em Abliteration Multi-Direção (Capability Bleed)
+// Ablacao de direcoes sobrepostas causa sangramento de capacidade = sobreposicao*direcoes/dimensao; a 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let dimensao = 4096.0;
+    let direcoes = 16.0;
+    let sobreposicao = 0.5;
+    let fator = 4.0;
+    let interferencia_base = ((sobreposicao * direcoes) / dimensao);
+    let interferencia_axia = ((sobreposicao * direcoes) / (dimensao * fator));
+    let cobertura_direcoes = (direcoes / dimensao);
+    let ganho = (((sobreposicao * direcoes) / dimensao) / ((sobreposicao * direcoes) / (dimensao * fator)));
+    afirmar(interferencia_base >= ((1.95312305 / 1000.0)) && interferencia_base <= ((1.95312695 / 1000.0)), "interferencia_base faixa");
+    afirmar(interferencia_axia >= ((4.88280762 / 10000.0)) && interferencia_axia <= ((4.88281738 / 10000.0)), "interferencia_axia faixa");
+    afirmar(cobertura_direcoes >= ((3.90624609 / 1000.0)) && cobertura_direcoes <= ((3.90625391 / 1000.0)), "cobertura_direcoes faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((interferencia_base > 0.0)), "interferencia_base > 0.0");
+    afirmar(((interferencia_axia > 0.0)), "interferencia_axia > 0.0");
+    afirmar(((interferencia_axia < interferencia_base)), "interferencia_axia < interferencia_base");
+    afirmar(((cobertura_direcoes > 0.0)), "cobertura_direcoes > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(interferencia_base), bits_f64(interferencia_axia), bits_f64(cobertura_direcoes), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

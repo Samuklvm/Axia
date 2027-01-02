@@ -1,0 +1,40 @@
+{
+ "label": "B-0033:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.2478,
+ "started_at": "2027-01-02T03:11:08.780622+00:00",
+ "finished_at": "2027-01-02T03:11:10.028404+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0033\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77492224,
+ "min_system_available_bytes": 5802684416,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: acertos 0 -> 12, taxa quente 0 -> 0.75, expulsoes quentes 12 -> 0; mecanismo 28 acertos\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"expulsoes_base\": 4622945017495814144, \"paginas_stream\": 4634204016564240384, \"taxa_bypass\": 4594572339843380019, \"taxa_quente\": 4604930618986332160}, \"axia_f64_rel_errors\": {\"expulsoes_base\": \"0.0\", \"paginas_stream\": \"0.0\", \"taxa_bypass\": \"3.7007434e-17\", \"taxa_quente\": \"0.0\"}, \"binary_sha256_mec\": \"897486fe8c354ed1e2bde1c9cd22981345637b23002ce35fd8acb7de32da2908\", \"binary_sha256_test\": \"b4edadb726b4c8e8e98b2bfbe9c5a9fed8d27a502da83c1281d60c7b72d10609\", \"hit_rate\": \"0.15\", \"hits\": 12, \"hot_evictions\": 0, \"hot_hit_rate\": \"0.75\", \"hot_hits\": 12, \"mechanism_hits_8_rounds\": 28, \"mechanism_hot_rate\": \"0.875\", \"misses\": 68, \"valid\": true}, \"baseline\": {\"hit_rate\": \"0\", \"hits\": 0, \"hot_evictions\": 12, \"hot_hits\": 0, \"misses\": 80, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"cache LRU 8 paginas, 4 quentes, 4 rodadas de 16 paginas frias (80 acessos)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0033:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f86f0ebb5215030b7e653df764581585cffdd327e7ff85159fdf05588b97d78f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

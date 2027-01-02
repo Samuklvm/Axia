@@ -1,0 +1,40 @@
+{
+ "label": "B-0022:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7271,
+ "started_at": "2027-01-02T02:57:33.743159+00:00",
+ "finished_at": "2027-01-02T02:57:34.470229+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0022\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61886464,
+ "min_system_available_bytes": 2022371328,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 8, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"3.8612\", \"kind\": \"dual_output\", \"label\": \"bw4 = lanes * lane_gbps * eff (mpmath vs Fraction)\", \"mpmath\": \"3.8612\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"7.7224\", \"kind\": \"dual_output\", \"label\": \"bw8 = 2 * lanes * lane_gbps * eff (mpmath vs Fraction)\", \"mpmath\": \"7.7224\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.643533333333333333333333333333333333333333333333333333333333\", \"kind\": \"dual_output\", \"label\": \"fracoes4 = min(1, lanes * lane_gbps * eff / need_gbps) (mpmath vs Fraction)\", \"mpmath\": \"0.643533333333333333333333333333333333333333333333333333333333\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"1.0\", \"kind\": \"dual_output\", \"label\": \"fracoes8 = min(1, 2 * lanes * lane_gbps * eff / need_gbps) (mpmath vs Fraction)\", \"mpmath\": \"1\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"2.1388\", \"kind\": \"dual_output\", \"label\": \"deficit4 = max(0, need_gbps - lanes * lane_gbps * eff) (mpmath vs Fraction)\", \"mpmath\": \"2.1388\", \"passed\": true}, {\"delta\": \"1.936295957e-121\", \"fraction_path\": \"1.55392106081011084636900445457370765565109292447943644462861\", \"kind\": \"dual_output\", \"label\": \"ganho8 = min(1, 2 * lanes * lane_gbps * eff / need_gbps) / min(1, lanes * lane_gbps * eff / need_gbps) (mpmath vs Fraction)\", \"mpmath\": \"1.55392106081011084636900445457370765565109292447943644462861\", \"passed\": true}, {\"hi\": \"3.8612\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"bw4 em intervalo\", \"lo\": \"3.8612\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"3.8612\", \"tol\": \"1e-25\", \"width\": \"9.33452291679e-61\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"bw4\": \"3.8612\", \"bw8\": \"7.7224\", \"deficit4\": \"2.1388\", \"fracoes4\": \"0.64353333333333333333333333333333333333333333333333\", \"fracoes8\": \"1\", \"ganho8\": \"1.5539210608101108463690044545737076556510929244794\"}}], \"suite\": \"B-0022:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "4fbc98651a859142647748a1711ebd8ea41f8a35d85579a4bcb3585197a76503",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

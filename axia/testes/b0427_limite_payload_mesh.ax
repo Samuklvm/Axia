@@ -1,0 +1,41 @@
+// B-0427 — Limite de Payload em Mesh Shaders
+// Limite de Payload em Mesh Shaders: a capacidade base de payload de mesh shader e 128 bytes contra re
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let capacidade = 128.0;
+    let requisito = 512.0;
+    let fator = 5.0;
+    let capacidade_base = capacidade;
+    let capacidade_axia = (capacidade * fator);
+    let cobertura_base = minf(1.0, (capacidade / requisito));
+    let cobertura_axia = minf(1.0, ((capacidade * fator) / requisito));
+    let ganho = (cobertura_axia / cobertura_base);
+    afirmar(capacidade_base >= (1.27999872 * 100.0) && capacidade_base <= (1.28000128 * 100.0), "capacidade_base faixa");
+    afirmar(capacidade_axia >= (6.3999936 * 100.0) && capacidade_axia <= (6.4000064 * 100.0), "capacidade_axia faixa");
+    afirmar(cobertura_base >= ((2.4999975 / 10.0)) && cobertura_base <= ((2.5000025 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((9.99999 / 10.0)) && cobertura_axia <= 1.000001, "cobertura_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((capacidade_base > 0.0)), "capacidade_base > 0.0");
+    afirmar(((capacidade_axia > capacidade_base)), "capacidade_axia > capacidade_base");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(capacidade_base), bits_f64(capacidade_axia), bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

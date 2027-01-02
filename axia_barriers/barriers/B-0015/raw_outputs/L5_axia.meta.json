@@ -1,0 +1,40 @@
+{
+ "label": "B-0015:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6796,
+ "started_at": "2027-01-02T02:49:43.264650+00:00",
+ "finished_at": "2027-01-02T02:49:44.944231+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0015\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 76283904,
+ "min_system_available_bytes": 514326528,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"863ca079b2af969fad6fcc68e52526b26dc53bb7175003e360dd0d732a6d1c86\", \"kind\": \"axia_positive\", \"label\": \"b0015_power_wall.ax compilou e retornou AXIA-OK com potencias, correntes e pisos fixos\", \"passed\": true, \"source\": \"axia/testes/b0015_power_wall.ax\", \"source_sha256\": \"d25c51304aad49bed475057ab5367f2f9a50acecda1a802e393dc0ecca0328f9\", \"stdout_lines\": [\"BITS 4642648265865560064 4645052238088529510 4644216609251419750 4671501650001657856 4674387868024569856 4638821965400899584 4662263553305083904 4662540630235283456 4626899740918598861 4623507967449235456 4635259547726905344 4618528025553585388 4602941829390885349 4672933214141022208 4605669209325220921 4631060879324304725\", \"RACK 42 2 13 79 26208 5292\", \"AXIA-OK\"]}, {\"binary_sha256\": \"5dc1a0b2df2f731bf4a14ebde690fc1f529b378d35acb499dda42d525405cdf2\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax: rack 42 servidores, 31500 vs 5292 W, 79 vs 13 servidores, 45 K de margem\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0015/src/mecanismo.ax\", \"source_sha256\": \"300cfacc0f0bd071c1174094b69f65830c95d3a0e743d95d9a83ebb3f381d74d\", \"stdout_lines\": [\"MECANISMO 4674387868024569856 4662540630235283456 4638821965400899584 4626899740918598861 4618528025553585388 4602941829390885349 4631530004285489152 42\", \"B0015-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"asserção falsa T_j_baseline <= 358.15 K rejeitada pelo programa Axia\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0015:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "7cf372ce8a51ac271515086c352df5bbe79e8e6000fabb4960a7c6e300abc7fd",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

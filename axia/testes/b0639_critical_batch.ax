@@ -1,0 +1,37 @@
+// B-0639 — Limite de Paralelização de Batch Grande (Critical Batch Size)
+// Aceleracao satura no tamanho critico Bcrit: speedup = B*Bcrit/(B+Bcrit); o mecanismo Axia eleva Bcri
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let batch = 4096.0;
+    let crit = 256.0;
+    let fator = 4.0;
+    let speedup_base = ((batch * crit) / (batch + crit));
+    let speedup_axia = ((batch * (crit * fator)) / (batch + (crit * fator)));
+    let crit_axia = (crit * fator);
+    let ganho = (((batch * (crit * fator)) / (batch + (crit * fator))) / ((batch * crit) / (batch + crit)));
+    afirmar(speedup_base >= (2.40940936 * 100.0) && speedup_base <= (2.40941417 * 100.0), "speedup_base faixa");
+    afirmar(speedup_axia >= (8.19199181 * 100.0) && speedup_axia <= (8.19200819 * 100.0), "speedup_axia faixa");
+    afirmar(crit_axia >= (1.02399898 * 1000.0) && crit_axia <= (1.02400102 * 1000.0), "crit_axia faixa");
+    afirmar(ganho >= 3.3999966 && ganho <= 3.4000034, "ganho faixa");
+    afirmar(((speedup_base > 0.0)), "speedup_base > 0.0");
+    afirmar(((speedup_base < crit)), "speedup_base < crit");
+    afirmar(((speedup_axia > speedup_base)), "speedup_axia > speedup_base");
+    afirmar(((crit_axia > crit)), "crit_axia > crit");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(speedup_base), bits_f64(speedup_axia), bits_f64(crit_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

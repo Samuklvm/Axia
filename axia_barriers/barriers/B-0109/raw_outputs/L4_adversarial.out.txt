@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1212, "kind": "fuzz_flip_queue", "label": "1212 casos adversariais (seed 20270513): latencia (d+1)V, buffers d+2, memoria linear, MiB exato, teto 60 fps, ganhos 2x/4x e varredura d=0..8", "passed": true, "seed": 20270513}], "suite": "B-0109:L4_adversarial"}
+L4_PASS

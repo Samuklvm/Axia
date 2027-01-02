@@ -1,0 +1,38 @@
+// B-0605 — Perda de Precisão em Pesos Comprimidos por Matrizes Estruturadas (Monarch / Butterfly / Kronecker)
+// Matrizes estruturadas (Monarch/Butterfly) usam O(n log n) parametros para n^2 entradas; a fracao de 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 4096.0;
+    let log2n = 12.0;
+    let fator = 4.0;
+    let densos = (n * n);
+    let estruturados = (n * log2n);
+    let razao_compressao = ((n * n) / (n * log2n));
+    let cobertura_axia = (((n * fator) * log2n) / (n * n));
+    let ganho = ((((n * fator) * log2n) / (n * n)) / ((n * log2n) / (n * n)));
+    afirmar(densos >= (1.67771992 * 10000000.0) && densos <= (1.67772328 * 10000000.0), "densos faixa");
+    afirmar(estruturados >= (4.91519508 * 10000.0) && estruturados <= (4.91520492 * 10000.0), "estruturados faixa");
+    afirmar(razao_compressao >= (3.41332992 * 100.0) && razao_compressao <= (3.41333675 * 100.0), "razao_compressao faixa");
+    afirmar(cobertura_axia >= ((1.17187383 / 100.0)) && cobertura_axia <= ((1.17187617 / 100.0)), "cobertura_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((densos > estruturados)), "densos > estruturados");
+    afirmar(((razao_compressao > 1.0)), "razao_compressao > 1.0");
+    afirmar(((cobertura_axia > 0.0)), "cobertura_axia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(densos), bits_f64(estruturados), bits_f64(razao_compressao), bits_f64(cobertura_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_lru_simulators", "label": "1200 casos: LRU direto (tags/ages) == distancia de reuso append-only", "passed": true, "seed": 20270442}, {"kind": "factored_compulsory", "label": "400 sequencias: faltas fatoradas == linhas distintas <= 64", "passed": true}, {"kind": "boundaries", "label": "identidade aditiva, T0=-639, Tmax=636, linha repetida e 64 linhas compulsorias", "passed": true}], "suite": "B-0042:L4_adversarial"}
+L4_PASS

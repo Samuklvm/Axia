@@ -1,0 +1,22 @@
+// B-0007 mecanismo: heterogeneidade no orcamento N=19 (s=0.1, f=0.9).
+// Simetrico 19x1: S=95/14=6.7857, tempo serial 0.1.
+// Assimetrico 1x4 + 15x1: S=152/11=13.8182, tempo serial 0.025,
+// ganho 2128/1045=2.03636x sem mais area de silicio.
+fn principais() -> Unit {
+    let s = 0.1;
+    let f = 0.9;
+    let n = 19.0;
+    let r = 4.0;
+    let pequenos = n - r;
+    let sim = 1.0 / (s + f / n);
+    let asim = 1.0 / (s / r + f / (r + pequenos));
+    let ganho = asim / sim;
+    let t_serial_sim = s;
+    let t_serial_asim = s / r;
+    afirmar(asim > sim, "assimetrico vence simetrico");
+    afirmar(ganho > 2.03 && ganho < 2.04, "ganho ~ 2.03636x");
+    afirmar(t_serial_asim < t_serial_sim, "nucleo rapido reduz a fase serial");
+    afirmar(asim / n <= 1.0, "eficiencia <= 1");
+    imprimir("MECANISMO", bits_f64(asim), bits_f64(sim), bits_f64(ganho), bits_f64(t_serial_asim), bits_f64(t_serial_sim));
+    imprimir("B0007-MECANISMO-OK");
+}

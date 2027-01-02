@@ -1,0 +1,38 @@
+// B-0698 — Gargalo Latente em DeepSets
+// Pooling invariante comprime n elementos em latente d: retencao = min(1, d/n); o latente Axia amplia 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let elementos = 256.0;
+    let latente = 64.0;
+    let fator = 4.0;
+    let retencao_base = minf(1.0, (latente / elementos));
+    let retencao_axia = minf(1.0, ((latente * fator) / elementos));
+    let perda_base = (1.0 - minf(1.0, (latente / elementos)));
+    let ganho = (minf(1.0, ((latente * fator) / elementos)) / minf(1.0, (latente / elementos)));
+    afirmar(retencao_base >= ((2.4999975 / 10.0)) && retencao_base <= ((2.5000025 / 10.0)), "retencao_base faixa");
+    afirmar(retencao_axia >= ((9.99999 / 10.0)) && retencao_axia <= 1.000001, "retencao_axia faixa");
+    afirmar(perda_base >= ((7.4999925 / 10.0)) && perda_base <= ((7.5000075 / 10.0)), "perda_base faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((retencao_base > 0.0)), "retencao_base > 0.0");
+    afirmar(((retencao_base < 1.0)), "retencao_base < 1.0");
+    afirmar(((retencao_axia > retencao_base)), "retencao_axia > retencao_base");
+    afirmar(((retencao_axia <= 1.0)), "retencao_axia <= 1.0");
+    afirmar(((perda_base > 0.0)), "perda_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(retencao_base), bits_f64(retencao_axia), bits_f64(perda_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

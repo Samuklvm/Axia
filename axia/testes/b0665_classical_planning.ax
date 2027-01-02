@@ -1,0 +1,36 @@
+// B-0665 — Barreira de Planejamento Clássico em LLMs (PlanBench)
+// Busca classica de planos em ramificacao b e comprimento L explora b^L nos; o planejador hierarquico 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ramificacao = 4.0;
+    let comprimento = 8.0;
+    let fator = 2.0;
+    let nos_base = (((((((ramificacao * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao);
+    let nos_axia = ((ramificacao * comprimento) / fator);
+    let reducao = ((((((((ramificacao * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) / ((ramificacao * comprimento) / fator));
+    let ganho = ((((((((ramificacao * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) * ramificacao) / ((ramificacao * comprimento) / fator));
+    afirmar(nos_base >= (6.55359345 * 10000.0) && nos_base <= (6.55360655 * 10000.0), "nos_base faixa");
+    afirmar(nos_axia >= (1.5999984 * 10.0) && nos_axia <= (1.6000016 * 10.0), "nos_axia faixa");
+    afirmar(reducao >= (4.0959959 * 1000.0) && reducao <= (4.0960041 * 1000.0), "reducao faixa");
+    afirmar(ganho >= (4.0959959 * 1000.0) && ganho <= (4.0960041 * 1000.0), "ganho faixa");
+    afirmar(((nos_base > nos_axia)), "nos_base > nos_axia");
+    afirmar(((nos_axia > 0.0)), "nos_axia > 0.0");
+    afirmar(((reducao > 1.0)), "reducao > 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(nos_base), bits_f64(nos_axia), bits_f64(reducao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

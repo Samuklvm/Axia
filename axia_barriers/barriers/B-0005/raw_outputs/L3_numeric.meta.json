@@ -1,0 +1,40 @@
+{
+ "label": "B-0005:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.6604,
+ "started_at": "2027-01-02T02:40:44.039757+00:00",
+ "finished_at": "2027-01-02T02:40:44.700170+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 60403712,
+ "min_system_available_bytes": 1718177792,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 11, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"S(16): 1/(s+f/16) vs 64/7\", \"method_a\": \"9.14285714285714285714285714285714285714285714285714285714286\", \"method_b\": \"9.14285714285714285714285714285714285714285714285714285714286\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"1.14298739128e-100\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"S(64): 1/(s+f/64) vs 1280/83\", \"method_a\": \"15.4216867469879518072289156626506024096385542168674698795181\", \"method_b\": \"15.4216867469879518072289156626506024096385542168674698795181\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"S(256): 1/(s+f/256) vs 1024/55\", \"method_a\": \"18.6181818181818181818181818181818181818181818181818181818182\", \"method_b\": \"18.6181818181818181818181818181818181818181818181818181818182\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"limite 1/s vs 20\", \"method_a\": \"20.0\", \"method_b\": \"20.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"E(16)=S(16)/16 vs 4/7\", \"method_a\": \"0.571428571428571428571428571428571428571428571428571428571429\", \"method_b\": \"0.571428571428571428571428571428571428571428571428571428571429\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"1.09726789563e-98\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"p(19)=T f/(1-T s) vs 361\", \"method_a\": \"361.0\", \"method_b\": \"361.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"S(361) vs 19\", \"method_a\": \"19.0\", \"method_b\": \"19.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"9.142857142857142857142857142857142857143\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"S(16) em intervalo [64/7]\", \"lo\": \"9.142857142857142857142857142857142857143\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"9.14285714285714285714285714285714285714285714285714285714286\", \"tol\": \"1e-30\", \"width\": \"2.48920611114e-60\"}, {\"hi\": \"20.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"limite 20 em intervalo\", \"lo\": \"20.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"20.0\", \"tol\": \"1e-30\", \"width\": \"4.97841222229e-60\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"ef16\": \"4.4408921e-16\", \"limite\": \"8.8817842e-16\", \"p_req\": \"1.6848326e-14\", \"s16\": \"4.4408921e-16\", \"s256\": \"8.1185059e-16\", \"s64\": \"6.9666495e-16\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"S(p) entre 1 e min(p,1/s) em pontos fronteira\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0005:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "dc371b9c5e69e5b54680d36ec2c9e81bd0eedf8b35b8188c9be2f1fed2bfed42",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

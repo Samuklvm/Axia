@@ -1,0 +1,40 @@
+{
+ "label": "B-0058:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.2355,
+ "started_at": "2027-01-02T03:51:59.745753+00:00",
+ "finished_at": "2027-01-02T03:52:01.981257+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86802432,
+ "min_system_available_bytes": 1193185280,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 28, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"T^2*b - C = T^2*(b - b_max)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"b_max*T^2 = C\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"T**2\", \"kind\": \"sympy_positive\", \"label\": \"d(ws)/db = T^2 > 0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"b_max independe de b\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"b_max = 128 B/px\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overflow = 131.072 B/tile\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"60 tiles em X\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"34 tiles em Y\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"2040 tiles\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"spill = 267.386.880 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"trafego DRAM = 534.773.760 B\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_spill = 21.3909504 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_color = 0.331776 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_setup = 0.0816 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_fit = 0.413376 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"553627/117187500\", \"kind\": \"sympy_ge_zero\", \"label\": \"t_spill > 1/60 s (estoura 60 Hz)\", \"passed\": true}, {\"expr\": \"761873/46875000\", \"kind\": \"sympy_ge_zero\", \"label\": \"t_fit < 1/60 s (cabe em 60 Hz)\", \"passed\": true}, {\"expr\": \"64/135\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho DRAM > 64x\", \"passed\": true}, {\"expr\": \"7/270\", \"kind\": \"sympy_ge_zero\", \"label\": \"ganho DRAM < 64.5x\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"2 passes: working set = C exatamente\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"passes minimos = 2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"177160640/3\", \"kind\": \"sympy_ge_zero\", \"label\": \"spill 267.386.880 > teto 208.333.333,3 B\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: b <= b_max <==> T^2*b <= C\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: b > b_max => overflow > 0\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 2 passes de 128 B/px ocupam exatamente 131072 B\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 256 B/px exige exatamente 2 passes de 128 B/px\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ceil(1920/32) = 60\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: t_spill > 1/60 s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0058:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "18f51ccea15943303d6b09dc22e916ebe28f73e42d771388d8c411304ad2193a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

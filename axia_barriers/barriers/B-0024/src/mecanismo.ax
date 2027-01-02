@@ -1,0 +1,19 @@
+// B-0024 mecanismo: conjunto residente de 16 GB permanece na cache pSLC de
+// 32 GB enquanto 100 GB sao reescritos; 84/100 blocos sao acertos SLC sem folding.
+fn principais() -> Unit {
+    let t_tlc = 32.0 / 3.0 + 68.0 / 0.45;
+    let t_res = 100.0 / 3.0;
+    let ganho = t_tlc / t_res;
+    mut hits = 0;
+    mut i = 0;
+    enquanto i < 100 {
+        se i >= 16 { hits = hits + 1; }
+        i = i + 1;
+    }
+    afirmar(hits == 84, "84 acertos SLC em 100 blocos");
+    afirmar(ganho > 4.8 && ganho < 4.9, "ganho ~4,85x sobre o pos-penhasco TLC");
+    afirmar(bits_f64(t_tlc) == 4639896066093278094, "TLC 100 GB = 161,78 s");
+    afirmar(bits_f64(ganho) == 4617150385975264105, "ganho f64 fixo");
+    imprimir("MECANISMO", bits_f64(t_tlc), bits_f64(t_res), bits_f64(ganho), hits);
+    imprimir("B0024-MECANISMO-OK");
+}

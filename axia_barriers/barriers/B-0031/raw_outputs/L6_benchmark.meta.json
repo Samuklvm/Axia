@@ -1,0 +1,40 @@
+{
+ "label": "B-0031:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0031\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0031",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.963,
+ "started_at": "2027-01-02T03:08:42.383553+00:00",
+ "finished_at": "2027-01-02T03:08:43.346552+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0031\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0031\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78999552,
+ "min_system_available_bytes": 6079963136,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Offload 32 GiB f64 (50% reescrito, 10 tok/s) => 160 GiB/s host * WA 2.5 = 400 GiB/s NAND; TBW 600 TB dura 1396.98 s (23.3 min); 37,108 DWPD/dia; Axia int4 2 GiB em RAM => 720,000x menos escrita por hora\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"7d6b5e1b8075c462ae746ea5ca43261d2ebf7f05383a61a663f631b39d51bf89\", \"escrita_swap_gib_h\": \"0.0\", \"f64_bits\": {\"dias_vida\": 4580317559186201714, \"dwpd\": 4675332969384703569, \"economia_hora\": 4694431964998926336, \"escrita_token\": 4760304806130614272, \"excesso_dwpd\": 4682463922000725176, \"hora_offload\": 4834043553447411712, \"hora_offload_gib\": 4698935564626296832, \"instalacoes_tbw\": 4688543612465315840, \"modelo_q\": 4746794007248502784, \"nand_dia\": 4855015363357704192, \"nand_dia_tb\": 4675332969384703569, \"razao_hora\": 4694431964998926336, \"sobra_ram\": 4753549406689558528, \"taxa_host\": 4774941504919568384, \"taxa_nand\": 4780852479430492160, \"vida_h\": 4600662126584572587, \"vida_min\": 4627246817682128896, \"vida_s\": 4653858815446351872, \"vida_s_wa1\": 4659898415073722368}, \"f64_rel_errors\": {\"dias_vida\": \"0.0\", \"dwpd\": \"0.0\", \"economia_hora\": \"0.0\", \"escrita_token\": \"0.0\", \"excesso_dwpd\": \"1.2940781e-16\", \"hora_offload\": \"0.0\", \"hora_offload_gib\": \"0.0\", \"instalacoes_tbw\": \"0.0\", \"modelo_q\": \"0.0\", \"nand_dia\": \"0.0\", \"nand_dia_tb\": \"0.0\", \"razao_hora\": \"0.0\", \"sobra_ram\": \"0.0\", \"taxa_host\": \"0.0\", \"taxa_nand\": \"0.0\", \"vida_h\": \"0.0\", \"vida_min\": \"0.0\", \"vida_s\": \"0.0\", \"vida_s_wa1\": \"0.0\"}, \"mecanismo\": \"pesos int4 2 GiB em RAM, inferencia somente leitura\", \"modelo_gib\": \"2.0\", \"razao_hora\": \"720000\", \"valido\": true}, \"axia_values\": {\"dias_vida\": \"0.0161687946981853916672555726564\", \"dwpd\": \"37108.5174374400012311525642872\", \"economia_hora\": \"720000.0\", \"escrita_token\": \"17179869184.0\", \"excesso_dwpd\": \"112450.052840727264992892742157\", \"hora_offload\": \"1546188226560000.0\", \"hora_offload_gib\": \"1440000.0\", \"instalacoes_tbw\": \"279396.7723846435546875\", \"modelo_q\": \"2147483648.0\", \"nand_dia\": \"37108517437440000.0\", \"nand_dia_tb\": \"37108.5174374400012311525642872\", \"razao_hora\": \"720000.0\", \"sobra_ram\": \"6442450944.0\", \"taxa_host\": \"171798691840.0\", \"taxa_nand\": \"429496729600.0\", \"vida_h\": \"0.388051072756449400014133743753\", \"vida_min\": \"23.283064365386962890625\", \"vida_s\": \"1396.9838619232177734375\", \"vida_s_wa1\": \"3492.45965480804443359375\"}, \"baseline\": {\"dwpd\": \"37108.5\", \"escrita_host_gib_s\": \"160\", \"escrita_nand_gib_s\": \"400\", \"valido\": false, \"vida_min\": \"23.3\"}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"dias_vida\": \"0.01616879469818539166725557265635870862752\", \"dwpd\": \"37108.51743744000123115256428718566894531\", \"economia_hora\": \"720000.0\", \"escrita_token\": \"17179869184.0\", \"excesso_dwpd\": \"112450.0528407272795448079705238342285156\", \"hora_offload\": \"1546188226560000.0\", \"hora_offload_gib\": \"1440000.0\", \"instalacoes_tbw\": \"279396.7723846435546875\", \"modelo_q\": \"2147483648.0\", \"nand_dia\": \"37108517437440000.0\", \"nand_dia_tb\": \"37108.51743744000123115256428718566894531\", \"razao_hora\": \"720000.0\", \"sobra_ram\": \"6442450944.0\", \"taxa_host\": \"171798691840.0\", \"taxa_nand\": \"429496729600.0\", \"vida_h\": \"0.3880510727564494000141337437526090070605\", \"vida_min\": \"23.283064365386962890625\", \"vida_s\": \"1396.9838619232177734375\", \"vida_s_wa1\": \"3492.45965480804443359375\"}, \"scenario\": \"Offload 32 GiB f64 (50% reescrito, 10 tok/s) => 160 GiB/s host * WA 2.5 = 400 GiB/s NAND; TBW 600 TB dura 1396.98 s (23.3 min); 37,108 DWPD/dia; Axia int4 2 GiB em RAM => 720,000x menos escrita por hora\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0031:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cd4fc28b4199575b12d1d367a7c6f76ccc5f83de1917d3bb877a644861c7ea9c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

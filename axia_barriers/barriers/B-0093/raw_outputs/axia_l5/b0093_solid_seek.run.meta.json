@@ -1,0 +1,37 @@
+{
+ "label": "B-0093:run:b0093_solid_seek",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0093_1c6l5l90\\b0093_solid_seek.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.104,
+ "started_at": "2027-01-02T04:12:01.823735+00:00",
+ "finished_at": "2027-01-02T04:12:01.927767+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093\\raw_outputs\\axia_l5\\b0093_solid_seek.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093\\raw_outputs\\axia_l5\\b0093_solid_seek.run.err.txt",
+ "max_child_rss_bytes": 2297856,
+ "min_system_available_bytes": 1921540096,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4617321147461135237 4612879472328641085 4588087156379966505 4636103972657037312 4631670741773844479 4726483295884279808 4728161017484279808 4717476096629538816\nSEEK 100 99 91 46\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "c28c26a08e2679dcd1644b25a8f3ebd8ae21536c99808ce67610577322259704",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

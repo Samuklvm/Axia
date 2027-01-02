@@ -1,0 +1,40 @@
+{
+ "label": "B-0062:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.9945,
+ "started_at": "2027-01-02T03:53:47.738030+00:00",
+ "finished_at": "2027-01-02T03:53:49.732456+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0062\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 80728064,
+ "min_system_available_bytes": 1118244864,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 48 GiB -> 128.06 MiB (383.8x, 99.74%); conjunto quente 192 MiB -> 576 KiB (341.3x)\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"compacto_mib\": 4638709815214866432, \"disk_gib\": 4631952216750555136, \"economia\": 4607158951098712064, \"quente_ratio\": 4644712415694771541, \"quente_saving\": 4607156030520950784, \"ratio\": 4645459718707609984, \"ratio_n1\": 4608695346799837184}, \"axia_f64_rel_errors\": {\"compacto_mib\": \"0.0\", \"disk_gib\": \"0.0\", \"economia\": \"0.0\", \"quente_ratio\": \"5.551115123e-17\", \"quente_saving\": \"0.0\", \"ratio\": \"2.775557562e-17\", \"ratio_n1\": \"0.0\"}, \"binary_sha256_mec\": \"ad632e25810d276a76d06bb39996223adac1e7577f8817716ef247c44318fcf3\", \"binary_sha256_test\": \"5ac85de938c7fffcba32068667d2771cbbcfaac03ce5d54db4637dd6efd71740\", \"disk_bytes\": 134283264, \"disk_mib\": \"128.0625\", \"hot_set_bytes\": 589824, \"hot_set_ratio\": \"341.33x\", \"ir_bytes\": 65536, \"n1_overhead_bytes\": 16512, \"ratio\": \"383.8x\", \"record_bytes\": 128, \"saving\": \"0.9974\", \"variants\": 1048576}, \"baseline\": {\"disk_bytes\": 51539607552, \"disk_gib\": 48.0, \"hot_set_bytes\": 201326592, \"hot_set_mib\": 192.0, \"variants\": 1048576}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"20 feature toggles (1,048,576 variants), 48 KiB binary each, 64 KiB IR, 128 B record, hot set 4096\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0062:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "573674fa642afd98c6e3b2ae6421ca5e5a752d1a1664b681d167ff6fd6798fe3",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

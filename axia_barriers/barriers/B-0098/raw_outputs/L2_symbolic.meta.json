@@ -1,0 +1,40 @@
+{
+ "label": "B-0098:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.5436,
+ "started_at": "2027-01-02T04:13:53.569545+00:00",
+ "finished_at": "2027-01-02T04:13:55.113156+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0098\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 89313280,
+ "min_system_available_bytes": 1669287936,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 26, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"F_base - F_single = (T-1)(A*tl - W/T)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F_base - F_mec = A*(T*tl - ta)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dF_base/dT = A*tl - W/T^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dF_mec/dT = -W/T^2 < 0\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"W/T**2\", \"kind\": \"sympy_positive\", \"label\": \"trabalho paralelo decresce com T\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"monothread cresce A*tl\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"40 ms serializados\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F_base = 41 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F_single = 13 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F_mec = 1,1 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"7/250\", \"kind\": \"sympy_positive\", \"label\": \"escalonamento negativo: 8 threads pior que 1\", \"passed\": true}, {\"expr\": \"1/4100\", \"kind\": \"sympy_ge_zero\", \"label\": \"fps_base >= 24,39\", \"passed\": true}, {\"expr\": \"2/205\", \"kind\": \"sympy_positive\", \"label\": \"fps_base < 24,40\", \"passed\": true}, {\"expr\": \"1/11\", \"kind\": \"sympy_ge_zero\", \"label\": \"fps_mech >= 909\", \"passed\": true}, {\"expr\": \"10/11\", \"kind\": \"sympy_positive\", \"label\": \"fps_mech < 910\", \"passed\": true}, {\"expr\": \"3/11\", \"kind\": \"sympy_ge_zero\", \"label\": \"speedup >= 37\", \"passed\": true}, {\"expr\": \"3/110\", \"kind\": \"sympy_positive\", \"label\": \"speedup < 37,3\", \"passed\": true}, {\"expr\": \"19/20500\", \"kind\": \"sympy_positive\", \"label\": \"scaling < 0,318\", \"passed\": true}, {\"expr\": \"11/10250\", \"kind\": \"sympy_ge_zero\", \"label\": \"scaling >= 0,316\", \"passed\": true}, {\"expr\": \"1/55\", \"kind\": \"sympy_positive\", \"label\": \"speedup vs monothread > 11,8\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T*tl > ta => baseline > arena\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: T*tl == ta => empate\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: custo de arena nunca abaixo de A*ta\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: escalonamento negativo quando A*tl > W/T\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cena 41 ms baseline > 1,1 ms arena\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: cena escalonamento 13/41 < 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0098:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cd48d0966f79b91ebab0d201b60fc202c9d38b18030c661f80fe1eb7af110b9c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

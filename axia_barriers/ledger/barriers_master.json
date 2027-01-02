@@ -14,11 +14,11 @@
  ],
  "counts": {
   "total": 811,
-  "PENDING": 807,
+  "PENDING": 664,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED_BROKEN": 4,
-  "VERIFIED_PARADIGM_SHIFT": 0,
+  "VERIFIED_BROKEN": 103,
+  "VERIFIED_PARADIGM_SHIFT": 44,
   "VERIFIED_FRONTIER_LIMIT": 0
  },
  "priority_counts": {
@@ -211,10 +211,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Lei de Amdahl",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0005"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 2,
+   "barrier_dir": "axia_barriers/barriers/B-0005",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:41:21.224134+00:00",
+   "proof_report": "axia_barriers/barriers/B-0005/proof_report.json",
+   "proof_report_sha256": "070f70231070449e7072e94b4218f0338e8f3466bbfa9a61b9f47e64247de88e",
+   "report_md_sha256": "d67c3a3ac16c74575ca48e54311801f8024217220d326d21a78c7aed8f96c95f"
   },
   {
    "id": "B-0006",
@@ -227,10 +232,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Lei de Gustafson",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0006"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0006",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:42:13.578225+00:00",
+   "proof_report": "axia_barriers/barriers/B-0006/proof_report.json",
+   "proof_report_sha256": "062a5fb8d7f5ca7ffab0e67bec67005ab35354b4b777de5728069650e9014fbf",
+   "report_md_sha256": "86f91c6431eafe163990393eabad4e69d9d26eeafad4b48b91cbf0891c5df926"
   },
   {
    "id": "B-0007",
@@ -243,10 +253,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Lei de Amdahl Estendida para Sistemas Assimétricos / Heterogêneos (Hill-Marty)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0007"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0007",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:43:03.176704+00:00",
+   "proof_report": "axia_barriers/barriers/B-0007/proof_report.json",
+   "proof_report_sha256": "83f2275a9575875034a9e23885b2c795a09065eff97f7e4aaa5dcc16b4456de9",
+   "report_md_sha256": "750926da2a12dfe40156d222280d074152c0f0d3e576887d599f3bf0ea87dbf3"
   },
   {
    "id": "B-0008",
@@ -259,10 +274,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Lei de Amdahl Térmica (Esmaeilzadeh et al.)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0008"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0008",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:43:50.200602+00:00",
+   "proof_report": "axia_barriers/barriers/B-0008/proof_report.json",
+   "proof_report_sha256": "c355c2f934b97797208a7745ab41382021a19f2537aaefe587063dd94cdd18f6",
+   "report_md_sha256": "d35d5aba4068302300b725bb57bd137730e28616d970c7e6574682d66d2986a5"
   },
   {
    "id": "B-0009",
@@ -275,10 +295,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Fim da Escala de Dennard",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0009"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0009",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:44:40.043169+00:00",
+   "proof_report": "axia_barriers/barriers/B-0009/proof_report.json",
+   "proof_report_sha256": "4e64b3f102b51fc3a63306b9f7b55c53a13d99ce2bbadc27af3eeeccb8813e25",
+   "report_md_sha256": "df8deb952816dbeafcf9bb3650b25a9de9a06380d1e26f0ddf7138640a0c95e3"
   },
   {
    "id": "B-0010",
@@ -291,10 +316,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Aritmética de Ponto Flutuante (Padrão IEEE 754)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0010"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0010",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T02:45:33.211395+00:00",
+   "proof_report": "axia_barriers/barriers/B-0010/proof_report.json",
+   "proof_report_sha256": "4330ead30eec47c94778061e5bf3a1a9e5168448c54f3c85d4d154410f98404e",
+   "report_md_sha256": "a5f8fd52b8653b7a4bc682a9eb5a3740c3809b56a2cdb7fc859782aa417cb57e"
   },
   {
    "id": "B-0011",
@@ -307,10 +337,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Teoria do Caos e Sensibilidade às Condições Iniciais (amplificação por erro de ponto flutuante)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0011"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0011",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T02:46:27.083374+00:00",
+   "proof_report": "axia_barriers/barriers/B-0011/proof_report.json",
+   "proof_report_sha256": "4a3c4b4691bdb4eada52e5bfe8ad6546d54caa4e6784c663532c9d0ff86a4bb0",
+   "report_md_sha256": "3c478d79d5d3898d28aefb4014b209ac82bd82accf52471dab08bd81c34c9ee6"
   },
   {
    "id": "B-0012",
@@ -323,10 +358,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Fadiga de Escrita (Write Endurance)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0012"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0012",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:47:22.213668+00:00",
+   "proof_report": "axia_barriers/barriers/B-0012/proof_report.json",
+   "proof_report_sha256": "77fc60a5c3b66e8ebfeeecf9c5265f47c3565cd54409ab15b9abe3927405c3e9",
+   "report_md_sha256": "3637d1805d4ef350e8f01444fd27e705296af6b2fd52c423375ad4f9c743506a"
   },
   {
    "id": "B-0013",
@@ -339,10 +379,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Rowhammer (Interferência Eletromagnética em DRAM)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0013"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0013",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:48:30.537570+00:00",
+   "proof_report": "axia_barriers/barriers/B-0013/proof_report.json",
+   "proof_report_sha256": "685aca48f55077acddca0dd844dcd237578ab666aa410b1c5197d178d132c53f",
+   "report_md_sha256": "4d265c0dca69d71186a0c5dc8fbbab627429d6c140f157fb6aa1e44164ea0872"
   },
   {
    "id": "B-0014",
@@ -355,10 +400,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Escassez de Dados Humanos de Alta Qualidade (Data Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0014"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0014",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:49:38.666070+00:00",
+   "proof_report": "axia_barriers/barriers/B-0014/proof_report.json",
+   "proof_report_sha256": "52d7754cfe0682ccaa89f67eac35fc7a4ad7502fa9f6242ea0bd582861b1bb61",
+   "report_md_sha256": "be41ce11f38cdd59b108825430d65bdf05e0c8e3025614539e28c9490626fb0e"
   },
   {
    "id": "B-0015",
@@ -371,10 +421,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Limite de Potência e Rede Elétrica (Power Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0015"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0015",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:50:55.786723+00:00",
+   "proof_report": "axia_barriers/barriers/B-0015/proof_report.json",
+   "proof_report_sha256": "a5cb9bc285e743883c0d4e45eb4bce049b5edd237a0aab225b994370902f1a38",
+   "report_md_sha256": "4ec984a1fad5cfe3e3cdd4046db226f936240cef2f696e45bd8c1a92ca77528f"
   },
   {
    "id": "B-0016",
@@ -387,10 +442,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Barreira de Intensidade Aritmética em Batch-Size 1 (Inferência Local Limitada por Banda)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0016"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0016",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:52:10.863933+00:00",
+   "proof_report": "axia_barriers/barriers/B-0016/proof_report.json",
+   "proof_report_sha256": "a62afc040c46c1ff328401760813809c39a302633c6763fcf2acaa80e5f4f25e",
+   "report_md_sha256": "332651224ecc5fed4d98487fad6dcdfd6eac546600d83e50691e938fecd65025"
   },
   {
    "id": "B-0017",
@@ -403,10 +463,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Teto de Largura de Banda Single-Channel vs Dual-Channel DRAM",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0017"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0017",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:53:18.218340+00:00",
+   "proof_report": "axia_barriers/barriers/B-0017/proof_report.json",
+   "proof_report_sha256": "e2e3c29385a006a52600de246ea6e7d404d8266c8155bb63cb713ea5bffc87b9",
+   "report_md_sha256": "b89f7698fbf671a2b8170cc5b0ce6090376b8dc58460d06cc81a5fa17e85762e"
   },
   {
    "id": "B-0018",
@@ -419,10 +484,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Contenção do Controlador de Memória Integrado em APUs (IMC Arbitration Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0018"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0018",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:54:36.615605+00:00",
+   "proof_report": "axia_barriers/barriers/B-0018/proof_report.json",
+   "proof_report_sha256": "24faa4f51f49faffb7df15ff8bfedd8310f4075d69a2411a2f3398da3de92b15",
+   "report_md_sha256": "3840cb2134ef3a068012096a2bc7322643de68ea91b6b27543b1784f2b28ea5b"
   },
   {
    "id": "B-0019",
@@ -435,10 +505,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sobrecarga de Alocação e Paginação GTT / Carve-Out em Memória Compartilhada CPU-iGPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0019"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 2,
+   "barrier_dir": "axia_barriers/barriers/B-0019",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:50:17.758744+00:00",
+   "proof_report": "axia_barriers/barriers/B-0019/proof_report.json",
+   "proof_report_sha256": "2f304841e0c3692b306c62585f04390246714f307727c1eb83c9f3bd7b0150fd",
+   "report_md_sha256": "55c0b09ae0d99797d65cebe3206de1edca542918a7274fbf48eee3a4fe8708b0"
   },
   {
    "id": "B-0020",
@@ -451,10 +526,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Orçamento Térmico e de Potência Compartilhado CPU-iGPU no Mesmo Die (Shared Package Power Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0020"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 2,
+   "barrier_dir": "axia_barriers/barriers/B-0020",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:50:17.800609+00:00",
+   "proof_report": "axia_barriers/barriers/B-0020/proof_report.json",
+   "proof_report_sha256": "aec51b7dfa828f6db3a03a3b5c10d8473baac2d49239c7a9d23ef6a064c5500d",
+   "report_md_sha256": "273a4cb8d5a18fb56ea2e50bdfd044d9929f1b165340d3c80f2b1b4415c2f047"
   },
   {
    "id": "B-0021",
@@ -467,10 +547,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Gargalo de Barramento Chipset-CPU (DMI / FCH Link Saturation)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0021"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0021",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:57:32.705683+00:00",
+   "proof_report": "axia_barriers/barriers/B-0021/proof_report.json",
+   "proof_report_sha256": "af20f677ddbf283dac105713e0a75a8cf3a8f6bb5c954967d7f92c2a79dbaa75",
+   "report_md_sha256": "c81959ec29f13b43d149c830ca91c28517456f4b76350ac1e511d5d939dc2013"
   },
   {
    "id": "B-0022",
@@ -483,10 +568,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Estrangulamento por Largura de Faixas PCIe x4 / x8 em Placas de Entrada",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0022"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0022",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:58:38.383090+00:00",
+   "proof_report": "axia_barriers/barriers/B-0022/proof_report.json",
+   "proof_report_sha256": "c34eaf16bb0ecf85afd6a9ca635e3d6670a21137c694f5c75a5e59a160303591",
+   "report_md_sha256": "f052b57bdbb0ea64285f5955bdd2040c825f09dd0296eea71818c43bde3af4b2"
   },
   {
    "id": "B-0023",
@@ -499,10 +589,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Velocidade e Fila Única de SSDs SATA III (Limite AHCI ~550 MB/s / QD32)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0023"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0023",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T02:59:56.770070+00:00",
+   "proof_report": "axia_barriers/barriers/B-0023/proof_report.json",
+   "proof_report_sha256": "20f8f392b13a139a3f1c21e0a0fba11365f32c72d4f6f747786e0aa6845638d9",
+   "report_md_sha256": "80511a86c4b2789edf8ef0c7d4f01adec20121a920a5cac467efcd9bddfd3403"
   },
   {
    "id": "B-0024",
@@ -515,10 +610,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Desempenho Pós-Cache pSLC em SSDs TLC / QLC Econômicos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0024"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0024",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:01:10.959989+00:00",
+   "proof_report": "axia_barriers/barriers/B-0024/proof_report.json",
+   "proof_report_sha256": "fc855c777aa77c904a287c1d75ad05c1689bf923d4196667ca3064c41fc272d2",
+   "report_md_sha256": "e14807d73134e6f26821def19c330f2f8aad9ff9b216cceac432decfbcb1255e"
   },
   {
    "id": "B-0025",
@@ -531,10 +631,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Thrashing de Tabela L2P em SSDs DRAM-Less sob Leitura Aleatória de Pesos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0025"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0025",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:02:18.273359+00:00",
+   "proof_report": "axia_barriers/barriers/B-0025/proof_report.json",
+   "proof_report_sha256": "b61f846e8427ba155d16e3ddde9a86e9b5d579848c649d684f48cbe85aafe019",
+   "report_md_sha256": "96f3cbf87d7882f6cb1d7ce7af98c981998f3d58406aafdaed61d1f020d9a676"
   },
   {
    "id": "B-0026",
@@ -547,10 +652,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Capacidade de Cache L3 Reduzido em APUs e CPUs de Entrada",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0026"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0026",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:03:33.921044+00:00",
+   "proof_report": "axia_barriers/barriers/B-0026/proof_report.json",
+   "proof_report_sha256": "ab58580bfe2f59a0a14fb6831c85922f83ce76b1395605ff0b7090aaa61ca441",
+   "report_md_sha256": "8b8ff25e231d936aa8d4ae6c0fc89dc65923cc6b50f1a18d6628d736edbcf5ff"
   },
   {
    "id": "B-0027",
@@ -563,10 +673,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Emulação em Software de AVX-512 / AMX / VNNI / BF16 / FP8",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0027"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0027",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:04:48.727363+00:00",
+   "proof_report": "axia_barriers/barriers/B-0027/proof_report.json",
+   "proof_report_sha256": "7f79d8f2cb659ea0f0fbebb0841ab7d916929be1670b59e66613dd151ed2b2f9",
+   "report_md_sha256": "e4183e9353128be092bfd3f0d8599f5289e9ad04bb6af6352a9bcea0ce94f4cc"
   },
   {
    "id": "B-0028",
@@ -579,10 +694,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Teto FMA Escalar/Vetorial na Ausência de Tensor / Matrix Cores Dedicados",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0028"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0028",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:06:15.642840+00:00",
+   "proof_report": "axia_barriers/barriers/B-0028/proof_report.json",
+   "proof_report_sha256": "bb3c75d2801c84d84526bd8048e3b13b2276802ffaf732f60004f514467e6e1f",
+   "report_md_sha256": "df7dd05b9d1b9c3bdd42b033e6928f142c0426d36544f3094c1c6449d83e3c74"
   },
   {
    "id": "B-0029",
@@ -595,10 +715,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Gargalo de Largura de Barramento de Memória Estreito (64-bit / 128-bit Bus Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0029"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0029",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:07:30.111213+00:00",
+   "proof_report": "axia_barriers/barriers/B-0029/proof_report.json",
+   "proof_report_sha256": "934f8b87558bf26e35400db1844b5d0fd14de145030af841462eb0bc6b8fb15d",
+   "report_md_sha256": "2b2e3aa689702ba119b2359a4d15801a380913803abd8ece9272d8e3863971d4"
   },
   {
    "id": "B-0030",
@@ -611,10 +736,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Latência de Swap em Disco (Major Page Fault Storm / Swap Thrashing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0030"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0030",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:08:39.072963+00:00",
+   "proof_report": "axia_barriers/barriers/B-0030/proof_report.json",
+   "proof_report_sha256": "597390c7f2d134fa03755c767073241bd621fb978415d39b83655215f7418fb7",
+   "report_md_sha256": "a1b4e6537456fc1b7e45430690311aa8d0a085de74efbbea91cc095e52aadf87"
   },
   {
    "id": "B-0031",
@@ -627,10 +757,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Desgaste Prematuro de TBW em SSDs sob Offloading e Swapping Contínuo de IA",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0031"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0031",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:09:52.021329+00:00",
+   "proof_report": "axia_barriers/barriers/B-0031/proof_report.json",
+   "proof_report_sha256": "cbcc420ec177d0528d38f40ef96d012e119091f6590890412ddf65d1bf7502fd",
+   "report_md_sha256": "6f170aa911f44482feffbfb59b6a9b7aba3be5945a6d1c76aaf9e6943349589c"
   },
   {
    "id": "B-0032",
@@ -643,10 +778,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Starvation de CPU por Compressão de Memória em Hardware Fraco (zRAM CPU Ceiling)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0032"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0032",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:11:05.345548+00:00",
+   "proof_report": "axia_barriers/barriers/B-0032/proof_report.json",
+   "proof_report_sha256": "5131bc8218aec698918c4dd7691494d7112bb7b6703db6d00f5512bf7688d584",
+   "report_md_sha256": "9a4e308e5943c94b4d31cb013cb7a2e871ee9c8e8bf6cc444f76dd3274e6aa12"
   },
   {
    "id": "B-0033",
@@ -659,10 +799,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Expulsão de Page Cache do SO por Streaming de Arquivos Maiores que a RAM",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0033"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0033",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:12:21.330955+00:00",
+   "proof_report": "axia_barriers/barriers/B-0033/proof_report.json",
+   "proof_report_sha256": "3b182594ca403be40cc1dbb3116b675ebf41acad954d33e9b9db0eda9ab0981b",
+   "report_md_sha256": "e63df7d4e0afcdfb0249d49e16ef7d7379c7297177e497fe6bdbd4ea155b01c4"
   },
   {
    "id": "B-0034",
@@ -675,10 +820,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Amplificação de Leitura de Setor 4 KiB em Acessos Esparsos a Pesos Out-of-Core",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0034"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0034",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:13:38.382645+00:00",
+   "proof_report": "axia_barriers/barriers/B-0034/proof_report.json",
+   "proof_report_sha256": "421271a24c2d6c6866334871a85548ed5d2d7b59c60fd9f56d7521e0b4739055",
+   "report_md_sha256": "91e96ca74c1b746c617c4dbefa5ba38c086c883b1c1f634188f0b09b897277cb"
   },
   {
    "id": "B-0035",
@@ -691,10 +841,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Troca de Especialistas em MoE Out-of-Core (Expert Thrashing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0035"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0035",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:14:56.508209+00:00",
+   "proof_report": "axia_barriers/barriers/B-0035/proof_report.json",
+   "proof_report_sha256": "8bf1465ea819e45b30a9c78dd75d41db36a1033391db402e654543e27cbd15f2",
+   "report_md_sha256": "a5ba461b1dc62c8edc7d99768b09ebf99e1c52f825a12d138706d057ba78f125"
   },
   {
    "id": "B-0036",
@@ -707,10 +862,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Lei de Zipf no Carregamento de Especialistas MoE (Long-Tail Disk I/O Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0036"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0036",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:16:15.498214+00:00",
+   "proof_report": "axia_barriers/barriers/B-0036/proof_report.json",
+   "proof_report_sha256": "481ade982955c8c44b74b9d7c60978a93688ca4d41522d0a99b822f24ad8b128",
+   "report_md_sha256": "ed1b8c5ca11e5fec1269d39ca21dee160c61f35a1a59b7217a9442947437fbb9"
   },
   {
    "id": "B-0037",
@@ -723,10 +883,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência de Carregamento a Frio de Modelos Multi-Gigabyte do Disco (Cold Load Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0037"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0037",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:17:44.006568+00:00",
+   "proof_report": "axia_barriers/barriers/B-0037/proof_report.json",
+   "proof_report_sha256": "d08838a602f13e36d54b362d774759c18a2e21ea63272b070a9482b16b012b85",
+   "report_md_sha256": "120a41e2c6e5cf2cc692cd1db39b6baf11f3fa32b87ce9e7747ff3b190028bf3"
   },
   {
    "id": "B-0038",
@@ -739,10 +904,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Duplo Buffering na RAM em Prefetch Assíncrono de Camadas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0038"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0038",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:19:07.465558+00:00",
+   "proof_report": "axia_barriers/barriers/B-0038/proof_report.json",
+   "proof_report_sha256": "40e74398bf07092c16e35e440b0e29945755c93147da72f4787490638d14976f",
+   "report_md_sha256": "a812cf0b45537a1b5d036a2ba7ef0cf593c7ae165435569e49cde73847d4d520"
   },
   {
    "id": "B-0039",
@@ -755,10 +925,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Saturação de CPU de Baixo IPC na Descompressão em Tempo Real (Zstd / LZ4 / Oodle Decode Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0039"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0039",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:20:34.975082+00:00",
+   "proof_report": "axia_barriers/barriers/B-0039/proof_report.json",
+   "proof_report_sha256": "71056457c0ebe40f81da07430680fe80210c7d9fd516b711e92e3ebc79a38795",
+   "report_md_sha256": "bb7744ca34b76c23133f26b3c401240f18cd59dda394f58ab38a0d7d853bca9d"
   },
   {
    "id": "B-0040",
@@ -771,10 +946,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Dependência Serial de Fluxo de Bits em Decodificação Huffman / ANS sob SIMD",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0040"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0040",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:22:20.666171+00:00",
+   "proof_report": "axia_barriers/barriers/B-0040/proof_report.json",
+   "proof_report_sha256": "c6fc39b72bd351343a73de418ea5d2fdb06480a4b61aa9be1ae6bea662c82b98",
+   "report_md_sha256": "6024f9a5dd0a1c86b919c0aa5dd4c6ff2aa431a87fe49841b25217f87553fa89"
   },
   {
    "id": "B-0041",
@@ -787,10 +967,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Gargalo de Instruções Gather em Lookup Tables para Aritmética 0-MUL / Quantização Vetorial",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0041"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0041",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:24:03.118991+00:00",
+   "proof_report": "axia_barriers/barriers/B-0041/proof_report.json",
+   "proof_report_sha256": "591ddef8cfecf50669e5962bc5de15556a36ad9ea55c965b8c015e81482cd226",
+   "report_md_sha256": "1b75c794dec3761a49729b52b6adbda44b0b34ca9e9ddbc1a15b96986570a629"
   },
   {
    "id": "B-0042",
@@ -803,10 +988,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Thrashing de Cache L1D por Tabelas de Busca (LUT Footprint Ceiling)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0042"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0042",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:25:42.149050+00:00",
+   "proof_report": "axia_barriers/barriers/B-0042/proof_report.json",
+   "proof_report_sha256": "6ee82a92dd53ea33387354b1dc17b5036e83c7890db3667bc07d1309b4d714a2",
+   "report_md_sha256": "0afe3470e7b2a8eaa4a77787fbb2ede007172dae1a26a463d6050060ae5a03ee"
   },
   {
    "id": "B-0043",
@@ -819,10 +1009,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Desempacotamento de Bits Sub-Byte (Sub-Byte Bit-Unpacking Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0043"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0043",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:27:24.069568+00:00",
+   "proof_report": "axia_barriers/barriers/B-0043/proof_report.json",
+   "proof_report_sha256": "c33d42b67d8142143c497f62e93ad2c7ca8a8eaf3db70ffdf6d45806577b0aac",
+   "report_md_sha256": "13189b3dbe9f329d8f60b0209b82d0e2142de72917b948a263ee8689e80446e1"
   },
   {
    "id": "B-0044",
@@ -835,10 +1030,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sobrecarga de Desquantização Dinâmica em Tempo de Execução (Dequantization Compute Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0044"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0044",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:29:09.453152+00:00",
+   "proof_report": "axia_barriers/barriers/B-0044/proof_report.json",
+   "proof_report_sha256": "43f88a7f975f493ed172f52b4718a9ab5cb141127011960646355496cae12205",
+   "report_md_sha256": "fe7f4017abd70cb67d6242c10c13886d21aa49e9a162d74ede56a6498e0e7f70"
   },
   {
    "id": "B-0045",
@@ -851,10 +1051,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Tradeoff Tamanho de Grupo vs Overhead de Metadados de Escala em Quantização Sub-4-Bit",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0045"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0045",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:30:56.045171+00:00",
+   "proof_report": "axia_barriers/barriers/B-0045/proof_report.json",
+   "proof_report_sha256": "1dbbbcfc384378b7b0cefe0b3cab10b9370c34d2d1ddcc0b38f6866ee4ff3e5a",
+   "report_md_sha256": "98ac01eb60f6bf1c9377ba58621e20684999acfa9fa7c7ff7b78de29a3f4be66"
   },
   {
    "id": "B-0046",
@@ -867,10 +1072,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Precisão do Acumulador em GEMV/GEMM de Baixíssima Precisão (INT2 / INT4)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0046"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0046",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:32:45.195494+00:00",
+   "proof_report": "axia_barriers/barriers/B-0046/proof_report.json",
+   "proof_report_sha256": "1b27b397b75d12db591d2204daeac6000e068d203d0f192616139583ef3f7a43",
+   "report_md_sha256": "4e5c2f37cbdf1538f6c01d7a15b7f51641785736d339e640044dec87f7f6d918"
   },
   {
    "id": "B-0047",
@@ -883,10 +1093,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Degradação de Emulação de Ray Tracing em Software Sem RT Cores",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0047"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0047",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:34:47.614768+00:00",
+   "proof_report": "axia_barriers/barriers/B-0047/proof_report.json",
+   "proof_report_sha256": "419115e5b1e8879ef29508ad3d2cf69a57f2700d23656e5ffda8b8816c5f30d6",
+   "report_md_sha256": "0772e833828f42b968c5d776ac642fad642eb6310341cdba624039ba191a3199"
   },
   {
    "id": "B-0048",
@@ -899,10 +1114,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Tradução de APIs Gráficas (DXVK / VKD3D / MoltenVK / ANGLE Overhead)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0048"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0048",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:36:35.430266+00:00",
+   "proof_report": "axia_barriers/barriers/B-0048/proof_report.json",
+   "proof_report_sha256": "e479ef9a339436c0ad84702197df1005887afd3da4478d3d07523c2590edd23d",
+   "report_md_sha256": "ae2cf3ea21d65f8a564a25b10a4c19742c51af5983bc0694ede2f69d67e1d4b9"
   },
   {
    "id": "B-0049",
@@ -915,10 +1135,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Tradução Binária de ISA (x86-para-ARM / Rosetta / Box64 / QEMU Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0049"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0049",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:38:36.300706+00:00",
+   "proof_report": "axia_barriers/barriers/B-0049/proof_report.json",
+   "proof_report_sha256": "bdfe6c4d7efedc4eeb5f14c502831f27cf8b25c111a390ab1e3369291b36737f",
+   "report_md_sha256": "fe085548f09626a5186219ab260b548da6f3dcbb252caa2afeb4ce95fe26b924"
   },
   {
    "id": "B-0050",
@@ -931,10 +1156,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Virtualização e Tradução OpenGL-Vulkan em Emuladores Android no Desktop",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0050"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0050",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:40:41.750168+00:00",
+   "proof_report": "axia_barriers/barriers/B-0050/proof_report.json",
+   "proof_report_sha256": "8a9445a0b93138faec04b55d50ee897d2bbd4de6973dc8ec534598f7bbf53677",
+   "report_md_sha256": "b2c3ff96b7e86481dfb57b58171aba18d73a638edf30bd103ae74492703e0f12"
   },
   {
    "id": "B-0051",
@@ -947,10 +1177,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Bloat Multi-Processo de Aplicativos Electron / Chromium / WebView",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0051"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0051",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:42:47.540696+00:00",
+   "proof_report": "axia_barriers/barriers/B-0051/proof_report.json",
+   "proof_report_sha256": "0f15db71342b973037a4fd0f3470b55dd5713562799a7fe52ce7b93142d4e38f",
+   "report_md_sha256": "c6c7148dca6a2a67956a3147e185bc627aef7788442a55c612597252dbf26e40"
   },
   {
    "id": "B-0052",
@@ -963,10 +1198,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Serialização na Thread Principal de UI e Motores de Jogos (Main-Thread Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0052"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0052",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:44:47.375101+00:00",
+   "proof_report": "axia_barriers/barriers/B-0052/proof_report.json",
+   "proof_report_sha256": "384dffd5be252867b3d6d683986c3bb3263e1b332148cc675f736d75fce55362",
+   "report_md_sha256": "ddc52aaec1f49561cb9e55d4e0fcb45aac458da4040d5a593f5068e31e47566d"
   },
   {
    "id": "B-0053",
@@ -979,10 +1219,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penalidade de Memória de Segurança Baseada em Virtualização (VBS / HVCI Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0053"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0053",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:47:44.156884+00:00",
+   "proof_report": "axia_barriers/barriers/B-0053/proof_report.json",
+   "proof_report_sha256": "b29539bc23dca050375ab33982e53776568ee48ae53b54ef152bdead61b8c293",
+   "report_md_sha256": "a8615f90c72d01df172397e5a6a9840c3b30ed4825f1ba609f92d77dec3499bc"
   },
   {
    "id": "B-0054",
@@ -995,10 +1240,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência DPC / ISR e Conflito de Interrupções em Drivers de Áudio e Vídeo",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0054"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0054",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:50:18.954069+00:00",
+   "proof_report": "axia_barriers/barriers/B-0054/proof_report.json",
+   "proof_report_sha256": "eb1d4c477d74c08fb77d10ff590a9f9cdc39cd09305b00db1210513d15671aef",
+   "report_md_sha256": "18fe9854440ff5c86a666d096997fc632e7954d5c94433437b77a82daf53c065"
   },
   {
    "id": "B-0055",
@@ -1011,10 +1261,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de I/O de Drivers de Minifiltro e Antivírus em Tempo Real",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0055"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0055",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:51:59.382473+00:00",
+   "proof_report": "axia_barriers/barriers/B-0055/proof_report.json",
+   "proof_report_sha256": "600afa8c5a77032672324041c64fe9583aef2f5f45d69c239ac568c59d56ad0e",
+   "report_md_sha256": "be7b3580b1c26d94e6e86b93886dc694e1f50ac24cd4e1f1a8887e0f41db2b1d"
   },
   {
    "id": "B-0056",
@@ -1027,10 +1282,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sobrecarga de Cópia de Buffer em Compositores de Janelas (DWM / Wayland)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0056"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0056",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:51:59.414379+00:00",
+   "proof_report": "axia_barriers/barriers/B-0056/proof_report.json",
+   "proof_report_sha256": "4e44b7a0536b77a9d5591bed3049ea0d6ff012dcf50f06fb53585820ac8cc56c",
+   "report_md_sha256": "1099fd05a888d754b0d24089ccc38d380d32060f9698e9b8c52177461b69e791"
   },
   {
    "id": "B-0057",
@@ -1043,10 +1303,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência de Despertar de Estados de Economia de Barramento (ASPM / L1 Substates)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0057"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0057",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:52:01.412774+00:00",
+   "proof_report": "axia_barriers/barriers/B-0057/proof_report.json",
+   "proof_report_sha256": "dd5cdb141a00e91ddd6e032a8e8e1719896747e3df25352369ae3bd656015fe7",
+   "report_md_sha256": "c410c4928040be4b493b23bf889b614336bf440b60b115b7b29c078bfa961a66"
   },
   {
    "id": "B-0058",
@@ -1059,10 +1324,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Estouro de Buffer de Tiles On-Chip em GPUs Tile-Based (TBDR Spill to DRAM)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0058"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0058",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:53:42.154139+00:00",
+   "proof_report": "axia_barriers/barriers/B-0058/proof_report.json",
+   "proof_report_sha256": "344a999158ab8c053458202264eaedbbfe56339711c140229cceacaafbf1823b",
+   "report_md_sha256": "fb13a29bc131148dc2434f49547abb88633930dad43db45b65cb73ffa6616770"
   },
   {
    "id": "B-0059",
@@ -1075,10 +1345,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Overdraw de Transparências em iGPUs e GPUs Móveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0059"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0059",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:53:42.154030+00:00",
+   "proof_report": "axia_barriers/barriers/B-0059/proof_report.json",
+   "proof_report_sha256": "1ee2fe8ee2555331c5a06362f3d0471bbe50cc763f4aac0a01024145167424f3",
+   "report_md_sha256": "bcbc38426c7b998a4ab14b873fc608c1468d9174127df3636080ffe5e7aa14f5"
   },
   {
    "id": "B-0060",
@@ -1091,10 +1366,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Pop-In e Fallback de Mipmaps sob Pouca VRAM (VRAM Eviction Thrashing)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0060"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0060",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:53:42.812908+00:00",
+   "proof_report": "axia_barriers/barriers/B-0060/proof_report.json",
+   "proof_report_sha256": "01b08c0b235b6bedf6951eb61a856755086a9fcad0f15edbf471bec91801804c",
+   "report_md_sha256": "3c44f987ec72ac2f3bd13dfb25d3516f2ba74362dbdd836eb63ad0fc0a2de90e"
   },
   {
    "id": "B-0061",
@@ -1107,10 +1387,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penalidade de Transferência de Texturas via Memória Compartilhada Sem Resizable BAR",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0061"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0061",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:55:33.265352+00:00",
+   "proof_report": "axia_barriers/barriers/B-0061/proof_report.json",
+   "proof_report_sha256": "543753b23e628f734a724741a25d65a0bdbe9c9747fc0078b24964a76cc8d75d",
+   "report_md_sha256": "72a5f0bcbfba0b62d6f9dd896d926ffa9a31074576e802ba33f99e71e1a6f9bb"
   },
   {
    "id": "B-0062",
@@ -1123,10 +1408,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Explosão de Memória de Cache de Shaders Descomprimidos em RAM e Disco",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0062"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0062",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:55:34.216214+00:00",
+   "proof_report": "axia_barriers/barriers/B-0062/proof_report.json",
+   "proof_report_sha256": "505bd38d16cca6538782d71e8bf356fcb2d4d731dd682a2520e339c2cee40adb",
+   "report_md_sha256": "54129d114bb8d9004e1470b5302e679b07f8854db96f19958cce6624a30700f9"
   },
   {
    "id": "B-0063",
@@ -1139,10 +1429,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Travamentos por Coleta de Lixo em Motores Gerenciados (Micro-Stutter de GC em C#/Script)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0063"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0063",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:55:34.083238+00:00",
+   "proof_report": "axia_barriers/barriers/B-0063/proof_report.json",
+   "proof_report_sha256": "9be60be3ce2993de3fdffefec8215c5afb34a4846957f257c4fc33cc4d26abd4",
+   "report_md_sha256": "71ff5a8681a9dd23a55eadb064a717716be0bc249882d484f5eae58cbbe13f99"
   },
   {
    "id": "B-0064",
@@ -1155,10 +1450,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Memória de Entidades em Mundos Abertos Densos (Entity Memory Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0064"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0064",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:59:12.568983+00:00",
+   "proof_report": "axia_barriers/barriers/B-0064/proof_report.json",
+   "proof_report_sha256": "2d8ced4123bb2ed00615718f2902683de96ec90f7c68a3514019cef11d8c0a75",
+   "report_md_sha256": "ccfb76460bab741ce7f310327d78b2678321ff12c303d0262fcffc6fd83293c0"
   },
   {
    "id": "B-0065",
@@ -1171,10 +1471,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Degradação de Estabilidade Física sob Baixa Taxa de Sub-Steps em CPUs Lentas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0065"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0065",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:59:14.673841+00:00",
+   "proof_report": "axia_barriers/barriers/B-0065/proof_report.json",
+   "proof_report_sha256": "74feb7baa514d9f5a997f5931526b351cd794707b994102380ea40833e4dc669",
+   "report_md_sha256": "9ce2f162136853d40af3f19c30e779bdb08c62a31d7b4e30fd4a090a5ad05806"
   },
   {
    "id": "B-0066",
@@ -1187,10 +1492,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Limite de Heap de 4 GB em WASM32 e Runtimes de Navegador",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0066"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0066",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T03:59:10.835959+00:00",
+   "proof_report": "axia_barriers/barriers/B-0066/proof_report.json",
+   "proof_report_sha256": "a2e58845af024e741a819a5cea72d2372a2001aaf2a4485e105611b537d456f5",
+   "report_md_sha256": "5c74838398d76d5f2c5e1906e1a00cdd759bdbea57abb0b9885a6f78afbcc9cc"
   },
   {
    "id": "B-0067",
@@ -1203,10 +1513,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Validação de Shaders e Cópias de Buffer em WebGPU / WebGL",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0067"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0067",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T03:59:10.842597+00:00",
+   "proof_report": "axia_barriers/barriers/B-0067/proof_report.json",
+   "proof_report_sha256": "49af3c88fb19c5ea7d928728fa1cf5d4baebb522de472e97c7cd4e519665b14a",
+   "report_md_sha256": "fde2162ac589aa5a7910b83eb7d6f8f948240aac240fd38329aa00196b3e57fe"
   },
   {
    "id": "B-0068",
@@ -1219,10 +1534,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Encerramento por Falta de Memória em Sistemas Móveis (LMK / Jetsam Ceiling)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0068"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0068",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:01:36.549724+00:00",
+   "proof_report": "axia_barriers/barriers/B-0068/proof_report.json",
+   "proof_report_sha256": "d2bbdb7ad5f13cdda0faf7ece5c880e9ba040ccc37b32e84659188cc8128468f",
+   "report_md_sha256": "7b76fd07beb738f4d5a439fed41db67dbbdf64600bebb02b1ec2580e9ce943f6"
   },
   {
    "id": "B-0069",
@@ -1235,10 +1555,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Fallback de Operadores Não-Suportados de NPUs de Borda para CPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0069"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0069",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:01:36.558343+00:00",
+   "proof_report": "axia_barriers/barriers/B-0069/proof_report.json",
+   "proof_report_sha256": "8cd7bc806925cd840c60b4ef6602ea2b7e0b39f305906b362f388f42b7a0201d",
+   "report_md_sha256": "4ef344114176ccb1d5fbf47cc9ea13028b67d2bcddac83147d0f39299eb9316a"
   },
   {
    "id": "B-0070",
@@ -1251,10 +1576,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Transposição de Layout de Tensores (NCHW vs NHWC / Blocked Layout)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0070"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0070",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:01:42.698344+00:00",
+   "proof_report": "axia_barriers/barriers/B-0070/proof_report.json",
+   "proof_report_sha256": "307a2a914518fef37bbf2e85bc5bac4a9c43c14bd16c73931eeebcc6d1fe94c6",
+   "report_md_sha256": "63690a7dd42495b21b2b5d98a07f7b0cb98de2edbe146798c5dcb0e02e894a6a"
   },
   {
    "id": "B-0071",
@@ -1267,10 +1597,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Fragmentação de Buffers de Ativação sob Comprimentos Dinâmicos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0071"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0071",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:01:44.128684+00:00",
+   "proof_report": "axia_barriers/barriers/B-0071/proof_report.json",
+   "proof_report_sha256": "693a37b1687603c31e75a8c33e52ee05fb32fa86f4151d69a685688df4aafeb9",
+   "report_md_sha256": "6eb4d7c5efdeda641a2d1c0a4be218ff2ed208025c751eb4f9a7757ef4efc499"
   },
   {
    "id": "B-0072",
@@ -1283,10 +1618,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Falhas de Guarda e Recompilação de Grafos Dinâmicos (torch.compile Guard Misses)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0072"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0072",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:04:00.249487+00:00",
+   "proof_report": "axia_barriers/barriers/B-0072/proof_report.json",
+   "proof_report_sha256": "84d61ce1a8bc68b4ce9ad5dd854835fbd4548ac35083ac504203e93337f8f4d3",
+   "report_md_sha256": "6603d8ee852851e471a98c84ea42d4b021234d18cd3631bb6aa0202923221823"
   },
   {
    "id": "B-0073",
@@ -1299,10 +1639,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Drenagem Exponencial de Bateria e Thermal Soak em Inferência Móvel Contínua",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0073"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0073",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:04:00.408885+00:00",
+   "proof_report": "axia_barriers/barriers/B-0073/proof_report.json",
+   "proof_report_sha256": "598f0ace9bfd832e0a3127f7cb3de6df15f356c6d46220cfc4fbc9e101be815d",
+   "report_md_sha256": "9a3d0a4dca4099d0184ca7b109e4910c1ecbe7a79f1d8e755a6afb5b6aa170a8"
   },
   {
    "id": "B-0074",
@@ -1315,10 +1660,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Saturação de Malha Interconnect de SoC (AXI / ACE / CHI Fabric Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0074"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0074",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:04:04.823539+00:00",
+   "proof_report": "axia_barriers/barriers/B-0074/proof_report.json",
+   "proof_report_sha256": "46f02ac9e93dd9d9f4229ca9778e71720d19b75b8bb7411133cc0e0c8ba14bc9",
+   "report_md_sha256": "3b7c8090ef7bbdc3ef1558b08f550f3c9d180ca8cc8af7dcbdd8461adc035397"
   },
   {
    "id": "B-0075",
@@ -1331,10 +1681,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penalidade de Coerência em Software Sem Snooping de Hardware em DMA",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0075"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0075",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:04:04.694954+00:00",
+   "proof_report": "axia_barriers/barriers/B-0075/proof_report.json",
+   "proof_report_sha256": "adea469d342c766885ab8b2a2869ebc68fb2215c56fa2b3d859fa72ffe5a5b75",
+   "report_md_sha256": "841f33b9340273a7ab51548937356e8eee9b482c3224f6e4a6bbde9fb42c8824"
   },
   {
    "id": "B-0076",
@@ -1347,10 +1702,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Limite de Janela em Núcleos In-Order (Cortex-A5x / Atom Stall Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0076"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0076",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:06:12.376149+00:00",
+   "proof_report": "axia_barriers/barriers/B-0076/proof_report.json",
+   "proof_report_sha256": "16c811aaf3d411f16d68c824ad3cb9fc3f71e7667828875f392135201ae6bad0",
+   "report_md_sha256": "752f5ceae4bed3834c5553d4ff12d05b1bdb395cadd1f7cf37be81d890b29315"
   },
   {
    "id": "B-0077",
@@ -1363,10 +1723,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Emulação Soft-Float e Divisão Sem Unidade Dedicada",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0077"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0077",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:06:12.436341+00:00",
+   "proof_report": "axia_barriers/barriers/B-0077/proof_report.json",
+   "proof_report_sha256": "c91377ef50cc58345d77029b6704f192d600f85389f07f4d1173f37399dcfc7f",
+   "report_md_sha256": "97dfaf46d4bf6b172bcdd265346198d17bac535e4ad67d931d050a171ceffb13"
   },
   {
    "id": "B-0078",
@@ -1379,10 +1744,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Teto de Capacidade de SRAM Scratchpad / TCM em NPUs e DSPs",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0078"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0078",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:06:16.115050+00:00",
+   "proof_report": "axia_barriers/barriers/B-0078/proof_report.json",
+   "proof_report_sha256": "9f403a0dd64bff24d3f1b1f11995177baa12306a384d1f7b46536ce59a936f3b",
+   "report_md_sha256": "84bd63266bf53bbec34e5d6ff440620b4d5957d4089b65aebcaa8cea2efdf7fd"
   },
   {
    "id": "B-0079",
@@ -1395,10 +1765,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência de Despacho e Troca de Contexto em Aceleradores Locais (NPU/DSP Dispatch Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0079"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0079",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:06:16.057295+00:00",
+   "proof_report": "axia_barriers/barriers/B-0079/proof_report.json",
+   "proof_report_sha256": "1356356d62b6c3a31e1970dac9ea445de09cf32f8f0f3d71a182d755bd8f46c9",
+   "report_md_sha256": "ad57da496f490c692d722900da786f1a420c3af73907caecae8e958cb46b8ff8"
   },
   {
    "id": "B-0080",
@@ -1411,10 +1786,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sobrecarga de Descritores em Scatter-Gather DMA Não-Contíguo",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0080"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0080",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:08:10.855072+00:00",
+   "proof_report": "axia_barriers/barriers/B-0080/proof_report.json",
+   "proof_report_sha256": "d43b82a140b0ec24140b280c5dacf09529c9ee93e829e1278634951ea556bcf9",
+   "report_md_sha256": "7ddb1bfa53b0b45a589b4e3bf09f776b2b554588d9abfaee35f8652dd7e98a15"
   },
   {
    "id": "B-0081",
@@ -1427,10 +1807,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Desperdício de Alinhamento de Página de 4 KiB em mmap de Arquivos Fracionados",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0081"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0081",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:08:10.375926+00:00",
+   "proof_report": "axia_barriers/barriers/B-0081/proof_report.json",
+   "proof_report_sha256": "0a3442d36c28af47a297221575e752a1e5e93cf9b98d725c6b47e245241e9f9c",
+   "report_md_sha256": "4ebce9b0ae00d70288cd1b798bf528d8a802025204b42d32fd065012445bde55"
   },
   {
    "id": "B-0082",
@@ -1443,10 +1828,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Cópia Dupla em I/O Buffered vs O_DIRECT",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0082"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0082",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:08:14.694690+00:00",
+   "proof_report": "axia_barriers/barriers/B-0082/proof_report.json",
+   "proof_report_sha256": "9a8fda292eefeb8059d4d4637b510e8df114a9509f127af533013b44d91e6115",
+   "report_md_sha256": "167168c4876c8e4b7468293acabf79f33ee82883745372e52556f596d77ca3e8"
   },
   {
    "id": "B-0083",
@@ -1459,10 +1849,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência de Saída de Estados APST em SSDs NVMe",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0083"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0083",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:08:14.697556+00:00",
+   "proof_report": "axia_barriers/barriers/B-0083/proof_report.json",
+   "proof_report_sha256": "28ee58d47797edc0afe71332c65fe1c780aa6c16274dff6a5abce6b53fcff081",
+   "report_md_sha256": "c6ccb7f4bc63c94bb6fb97033066040011af32dc78594f71a4a36097378a7afe"
   },
   {
    "id": "B-0084",
@@ -1475,10 +1870,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Encapsulamento de Protocolo USB (BOT / UASP Bandwidth Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0084"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0084",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:10:06.315509+00:00",
+   "proof_report": "axia_barriers/barriers/B-0084/proof_report.json",
+   "proof_report_sha256": "ca2a6a801352365a01ce517d732480e5590f1374cb889630f110c5e58fc4767b",
+   "report_md_sha256": "d5c48410b92028dce358dbae0e0d5f2c120ab23aaa75af88ba910b7beaf46da7"
   },
   {
    "id": "B-0085",
@@ -1491,10 +1891,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Decodificação de Vídeo em Software (AV1 / VVC Sem Decodificador Dedicado)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0085"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0085",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:10:06.454359+00:00",
+   "proof_report": "axia_barriers/barriers/B-0085/proof_report.json",
+   "proof_report_sha256": "af34a5522ce2ced1453b4a97007ce83e2f0ae76177c54daab0316a586d22c233",
+   "report_md_sha256": "479250ce8f2af13c1a76c16c73aeef4eb9a131a29bb1ce3b157c349a5747727b"
   },
   {
    "id": "B-0086",
@@ -1507,10 +1912,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Custo de Conversão de Espaço de Cor YUV-para-RGB em CPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0086"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0086",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:10:09.410533+00:00",
+   "proof_report": "axia_barriers/barriers/B-0086/proof_report.json",
+   "proof_report_sha256": "eca76f38a260fcb1e5ecdafca5301c5573ba6370555992d35965f1287a74ccfe",
+   "report_md_sha256": "d99346778ac4b3a6d1246aa97b81c24e9450bbedf4eb7b681f53c6f2bc5fdbdf"
   },
   {
    "id": "B-0087",
@@ -1523,10 +1933,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Gargalo de Escalonamento HiDPI e Blitting 4K em iGPUs",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0087"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0087",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:10:09.601790+00:00",
+   "proof_report": "axia_barriers/barriers/B-0087/proof_report.json",
+   "proof_report_sha256": "56ff7be5494f9987f8f621d362c10d0eeae0c168f6c499d728d04ee33471430c",
+   "report_md_sha256": "e4fdf76ce58961c309b0449b8eb7bb883c1587f4d4d0fdc410e065e376917fcb"
   },
   {
    "id": "B-0088",
@@ -1539,10 +1954,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Fill-Rate em Desfoque e Transparência de Janelas (Backdrop Filter Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0088"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0088",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:11:55.398583+00:00",
+   "proof_report": "axia_barriers/barriers/B-0088/proof_report.json",
+   "proof_report_sha256": "8bfb3293cbbbf3a271a3a3811855a9722634886195f3456e4d19117db7358398",
+   "report_md_sha256": "45743e2494434a15bd93fa9f8dfb4dc493ed27938b6cedf1a196f17faa291edc"
   },
   {
    "id": "B-0089",
@@ -1555,10 +1975,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Layout Thrashing por Reflow e Repaint Síncrono em Árvores DOM",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0089"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0089",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:11:56.120952+00:00",
+   "proof_report": "axia_barriers/barriers/B-0089/proof_report.json",
+   "proof_report_sha256": "8aa305b37622bc8bfd1cabc441153470a2dc3feb2ad1c6892b901049a58b8f21",
+   "report_md_sha256": "332025745a4f69060c09243d85e62b33bf835ab5b2454eafaa2f64c47619369b"
   },
   {
    "id": "B-0090",
@@ -1571,10 +1996,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Parsing e Hidratação de Bundles JavaScript na Thread Principal",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0090"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0090",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:11:57.856818+00:00",
+   "proof_report": "axia_barriers/barriers/B-0090/proof_report.json",
+   "proof_report_sha256": "ebc119ef28c8794a2624cd30ca1967c7f4161d4f04672fdf03617cf618b5b1c1",
+   "report_md_sha256": "16a055ed15372616ab805639b44d5e1ee4edc7ade0482d16b7f3966703f89c5e"
   },
   {
    "id": "B-0091",
@@ -1587,10 +2017,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de IPC e Serialização entre Processos em Motores Web (Mojo / Chromium)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0091"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0091",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:11:57.890972+00:00",
+   "proof_report": "axia_barriers/barriers/B-0091/proof_report.json",
+   "proof_report_sha256": "c0e7069025b2e8b7bf156d26c19445ea1f229109f5e464185e7f12b6bbbdf41b",
+   "report_md_sha256": "c5c06cc0a4e9dacf08522b42316f324bb0a585b0b8b522701a5377adf84138f5"
   },
   {
    "id": "B-0092",
@@ -1603,10 +2038,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Desperdício de Memória UTF-16 vs UTF-8 em Runtimes Gerenciados",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0092"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0092",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:13:51.365313+00:00",
+   "proof_report": "axia_barriers/barriers/B-0092/proof_report.json",
+   "proof_report_sha256": "5bb93686d30fbaf0cc07579de98018cc2277e01ad982efd6ce69e80bf618c19a",
+   "report_md_sha256": "82189445dfa453852d02731c8ba7061f34c7457c6ca0fd7249e4e50502375b09"
   },
   {
    "id": "B-0093",
@@ -1619,10 +2059,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Barreira de Busca em Arquivos Sólidos Comprimidos (Solid Archive Seek Wall — 7z/tar.xz)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0093"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0093",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:13:51.614781+00:00",
+   "proof_report": "axia_barriers/barriers/B-0093/proof_report.json",
+   "proof_report_sha256": "26553018e724d7210b95a30a64fc1623aca87490c4988021f898f537aa3d0c91",
+   "report_md_sha256": "07ecc91e0f95522d018867f08f7dbb8280a8f5ad81dfe544ba85f9cd442aa4d5"
   },
   {
    "id": "B-0094",
@@ -1635,10 +2080,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Amplificação de Descompressão em Blocos Grandes sob Leituras Pontuais",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0094"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0094",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:13:53.253160+00:00",
+   "proof_report": "axia_barriers/barriers/B-0094/proof_report.json",
+   "proof_report_sha256": "6c79067e67c0c85281198857c4fdf21aa334878bd446eb2bfd65f644881ecfdf",
+   "report_md_sha256": "5a336097c4dd4dea788179ea976ad9d04b157a2f49efc479f340c91cdd42321c"
   },
   {
    "id": "B-0095",
@@ -1651,10 +2101,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Falha de Cache de Dicionários de Compressão Compartilhados",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0095"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0095",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:13:53.531814+00:00",
+   "proof_report": "axia_barriers/barriers/B-0095/proof_report.json",
+   "proof_report_sha256": "7412a6c7f004650adae10bfd5bae3da1f7092f7eaba9054fa34768e4a61ab3ee",
+   "report_md_sha256": "e3ab948e6f2b8577a970ee3b5ddcce85312dc91114b81ddd3a96d44daf96875b"
   },
   {
    "id": "B-0096",
@@ -1667,10 +2122,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Verificação Criptográfica e Assinatura na Carga de Binários",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0096"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0096",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:15:41.911656+00:00",
+   "proof_report": "axia_barriers/barriers/B-0096/proof_report.json",
+   "proof_report_sha256": "f1f027a3975e553dc01b3b90e8f1d6e504bfe32416eab9b4be45e908fd769834",
+   "report_md_sha256": "c365e4d826f230a3abd9e2649d0791c9ba0ad7d6a1a0dfaf23141be0e6519b09"
   },
   {
    "id": "B-0097",
@@ -1683,10 +2143,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sobrecarga de Troca de Contexto em Sistemas de Arquivos FUSE e OverlayFS",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0097"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0097",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:15:41.913664+00:00",
+   "proof_report": "axia_barriers/barriers/B-0097/proof_report.json",
+   "proof_report_sha256": "8e426e1a4d216a514c5c42f1b72e933e53ad3e1426629dfd3cc9401a40e7cea6",
+   "report_md_sha256": "70b24f01faf77706e599606104cefc685a3e61681263bf5b71d2962a0c3d8072"
   },
   {
    "id": "B-0098",
@@ -1699,10 +2164,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Contenção de Lock Global de Heap em Threads de Streaming de Ativos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0098"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0098",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:15:43.573872+00:00",
+   "proof_report": "axia_barriers/barriers/B-0098/proof_report.json",
+   "proof_report_sha256": "1497aaaffc6fa8597df0fa7cb2c4042153f9fd323f58c78e169c970d0295fc3a",
+   "report_md_sha256": "9c7a8de366dcbf896926b222f9afefdf15126fa756bec10fcd35ede14ae0b892"
   },
   {
    "id": "B-0099",
@@ -1715,10 +2185,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Expansão para RGBA8 na Ausência de Suporte de Hardware a ASTC/ETC2/BCn",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0099"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0099",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:15:43.588250+00:00",
+   "proof_report": "axia_barriers/barriers/B-0099/proof_report.json",
+   "proof_report_sha256": "4ac6ad56ce628872736eadbbe9632d0a93f22ca2b11a33c9194e7fa27e37c23d",
+   "report_md_sha256": "db783c9330fbfb9b0dcd392d52ebf7a07b3d839fffaf185e50a1f0c0add4029a"
   },
   {
    "id": "B-0100",
@@ -1731,10 +2206,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Atlas de Glifos e Fontes CJK (MSDF / SDF Texture Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0100"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0100",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:17:37.040400+00:00",
+   "proof_report": "axia_barriers/barriers/B-0100/proof_report.json",
+   "proof_report_sha256": "2a002a9d52f64434438073b37f6612e421ac8becb85ba90185674d92ba3968ff",
+   "report_md_sha256": "811dece17beca3fd630509bf90c697cd52ac8430c69f30befb769ec9c3f734ce"
   },
   {
    "id": "B-0101",
@@ -1747,10 +2227,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Gargalo de Tesselação Vetorial de UI 2D em CPU",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0101"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0101",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:17:37.095861+00:00",
+   "proof_report": "axia_barriers/barriers/B-0101/proof_report.json",
+   "proof_report_sha256": "164286f080cfc2c3430e232c90e601216748bb758d2c49db5c571290b2f4aa19",
+   "report_md_sha256": "de500a6600f8cc68a5603f8932fae51c8c360edb035d4595106bf63309d84966"
   },
   {
    "id": "B-0102",
@@ -1763,10 +2248,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Penhasco de Precisão em Z-Buffer de 16 Bits em Dispositivos Móveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0102"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0102",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:17:38.454451+00:00",
+   "proof_report": "axia_barriers/barriers/B-0102/proof_report.json",
+   "proof_report_sha256": "2518f8a7a9a0a034a89f784bc51a07ef280bc48c8c3738847ef655416272b33c",
+   "report_md_sha256": "4a2e837b34bcc617e73b4b95d05d53f279f4e5b1cb79483ee09e5a2af1b56448"
   },
   {
    "id": "B-0103",
@@ -1779,10 +2269,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Parede de Banda no Resolve de MSAA Fora de Memória On-Tile",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0103"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0103",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:17:38.761265+00:00",
+   "proof_report": "axia_barriers/barriers/B-0103/proof_report.json",
+   "proof_report_sha256": "1e77a23edcecf6aa4f671d64849030b4e472d58c6958f759d3ed9a4d0a9b35b9",
+   "report_md_sha256": "380a1cbdb859fe405ec463408bfbc08d5b31dce5eac3276eca1d2c575de86ec0"
   },
   {
    "id": "B-0104",
@@ -1795,10 +2290,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Sangramento de Bordas em Filtragem Bilinear de Texture Atlases (Texture Bleeding)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0104"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0104",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:19:34.800221+00:00",
+   "proof_report": "axia_barriers/barriers/B-0104/proof_report.json",
+   "proof_report_sha256": "ae2d8a18b0fa1cd175489b2207373089160335216475f6b2191be31426ceaea7",
+   "report_md_sha256": "ee59f07deb32cd4fdb3f2322142d8d95c3f35024d62c8635d055429c337738d8"
   },
   {
    "id": "B-0105",
@@ -1811,10 +2311,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Colapso de Fill-Rate por Overdraw de Partículas Volumétricas em Câmera Próxima",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0105"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0105",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:19:34.755450+00:00",
+   "proof_report": "axia_barriers/barriers/B-0105/proof_report.json",
+   "proof_report_sha256": "712a38f984469f2e2fa7f260cee0d224c6c803f35979775823ad3a57cbfda160",
+   "report_md_sha256": "acaa41c5bf2bb2248c38969b18894e85ca3586b3d13aad97138da3a1a8640124"
   },
   {
    "id": "B-0106",
@@ -1827,10 +2332,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Custo de Skinning Acima de 4 Ossos por Vértice",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0106"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0106",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:19:36.123318+00:00",
+   "proof_report": "axia_barriers/barriers/B-0106/proof_report.json",
+   "proof_report_sha256": "a8ec6e126c2d4d2566db3f1711c466a8a684228c7cb10230ef1802e2810a9af0",
+   "report_md_sha256": "c4b0c85da9aa6581eca31aa42cc5057e33f17ceb0f0ac454e832539e5ccc8fc5"
   },
   {
    "id": "B-0107",
@@ -1843,10 +2353,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Quebra de Instancing por Divergência de Materiais e Estados de Pipeline",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0107"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0107",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:19:36.686439+00:00",
+   "proof_report": "axia_barriers/barriers/B-0107/proof_report.json",
+   "proof_report_sha256": "1c48638532e730d74452f59ad6d60c7487e2ede39a6a93138945c717d8a6007c",
+   "report_md_sha256": "d64ff3b8f9ee1d4bb6eb2f4a82ad6890042560929a19fe585c4f10558ae1acb6"
   },
   {
    "id": "B-0108",
@@ -1859,10 +2374,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Stall de Sincronização GPU-para-CPU em Queries de Oclusão Dinâmica",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0108"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0108",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:21:37.020226+00:00",
+   "proof_report": "axia_barriers/barriers/B-0108/proof_report.json",
+   "proof_report_sha256": "0652c7aaed66259d58315edbf86c2824c1fa49f5b54fbb9b24cef7b18ce7dea8",
+   "report_md_sha256": "6b68225808885ff33b2a5ba332d7286fb7c83352a1316e5b4e5f0a2acbdc1306"
   },
   {
    "id": "B-0109",
@@ -1875,10 +2395,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Latência de Fila de Quadros Pré-Renderizados em Drivers Gráficos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0109"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0109",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:21:37.104970+00:00",
+   "proof_report": "axia_barriers/barriers/B-0109/proof_report.json",
+   "proof_report_sha256": "079deed47bf12339ed085df85b26d4b2d79af66211400b6423ee429a238187df",
+   "report_md_sha256": "2633ef449928e18c849f29a5358b722e31c80e96aea936eca48653ecda304731"
   },
   {
    "id": "B-0110",
@@ -1891,10 +2416,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Instabilidade de Precisão mediump (FP16) em Shaders Móveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0110"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0110",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:21:38.694891+00:00",
+   "proof_report": "axia_barriers/barriers/B-0110/proof_report.json",
+   "proof_report_sha256": "0aebbe24e141387ef2fa1b84082a2fa38c0d417607a51ba1ada9f11151f33035",
+   "report_md_sha256": "edb729c229a1ffb41d6731e233a74ddcc0316d0f700b4053d7d676e566ae4f3a"
   },
   {
    "id": "B-0111",
@@ -1907,10 +2437,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Emulação Custosa de Geometry/Tessellation Shaders em Arquiteturas Sem Hardware Dedicado",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0111"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0111",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:21:39.643772+00:00",
+   "proof_report": "axia_barriers/barriers/B-0111/proof_report.json",
+   "proof_report_sha256": "6cbcea572c21f25f29d1866614bdf49dad495544cdb054546a7810e1bf12dd9c",
+   "report_md_sha256": "f4a56355e5a38063dd276005b9a8b068c1a8c0d699ca1dbd8c114d5a412d30bc"
   },
   {
    "id": "B-0112",
@@ -1923,10 +2458,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Falha de Adormecimento de Ilhas Físicas em Colisões Contínuas (Physics Island Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0112"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0112",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:23:35.882000+00:00",
+   "proof_report": "axia_barriers/barriers/B-0112/proof_report.json",
+   "proof_report_sha256": "b2de8aea6dfb5311b0a0164bc239f149474a73054054a3dcd69bd78ce791e4ac",
+   "report_md_sha256": "ca394db979eebce3ec122a91a370a6f42ff54d7a8c83bccdb0671a5246607d6a"
   },
   {
    "id": "B-0113",
@@ -1939,10 +2479,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Imposto de Reamostragem em Misturadores de Áudio em Software (WASAPI / PipeWire)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0113"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0113",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:23:36.229342+00:00",
+   "proof_report": "axia_barriers/barriers/B-0113/proof_report.json",
+   "proof_report_sha256": "e087312a72f21fe9b939d79d277ae4d4c8f25ad6b885d9dbadf38f94a6569c9e",
+   "report_md_sha256": "57a7e846ad00375111346856960668e9f96a25fdea61b8d1112ecb153d22760a"
   },
   {
    "id": "B-0114",
@@ -1955,10 +2500,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Degradação de Desempenho em RAM Assimétrica (Modo Flex Dual/Single-Channel)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0114"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0114",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:23:37.942663+00:00",
+   "proof_report": "axia_barriers/barriers/B-0114/proof_report.json",
+   "proof_report_sha256": "e0c184d8cff2e508597ac8d9c29404237bfdd01f5d1225540f39955af782d377",
+   "report_md_sha256": "c82527cb4681bb1d327c7fc710fb689531bd7372560b305a6e3932da7b47b044"
   },
   {
    "id": "B-0115",
@@ -1971,10 +2521,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Contenção de Interrupções MSI-X em CPUs com Poucos Núcleos Físicos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0115"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0115",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:23:38.749465+00:00",
+   "proof_report": "axia_barriers/barriers/B-0115/proof_report.json",
+   "proof_report_sha256": "4acc41ff46d8da4a24140b9824902ff8ce4ef1831ea196913c95e50f95201b22",
+   "report_md_sha256": "e14d016ccc5f276fe4c1fe1d35885460a38b39470915166a3bba6e8e220e0065"
   },
   {
    "id": "B-0116",
@@ -1987,10 +2542,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Limite de Profundidade de Pilha de Chamadas em Shaders de Compute Móveis",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0116"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0116",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:25:50.285095+00:00",
+   "proof_report": "axia_barriers/barriers/B-0116/proof_report.json",
+   "proof_report_sha256": "9523070a22cbd8d90f676bf10c78cd5337a3c9084885b4001a9f3f790d1f2bf0",
+   "report_md_sha256": "551d7c5f1559c13b196a4d2f8563996fe36893374d9a4b947dc8a0bae48dbc68"
   },
   {
    "id": "B-0117",
@@ -2003,10 +2563,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Bloat de Memória de Bibliotecas Dinâmicas Não-Paginadas e Relocações PIC/PLT",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0117"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0117",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:25:49.951738+00:00",
+   "proof_report": "axia_barriers/barriers/B-0117/proof_report.json",
+   "proof_report_sha256": "12dfc73272f734516712be94eb6b3e7c3a7b46036a10f3b56f0eddc6783711f6",
+   "report_md_sha256": "3e6aee883b8657dd7d30845f9b41ab2bba9f3912865aae822e5fb9f2a6d66dc9"
   },
   {
    "id": "B-0118",
@@ -2019,10 +2584,15 @@
    "priority_rank": 1,
    "priority_name": "Execução Local, Hardware Fraco, Edge, Out-of-Core e Fundações Numéricas",
    "text": "Overhead de Emulação de Camadas de Compatibilidade (Wine / Proton / WSL2 Memory Tax)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0118"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0118",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:25:51.841557+00:00",
+   "proof_report": "axia_barriers/barriers/B-0118/proof_report.json",
+   "proof_report_sha256": "d2fd57425de56a25250ea2e008f30c8dc3660b3aa5a6c62e4b41322eadc9e674",
+   "report_md_sha256": "390892c4843aeb80111238b90e947021a2e3e456b5c8af58f09f9c0bf7d65f38"
   },
   {
    "id": "B-0119",
@@ -8211,10 +8781,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Maldição da Dimensionalidade (em dados reais com variedade intrínseca de baixa dimensão)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0505"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0505",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:25:52.468165+00:00",
+   "proof_report": "axia_barriers/barriers/B-0505/proof_report.json",
+   "proof_report_sha256": "529bdbfd009177bb089c41949347f8cff2de683281a306979a16f12c40a47c43",
+   "report_md_sha256": "2fc589daa57b1909108dc966728d9ba36fc0311021dfb1d3f86cbec8fb3d0bde"
   },
   {
    "id": "B-0506",
@@ -8227,10 +8802,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Dilema Viés-Variância (Bias-Variance Tradeoff)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0506"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0506",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:27:47.276327+00:00",
+   "proof_report": "axia_barriers/barriers/B-0506/proof_report.json",
+   "proof_report_sha256": "61807d58659781dddf71050fc3832b7e3c66af9db33221228b2de48522253729",
+   "report_md_sha256": "2fc95082d3d6b7d57f733c5ae5565d5e09b1d186a73de86445189c0c2a861652"
   },
   {
    "id": "B-0507",
@@ -8243,10 +8823,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Descida Dupla (Double Descent)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0507"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0507",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:27:48.064322+00:00",
+   "proof_report": "axia_barriers/barriers/B-0507/proof_report.json",
+   "proof_report_sha256": "f18e24a5bd3fa075e665e6ff0a674fe7f6d585c6ef21361cf977bfd804082f80",
+   "report_md_sha256": "3dcdd38e88925dd047f8e19872d0f79bea9a2d9ce44440e6487f6088337b5415"
   },
   {
    "id": "B-0508",
@@ -8259,10 +8844,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Fenômeno de Grokking",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0508"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0508",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:27:50.329121+00:00",
+   "proof_report": "axia_barriers/barriers/B-0508/proof_report.json",
+   "proof_report_sha256": "60d15f97081cf86e17b34e70535f050db16881e021da89327ecd9b01039391ec",
+   "report_md_sha256": "2356ca809804f389146a46c189b6c67d7fd61e87d73379000fa35303d2da0998"
   },
   {
    "id": "B-0509",
@@ -8275,10 +8865,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colapso Neural (Neural Collapse)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0509"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0509",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:27:50.878159+00:00",
+   "proof_report": "axia_barriers/barriers/B-0509/proof_report.json",
+   "proof_report_sha256": "64b1d28d57cad59f2b7dfed6d5ac90628f4032d472e737ba1ab48e802561871a",
+   "report_md_sha256": "5e9ea07514073f4e4488722325ddce96bc3d0592a9bd4d11475984cc8419d20e"
   },
   {
    "id": "B-0510",
@@ -8291,10 +8886,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Gargalo de Informação (Information Bottleneck)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0510"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0510",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:29:44.375605+00:00",
+   "proof_report": "axia_barriers/barriers/B-0510/proof_report.json",
+   "proof_report_sha256": "37fb82cb3aaed1b4b7b770a52a374f9e92b9c58cccc6266b91253ecebc45604c",
+   "report_md_sha256": "dc17e03954f25bba84f6dad1d6db0a980c4a489521de8f69cc26e85684053173"
   },
   {
    "id": "B-0511",
@@ -8307,10 +8907,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colapso de Modelo (Model Collapse) / Maldição da Recursão / Habsburg AI",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0511"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0511",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:29:45.246606+00:00",
+   "proof_report": "axia_barriers/barriers/B-0511/proof_report.json",
+   "proof_report_sha256": "96f7d7b3c9b2e8a4e769e9ea1df61faa7d0b41ccc5e21b378be3398fca4e2eac",
+   "report_md_sha256": "a0cb2adbc9ba8f7f0192b239a3bd583b4d5db7bca4baa1e2683353d061d89189"
   },
   {
    "id": "B-0512",
@@ -8323,10 +8928,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colapso de Generalização sob Contaminação de Dados Sintéticos",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0512"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0512",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:29:47.630100+00:00",
+   "proof_report": "axia_barriers/barriers/B-0512/proof_report.json",
+   "proof_report_sha256": "76252379ae284bfdd0dec3dfccf350c58040390f8b971126ada978fc99e0d78a",
+   "report_md_sha256": "8873e3fb0ecce9aa109f194f69c644f9b48ed5151732276353e2e4b455b3a97b"
   },
   {
    "id": "B-0513",
@@ -8339,10 +8949,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Leis de Escala Empíricas (Chinchilla / Kaplan / Hestness / Henighan / Bahri / Sharma-Kaplan / Maloney / Bordelon / Kumar / Dettmers-Zettlemoyer / Snell / Clark-Ludziejewski MoE / Sardana-Frankle / Dohmatob / Broken Neural Scaling Laws / Epoch Degradation)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0513"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0513",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:29:48.002380+00:00",
+   "proof_report": "axia_barriers/barriers/B-0513/proof_report.json",
+   "proof_report_sha256": "79fc17a3f20078784b474d1ee8258f4ab8789985bfea0657529d45c62aa4bd10",
+   "report_md_sha256": "728e5613a6109a36cc16fdd879abe427af8da3ab726d13ef9d6c087ec65a401c"
   },
   {
    "id": "B-0514",
@@ -8355,10 +8970,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Catastrophic Forgetting (Esquecimento Catastrófico)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0514"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0514",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:32:05.343492+00:00",
+   "proof_report": "axia_barriers/barriers/B-0514/proof_report.json",
+   "proof_report_sha256": "31d1dda6ecb5128946c5c9f614e4b7cc2b57c364addd45380a8a77fa22f398da",
+   "report_md_sha256": "68efde4935f18035a6e84ad89df1f65efffdaf5dba73109c74324224c8e89e81"
   },
   {
    "id": "B-0515",
@@ -8371,10 +8991,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Dilema Estabilidade-Plasticidade e Interferência Retroativa/Proativa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0515"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0515",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:32:06.039358+00:00",
+   "proof_report": "axia_barriers/barriers/B-0515/proof_report.json",
+   "proof_report_sha256": "a3368d1b506e671dafb412180486c278766c06cf6709c404f2953f78b68b0b9f",
+   "report_md_sha256": "73280b5d42b8f22ef9db624af451616cc7abf3d09b73a9a203e7acf8eef8cfae"
   },
   {
    "id": "B-0516",
@@ -8387,10 +9012,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Perda de Plasticidade Contínua (Primacy Bias / Dormant Neurons / Shrink-and-Perturb)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0516"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0516",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:32:05.805412+00:00",
+   "proof_report": "axia_barriers/barriers/B-0516/proof_report.json",
+   "proof_report_sha256": "cf55117fd3d0e8635036f15ab4257715afb03f57dabc984210294241d700d363",
+   "report_md_sha256": "83d7d2c4456c135f1917b41b8aa80bd66142a65029a226b64b0cb2255f7b732c"
   },
   {
    "id": "B-0517",
@@ -8403,10 +9033,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Dilema Transferência Para Frente vs Transferência Reversa",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0517"
+   "status": "VERIFIED_PARADIGM_SHIFT",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0517",
+   "verification_class": "VERIFIED_PARADIGM_SHIFT",
+   "verified_at": "2027-01-02T04:32:06.495523+00:00",
+   "proof_report": "axia_barriers/barriers/B-0517/proof_report.json",
+   "proof_report_sha256": "a8883c0019193e7f6e1f5c208ef161511d09ec509258213c2a0a15ec5278102c",
+   "report_md_sha256": "73f8ae3a22e56e48ec0b01f0b9266865367afa66f187f2659f97624e35a19097"
   },
   {
    "id": "B-0518",
@@ -8419,10 +9054,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Deriva de Representação em Replay de Memória Finita",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0518"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0518",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:34:05.578450+00:00",
+   "proof_report": "axia_barriers/barriers/B-0518/proof_report.json",
+   "proof_report_sha256": "50a4563c521ad74755f94ddae693201888f7acc60340ac6039d825289a6fcb30",
+   "report_md_sha256": "9f43c0adce52712496e13c5450b060cb95fe2d99ae6296f2294cf7dd8dd57382"
   },
   {
    "id": "B-0519",
@@ -8435,10 +9075,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Quebra de Aproximação da Matriz de Fisher em EWC / SI",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0519"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0519",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:34:05.196912+00:00",
+   "proof_report": "axia_barriers/barriers/B-0519/proof_report.json",
+   "proof_report_sha256": "f82df2734d2ea7c170d612e0aa1d21770dcc1f7928b6f91331c9f581f7f3366d",
+   "report_md_sha256": "0395078ff47695bafc592bbff47e6d9d3129433f34bdd64283ce21cf6a0e0349"
   },
   {
    "id": "B-0520",
@@ -8451,10 +9096,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Parede de Crescimento de Parâmetros em Redes Dinâmicas",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0520"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0520",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:34:04.956708+00:00",
+   "proof_report": "axia_barriers/barriers/B-0520/proof_report.json",
+   "proof_report_sha256": "50e99772578792d09e1d03a4a5d9378bcc38c364ed95c5a438a7f115b616d07b",
+   "report_md_sha256": "81e6a424b32893805212cf326639b253f6661a94678197d59cb1b8a3d9389d63"
   },
   {
    "id": "B-0521",
@@ -8467,10 +9117,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Complexidade Quadrática da Autoatenção (O(N^2))",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0521"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0521",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:34:06.779297+00:00",
+   "proof_report": "axia_barriers/barriers/B-0521/proof_report.json",
+   "proof_report_sha256": "de9c620b76f0ca39f84df40ed982ea5102027d82ab4cdea481e07df1bcf3039c",
+   "report_md_sha256": "8212d38868a0a5da192e801aedd57f747f2a79af4860a2f8bbe274d713b2430f"
   },
   {
    "id": "B-0522",
@@ -8483,10 +9138,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Gargalo de KV Cache (KV Cache Memory Wall)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0522"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0522",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:35:55.340986+00:00",
+   "proof_report": "axia_barriers/barriers/B-0522/proof_report.json",
+   "proof_report_sha256": "a2423aa6f7f8df42d20dd8008ae607d77eec576efb72a0304ff117675e82f49a",
+   "report_md_sha256": "21d5547a972ffb90d60d8c223c2adc349405dc562d6b31e22d4a808ee3943cbd"
   },
   {
    "id": "B-0523",
@@ -8499,10 +9159,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Penhasco de Evicção em Compressão de KV Cache (H2O / Scissorhands)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0523"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0523",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:35:55.369803+00:00",
+   "proof_report": "axia_barriers/barriers/B-0523/proof_report.json",
+   "proof_report_sha256": "f38bd9d5037abce592aa77e2592f75ac3b31d84ca100f7e570378d6380888ecc",
+   "report_md_sha256": "cba90fa8cc54012b278c43f51f960669a4d60e3615dac96f4df8d89de8bf0767"
   },
   {
    "id": "B-0524",
@@ -8515,10 +9180,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Fragmentação de Blocos em PagedAttention",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0524"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0524",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:35:55.493671+00:00",
+   "proof_report": "axia_barriers/barriers/B-0524/proof_report.json",
+   "proof_report_sha256": "76c6c83ce9d838978f75ef80e15d36d2877e310843263b4440681ffe88947950",
+   "report_md_sha256": "96b2eb43fd9e3a83e2c4e5288240daea9118ef5b727e086b629a817aa357f437"
   },
   {
    "id": "B-0525",
@@ -8531,10 +9201,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Parede Prefill vs Decode em KV Cache Offloading",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0525"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0525",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:35:56.729732+00:00",
+   "proof_report": "axia_barriers/barriers/B-0525/proof_report.json",
+   "proof_report_sha256": "e7a94ca3d9710fbc67e5542834871a82de87bc7466e80cde25a69cb3da1b8acc",
+   "report_md_sha256": "ae71ee19e028beff33ffbf1b540da8ff909fa681499ac3796ce7a74540ad58be"
   },
   {
    "id": "B-0526",
@@ -8547,10 +9222,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Barreira de Recomputação de Prefill em Contexto Infinito Sem Cache Persistente",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0526"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0526",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:37:45.572666+00:00",
+   "proof_report": "axia_barriers/barriers/B-0526/proof_report.json",
+   "proof_report_sha256": "861f664587b5c5748527af5d4c53a244e1dab6f5a3cb28ba05b18fd88e2cac65",
+   "report_md_sha256": "3b25df9ddb1ac8b1dd5c80eaf97c15f7fc9da28d33c596b4b8ee1f899e5b0e84"
   },
   {
    "id": "B-0527",
@@ -8563,10 +9243,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Colisão de Chaves na Quantização de KV Cache e Distorção de Outliers INT2/INT4",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0527"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0527",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:37:45.624862+00:00",
+   "proof_report": "axia_barriers/barriers/B-0527/proof_report.json",
+   "proof_report_sha256": "c7a084c0556c49375909dcc9d72d44321d75c9c89b492ee32ef7d491e0c83264",
+   "report_md_sha256": "78157c37cfc3aae0d1fa384b84f9d069d12865b7e00dba5d49f8cf82cbb7d22b"
   },
   {
    "id": "B-0528",
@@ -8579,10 +9264,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Incompatibilidade de FlashAttention com Esparsidade Dinâmica Arbitrária",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0528"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0528",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:37:45.575231+00:00",
+   "proof_report": "axia_barriers/barriers/B-0528/proof_report.json",
+   "proof_report_sha256": "1377e2ef48ae090f6b1b111a7041644aeaea5922a9e68d21fb2b6f691c4fbcb4",
+   "report_md_sha256": "42f4cac1aade2723459b7892f6aeead375b7dac1f6d94b3fa1aeaf5b3727d682"
   },
   {
    "id": "B-0529",
@@ -8595,10 +9285,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Acúmulo de Erro Numérico em FlashAttention FP8 / INT8",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0529"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0529",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:37:47.377157+00:00",
+   "proof_report": "axia_barriers/barriers/B-0529/proof_report.json",
+   "proof_report_sha256": "cda2ff2aebc104bf7d41c13f93317a8d4e22a9e7aa36cea5a85c32dc994cb840",
+   "report_md_sha256": "067373bbc450c27917ea8ebc5c338f3893ec1b7c2d3c04c88dfe3c6057a941d2"
   },
   {
    "id": "B-0530",
@@ -8611,10 +9306,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Limite Inferior de Atenção Esparsa em Acesso Aleatório",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0530"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0530",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:39:43.459994+00:00",
+   "proof_report": "axia_barriers/barriers/B-0530/proof_report.json",
+   "proof_report_sha256": "5b76b8752ac384039f478bb7bb986b5bc1867df018978766edbcb6c2ac5a79d1",
+   "report_md_sha256": "e63600b91dd94b6a1a7876686e336269bf0ee9f813dc764595e440e366f112c5"
   },
   {
    "id": "B-0531",
@@ -8627,10 +9327,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Razão Comunicação-Computação em Ring Attention",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0531"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0531",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:39:43.453277+00:00",
+   "proof_report": "axia_barriers/barriers/B-0531/proof_report.json",
+   "proof_report_sha256": "bb1738005f034f5052aaa8238b9990fcb284cec3608727aa0122cee8ed66a7d8",
+   "report_md_sha256": "aa5180e444ba1997ca4b2e2f994008b53841737b6af9ced8a0acaf59332c7756"
   },
   {
    "id": "B-0532",
@@ -8643,10 +9348,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Desequilíbrio de Carga de Máscara Causal em Context Parallelism",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0532"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0532",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:39:43.479071+00:00",
+   "proof_report": "axia_barriers/barriers/B-0532/proof_report.json",
+   "proof_report_sha256": "b6c9c74daebc2238359c4bdc0c91c26f35421ddbc6d893dc3dbea7c16f070c1a",
+   "report_md_sha256": "1fb96aed40878b620a7ba071d84164ba909ddb910be807d5a738154c73d76eeb"
   },
   {
    "id": "B-0533",
@@ -8659,10 +9369,15 @@
    "priority_rank": 2,
    "priority_name": "IA Local, Memória, KV Cache, Quantização Extrema e Otimização",
    "text": "Lost in the Middle (Perda no Meio do Contexto)",
-   "status": "PENDING",
-   "verified": false,
-   "attempts": 0,
-   "barrier_dir": "axia_barriers/barriers/B-0533"
+   "status": "VERIFIED_BROKEN",
+   "verified": true,
+   "attempts": 1,
+   "barrier_dir": "axia_barriers/barriers/B-0533",
+   "verification_class": "VERIFIED_BROKEN",
+   "verified_at": "2027-01-02T04:39:46.384540+00:00",
+   "proof_report": "axia_barriers/barriers/B-0533/proof_report.json",
+   "proof_report_sha256": "49be564d0c0eae14101c053ca9c05a3874e103aff8a26774ba16a08c6fbca4f7",
+   "report_md_sha256": "ca1f9a37d609a42c29d17eaa52c8c16b671938fe92bb177f1776424ac3ab6e02"
   },
   {
    "id": "B-0534",

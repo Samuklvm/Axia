@@ -1,0 +1,40 @@
+{
+ "label": "B-0076:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0076\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0076",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.604,
+ "started_at": "2027-01-02T04:04:09.176983+00:00",
+ "finished_at": "2027-01-02T04:04:11.780934+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0076\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0076\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77250560,
+ "min_system_available_bytes": 1613455360,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 430.080 -> 122.880 ciclos (3,5x), IPC 1/105 -> 1/30, teto de janela 102.400 respeitado (eficiencia 5/6)\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"acc\": 4672482964129447936, \"ceiling\": 4681773287628341248, \"cycles_axia\": 4683180662511894528, \"cycles_base\": 4691132330603970560, \"eff_ceiling\": 4605681218924227243, \"ipc_axia\": 4584964660638322961, \"ipc_base\": 4576643724183943188, \"speedup\": 4615063718147915776}, \"axia_f64_rel_errors\": {\"acc\": \"0.0\", \"ceiling\": \"0.0\", \"cycles_axia\": \"0.0\", \"cycles_base\": \"0.0\", \"eff_ceiling\": \"4.4408921e-17\", \"ipc_axia\": \"1.3877788e-17\", \"ipc_base\": \"9.0205621e-17\", \"speedup\": \"0.0\"}, \"binary_sha256_mec\": \"dbc7211d8d3a9ed8dd8256ecd9706e2b823c56d2e25589513b9d1da8dd281b21\", \"binary_sha256_test\": \"1392bc56d5e44ccfd9a079b5e5349983d2072c2e5b9d7004ebd3b5e68729f18b\", \"cycles\": \"122880.0\", \"efficiency\": \"0.833333333333333333333333333333\", \"ipc\": \"0.0333333333333333333333333333333\", \"speedup\": \"3.5\", \"valid\": true, \"window_ceiling_cycles\": \"102400.0\"}, \"baseline\": {\"cycles\": \"430080.0\", \"ipc\": \"0.00952380952380952380952380952381\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"n=4096, janela W=4 cargas em voo, latencia L=100 ciclos, computo c=5 ciclos\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas por binario\", \"passed\": true}], \"suite\": \"B-0076:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ebc949e1fb6ece647f7c4ce188b2bfe72b08145a3d17771f09e4079790b1ef83",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

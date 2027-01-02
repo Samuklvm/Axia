@@ -1,0 +1,57 @@
+// B-0016 mecanismo: kernel weight-stationary reutiliza cada peso em K=16 tokens.
+// w=2 B (f16), q=2 FLOP/peso/token => I(K)=K FLOP/B; I(16)=16 FLOP/B;
+// P(16)=BW*I=50e9*16=8e11 FLOP/s = 16x o baseline P(1)=5e10.
+
+fn entrada(t: Inteiro, i: Inteiro) -> Inteiro {
+    retorne ((t * 5 + i * 2) % 7) - 3;
+}
+
+fn principais() -> Unit {
+    let pesos = [1,2,3,4,5,6,7,8];
+    let n = 8;
+    let k = 16;
+    mut soma_ing = 0;
+    mut cargas_ing = 0;
+    mut t = 0;
+    enquanto t < k {
+        mut i = 0;
+        enquanto i < n {
+            soma_ing = soma_ing + lista_obter(pesos, i) * entrada(t, i);
+            cargas_ing = cargas_ing + 1;
+            i = i + 1;
+        }
+        t = t + 1;
+    }
+    mut soma_est = 0;
+    mut cargas_est = 0;
+    mut i = 0;
+    enquanto i < n {
+        let wi = lista_obter(pesos, i);
+        cargas_est = cargas_est + 1;
+        mut tt = 0;
+        enquanto tt < k {
+            soma_est = soma_est + wi * entrada(tt, i);
+            tt = tt + 1;
+        }
+        i = i + 1;
+    }
+    afirmar(soma_ing == soma_est, "resultado identico");
+    afirmar(soma_ing == 6, "soma exata do bloco");
+    afirmar(cargas_ing == 128 && cargas_est == 8, "16 cargas por peso reutilizado");
+    afirmar(cargas_ing / cargas_est == 16, "reuso 16x");
+
+    let f = 8000000000000.0;
+    let bw = 50000000000.0;
+    let wbytes = 2.0;
+    let q = 2.0;
+    let i16 = q * f64(k) / wbytes;
+    mut p16 = bw * i16;
+    se p16 > f { p16 = f; }
+    let p1 = bw * q / wbytes;
+    let ganho = p16 / p1;
+    afirmar(i16 == 16.0, "I(16) = 16 FLOP/B");
+    afirmar(p16 == 800000000000.0, "P(16) = 800 GFLOP/s");
+    afirmar(ganho == 16.0, "ganho 16x");
+    imprimir("MECANISMO", bits_f64(i16), bits_f64(p16), 16);
+    imprimir("B0016-MECANISMO-OK");
+}

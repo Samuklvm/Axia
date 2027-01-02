@@ -1,0 +1,69 @@
+// B-0080 (Sobrecarga de Descritores em Scatter-Gather DMA Nao-Contiguo):
+// Payload S=1 MiB em 256 segmentos de 4 KiB; cada descritor custa cd=48 ns.
+// Banda de payload B=6.4 GB/s; descritor de 16 B => 4096 B de descritores.
+// T_payload=S/B=163.84 us; T_desc=N*cd=12.288 us; T_total=176.128 us.
+// rho=T_desc/T_payload=0.075; eta=rho/(1+rho)=3/43~0.06976744;
+// B_eff=S/T_total=5.953488372093023 GB/s. Coalescer para 1 descritor
+// (buffer contiguo) reduz T para 163.888 us => ganho 1.074685x.
+
+fn conta_descritores(payload: Inteiro, segmento: Inteiro) -> Inteiro {
+    mut coberto = 0;
+    mut n = 0;
+    enquanto coberto < payload {
+        coberto = coberto + segmento;
+        n = n + 1;
+    }
+    retorne n;
+}
+
+fn principais() -> Unit {
+    let payload = 1048576;
+    let seg = 4096;
+    let n = conta_descritores(payload, seg);
+    afirmar(n == 256, "256 descritores de 4 KiB para 1 MiB");
+    afirmar(n * seg == payload, "segmentos cobrem o payload exatamente");
+
+    let cd = 0.000000048;
+    let bw = 6400000000.0;
+    let desc_bytes_unit = 16;
+
+    // Loop real sobre os N descritores: bytes de descritor e custo fixo somados.
+    mut bytes_desc = 0;
+    mut td = 0.0;
+    para i em intervalo(0, n) {
+        bytes_desc = bytes_desc + desc_bytes_unit;
+        td = td + cd;
+    }
+    afirmar(bytes_desc == 4096, "256 descritores x 16 B = 4096 B");
+    afirmar(bytes_desc == n * desc_bytes_unit, "bytes de descritor lineares em N");
+
+    let tp = f64(payload) / bw;
+    let tt = tp + td;
+    let rho = td / tp;
+    let eta = rho / (1.0 + rho);
+    let beff = f64(payload) / tt;
+    let eta_alt = td / tt;
+    afirmar(eta_alt > 0.069 && eta_alt < 0.070, "eta por T_desc/T_total ~ 0.06977");
+    afirmar(rho > 0.074 && rho < 0.076, "rho = 0.075");
+    afirmar(eta > 0.069 && eta < 0.070, "eta ~ 0.06977");
+
+    // Mecanismo: coalescer os 256 segmentos em 1 descritor contiguo.
+    mut restante = payload;
+    mut n_coal = 0;
+    enquanto restante > 0 {
+        restante = restante - payload;
+        n_coal = n_coal + 1;
+    }
+    afirmar(n_coal == 1, "buffer contiguo exige 1 descritor");
+    let tc = tp + f64(n_coal) * cd;
+    let gain = tt / tc;
+    let desc_coal = n_coal * desc_bytes_unit;
+    afirmar(desc_coal == 16, "apenas 16 B de descritor apos coalescer");
+    afirmar(gain > 1.074 && gain < 1.075, "ganho 1.0747x");
+    afirmar(beff < bw, "banda efetiva limitada pela taxa de descritores");
+    afirmar(tp > 0.0 && td > 0.0 && tt > tp, "tempos positivos");
+    afirmar(gain > 1.0 && tc < tt, "coalescer reduz o tempo total");
+
+    imprimir("BITS", bits_f64(rho), bits_f64(eta), bits_f64(beff), bits_f64(tp), bits_f64(td), bits_f64(tt), bits_f64(tc), bits_f64(gain), bits_f64(f64(bytes_desc)));
+    imprimir("AXIA-OK");
+}

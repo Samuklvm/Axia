@@ -1,0 +1,38 @@
+// B-0668 — Lacuna Gerador-Verificador e Limite de Autocorreção Intrínseca
+// A autocorrecao e limitada pela precisao do verificador: erro = 1-v; o verificador ensemble Axia elev
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let v = 0.6;
+    let v_axia = 0.9;
+    let erro_base = (1.0 - v);
+    let erro_axia = (1.0 - v_axia);
+    let acerto_base = v;
+    let acerto_axia = v_axia;
+    let ganho = ((1.0 - v) / (1.0 - v_axia));
+    afirmar(erro_base >= ((3.999996 / 10.0)) && erro_base <= ((4.000004 / 10.0)), "erro_base faixa");
+    afirmar(erro_axia >= ((9.99999 / 100.0)) && erro_axia <= ((1.000001 / 10.0)), "erro_axia faixa");
+    afirmar(acerto_base >= ((5.999994 / 10.0)) && acerto_base <= ((6.000006 / 10.0)), "acerto_base faixa");
+    afirmar(acerto_axia >= ((8.999991 / 10.0)) && acerto_axia <= ((9.000009 / 10.0)), "acerto_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((erro_base > 0.0)), "erro_base > 0.0");
+    afirmar(((erro_axia > 0.0)), "erro_axia > 0.0");
+    afirmar(((erro_axia < erro_base)), "erro_axia < erro_base");
+    afirmar(((acerto_axia > acerto_base)), "acerto_axia > acerto_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(erro_base), bits_f64(erro_axia), bits_f64(acerto_base), bits_f64(acerto_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

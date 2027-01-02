@@ -1,0 +1,37 @@
+{
+ "label": "B-0100:run:b0100_cjk_atlas",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0100_gfuxl1fg\\b0100_cjk_atlas.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.1084,
+ "started_at": "2027-01-02T04:15:47.052254+00:00",
+ "finished_at": "2027-01-02T04:15:47.160672+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0100\\raw_outputs\\axia_l5\\b0100_cjk_atlas.run.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0100\\raw_outputs\\axia_l5\\b0100_cjk_atlas.run.err.txt",
+ "max_child_rss_bytes": 2789376,
+ "min_system_available_bytes": 1691013120,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4732522346319970304 4725269967623159808 4732720258412969984 4725401909018492928 4715268809856909312 4613937818241073151 4599075939470750515 4624633867356078080 4621819117588971519 4604772289311932416\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "f0470e3a473f4980959ee17bf910e49c8a68e69d0a7a81237c584643f3c0d6ab",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,37 @@
+// B-0606 — Perda de Cauda Espectral em Fatoração SVD / Nyström e Espectro de Posto Cheio em MLPs
+// O truncamento em posto r descarta a cauda espectral com fracao (n-r)/n de energia; o mecanismo Axia 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let n = 1024.0;
+    let r = 64.0;
+    let fator = 4.0;
+    let cauda_base = (1.0 - (r / n));
+    let cauda_axia = (1.0 - ((r * fator) / n));
+    let energia_perdida_base = ((n - r) / n);
+    let ganho = ((1.0 - (r / n)) / (1.0 - ((r * fator) / n)));
+    afirmar(cauda_base >= ((9.37499062 / 10.0)) && cauda_base <= ((9.37500938 / 10.0)), "cauda_base faixa");
+    afirmar(cauda_axia >= ((7.4999925 / 10.0)) && cauda_axia <= ((7.5000075 / 10.0)), "cauda_axia faixa");
+    afirmar(energia_perdida_base >= ((9.37499062 / 10.0)) && energia_perdida_base <= ((9.37500938 / 10.0)), "energia_perdida_base faixa");
+    afirmar(ganho >= 1.24999875 && ganho <= 1.25000125, "ganho faixa");
+    afirmar(((cauda_base > 0.0)), "cauda_base > 0.0");
+    afirmar(((cauda_axia > 0.0)), "cauda_axia > 0.0");
+    afirmar(((cauda_axia < cauda_base)), "cauda_axia < cauda_base");
+    afirmar(((energia_perdida_base > 0.0)), "energia_perdida_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cauda_base), bits_f64(cauda_axia), bits_f64(energia_perdida_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

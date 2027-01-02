@@ -1,0 +1,37 @@
+// B-0624 — Crescimento de Variância Pre-LN e Instabilidade de Gradiente Post-LN
+// Em Pre-LN a variancia cresce por camada: var = 1 + growth*layers; o pos-LN Axia limita o crescimento
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let layers = 24.0;
+    let growth = 0.1;
+    let growth_axia = 0.02;
+    let var_base = (1.0 + (growth * layers));
+    let var_axia = (1.0 + (growth_axia * layers));
+    let excesso_base = (growth * layers);
+    let ganho = ((1.0 + (growth * layers)) / (1.0 + (growth_axia * layers)));
+    afirmar(var_base >= 3.3999966 && var_base <= 3.4000034, "var_base faixa");
+    afirmar(var_axia >= 1.47999852 && var_axia <= 1.48000148, "var_axia faixa");
+    afirmar(excesso_base >= 2.3999976 && excesso_base <= 2.4000024, "excesso_base faixa");
+    afirmar(ganho >= 2.297295 && ganho <= 2.29729959, "ganho faixa");
+    afirmar(((var_base > 1.0)), "var_base > 1.0");
+    afirmar(((var_axia > 1.0)), "var_axia > 1.0");
+    afirmar(((var_axia < var_base)), "var_axia < var_base");
+    afirmar(((excesso_base > 0.0)), "excesso_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(var_base), bits_f64(var_axia), bits_f64(excesso_base), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

@@ -1,0 +1,39 @@
+// B-0742 — Barreira de Compressão de Nuvens de Pontos 3D (Octree / V-PCC), Campos de Luz 4D e Malhas Planares
+// Pontos vezes bytes_por_ponto competem com o orcamento: cobertura = min(1, orcamento/(pontos*bytes_po
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let pontos = 10000000.0;
+    let bytes_por_ponto = 16.0;
+    let orcamento = 64000000.0;
+    let fator = 4.0;
+    let necessidade_base = (pontos * bytes_por_ponto);
+    let cobertura_base = minf(1.0, (orcamento / (pontos * bytes_por_ponto)));
+    let cobertura_axia = minf(1.0, ((orcamento * fator) / (pontos * bytes_por_ponto)));
+    let ganho = (cobertura_axia / cobertura_base);
+    afirmar(necessidade_base >= (1.5999984 * 100000000.0) && necessidade_base <= (1.6000016 * 100000000.0), "necessidade_base faixa");
+    afirmar(cobertura_base >= ((3.999996 / 10.0)) && cobertura_base <= ((4.000004 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((9.99999 / 10.0)) && cobertura_axia <= 1.000001, "cobertura_axia faixa");
+    afirmar(ganho >= 2.4999975 && ganho <= 2.5000025, "ganho faixa");
+    afirmar(((necessidade_base > 0.0)), "necessidade_base > 0.0");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(necessidade_base), bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

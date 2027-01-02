@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_hydration", "label": "1200 cenarios aleatorios: chunks minimos, orcamento 60fps e ganho lazy", "passed": true, "seed": 20270090}, {"cases": 300, "kind": "sweep_chunks", "label": "K=1..300: 200/K cabe em 16,6667 ms sse K>=12", "passed": true}, {"cases": 21, "kind": "lazy_grid", "label": "f=0..100%: trabalho lazy em [80,200] ms e diferido >= 0", "passed": true}], "suite": "B-0090:L4_adversarial"}
+L4_PASS

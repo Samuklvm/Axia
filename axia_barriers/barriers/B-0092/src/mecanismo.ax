@@ -1,0 +1,48 @@
+// B-0092 mecanismo: representacao byte-nativa UTF-8 (1/2/3/4 B por ponto de codigo)
+// contra UTF-16 de 2 B por unidade + cabecalho 24 B.
+
+fn bytes_utf8(cp: Inteiro) -> Inteiro {
+    se cp < 128 { retorne 1; }
+    se cp < 2048 { retorne 2; }
+    se cp < 65536 { retorne 3; }
+    retorne 4;
+}
+
+fn principais() -> Unit {
+    let len = 32;
+    let n_a = 85000;
+    let n_l = 10000;
+    let n_c = 5000;
+    let n = n_a + n_l + n_c;
+    mut total16 = 0;
+    mut total8 = 0;
+    mut compactas = 0;
+    para i em intervalo(0, n) {
+        mut cp = 65;
+        se i >= n_a && i < n_a + n_l {
+            cp = 233;
+        }
+        se i >= n_a + n_l {
+            cp = 20013;
+        }
+        mut p8 = 0;
+        para p em intervalo(0, len) {
+            p8 = p8 + bytes_utf8(cp);
+        }
+        total16 = total16 + 2 * len + 24;
+        total8 = total8 + p8 + 8;
+        se p8 < 2 * len && bytes_utf8(cp) == 1 {
+            compactas = compactas + 1;
+        }
+    }
+    afirmar(compactas == n_a, "85000 strings ASCII encolhem");
+    afirmar(total16 == 8800000 && total8 == 4640000, "8,8 MB vs 4,64 MB");
+    afirmar(total16 - total8 == 4160000, "economia 4,16 MB");
+    let ratio = f64(total16) / f64(total8);
+    afirmar(ratio > 1.896 && ratio < 1.897, "razao ~1,8966x");
+    let pct = f64(total16 - total8) / f64(total16) * 100.0;
+    afirmar(pct > 47.27 && pct < 47.28, "47,27%");
+
+    imprimir("MECANISMO", bits_f64(f64(total16)), bits_f64(f64(total8)), bits_f64(ratio), bits_f64(pct), compactas);
+    imprimir("B0092-MECANISMO-OK");
+}

@@ -1,0 +1,37 @@
+{
+ "label": "B-0105:L6:run:b0105_particle_overdraw:1",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_b0105_l6_v1j18m7w\\b0105_particle_overdraw.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0769,
+ "started_at": "2027-01-02T04:17:44.975511+00:00",
+ "finished_at": "2027-01-02T04:17:45.052448+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105\\raw_outputs\\axia_l6\\b0105_particle_overdraw.run.1.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0105\\raw_outputs\\axia_l6\\b0105_particle_overdraw.run.1.err.txt",
+ "max_child_rss_bytes": 0,
+ "min_system_available_bytes": 1733578752,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4727110763762679807 4588040318943841851 4625841365404317392 4632618520796987391 4719561303251746816 4580379587891293581 4633786751901499392 4614696893581099007 4606332207022573368 4606402270757462235 4623704092835839999 4610479282544200874\nFILL 2000 2073600 4 0 181 0\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "f280fae1c7d37d7ff4326ef65aa1a6a3722131f387ff9e4b57c758a38540f225",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

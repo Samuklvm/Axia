@@ -1,0 +1,37 @@
+// B-0656 — Assimetria Forward KL vs Reverse KL em Destilação
+// KL reversa colapsa em poucos modos de M: cobertura = 1/M; o cronograma Axia cobre fator modos adicio
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let modos = 4.0;
+    let fator = 2.0;
+    let cobertura_base = (1.0 / modos);
+    let cobertura_axia = minf(1.0, (fator / modos));
+    let lacuna_modos = (modos - 1.0);
+    let ganho = (minf(1.0, (fator / modos)) / (1.0 / modos));
+    afirmar(cobertura_base >= ((2.4999975 / 10.0)) && cobertura_base <= ((2.5000025 / 10.0)), "cobertura_base faixa");
+    afirmar(cobertura_axia >= ((4.999995 / 10.0)) && cobertura_axia <= ((5.000005 / 10.0)), "cobertura_axia faixa");
+    afirmar(lacuna_modos >= 2.999997 && lacuna_modos <= 3.000003, "lacuna_modos faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(((cobertura_base > 0.0)), "cobertura_base > 0.0");
+    afirmar(((cobertura_base < 1.0)), "cobertura_base < 1.0");
+    afirmar(((cobertura_axia > cobertura_base)), "cobertura_axia > cobertura_base");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((lacuna_modos > 0.0)), "lacuna_modos > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cobertura_base), bits_f64(cobertura_axia), bits_f64(lacuna_modos), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

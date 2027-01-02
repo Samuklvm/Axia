@@ -1,0 +1,40 @@
+{
+ "label": "B-0103:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1707,
+ "started_at": "2027-01-02T04:15:45.283690+00:00",
+ "finished_at": "2027-01-02T04:15:46.454348+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0103\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61579264,
+ "min_system_available_bytes": 1699889152,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 18, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"pixels vs 1920*1080\", \"method_a\": \"2073600.0\", \"method_b\": \"2073600.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"off_frame vs 2073600*68\", \"method_a\": \"141004800.0\", \"method_b\": \"141004800.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"tile_frame vs 2073600*4\", \"method_a\": \"8294400.0\", \"method_b\": \"8294400.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"off_bw vs 141004800*120\", \"method_a\": \"16920576000.0\", \"method_b\": \"16920576000.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"tile_bw vs 8294400*120\", \"method_a\": \"995328000.0\", \"method_b\": \"995328000.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ratio vs 17\", \"method_a\": \"17.0\", \"method_b\": \"17.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"max_fps_off vs 12e9/141004800\", \"method_a\": \"85.1034858387799564270152505446623093681917211328976034858388\", \"method_b\": \"85.1034858387799564270152505446623093681917211328976034858388\", \"passed\": true, \"tol\": \"1e-85\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"util_off vs 1410048/1000000\", \"method_a\": \"1.410048\", \"method_b\": \"1.410048\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"util_tile vs 82944/1000000\", \"method_a\": \"0.082944\", \"method_b\": \"0.082944\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"tile_bytes vs 32768\", \"method_a\": \"32768.0\", \"method_b\": \"32768.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"max_fps_tile vs 1446.759259...\", \"method_a\": \"1446.75925925925925925925925925925925925925925925925925925926\", \"method_b\": \"1446.75925925925925925925925925925925925925925925925925925926\", \"passed\": true, \"tol\": \"1e-85\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"bytes_saved vs 132710400\", \"method_a\": \"132710400.0\", \"method_b\": \"132710400.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"util_off Fraction vs mpmath\", \"method_a\": \"1.410048\", \"method_b\": \"1.410048\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"16920576000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"off_bw em intervalo\", \"lo\": \"16920576000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"16920576000.0\", \"tol\": \"1e-30\", \"width\": \"0.0\"}, {\"hi\": \"1.410048\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"util_off em intervalo\", \"lo\": \"1.410048\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"1.410048\", \"tol\": \"1e-30\", \"width\": \"1.55575381947e-61\"}, {\"hi\": \"32768.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"tile_bytes em intervalo\", \"lo\": \"32768.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"32768.0\", \"tol\": \"1e-30\", \"width\": \"0.0\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"max_fps_off\": \"4.4383341e-17\", \"off_bw\": \"0.0\", \"off_frame\": \"0.0\", \"pixels\": \"0.0\", \"ratio\": \"0.0\", \"tile_bw\": \"0.0\", \"tile_bytes\": \"0.0\", \"tile_frame\": \"0.0\", \"util_off\": \"2.2645889e-17\", \"util_tile\": \"4.6248585e-17\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"on-tile cabe no orcamento e off-chip nao\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0103:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "c43c52c69b3ba97608fe25a8ab6a60b04b4624f4e7f99545aaceb64fcafc8e1d",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

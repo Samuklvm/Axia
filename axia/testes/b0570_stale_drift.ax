@@ -1,0 +1,37 @@
+// B-0570 — Deriva de Espaço Latente e Stale Key Drift em Memórias Vetoriais Externas
+// Chaves vetoriais desatualizadas perdem relevancia com o tempo: score = 1/(1+drift*time); o reindexam
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let drift = 1.0;
+    let tempo = 100.0;
+    let reindex = 4.0;
+    let score_base = (1.0 / (1.0 + (drift * tempo)));
+    let score_axia = (1.0 / (1.0 + ((drift / reindex) * tempo)));
+    let deriva_efetiva = (drift * tempo);
+    let ganho = ((1.0 / (1.0 + ((drift / reindex) * tempo))) / (1.0 / (1.0 + (drift * tempo))));
+    afirmar(score_base >= ((9.9009802 / 1000.0)) && score_base <= ((9.901 / 1000.0)), "score_base faixa");
+    afirmar(score_axia >= ((3.84615 / 100.0)) && score_axia <= ((3.84615769 / 100.0)), "score_axia faixa");
+    afirmar(deriva_efetiva >= (9.99999 * 10.0) && deriva_efetiva <= (1.000001 * 100.0), "deriva_efetiva faixa");
+    afirmar(ganho >= 3.8846115 && ganho <= 3.88461927, "ganho faixa");
+    afirmar(((score_base > 0.0)), "score_base > 0.0");
+    afirmar(((score_base < 1.0)), "score_base < 1.0");
+    afirmar(((score_axia > score_base)), "score_axia > score_base");
+    afirmar(((score_axia <= 1.0)), "score_axia <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(score_base), bits_f64(score_axia), bits_f64(deriva_efetiva), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

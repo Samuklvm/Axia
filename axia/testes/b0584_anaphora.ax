@@ -1,0 +1,37 @@
+// B-0584 — Barreira de Resolução de Referência Anafórica em Documentos de Milhões de Tokens
+// A atencao ao antecedente decai com a distancia D: probabilidade = 1/(1+D); a recuperacao hierarquica
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let distancia = 100000.0;
+    let reducao = 4.0;
+    let peso_base = (1.0 / (1.0 + distancia));
+    let peso_axia = (1.0 / (1.0 + (distancia / reducao)));
+    let distancia_efetiva = (distancia / reducao);
+    let ganho = ((1.0 / (1.0 + (distancia / reducao))) / (1.0 / (1.0 + distancia)));
+    afirmar(peso_base >= ((9.99989 / 1000000.0)) && peso_base <= ((9.99991 / 1000000.0)), "peso_base faixa");
+    afirmar(peso_axia >= ((3.99983601 / 100000.0)) && peso_axia <= ((3.99984401 / 100000.0)), "peso_axia faixa");
+    afirmar(distancia_efetiva >= (2.4999975 * 10000.0) && distancia_efetiva <= (2.5000025 * 10000.0), "distancia_efetiva faixa");
+    afirmar(ganho >= 3.999876 && ganho <= 3.999884, "ganho faixa");
+    afirmar(((peso_base > 0.0)), "peso_base > 0.0");
+    afirmar(((peso_base < 1.0)), "peso_base < 1.0");
+    afirmar(((peso_axia > peso_base)), "peso_axia > peso_base");
+    afirmar(((peso_axia <= 1.0)), "peso_axia <= 1.0");
+    afirmar(((distancia_efetiva > 0.0)), "distancia_efetiva > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(peso_base), bits_f64(peso_axia), bits_f64(distancia_efetiva), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

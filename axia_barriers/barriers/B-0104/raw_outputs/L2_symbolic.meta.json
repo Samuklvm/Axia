@@ -1,0 +1,40 @@
+{
+ "label": "B-0104:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.646,
+ "started_at": "2027-01-02T04:17:37.338281+00:00",
+ "finished_at": "2027-01-02T04:17:38.984298+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0104\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 89681920,
+ "min_system_available_bytes": 1576357888,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 22, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"1-((S-1)/S)^2 = (2S-1)/S^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"fracao segura = ((S-1)/S)^2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"31/256\", \"kind\": \"sympy_positive\", \"label\": \"bleed frac positividade\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"S=16: bleed = 31/256\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S=16: seguro = 225/256\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"contagem/total = formula\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"496 amostras sangram\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"4096 amostras totais\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"folga do maior tap na celula = G - 1\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_ge_zero\", \"label\": \"G=1: folga 0 (tap no ultimo indice)\", \"passed\": true}, {\"expr\": \"1\", \"kind\": \"sympy_positive\", \"label\": \"G=2: folga positiva\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"G=0: tap maximo excede a celula em 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"overhead = 4G(S+G)/S^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S=16,G=1: razao 81/64\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"S=16,G=1: overhead 17/64\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"68 texels extras por celula\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"4352 bytes extras no atlas 4x4\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"bytes 20736/16384 = 81/64\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: G>=1 => tap maximo G+S cabe na celula 0..S+2G-1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: G<=0 => tap maximo excede a celula (sangramento)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 0 < 2S-1 < S^2 para S>=2 (fracao em (0,1))\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: razao de bytes (18/16)^2 = 81/64 e 31+225=256\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0104:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "00fcf6bf640280c7179a33e4bb76cd96c1aed35754e1726ed1ef29e50f75125d",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

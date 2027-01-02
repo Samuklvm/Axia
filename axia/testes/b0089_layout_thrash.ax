@@ -1,0 +1,76 @@
+// B-0089 (Layout Thrashing por Reflow e Repaint Sincrono em Arvores DOM):
+// Arvore DOM com M=1000 nos; layout completo custa c_l=500 ns/no => L=500000 ns.
+// N=400 elementos atualizados: escrever estilo (s=50 ns), pintar sujo (p=250 ns),
+// ler geometria (r=20 ns). No padrao intercalado escrita->leitura, cada leitura
+// forca reflow sincrono completo: T_thrash = N*(L+s+p+r) = 200,128 ms.
+// Em fases separadas (lote de escritas, 1 layout, pintura do lote, leituras):
+// T_batch = N*s + L + N*p + N*r = 628000 ns = 0,628 ms; ganho = 318,675x.
+// Orcamento de quadro = 1000/60 ms = 16,6667 ms: intercalado comporta 33 atualizacoes;
+// 34 ja estouram o quadro.
+
+fn time_thrash(n: Inteiro, layout_ns: Inteiro, estilo_ns: Inteiro, pintura_ns: Inteiro, leitura_ns: Inteiro) -> Inteiro {
+    mut total = 0;
+    para i em intervalo(0, n) {
+        total = total + layout_ns + estilo_ns + pintura_ns + leitura_ns;
+    }
+    retorne total;
+}
+
+fn time_batch(n: Inteiro, layout_ns: Inteiro, estilo_ns: Inteiro, pintura_ns: Inteiro, leitura_ns: Inteiro) -> Inteiro {
+    mut total = 0;
+    para i em intervalo(0, n) {
+        total = total + estilo_ns;
+    }
+    total = total + layout_ns;
+    para i em intervalo(0, n) {
+        total = total + pintura_ns + leitura_ns;
+    }
+    retorne total;
+}
+
+fn principais() -> Unit {
+    let nos = 1000;
+    let n = 400;
+    let c_l = 500;
+    let layout_ns = nos * c_l;
+    let estilo_ns = 50;
+    let pintura_ns = 250;
+    let leitura_ns = 20;
+    afirmar(layout_ns == 500000, "layout completo 500 us");
+
+    let thrash_ns = time_thrash(n, layout_ns, estilo_ns, pintura_ns, leitura_ns);
+    let batch_ns = time_batch(n, layout_ns, estilo_ns, pintura_ns, leitura_ns);
+    afirmar(thrash_ns == 200128000, "thrash = 200,128 ms");
+    afirmar(batch_ns == 628000, "batch = 0,628 ms");
+    afirmar(thrash_ns - batch_ns == (n - 1) * layout_ns, "diferenca = (N-1)*L");
+
+    let thrash_ms = f64(thrash_ns) / 1000000.0;
+    let batch_ms = f64(batch_ns) / 1000000.0;
+    let speedup = f64(thrash_ns) / f64(batch_ns);
+    let budget_ms = 1000.0 / 60.0;
+    let budget_ns = budget_ms * 1000000.0;
+    let per_iter_ns = f64(layout_ns + estilo_ns + pintura_ns + leitura_ns);
+    afirmar(thrash_ms > budget_ms, "intercalado estoura 1 quadro");
+    afirmar(batch_ms < budget_ms, "lote de 400 cabe em 1 quadro");
+
+    // Maior quantidade de atualizacoes intercaladas que cabe no quadro de 60 fps.
+    mut max_upd = 0;
+    enquanto f64(max_upd + 1) * per_iter_ns <= budget_ns {
+        max_upd = max_upd + 1;
+    }
+    afirmar(max_upd == 33, "intercalado comporta 33 atualizacoes/quadro");
+    afirmar(f64(max_upd + 1) * per_iter_ns > budget_ns, "34 estoura o quadro");
+    afirmar(f64(n) * per_iter_ns == f64(thrash_ns), "soma intercalada confere");
+
+    afirmar(bits_f64(f64(layout_ns)) == 4692333547057315840, "bits layout");
+    afirmar(bits_f64(per_iter_ns) == 4692339044615454720, "bits per_iter");
+    afirmar(bits_f64(thrash_ms) == 4641245394581634154, "bits thrash_ms");
+    afirmar(bits_f64(batch_ms) == 4603831740677253759, "bits batch_ms");
+    afirmar(bits_f64(speedup) == 4644313808880618659, "bits speedup");
+    afirmar(bits_f64(budget_ms) == 4625384467293973163, "bits budget_ms");
+    afirmar(bits_f64(f64(max_upd)) == 4629841154425225216, "bits max_upd");
+
+    imprimir("BITS", bits_f64(f64(layout_ns)), bits_f64(per_iter_ns), bits_f64(thrash_ms), bits_f64(batch_ms), bits_f64(speedup), bits_f64(budget_ms), bits_f64(f64(max_upd)));
+    imprimir("REFLOW", n, max_upd, n - 1);
+    imprimir("AXIA-OK");
+}

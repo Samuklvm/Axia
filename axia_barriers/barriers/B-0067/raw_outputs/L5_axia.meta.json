@@ -1,0 +1,40 @@
+{
+ "label": "B-0067:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 3.0683,
+ "started_at": "2027-01-02T03:56:50.247659+00:00",
+ "finished_at": "2027-01-02T03:56:53.315945+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 76914688,
+ "min_system_available_bytes": 1592258560,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 4, \"records\": [{\"binary_sha256\": \"299249fae604d4da04e6b80d4bff9ea20fa9a8e99fb26b9aa5ba185dc68366ed\", \"kind\": \"axia_positive\", \"label\": \"axia/testes/b0067_webgpu.ax compilou e retornou AXIA-OK com linhas fixas\", \"passed\": true, \"source\": \"axia/testes/b0067_webgpu.ax\", \"source_sha256\": \"bcbff53333ac52c5ebba96b092c0ebae528640a11dea10a08c460743e8a30dbc\", \"stdout_lines\": [\"BITS 4676425263070838784 4653062840003854336 4630411511614875756 4701758010974797824 4634204016564240384 4631535216785057868 4680084437768077312 4655314639817539584\", \"WEBGPU 512 8 504 8 704 512 32768\", \"AXIA-OK\"]}, {\"binary_sha256\": \"3a8b0bf335c6e9a09fd004a4800f235823c9cf6dac919cd95ecd494625fd2f38\", \"kind\": \"axia_mechanism\", \"label\": \"src/mecanismo.ax compilou e retornou B0067-MECANISMO-OK com contadores fixos\", \"passed\": true, \"source\": \"axia_barriers/barriers/B-0067/src/mecanismo.ax\", \"source_sha256\": \"c02bd147aae80c8f9843b801545e40c0bae44f417155356209279fec9b7f4896\", \"stdout_lines\": [\"MECANISMO 124 480 8192 4629700416936869888\", \"B0067-MECANISMO-OK\"]}, {\"kind\": \"negative_control\", \"label\": \"asserção impossível afirmar(teto>1.0) é rejeitada pelo runtime Axia\", \"passed\": true}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia/bin/windows-x64/axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0067:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "3b61d4f5a6e86f3b27a37b2ee605a2f4e935b9b3642726e56c5628534eb845c3",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

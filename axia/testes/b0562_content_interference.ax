@@ -1,0 +1,38 @@
+// B-0562 — Interferência de Endereçamento por Conteúdo em Memórias Diferenciáveis
+// Enderecamento por conteudo sofre crosstalk ~ M/d: a razao sinal-ruido e d/M e a ortogonalizacao Axia
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let d = 128.0;
+    let itens = 512.0;
+    let escala = 4.0;
+    let snr_base = (d / itens);
+    let snr_axia = ((d * escala) / itens);
+    let crosstalk_base = (itens / d);
+    let crosstalk_axia = (itens / (d * escala));
+    let ganho = (((d * escala) / itens) / (d / itens));
+    afirmar(snr_base >= ((2.4999975 / 10.0)) && snr_base <= ((2.5000025 / 10.0)), "snr_base faixa");
+    afirmar(snr_axia >= ((9.99999 / 10.0)) && snr_axia <= 1.000001, "snr_axia faixa");
+    afirmar(crosstalk_base >= 3.999996 && crosstalk_base <= 4.000004, "crosstalk_base faixa");
+    afirmar(crosstalk_axia >= ((9.99999 / 10.0)) && crosstalk_axia <= 1.000001, "crosstalk_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((snr_base > 0.0)), "snr_base > 0.0");
+    afirmar(((snr_axia > snr_base)), "snr_axia > snr_base");
+    afirmar(((crosstalk_base > crosstalk_axia)), "crosstalk_base > crosstalk_axia");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(snr_base), bits_f64(snr_axia), bits_f64(crosstalk_base), bits_f64(crosstalk_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

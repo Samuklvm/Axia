@@ -1,0 +1,47 @@
+// B-0014 mecanismo: em C=1e25 FLOPs, dados frescos (H=3e12) nao cobrem
+// D*=5.7735e12; reuso curado em 2 epocas (E_req=1.9245 <= 4) torna a
+// alocacao viavel e libera 100% do orcamento de compute (ganho 3.7037x
+// sobre a utilizacao fresca de 0.27), com teto explicito de 4 epocas.
+
+fn pot10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn raiz(x: f64) -> f64 {
+    mut y = 1.0;
+    enquanto y * y < x {
+        y = y * 2.0;
+    }
+    mut i = 0;
+    enquanto i < 100 {
+        y = 0.5 * (y + x / y);
+        i = i + 1;
+    }
+    retorne y;
+}
+
+fn principais() -> Unit {
+    let h = f64(3000000000000);
+    let c = pot10(25);
+    let k = 20.0;
+    let alpha = 6.0;
+    let d = raiz((k / alpha) * c);
+    let n = d / k;
+    let e = d / h;
+    let c_wall = alpha * (h / k) * h;
+    let c_max4 = alpha * (4.0 * h / k) * (4.0 * h);
+    let ganho = c / c_wall;
+    afirmar(d > h, "dados frescos insuficientes");
+    afirmar(e <= 4.0, "reuso em ate 4 epocas cobre a demanda");
+    afirmar(c <= c_max4, "dentro do teto de 4 epocas");
+    afirmar(ganho > 3.70 && ganho < 3.71, "ganho ~3.7037x");
+    afirmar(n * d * alpha > 0.999 * c && n * d * alpha < 1.001 * c, "C = 6ND");
+    imprimir("MECANISMO", bits_f64(n), bits_f64(d), bits_f64(e), bits_f64(c_wall), bits_f64(c_max4), bits_f64(ganho), 2);
+    imprimir("B0014-MECANISMO-OK");
+}

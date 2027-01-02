@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_tessellation", "label": "1200 random UI workloads: segments, dirty mask, upload, budget/headroom, honesty guards", "passed": true, "seed": 20270101}, {"kind": "mask_count", "label": "mascara i%passo==0 confere com ceil(n/passo) em 45 combinacoes", "passed": true}, {"kind": "boundaries", "label": "60 Hz: baseline 20,48 > 16,667 ms, delta 1,06496 < 16,667 ms; d=0 e d=1 honrados", "passed": true}], "suite": "B-0101:L4_adversarial"}
+L4_PASS

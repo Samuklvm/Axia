@@ -1,0 +1,39 @@
+// B-0013 mecanismo: refresh dobrado e TRR mantem o disturbio abaixo do
+// limiar de flip; compara com o refresh padrao que produz 15 flips em 1e6.
+
+fn simula(intervalo: Inteiro, limiar: Inteiro, ciclos: Inteiro) -> Inteiro {
+    mut d = 0;
+    mut flips = 0;
+    mut c = 0;
+    enquanto c < ciclos {
+        se (c % intervalo) == intervalo - 1 {
+            d = 0;
+        }
+        d = d + 1;
+        se d >= limiar {
+            flips = flips + 1;
+            d = 0;
+        }
+        c = c + 1;
+    }
+    retorne flips;
+}
+
+fn principais() -> Unit {
+    let limiar = 50000;
+    let ciclos = 1000000;
+    let base = simula(64000, limiar, ciclos);
+    let dobrado = simula(32000, limiar, ciclos);
+    let trr = simula(40000, limiar, ciclos);
+    let refreshes_trr = ciclos / 40000;
+    let refreshes_extras = refreshes_trr;
+    afirmar(base == 15, "baseline 15 flips");
+    afirmar(dobrado == 0, "2x refresh 0 flips");
+    afirmar(trr == 0, "TRR 0 flips");
+    afirmar(refreshes_trr == 25, "25 refreshes alvo");
+    afirmar(64000 > limiar && 32000 < limiar && 40000 < limiar, "limiar de disturbio");
+    let reducao = f64(base - trr) / f64(base);
+    afirmar(reducao == 1.0, "100% dos flips evitados");
+    imprimir("MECANISMO", bits_f64(f64(base)), bits_f64(f64(dobrado)), bits_f64(f64(trr)), bits_f64(f64(refreshes_trr)), bits_f64(f64(refreshes_extras)), bits_f64(reducao));
+    imprimir("B0013-MECANISMO-OK");
+}

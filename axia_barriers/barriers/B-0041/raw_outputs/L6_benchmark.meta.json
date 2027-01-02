@@ -1,0 +1,40 @@
+{
+ "label": "B-0041:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4643,
+ "started_at": "2027-01-02T03:22:24.877492+00:00",
+ "finished_at": "2027-01-02T03:22:26.341768+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0041\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 76746752,
+ "min_system_available_bytes": 5769060352,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: 4096 gathers -> 0, 36864 -> 8192 ciclos (4.5x), soma -2 exata\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"abs_vmin\": 4593671619917905920, \"soma_shift\": 4620693217682128896, \"speedup\": 4616752568008179712, \"vmax\": 4593601251173728256}, \"axia_f64_rel_errors\": {\"abs_vmin\": \"0.0\", \"soma_shift\": \"0.0\", \"speedup\": \"0.0\", \"vmax\": \"0.0\"}, \"binary_sha256_mec\": \"5c5ccf507c64cfe5796575296882ee049ad6f32f181f76e6f98dea8d56dc8308\", \"binary_sha256_test\": \"213efd0c9c96154f89d1803bd8ee59494cf4edd8740a31aff34caadb6111c697\", \"cycles\": 8192, \"gathers\": 0, \"soma\": \"-2.0\", \"speedup\": \"4.5x\", \"valid\": true, \"vmax\": \"127/1024\", \"vmin\": \"-0.125\"}, \"baseline\": {\"cycles\": 36864, \"gathers\": 4096, \"lut_bytes\": 2048, \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"LUT afim de 256 codigos U8: 4096 gathers baseline vs expressao 0-MUL (sub/div1024)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0041:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "d1451ffeba75770fb78f809f8e2741571954e7be091d6a08c25a2c8d8f35dcb7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

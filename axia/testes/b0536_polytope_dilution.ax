@@ -1,0 +1,42 @@
+// B-0536 — Problema do Polítopo de Atenção e Diluição 1/N em Softmax
+// Softmax distribui massa 1/N sobre tokens irrelevantes, diluindo o sinal; a razao sinal/ruido e r/(N-
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let r = 4.0;
+    let n = 1000.0;
+    let k = 8.0;
+    let massa_relevante = (r / n);
+    let snr_base = (r / (n - r));
+    let snr_axia = (r / (k - r));
+    let massa_ruido_base = ((n - r) / n);
+    let massa_ruido_axia = ((k - r) / k);
+    let ganho = ((r / (k - r)) / (r / (n - r)));
+    afirmar(massa_relevante >= ((3.999996 / 1000.0)) && massa_relevante <= ((4.000004 / 1000.0)), "massa_relevante faixa");
+    afirmar(snr_base >= ((4.01606024 / 1000.0)) && snr_base <= ((4.01606827 / 1000.0)), "snr_base faixa");
+    afirmar(snr_axia >= ((9.99999 / 10.0)) && snr_axia <= 1.000001, "snr_axia faixa");
+    afirmar(massa_ruido_base >= ((9.95999004 / 10.0)) && massa_ruido_base <= ((9.96000996 / 10.0)), "massa_ruido_base faixa");
+    afirmar(massa_ruido_axia >= ((4.999995 / 10.0)) && massa_ruido_axia <= ((5.000005 / 10.0)), "massa_ruido_axia faixa");
+    afirmar(ganho >= (2.48999751 * 100.0) && ganho <= (2.49000249 * 100.0), "ganho faixa");
+    afirmar(((massa_relevante > 0.0)), "massa_relevante > 0.0");
+    afirmar(((massa_relevante < 1.0)), "massa_relevante < 1.0");
+    afirmar(((snr_base > 0.0)), "snr_base > 0.0");
+    afirmar(((snr_axia > snr_base)), "snr_axia > snr_base");
+    afirmar(((massa_ruido_axia < massa_ruido_base)), "massa_ruido_axia < massa_ruido_base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(massa_relevante), bits_f64(snr_base), bits_f64(snr_axia), bits_f64(massa_ruido_base), bits_f64(massa_ruido_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

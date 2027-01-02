@@ -1,0 +1,1 @@
+Axia: bloco independente mais lento que arquivo solido

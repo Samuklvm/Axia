@@ -1,0 +1,40 @@
+{
+ "label": "B-0089:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0089\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0089",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.7078,
+ "started_at": "2027-01-02T04:10:06.779516+00:00",
+ "finished_at": "2027-01-02T04:10:08.487315+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0089\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0089\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86286336,
+ "min_system_available_bytes": 1875394560,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 14, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"T_thrash - T_batch = (N-1)*L\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"L*m\", \"kind\": \"sympy_ge_zero\", \"label\": \"lote nunca e mais lento que intercalado para N>=1\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_thrash = 200.128.000 ns\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_batch = 628.000 ns\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"diferenca = 399 * 500.000 ns\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 50032/157\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"468320/3\", \"kind\": \"sympy_ge_zero\", \"label\": \"33 iteracoes cabem em 16,6667 ms\", \"passed\": true}, {\"expr\": \"1032640/3\", \"kind\": \"sympy_positive\", \"label\": \"34 iteracoes estouram o quadro\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"33*500320*60 = 990.633.600 ns <= 1e9\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"20652800\", \"kind\": \"sympy_positive\", \"label\": \"34*500320*60 = 1.020.652.800 ns > 1e9\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: (N-1)*L >= 0 para N>=1, L=500000\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 33 iteracoes intercaladas cabem em 1e9/60 ns\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 34 iteracoes nao cabem em 1e9/60 ns\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ganho exato 200128000/628000 = 50032/157\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0089:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "e0574b50ccf4618396a3e67f78c5884b62dca94e81d88842c7976b12eb99eec9",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

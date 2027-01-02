@@ -1,0 +1,40 @@
+{
+ "label": "B-0083:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0083\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0083",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0162,
+ "started_at": "2027-01-02T04:06:16.521513+00:00",
+ "finished_at": "2027-01-02T04:06:18.537706+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0083\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0083\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 88682496,
+ "min_system_available_bytes": 1558061056,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 23, \"records\": [{\"expr\": \"L/K**2\", \"kind\": \"sympy_positive\", \"label\": \"d L(K)/dK = -L/K^2 < 0: lote maior amortiza a saida\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"K* = L / t_io\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"L(K*) = t_io + t_io = 2 t_io\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"imposto em K* = 1/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho em K* = (K*+1)/2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"imposto(K) = L/(K t_io + L)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"1/2 - imposto = (K t_io - L)/(2(K t_io + L)): imposto <= 1/2 sse K >= K*\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/K\", \"kind\": \"sympy_positive\", \"label\": \"dL(K)/dL = 1/K > 0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"K* = 12 ms / 100 us = 120\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lat(1) = 12.1 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lat(120) = 200 us\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"lat(119) = 100 us + 12 ms/119\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho = 121/2 = 60.5x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"imposto N=1 = 120/121 = 0.9917355...\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"imposto K=120 = 1/2\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/1190\", \"kind\": \"sympy_positive\", \"label\": \"L/119 > t_io (12/119 ms > 1/10 ms): K=119 nao atinge 50%\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"IOPS N=1 = 10000/121 = 82.6446\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"IOPS K=120 = 5000\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 0 < imposto = (L/K)/(t_io+L/K) < 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: lat(K+1) < lat(K) para L>0,K>0 (amortizacao estrita)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: com L=12 ms e t_io=100 us, L/k <= t_io sse k >= 120\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: k=119 nao atinge 1/2; k=120 atinge exatamente; k=121 supera\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: aritmetica racional exata do ganho 121/2 e do imposto 120/121\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0083:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "36c54577f6c2ca8412a0755840080f8cd438e7014bf5a7f1dbcf1e09508e38a5",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

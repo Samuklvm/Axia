@@ -1,0 +1,38 @@
+// B-0585 — Diluição de Gradiente em Contexto Longo
+// O gradiente que atravessa L tokens dilui como 1/(1+lam*L); o escalonamento residual Axia reduz lam p
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let lam = 1.0;
+    let comprimento = 1000.0;
+    let escala = 8.0;
+    let grad_base = (1.0 / (1.0 + (lam * comprimento)));
+    let grad_axia = (1.0 / (1.0 + ((lam / escala) * comprimento)));
+    let atenuacao = (lam * comprimento);
+    let ganho = ((1.0 / (1.0 + ((lam / escala) * comprimento))) / (1.0 / (1.0 + (lam * comprimento))));
+    afirmar(grad_base >= ((9.99 / 10000.0)) && grad_base <= ((9.99001998 / 10000.0)), "grad_base faixa");
+    afirmar(grad_axia >= ((7.9365 / 1000.0)) && grad_axia <= ((7.93651587 / 1000.0)), "grad_axia faixa");
+    afirmar(atenuacao >= (9.99999 * 100.0) && atenuacao <= (1.000001 * 1000.0), "atenuacao faixa");
+    afirmar(ganho >= 7.9444365 && ganho <= 7.94445239, "ganho faixa");
+    afirmar(((grad_base > 0.0)), "grad_base > 0.0");
+    afirmar(((grad_base < 1.0)), "grad_base < 1.0");
+    afirmar(((grad_axia > grad_base)), "grad_axia > grad_base");
+    afirmar(((grad_axia <= 1.0)), "grad_axia <= 1.0");
+    afirmar(((atenuacao > 0.0)), "atenuacao > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(grad_base), bits_f64(grad_axia), bits_f64(atenuacao), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

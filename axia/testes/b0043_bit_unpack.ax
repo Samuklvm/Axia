@@ -1,0 +1,61 @@
+// B-0043 (Imposto de Desempacotamento de Bits Sub-Byte / Sub-Byte Bit-Unpacking Tax):
+// N=4096 valores de 4 bits empacotados em 2048 bytes (2 nibbles/byte).
+// Baseline: extracao elemento a elemento (carga + paridade/shift + mascara)
+// = 3 operacoes por valor = 12288. Mecanismo: desempacota o par (lo=b%16,
+// hi=b/16) com uma unica carga e 3 operacoes para 2 valores = 6144 operacoes,
+// mantendo exatamente o formato de 4 bits (sem expandir para 1 byte/valor).
+// O imposto cai pela metade (2x), mas 1,5 op/valor permanece: ganho honesto.
+
+fn principais() -> Unit {
+    let n = 4096;
+    let nib: Lista[Inteiro] = [];
+    para i em intervalo(0, n) {
+        lista_adicionar(nib, (i * 5 + 3) % 16);
+    }
+    let packed: Lista[Inteiro] = [];
+    para j em intervalo(0, n / 2) {
+        lista_adicionar(packed, lista_obter(nib, 2 * j) + 16 * lista_obter(nib, 2 * j + 1));
+    }
+    afirmar(lista_tamanho(packed) == 2048, "2048 bytes para 4096 nibbles");
+
+    // Baseline: cada valor recarrega o byte e computa sua posicao.
+    mut soma_base = 0;
+    mut ops_base = 0;
+    para i em intervalo(0, n) {
+        let b = lista_obter(packed, i / 2);
+        mut v = 0;
+        se i % 2 == 0 {
+            v = b % 16;
+        } senao {
+            v = b / 16;
+        }
+        ops_base = ops_base + 3;
+        afirmar(v == lista_obter(nib, i), "baseline extrai nibble");
+        soma_base = soma_base + v * (i % 13);
+    }
+
+    // Mecanismo: carga unica do byte, extrai os dois nibbles juntos.
+    mut soma_fus = 0;
+    mut ops_fus = 0;
+    para j em intervalo(0, n / 2) {
+        let b = lista_obter(packed, j);
+        let lo = b % 16;
+        let hi = b / 16;
+        ops_fus = ops_fus + 3;
+        afirmar(lo == lista_obter(nib, 2 * j), "nibble baixo");
+        afirmar(hi == lista_obter(nib, 2 * j + 1), "nibble alto");
+        soma_fus = soma_fus + lo * ((2 * j) % 13) + hi * ((2 * j + 1) % 13);
+    }
+    afirmar(soma_base == soma_fus, "checksums identicos");
+    afirmar(soma_base == 184102, "checksum 184102");
+    afirmar(ops_base == 12288 && ops_fus == 6144, "operacoes 12288 -> 6144");
+
+    let speedup = f64(ops_base) / f64(ops_fus);
+    let ops_por_valor = f64(ops_fus) / f64(n);
+    afirmar(speedup == 2.0, "ganho 2x");
+    afirmar(ops_por_valor == 1.5, "1,5 operacao por valor restante");
+
+    imprimir("BITS", bits_f64(speedup), bits_f64(f64(ops_base)), bits_f64(f64(ops_fus)), bits_f64(f64(soma_base)));
+    imprimir("UNPACK", n, lista_tamanho(packed), soma_fus, ops_base, ops_fus);
+    imprimir("AXIA-OK");
+}

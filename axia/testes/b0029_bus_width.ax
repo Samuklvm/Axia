@@ -1,0 +1,40 @@
+// B-0029 — Gargalo de Largura de Barramento de Memória Estreito (64-bit / 128-bit Bus Wall)
+// Em barramento estreito de 64 bits, a banda é largura_bytes × taxa_GT/s × eficiência; decodificar mod
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let bus_bits = 64.0;
+    let rate_gt = 4.8;
+    let eff = 0.85;
+    let bytes_token = 14000000000.0;
+    let bw_narrow = (((bus_bits / 8.0) * rate_gt) * eff);
+    let bw_wide = ((((2.0 * bus_bits) / 8.0) * rate_gt) * eff);
+    let tokens_narrow = (((((bus_bits / 8.0) * rate_gt) * eff) * 1000000000.0) / bytes_token);
+    let tokens_wide = ((((((2.0 * bus_bits) / 8.0) * rate_gt) * eff) * 1000000000.0) / bytes_token);
+    let razao = (((((2.0 * bus_bits) / 8.0) * rate_gt) * eff) / (((bus_bits / 8.0) * rate_gt) * eff));
+    afirmar(bw_narrow >= (3.26399674 * 10.0) && bw_narrow <= (3.26400326 * 10.0), "bw_narrow faixa");
+    afirmar(bw_wide >= (6.52799347 * 10.0) && bw_wide <= (6.52800653 * 10.0), "bw_wide faixa");
+    afirmar(tokens_narrow >= 2.33142624 && tokens_narrow <= 2.3314309, "tokens_narrow faixa");
+    afirmar(tokens_wide >= 4.66285248 && tokens_wide <= 4.66286181, "tokens_wide faixa");
+    afirmar(razao >= 1.999998 && razao <= 2.000002, "razao faixa");
+    afirmar(((bw_narrow > 0.0)), "bw_narrow > 0.0");
+    afirmar(((bw_wide > bw_narrow)), "bw_wide > bw_narrow");
+    afirmar(((tokens_narrow > 0.0)), "tokens_narrow > 0.0");
+    afirmar(((tokens_wide > tokens_narrow)), "tokens_wide > tokens_narrow");
+    afirmar((((razao > 1.9)) && ((razao < 2.1))), "razao > 1.9 and razao < 2.1");
+    imprimir("BITS", bits_f64(bw_narrow), bits_f64(bw_wide), bits_f64(tokens_narrow), bits_f64(tokens_wide), bits_f64(razao));
+    imprimir("AXIA-OK");
+}

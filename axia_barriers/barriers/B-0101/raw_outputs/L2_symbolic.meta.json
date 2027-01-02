@@ -1,0 +1,40 @@
+{
+ "label": "B-0101:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0101\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0101",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.4253,
+ "started_at": "2027-01-02T04:15:42.254432+00:00",
+ "finished_at": "2027-01-02T04:15:43.679757+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0101\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0101\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 85536768,
+ "min_system_available_bytes": 1576026112,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 38, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"segmentos por forma = C*Q\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"segmentos totais = F*C*Q\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"total linear em F\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ciclos lineares em segmentos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"formula do tempo de quadro\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho de segmentos = 1/d\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"custo mecanismo = tessela + upload\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dT/dBW negativo\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"128 segmentos por forma\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"1.024.000 segmentos/frame\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"61,44M ciclos/frame\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"20,48 ms/frame\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"286/75\", \"kind\": \"sympy_positive\", \"label\": \"baseline estoura orcamento de 60 Hz\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"estouro de 3,8133 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"teto 48,828125 fps\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"400 formas sujas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"51.200 segmentos re-tesselados\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"3,072M ciclos delta\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"1,024 ms de tessela\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"409.600 B de vertices\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"0,04096 ms de upload\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"1,06496 ms total\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"folga 15,6017 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"20x menos segmentos\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"146266/9375\", \"kind\": \"sympy_positive\", \"label\": \"mecanismo cabe no orcamento de 60 Hz\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"mascara passo 20 em 512: 26 formas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"65536 segmentos completos\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"3328 segmentos delta\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"razao exata 256/13\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3/1300\", \"kind\": \"sympy_ge_zero\", \"label\": \"razao >= 19,69\", \"passed\": true}, {\"expr\": \"1/130\", \"kind\": \"sympy_positive\", \"label\": \"razao < 19,70\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 20,48 ms > 16,667 ms\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 1,06496 ms < 16,667 ms\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: folga > 15,6 ms\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 65536/3328 = 256/13\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: reducao > 19,69x\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: menos de 5,1% do trabalho\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ganho de segmentos 1/d >= 1 para d em (0,1]\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0101:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "ede5514f8fe1a0f66b4a8cd86acd2505b47d78f32dc9845ef4d4cd8d15d6396b",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

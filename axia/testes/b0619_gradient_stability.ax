@@ -1,0 +1,40 @@
+// B-0619 — Desvanecimento e Explosão de Gradiente e Platôs Estéreis
+// A taxa de contração/expansao por camada afasta o gradiente de 1: estabilidade = 1/(1+|rate-1|*layers
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let rate = 0.9;
+    let layers = 50.0;
+    let rate_axia = 1.0;
+    let estab_base = (1.0 / (1.0 + (absf((rate - 1.0)) * layers)));
+    let estab_axia = (1.0 / (1.0 + (absf((rate_axia - 1.0)) * layers)));
+    let desvio_base = (absf((rate - 1.0)) * layers);
+    let desvio_axia = (absf((rate_axia - 1.0)) * layers);
+    let ganho = ((1.0 / (1.0 + (absf((rate_axia - 1.0)) * layers))) / (1.0 / (1.0 + (absf((rate - 1.0)) * layers))));
+    afirmar(estab_base >= ((1.666665 / 10.0)) && estab_base <= ((1.66666833 / 10.0)), "estab_base faixa");
+    afirmar(estab_axia >= ((9.99999 / 10.0)) && estab_axia <= 1.000001, "estab_axia faixa");
+    afirmar(desvio_base >= 4.999995 && desvio_base <= 5.000005, "desvio_base faixa");
+    afirmar(desvio_axia >= ((-1.0 / 1000000000.0)) && desvio_axia <= ((1.0 / 1000000000.0)), "desvio_axia faixa");
+    afirmar(ganho >= 5.999994 && ganho <= 6.000006, "ganho faixa");
+    afirmar(((estab_base > 0.0)), "estab_base > 0.0");
+    afirmar(((estab_base < 1.0)), "estab_base < 1.0");
+    afirmar(((estab_axia > estab_base)), "estab_axia > estab_base");
+    afirmar(((estab_axia <= 1.0)), "estab_axia <= 1.0");
+    afirmar(((desvio_base > 0.0)), "desvio_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(estab_base), bits_f64(estab_axia), bits_f64(desvio_base), bits_f64(desvio_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

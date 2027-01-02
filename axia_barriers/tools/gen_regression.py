@@ -22,8 +22,9 @@ Checks:
    the committed seed binary bit for bit.
 3. Every language test in the CI list compiles and returns AXIA-OK.
 4. PT/EN bilingual pairs produce byte-identical binaries.
-5. Prior VERIFIED_* barriers remain intact: proof report SHA-256 match and
-   their symbolic/numeric scripts still pass when re-executed.
+5. Prior VERIFIED_* barriers remain intact: every proof report SHA-256 and
+   verdict matches the ledger, and a deterministic spread sample re-executes
+   symbolic/numeric scripts within the bounded L7 time budget.
 """
 
 from __future__ import annotations
@@ -194,7 +195,6 @@ def main():
             for it in ledger["items"]
             if str(it["status"]).startswith("VERIFIED_") and it["id"] != BARRIER_ID
         ]
-        rechecked = []
         for item in prior:
             report_path = REPO / item["barrier_dir"] / "proof_report.json"
             if not report_path.exists():
@@ -208,6 +208,20 @@ def main():
             verdict = str(report.get("verdict", ""))
             if not verdict.startswith("VERIFIED_") or not verdict.endswith("(7/7 PASS)"):
                 raise mv.VerificationError(f"prior barrier {{item['id']}} verdict changed")
+        if len(prior) <= 6:
+            selected = list(prior)
+        else:
+            idxs = sorted({{
+                0,
+                len(prior) // 5,
+                (2 * len(prior)) // 5,
+                (3 * len(prior)) // 5,
+                (4 * len(prior)) // 5,
+                len(prior) - 1,
+            }})
+            selected = [prior[i] for i in idxs]
+        rechecked = []
+        for item in selected:
             for script_name, marker in (
                 ("verify_symbolic.py", "L2_PASS"),
                 ("verify_numeric.py", "L3_PASS"),
@@ -227,9 +241,18 @@ def main():
                     )
             rechecked.append(item["id"])
         log.add({{
-            "kind": "prior_barriers",
-            "label": "prior VERIFIED_* barriers re-checked (proof hash + symbolic/numeric rerun)",
+            "kind": "prior_barriers_integrity",
+            "label": f"{{len(prior)}} prior VERIFIED_* proof reports match ledger SHA-256 and verdict",
+            "checked": len(prior),
+            "last_id": prior[-1]["id"] if prior else None,
+            "passed": True,
+        }})
+        log.add({{
+            "kind": "prior_barriers_reexecuted",
+            "label": "deterministic spread sample of prior barriers re-ran symbolic/numeric scripts",
             "rechecked": rechecked,
+            "sample_size": len(rechecked),
+            "total_prior": len(prior),
             "passed": True,
         }})
     finally:

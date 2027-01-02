@@ -1,0 +1,40 @@
+{
+ "label": "B-0063:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0063\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0063",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.3478,
+ "started_at": "2027-01-02T03:53:43.044327+00:00",
+ "finished_at": "2027-01-02T03:53:44.392129+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0063\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0063\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86093824,
+ "min_system_available_bytes": 1147174912,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 33, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"T_gc = t0 + Lv/Rs\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"quadro GC - quadro arena = T_gc - t_r\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/Rs\", \"kind\": \"sympy_positive\", \"label\": \"T_gc cresce com o conjunto vivo\", \"passed\": true}, {\"expr\": \"Lv/Rs**2\", \"kind\": \"sympy_positive\", \"label\": \"T_gc decresce com a taxa de varredura\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"quadro de coleta expandido\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1\", \"kind\": \"sympy_positive\", \"label\": \"T_gc cresce com t0\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"P = H0/A = 32 quadros\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"F*A/H0 = 18.75\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"K = floor(600/32) = 18 coletas\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_gc = 3.597152 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_gc = 1.5 + 2.097152 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"quadro GC = 18.097152 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"33527/23437500\", \"kind\": \"sympy_ge_zero\", \"label\": \"quadro GC > 1/60 (engasga)\", \"passed\": true}, {\"expr\": \"13/6000\", \"kind\": \"sympy_ge_zero\", \"label\": \"quadro normal 14.5 ms cabe\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"quadro arena = 14.502 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3247/1500000\", \"kind\": \"sympy_ge_zero\", \"label\": \"quadro arena < 1/60\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"pausa total = 64.748736 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"resets totais = 1.2 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"fracao de engasgo = 0.03\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"heap/arena = 24x\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ocupacao da arena = 0.75\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"9095/35346\", \"kind\": \"sympy_ge_zero\", \"label\": \"fps no quadro de coleta > 55\", \"passed\": true}, {\"expr\": \"26251/35346\", \"kind\": \"sympy_ge_zero\", \"label\": \"fps no quadro de coleta < 56\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"alocacao total = 450 MiB\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"18 ciclos = 432 MiB\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"18874368\", \"kind\": \"sympy_ge_zero\", \"label\": \"sobra 18 MiB (< 1 ciclo)\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 18 ciclos cabem em 600 quadros\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 19 ciclos excedem 600 quadros\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: floor(600*786432/25165824) = 18\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: quadro de coleta > 1/60 s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: quadro nominal < 1/60 s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: quadro da arena < 1/60 s\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: arena (1 MiB) menor que heap (24 MiB)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0063:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "48f05d02f6175be7bb33e1f59cb2c05fe86d98b96f95b946b1cfef415cffca26",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_mipmaps", "label": "1300 cenarios: cadeia fechada==laco, floors de VRAM exatos, thrashing so quando N>cap", "passed": true, "seed": 20270460}, {"kind": "boundary_multiples", "label": "42 fronteiras exatas de multiplos de cadeia/cauda/base conferidas", "passed": true}, {"kind": "fallback_bounds", "label": "fallback em [0,1] para N=1..199 e slots=0..N+5; 0 slots => 1.0", "passed": true}], "suite": "B-0060:L4_adversarial"}
+L4_PASS

@@ -1,0 +1,52 @@
+// B-0079 (Latencia de Despacho e Troca de Contexto em Aceleradores Locais):
+// Grafo com N=96 kernels pequenos; cada despacho custa d=0,20 ms + s=0,05 ms
+// de troca de contexto = 0,25 ms; computo por kernel c=0,15 ms.
+// Baseline sem fusao: 96 despachos => 96*(0,25+0,15) = 38,4 ms (62,5% em
+// overhead de despacho). Mecanismo Axia: fusao em 8 super-kernels de 12 ops
+// => 8 despachos + 96*kernel compute = 2,0 + 14,4 = 16,4 ms, ganho 2,3415x,
+// fracao de overhead cai para 12,2%.
+
+fn principais() -> Unit {
+    let n_kernels = 96;
+    let group = 12;
+    let fusions = n_kernels / group;
+    let dispatch = 0.00020;
+    let context = 0.00005;
+    let per_dispatch = dispatch + context;
+    let compute = 0.00015;
+
+    // Contagem real em laco: soma compute dos 96 kernels e overhead por grupo.
+    mut t_base = 0.0;
+    mut t_axia = 0.0;
+    mut dispatch_base = 0.0;
+    mut dispatch_axia = 0.0;
+    para k em intervalo(0, n_kernels) {
+        t_base = t_base + per_dispatch + compute;
+        dispatch_base = dispatch_base + per_dispatch;
+        se k % group == 0 {
+            t_axia = t_axia + per_dispatch;
+            dispatch_axia = dispatch_axia + per_dispatch;
+        }
+        t_axia = t_axia + compute;
+    }
+
+    afirmar(fusions == 8, "8 super-kernels");
+    afirmar(t_base > 0.03839 && t_base < 0.03841, "baseline 38,4 ms");
+    afirmar(t_axia > 0.01639 && t_axia < 0.01641, "mecanismo 16,4 ms");
+    afirmar(dispatch_base > 0.02399 && dispatch_base < 0.02401, "despacho baseline 24 ms");
+    afirmar(dispatch_axia > 0.00199 && dispatch_axia < 0.00201, "despacho mecanismo 2 ms");
+    afirmar(dispatch_base > 11.99 * dispatch_axia && dispatch_base < 12.01 * dispatch_axia, "12x menos overhead");
+
+    let speedup = t_base / t_axia;
+    let frac_base = dispatch_base / t_base;
+    let frac_axia = dispatch_axia / t_axia;
+    let compute_total = f64(n_kernels) * compute;
+    afirmar(speedup > 2.341 && speedup < 2.342, "ganho 2,3415x");
+    afirmar(frac_base > 0.6249 && frac_base < 0.6251, "62,5% overhead no baseline");
+    afirmar(frac_axia > 0.1219 && frac_axia < 0.1220, "12,2% overhead pos-fusao");
+    afirmar(frac_axia < frac_base, "fusao amortiza despacho");
+
+    imprimir("BITS", bits_f64(t_base), bits_f64(t_axia), bits_f64(speedup), bits_f64(dispatch_base), bits_f64(dispatch_axia), bits_f64(frac_base), bits_f64(frac_axia), bits_f64(compute_total));
+    imprimir("DISPATCH", n_kernels, group, fusions, 96);
+    imprimir("AXIA-OK");
+}

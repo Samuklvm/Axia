@@ -1,0 +1,40 @@
+{
+ "label": "B-0005:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.3028,
+ "started_at": "2027-01-02T02:40:46.630088+00:00",
+ "finished_at": "2027-01-02T02:40:47.932873+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0005\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 75145216,
+ "min_system_available_bytes": 1673019392,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"Tipo A: S(16) 9.1429 -> 14.8837, teto 20 -> 200 (ganho 70/43)\", \"passed\": true, \"table\": {\"axia\": {\"S16\": \"14.8837209302325581395348837209\", \"axia_f64_bits_mec\": {\"ganho\": 4610010260426505859, \"lim_novo\": 4641240890982006784, \"lim_velho\": 4626322717216342016, \"sp_novo\": 4624568408059168625, \"sp_velho\": 4621336589057467538}, \"axia_f64_bits_test\": {\"ef16\": 4603322190547985552, \"limite\": 4626322717216342011, \"p_req\": 4645058395353645163, \"s16\": 4621336589057467536, \"s256\": 4625933769975796378, \"s64\": 4624871255890653326}, \"axia_f64_rel_errors\": {\"ef16\": \"4.4408921e-16\", \"limite\": \"8.8817842e-16\", \"mec_ganho\": \"3.1720658e-18\", \"mec_lim_novo\": \"0.0\", \"mec_lim_velho\": \"0.0\", \"mec_sp_novo\": \"1.3877788e-17\", \"mec_sp_velho\": \"5.5511151e-17\", \"p_req\": \"1.6848326e-14\", \"s16\": \"4.4408921e-16\", \"s256\": \"8.1185059e-16\", \"s64\": \"6.9666495e-16\"}, \"binary_sha256_mec\": \"c7bd014b8f5b00e47fa601f70dee3c1096a2b0031e8ec23baeff4f5c157cfa82\", \"binary_sha256_test\": \"8407daaac97757118816ca1277eb2c2e8ace0304f5d097183c33d2760a9d3023\", \"gain_at_p16\": \"1.62790697674418604651162790698\", \"limit\": \"200.0\", \"p_for_19x\": \"361\", \"serial_fraction\": \"0.005\", \"valid\": true}, \"baseline\": {\"S16\": \"9.14285714285714285714285714286\", \"limit\": \"20.0\", \"serial_fraction\": \"0.05\", \"valid\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"scenario\": \"Amdahl f=0.95 p=16: serial fraction 0.05 -> 0.005 via parallel reduction\"}}, {\"kind\": \"determinism\", \"label\": \"3 execuções idênticas por binário\", \"passed\": true}], \"suite\": \"B-0005:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "73dd29b2a361604e0af0a1aa53dd1ddaa54ae5c032d2aa737daad3899508e3fa",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

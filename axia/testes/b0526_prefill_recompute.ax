@@ -1,0 +1,41 @@
+// B-0526 — Barreira de Recomputação de Prefill em Contexto Infinito Sem Cache Persistente
+// Sem cache persistente, cada turno recomputa todo o contexto: custo T*C; o mecanismo Axia persiste o 
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let contexto = 100000.0;
+    let turnos = 50.0;
+    let novo = 100.0;
+    let custo_base = (turnos * contexto);
+    let custo_axia = (contexto + (turnos * novo));
+    let economia = ((turnos * contexto) - (contexto + (turnos * novo)));
+    let ganho = ((turnos * contexto) / (contexto + (turnos * novo)));
+    let frac_recomputo = (((turnos * contexto) - (contexto + (turnos * novo))) / (turnos * contexto));
+    afirmar(custo_base >= (4.999995 * 1000000.0) && custo_base <= (5.000005 * 1000000.0), "custo_base faixa");
+    afirmar(custo_axia >= (1.04999895 * 100000.0) && custo_axia <= (1.05000105 * 100000.0), "custo_axia faixa");
+    afirmar(economia >= (4.8949951 * 1000000.0) && economia <= (4.8950049 * 1000000.0), "economia faixa");
+    afirmar(ganho >= (4.7619 * 10.0) && ganho <= (4.76190952 * 10.0), "ganho faixa");
+    afirmar(frac_recomputo >= ((9.78999021 / 10.0)) && frac_recomputo <= ((9.79000979 / 10.0)), "frac_recomputo faixa");
+    afirmar(((custo_base > 0.0)), "custo_base > 0.0");
+    afirmar(((custo_axia > 0.0)), "custo_axia > 0.0");
+    afirmar(((custo_axia < custo_base)), "custo_axia < custo_base");
+    afirmar(((economia > 0.0)), "economia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    afirmar(((frac_recomputo > 0.0)), "frac_recomputo > 0.0");
+    afirmar(((frac_recomputo < 1.0)), "frac_recomputo < 1.0");
+    imprimir("BITS", bits_f64(custo_base), bits_f64(custo_axia), bits_f64(economia), bits_f64(ganho), bits_f64(frac_recomputo));
+    imprimir("AXIA-OK");
+}

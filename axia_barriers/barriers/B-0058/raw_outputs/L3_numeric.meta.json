@@ -1,0 +1,40 @@
+{
+ "label": "B-0058:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.6442,
+ "started_at": "2027-01-02T03:52:01.996136+00:00",
+ "finished_at": "2027-01-02T03:52:03.640283+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0058\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61431808,
+ "min_system_available_bytes": 1218285568,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 13, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"b_max via C/T^2 vs 128\", \"method_a\": \"128.0\", \"method_b\": \"128.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"overflow via T^2*b-C vs 131072\", \"method_a\": \"131072.0\", \"method_b\": \"131072.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"spill via 2040*overflow vs 2040*131072\", \"method_a\": \"267386880.0\", \"method_b\": \"267386880.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"dram via 2*spill vs 534773760\", \"method_a\": \"534773760.0\", \"method_b\": \"534773760.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_spill via dram/B vs 0.0213909504\", \"method_a\": \"0.0213909504\", \"method_b\": \"0.0213909504\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_dram_fit via 8294400/B vs 0.000331776\", \"method_a\": \"0.000331776\", \"method_b\": \"0.000331776\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"t_fit via t_dram+4080*20ns vs 0.000413376\", \"method_a\": \"0.000413376\", \"method_b\": \"0.000413376\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"gain via dram/color vs 534773760/8294400\", \"method_a\": \"64.4740740740740740740740740740740740740740740740740740740741\", \"method_b\": \"64.4740740740740740740740740740740740740740740740740740740741\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"0.0213909504\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"t_spill em intervalo mpmath.iv\", \"lo\": \"0.0213909504\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.0213909504\", \"tol\": \"1e-30\", \"width\": \"2.43086534291e-63\"}, {\"hi\": \"0.000413376\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"t_fit_total em intervalo mpmath.iv\", \"lo\": \"0.000413376\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"0.000413376\", \"tol\": \"1e-30\", \"width\": \"7.59645419661e-65\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"b_max\": \"0.0\", \"dram\": \"0.0\", \"gain\": \"9.9593536e-17\", \"overflow\": \"0.0\", \"spill\": \"0.0\", \"t_dram_fit\": \"3.2180392e-17\", \"t_fit_total\": \"5.1299901e-17\", \"t_spill\": \"3.3897943e-17\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"t_spill > 1/60 e t_fit < 1/60\", \"passed\": true, \"tol\": \"1e-90\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"2 passes: T^2*(b/2) = C\", \"method_a\": \"131072.0\", \"method_b\": \"131072.0\", \"passed\": true, \"tol\": \"1e-95\"}], \"suite\": \"B-0058:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f53765700a0763db4c07d3eb69a415f0d3b245bcf9cd2532b9ec1234fbe447b0",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

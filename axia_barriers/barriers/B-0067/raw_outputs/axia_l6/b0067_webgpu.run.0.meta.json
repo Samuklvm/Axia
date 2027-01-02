@@ -1,0 +1,37 @@
+{
+ "label": "B-0067:L6:run:b0067_webgpu:0",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_0067_l6_ryrn6hjy\\b0067_webgpu.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.1231,
+ "started_at": "2027-01-02T03:56:55.153754+00:00",
+ "finished_at": "2027-01-02T03:56:55.276871+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\axia_l6\\b0067_webgpu.run.0.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0067\\raw_outputs\\axia_l6\\b0067_webgpu.run.0.err.txt",
+ "max_child_rss_bytes": 3092480,
+ "min_system_available_bytes": 1637187584,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "BITS 4676425263070838784 4653062840003854336 4630411511614875756 4701758010974797824 4634204016564240384 4631535216785057868 4680084437768077312 4655314639817539584\nWEBGPU 512 8 504 8 704 512 32768\nAXIA-OK",
+ "stderr_tail": "",
+ "stdout_sha256": "b31629b0f0cb0df4e75f5c1bb2f0d781ff80a0f4c2496ed585dfd83d26047171",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

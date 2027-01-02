@@ -1,0 +1,40 @@
+{
+ "label": "B-0073:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0073\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0073",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 4.2308,
+ "started_at": "2027-01-02T04:01:37.075626+00:00",
+ "finished_at": "2027-01-02T04:01:41.306383+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0073\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0073\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86777856,
+ "min_system_available_bytes": 1664700416,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 18, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"t_base = P*N/(r*Ps) + t* (1 - P/Ps)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dt*/dtau = ln(P/(P-Ps))\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"dt*/dPs = tau/(P-Ps)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_axia/f_base = exp(alpha*P*(1-d)/V)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t* = 400 ln 4\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_base = (4000 - 400 ln 4)/3\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_base = exp(-86/185)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_axia = exp(-38/185)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"f_axia/f_base = exp(48/185)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"E_need = 8000 J\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"usable_base\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"usable_axia\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_inequality\", \"label\": \"usable_base < 8000 < usable_axia (exponenciais exatas)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T_ss_base = 378.15 K\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_ss_axia = 354.15 K\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_inequality\", \"label\": \"T_ss_axia=354.15 <= T_max=358.15 < T_ss_base=378.15\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: t_base = 4000/3 - (400/3) ln 4\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: desigualdades racionais do cenario\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0073:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "f48670ad68491aabd92792749625cb51ee346f9dbce3e88762b1e2fe5810979c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

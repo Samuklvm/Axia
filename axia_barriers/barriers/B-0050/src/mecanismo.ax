@@ -1,0 +1,22 @@
+// B-0050 mecanismo: exits de VM 5:1, readback zero-copy e cache de pipelines.
+fn conta_exits(base: Inteiro, lote: Inteiro) -> Inteiro {
+    mut saidas = 0;
+    para i em intervalo(0, base) {
+        se i % lote == 0 { saidas = saidas + 1; }
+    }
+    retorne saidas;
+}
+
+fn principais() -> Unit {
+    let exits_ax = conta_exits(40, 5);
+    let oh_base = (800.0 * 2.5 + 40.0 * 18.0) / 1000.0 + 1.8;
+    let oh_ax = (800.0 * 1.4 + f64(exits_ax) * 18.0) / 1000.0 + 0.1;
+    let frame_base = 12.5 + oh_base;
+    let frame_ax = 12.5 + oh_ax;
+    let speedup = frame_base / frame_ax;
+    let reducao = oh_base / oh_ax;
+    afirmar(oh_base > 4.519 && oh_base < 4.521 && exits_ax == 8, "overhead baseline e exits");
+    afirmar(frame_base > 1000.0 / 60.0 && frame_ax < 1000.0 / 60.0, "60 Hz");
+    imprimir("MECANISMO", bits_f64(oh_base), bits_f64(oh_ax), bits_f64(speedup), bits_f64(reducao));
+    imprimir("B0050-MECANISMO-OK");
+}

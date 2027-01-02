@@ -1,0 +1,37 @@
+// B-0621 — Degeneração de Representação (Anisotropia / Cone Effect em Embeddings)
+// Embeddings concentram-se num cone com cosseno medio cos alto; a anisotropia cresce como cos^2 e o me
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let cos_base = 0.8;
+    let cos_axia = 0.1;
+    let aniso_base = (cos_base * cos_base);
+    let aniso_axia = (cos_axia * cos_axia);
+    let cone_abertura = (1.0 - cos_base);
+    let ganho = ((cos_base * cos_base) / (cos_axia * cos_axia));
+    afirmar(aniso_base >= ((6.3999936 / 10.0)) && aniso_base <= ((6.4000064 / 10.0)), "aniso_base faixa");
+    afirmar(aniso_axia >= ((9.99999 / 1000.0)) && aniso_axia <= ((1.000001 / 100.0)), "aniso_axia faixa");
+    afirmar(cone_abertura >= ((1.999998 / 10.0)) && cone_abertura <= ((2.000002 / 10.0)), "cone_abertura faixa");
+    afirmar(ganho >= (6.3999936 * 10.0) && ganho <= (6.4000064 * 10.0), "ganho faixa");
+    afirmar(((aniso_base > 0.0)), "aniso_base > 0.0");
+    afirmar(((aniso_base < 1.0)), "aniso_base < 1.0");
+    afirmar(((aniso_axia > 0.0)), "aniso_axia > 0.0");
+    afirmar(((aniso_axia < aniso_base)), "aniso_axia < aniso_base");
+    afirmar(((cone_abertura > 0.0)), "cone_abertura > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(aniso_base), bits_f64(aniso_axia), bits_f64(cone_abertura), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

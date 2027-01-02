@@ -1,0 +1,45 @@
+// B-0523 — Penhasco de Evicção em Compressão de KV Cache (H2O / Scissorhands)
+// Sob orcamento de tokens B, a fracao de tokens pesados mantidos e min(1,B/(sink+heavy)); a fracao des
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let orcamento = 128.0;
+    let sink = 4.0;
+    let pesados = 512.0;
+    let grande = 4.0;
+    let necessarios = (sink + pesados);
+    let mantidos = minf(orcamento, (sink + pesados));
+    let cobertura = minf(1.0, (orcamento / (sink + pesados)));
+    let cobertura_axia = minf(1.0, ((orcamento * grande) / (sink + pesados)));
+    let evictos = maxf(0.0, ((sink + pesados) - orcamento));
+    let ganho = (minf(1.0, ((orcamento * grande) / (sink + pesados))) / minf(1.0, (orcamento / (sink + pesados))));
+    afirmar(necessarios >= (5.15999484 * 100.0) && necessarios <= (5.16000516 * 100.0), "necessarios faixa");
+    afirmar(mantidos >= (1.27999872 * 100.0) && mantidos <= (1.28000128 * 100.0), "mantidos faixa");
+    afirmar(cobertura >= ((2.48061767 / 10.0)) && cobertura <= ((2.48062264 / 10.0)), "cobertura faixa");
+    afirmar(cobertura_axia >= ((9.9224707 / 10.0)) && cobertura_axia <= ((9.92249054 / 10.0)), "cobertura_axia faixa");
+    afirmar(evictos >= (3.87999612 * 100.0) && evictos <= (3.88000388 * 100.0), "evictos faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((necessarios > orcamento)), "necessarios > orcamento");
+    afirmar(((mantidos == orcamento)), "mantidos == orcamento");
+    afirmar(((cobertura > 0.0)), "cobertura > 0.0");
+    afirmar(((cobertura < 1.0)), "cobertura < 1.0");
+    afirmar(((cobertura_axia > cobertura)), "cobertura_axia > cobertura");
+    afirmar(((cobertura_axia <= 1.0)), "cobertura_axia <= 1.0");
+    afirmar(((evictos > 0.0)), "evictos > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(necessarios), bits_f64(mantidos), bits_f64(cobertura), bits_f64(cobertura_axia), bits_f64(evictos), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

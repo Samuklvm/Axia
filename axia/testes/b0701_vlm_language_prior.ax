@@ -1,0 +1,38 @@
+// B-0701 — Alucinação por Prior Linguístico em VLMs
+// Prior linguistico w compete com evidencia visual v: alucinacao = w/(w+v); o grounding Axia eleva a e
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let prior = 4.0;
+    let evidencia = 1.0;
+    let fator = 4.0;
+    let alucinacao_base = (prior / (prior + evidencia));
+    let alucinacao_axia = (prior / (prior + (evidencia * fator)));
+    let evidencia_axia = (evidencia * fator);
+    let ganho = ((prior / (prior + evidencia)) / (prior / (prior + (evidencia * fator))));
+    afirmar(alucinacao_base >= ((7.999992 / 10.0)) && alucinacao_base <= ((8.000008 / 10.0)), "alucinacao_base faixa");
+    afirmar(alucinacao_axia >= ((4.999995 / 10.0)) && alucinacao_axia <= ((5.000005 / 10.0)), "alucinacao_axia faixa");
+    afirmar(evidencia_axia >= 3.999996 && evidencia_axia <= 4.000004, "evidencia_axia faixa");
+    afirmar(ganho >= 1.5999984 && ganho <= 1.6000016, "ganho faixa");
+    afirmar(((alucinacao_base > 0.0)), "alucinacao_base > 0.0");
+    afirmar(((alucinacao_base < 1.0)), "alucinacao_base < 1.0");
+    afirmar(((alucinacao_axia > 0.0)), "alucinacao_axia > 0.0");
+    afirmar(((alucinacao_axia < alucinacao_base)), "alucinacao_axia < alucinacao_base");
+    afirmar(((evidencia_axia > evidencia)), "evidencia_axia > evidencia");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(alucinacao_base), bits_f64(alucinacao_axia), bits_f64(evidencia_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

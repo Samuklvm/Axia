@@ -1,0 +1,34 @@
+// B-0032 mecanismo: paginas zero sao deduplicadas sem compressao e paginas
+// incompressiveis sao gravadas cruas apos uma sondagem barata. Em 8 paginas
+// (4 zero, 2 compressivas a 40960 ciclos, 2 cruas a 2048 ciclos), o custo cai
+// de 8*40960 = 327680 para 2*40960 + 2*2048 = 86016 ciclos (economia 73.75%).
+
+fn custo_pagina(tipo: Inteiro) -> f64 {
+    se tipo == 0 { retorne 0.0; }
+    se tipo == 1 { retorne 40960.0; }
+    retorne 2048.0;
+}
+
+fn principais() -> Unit {
+    let tipos = [0, 1, 0, 2, 1, 0, 2, 0];
+    mut ciclos_ingenuo = 0.0;
+    mut ciclos_mec = 0.0;
+    mut zero = 0;
+    mut compressivas = 0;
+    mut cruas = 0;
+    para i em intervalo(0, lista_tamanho(tipos)) {
+        let t = lista_obter(tipos, i);
+        ciclos_ingenuo = ciclos_ingenuo + 40960.0;
+        ciclos_mec = ciclos_mec + custo_pagina(t);
+        se t == 0 { zero = zero + 1; }
+        senao se t == 1 { compressivas = compressivas + 1; }
+        senao { cruas = cruas + 1; }
+    }
+    afirmar(zero == 4 && compressivas == 2 && cruas == 2, "contagem de tipos");
+    afirmar(ciclos_ingenuo == 327680.0, "ingenuo 8 x 40960");
+    afirmar(ciclos_mec == 86016.0, "mecanismo 2 x 40960 + 2 x 2048");
+    let economia = 1.0 - ciclos_mec / ciclos_ingenuo;
+    afirmar(economia == 0.7375, "economia exata de 73.75%");
+    imprimir("MECANISMO", bits_f64(ciclos_ingenuo), bits_f64(ciclos_mec), bits_f64(economia), zero, compressivas, cruas);
+    imprimir("B0032-MECANISMO-OK");
+}

@@ -1,0 +1,42 @@
+// B-0674 — Distração em Seleção de Ferramentas com Grandes Catálogos
+// Em catalogo grande os distratores confundem a selecao: confusao = (N-1)*s e acuracia = 1/(1+confusao
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let ferramentas = 50.0;
+    let similaridade = 0.02;
+    let fator = 4.0;
+    let confusao_base = ((ferramentas - 1.0) * similaridade);
+    let confusao_axia = (((ferramentas - 1.0) * similaridade) / fator);
+    let acuracia_base = (1.0 / (1.0 + ((ferramentas - 1.0) * similaridade)));
+    let acuracia_axia = (1.0 / (1.0 + (((ferramentas - 1.0) * similaridade) / fator)));
+    let ganho = ((1.0 / (1.0 + (((ferramentas - 1.0) * similaridade) / fator))) / (1.0 / (1.0 + ((ferramentas - 1.0) * similaridade))));
+    afirmar(confusao_base >= ((9.7999902 / 10.0)) && confusao_base <= ((9.8000098 / 10.0)), "confusao_base faixa");
+    afirmar(confusao_axia >= ((2.44999755 / 10.0)) && confusao_axia <= ((2.45000245 / 10.0)), "confusao_axia faixa");
+    afirmar(acuracia_base >= ((5.0505 / 10.0)) && acuracia_base <= ((5.0505101 / 10.0)), "acuracia_base faixa");
+    afirmar(acuracia_axia >= ((8.03212048 / 10.0)) && acuracia_axia <= ((8.03213655 / 10.0)), "acuracia_axia faixa");
+    afirmar(ganho >= 1.59035986 && ganho <= 1.59036304, "ganho faixa");
+    afirmar(((confusao_base > 0.0)), "confusao_base > 0.0");
+    afirmar(((confusao_axia > 0.0)), "confusao_axia > 0.0");
+    afirmar(((confusao_axia < confusao_base)), "confusao_axia < confusao_base");
+    afirmar(((acuracia_base > 0.0)), "acuracia_base > 0.0");
+    afirmar(((acuracia_base < 1.0)), "acuracia_base < 1.0");
+    afirmar(((acuracia_axia > acuracia_base)), "acuracia_axia > acuracia_base");
+    afirmar(((acuracia_axia < 1.0)), "acuracia_axia < 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(confusao_base), bits_f64(confusao_axia), bits_f64(acuracia_base), bits_f64(acuracia_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

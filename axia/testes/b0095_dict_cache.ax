@@ -1,0 +1,80 @@
+// B-0095 (Falha de Cache de Dicionarios de Compressao Compartilhados):
+// N=40.000 blocos, K=32 dicionarios de 112 KiB (114.688 B), cache LRU C=8.
+// Acesso uniforme: taxa de acerto = C/K = 0,25; falhas = 30.000 cargas de 0,2 ms
+// + 40.000 descompressoes de 0,05 ms => 6.000 + 2.000 = 8.000 ms.
+// Mecanismo: agrupar blocos por dicionario e fixar os 32 dicionarios (3,5 MiB):
+// 32 cargas * 0,2 ms + 2.000 ms = 2.006,4 ms; ganho 3,987x;
+// bytes de dicionario lidos caem de 3,44 GB para 3,67 MB (937,5x).
+
+fn principais() -> Unit {
+    let n = 40000;
+    let k = 32;
+    let cap = 8;
+    let cb = 0.05;
+    let cl = 0.2;
+    let dict_bytes = 112 * 1024;
+    afirmar(dict_bytes == 114688, "112 KiB = 114.688 B");
+
+    let hit = f64(cap) / f64(k);
+    let misses = f64(n) * (1.0 - hit);
+    let hits = f64(n) * hit;
+    afirmar(hit == 0.25, "taxa de acerto 0,25");
+    afirmar(hits == 10000.0 && misses == 30000.0, "10k acertos / 30k falhas");
+
+    // Loop sobre 40.000 requisicoes com padrao uniforme (1 acerto a cada 4).
+    mut custo_base_us = 0;
+    mut falhas_loop = 0;
+    para i em intervalo(0, n) {
+        custo_base_us = custo_base_us + 50;
+        se i % 4 != 0 {
+            custo_base_us = custo_base_us + 200;
+            falhas_loop = falhas_loop + 1;
+        }
+    }
+    afirmar(falhas_loop == 30000, "loop conta 30.000 falhas");
+    afirmar(custo_base_us == 8000000, "loop soma 8.000.000 us");
+    let base_formula = f64(n) * cb + misses * cl;
+    let base_ms = f64(custo_base_us) / 1000.0;
+    afirmar(base_formula == base_ms, "formula e loop coincidem");
+
+    // Mecanismo: agrupar por dicionario (32 cargas + 40.000 blocos).
+    mut custo_pin_us = 0;
+    mut cargas = 0;
+    para d em intervalo(0, k) {
+        custo_pin_us = custo_pin_us + 200;
+        cargas = cargas + 1;
+        para bloco em intervalo(0, 1250) {
+            custo_pin_us = custo_pin_us + 50;
+        }
+    }
+    afirmar(cargas == 32, "32 cargas fixando todos os dicionarios");
+    afirmar(custo_pin_us == 2006400, "2.006.400 us = 2.006,4 ms");
+    let pin_ms = f64(custo_pin_us) / 1000.0;
+    let formula_pin = f64(k) * cl + f64(n) * cb;
+    afirmar(formula_pin == pin_ms, "formula fixada coincide");
+
+    let speedup = base_ms / pin_ms;
+    afirmar(speedup > 3.987 && speedup < 3.988, "ganho ~3,987x");
+    let load_base = misses * f64(dict_bytes);
+    let load_pin = f64(k) * f64(dict_bytes);
+    let load_ratio = load_base / load_pin;
+    afirmar(load_base == 3440640000.0, "3,44 GB de dicionarios lidos");
+    afirmar(load_pin == 3670016.0, "3,5 MiB fixados");
+    afirmar(load_ratio == 937.5, "937,5x menos bytes de dicionario");
+    let cache_mem = f64(cap) * f64(dict_bytes);
+    afirmar(cache_mem == 917504.0, "cache 896 KiB");
+    afirmar(load_pin - cache_mem == 2752512.0, "custo de memoria +2,625 MiB");
+
+    afirmar(bits_f64(hit) == 4598175219545276416, "bits hit");
+    afirmar(bits_f64(misses) == 4673975551164153856, "bits misses");
+    afirmar(bits_f64(base_ms) == 4665518107723300864, "bits base_ms");
+    afirmar(bits_f64(pin_ms) == 4656539055966230938, "bits pin_ms");
+    afirmar(bits_f64(speedup) == 4616160886956657152, "bits speedup");
+    afirmar(bits_f64(load_base) == 4749505952678412288, "bits load_base");
+    afirmar(bits_f64(load_pin) == 4705135710695325696, "bits load_pin");
+    afirmar(bits_f64(load_ratio) == 4651457553027301376, "bits load_ratio");
+
+    imprimir("BITS", bits_f64(hit), bits_f64(misses), bits_f64(base_ms), bits_f64(pin_ms), bits_f64(speedup), bits_f64(load_base), bits_f64(load_pin), bits_f64(load_ratio));
+    imprimir("CACHE", n, k, cap, falhas_loop, cargas);
+    imprimir("AXIA-OK");
+}

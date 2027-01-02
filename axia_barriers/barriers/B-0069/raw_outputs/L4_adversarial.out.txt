@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_npu_schedule", "label": "1200 grafos sinteticos: lowering de 4 ops em 2 NPU, cluster de fallback e 2 transferencias; 4 casos sem fallback identicos", "passed": true, "seed": 20270469}, {"kind": "pinned_npu_schedule", "label": "40 ops: baseline 226 unidades/48 MiB vs Axia 78 unidades/8 MiB (113/39 e 6x)", "passed": true}], "suite": "B-0069:L4_adversarial"}
+L4_PASS

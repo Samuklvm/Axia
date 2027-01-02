@@ -1,0 +1,40 @@
+{
+ "label": "B-0013:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 8.6235,
+ "started_at": "2027-01-02T02:47:24.474540+00:00",
+ "finished_at": "2027-01-02T02:47:33.097845+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0013\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 62791680,
+ "min_system_available_bytes": 1483841536,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 8, \"records\": [{\"kind\": \"fuzz_disturbance\", \"label\": \"1200 simulacoes aleatorias (R,T,H) conferem com formula fechada e R<T zera flips\", \"passed\": true, \"seed\": 20270113}, {\"kind\": \"fuzz_prefix_monotone\", \"label\": \"1000 casos: flips sao monotonicos no total de hammers H (prefixo nunca reduz)\", \"passed\": true, \"seed\": 20270114}, {\"kind\": \"fuzz_no_refresh\", \"label\": \"1000 casos sem refresh dentro de H: flips == floor(H/T)\", \"passed\": true, \"seed\": 20270118}, {\"kind\": \"fuzz_ecc_single\", \"label\": \"7200 erros simples (100 palavras x 72 posicoes) corrigidos com sindrome exata\", \"passed\": true, \"seed\": 20270115}, {\"kind\": \"fuzz_ecc_double_exhaustive\", \"label\": \"5112 pares de 2 bits detectados (2 palavras x 2556 pares)\", \"passed\": true, \"seed\": 20270116}, {\"kind\": \"fuzz_ecc_double_random\", \"label\": \"6112 total de pares de 2 bits detectados sem correcao\", \"passed\": true, \"seed\": 20270117}, {\"kind\": \"boundaries\", \"label\": \"R<T zera (49999->0); borda R=T da 19 flips; baseline 15; mitigacoes 0; refreshes 15/31/25; ECC 64+7+1\", \"passed\": true}, {\"kind\": \"summary\", \"label\": \">=5.000 casos adversariais com seed fixa (single=7200, double=6112)\", \"passed\": true, \"seed\": 20270113}], \"suite\": \"B-0013:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "3ad92124556c842febbab2199ad9f577d7be3e5c498d42f015ec74350d3d5208",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

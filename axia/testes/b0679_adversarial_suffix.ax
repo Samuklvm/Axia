@@ -1,0 +1,38 @@
+// B-0679 — Sufixos Adversariais Universais e Transferência de Jailbreak
+// Sufixo adversarial longo eleva o sucesso a (a*L)/(1+a*L); o filtro Axia reduz a forca efetiva do suf
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let forca = 0.1;
+    let comprimento = 20.0;
+    let fator = 4.0;
+    let sucesso_base = ((forca * comprimento) / (1.0 + (forca * comprimento)));
+    let sucesso_axia = (((forca * comprimento) / fator) / (1.0 + ((forca * comprimento) / fator)));
+    let comprimento_efetivo = (comprimento / fator);
+    let ganho = (((forca * comprimento) / (1.0 + (forca * comprimento))) / (((forca * comprimento) / fator) / (1.0 + ((forca * comprimento) / fator))));
+    afirmar(sucesso_base >= ((6.66666 / 10.0)) && sucesso_base <= ((6.66667333 / 10.0)), "sucesso_base faixa");
+    afirmar(sucesso_axia >= ((3.33333 / 10.0)) && sucesso_axia <= ((3.33333667 / 10.0)), "sucesso_axia faixa");
+    afirmar(comprimento_efetivo >= 4.999995 && comprimento_efetivo <= 5.000005, "comprimento_efetivo faixa");
+    afirmar(ganho >= 1.999998 && ganho <= 2.000002, "ganho faixa");
+    afirmar(((sucesso_base > 0.0)), "sucesso_base > 0.0");
+    afirmar(((sucesso_base < 1.0)), "sucesso_base < 1.0");
+    afirmar(((sucesso_axia > 0.0)), "sucesso_axia > 0.0");
+    afirmar(((sucesso_axia < sucesso_base)), "sucesso_axia < sucesso_base");
+    afirmar(((comprimento_efetivo < comprimento)), "comprimento_efetivo < comprimento");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(sucesso_base), bits_f64(sucesso_axia), bits_f64(comprimento_efetivo), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

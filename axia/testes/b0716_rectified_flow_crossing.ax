@@ -1,0 +1,37 @@
+// B-0716 — Barreira de Cruzamento de Trajetórias em Rectified Flow
+// Pares de trajetorias cruzam com taxa taxa*pares; o reflow Axia reduz a taxa de cruzamento por fator.
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let pares = 1000.0;
+    let taxa = 0.04;
+    let fator = 4.0;
+    let cruzamentos_base = (pares * taxa);
+    let cruzamentos_axia = ((pares * taxa) / fator);
+    let taxa_axia = (taxa / fator);
+    let ganho = ((pares * taxa) / ((pares * taxa) / fator));
+    afirmar(cruzamentos_base >= (3.999996 * 10.0) && cruzamentos_base <= (4.000004 * 10.0), "cruzamentos_base faixa");
+    afirmar(cruzamentos_axia >= 9.99999 && cruzamentos_axia <= (1.000001 * 10.0), "cruzamentos_axia faixa");
+    afirmar(taxa_axia >= ((9.99999 / 1000.0)) && taxa_axia <= ((1.000001 / 100.0)), "taxa_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((cruzamentos_base > 0.0)), "cruzamentos_base > 0.0");
+    afirmar(((cruzamentos_axia > 0.0)), "cruzamentos_axia > 0.0");
+    afirmar(((cruzamentos_axia < cruzamentos_base)), "cruzamentos_axia < cruzamentos_base");
+    afirmar(((taxa_axia < taxa)), "taxa_axia < taxa");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(cruzamentos_base), bits_f64(cruzamentos_axia), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

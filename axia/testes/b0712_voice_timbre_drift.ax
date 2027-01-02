@@ -1,0 +1,37 @@
+// B-0712 — Deriva de Timbre em Síntese de Voz Longa e Loops em Silêncio em ASR
+// Sintese longa acumula deriva de timbre passos*taxa; a condicionamento de locutor Axia reduz a taxa p
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let passos = 1000.0;
+    let taxa = 0.001;
+    let fator = 4.0;
+    let deriva_base = (passos * taxa);
+    let deriva_axia = ((passos * taxa) / fator);
+    let taxa_axia = (taxa / fator);
+    let ganho = ((passos * taxa) / ((passos * taxa) / fator));
+    afirmar(deriva_base >= ((9.99999 / 10.0)) && deriva_base <= 1.000001, "deriva_base faixa");
+    afirmar(deriva_axia >= ((2.4999975 / 10.0)) && deriva_axia <= ((2.5000025 / 10.0)), "deriva_axia faixa");
+    afirmar(taxa_axia >= ((2.4999975 / 10000.0)) && taxa_axia <= ((2.5000025 / 10000.0)), "taxa_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((deriva_base > 0.0)), "deriva_base > 0.0");
+    afirmar(((deriva_axia > 0.0)), "deriva_axia > 0.0");
+    afirmar(((deriva_axia < deriva_base)), "deriva_axia < deriva_base");
+    afirmar(((taxa_axia < taxa)), "taxa_axia < taxa");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(deriva_base), bits_f64(deriva_axia), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

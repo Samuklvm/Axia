@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_dequant_fusion", "label": "1200 casos aleatorios em Fraction: identidade exata, custo reduzido e reducao dequant = N", "passed": true, "seed": 20270444}, {"kind": "boundary_cases", "label": "lote 32x512 exato (sx=-1, linha0=14.5, total=32.75, ops 65536/33376) e 54 fronteiras q/x/s/z", "passed": true}], "suite": "B-0044:L4_adversarial"}
+L4_PASS

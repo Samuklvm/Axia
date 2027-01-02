@@ -1,0 +1,111 @@
+// B-0065 (Degradacao de Estabilidade Fisica sob Baixa Taxa de Sub-Steps):
+// Oscilador harmonico x'' = -w^2 x com w=200 rad/s, quadro h=1/60 s (u=w*h=10/3).
+// Euler semi-implicito (simpletico) com 1 sub-step por quadro e estavel so se
+// u <= 2; aqui trace=2-u^2=-82/9, fator de crescimento rho=9 por quadro.
+// Em 12 quadros a energia cresce ~9^24 = 7.98e22 vezes (explosao).
+// Com 8 sub-steps (h/8) a energia fica limitada (~0.83 a ~1.26 de E0).
+// Mecanismo Axia: midpoint implicito (Gauss-Legendre 1 estagio), incondicional-
+// mente estavel, preserva a energia quadratica com 1 sub-step por quadro.
+
+fn energia(x: f64, v: f64, w2: f64) -> f64 {
+    retorne 0.5 * v * v + 0.5 * w2 * x * x;
+}
+
+fn abs_f64(x: f64) -> f64 {
+    se x < 0.0 { retorne 0.0 - x; }
+    retorne x;
+}
+
+fn raiz_f64(a: f64) -> f64 {
+    mut g = a / 2.0;
+    mut i = 0;
+    enquanto i < 40 {
+        g = 0.5 * (g + a / g);
+        i = i + 1;
+    }
+    retorne g;
+}
+
+fn principais() -> Unit {
+    let omega = 200.0;
+    let w2 = omega * omega;
+    let h = 1.0 / 60.0;
+    let frames = 12;
+    let e0 = energia(1.0, 0.0, w2);
+    afirmar(bits_f64(e0) == 4671226772094713856, "E0 = 20.000");
+
+    // Fator de amplificacao do Euler semi-implicito: rho = (|tr|+sqrt(tr^2-4))/2.
+    let u = omega * h;
+    let tr = 2.0 - u * u;
+    let disc = tr * tr - 4.0;
+    let rho = (abs_f64(tr) + raiz_f64(disc)) / 2.0;
+    afirmar(bits_f64(u) == 4614688418178968235, "u = 10/3 f64");
+    afirmar(bits_f64(rho) == 4621256167635550208, "rho = 9.0");
+    afirmar(tr < -2.0, "fora do intervalo de estabilidade |tr|<=2");
+
+    // Baseline lento: 1 sub-step por quadro (Euler semi-implicito).
+    mut x = 1.0;
+    mut v = 0.0;
+    mut f = 0;
+    enquanto f < frames {
+        v = v - h * w2 * x;
+        x = x + h * v;
+        f = f + 1;
+    }
+    let e_lento = energia(x, v, w2);
+    let razao_lento = e_lento / e0;
+    afirmar(razao_lento > 10000000000.0 * 1000000000000.0, "energia explode com 1 sub-step");
+    afirmar(bits_f64(e_lento) == 5016164340838731356, "E 1 sub-step apos 12 quadros");
+
+    // Alta taxa: 8 sub-steps por quadro.
+    mut x8 = 1.0;
+    mut v8 = 0.0;
+    let h8 = h / 8.0;
+    mut emax = e0;
+    mut emin = e0;
+    f = 0;
+    enquanto f < frames {
+        mut s = 0;
+        enquanto s < 8 {
+            v8 = v8 - h8 * w2 * x8;
+            x8 = x8 + h8 * v8;
+            let ee = energia(x8, v8, w2);
+            se ee > emax { emax = ee; }
+            se ee < emin { emin = ee; }
+            s = s + 1;
+        }
+        f = f + 1;
+    }
+    let razao_max8 = emax / e0;
+    let razao_min8 = emin / e0;
+    afirmar(razao_max8 > 1.0 && razao_max8 < 1.3, "8 sub-steps: pico limitado");
+    afirmar(razao_min8 > 0.8 && razao_min8 < 1.0, "8 sub-steps: vale limitado");
+    afirmar(bits_f64(razao_max8) == 4608359606790234181, "pico 8 sub-steps");
+    afirmar(bits_f64(razao_min8) == 4605629575894475889, "vale 8 sub-steps");
+
+    // Mecanismo Axia: midpoint implicito com 1 sub-step por quadro.
+    mut xm = 1.0;
+    mut vm = 0.0;
+    let half_h = 0.5 * h;
+    let denom = 1.0 + h * h * w2 * 0.25;
+    mut pior_rel = 0.0;
+    mut e_mid = e0;
+    f = 0;
+    enquanto f < frames {
+        let x_meio = (xm + half_h * vm) / denom;
+        let v_meio = (vm - half_h * w2 * xm) / denom;
+        xm = 2.0 * x_meio - xm;
+        vm = 2.0 * v_meio - vm;
+        e_mid = energia(xm, vm, w2);
+        let rel = abs_f64(e_mid - e0) / e0;
+        se rel > pior_rel { pior_rel = rel; }
+        f = f + 1;
+    }
+    afirmar(pior_rel < 0.000000000001, "midpoint preserva energia em 12 quadros");
+    afirmar(bits_f64(e_mid) == 4671226772094713854, "energia final midpoint");
+    afirmar(bits_f64(pior_rel) == 4380373935806235437, "erro relativo maximo midpoint");
+
+    imprimir("BITS", bits_f64(u), bits_f64(rho), bits_f64(e0), bits_f64(e_lento), bits_f64(razao_max8), bits_f64(razao_min8), bits_f64(e_mid), bits_f64(pior_rel));
+    imprimir("FISICA", frames, 8, razao_lento > 10000000000.0 * 1000000000000.0);
+    imprimir("AXIA-OK");
+}

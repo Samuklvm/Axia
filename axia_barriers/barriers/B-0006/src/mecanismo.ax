@@ -1,0 +1,18 @@
+// B-0006 mecanismo: escalar a carga com p=64 (s=0.05, f=0.95) mantem
+// speedup de Gustafson S_G(64)=60.85, contra 15.4217 de Amdahl fixo.
+// Ganho ~3.946x e eficiencia 60.85/64 = 0.95078125; teto linear nao satura.
+fn principais() -> Unit {
+    let p = 64;
+    let s = 0.05;
+    let f = 0.95;
+    let sp_escalado = s + f * f64(p);
+    let sp_fixo = 1.0 / (s + f / f64(p));
+    let ganho = sp_escalado / sp_fixo;
+    let ef = sp_escalado / f64(p);
+    afirmar(sp_escalado > sp_fixo, "carga escalada supera carga fixa");
+    afirmar(ganho > 3.94 && ganho < 3.95, "ganho ~ 3.946x");
+    afirmar(ef > 0.95 && ef < 0.951, "eficiencia ~ 0.95078");
+    afirmar(sp_escalado < f64(p), "S_G(p) < p (serial s>0)");
+    imprimir("MECANISMO", bits_f64(sp_escalado), bits_f64(sp_fixo), bits_f64(ganho), bits_f64(ef));
+    imprimir("B0006-MECANISMO-OK");
+}

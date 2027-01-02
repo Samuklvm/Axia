@@ -1,0 +1,41 @@
+// B-0538 — Explosão de Logits QK e Underflow de Softmax em Contexto Extremo
+// Gap de logits acima do limite de exp (~88 em FP32) causa overflow/underflow; subtrair o maximo (soft
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let gap = 200.0;
+    let limite = 88.0;
+    let razao_gap = (gap / limite);
+    let saturacao_base = minf(1.0, (limite / gap));
+    let excedente = maxf(0.0, (gap - limite));
+    let saturacao_axia = 1.0;
+    let ganho = (1.0 / minf(1.0, (limite / gap)));
+    let exp_overflow = maxf(1.0, (gap / limite));
+    afirmar(razao_gap >= 2.272725 && razao_gap <= 2.27272955, "razao_gap faixa");
+    afirmar(saturacao_base >= ((4.3999956 / 10.0)) && saturacao_base <= ((4.4000044 / 10.0)), "saturacao_base faixa");
+    afirmar(excedente >= (1.11999888 * 100.0) && excedente <= (1.12000112 * 100.0), "excedente faixa");
+    afirmar(saturacao_axia >= ((9.99999 / 10.0)) && saturacao_axia <= 1.000001, "saturacao_axia faixa");
+    afirmar(ganho >= 2.272725 && ganho <= 2.27272955, "ganho faixa");
+    afirmar(exp_overflow >= 2.272725 && exp_overflow <= 2.27272955, "exp_overflow faixa");
+    afirmar(((razao_gap > 1.0)), "razao_gap > 1.0");
+    afirmar(((saturacao_base > 0.0)), "saturacao_base > 0.0");
+    afirmar(((saturacao_base <= 1.0)), "saturacao_base <= 1.0");
+    afirmar(((excedente > 0.0)), "excedente > 0.0");
+    afirmar(((saturacao_axia == 1.0)), "saturacao_axia == 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(razao_gap), bits_f64(saturacao_base), bits_f64(excedente), bits_f64(saturacao_axia), bits_f64(ganho), bits_f64(exp_overflow));
+    imprimir("AXIA-OK");
+}

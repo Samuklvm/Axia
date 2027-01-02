@@ -1,0 +1,40 @@
+// B-0735 — Sobrecarga de Renormalização em Codificação Aritmética Finita
+// Cada simbolo exige renorms operacoes de renormalizacao; o range coder Axia com buffer divide as oper
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let simbolos = 1000000.0;
+    let renorms = 2.0;
+    let fator = 4.0;
+    let ops_base = (simbolos * renorms);
+    let ops_axia = ((simbolos * renorms) / fator);
+    let taxa_base = renorms;
+    let taxa_axia = (renorms / fator);
+    let ganho = (ops_base / ops_axia);
+    afirmar(ops_base >= (1.999998 * 1000000.0) && ops_base <= (2.000002 * 1000000.0), "ops_base faixa");
+    afirmar(ops_axia >= (4.999995 * 100000.0) && ops_axia <= (5.000005 * 100000.0), "ops_axia faixa");
+    afirmar(taxa_base >= 1.999998 && taxa_base <= 2.000002, "taxa_base faixa");
+    afirmar(taxa_axia >= ((4.999995 / 10.0)) && taxa_axia <= ((5.000005 / 10.0)), "taxa_axia faixa");
+    afirmar(ganho >= 3.999996 && ganho <= 4.000004, "ganho faixa");
+    afirmar(((ops_base > 0.0)), "ops_base > 0.0");
+    afirmar(((ops_axia > 0.0)), "ops_axia > 0.0");
+    afirmar(((ops_axia < ops_base)), "ops_axia < ops_base");
+    afirmar(((taxa_axia < taxa_base)), "taxa_axia < taxa_base");
+    afirmar(((taxa_base > 0.0)), "taxa_base > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(ops_base), bits_f64(ops_axia), bits_f64(taxa_base), bits_f64(taxa_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

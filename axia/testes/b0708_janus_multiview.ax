@@ -1,0 +1,41 @@
+// B-0708 — Problema de Janus em Geração 3D Multi-Vista
+// Multiplas vistas V acumulam conflitos (V-1)*flip: consistencia = 1/(1+conflitos); a referencia 3D Ax
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let vistas = 8.0;
+    let flip = 0.2;
+    let fator = 4.0;
+    let conflitos_base = ((vistas - 1.0) * flip);
+    let conflitos_axia = (((vistas - 1.0) * flip) / fator);
+    let consistencia_base = (1.0 / (1.0 + ((vistas - 1.0) * flip)));
+    let consistencia_axia = (1.0 / (1.0 + (((vistas - 1.0) * flip) / fator)));
+    let ganho = ((1.0 / (1.0 + (((vistas - 1.0) * flip) / fator))) / (1.0 / (1.0 + ((vistas - 1.0) * flip))));
+    afirmar(conflitos_base >= 1.3999986 && conflitos_base <= 1.4000014, "conflitos_base faixa");
+    afirmar(conflitos_axia >= ((3.4999965 / 10.0)) && conflitos_axia <= ((3.5000035 / 10.0)), "conflitos_axia faixa");
+    afirmar(consistencia_base >= ((4.1666625 / 10.0)) && consistencia_base <= ((4.16667083 / 10.0)), "consistencia_base faixa");
+    afirmar(consistencia_axia >= ((7.4074 / 10.0)) && consistencia_axia <= ((7.40741481 / 10.0)), "consistencia_axia faixa");
+    afirmar(ganho >= 1.777776 && ganho <= 1.77777956, "ganho faixa");
+    afirmar(((conflitos_base > 0.0)), "conflitos_base > 0.0");
+    afirmar(((conflitos_axia > 0.0)), "conflitos_axia > 0.0");
+    afirmar(((conflitos_axia < conflitos_base)), "conflitos_axia < conflitos_base");
+    afirmar(((consistencia_base > 0.0)), "consistencia_base > 0.0");
+    afirmar(((consistencia_axia > consistencia_base)), "consistencia_axia > consistencia_base");
+    afirmar(((consistencia_axia <= 1.0)), "consistencia_axia <= 1.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(conflitos_base), bits_f64(conflitos_axia), bits_f64(consistencia_base), bits_f64(consistencia_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

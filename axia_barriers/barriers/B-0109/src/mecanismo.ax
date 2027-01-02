@@ -1,0 +1,54 @@
+// B-0109 mecanismo: cortar a fila de quadros pre-renderizados de d=3 para d=1.
+// Latencia L(d) = (d+1)*V; buffers = d+2; memoria = buffers * 1920*1080*4 B.
+
+fn latencia_ms(d: Inteiro, v: f64) -> f64 {
+    retorne f64(d + 1) * v;
+}
+
+fn principais() -> Unit {
+    let fps_alvo = 60.0;
+    let v = 1000.0 / fps_alvo;
+    let bytes_quadro = 1920 * 1080 * 4;
+    let budget_ms = 1000.0 / 60.0;
+
+    // Varredura d=0..8: latencia estritamente crescente, buffers=d+2,
+    // e apenas d<=1 cabe em ate 2 periodos de quadro.
+    mut ultimo_ok = -1;
+    mut viol2v = 0;
+    mut anterior = 0.0;
+    para d em intervalo(0, 9) {
+        let l = latencia_ms(d, v);
+        se l <= 2.0 * v { ultimo_ok = d; } senao { viol2v = viol2v + 1; }
+        se d > 0 { afirmar(l > anterior, "latencia crescente em d"); }
+        anterior = l;
+        afirmar(d + 2 >= 2, "pelo menos 2 buffers");
+    }
+    afirmar(ultimo_ok == 1, "d_max para latencia <= 2V e 1");
+    afirmar(viol2v == 7, "d=2..8 (7 valores) excedem 2V");
+    afirmar(latencia_ms(0, v) > 16.66 && latencia_ms(0, v) < 16.67, "L(0)=V ~16,667 ms");
+    afirmar(latencia_ms(1, v) > 33.33 && latencia_ms(1, v) < 33.34, "L(1)=2V ~33,333 ms");
+    afirmar(latencia_ms(3, v) > 66.66 && latencia_ms(3, v) < 66.67, "L(3)=4V ~66,667 ms");
+
+    let lat_b = latencia_ms(3, v);
+    let lat_m = latencia_ms(1, v);
+    let lat_0 = latencia_ms(0, v);
+    let speedup = lat_b / lat_m;
+    let speedup0 = lat_b / lat_0;
+    afirmar(speedup > 1.999 && speedup < 2.001, "ganho 2x com d=1");
+    afirmar(speedup0 > 3.999 && speedup0 < 4.001, "ganho 4x com d=0");
+
+    let bytes_b = (3 + 2) * bytes_quadro;
+    let bytes_m = (1 + 2) * bytes_quadro;
+    let saved = bytes_b - bytes_m;
+    afirmar(bytes_b == 41472000 && bytes_m == 24883200 && saved == 16588800, "memoria 41,472 MB -> 24,8832 MB (economia 16,5888 MB)");
+    afirmar(f64(bytes_b) / 1048576.0 == 39.55078125, "39,55078125 MiB no baseline");
+    afirmar(f64(bytes_m) / 1048576.0 == 23.73046875, "23,73046875 MiB no mecanismo");
+    afirmar(f64(saved) / 1048576.0 == 15.8203125, "15,8203125 MiB economizados");
+
+    // Fila d=1 ainda cabe em 60 fps de orcamento de latencia? 33,33 ms > 16,67 ms.
+    afirmar(lat_m > budget_ms, "d=1 ainda tem latencia acima de 1 quadro");
+    afirmar(lat_0 <= budget_ms + 0.001, "d=0 fica em 1 quadro");
+
+    imprimir("MECANISMO", bits_f64(lat_b), bits_f64(lat_m), bits_f64(lat_0), bits_f64(speedup), bits_f64(speedup0), bits_f64(f64(bytes_b) / 1048576.0), bits_f64(f64(bytes_m) / 1048576.0), ultimo_ok, viol2v, bytes_b, bytes_m);
+    imprimir("B0109-MECANISMO-OK");
+}

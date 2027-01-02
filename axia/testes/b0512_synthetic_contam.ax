@@ -1,0 +1,40 @@
+// B-0512 — Colapso de Generalização sob Contaminação de Dados Sintéticos
+// Contaminacao sintetica c = synth/real eleva o erro de teste por k*c/(1+c)^2; o mecanismo Axia filtra
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let real = 1.0;
+    let synth = 1.0;
+    let k = 4.0;
+    let base = 1.0;
+    let filtro = 4.0;
+    let contam = (synth / (real + synth));
+    let erro = (base + ((k * synth) / (real + synth)));
+    let erro_axia = (base + ((k * (synth / filtro)) / (real + (synth / filtro))));
+    let ganho = ((base + ((k * synth) / (real + synth))) / (base + ((k * (synth / filtro)) / (real + (synth / filtro)))));
+    afirmar(contam >= ((4.999995 / 10.0)) && contam <= ((5.000005 / 10.0)), "contam faixa");
+    afirmar(erro >= 2.999997 && erro <= 3.000003, "erro faixa");
+    afirmar(erro_axia >= 1.7999982 && erro_axia <= 1.8000018, "erro_axia faixa");
+    afirmar(ganho >= 1.666665 && ganho <= 1.66666833, "ganho faixa");
+    afirmar(((contam > 0.0)), "contam > 0.0");
+    afirmar(((contam < 1.0)), "contam < 1.0");
+    afirmar(((erro > base)), "erro > base");
+    afirmar(((erro_axia < erro)), "erro_axia < erro");
+    afirmar(((erro_axia > base)), "erro_axia > base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(contam), bits_f64(erro), bits_f64(erro_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

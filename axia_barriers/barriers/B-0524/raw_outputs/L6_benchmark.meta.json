@@ -1,0 +1,40 @@
+{
+ "label": "B-0524:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0524\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0524",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.8023,
+ "started_at": "2027-01-02T04:34:12.510990+00:00",
+ "finished_at": "2027-01-02T04:34:14.313291+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0524\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0524\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71704576,
+ "min_system_available_bytes": 1299034112,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"seq=2048, bloco=16: frag 0.39%, 8 tokens desperdicados; Axia bloco 4 -> 0.098% (4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"b3587c1f70378a4fdfe66d804c97e168d820e92afaad096d56344dc431898445\", \"f64_bits\": {\"alloc_axia\": 4656726412747603968, \"alloc_base\": 4656739606887137280, \"desperdicio_tokens\": 4620693217682128896, \"frag_axia\": 4562146422526312448, \"frag_base\": 4571153621781053440, \"ganho\": 4616189618054758400}, \"f64_rel_errors\": {\"alloc_axia\": \"0.0\", \"alloc_base\": \"0.0\", \"desperdicio_tokens\": \"0.0\", \"frag_axia\": \"0.0\", \"frag_base\": \"0.0\", \"ganho\": \"0.0\"}, \"frag\": \"0.00098\", \"ganho\": \"4\", \"mecanismo\": \"bloco pequeno 4\", \"valido\": true}, \"axia_values\": {\"alloc_axia\": \"2050.0\", \"alloc_base\": \"2056.0\", \"desperdicio_tokens\": \"8.0\", \"frag_axia\": \"0.0009765625\", \"frag_base\": \"0.00390625\", \"ganho\": \"4.0\"}, \"baseline\": {\"desperdicio\": \"8\", \"frag\": \"0.0039\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"alloc_axia\": \"2050.0\", \"alloc_base\": \"2056.0\", \"desperdicio_tokens\": \"8.0\", \"frag_axia\": \"0.0009765625\", \"frag_base\": \"0.00390625\", \"ganho\": \"4.0\"}, \"scenario\": \"seq=2048, bloco=16: frag 0.39%, 8 tokens desperdicados; Axia bloco 4 -> 0.098% (4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0524:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6b6a3bf17ed70ef9fc9206f3273897179011eb156cc13f078d804ad959d0a4d7",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

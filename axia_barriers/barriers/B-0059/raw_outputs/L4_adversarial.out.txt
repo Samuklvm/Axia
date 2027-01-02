@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_overdraw", "label": "1300 cenarios aleatorios: penhasco por R_eff, L_max, serie fechada e early-Z", "passed": true, "seed": 20270459}, {"kind": "boundary_cliff", "label": "51 fronteiras de L e alpha conferidas (L<=7 cabe, L>=8 estoura)", "passed": true}, {"kind": "alpha_half_bounds", "label": "alpha=0.5: shaded < 2 para L=8,16,32; trans = 2^-L", "passed": true}], "suite": "B-0059:L4_adversarial"}
+L4_PASS

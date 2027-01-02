@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["mem_frac > 0.0", "mem_frac <= 1.0", "val_base >= 0.0", "val_base <= 1.0", "t_gen_axia > 0.0", "val_axia >= 0.0", "val_axia <= 1.0", "ganho >= 0.0"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270508 + 3 fronteiras) contra 8 invariantes", "outputs_tested": ["mem_frac", "val_base", "t_gen_axia", "val_axia", "gap_passos", "ganho"], "passed": true, "seed": 20270508, "total_cases": 1103}], "suite": "B-0508:L4_adversarial"}
+L4_PASS

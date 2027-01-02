@@ -1,0 +1,44 @@
+// B-0018 — Contenção do Controlador de Memória Integrado em APUs (IMC Arbitration Bottleneck)
+// Em APUs, CPU, iGPU e aceleradores disputam o controlador de memória integrado (IMC). A contenção deg
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let bw_raw = 50.0;
+    let masters = 4.0;
+    let k = 0.15;
+    let k_axia = 0.04;
+    let bw_efetivo = (bw_raw / (1.0 + (k * (masters - 1.0))));
+    let share = ((bw_raw / (1.0 + (k * (masters - 1.0)))) / masters);
+    let perda = (bw_raw - (bw_raw / (1.0 + (k * (masters - 1.0)))));
+    let utilizacao = (1.0 / (1.0 + (k * (masters - 1.0))));
+    let bw_axia = (bw_raw / (1.0 + (k_axia * (masters - 1.0))));
+    let ganho_axia = ((bw_raw / (1.0 + (k_axia * (masters - 1.0)))) / (bw_raw / (1.0 + (k * (masters - 1.0)))));
+    afirmar(bw_efetivo >= (3.44827241 * 10.0) && bw_efetivo <= (3.44827931 * 10.0), "bw_efetivo faixa");
+    afirmar(share >= 8.62068103 && share <= 8.62069828, "share faixa");
+    afirmar(perda >= (1.55172259 * 10.0) && perda <= (1.55172569 * 10.0), "perda faixa");
+    afirmar(utilizacao >= ((6.89654483 / 10.0)) && utilizacao <= ((6.89655862 / 10.0)), "utilizacao faixa");
+    afirmar(bw_axia >= (4.46428125 * 10.0) && bw_axia <= (4.46429018 * 10.0), "bw_axia faixa");
+    afirmar(ganho_axia >= 1.29464156 && ganho_axia <= 1.29464415, "ganho_axia faixa");
+    afirmar(((bw_efetivo < bw_raw)), "bw_efetivo < bw_raw");
+    afirmar(((bw_efetivo > 0.0)), "bw_efetivo > 0.0");
+    afirmar(((share > 0.0)), "share > 0.0");
+    afirmar(((perda > 0.0)), "perda > 0.0");
+    afirmar(((utilizacao < 1.0)), "utilizacao < 1.0");
+    afirmar(((bw_axia > bw_efetivo)), "bw_axia > bw_efetivo");
+    afirmar(((ganho_axia > 1.0)), "ganho_axia > 1.0");
+    imprimir("BITS", bits_f64(bw_efetivo), bits_f64(share), bits_f64(perda), bits_f64(utilizacao), bits_f64(bw_axia), bits_f64(ganho_axia));
+    imprimir("AXIA-OK");
+}

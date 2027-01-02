@@ -1,0 +1,40 @@
+{
+ "label": "B-0093:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1693,
+ "started_at": "2027-01-02T04:11:58.039354+00:00",
+ "finished_at": "2027-01-02T04:11:59.208601+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0093\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61890560,
+ "min_system_available_bytes": 1878114304,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 13, \"records\": [{\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"pior vs 1001/200\", \"method_a\": \"5.005\", \"method_b\": \"5.005\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"media vs 253/100\", \"method_a\": \"2.53\", \"method_b\": \"2.53\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"bloco vs 11/200\", \"method_a\": \"0.055\", \"method_b\": \"0.055\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ganho pior vs 91\", \"method_a\": \"91.0\", \"method_b\": \"91.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"ganho medio vs 46\", \"method_a\": \"46.0\", \"method_b\": \"46.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"solido comprimido vs 1e8\", \"method_a\": \"100000000.0\", \"method_b\": \"100000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"blocos comprimidos vs 1.25e8\", \"method_a\": \"125000000.0\", \"method_b\": \"125000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"penalidade vs 25e6\", \"method_a\": \"25000000.0\", \"method_b\": \"25000000.0\", \"passed\": true, \"tol\": \"1e-95\"}, {\"hi\": \"5.005\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"pior em intervalo iv\", \"lo\": \"5.005\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"5.005\", \"tol\": \"1e-30\", \"width\": \"6.22301527786e-61\"}, {\"hi\": \"2.53\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"media em intervalo iv\", \"lo\": \"2.53\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"2.53\", \"tol\": \"1e-30\", \"width\": \"6.22301527786e-61\"}, {\"hi\": \"25000000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"penalidade em intervalo iv\", \"lo\": \"25000000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"25000000.0\", \"tol\": \"1e-30\", \"width\": \"2.08809742976e-53\"}, {\"kind\": \"axia_f64_bits\", \"label\": \"bits f64 do teste Axia conferem com referencias de 100 digitos\", \"passed\": true, \"rel_errors\": {\"bloco\": \"5.0464683e-18\", \"bloco_comp\": \"0.0\", \"ganho_medio\": \"1.5446581e-16\", \"ganho_pior\": \"0.0\", \"media\": \"7.7232906e-17\", \"penalidade\": \"0.0\", \"pior\": \"2.1294987e-17\", \"solido_comp\": \"0.0\"}}, {\"delta\": \"0.0\", \"kind\": \"numeric_close\", \"label\": \"ordem pior>media>bloco, 20 buscas e penalidade 25%\", \"passed\": true, \"tol\": \"1e-90\"}], \"suite\": \"B-0093:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "06a719e565bb9a9d102294c44ac0fbb3a443126b8899ab0be69d1b0d3b57984f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

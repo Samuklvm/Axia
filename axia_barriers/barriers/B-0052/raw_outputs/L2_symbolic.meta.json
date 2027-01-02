@@ -1,0 +1,40 @@
+{
+ "label": "B-0052:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0052\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0052",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.8157,
+ "started_at": "2027-01-02T03:42:47.716052+00:00",
+ "finished_at": "2027-01-02T03:42:48.531743+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0052\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0052\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86052864,
+ "min_system_available_bytes": 5704282112,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 29, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"M1 = 3c + 2db + da\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2\", \"kind\": \"sympy_positive\", \"label\": \"exemplo M1 > M2 (5 > 3)\", \"passed\": true}, {\"expr\": \"1\", \"kind\": \"sympy_positive\", \"label\": \"exemplo M2 > M3 (3 > 2)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"b+c-a = c-da\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"M3 = a, pois com a>=b>=c temos Max(a,b,c)=a\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"M1 = 13 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"M2 = 7.5 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"M3 = 5.5 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T_s = 3 + 0.5 + 0.5 = 4 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(1) = 17 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(2) = 11.5 ms\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"T(3) = 9.5 ms\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"15/2\", \"kind\": \"sympy_positive\", \"label\": \"T(3) < T(1)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"ganho G(3) = 34/19\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"Amdahl = 17/4 = 4.25\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"eficiencia E(3) = 34/57\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"FPS base = 1000/17\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"FPS 3 = 2000/19\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"ganho de FPS = 34/19\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"1/3\", \"kind\": \"sympy_positive\", \"label\": \"T(1) > 1000/60 (perde 60 Hz)\", \"passed\": true}, {\"expr\": \"43/6\", \"kind\": \"sympy_positive\", \"label\": \"T(3) < 1000/60 (cabe em 60 Hz)\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"T(3) = T_s + a = 9.5 ms (plato em W=3 e W=4)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"187/76\", \"kind\": \"sympy_positive\", \"label\": \"Amdahl 4.25 > ganho real 1.789\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: makespan LPT monotono nao crescente M3 <= M2 <= M1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: para W>=3, makespan = tarefa mais longa a\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: para W=2 e a <= b+c, makespan = b+c\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: piso T(W) >= T_s + a\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: tempo serial nunca desaparece\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: 17 ms perde 60 Hz, 9.5 ms cabe; ganho 34/19 > 1; Amdahl 4.25; eficiencia < 0.6\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0052:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "26159fa4f0a46db314761c6c9c0a09700c8d7bf6d6130dc4ecd91d55a5d08e08",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

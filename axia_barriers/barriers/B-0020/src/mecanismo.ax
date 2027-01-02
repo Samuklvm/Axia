@@ -1,0 +1,30 @@
+// B-0020 mecanismo: governador de potencia compartilhado de 25 W. Aloca 1 W
+// por passo ao lado de maior ganho marginal (iGPU 38 > CPU 14), respeitando o
+// teto de 22 W da iGPU: 22 W iGPU + 3 W CPU => 878 GFLOP/s contra 650 GFLOP/s
+// da divisao estatica 50/50 (ganho 1.350769x) dentro do mesmo orcamento.
+
+fn principais() -> Unit {
+    let orcamento = 25;
+    let teto_gpu = 22;
+    let eta_cpu = 14.0;
+    let eta_gpu = 38.0;
+    mut gpu_w = 0;
+    mut cpu_w = 0;
+    mut passo = 0;
+    enquanto passo < orcamento {
+        se gpu_w < teto_gpu && eta_gpu > eta_cpu {
+            gpu_w = gpu_w + 1;
+        } senao {
+            cpu_w = cpu_w + 1;
+        }
+        passo = passo + 1;
+    }
+    afirmar(gpu_w == 22 && cpu_w == 3, "alocacao 22 W + 3 W");
+    let t_split = eta_cpu * 12.5 + eta_gpu * 12.5;
+    let t_gov = eta_cpu * f64(cpu_w) + eta_gpu * f64(gpu_w);
+    let ganho = t_gov / t_split;
+    afirmar(t_split == 650.0 && t_gov == 878.0, "650 vs 878 GFLOP/s");
+    afirmar(ganho > 1.35 && ganho < 1.351, "ganho ~1.350769x");
+    imprimir("MECANISMO", bits_f64(t_split), bits_f64(t_gov), bits_f64(ganho));
+    imprimir("B0020-MECANISMO-OK");
+}

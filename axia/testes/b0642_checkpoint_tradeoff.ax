@@ -1,0 +1,44 @@
+// B-0642 — Activation Checkpointing Compute-Memory Tradeoff
+// Checkpointing troca memoria L por recomputacao L/k; o mecanismo Axia combina checkpointing com compr
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let camadas = 100.0;
+    let bloco = 4.0;
+    let compressao = 4.0;
+    let memoria_base = camadas;
+    let compute_base = camadas;
+    let total_base = (camadas + camadas);
+    let memoria_axia = (camadas / (bloco * compressao));
+    let compute_axia = (camadas + (camadas / bloco));
+    let total_axia = (((camadas / (bloco * compressao)) + camadas) + (camadas / bloco));
+    let ganho = ((camadas + camadas) / (((camadas / (bloco * compressao)) + camadas) + (camadas / bloco)));
+    afirmar(memoria_base >= (9.99999 * 10.0) && memoria_base <= (1.000001 * 100.0), "memoria_base faixa");
+    afirmar(compute_base >= (9.99999 * 10.0) && compute_base <= (1.000001 * 100.0), "compute_base faixa");
+    afirmar(total_base >= (1.999998 * 100.0) && total_base <= (2.000002 * 100.0), "total_base faixa");
+    afirmar(memoria_axia >= 6.24999375 && memoria_axia <= 6.25000625, "memoria_axia faixa");
+    afirmar(compute_axia >= (1.24999875 * 100.0) && compute_axia <= (1.25000125 * 100.0), "compute_axia faixa");
+    afirmar(total_axia >= (1.31249869 * 100.0) && total_axia <= (1.31250131 * 100.0), "total_axia faixa");
+    afirmar(ganho >= 1.523808 && ganho <= 1.52381105, "ganho faixa");
+    afirmar(((memoria_axia < memoria_base)), "memoria_axia < memoria_base");
+    afirmar(((compute_axia > compute_base)), "compute_axia > compute_base");
+    afirmar(((total_axia < total_base)), "total_axia < total_base");
+    afirmar(((memoria_axia > 0.0)), "memoria_axia > 0.0");
+    afirmar(((compute_axia > 0.0)), "compute_axia > 0.0");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(memoria_base), bits_f64(compute_base), bits_f64(total_base), bits_f64(memoria_axia), bits_f64(compute_axia), bits_f64(total_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}

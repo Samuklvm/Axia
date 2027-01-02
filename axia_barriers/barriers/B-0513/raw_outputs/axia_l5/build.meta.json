@@ -1,0 +1,41 @@
+{
+ "label": "B-0513:build",
+ "cmd": [
+  "D:\\Axia\\projeto\\axia\\bin\\windows-x64\\axia.exe",
+  "build",
+  "D:\\Axia\\projeto\\axia\\testes\\b0513_scaling_laws.ax",
+  "-o",
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_w2tdpej7\\programa.exe"
+ ],
+ "cwd": "D:\\Axia\\projeto",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.0736,
+ "started_at": "2027-01-02T04:27:56.721669+00:00",
+ "finished_at": "2027-01-02T04:27:56.795333+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0513\\raw_outputs\\axia_l5\\build.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0513\\raw_outputs\\axia_l5\\build.err.txt",
+ "max_child_rss_bytes": 2121728,
+ "min_system_available_bytes": 1549258752,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "OK windows-x64 7680 bytes",
+ "stderr_tail": "",
+ "stdout_sha256": "38fc8d0ead2a7b2e972c4af05c88f21466aa7c35d855c898d6e80831b3c81d8c",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

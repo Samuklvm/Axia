@@ -1,0 +1,42 @@
+// B-0507 — Descida Dupla (Double Descent)
+// O erro de teste exibe pico no limiar de interpolacao p=n e cai no regime sobreparametrizado; o model
+fn minf(a: f64, b: f64) -> f64 {
+    se a < b { retorne a; }
+    retorne b;
+}
+
+fn maxf(a: f64, b: f64) -> f64 {
+    se a > b { retorne a; }
+    retorne b;
+}
+
+fn absf(a: f64) -> f64 {
+    se a < 0.0 { retorne -a; }
+    retorne a;
+}
+
+fn principais() -> Unit {
+    let p = 2000.0;
+    let n = 1000.0;
+    let base = 1.0;
+    let amp = 8.0;
+    let shrink = 4.0;
+    let overparam = (p / n);
+    let erro_treino = ((base * n) / (p + n));
+    let erro_teste = (base + ((amp * n) / (absf((p - n)) + n)));
+    let erro_axia = (base + (((amp * n) / (absf((p - n)) + n)) / shrink));
+    let ganho = ((base + ((amp * n) / (absf((p - n)) + n))) / (base + (((amp * n) / (absf((p - n)) + n)) / shrink)));
+    afirmar(overparam >= 1.999998 && overparam <= 2.000002, "overparam faixa");
+    afirmar(erro_treino >= ((3.33333 / 10.0)) && erro_treino <= ((3.33333667 / 10.0)), "erro_treino faixa");
+    afirmar(erro_teste >= 4.999995 && erro_teste <= 5.000005, "erro_teste faixa");
+    afirmar(erro_axia >= 1.999998 && erro_axia <= 2.000002, "erro_axia faixa");
+    afirmar(ganho >= 2.4999975 && ganho <= 2.5000025, "ganho faixa");
+    afirmar(((overparam > 1.0)), "overparam > 1.0");
+    afirmar(((erro_treino > 0.0)), "erro_treino > 0.0");
+    afirmar(((erro_teste > base)), "erro_teste > base");
+    afirmar(((erro_axia < erro_teste)), "erro_axia < erro_teste");
+    afirmar(((erro_axia > base)), "erro_axia > base");
+    afirmar(((ganho > 1.0)), "ganho > 1.0");
+    imprimir("BITS", bits_f64(overparam), bits_f64(erro_treino), bits_f64(erro_teste), bits_f64(erro_axia), bits_f64(ganho));
+    imprimir("AXIA-OK");
+}
