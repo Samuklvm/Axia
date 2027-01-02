@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_bar_transfer", "label": "1300 cenarios: ceil(S/C), overhead+eff=1, monotonia em N, ReBAR limite, limiar alpha", "passed": true, "seed": 20270461}, {"kind": "ceiling_boundaries", "label": "900 fronteiras de multiplos de C conferidas", "passed": true}, {"kind": "scenario_boundary", "label": "5%: 1103 chunks ok, 1104 falha; c_min=973475 ok, 973474 falha; 4 MiB <2%", "passed": true}], "suite": "B-0061:L4_adversarial"}
-L4_PASS

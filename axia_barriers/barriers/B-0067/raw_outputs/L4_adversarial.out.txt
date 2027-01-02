@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_cache", "label": "1200 casos: validacao pontual + cache de pipelines + upload 64 B, com custo Axia <= baseline", "passed": true, "seed": 20270467}, {"kind": "pinned_cache", "label": "512 draws/8 variantes: 504 hits, validacao 45.056 -> 1.216 (704/19), copias 2 MiB -> 32 KiB (64x), custo 77.824 -> 1.728 (1216/27)", "passed": true}], "suite": "B-0067:L4_adversarial"}
-L4_PASS

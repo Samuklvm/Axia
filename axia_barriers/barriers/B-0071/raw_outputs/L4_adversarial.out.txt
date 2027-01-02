@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_allocator", "label": "1200 sequencias dinamicas: next-fit respeita pagina de 64 KiB, util <= alocado, contraexemplo de pedido unico rejeita dominancia universal", "passed": true, "seed": 20270471}, {"kind": "pinned_allocator", "label": "256 pedidos: util 2.076.672 B; pow2 2.798.944 B (lixo 722.272) vs arena 34 paginas = 2.228.224 B (lixo 151.552); ganho 87467/69632", "passed": true}], "suite": "B-0071:L4_adversarial"}
-L4_PASS

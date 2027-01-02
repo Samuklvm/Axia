@@ -1,1 +1,0 @@
-Axia: isolamento de IRQ nao pode piorar a conclusao do audio

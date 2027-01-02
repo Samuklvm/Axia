@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["blocos > 0.0", "erro_fp8 > 0.0", "erro_fp16 > 0.0", "razao > 1.0", "erro_por_bloco_fp8 > 0.0", "ganho > 1.0"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270529 + 3 fronteiras) contra 6 invariantes", "outputs_tested": ["blocos", "erro_fp8", "erro_fp16", "razao", "erro_por_bloco_fp8", "ganho"], "passed": true, "seed": 20270529, "total_cases": 1103}], "suite": "B-0529:L4_adversarial"}
-L4_PASS

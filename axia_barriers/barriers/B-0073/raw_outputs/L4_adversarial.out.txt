@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1400, "kind": "fuzz_thermal_battery", "label": "1400 cenarios aleatorios (P,Ps,R,tau,V,Iref,alpha,E0,duty): t*, f(I) e T_ss consistentes", "passed": true, "seed": 20270473}, {"kind": "boundaries", "label": "t*=400 ln4, usable_base<8000<usable_axia, duty 0,75 satura T_max", "passed": true}, {"kind": "summary", "label": "1400 casos aleatorios + fronteiras (seed 20270473)", "passed": true, "total_randomized_cases": 1400}], "suite": "B-0073:L4_adversarial"}
-L4_PASS

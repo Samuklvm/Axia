@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "cobertura local", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: cobertura hibrida", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: cobertura hibrida", "passed": true, "sympy": "contexto*Min(1, fator*janela/contexto) - Min(contexto, fator*janela)"}], "suite": "B-0559:L2_symbolic"}
-L2_PASS

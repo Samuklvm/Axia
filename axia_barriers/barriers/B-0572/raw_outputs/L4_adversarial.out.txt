@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["erro_base > 0.0", "erro_base <= 4.0", "erro_axia > 0.0", "erro_axia < erro_base", "bits_por_vetor > 0.0", "ganho > 1.0"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270572 + 3 fronteiras) contra 6 invariantes", "outputs_tested": ["erro_base", "erro_axia", "bits_por_vetor", "ganho"], "passed": true, "seed": 20270572, "total_cases": 1103}], "suite": "B-0572:L4_adversarial"}
-L4_PASS

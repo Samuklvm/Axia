@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_shader_cache", "label": "1300 cenarios: crossover exato, ratio/saving monotonos em N, hot_ratio<=ratio", "passed": true, "seed": 20270462}, {"kind": "crossover_boundaries", "label": "123 fronteiras de N0=ceil(Bir/(Bv-r)) conferidas", "passed": true}, {"kind": "scenario_exact", "label": "48 GiB -> 128,0625 MiB; quente 192 MiB -> 576 KiB; custo N=1 = 16.512 B", "passed": true}], "suite": "B-0062:L4_adversarial"}
-L4_PASS

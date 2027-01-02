@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_stability", "label": "1200 casos racionais: det=1, tr=2-u^2, instavel sse u>2 (140 instaveis), midpoint preserva x^2+p^2 exatamente", "passed": true, "seed": 20270465}, {"kind": "stability_boundaries", "label": "u=2 e vizinhos conferidos; u=10/3 -> tr=-82/9, autovalores -9 e -1/9, raio 9", "passed": true}], "suite": "B-0065:L4_adversarial"}
-L4_PASS

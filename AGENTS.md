@@ -1,41 +1,28 @@
-# AGENTS.md — Regras do agente Axia (v2, pós-faxina)
+# AGENTS.md — Regras do agente Axia (pós-faxina, 2026-01-02)
 
 Estas regras são vinculantes e têm prioridade sobre instruções antigas.
 
-1. Responda sempre em português.
-2. **Fonte única de barreiras:** `Barreiras_Axia_Filtradas.txt` (raiz do repo).
-   Listas revogadas, universos fictícios, ledgers paralelos, axiomas
-   especulativos e qualquer alegação contra leis físicas/tautologias
-   matemáticas estão **proibidos**. Nunca ressuscitá-los.
-3. Leia e siga `axia_barriers/DIRECTIVES.md` — cópia canônica das Novas Ordens
-   Oficiais (Fases 2 a 6). Em conflito, ele vence.
-4. Escopo 100% real e mensurável: a solução de cada barreira nasce no núcleo
-   real da linguagem Axia (compilador, IR, tipos, alocador, memória, runtime,
-   stdlib, kernels SIMD/quantização, codecs, solvers) — nunca scripts isolados
-   que só imprimem fórmula, mocks, stubs ou "soluções conceituais".
-5. Ordem de prioridade: P1 Seções 1–2 → P2 Seção 5 → P3 Seção 6 → P4 Seção 3 →
-   P5 Seção 4 → P6 Seção 8 → P7 Seção 7.
-6. Rigor absoluto: zero cálculo mental; SymPy + mpmath >= 100 dígitos +
-   `mpmath.iv` + Z3; dupla via independente; 7 camadas obrigatórias; mínimo
-   1.000 casos adversariais com seed fixa; evidência bruta, exit 0 e SHA-256.
-7. Classificação honesta no ledger: `VERIFIED_BROKEN`,
-   `VERIFIED_PARADIGM_SHIFT` ou `VERIFIED_FRONTIER_LIMIT`, com o aval de
-   `audit_barrier.py` (7/7 PASS). Nunca fabricar prova de problema aberto.
-8. Coexistência com uso ativo do PC: todo comando pesado passa por
-   `axia_barriers/tools/safe_runner.py` (CPU <= 40% dos núcleos lógicos em
-   prioridade baixa; RAM <= 35% preservando >= 4 GB livres). Benchmarks Tipo B
-   só com gate de `system_telemetry.py` limpo; caso contrário, enfileirar em
-   `pending_idle_benchmarks.json` e seguir.
-9. Continuidade ininterrupta: proibido parar ou pedir permissão com trabalho
-   pendente; proibido declarar impossível. Falha → diagnosticar, registrar em
-   `attempts.log`, corrigir e reiterar.
-10. Manter o repositório inteiro atualizado a cada mudança: READMEs (pt, en,
-    zh-CN, ja), `axia_barriers/README.md`, ledger e docs; validar links com
-    `scripts/check_readme_links.py`; dar estatísticas de progresso contra
-    `Barreiras_Axia_Filtradas.txt` a cada etapa.
-11. Commits claros e `git push` no GitHub a cada marco verificado, sem pedir
-    autorização. Fluxo: commit em `main`, push para branch de PR e merge via
-    API quando os checks passarem.
-12. Limpeza de disco restrita ao repositório Axia e a temporários/caches
-    criados pelo próprio agente Axia. Nunca tocar em arquivos pessoais, do SO
-    ou de outros projetos.
+## Proibições permanentes contra teatro
+
+1. **Proibido gerar templates em lote.** Nada de pastas `B-XXXX` com `spec.md`/`verify_*.py`/`proof_report.json` copiados, 7/7 PASS sintéticos, scripts que só imprimem fórmula pronta, mocks, stubs ou "soluções conceituais".
+2. **Proibido testar só calculadora simbólica.** Teste que só valida fórmula com SymPy/mpmath e não exercita código real da Axia não conta como verificação de barreira.
+3. **Proibido declarar vitória sem diff real no núcleo.** Todo marco precisa de `git diff --stat` contra o commit base tocando fonte real da Axia (`axia/axia.ax`, IR, codegen, runtime nativo, stdlib), excluindo `testes/` e `axia_barriers/`, além de binário nativo recompilado e bootstrap stage-1/stage-2 bit-idêntico.
+4. **Proibido fabricar métricas.** Zero estatística inventada, zero benchmark sem medição real, zero número sem artefato bruto reproduzível. Sem resultado de hardware real, registrar `AWAITING_IDLE_BENCHMARK` em `axia_barriers/ledger/pending_idle_benchmarks.json` e seguir.
+5. **Proibido usar Type A como desculpa para não medir hardware.** Testes determinísticos (bytes, RSS via `psutil`, L∞, RMSE, cosseno) não substituem o benchmark Tipo B real no mesmo dataset quando o gate de hardware é exigido.
+6. **Proibido ressuscitar listas revogadas**, universos fictícios, ledgers paralelos ou alegações contra leis físicas/tautologias. `Barreiras_Axia_Filtradas.txt` é apenas catálogo de referência de problemas; não é checklist de carimbos.
+
+## Engenharia real
+
+7. Toda capacidade nasce no **núcleo real da Axia** (compilador, IR, tipos, alocador, memória, runtime, stdlib, kernels). `axia/testes/` mantém apenas os 42 testes centrais; não recriar centenas de testes boilerplate.
+8. Ordem estrita dos marcos: **Faxina → Auditor → M-01A → M-01B → M-01C → M-01D**. Não iniciar o próximo sub-marco antes de o anterior compilar no núcleo, passar todos os testes e ser commitado/pushado.
+9. Auditoria de marco: `axia_barriers/tools/audit_milestone.py` deve dar `FAIL` automático em diff vazio/substancialmente inútil, bootstrap não determinístico, teste só simbólico, ausência de gates reais (dados/números/dimensionais/adversariais) ou ausência de benchmark real de hardware.
+10. Relatório de marco: `milestones/M-01X/REPORT.md` conciso e factual, com `git diff --stat` do núcleo, trecho de uso em Axia, erros reais contra NumPy FP64 / `mpmath` (`mp.dps >= 100`), resultados reais de hardware ou `AWAITING_IDLE_BENCHMARK`.
+11. Números reais são obrigatórios nos testes: dimensões não triviais, entradas binárias reais, casos adversariais (outliers 1000×, super-pesos isolados, dimensões não múltiplas de 8/16/32, vetores nulos, negativos/subnormais, arquivos desalinhados).
+
+## Coexistência com o PC e limites
+
+12. Comandos pesados passam por `axia_barriers/tools/safe_runner.py`: CPU `max(1, floor(logical_cores * 0.40))` threads em prioridade baixa (`BELOW_NORMAL` / `nice -n 15`), RAM até 35% da física preservando ao menos 4 GB livres.
+13. Pesos temporários apenas em diretório dedicado (`tmp_bench_weights/`, no `.gitignore`), 256 MB–1 GB por teste, apagados automaticamente ao fim.
+14. Gate Tipo B: `system_telemetry.py --idle-gate` exige CPU externa < 15% por ≥ 45 s, sem jogos/renderizadores pesados e RAM folgada. Warmup + ≥ 30 repetições A/B intercaladas; se o usuário voltar a carregar a máquina, abortar e reenfileirar.
+15. Limpeza restrita ao repositório `D:\Axia\projeto` e temporários criados pela própria Axia em `%TEMP%`/`/tmp`. Nunca tocar em arquivos pessoais, do SO ou de outros projetos.
+16. Responder em português, tratando Samuel pelo nome, prefixo `[N]`. Commits claros, `git push` a cada marco verificado, sem pedir permissão com trabalho pendente. Nunca parar no meio de um marco.

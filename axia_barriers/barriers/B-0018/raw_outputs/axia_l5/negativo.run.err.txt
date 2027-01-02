@@ -1,1 +1,0 @@
-Axia: QoS pior que FIFO

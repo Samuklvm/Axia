@@ -1,1 +1,0 @@
-Axia: 4-bit nao pode ser mais lento que fp16 em x4

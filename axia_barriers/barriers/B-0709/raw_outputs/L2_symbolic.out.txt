@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "capacidade de gaussianas", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: cobertura Axia", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: cobertura Axia", "passed": true, "sympy": "gaussianas*Min(1, 1000000*fator*orcamento/(bytes_gauss*gaussianas)) - Min(gaussianas, 1000000*fator*orcamento/bytes_gauss)"}], "suite": "B-0709:L2_symbolic"}
-L2_PASS

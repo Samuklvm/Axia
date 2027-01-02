@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 11200, "kind": "fuzz_magic_division", "label": "10000 exaustivos + 1200 aleatorios ate 1e9: (x*M)//2^35 == x//7", "passed": true, "seed": 20270477}, {"kind": "boundaries", "label": "x=0,6,7,8,9999,10000,1e6,1e9; 7M=2^35+3; custos 165/9", "passed": true}, {"kind": "summary", "label": "11200 casos (10000 exaustivos + 1200 aleatorios) e fronteiras (seed 20270477)", "passed": true, "total_randomized_cases": 1200}], "suite": "B-0077:L4_adversarial"}
-L4_PASS

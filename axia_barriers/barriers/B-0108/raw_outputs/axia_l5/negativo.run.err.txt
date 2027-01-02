@@ -1,1 +1,0 @@
-Axia: quadro sincrono de 24 ms deveria caber em 60 fps

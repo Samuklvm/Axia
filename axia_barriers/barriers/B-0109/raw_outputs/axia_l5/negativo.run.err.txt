@@ -1,1 +1,0 @@
-Axia: fila d=3 deveria entregar em 2 quadros

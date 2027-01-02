@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"cases": 1200, "kind": "fuzz_usb", "label": "1200 cenarios aleatorios: Q=1 diff=4/R, T_UASP decrescente, B_eff<R, ef em (0,1), ganho>1 para Q>1", "passed": true, "seed": 20270084}, {"kind": "scenario_boundary", "label": "cena: T_BOT 35.35 us, T_UASP(32) 11.14125 us, Q=1 pior em 10 ns, ganho 28280/8913, Q=1..64 monotono", "passed": true}, {"kind": "overclaim_rejected", "label": "300 tentativas de banda efetiva >= R rejeitadas", "passed": true}], "suite": "B-0084:L4_adversarial"}
-L4_PASS

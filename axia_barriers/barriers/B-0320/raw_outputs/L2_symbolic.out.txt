@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "valor com mecanismo Axia", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: ganho = fator", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: ganho = fator", "passed": true, "sympy": "0"}], "suite": "B-0320:L2_symbolic"}
-L2_PASS

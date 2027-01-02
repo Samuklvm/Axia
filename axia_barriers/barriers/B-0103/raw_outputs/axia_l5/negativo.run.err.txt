@@ -1,1 +1,0 @@
-Axia: on-tile maior que off-chip

@@ -1,1 +1,0 @@
-Axia: buffer duplo de 192 MiB cabe em 256 MiB

@@ -1,1 +1,0 @@
-Axia: refresh padrao deveria ficar abaixo do limiar

@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"cases": 1212, "kind": "fuzz_occlusion_sync", "label": "1212 casos adversariais (seed 20270512): T=G+Q*l, particao idle+util, Q_max, fronteira 6/7, orcamento e varredura Q=0..64", "passed": true, "seed": 20270512}], "suite": "B-0108:L4_adversarial"}
-L4_PASS

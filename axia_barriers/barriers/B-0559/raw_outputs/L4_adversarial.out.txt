@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 1, "records": [{"invariants": ["cobertura_atencao > 0.0", "cobertura_atencao <= 1.0", "cobertura_hibrida > 0.0", "cobertura_hibrida <= 1.0", "perda_atencao >= 0.0", "ganho >= 1.0 - 1e-9"], "kind": "adversarial_battery", "label": "1103 casos (1100 aleatorios com seed 20270559 + 3 fronteiras) contra 6 invariantes", "outputs_tested": ["cobertura_atencao", "cobertura_hibrida", "ganho", "perda_atencao"], "passed": true, "seed": 20270559, "total_cases": 1103}], "suite": "B-0559:L4_adversarial"}
-L4_PASS

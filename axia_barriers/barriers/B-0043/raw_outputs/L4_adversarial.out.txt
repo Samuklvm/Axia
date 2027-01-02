@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 2, "records": [{"kind": "fuzz_unpack", "label": "1500 vetores aleatorios: baseline == fundido == original, ops 2x, N/2 bytes", "passed": true, "seed": 20270443}, {"kind": "boundaries", "label": "256 bytes, vetores 0x00/0xFF/alternados e periodo 0..15", "passed": true}], "suite": "B-0043:L4_adversarial"}
-L4_PASS

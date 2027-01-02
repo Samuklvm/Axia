@@ -1,2 +1,0 @@
-EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "fuzz_lru", "label": "1400 traces LRU aleatorios: baseline thrash e bypass protege o conjunto quente", "passed": true, "seed": 20270433}, {"kind": "boundary_scenarios", "label": "5 fronteiras (R,H,B,C) conferidas, inclusive R=1 e H=C", "passed": true}, {"kind": "r1_boundary", "label": "R=1: sem reutilizacao, ambos os modos tem 0 acertos", "passed": true}], "suite": "B-0033:L4_adversarial"}
-L4_PASS
