@@ -1,0 +1,40 @@
+{
+ "label": "B-0745:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0745\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0745",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9832,
+ "started_at": "2027-01-02T06:55:06.358036+00:00",
+ "finished_at": "2027-01-02T06:55:07.341198+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0745\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0745\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 71798784,
+ "min_system_available_bytes": 4086321152,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"binary_sha256\": \"de7cf44837f2036c8f7f78588aebfc945dcc8c8c0499cc65ae94763281982f2b\", \"kind\": \"axia_positive\", \"label\": \"programa Axia compilado e executado com invariantes e bits f64 fixos\", \"passed\": true, \"source\": \"axia/testes/b0745_dft_aliasing.ax\", \"source_sha256\": \"1f52c238c6b6fc1de6e41335dcd12ddc60ede0adefbc1c35405fdfa3e5a94e16\", \"stdout_lines\": [\"BITS 4631793887076155392 4622786687821414400 4627290287448784896 4618283088194043904 4616189618054758400\", \"AXIA-OK\"]}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia\\\\bin\\\\windows-x64\\\\axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0745:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "96e8b5d8a708561bd0b623089acb6bd85336465219b5cee4ee7fb4b0c4395f04",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

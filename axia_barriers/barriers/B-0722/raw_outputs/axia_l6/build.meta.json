@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0722_energy_drift.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_nv61zzz4\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_0l0emvg4\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
  "elapsed_s": 0.0628,
- "started_at": "2027-01-02T03:42:42.110540+00:00",
- "finished_at": "2027-01-02T03:42:42.173331+00:00",
+ "started_at": "2027-01-02T06:43:08.442488+00:00",
+ "finished_at": "2027-01-02T06:43:08.505298+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0722\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0722\\raw_outputs\\axia_l6\\build.err.txt",
- "max_child_rss_bytes": 2314240,
- "min_system_available_bytes": 5751533568,
+ "max_child_rss_bytes": 2297856,
+ "min_system_available_bytes": 3586592768,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

@@ -1,0 +1,40 @@
+{
+ "label": "B-0595:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0595\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0595",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.708,
+ "started_at": "2027-01-02T05:24:19.581223+00:00",
+ "finished_at": "2027-01-02T05:24:20.289195+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0595\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0595\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61702144,
+ "min_system_available_bytes": 3994218496,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 5, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"0.05\", \"kind\": \"dual_output\", \"label\": \"cobertura_base = min(1, top_k / total) (mpmath vs Fraction)\", \"mpmath\": \"0.05\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.2\", \"kind\": \"dual_output\", \"label\": \"cobertura_axia = min(1, (top_k * fator) / total) (mpmath vs Fraction)\", \"mpmath\": \"0.2\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"0.95\", \"kind\": \"dual_output\", \"label\": \"erro_base = 1 - min(1, top_k / total) (mpmath vs Fraction)\", \"mpmath\": \"0.95\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"4.0\", \"kind\": \"dual_output\", \"label\": \"ganho = min(1, (top_k * fator) / total) / min(1, top_k / total) (mpmath vs Fraction)\", \"mpmath\": \"4.0\", \"passed\": true}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"cobertura_axia\": \"0.2\", \"cobertura_base\": \"0.05\", \"erro_base\": \"0.95\", \"ganho\": \"4.0\"}}], \"suite\": \"B-0595:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0eeb95b9f1dc6d70d59d0879ba11302f5bad6680a039968c41bdbbc498075316",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

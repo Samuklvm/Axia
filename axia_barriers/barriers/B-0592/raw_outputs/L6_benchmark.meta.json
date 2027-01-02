@@ -1,0 +1,40 @@
+{
+ "label": "B-0592:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0974,
+ "started_at": "2027-01-02T05:21:58.285501+00:00",
+ "finished_at": "2027-01-02T05:21:59.382933+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78311424,
+ "min_system_available_bytes": 4147417088,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"criticos=100, total=1M: fragilidade 0.0001; Axia redundancia 4 -> 0.000025 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"6b38c65b102e2544ff9f4d8296c73be05db256f76262849eab76d1ceb2425cff\", \"f64_bits\": {\"fragilidade_axia\": 4537999922764202797, \"fragilidade_base\": 4547007122018943789, \"ganho\": 4616189618054758400, \"sensibilidade_base\": 4636737291354636288}, \"f64_rel_errors\": {\"fragilidade_axia\": \"0.0\", \"fragilidade_base\": \"0.0\", \"ganho\": \"0.0\", \"sensibilidade_base\": \"0.0\"}, \"fragilidade_axia\": \"0.000025\", \"ganho\": \"4\", \"mecanismo\": \"redundancia 4x de super-pesos\", \"valido\": true}, \"axia_values\": {\"fragilidade_axia\": \"0.0000250000000000000011980434005965\", \"fragilidade_base\": \"0.000100000000000000004792173602386\", \"ganho\": \"4.0\", \"sensibilidade_base\": \"100.0\"}, \"baseline\": {\"fragilidade\": \"0.0001\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"fragilidade_axia\": \"0.00002500000000000000119804340059648239957824\", \"fragilidade_base\": \"0.0001000000000000000047921736023859295983129\", \"ganho\": \"4.0\", \"sensibilidade_base\": \"100.0\"}, \"scenario\": \"criticos=100, total=1M: fragilidade 0.0001; Axia redundancia 4 -> 0.000025 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0592:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6b3b6193d3cae3eaa2382603c04a1f7c7e1f156d0c4dd860c9b44475249376fd",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

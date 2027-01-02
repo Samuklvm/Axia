@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0666_belief_bias.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5__yo4_4lk\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_p5vezk1_\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
  "elapsed_s": 0.0644,
- "started_at": "2027-01-02T03:38:23.078722+00:00",
- "finished_at": "2027-01-02T03:38:23.143088+00:00",
+ "started_at": "2027-01-02T06:08:31.636923+00:00",
+ "finished_at": "2027-01-02T06:08:31.701349+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0666\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0666\\raw_outputs\\axia_l5\\build.err.txt",
- "max_child_rss_bytes": 2265088,
- "min_system_available_bytes": 5562109952,
+ "max_child_rss_bytes": 2404352,
+ "min_system_available_bytes": 4195151872,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

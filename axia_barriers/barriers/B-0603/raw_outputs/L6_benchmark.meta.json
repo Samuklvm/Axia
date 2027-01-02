@@ -1,0 +1,40 @@
+{
+ "label": "B-0603:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0603\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0603",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1568,
+ "started_at": "2027-01-02T05:30:10.742587+00:00",
+ "finished_at": "2027-01-02T05:30:11.899409+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0603\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0603\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77578240,
+ "min_system_available_bytes": 3857203200,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"vocab=50000, levels=16: carga 3125; Axia levels=256 -> 195.3 (ganho 16x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"18bac9f7ceba69d4ca3a3453ef648f0699ef94ca00f7f101d0b0ca2af12758d8\", \"carga_axia\": \"195.3\", \"f64_bits\": {\"carga_axia\": 4641075964237840384, \"carga_base\": 4659090362747322368, \"ganho\": 4625196817309499392, \"razao_precisao\": 4625196817309499392}, \"f64_rel_errors\": {\"carga_axia\": \"0.0\", \"carga_base\": \"0.0\", \"ganho\": \"0.0\", \"razao_precisao\": \"0.0\"}, \"ganho\": \"16\", \"mecanismo\": \"LM-head em 256 niveis\", \"valido\": true}, \"axia_values\": {\"carga_axia\": \"195.3125\", \"carga_base\": \"3125.0\", \"ganho\": \"16.0\", \"razao_precisao\": \"16.0\"}, \"baseline\": {\"carga\": \"3125\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"carga_axia\": \"195.3125\", \"carga_base\": \"3125.0\", \"ganho\": \"16.0\", \"razao_precisao\": \"16.0\"}, \"scenario\": \"vocab=50000, levels=16: carga 3125; Axia levels=256 -> 195.3 (ganho 16x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0603:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "54c925647b00c3eeb329fb5010d92664550cb0ed4ceb4c282a5b51494df1034a",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

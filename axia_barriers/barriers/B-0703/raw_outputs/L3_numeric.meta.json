@@ -1,0 +1,40 @@
+{
+ "label": "B-0703:L3_numeric",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0703\\verify_numeric.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0703",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.7516,
+ "started_at": "2027-01-02T06:30:13.109987+00:00",
+ "finished_at": "2027-01-02T06:30:13.861575+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0703\\raw_outputs\\L3_numeric.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0703\\raw_outputs\\L3_numeric.err.txt",
+ "max_child_rss_bytes": 61804544,
+ "min_system_available_bytes": 4159328256,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 6, \"records\": [{\"delta\": \"0.0\", \"fraction_path\": \"0.512\", \"kind\": \"dual_output\", \"label\": \"cobertura_base = min(1, resolucao * resolucao / (chars * cell)) (mpmath vs Fraction)\", \"mpmath\": \"0.512\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"1.0\", \"kind\": \"dual_output\", \"label\": \"cobertura_axia = min(1, resolucao * resolucao * fator / (chars * cell)) (mpmath vs Fraction)\", \"mpmath\": \"1\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"512000.0\", \"kind\": \"dual_output\", \"label\": \"pixels_necessarios = chars * cell (mpmath vs Fraction)\", \"mpmath\": \"512000.0\", \"passed\": true}, {\"delta\": \"0.0\", \"fraction_path\": \"1.953125\", \"kind\": \"dual_output\", \"label\": \"ganho = min(1, resolucao * resolucao * fator / (chars * cell)) / min(1, resolucao * resolucao / (chars * cell)) (mpmath vs Fraction)\", \"mpmath\": \"1.953125\", \"passed\": true}, {\"hi\": \"512000.0\", \"iv_dps\": 60, \"kind\": \"interval_bracket\", \"label\": \"pixels_necessarios em intervalo\", \"lo\": \"512000.0\", \"passed\": true, \"ref_dps\": 100, \"reference\": \"512000.0\", \"tol\": \"1e-25\", \"width\": \"0.0\"}, {\"kind\": \"outputs_summary\", \"label\": \"valores de referencia a 100 digitos\", \"passed\": true, \"values\": {\"cobertura_axia\": \"1\", \"cobertura_base\": \"0.512\", \"ganho\": \"1.953125\", \"pixels_necessarios\": \"512000.0\"}}], \"suite\": \"B-0703:L3_numeric\"}\nL3_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "4e6f1ad54ba26e8fe75e0363e8df8548765df3501359c370144fafe00c6f58e6",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

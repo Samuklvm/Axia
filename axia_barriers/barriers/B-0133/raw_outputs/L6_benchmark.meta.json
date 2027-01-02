@@ -1,0 +1,40 @@
+{
+ "label": "B-0133:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0133\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0133",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1663,
+ "started_at": "2027-01-02T07:14:32.648961+00:00",
+ "finished_at": "2027-01-02T07:14:33.815192+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0133\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0133\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 77668352,
+ "min_system_available_bytes": 4632330240,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"capacidade=5, requisito=12, fator=16: capacidade_base 5; Axia fator 16 -> 80 (ganho 2.4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"7a69caeac171946a258c582e7ca9023039e695ac3fccb8ff04531635840f28ec\", \"capacidade_axia\": \"80\", \"f64_bits\": {\"capacidade_axia\": 4635329916471083008, \"capacidade_base\": 4617315517961601024, \"cobertura_axia\": 4607182418800017408, \"cobertura_base\": 4601177619296856747, \"ganho\": 4612586738352862003}, \"f64_rel_errors\": {\"capacidade_axia\": \"0.0\", \"capacidade_base\": \"0.0\", \"cobertura_axia\": \"0.0\", \"cobertura_base\": \"0.0\", \"ganho\": \"0.0\"}, \"ganho\": \"2.4\", \"mecanismo\": \"O mecanismo Axia aplica cache persistente hierarquico e prefetch semantico, ampliando a capacidade utilidade do cache por fator 16 e elevando a cobertura contra o requisito de tempo entre reutilizacoes.\", \"valido\": true}, \"axia_values\": {\"capacidade_axia\": \"80.0\", \"capacidade_base\": \"5.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.416666666666666685170383743753\", \"ganho\": \"2.39999999999999991118215802999\"}, \"baseline\": {\"cobertura_base\": \"5\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"capacidade_axia\": \"80.0\", \"capacidade_base\": \"5.0\", \"cobertura_axia\": \"1.0\", \"cobertura_base\": \"0.4166666666666666851703837437526090070605\", \"ganho\": \"2.399999999999999911182158029987476766109\"}, \"scenario\": \"capacidade=5, requisito=12, fator=16: capacidade_base 5; Axia fator 16 -> 80 (ganho 2.4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0133:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "1f38e743f2fa3deb5bef43d7dbc616b63c188a423e7affbdc7998863edaa08c1",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

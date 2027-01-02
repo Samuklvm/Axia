@@ -1,0 +1,40 @@
+{
+ "label": "B-0731:L4_adversarial",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0731\\verify_adversarial.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0731",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.8626,
+ "started_at": "2027-01-02T06:47:54.366516+00:00",
+ "finished_at": "2027-01-02T06:47:55.229140+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0731\\raw_outputs\\L4_adversarial.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0731\\raw_outputs\\L4_adversarial.err.txt",
+ "max_child_rss_bytes": 61890560,
+ "min_system_available_bytes": 4067504128,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 1, \"records\": [{\"invariants\": [\"profundidade_base > 0.0\", \"profundidade_axia > profundidade_base\", \"cobertura_base > 0.0\", \"cobertura_base < 1.0\", \"cobertura_axia > cobertura_base\", \"cobertura_axia <= 1.0\", \"ganho > 0.0\"], \"kind\": \"adversarial_battery\", \"label\": \"1103 casos (1100 aleatorios com seed 20270731 + 3 fronteiras) contra 7 invariantes\", \"outputs_tested\": [\"profundidade_base\", \"profundidade_axia\", \"cobertura_base\", \"cobertura_axia\", \"ganho\"], \"passed\": true, \"seed\": 20270731, \"total_cases\": 1103}], \"suite\": \"B-0731:L4_adversarial\"}\nL4_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "6f441471e3197cecbcc43812472d1729513fc24a6a6a78d2f7ea8bf51289cc01",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

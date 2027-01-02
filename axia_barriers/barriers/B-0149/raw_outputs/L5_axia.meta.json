@@ -1,0 +1,40 @@
+{
+ "label": "B-0149:L5_axia",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\verify_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.9833,
+ "started_at": "2027-01-02T07:23:57.852187+00:00",
+ "finished_at": "2027-01-02T07:23:58.835491+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\raw_outputs\\L5_axia.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0149\\raw_outputs\\L5_axia.err.txt",
+ "max_child_rss_bytes": 76533760,
+ "min_system_available_bytes": 4588437504,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"binary_sha256\": \"e7ce06ec8dad16d4def99bc4ca573ac065d925e0e2a207c05a2af6fc374172a9\", \"kind\": \"axia_positive\", \"label\": \"programa Axia compilado e executado com invariantes e bits f64 fixos\", \"passed\": true, \"source\": \"axia/testes/b0149_modelo_conjunto_trabalho.ax\", \"source_sha256\": \"135304e6b32490e917e897e17103954f892e1897388427e7df7d7a59de19a3cd\", \"stdout_lines\": [\"BITS 4647714815446351872 4665729213955833856 4598795715493936351 4607182418800017408 4615098902520004608\", \"AXIA-OK\"]}, {\"kind\": \"axia_compiler\", \"label\": \"compilador nativo Axia usado\", \"passed\": true, \"path\": \"axia\\\\bin\\\\windows-x64\\\\axia.exe\", \"sha256\": \"eea60933b306863146e72f11bfe8c4a265795171edf7fb4d3053d5f2737788cf\"}], \"suite\": \"B-0149:L5_axia\"}\nL5_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "0d55e6df0bed7949f9fdcf9bce15fdc0db8ca75c79cbffb54432561da7cc7e27",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

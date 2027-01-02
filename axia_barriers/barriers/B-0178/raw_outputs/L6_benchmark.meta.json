@@ -1,0 +1,40 @@
+{
+ "label": "B-0178:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0178\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0178",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0895,
+ "started_at": "2027-01-02T07:40:30.678345+00:00",
+ "finished_at": "2027-01-02T07:40:31.767841+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0178\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0178\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 73633792,
+ "min_system_available_bytes": 4483129344,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.34, fator=12: perda_base 0.34; Axia fator 12 -> 0.0283333 (ganho 12x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"b4e83f59244570b58a903790359635a2db4370ba7aaf3ce245aa3f9bd748ddda\", \"f64_bits\": {\"ganho\": 4622945017495814144, \"perda_axia\": 4583823748732722436, \"perda_base\": 4599796515411129795, \"retencao_axia\": 4606927214821133080, \"retencao_base\": 4604119971053405470}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"1.2245107e-16\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"1.6821561e-16\"}, \"ganho\": \"12\", \"mecanismo\": \"O mecanismo Axia aplica alocacao de registradores por cor e pressao reduzida, dividindo a perda tempo em spill por fator 12 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.0283333\", \"valido\": true}, \"axia_values\": {\"ganho\": \"12.0\", \"perda_axia\": \"0.0283333333333333353687422118128\", \"perda_base\": \"0.340000000000000024424906541753\", \"retencao_axia\": \"0.971666666666666678509045596002\", \"retencao_base\": \"0.659999999999999920063942226989\"}, \"baseline\": {\"perda_base\": \"0.34\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"12.0\", \"perda_axia\": \"0.02833333333333333189929525985917280195281\", \"perda_base\": \"0.3400000000000000244249065417534438893199\", \"retencao_axia\": \"0.9716666666666666785090455960016697645187\", \"retencao_base\": \"0.6600000000000000310862446895043831318617\"}, \"scenario\": \"perda=0.34, fator=12: perda_base 0.34; Axia fator 12 -> 0.0283333 (ganho 12x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0178:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "76daa9faffa83a207a747b0dbcfdb5f35e6c37498c2c34d64461acb8da966201",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

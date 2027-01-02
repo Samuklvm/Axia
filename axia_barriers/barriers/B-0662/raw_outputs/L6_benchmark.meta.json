@@ -1,0 +1,40 @@
+{
+ "label": "B-0662:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0662\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0662",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.109,
+ "started_at": "2027-01-02T06:06:11.831184+00:00",
+ "finished_at": "2027-01-02T06:06:12.940163+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0662\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0662\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78757888,
+ "min_system_available_bytes": 3937992704,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"4 cores, 9 celulas: 262144 programas; DSL Axia fator 2 -> 18 (reducao 14563.6x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"7be8fb03393679e2167b561b5291d7857405a06d9bec6a6d0b6e433654280d09\", \"busca_axia\": \"18\", \"f64_bits\": {\"busca_axia\": 4625759767262920704, \"busca_base\": 4688247212092686336, \"ganho\": 4669232013666010908, \"reducao\": 4669232013666010908}, \"f64_rel_errors\": {\"busca_axia\": \"0.0\", \"busca_base\": \"0.0\", \"ganho\": \"0.0\", \"reducao\": \"0.0\"}, \"mecanismo\": \"DSL composicional Axia\", \"reducao\": \"14563.6\", \"valido\": true}, \"axia_values\": {\"busca_axia\": \"18.0\", \"busca_base\": \"262144.0\", \"ganho\": \"14563.5555555555547471158206463\", \"reducao\": \"14563.5555555555547471158206463\"}, \"baseline\": {\"busca\": \"262144\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"busca_axia\": \"18.0\", \"busca_base\": \"262144.0\", \"ganho\": \"14563.55555555555474711582064628601074219\", \"reducao\": \"14563.55555555555474711582064628601074219\"}, \"scenario\": \"4 cores, 9 celulas: 262144 programas; DSL Axia fator 2 -> 18 (reducao 14563.6x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0662:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "99f41c83ed338e5d792c979ac3ee6e725bf190f47125683d1c0dfe6cea0b6628",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

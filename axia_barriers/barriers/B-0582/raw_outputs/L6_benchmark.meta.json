@@ -1,0 +1,40 @@
+{
+ "label": "B-0582:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0582\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0582",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.115,
+ "started_at": "2027-01-02T05:17:02.761185+00:00",
+ "finished_at": "2027-01-02T05:17:03.876203+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0582\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0582\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74637312,
+ "min_system_available_bytes": 3588009984,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"lam=0.1, turns=50: peso 0.167; Axia reinjecao a cada 10 -> peso 0.667 (ganho 4x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"9d49a0d50e9ef5fc48623cf5bdd3318e2b7685dae865f4623916faffaab9508d\", \"f64_bits\": {\"ganho\": 4616189618054758400, \"peso_axia\": 4604180019048437077, \"peso_base\": 4595172819793696085, \"turnos_efetivos\": 4617315517961601024}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"peso_axia\": \"0.0\", \"peso_base\": \"0.0\", \"turnos_efetivos\": \"0.0\"}, \"ganho\": \"4\", \"mecanismo\": \"reinjecao periodica\", \"peso_axia\": \"0.667\", \"valido\": true}, \"axia_values\": {\"ganho\": \"4.0\", \"peso_axia\": \"0.666666666666666629659232512495\", \"peso_base\": \"0.166666666666666657414808128124\", \"turnos_efetivos\": \"5.0\"}, \"baseline\": {\"peso\": \"0.167\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"4.0\", \"peso_axia\": \"0.6666666666666666296592325124947819858789\", \"peso_base\": \"0.1666666666666666574148081281236954964697\", \"turnos_efetivos\": \"5.0\"}, \"scenario\": \"lam=0.1, turns=50: peso 0.167; Axia reinjecao a cada 10 -> peso 0.667 (ganho 4x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0582:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "9e02c86412356f22b938480828b7019a2e690b313667ee8c1f1819a7dfd64136",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "B-0592:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 0.8179,
+ "started_at": "2027-01-02T05:21:54.848641+00:00",
+ "finished_at": "2027-01-02T05:21:55.666567+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0592\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 84180992,
+ "min_system_available_bytes": 4171272192,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"sympy_equal\", \"label\": \"fragilidade com redundancia\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: ganho = redundancia\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_identity\", \"label\": \"Z3: ganho = redundancia\", \"passed\": true, \"sympy\": \"0\"}], \"suite\": \"B-0592:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "3220c3be75c47fa8db77d9361a7a912f70e9e1bcdb35ff4db1ae2859bc21727f",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

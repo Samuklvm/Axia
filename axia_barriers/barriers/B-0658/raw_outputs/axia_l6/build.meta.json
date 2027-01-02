@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0658_reversal_curse.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_mc19xm85\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l6_odaivypi\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
  "elapsed_s": 0.0635,
- "started_at": "2027-01-02T03:37:48.480673+00:00",
- "finished_at": "2027-01-02T03:37:48.544154+00:00",
+ "started_at": "2027-01-02T06:03:47.182809+00:00",
+ "finished_at": "2027-01-02T06:03:47.246354+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0658\\raw_outputs\\axia_l6\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0658\\raw_outputs\\axia_l6\\build.err.txt",
- "max_child_rss_bytes": 2359296,
- "min_system_available_bytes": 5512908800,
+ "max_child_rss_bytes": 2383872,
+ "min_system_available_bytes": 4228603904,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

@@ -1,0 +1,40 @@
+{
+ "label": "B-0131:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0131\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0131",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.1618,
+ "started_at": "2027-01-02T07:14:32.567136+00:00",
+ "finished_at": "2027-01-02T07:14:33.728894+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0131\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0131\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 71876608,
+ "min_system_available_bytes": 4641284096,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"num=9, den=4, fator=5: taxa_base 2.25; Axia fator 5 -> 0.45 (ganho 5x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"da49b32eb8d8212c70ef7a75e783aded3760a988ec11742985e76679e56c8526\", \"f64_bits\": {\"ganho\": 4617315517961601024, \"taxa_axia\": 4601778099247172813, \"taxa_base\": 4612248968380809216}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"taxa_axia\": \"0.0\", \"taxa_base\": \"0.0\"}, \"ganho\": \"5\", \"mecanismo\": \"O mecanismo Axia aplica sobreposicao assincrona de I-O e computacao, reduzindo a razao tempo de CPU/tempo de I-O por fator 5 com taxa positiva e ganho 5x.\", \"taxa_axia\": \"0.45\", \"valido\": true}, \"axia_values\": {\"ganho\": \"5.0\", \"taxa_axia\": \"0.450000000000000011102230246252\", \"taxa_base\": \"2.25\"}, \"baseline\": {\"taxa\": \"2.25\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"5.0\", \"taxa_axia\": \"0.4500000000000000111022302462515654042363\", \"taxa_base\": \"2.25\"}, \"scenario\": \"num=9, den=4, fator=5: taxa_base 2.25; Axia fator 5 -> 0.45 (ganho 5x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0131:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "086afe26fba230d2821b10722cebfe2dae0b7381291299c27148d73dde48b840",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

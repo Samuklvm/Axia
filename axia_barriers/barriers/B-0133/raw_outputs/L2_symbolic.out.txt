@@ -1,0 +1,2 @@
+EVIDENCE_JSON {"all_passed": true, "checks": 3, "records": [{"kind": "sympy_equal", "label": "capacidade com mecanismo Axia", "passed": true, "residual": "0"}, {"kind": "z3_prove", "label": "Z3: razao de capacidade Axia = fator", "passed": true, "result": "unsat(not(claim)) -> valid"}, {"kind": "z3_identity", "label": "Z3: razao de capacidade Axia = fator", "passed": true, "sympy": "0"}], "suite": "B-0133:L2_symbolic"}
+L2_PASS

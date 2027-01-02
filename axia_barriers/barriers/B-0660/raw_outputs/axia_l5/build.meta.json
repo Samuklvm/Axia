@@ -5,18 +5,18 @@
   "build",
   "D:\\Axia\\projeto\\axia\\testes\\b0660_covariate_shift.ax",
   "-o",
-  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_13sln74y\\programa.exe"
+  "C:\\Users\\samue\\AppData\\Local\\Temp\\axia_l5_0116q2s9\\programa.exe"
  ],
  "cwd": "D:\\Axia\\projeto",
  "status": "OK",
  "exit_code": 0,
- "elapsed_s": 0.0641,
- "started_at": "2027-01-02T03:37:56.696474+00:00",
- "finished_at": "2027-01-02T03:37:56.760590+00:00",
+ "elapsed_s": 0.0638,
+ "started_at": "2027-01-02T06:03:48.285767+00:00",
+ "finished_at": "2027-01-02T06:03:48.349594+00:00",
  "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0660\\raw_outputs\\axia_l5\\build.out.txt",
  "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0660\\raw_outputs\\axia_l5\\build.err.txt",
  "max_child_rss_bytes": 2260992,
- "min_system_available_bytes": 5549903872,
+ "min_system_available_bytes": 4134617088,
  "heavy": false,
  "limits": {
   "logical_cores": 12,

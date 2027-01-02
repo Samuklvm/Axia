@@ -85,8 +85,31 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _read_json_retry(path, timeout_s: float = 15.0):
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except PermissionError:
+            if time.time() > deadline:
+                raise
+            time.sleep(0.05)
+
+
 def load_ledger():
-    return json.loads(MASTER_PATH.read_text(encoding="utf-8"))
+    return _read_json_retry(MASTER_PATH)
+
+
+def _replace_retry(src, dst, timeout_s: float = 15.0):
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if time.time() > deadline:
+                raise
+            time.sleep(0.05)
 
 
 def _acquire_ledger_lock(timeout_s: float = 30.0):
@@ -130,7 +153,7 @@ def save_ledger(ledger, updated_id=None):
         ledger["generated_at"] = ledger.get("generated_at") or now_iso()
         tmp = MASTER_PATH.with_suffix(".json.tmp")
         write_json(tmp, ledger)
-        os.replace(tmp, MASTER_PATH)
+        _replace_retry(tmp, MASTER_PATH)
         write_json(METRICS_PATH, compute_metrics(ledger))
     finally:
         try:

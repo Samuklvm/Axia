@@ -1,0 +1,40 @@
+{
+ "label": "B-0550:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0550\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0550",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.602,
+ "started_at": "2027-01-02T04:54:00.278564+00:00",
+ "finished_at": "2027-01-02T04:54:01.880539+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0550\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0550\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 72249344,
+ "min_system_available_bytes": 1088520192,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"N=4096, r=128: piso 0.96875; Axia rank 256 -> piso 0.9375 (ganho 1.033x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"9010a69b522d4335091e421dcf03dc4af82e44b7688496f9cb4d5deded51180b\", \"f64_bits\": {\"frac_rank\": 4584664420663164928, \"ganho\": 4607332538787596425, \"piso_axia\": 4606619468846596096, \"piso_base\": 4606900943823306752, \"reducao\": 4584664420663164928}, \"f64_rel_errors\": {\"frac_rank\": \"0.0\", \"ganho\": \"0.0\", \"piso_axia\": \"0.0\", \"piso_base\": \"0.0\", \"reducao\": \"0.0\"}, \"ganho\": \"1.033\", \"mecanismo\": \"rank dobrado\", \"piso_axia\": \"0.9375\", \"valido\": true}, \"axia_values\": {\"frac_rank\": \"0.03125\", \"ganho\": \"1.03333333333333343695414896501\", \"piso_axia\": \"0.9375\", \"piso_base\": \"0.96875\", \"reducao\": \"0.03125\"}, \"baseline\": {\"piso\": \"0.96875\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"frac_rank\": \"0.03125\", \"ganho\": \"1.033333333333333436954148965014610439539\", \"piso_axia\": \"0.9375\", \"piso_base\": \"0.96875\", \"reducao\": \"0.03125\"}, \"scenario\": \"N=4096, r=128: piso 0.96875; Axia rank 256 -> piso 0.9375 (ganho 1.033x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0550:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "3dee9e74e1442bb51f03e0b6b38a880f52ce4efc2b62d35a697b51c9a59f04e0",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

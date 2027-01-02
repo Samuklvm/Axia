@@ -1,0 +1,40 @@
+{
+ "label": "B-0613:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0613\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0613",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0894,
+ "started_at": "2027-01-02T05:37:23.846079+00:00",
+ "finished_at": "2027-01-02T05:37:24.935420+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0613\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0613\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 79060992,
+ "min_system_available_bytes": 4048707584,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"margem=8, niveis=16: flip 0.5; Axia niveis=256 -> 0.03125 (ganho 16x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"535a523852ba3f069aa1c87b9d2ec0d9a8658b80a1ae7144efa18672d9bc26c0\", \"f64_bits\": {\"flip_axia\": 4584664420663164928, \"flip_base\": 4602678819172646912, \"ganho\": 4625196817309499392, \"razao_precisao\": 4625196817309499392}, \"f64_rel_errors\": {\"flip_axia\": \"0.0\", \"flip_base\": \"0.0\", \"ganho\": \"0.0\", \"razao_precisao\": \"0.0\"}, \"flip_axia\": \"0.03125\", \"ganho\": \"16\", \"mecanismo\": \"roteador em 256 niveis\", \"valido\": true}, \"axia_values\": {\"flip_axia\": \"0.03125\", \"flip_base\": \"0.5\", \"ganho\": \"16.0\", \"razao_precisao\": \"16.0\"}, \"baseline\": {\"flip\": \"0.5\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"flip_axia\": \"0.03125\", \"flip_base\": \"0.5\", \"ganho\": \"16.0\", \"razao_precisao\": \"16.0\"}, \"scenario\": \"margem=8, niveis=16: flip 0.5; Axia niveis=256 -> 0.03125 (ganho 16x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0613:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "cf12d72b43ee0dc05fb9dab08bcf49d0b958ca9b62922c329282c9304bd69d49",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
