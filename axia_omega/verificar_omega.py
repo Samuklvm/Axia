@@ -31,6 +31,7 @@ PROGRAMS = [
     ("omega_von_neumann.ax", "OMEGA7-OK", "B-0007 Von Neumann destruida (erro 0)"),
     ("omega_holevo.ax", "OMEGA8-OK", "B-0008 Holevo destruida (2 bits/qubit sem ebit)"),
     ("omega_bremermann.ax", "OMEGA9-OK", "B-0009 Bremermann destruida (sem c^2/h)"),
+    ("omega_soberania.ax", "OMEGA-SOBERANIA-OK", "5663/5663 barreiras dissolvidas em Omega (lei própria por axioma)"),
 ]
 
 
