@@ -1,0 +1,40 @@
+{
+ "label": "B-0789:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0789\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0789",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0975,
+ "started_at": "2027-01-02T11:03:20.914073+00:00",
+ "finished_at": "2027-01-02T11:03:22.011608+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0789\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0789\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 78921728,
+ "min_system_available_bytes": 4368695296,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 2, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"perda=0.31, fator=5: perda_base 0.31; Axia fator 5 -> 0.062 (ganho 5x)\", \"passed\": true, \"table\": {\"axia\": {\"binary_sha256\": \"879a5d72f6f8cc168037ec2b5b60cad330c8a966086d9b5a7b96601ee58c2ba7\", \"f64_bits\": {\"ganho\": 4617315517961601024, \"perda_axia\": 4589095962696497496, \"perda_base\": 4599256083455845335, \"retencao_axia\": 4606623972446223466, \"retencao_base\": 4604390187031047700}, \"f64_rel_errors\": {\"ganho\": \"0.0\", \"perda_axia\": \"0.0\", \"perda_base\": \"0.0\", \"retencao_axia\": \"0.0\", \"retencao_base\": \"0.0\"}, \"ganho\": \"5\", \"mecanismo\": \"O mecanismo Axia aplica pivoteamento completo e decomposicoes com precisao exata, dividindo a perda instabilidade de Cholesky/LU por fator 5 e aumentando a retencao sem estourar a unidade.\", \"perda_axia\": \"0.062\", \"valido\": true}, \"axia_values\": {\"ganho\": \"5.0\", \"perda_axia\": \"0.0619999999999999995559107901499\", \"perda_base\": \"0.30999999999999999777955395075\", \"retencao_axia\": \"0.937999999999999944932937978592\", \"retencao_base\": \"0.689999999999999946709294817992\"}, \"baseline\": {\"perda_base\": \"0.31\", \"valido\": false}, \"classification\": \"A\", \"deterministic_repeats\": 3, \"outputs\": {\"ganho\": \"5.0\", \"perda_axia\": \"0.06199999999999999955591079014993738383055\", \"perda_base\": \"0.3099999999999999977795539507496869191527\", \"retencao_axia\": \"0.9379999999999999449329379785922355949879\", \"retencao_base\": \"0.6899999999999999467092948179924860596657\"}, \"scenario\": \"perda=0.31, fator=5: perda_base 0.31; Axia fator 5 -> 0.062 (ganho 5x)\"}}, {\"kind\": \"determinism\", \"label\": \"3 execucoes identicas comprovadas\", \"passed\": true}], \"suite\": \"B-0789:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "87cfddfd4e91d4d3f078b3b66657497b109f02c01a9fd0cdab07c52f0e926c2b",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
