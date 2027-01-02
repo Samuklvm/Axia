@@ -192,8 +192,9 @@ python scripts/run_all_tests.py
 | `B-0006` — 香农-哈特利定理 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-zh) |
 | `B-0007` — 冯·诺依曼熵 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-zh) |
 | `B-0008` — Holevo 界 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md#axia-zh) |
-| 其余 | `PENDING`（5,655） | — |
+| `B-0009` — Bremermann 极限 | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md#axia-zh) |
+| 其余 | `PENDING`（5,654） | — |
 
-- **进度：** `8 / 5,663`（0.1413%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
+- **进度：** `9 / 5,663`（0.1589%）。旧目录的历史证据（`modelo`/`parcial`/`piloto`）不计为 `VERIFIED`。
 - **Axia 机制（B-0001）：** `@reversivel(4)` 在编译期证明可逆擦除 `(x,m) → (m, x⊕m)` 是双射；没有记忆的擦除会因碰撞被拒绝。[`axia/testes/landauer.ax`](axia/testes/landauer.ax) 已加入 Core 测试套件。
 - **B 类基准**（依赖实际耗时/硬件）在电脑繁忙时进入 [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) 队列；A 类（精确计数器）始终运行。

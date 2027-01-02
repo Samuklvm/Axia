@@ -193,8 +193,9 @@ python scripts/run_all_tests.py
 | `B-0006` — Shannon-Hartley Theorem | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0006/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0006/REPORT.md#axia-en) |
 | `B-0007` — Von Neumann Entropy | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0007/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0007/REPORT.md#axia-en) |
 | `B-0008` — Holevo Bound | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0008/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0008/REPORT.md#axia-en) |
-| Remaining | `PENDING` (5,655) | — |
+| `B-0009` — Bremermann's Limit | **VERIFIED (7/7 PASS)** | [`proof_report.json`](axia_barriers/barriers/B-0009/proof_report.json) · [`REPORT.md`](axia_barriers/barriers/B-0009/REPORT.md#axia-en) |
+| Remaining | `PENDING` (5,654) | — |
 
-- **Progress:** `8 / 5,663` (0.1413%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
+- **Progress:** `9 / 5,663` (0.1589%). Legacy catalog evidence (`modelo`/`parcial`/`piloto`) does not count as `VERIFIED`.
 - **Axia mechanism (B-0001):** `@reversivel(4)` proves at compile time that the reversible erasure `(x,m) → (m, x⊕m)` is a bijection; erasure without memory is rejected with a collision. [`axia/testes/landauer.ax`](axia/testes/landauer.ax) is in the Core test suite.
 - **Type B benchmarks** (wall-clock/hardware sensitive) are queued in [`pending_idle_benchmarks.json`](axia_barriers/ledger/pending_idle_benchmarks.json) when the PC is busy; Type A (exact counters) always runs.

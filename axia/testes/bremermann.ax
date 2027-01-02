@@ -1,0 +1,71 @@
+// B-0009 (Limite de Bremermann): para um sistema autocontido de massa m,
+// a taxa maxima de processamento de informacao e R <= m*c^2/h
+// (~ 1,3563924896521321e50 bits/s por quilograma).
+// Cenas: 1 kg -> 1,356e50 bits/s; 1 g -> 1,356e47 bits/s;
+// massa do electron (9,1093837015e-31 kg) -> 1,2356e20 bits/s;
+// tempo por bit em 1 kg -> h/c^2 ~ 7,3725e-51 s; 1 J de massa-energia -> 1/h ~ 1,509e33 bits;
+// 2 kg -> dobro da taxa (linearidade na massa); tentativa de 10^51 bits/s em 1 kg =
+// 7,3725x o limite de Bremermann (excede em 8,64e50 bits/s).
+// Mecanismo: processamento reversivel com mapa bijetivo @reversivel(8) em palavras de 3 bits.
+
+@reversivel(8)
+fn permutar_estado(s: Inteiro) -> Inteiro {
+    // Permutacao reversivel dos 8 estados de 3 bits (3s+1 mod 8, gcd(3,8)=1).
+    retorne (s * 3 + 1) % 8;
+}
+
+fn escala10(n: Inteiro) -> f64 {
+    mut r = 1.0;
+    mut i = 0;
+    enquanto i < n {
+        r = r * 10.0;
+        i = i + 1;
+    }
+    retorne r;
+}
+
+fn principais() -> Unit {
+    let c = 299792458.0;
+    let hm = 6.62607015;
+    let e34 = escala10(34);
+    let e31 = escala10(31);
+    let e50 = escala10(50);
+    let e51 = escala10(51);
+    let e20 = escala10(20);
+    let e21 = escala10(21);
+
+    let c2 = c * c;
+    let rate1 = (c2 / hm) * e34;
+    let rate_g = rate1 / 1000.0;
+    let me = 9.1093837015 / e31;
+    let rate_e = rate1 * me;
+    let t_bit = 1.0 / rate1;
+    let bits_per_joule = e34 / hm;
+    let rate_2kg = rate1 * 2.0;
+    let attempt = e51;
+    let excess = attempt - rate1;
+    let ratio = attempt / rate1;
+
+    // Limite de Bremermann em cenas exatas.
+    afirmar(rate1 > 1.35 * e50, "1 kg acima de 1,35e50 bits/s");
+    afirmar(rate1 < 1.36 * e50, "1 kg abaixo de 1,36e50 bits/s");
+    afirmar(rate_2kg > rate1, "2 kg processa mais que 1 kg");
+    afirmar(rate_2kg == 2.0 * rate1, "taxa linear na massa");
+    afirmar(rate_g < rate1, "1 g < 1 kg");
+    afirmar(rate_g > 1.35 * escala10(47), "1 g acima de 1,35e47 bits/s");
+    afirmar(rate_e > 1.2 * e20, "electron acima de 1,2e20 bits/s");
+    afirmar(rate_e < e21, "electron abaixo de 1e21 bits/s");
+    afirmar(t_bit > 0.0 && t_bit < 1.0 * escala10(-49), "tempo por bit ~ 7,37e-51 s");
+    afirmar(bits_per_joule > 1.5 * escala10(33), "1 J -> 1,5e33 bits");
+    afirmar(attempt > rate1, "10^51 bits/s excede o limite");
+    afirmar(excess > 0.0, "excesso positivo");
+    afirmar(ratio > 7.3 && ratio < 7.4, "razao ~ 7,3725x o limite");
+
+    // Mapa reversivel de 8 estados (3 bits por palavra).
+    para s em intervalo(0, 8) {
+        afirmar(inversa(permutar_estado, permutar_estado(s)) == s, "bijecao");
+    }
+
+    imprimir("BITS", bits_f64(c2), bits_f64(rate1), bits_f64(rate_g), bits_f64(rate_e), bits_f64(t_bit), bits_f64(bits_per_joule), bits_f64(rate_2kg), bits_f64(attempt), bits_f64(excess), bits_f64(ratio));
+    imprimir("AXIA-OK");
+}

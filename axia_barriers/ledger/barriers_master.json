@@ -24,10 +24,10 @@
  ],
  "counts": {
   "total": 5663,
-  "PENDING": 5655,
+  "PENDING": 5654,
   "IN_PROGRESS": 0,
   "AWAITING_IDLE_BENCHMARK": 0,
-  "VERIFIED": 8
+  "VERIFIED": 9
  },
  "legacy_evidence_counts": {
   "total": 33,
@@ -737,11 +737,15 @@
    "block_id": "S03",
    "category": "Limites Físicos Fundamentais e Quânticos",
    "text": "Limite de Bremermann: A velocidade máxima absoluta de processamento de informação de qualquer sistema físico autocontido no universo, limitada pela massa-energia do sistema e pela constante de Planck (\\(\\approx 1,36 \\times 10^{50}\\) bits por segundo por quilograma).",
-   "status": "PENDING",
-   "verified": false,
+   "status": "VERIFIED",
+   "verified": true,
    "barrier_dir": "axia_barriers/barriers/B-0009",
    "prior_evidence": null,
-   "attempts": 0
+   "attempts": 1,
+   "verified_at": "2027-01-02T00:49:50.691190+00:00",
+   "proof_report": "axia_barriers/barriers/B-0009/proof_report.json",
+   "proof_report_sha256": "51c10c86f2cdef01f863aa506dad51685bbc32fb923419f9fcebf93d748f6a9a",
+   "report_md_sha256": "98ddb5e18f5c2615324a129f10bf46d4267e55e24660fd1ef95f41825395710c"
   },
   {
    "id": "B-0010",

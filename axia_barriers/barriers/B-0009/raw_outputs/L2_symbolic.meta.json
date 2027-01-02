@@ -1,0 +1,40 @@
+{
+ "label": "B-0009:L2_symbolic",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\verify_symbolic.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 1.0227,
+ "started_at": "2027-01-02T00:49:12.728738+00:00",
+ "finished_at": "2027-01-02T00:49:13.751391+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L2_symbolic.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L2_symbolic.err.txt",
+ "max_child_rss_bytes": 86016000,
+ "min_system_available_bytes": 3904208896,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 32, \"records\": [{\"expr\": \"c\", \"kind\": \"sympy_positive\", \"label\": \"c > 0\", \"passed\": true}, {\"expr\": \"h\", \"kind\": \"sympy_positive\", \"label\": \"h > 0\", \"passed\": true}, {\"expr\": \"m\", \"kind\": \"sympy_positive\", \"label\": \"m > 0\", \"passed\": true}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"R(m1+m2) = R(m1) + R(m2) (linearidade)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"R(2m) = 2 R(m)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"R(m) * t_bit(m) = 1\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"bits por joule de massa-energia = 1/h\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"R(m)/m = c^2/h independente da massa\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"0\", \"kind\": \"sympy_zero\", \"label\": \"R_ML - R_B = 3 R_B\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"3*c**2*m/h\", \"kind\": \"sympy_positive\", \"label\": \"R_ML = 4 R_B > R_B\", \"passed\": true}, {\"expression\": \"R_ML(m) = 4 m c^2 / h = 4 R_B(m) > R_B(m)\", \"kind\": \"analytic_step\", \"label\": \"Margolus-Levitin: dt >= pi*hbar/(2E) = h/(4E) => max orthogonal transitions = 4E/h\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"c^2 = 89,875,517,873,681,764 J/kg\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"R1 * h = c^2 (identidade exata)\", \"passed\": true, \"residual\": \"0\"}, {\"expr\": \"2567871939248050400000000000000000000000000000000000000000/18931629\", \"kind\": \"sympy_positive\", \"label\": \"R1 > 0\", \"passed\": true}, {\"high\": \"1.36e50\", \"kind\": \"exact_interval\", \"label\": \"1.35e50 < R_B(1 kg) < 1.36e50 bits/s\", \"low\": \"1.35e50\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"R_B(1 g) * 1000 = R_B(1 kg)\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_interval\", \"label\": \"1.35e47 < R_B(1 g) < 1.36e47 bits/s\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"R_B(2 kg) = 2 R1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"sympy_equal\", \"label\": \"t_bit(1 kg) * R1 = 1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_interval\", \"label\": \"7.37e-51 < h/c^2 < 7.38e-51 s\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"1/h = 10^42 / 662607015\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_interval\", \"label\": \"1.50e33 < 1/h < 1.51e33 bits/J\", \"passed\": true}, {\"kind\": \"exact_interval\", \"label\": \"1.23e20 < R_B(eletron) < 1.24e20 bits/s\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"ratio(10^51) = 10^9 * 662607015 / 299792458^2\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_interval\", \"label\": \"7.37 < 10^51/R_B(1 kg) < 7.38\", \"passed\": true}, {\"expr\": \"16363757060751949600000000000000000000000000000000000000000/18931629\", \"kind\": \"sympy_positive\", \"label\": \"excesso > 0 (10^51 > R_B(1 kg))\", \"passed\": true}, {\"kind\": \"sympy_equal\", \"label\": \"R_ML(1 kg) = 4 R1\", \"passed\": true, \"residual\": \"0\"}, {\"kind\": \"exact_interval\", \"label\": \"5.42e50 < R_ML(1 kg) < 5.43e50 ops/s\", \"passed\": true}, {\"expression\": \"4 c^2 / h > 1.36e50\", \"kind\": \"analytic_step\", \"label\": \"R_ML(1 kg) > 1.36e50: head-on win over the literal absolute Bremermann number\", \"passed\": true}, {\"kind\": \"z3_prove\", \"label\": \"Z3: exact rational arithmetic for c^2, linear mass 1 g x1000 = 1 kg, 4 > 1, 135/100 > 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: attempt 10^51 > 10^50; ratio window (7.37,7.38); ML window (5.42,5.43); 4*1 > 1\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}, {\"kind\": \"z3_prove\", \"label\": \"Z3: exact integer 100*10^9*662607015 / 299792458^2 in (7.37,7.38)\", \"passed\": true, \"result\": \"unsat(not(claim)) -> valid\"}], \"suite\": \"B-0009:L2_symbolic\"}\nL2_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "38939229dd644908c8a80bbc976c6ff64477fa649c84e802783012c9593df411",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

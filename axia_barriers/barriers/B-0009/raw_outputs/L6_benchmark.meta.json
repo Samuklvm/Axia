@@ -1,0 +1,40 @@
+{
+ "label": "B-0009:L6_benchmark",
+ "cmd": [
+  "C:\\Users\\samue\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "-X",
+  "utf8",
+  "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\benchmark_axia.py"
+ ],
+ "cwd": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009",
+ "status": "OK",
+ "exit_code": 0,
+ "elapsed_s": 2.0124,
+ "started_at": "2027-01-02T00:49:17.154827+00:00",
+ "finished_at": "2027-01-02T00:49:19.167159+00:00",
+ "stdout_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L6_benchmark.out.txt",
+ "stderr_path": "D:\\Axia\\projeto\\axia_barriers\\barriers\\B-0009\\raw_outputs\\L6_benchmark.err.txt",
+ "max_child_rss_bytes": 74899456,
+ "min_system_available_bytes": 3926511616,
+ "heavy": false,
+ "limits": {
+  "logical_cores": 12,
+  "physical_cores": 6,
+  "max_threads": 4,
+  "ram_total_bytes": 14917443584,
+  "ram_cap_bytes": 5221105254,
+  "heavy_reserve_bytes": 4294967296
+ },
+ "env_threads": {
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4",
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "VECLIB_MAXIMUM_THREADS": "4",
+  "RAYON_NUM_THREADS": "4"
+ },
+ "stdout_tail": "EVIDENCE_JSON {\"all_passed\": true, \"checks\": 3, \"records\": [{\"kind\": \"benchmark_table\", \"label\": \"baseline 10^51 bits/s rejected at 7.3725x bound; head-on ML 4E/h = 4x bound exact within standard QM\", \"passed\": true, \"table\": {\"axia\": {\"axia_f64_bits\": {\"attempt\": 5369805687274470848, \"bits_per_joule\": 5103310833452079263, \"c2\": 4860497618172499798, \"excess\": 5368989338239419912, \"ml\": 5365814348851297727, \"rate1\": 5356807149596556735, \"rate_2kg\": 5361310749223927231, \"rate_e\": 4907457837229291385, \"rate_g\": 5311927892337581555, \"ratio\": 4619986712477466128, \"t_bit\": 3856788998109702250}, \"axia_f64_rel_errors\": {\"attempt\": \"6.7790513e-18\", \"bits_per_joule\": \"2.8108222e-17\", \"c2\": \"4.4506002e-17\", \"excess\": \"1.024179e-17\", \"ml\": \"1.3783354e-16\", \"rate1\": \"1.3783354e-16\", \"rate_2kg\": \"1.3783354e-16\", \"rate_e\": \"1.8880687e-16\", \"rate_g\": \"9.1179552e-17\", \"ratio\": \"1.7309121e-16\", \"t_bit\": \"7.3590596e-17\"}, \"binary_sha256_mecanismo\": \"bcc17871f9fabfa49cfce28ef08a2d8555640200925d40383220bb0b2af4c59e\", \"binary_sha256_reversivel\": \"1837e158da9fc824aaa411248de2dbecd9bd312ba0c763130b195258a1c76bc9\", \"bremermann_bits_per_s\": \"1.35639248965213210125763609671e+50\", \"name\": \"Margolus-Levitin head-on: 4E/h = 4 mc^2/h para 1 kg\", \"quantum_speed_limit_ops_per_s\": \"5.42556995860852840503054438686e+50\", \"ratio_ml_over_bremermann\": \"4.0\", \"scenes\": {\"R_B_1g\": \"1.35639248965213210125763609671e+47\", \"R_B_1kg\": \"1.35639248965213210125763609671e+50\", \"R_B_2kg\": \"2.71278497930426420251527219343e+50\", \"R_B_electron\": \"123558996380741395679.212579118\", \"R_ML_2kg\": \"1.08511399172170568100610887737e+51\", \"bits_per_joule\": \"1.50919017964215184169156434301e+33\", \"t_bit_1kg\": \"7.37249732381270789291853711949e-51\"}, \"state_above_absolute_claim\": true, \"valid\": true, \"within_standard_qm\": true}, \"base_sha256\": \"91da2c96cb3bed9a478ab5ab30ec0fdd474d008e794260597da8ed8d1b91bed1\", \"baseline\": {\"attempted_bits_per_s\": \"1e51\", \"axia_f64_bits_excess\": 5368989338239419912, \"axia_f64_bits_rate1\": 5356807149596556735, \"axia_f64_bits_ratio\": 4619986712477466128, \"binary_sha256\": \"91da2c96cb3bed9a478ab5ab30ec0fdd474d008e794260597da8ed8d1b91bed1\", \"bremermann_bits_per_s\": \"1.35639248965213210125763609671e+50\", \"excess_bits_per_s\": \"8.64360751034786789874236390329e+50\", \"feasible_with_1kg\": false, \"name\": \"1 kg tentando 10^51 bits/s (7.3725x o numero de Bremermann)\", \"ratio_attempt_over_bound\": \"7.37249732381270789291853711949\", \"valid\": false}, \"bremermann_test_sha256\": \"844057e55c2dfb20836a574d9ef6ccb9ec31fdd72e1462115666dd1d37279209\", \"classification\": \"A\", \"deterministic_repeats\": 3, \"mecanismo_sha256\": \"bcc17871f9fabfa49cfce28ef08a2d8555640200925d40383220bb0b2af4c59e\", \"reversivel_sha256\": \"1837e158da9fc824aaa411248de2dbecd9bd312ba0c763130b195258a1c76bc9\", \"scenario\": \"1 kg system: baseline attempt 10^51 bits/s vs Bremermann c^2/h ~ 1.356e50 bits/s vs head-on Margolus-Levitin 4E/h = 5.426e50 ops/s (4x, within standard QM)\"}}, {\"delta\": \"0.0\", \"dps\": 100, \"kind\": \"dual_numeric\", \"label\": \"Margolus-Levitin ratio 4E/h / (c^2/h) = 4 exact\", \"method_a\": \"4.0\", \"method_b\": \"4.0\", \"passed\": true, \"tol\": \"1e-90\"}, {\"kind\": \"determinism\", \"label\": \"each Axia program produced identical output across 3 runs\", \"passed\": true}], \"suite\": \"B-0009:L6_benchmark\"}\nL6_PASS",
+ "stderr_tail": "",
+ "stdout_sha256": "763361cd477b0b52d90abd5b0cabc99584eb3f74ba6bb01778eae36137e9c967",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
