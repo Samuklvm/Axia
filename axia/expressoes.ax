@@ -224,6 +224,10 @@ fn builtin(e: Lista[Lista[Texto]], m: Lista[Lista[Inteiro]], nome: Texto, args: 
     se nome == "sistema.ler_texto" && args == "s" { rt(e, m, "__ler"); retorne "s"; }
     se nome == "sistema.salvar_dados" && args == "ss" { rt(e, m, "__dados"); retorne "b"; }
     se nome == "sistema.arquivo_existe" && args == "s" { rt(e, m, "__existe"); retorne "b"; }
+    se nome == "sistema.quant_empacotar" && args == "ssiiib" { rt(e, m, "__q_empacotar"); retorne "i"; }
+    se nome == "sistema.quant_desempacotar" && args == "ss" { rt(e, m, "__q_desempacotar"); retorne "i"; }
+    se nome == "sistema.quant_medir" && args == "ss" { rt(e, m, "__q_medir"); retorne "s"; }
+    se nome == "sistema.quant_info" && args == "s" { rt(e, m, "__q_info"); retorne "s"; }
     se nome == "salvar_executavel" && args == "ss" { rt(e, m, "__executavel"); retorne "b"; }
     se nome == "sistema.contador_uj" && args == "s" { rt(e,m,"__contador_uj"); retorne "i"; }
     se nome == "sistema.pid" && args == "" { rt(e, m, "__pid"); retorne "i"; }

@@ -1,0 +1,751 @@
+// Runtime de quantizacao Q4 (2 pesos/byte) e Q2 (4 pesos/byte) com escalas
+// por grupo (32/64/128), protecao esparsa de outliers (FP32/FP16) e blocos
+// quantizados zerados. Formato do cartucho: AXQC v1 (ver especificacao).
+// Layout little-endian. Cabecalho de 128 bytes, depois:
+//   escalas f32[grupos] | bitmap de blocos zerados | codigos empacotados |
+//   indices u32[outliers] | valores f32/f16[outliers].
+
+fn __q_pow2(k: Inteiro) -> Inteiro {
+    mut r: Inteiro = 1;
+    mut i: Inteiro = 0;
+    enquanto i < k { r = r * 2; i = i + 1; }
+    retorne r;
+}
+
+// Arredondar s / 2^k para o inteiro mais proximo, empate para o par.
+fn __q_shift_round(s: Inteiro, k: Inteiro) -> Inteiro {
+    se k <= 0 { retorne s * __q_pow2(-k); }
+    se k == 29 {
+        let q: Inteiro = s / 536870912;
+        let r: Inteiro = s % 536870912;
+        se r > 268435456 || (r == 268435456 && q % 2 == 1) { retorne q + 1; }
+        retorne q;
+    }
+    let p: Inteiro = __q_pow2(k);
+    let q: Inteiro = s / p;
+    let r: Inteiro = s % p;
+    let meio: Inteiro = p / 2;
+    se r > meio || (r == meio && q % 2 == 1) { retorne q + 1; }
+    retorne q;
+}
+
+// f32 (bits u32) para f64, exato para finitos (normais e subnormais).
+fn __q_f32_f64(bits: Inteiro) -> f64 {
+    let sinal: Inteiro = bits / 2147483648;
+    let corpo: Inteiro = bits % 2147483648;
+    se corpo == 0 {
+        se sinal == 1 { retorne -0.0; }
+        retorne 0.0;
+    }
+    let e: Inteiro = corpo / 8388608;
+    let m: Inteiro = corpo % 8388608;
+    se e == 0 {
+        // Subnormal: normalizar ate o bit 23 ficar ativo.
+        mut mm: Inteiro = m;
+        mut k: Inteiro = 0;
+        enquanto mm < 8388608 { mm = mm * 2; k = k + 1; }
+        let ee: Inteiro = 1 - k;
+        let M: Inteiro = (mm - 8388608) * 536870912;
+        let b64: Inteiro = (ee + 896) * 4503599627370496 + M;
+        se sinal == 1 { retorne -__de_bits(b64); }
+        retorne __de_bits(b64);
+    }
+    let M: Inteiro = m * 536870912;
+    let b64: Inteiro = (e + 896) * 4503599627370496 + M;
+    se sinal == 1 { retorne -__de_bits(b64); }
+    retorne __de_bits(b64);
+}
+
+// f64 para f32 (bits u32), arredondamento par; overflow satura em FLT_MAX.
+fn __q_f64_f32_bits(x: f64) -> Inteiro {
+    se x == 0.0 {
+        se __bits(x) < 0 { retorne 2147483648; }
+        retorne 0;
+    }
+    mut negativo: Booleano = falso;
+    mut a: f64 = x;
+    se a < 0.0 { negativo = verdadeiro; a = -a; }
+    let b: Inteiro = __bits(a);
+    let exp64: Inteiro = b / 4503599627370496;
+    let mant: Inteiro = b % 4503599627370496;
+    let e: Inteiro = exp64 - 1023;
+    let S: Inteiro = 4503599627370496 + mant;
+    mut saida: Inteiro = 0;
+    se e > 127 {
+        saida = 2139095039;
+    } senao se e >= -126 {
+        mut q: Inteiro = __q_shift_round(S, 29);
+        mut ee: Inteiro = e;
+        se q >= 16777216 { q = q / 2; ee = ee + 1; }
+        se ee > 127 { saida = 2139095039; }
+        senao { saida = (ee + 127) * 8388608 + (q - 8388608); }
+    } senao se e >= -150 {
+        let k: Inteiro = -e - 97;
+        saida = __q_shift_round(S, k);
+    } senao {
+        saida = 0;
+    }
+    se negativo { retorne saida + 2147483648; }
+    retorne saida;
+}
+
+// f32 (bits u32) para f16 (bits u16): arredondamento par, saturacao em +-65504.
+fn __q_f32_f16(bits: Inteiro) -> Inteiro {
+    let sinal: Inteiro = bits / 2147483648;
+    let corpo: Inteiro = bits % 2147483648;
+    let sig: Inteiro = sinal * 32768;
+    se corpo == 0 { retorne sig; }
+    let e: Inteiro = corpo / 8388608;
+    let m: Inteiro = corpo % 8388608;
+    se e == 0 { retorne sig; }
+    se e == 255 { retorne sig + 31744; }
+    let e32: Inteiro = e - 127;
+    let S: Inteiro = 8388608 + m;
+    se e32 > 15 { retorne sig + 31743; }
+    se e32 >= -14 {
+        mut q: Inteiro = __q_shift_round(S, 13);
+        mut ee: Inteiro = e - 112;
+        se q >= 2048 { q = q / 2; ee = ee + 1; }
+        se ee >= 31 { retorne sig + 31743; }
+        retorne sig + ee * 1024 + (q - 1024);
+    } senao se e32 >= -25 {
+        let k: Inteiro = -e32 - 1;
+        let q: Inteiro = __q_shift_round(S, k);
+        retorne sig + q;
+    }
+    retorne sig;
+}
+
+// f16 (bits u16) para f32 (bits u32).
+fn __q_f16_f32(h: Inteiro) -> Inteiro {
+    let sinal: Inteiro = h / 32768;
+    let corpo: Inteiro = h % 32768;
+    let sig: Inteiro = sinal * 2147483648;
+    se corpo == 0 { retorne sig; }
+    let e: Inteiro = corpo / 1024;
+    let m: Inteiro = corpo % 1024;
+    se e == 0 {
+        mut mm: Inteiro = m;
+        mut k: Inteiro = 0;
+        enquanto mm < 1024 { mm = mm * 2; k = k + 1; }
+        let campo: Inteiro = 113 - k;
+        retorne sig + campo * 8388608 + (mm - 1024) * 8192;
+    }
+    retorne sig + (e + 112) * 8388608 + m * 8192;
+}
+
+// Raiz quadrada f64 por Newton apos reduzir a mantissa a [1,4).
+fn __q_raiz(x: f64) -> f64 {
+    se x <= 0.0 { retorne 0.0; }
+    let b: Inteiro = __bits(x);
+    let E: Inteiro = b / 4503599627370496;
+    let mant: Inteiro = b % 4503599627370496;
+    let r: Inteiro = (E - 1) % 2;
+    let k: Inteiro = (E - 1023 - r) / 2;
+    mut y: f64 = __de_bits(4607182418800017408 + mant);
+    se r == 1 { y = y * 2.0; }
+    mut g: f64 = 1.5;
+    para i em intervalo(0, 8) { g = 0.5 * (g + y / g); }
+    retorne g * __de_bits((k + 1023) * 4503599627370496);
+}
+
+// ---------- Cartucho AXQC v1 ----------
+
+// Cabecalho (offsets em bytes a partir do inicio dos dados do Texto):
+// 0 magia, 4 versao, 8 bits, 12 grupo, 16 n, 20 outlier_count,
+// 24 outlier_frac_bps, 28 outlier_fp16, 32 group_count, 36 zero_group_count,
+// 40 scale_bytes, 44 bitmap_bytes, 48 packed_bytes, 52 outlier_index_bytes,
+// 56 outlier_value_bytes, 60 payload_bytes, 64 total_bytes, 68 flags,
+// 72 adler32(payload), 76..127 reservado.
+
+fn __q_validar(cart: Inteiro) -> Inteiro {
+    let len: Inteiro = __ld(cart);
+    se len < 128 { retorne -1; }
+    let base: Inteiro = cart + 8;
+    se __u32(base) != 1129404481 || __u32(base + 4) != 1 { retorne -2; }
+    let bits: Inteiro = __u32(base + 8);
+    let grupo: Inteiro = __u32(base + 12);
+    let n: Inteiro = __u32(base + 16);
+    let outCount: Inteiro = __u32(base + 20);
+    let frac: Inteiro = __u32(base + 24);
+    let fp16: Inteiro = __u32(base + 28);
+    let groups: Inteiro = __u32(base + 32);
+    let zeros: Inteiro = __u32(base + 36);
+    let scaleBytes: Inteiro = __u32(base + 40);
+    let bitmapBytes: Inteiro = __u32(base + 44);
+    let packedBytes: Inteiro = __u32(base + 48);
+    let idxBytes: Inteiro = __u32(base + 52);
+    let valBytes: Inteiro = __u32(base + 56);
+    let payload: Inteiro = __u32(base + 60);
+    let total: Inteiro = __u32(base + 64);
+    se bits != 4 && bits != 2 { retorne -3; }
+    se grupo != 32 && grupo != 64 && grupo != 128 { retorne -3; }
+    se n <= 0 || frac > 1000 || (fp16 != 0 && fp16 != 1) { retorne -3; }
+    let gEsperado: Inteiro = (n + grupo - 1) / grupo;
+    se groups != gEsperado { retorne -3; }
+    se scaleBytes != groups * 4 || bitmapBytes != (groups + 7) / 8 { retorne -3; }
+    let kMax: Inteiro = (n * frac + 9999) / 10000;
+    se outCount > n || outCount > kMax { retorne -3; }
+    se idxBytes != outCount * 4 { retorne -3; }
+    mut tamOut: Inteiro = 4;
+    se fp16 == 1 { tamOut = 2; }
+    se valBytes != outCount * tamOut { retorne -3; }
+    se payload != scaleBytes + bitmapBytes + packedBytes + idxBytes + valBytes { retorne -3; }
+    se total != 128 + payload || len != total { retorne -3; }
+    se total > 1073741824 { retorne -3; }
+    se zeros > groups { retorne -3; }
+    // Conferir checksum e coerencia do bitmap/packed.
+    se __checksum(base + 128, payload) != __u32(base + 72) { retorne -4; }
+    let bmp: Inteiro = base + 128 + scaleBytes;
+    let offPack: Inteiro = 128 + scaleBytes + bitmapBytes;
+    mut somaPack: Inteiro = 0;
+    mut contZero: Inteiro = 0;
+    mut g: Inteiro = 0;
+    enquanto g < groups {
+        let resto: Inteiro = n - g * grupo;
+        mut lg: Inteiro = grupo;
+        se resto < grupo { lg = resto; }
+        let byte: Inteiro = __byte(bmp + g / 8);
+        let bit: Inteiro = (byte / __q_pow2(g % 8)) % 2;
+        se bit == 1 { contZero = contZero + 1; }
+        senao { somaPack = somaPack + (lg * bits + 7) / 8; }
+        g = g + 1;
+    }
+    se contZero != zeros || somaPack != packedBytes { retorne -3; }
+    // Indices de outliers estritamente crescentes e dentro de [0,n).
+    let idxPtr: Inteiro = base + offPack + packedBytes;
+    mut anterior: Inteiro = -1;
+    mut j: Inteiro = 0;
+    enquanto j < outCount {
+        let v: Inteiro = __u32(idxPtr + j * 4);
+        se v >= n || v <= anterior { retorne -5; }
+        anterior = v;
+        j = j + 1;
+    }
+    retorne 0;
+}
+
+fn __q_bitmap_bit(bmp: Inteiro, g: Inteiro) -> Inteiro {
+    let byte: Inteiro = __byte(bmp + g / 8);
+    retorne (byte / __q_pow2(g % 8)) % 2;
+}
+
+// Tabela de 16 valores f32 (bits em i64) para todos os codigos de um bloco.
+fn __q_tabela(bits: Inteiro, scaleBits: Inteiro, tab: Inteiro) -> Unit {
+    let sval: f64 = __q_f32_f64(scaleBits);
+    let total: Inteiro = __q_pow2(bits);
+    mut c: Inteiro = 0;
+    enquanto c < total {
+        mut q: Inteiro = c;
+        se q >= total / 2 { q = q - total; }
+        __st(tab + c * 8, __q_f64_f32_bits(f64(q) * sval));
+        c = c + 1;
+    }
+}
+
+// Extrair codigo de bits no byte indicado: bits=4 usa nibbles; bits=2 usa quartos.
+fn __q_ler_codigo(pbyte: Inteiro, j: Inteiro, bits: Inteiro) -> Inteiro {
+    let b: Inteiro = __byte(pbyte);
+    se bits == 4 {
+        se j % 2 == 0 { retorne b % 16; }
+        retorne b / 16;
+    }
+    retorne (b / __q_pow2(2 * (j % 4))) % 4;
+}
+
+fn __q_empacotar(orig_path: Inteiro, out_path: Inteiro, bits: Inteiro, grupo: Inteiro, frac_bps: Inteiro, fp16: Inteiro) -> Inteiro {
+    se (bits != 4 && bits != 2) || (grupo != 32 && grupo != 64 && grupo != 128) { retorne -1; }
+    se frac_bps < 0 || frac_bps > 1000 || (fp16 != 0 && fp16 != 1) { retorne -1; }
+    let entrada: Inteiro = __ler(orig_path);
+    let nbytes: Inteiro = __ld(entrada);
+    se nbytes <= 0 || nbytes % 4 != 0 { retorne -2; }
+    let n: Inteiro = nbytes / 4;
+    let baseIn: Inteiro = entrada + 8;
+    // Validar finitos e contar nao nulos.
+    mut naoNulos: Inteiro = 0;
+    mut i: Inteiro = 0;
+    enquanto i < n {
+        let ab: Inteiro = __u32(baseIn + i * 4) % 2147483648;
+        se ab > 2139095039 { retorne -2; }
+        se ab != 0 { naoNulos = naoNulos + 1; }
+        i = i + 1;
+    }
+    mut k: Inteiro = (n * frac_bps + 9999) / 10000;
+    se k > n { k = n; }
+    mut outCount: Inteiro = 0;
+    mut idxBuf: Inteiro = 0;
+    mut valBuf: Inteiro = 0;
+    se k > 0 {
+        idxBuf = __alocar(k * 4);
+        valBuf = __alocar(k * 4);
+    }
+    se k == 0 || naoNulos == 0 {
+        outCount = 0;
+    } senao se naoNulos <= k {
+        // Todos os nao nulos viram outliers esparsos.
+        i = 0;
+        enquanto i < n {
+            let wb: Inteiro = __u32(baseIn + i * 4);
+            se wb % 2147483648 != 0 {
+                __w32(idxBuf + outCount * 4, i);
+                __w32(valBuf + outCount * 4, wb);
+                outCount = outCount + 1;
+            }
+            i = i + 1;
+        }
+    } senao {
+        // Limiar T = k-esimo maior |w| em bits de f32 (busca binaria por bits).
+        mut t: Inteiro = 0;
+        mut passo: Inteiro = 1073741824;
+        enquanto passo >= 1 {
+            let cand: Inteiro = t + passo;
+            se cand <= 2139095039 {
+                mut cnt: Inteiro = 0;
+                i = 0;
+                enquanto i < n {
+                    se __u32(baseIn + i * 4) % 2147483648 >= cand { cnt = cnt + 1; }
+                    i = i + 1;
+                }
+                se cnt >= k { t = cand; }
+            }
+            passo = passo / 2;
+        }
+        // Contar estritamente acima de T.
+        mut acima: Inteiro = 0;
+        i = 0;
+        enquanto i < n {
+            se __u32(baseIn + i * 4) % 2147483648 > t { acima = acima + 1; }
+            i = i + 1;
+        }
+        mut faltam: Inteiro = k - acima;
+        i = 0;
+        enquanto i < n {
+            let wb: Inteiro = __u32(baseIn + i * 4);
+            let ab: Inteiro = wb % 2147483648;
+            mut pega: Booleano = falso;
+            se ab > t { pega = verdadeiro; }
+            senao se ab == t && faltam > 0 { pega = verdadeiro; faltam = faltam - 1; }
+            se pega {
+                __w32(idxBuf + outCount * 4, i);
+                __w32(valBuf + outCount * 4, wb);
+                outCount = outCount + 1;
+            }
+            i = i + 1;
+        }
+    }
+    let groups: Inteiro = (n + grupo - 1) / grupo;
+    let scaleBytes: Inteiro = groups * 4;
+    let bitmapBytes: Inteiro = (groups + 7) / 8;
+    let packedMax: Inteiro = (n * bits + 7) / 8 + 2;
+    let outMax: Inteiro = 128 + scaleBytes + bitmapBytes + packedMax + outCount * 8 + 64;
+    let out: Inteiro = __novo(outMax);
+    let baseOut: Inteiro = out + 8;
+    // Zerar cabecalho e bitmap.
+    i = 0;
+    enquanto i < 128 { __put(baseOut + i, 0); i = i + 1; }
+    i = 0;
+    enquanto i < bitmapBytes { __put(baseOut + 128 + scaleBytes + i, 0); i = i + 1; }
+    let offBitmap: Inteiro = 128 + scaleBytes;
+    let offPacked: Inteiro = offBitmap + bitmapBytes;
+    let bmp: Inteiro = baseOut + offBitmap;
+    mut pos: Inteiro = offPacked;
+    mut qmax: Inteiro = 1;
+    mut qmaxf: f64 = 1.0;
+    se bits == 4 { qmax = 7; qmaxf = 7.0; }
+    mut zeros: Inteiro = 0;
+    let tab: Inteiro = __alocar(128);
+    let outIdxPtr: Inteiro = idxBuf;
+    mut outpos: Inteiro = 0;
+    mut g: Inteiro = 0;
+    enquanto g < groups {
+        let inicio: Inteiro = g * grupo;
+        let resto: Inteiro = n - inicio;
+        mut lg: Inteiro = grupo;
+        se resto < grupo { lg = resto; }
+        let inicioOut: Inteiro = outpos;
+        // Maior |w| do grupo excluindo posicoes de outliers.
+        mut maxab: Inteiro = 0;
+        mut j: Inteiro = 0;
+        enquanto j < lg {
+            let idx: Inteiro = inicio + j;
+            mut ehOut: Booleano = falso;
+            se outpos < outCount {
+                se __u32(outIdxPtr + outpos * 4) == idx {
+                    ehOut = verdadeiro;
+                    outpos = outpos + 1;
+                }
+            }
+            se !ehOut {
+                let ab: Inteiro = __u32(baseIn + idx * 4) % 2147483648;
+                se ab > maxab { maxab = ab; }
+            }
+            j = j + 1;
+        }
+        mut sb: Inteiro = 0;
+        se maxab != 0 {
+            let esc: f64 = __q_f32_f64(maxab) / qmaxf;
+            sb = __q_f64_f32_bits(esc);
+            se sb % 2147483648 == 0 { sb = 0; maxab = 0; }
+        }
+        outpos = inicioOut;
+        se maxab == 0 {
+            // Bloco zerado: escala 0, bit no bitmap, nenhum codigo armazenado.
+            __w32(baseOut + 128 + g * 4, 0);
+            let bi: Inteiro = g / 8;
+            let bv: Inteiro = __byte(bmp + bi) + __q_pow2(g % 8);
+            __put(bmp + bi, bv);
+            zeros = zeros + 1;
+        } senao {
+            __w32(baseOut + 128 + g * 4, sb);
+            let sval: f64 = __q_f32_f64(sb);
+            let inv: f64 = 1.0 / sval;
+            let lb: Inteiro = (lg * bits + 7) / 8;
+            let pbase: Inteiro = baseOut + pos;
+            j = 0;
+            enquanto j < lb { __put(pbase + j, 0); j = j + 1; }
+            j = 0;
+            enquanto j < lg {
+                let idx: Inteiro = inicio + j;
+                let wb: Inteiro = __u32(baseIn + idx * 4);
+                mut codigo: Inteiro = 0;
+                se outpos < outCount && __u32(outIdxPtr + outpos * 4) == idx {
+                    outpos = outpos + 1;
+                } senao {
+                    let ab: Inteiro = wb % 2147483648;
+                    se ab != 0 {
+                        let w: f64 = __q_f32_f64(wb);
+                        mut a: f64 = w;
+                        se a < 0.0 { a = -a; }
+                        let ratio: f64 = a * inv;
+                        mut qa: Inteiro = __truncar(ratio + 0.5);
+                        se qa > qmax { qa = qmax; }
+                        se qa != 0 {
+                            mut q: Inteiro = qa;
+                            se w < 0.0 { q = -qa; }
+                            se q < 0 { codigo = q + __q_pow2(bits); } senao { codigo = q; }
+                        }
+                    }
+                }
+                se codigo != 0 {
+                    se bits == 4 {
+                        let bo: Inteiro = j / 2;
+                        mut mul: Inteiro = 1;
+                        se j % 2 == 1 { mul = 16; }
+                        let old: Inteiro = __byte(pbase + bo);
+                        __put(pbase + bo, old + codigo * mul);
+                    } senao {
+                        let bo: Inteiro = j / 4;
+                        let mul: Inteiro = __q_pow2(2 * (j % 4));
+                        let old: Inteiro = __byte(pbase + bo);
+                        __put(pbase + bo, old + codigo * mul);
+                    }
+                }
+                j = j + 1;
+            }
+            pos = pos + lb;
+        }
+        g = g + 1;
+    }
+    let packedBytes: Inteiro = pos - offPacked;
+    // Indices e valores esparsos.
+    let outOff: Inteiro = pos;
+    let valOff: Inteiro = outOff + outCount * 4;
+    mut valTam: Inteiro = 4;
+    se fp16 == 1 { valTam = 2; }
+    i = 0;
+    enquanto i < outCount {
+        __w32(baseOut + outOff + i * 4, __u32(outIdxPtr + i * 4));
+        let vb: Inteiro = __u32(valBuf + i * 4);
+        se fp16 == 1 {
+            let h: Inteiro = __q_f32_f16(vb);
+            __put(baseOut + valOff + i * 2, h % 256);
+            __put(baseOut + valOff + i * 2 + 1, h / 256);
+        } senao {
+            __w32(baseOut + valOff + i * 4, vb);
+        }
+        i = i + 1;
+    }
+    let total: Inteiro = pos + outCount * 4 + outCount * valTam;
+    let payload: Inteiro = total - 128;
+    let checksum: Inteiro = __checksum(baseOut + 128, payload);
+    __w32(baseOut, 1129404481);
+    __w32(baseOut + 4, 1);
+    __w32(baseOut + 8, bits);
+    __w32(baseOut + 12, grupo);
+    __w32(baseOut + 16, n);
+    __w32(baseOut + 20, outCount);
+    __w32(baseOut + 24, frac_bps);
+    __w32(baseOut + 28, fp16);
+    __w32(baseOut + 32, groups);
+    __w32(baseOut + 36, zeros);
+    __w32(baseOut + 40, scaleBytes);
+    __w32(baseOut + 44, bitmapBytes);
+    __w32(baseOut + 48, packedBytes);
+    __w32(baseOut + 52, outCount * 4);
+    __w32(baseOut + 56, outCount * valTam);
+    __w32(baseOut + 60, payload);
+    __w32(baseOut + 64, total);
+    __w32(baseOut + 68, 0);
+    __w32(baseOut + 72, checksum);
+    __st(out, total);
+    se !__dados(out_path, out) { retorne -3; }
+    retorne total;
+}
+
+fn __q_tam_valor(fp16: Inteiro) -> Inteiro {
+    se fp16 == 1 { retorne 2; }
+    retorne 4;
+}
+
+fn __q_desempacotar(cart_path: Inteiro, out_path: Inteiro) -> Inteiro {
+    let cart: Inteiro = __ler(cart_path);
+    let rc: Inteiro = __q_validar(cart);
+    se rc != 0 { retorne rc; }
+    let base: Inteiro = cart + 8;
+    let bits: Inteiro = __u32(base + 8);
+    let grupo: Inteiro = __u32(base + 12);
+    let n: Inteiro = __u32(base + 16);
+    let outCount: Inteiro = __u32(base + 20);
+    let fp16: Inteiro = __u32(base + 28);
+    let groups: Inteiro = __u32(base + 32);
+    let scaleBytes: Inteiro = __u32(base + 40);
+    let bitmapBytes: Inteiro = __u32(base + 44);
+    let packedBytes: Inteiro = __u32(base + 48);
+    let scales: Inteiro = base + 128;
+    let bmp: Inteiro = base + 128 + scaleBytes;
+    let pack: Inteiro = base + 128 + scaleBytes + bitmapBytes;
+    let idxPtr: Inteiro = pack + packedBytes;
+    let valPtr: Inteiro = idxPtr + outCount * 4;
+    let out: Inteiro = __novo(n * 4);
+    let baseOut: Inteiro = out + 8;
+    let tab: Inteiro = __alocar(128);
+    mut pos: Inteiro = 0;
+    mut g: Inteiro = 0;
+    enquanto g < groups {
+        let inicio: Inteiro = g * grupo;
+        let resto: Inteiro = n - inicio;
+        mut lg: Inteiro = grupo;
+        se resto < grupo { lg = resto; }
+        let zerado: Inteiro = __q_bitmap_bit(bmp, g);
+        se zerado == 1 {
+            mut j: Inteiro = 0;
+            enquanto j < lg { __w32(baseOut + (inicio + j) * 4, 0); j = j + 1; }
+        } senao {
+            let sb: Inteiro = __u32(scales + g * 4);
+            __q_tabela(bits, sb, tab);
+            let pbase: Inteiro = pack + pos;
+            mut j: Inteiro = 0;
+            enquanto j < lg {
+                mut bo: Inteiro = j / 4;
+                se bits == 4 { bo = j / 2; }
+                let codigo: Inteiro = __q_ler_codigo(pbase + bo, j, bits);
+                __w32(baseOut + (inicio + j) * 4, __ld(tab + codigo * 8));
+                j = j + 1;
+            }
+            pos = pos + (lg * bits + 7) / 8;
+        }
+        g = g + 1;
+    }
+    mut i: Inteiro = 0;
+    enquanto i < outCount {
+        let idx: Inteiro = __u32(idxPtr + i * 4);
+        mut vb: Inteiro = 0;
+        se fp16 == 1 {
+            vb = __q_f16_f32(__byte(valPtr + i * 2) + 256 * __byte(valPtr + i * 2 + 1));
+        } senao {
+            vb = __u32(valPtr + i * 4);
+        }
+        __w32(baseOut + idx * 4, vb);
+        i = i + 1;
+    }
+    se !__dados(out_path, out) { retorne -3; }
+    retorne n * 4;
+}
+
+// Formato legivel para metricas: 12 casas em faixa normal; notacao cientifica
+// com 12 casas na mantissa acima de 1e12 (evita estourar i64 em __fixo).
+fn __q_num(x: f64) -> Inteiro {
+    se x == 0.0 { retorne __ptr("0.000000000000"); }
+    mut negativo = falso;
+    mut a: f64 = x;
+    se a < 0.0 { negativo = verdadeiro; a = -a; }
+    se a < 1000000000000.0 {
+        se negativo { retorne __cat(__ptr("-"), __fixo(a, 12)); }
+        retorne __fixo(a, 12);
+    }
+    mut e: Inteiro = 0;
+    enquanto a >= 10.0 { a = a / 10.0; e = e + 1; }
+    mut s: Inteiro = __fixo(a, 12);
+    s = __cat(s, __ptr("e"));
+    s = __cat(s, __decimal(e));
+    se negativo { retorne __cat(__ptr("-"), s); }
+    retorne s;
+}
+
+fn __q_medir(orig_path: Inteiro, cart_path: Inteiro) -> Inteiro {
+    let cart: Inteiro = __ler(cart_path);
+    let rc: Inteiro = __q_validar(cart);
+    se rc != 0 { retorne __cat(__ptr("ERRO "), __decimal(rc)); }
+    let base: Inteiro = cart + 8;
+    let bits: Inteiro = __u32(base + 8);
+    let grupo: Inteiro = __u32(base + 12);
+    let n: Inteiro = __u32(base + 16);
+    let outCount: Inteiro = __u32(base + 20);
+    let fp16: Inteiro = __u32(base + 28);
+    let groups: Inteiro = __u32(base + 32);
+    let scaleBytes: Inteiro = __u32(base + 40);
+    let bitmapBytes: Inteiro = __u32(base + 44);
+    let packedBytes: Inteiro = __u32(base + 48);
+    let scales: Inteiro = base + 128;
+    let bmp: Inteiro = base + 128 + scaleBytes;
+    let pack: Inteiro = base + 128 + scaleBytes + bitmapBytes;
+    let idxPtr: Inteiro = pack + packedBytes;
+    let valPtr: Inteiro = idxPtr + outCount * 4;
+    let orig: Inteiro = __ler(orig_path);
+    se __ld(orig) != n * 4 { retorne __ptr("ERRO -2"); }
+    let baseIn: Inteiro = orig + 8;
+    let tab: Inteiro = __alocar(128);
+    let tabf: Inteiro = __alocar(128);
+    mut err2: f64 = 0.0;
+    mut sw2: f64 = 0.0;
+    mut sh2: f64 = 0.0;
+    mut dot: f64 = 0.0;
+    mut maxdif: f64 = 0.0;
+    mut pos: Inteiro = 0;
+    mut outpos: Inteiro = 0;
+    mut g: Inteiro = 0;
+    enquanto g < groups {
+        let inicio: Inteiro = g * grupo;
+        let resto: Inteiro = n - inicio;
+        mut lg: Inteiro = grupo;
+        se resto < grupo { lg = resto; }
+        let zerado: Inteiro = __q_bitmap_bit(bmp, g);
+        se zerado == 0 {
+            let sb: Inteiro = __u32(scales + g * 4);
+            __q_tabela(bits, sb, tab);
+            mut c: Inteiro = 0;
+            let total: Inteiro = __q_pow2(bits);
+            enquanto c < total {
+                __st(tabf + c * 8, __bits(__q_f32_f64(__ld(tab + c * 8))));
+                c = c + 1;
+            }
+        }
+        let pbase: Inteiro = pack + pos;
+        mut j: Inteiro = 0;
+        enquanto j < lg {
+            let idx: Inteiro = inicio + j;
+            mut ehOut: Booleano = falso;
+            se outpos < outCount && __u32(idxPtr + outpos * 4) == idx {
+                ehOut = verdadeiro;
+                outpos = outpos + 1;
+            }
+            se !ehOut {
+                let w: f64 = __q_f32_f64(__u32(baseIn + idx * 4));
+                mut what: f64 = 0.0;
+                se zerado == 0 {
+                    mut bo: Inteiro = j / 4;
+                    se bits == 4 { bo = j / 2; }
+                    let codigo: Inteiro = __q_ler_codigo(pbase + bo, j, bits);
+                    what = __de_bits(__ld(tabf + codigo * 8));
+                }
+                let d: f64 = w - what;
+                err2 = err2 + d * d;
+                sw2 = sw2 + w * w;
+                sh2 = sh2 + what * what;
+                dot = dot + w * what;
+                mut ad: f64 = d;
+                se ad < 0.0 { ad = -ad; }
+                se ad > maxdif { maxdif = ad; }
+            }
+            j = j + 1;
+        }
+        se zerado == 0 { pos = pos + (lg * bits + 7) / 8; }
+        g = g + 1;
+    }
+    // Outliers esparsos entram uma unica vez na metrica.
+    mut i: Inteiro = 0;
+    enquanto i < outCount {
+        let idx: Inteiro = __u32(idxPtr + i * 4);
+        let w: f64 = __q_f32_f64(__u32(baseIn + idx * 4));
+        mut vb: Inteiro = 0;
+        se fp16 == 1 {
+            vb = __q_f16_f32(__byte(valPtr + i * 2) + 256 * __byte(valPtr + i * 2 + 1));
+        } senao {
+            vb = __u32(valPtr + i * 4);
+        }
+        let what: f64 = __q_f32_f64(vb);
+        let d: f64 = w - what;
+        err2 = err2 + d * d;
+        sw2 = sw2 + w * w;
+        sh2 = sh2 + what * what;
+        dot = dot + w * what;
+        mut ad: f64 = d;
+        se ad < 0.0 { ad = -ad; }
+        se ad > maxdif { maxdif = ad; }
+        i = i + 1;
+    }
+    let rmse: f64 = __q_raiz(err2 / f64(n));
+    mut relfro: f64 = 0.0;
+    mut cos: f64 = 0.0;
+    se sw2 > 0.0 {
+        relfro = __q_raiz(err2 / sw2);
+        se sh2 > 0.0 { cos = dot / __q_raiz(sw2 * sh2); }
+    }
+    mut s: Inteiro = __ptr("rmse ");
+    s = __cat(s, __q_num(rmse));
+    s = __cat(s, __ptr(" lin "));
+    s = __cat(s, __q_num(maxdif));
+    s = __cat(s, __ptr(" cos "));
+    s = __cat(s, __q_num(cos));
+    s = __cat(s, __ptr(" relfro "));
+    s = __cat(s, __q_num(relfro));
+    s = __cat(s, __ptr(" err2 "));
+    s = __cat(s, __q_num(err2));
+    s = __cat(s, __ptr(" sw2 "));
+    s = __cat(s, __q_num(sw2));
+    s = __cat(s, __ptr(" sh2 "));
+    s = __cat(s, __q_num(sh2));
+    s = __cat(s, __ptr(" dot "));
+    s = __cat(s, __q_num(dot));
+    retorne s;
+}
+
+fn __q_info(cart_path: Inteiro) -> Inteiro {
+    let cart: Inteiro = __ler(cart_path);
+    let rc: Inteiro = __q_validar(cart);
+    se rc != 0 { retorne __cat(__ptr("ERRO "), __decimal(rc)); }
+    let base: Inteiro = cart + 8;
+    mut s: Inteiro = __ptr("n ");
+    s = __cat(s, __decimal(__u32(base + 16)));
+    s = __cat(s, __ptr(" bits "));
+    s = __cat(s, __decimal(__u32(base + 8)));
+    s = __cat(s, __ptr(" grupo "));
+    s = __cat(s, __decimal(__u32(base + 12)));
+    s = __cat(s, __ptr(" frac "));
+    s = __cat(s, __decimal(__u32(base + 24)));
+    s = __cat(s, __ptr(" fp16 "));
+    s = __cat(s, __decimal(__u32(base + 28)));
+    s = __cat(s, __ptr(" out "));
+    s = __cat(s, __decimal(__u32(base + 20)));
+    s = __cat(s, __ptr(" groups "));
+    s = __cat(s, __decimal(__u32(base + 32)));
+    s = __cat(s, __ptr(" zeros "));
+    s = __cat(s, __decimal(__u32(base + 36)));
+    s = __cat(s, __ptr(" scales "));
+    s = __cat(s, __decimal(__u32(base + 40)));
+    s = __cat(s, __ptr(" bitmap "));
+    s = __cat(s, __decimal(__u32(base + 44)));
+    s = __cat(s, __ptr(" packed "));
+    s = __cat(s, __decimal(__u32(base + 48)));
+    s = __cat(s, __ptr(" idxbytes "));
+    s = __cat(s, __decimal(__u32(base + 52)));
+    s = __cat(s, __ptr(" valbytes "));
+    s = __cat(s, __decimal(__u32(base + 56)));
+    s = __cat(s, __ptr(" payload "));
+    s = __cat(s, __decimal(__u32(base + 60)));
+    s = __cat(s, __ptr(" total "));
+    s = __cat(s, __decimal(__u32(base + 64)));
+    s = __cat(s, __ptr(" checksum "));
+    s = __cat(s, __decimal(__u32(base + 72)));
+    retorne s;
+}
